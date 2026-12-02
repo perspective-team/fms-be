@@ -1,4 +1,4 @@
-// Package migrate applies the embedded SQL migrations with dbmate.
+// Package migrate applies the embedded SQL migrations with dbmate, then River's job-queue migrations.
 package migrate
 
 import (
@@ -11,7 +11,11 @@ import (
 	"github.com/amacneil/dbmate/v2/pkg/dbmate"
 	_ "github.com/amacneil/dbmate/v2/pkg/driver/postgres" // registers the postgres driver
 
+	"github.com/riverqueue/river/riverdriver/riverpgxv5"
+	"github.com/riverqueue/river/rivermigrate"
+
 	"github.com/perspective-team/fms-be/db"
+	"github.com/perspective-team/fms-be/internal/platform/database"
 )
 
 const (
@@ -56,19 +60,41 @@ func await(ctx context.Context, f func() error) error {
 	}
 }
 
-// Up applies every pending migration. The database must already exist. Running it again is a no-op.
+// Up applies every pending migration: dbmate first, then River's own tables in the public schema.
+// The database must already exist. Running it again is a no-op.
 // ctx cancels the wait, not the statements already sent to the server.
 func Up(ctx context.Context, databaseURL string) error {
 	m, err := open(databaseURL, io.Discard)
 	if err != nil {
 		return err
 	}
-	return await(ctx, func() error {
+	err = await(ctx, func() error {
 		if err := m.Migrate(); err != nil {
 			return fmt.Errorf("migrate up: %w", err)
 		}
 		return nil
 	})
+	if err != nil {
+		return err
+	}
+	return riverUp(ctx, databaseURL)
+}
+
+// riverUp applies River's migrations. River migrates itself (versioned in river_migration), so no SQL lives in db/migrations.
+func riverUp(ctx context.Context, databaseURL string) error {
+	pool, err := database.Open(ctx, databaseURL)
+	if err != nil {
+		return fmt.Errorf("migrate river: %w", err)
+	}
+	defer pool.Close()
+	rm, err := rivermigrate.New(riverpgxv5.New(pool), nil)
+	if err != nil {
+		return fmt.Errorf("migrate river: %w", err)
+	}
+	if _, err := rm.Migrate(ctx, rivermigrate.DirectionUp, nil); err != nil {
+		return fmt.Errorf("migrate river: %w", err)
+	}
+	return nil
 }
 
 // Status writes one line per migration (applied or pending) to out and returns the pending count.
