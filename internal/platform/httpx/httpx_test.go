@@ -57,7 +57,43 @@ func newHandler() http.Handler {
 	})
 	huma.Get(api, "/units/{id}", func(context.Context, *unitIn) (*okOut, error) { return &okOut{}, nil })
 	huma.Post(api, "/items", func(context.Context, *itemIn) (*okOut, error) { return &okOut{}, nil })
-	return httpx.RequestID(httpx.Locale(httpx.Recover(mux)))
+	huma.Post(api, "/d/{id}", func(context.Context, *richIn) (*okOut, error) { return &okOut{}, nil })
+	for path, mk := range map[string]func() error{
+		"/h400": func() error { return huma.Error400BadRequest("Pesan khusus 400") },
+		"/h401": func() error { return huma.Error401Unauthorized("Pesan khusus 401") },
+		"/h403": func() error { return huma.Error403Forbidden("Pesan khusus 403") },
+		"/h404": func() error { return huma.Error404NotFound("Pesan khusus 404") },
+		"/h409": func() error { return huma.Error409Conflict("Pesan khusus 409") },
+		"/h500": func() error { return huma.Error500InternalServerError("detail rahasia") },
+		"/direct500": func() error {
+			return apperr.New(apperr.CodeInternal, apperr.InternalMessage, errors.New("cause rahasia"))
+		},
+	} {
+		huma.Get(api, path, func(context.Context, *empty) (*okOut, error) { return nil, mk() })
+	}
+	mux.HandleFunc("/partial", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("partial"))
+		panic("after write")
+	})
+	return httpx.Wrap(mux)
+}
+
+type richIn struct {
+	ID    int  `path:"id"`
+	Flag  bool `query:"flag"`
+	Limit int  `query:"limit" minimum:"1" maximum:"10"`
+	Body  struct {
+		Name  string   `json:"name" minLength:"2" maxLength:"4"`
+		Age   int      `json:"age" minimum:"1" maximum:"9"`
+		Kind  string   `json:"kind" enum:"a,b"`
+		Code  string   `json:"code" pattern:"^[0-9]+$"`
+		Mail  string   `json:"mail,omitempty" format:"email"`
+		When  string   `json:"when,omitempty" format:"date-time"`
+		On    bool     `json:"on"`
+		Price float64  `json:"price"`
+		Step  int      `json:"step,omitempty" multipleOf:"5"`
+		Tags  []string `json:"tags" minItems:"1" maxItems:"2"`
+	}
 }
 
 func do(t *testing.T, h http.Handler, method, path, body string, hdr map[string]string) *httptest.ResponseRecorder {
@@ -135,6 +171,62 @@ func TestUnknownErrorIsHiddenAndLoggedOnceWithRequestID(t *testing.T) {
 	}
 	if !strings.Contains(lines[0], "request_id="+id) || !strings.Contains(lines[0], "password authentication failed") {
 		t.Errorf("log line lacks request id or cause: %s", lines[0])
+	}
+}
+
+func TestHumaHelpersKeepMessageUnderMatchingCode(t *testing.T) {
+	h := newHandler()
+	cases := []struct {
+		path   string
+		status int
+		code   string
+	}{
+		{"/h400", 400, "BAD_REQUEST"},
+		{"/h401", 401, "UNAUTHORIZED"},
+		{"/h403", 403, "FORBIDDEN"},
+		{"/h404", 404, "NOT_FOUND"},
+		{"/h409", 409, "CONFLICT"},
+	}
+	for _, c := range cases {
+		msg := "Pesan khusus " + c.path[2:]
+		assertJSON(t, do(t, h, "GET", c.path, "", nil), c.status, `{"error":{"code":"`+c.code+`","message":"`+msg+`"}}`)
+	}
+}
+
+func TestServerErrorsAreLoggedOnceWhateverThePath(t *testing.T) {
+	for _, path := range []string{"/h500", "/direct500", "/db"} {
+		t.Run(path, func(t *testing.T) {
+			logs := captureLogs(t)
+			rec := do(t, newHandler(), "GET", path, "", nil)
+			assertJSON(t, rec, 500, internalBody)
+			if strings.Contains(rec.Body.String(), "rahasia") {
+				t.Error("cause leaked to the client")
+			}
+			lines := strings.Split(strings.TrimSpace(logs.String()), "\n")
+			if len(lines) != 1 || !strings.Contains(lines[0], "request_id="+rec.Header().Get("X-Request-ID")) {
+				t.Errorf("want 1 log line with the request id, got: %s", logs)
+			}
+		})
+	}
+}
+
+func TestPanicAfterResponseStartedAbortsInsteadOfAppendingJSON(t *testing.T) {
+	logs := captureLogs(t)
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequestWithContext(context.Background(), "GET", "/partial", nil)
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		newHandler().ServeHTTP(rec, req)
+	}()
+	if recovered != http.ErrAbortHandler {
+		t.Errorf("recovered %v, want http.ErrAbortHandler", recovered)
+	}
+	if rec.Body.String() != "partial" {
+		t.Errorf("body = %q, JSON must not be appended", rec.Body)
+	}
+	if !strings.Contains(logs.String(), "after write") || !strings.Contains(logs.String(), "response_started=true") {
+		t.Errorf("panic not logged: %s", logs)
 	}
 }
 

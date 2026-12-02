@@ -27,7 +27,12 @@ linters:
     - gosec
     - contextcheck
     - noctx
+    - forbidigo
   settings:
+    forbidigo:
+      forbid:
+        - pattern: ^huma\.Error\d+
+          msg: use internal/apperr so the error keeps the project contract (httpx is the only exception)
     revive:
       rules:
         - name: var-naming
@@ -50,6 +55,25 @@ linters:
           deny:
             - pkg: github.com/perspective-team/fms-be/internal
               desc: platform must not import domain packages
+        apperr-leaf:
+          files:
+            - "**/internal/apperr/**"
+          list-mode: lax
+          allow:
+            - github.com/perspective-team/fms-be/internal/apperr
+            - github.com/perspective-team/fms-be/internal/i18n
+          deny:
+            - pkg: github.com/perspective-team/fms-be/internal
+              desc: apperr may only import i18n
+        i18n-leaf:
+          files:
+            - "**/internal/i18n/**"
+          list-mode: lax
+          allow:
+            - github.com/perspective-team/fms-be/internal/i18n
+          deny:
+            - pkg: github.com/perspective-team/fms-be/internal
+              desc: i18n must not import other internal packages
         dbgen-only-repository:
           files:
             - "!**/repository.go"
@@ -63,6 +87,9 @@ linters:
       - comments
       - std-error-handling
     rules:
+      - path: internal/platform/httpx/
+        linters:
+          - forbidigo
       - path: _test\.go
         linters:
           - mnd

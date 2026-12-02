@@ -3,10 +3,9 @@ package httpx
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
-	"strings"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
@@ -17,6 +16,7 @@ import (
 )
 
 // Huma builds every error through these hooks, so they are the single place that decides the wire format.
+// The plain hook has no request, so its messages are Indonesian; handlers must use apperr (see forbidigo).
 func init() {
 	huma.NewError = func(status int, msg string, errs ...error) huma.StatusError {
 		return toAppError(context.Background(), status, msg, errs)
@@ -31,42 +31,66 @@ func init() {
 func NewAPI(mux *http.ServeMux) huma.API {
 	cfg := huma.DefaultConfig("Perspective FMS", version.String())
 	cfg.DocsPath = ""
+	cfg.Transformers = append(cfg.Transformers, logServerError)
 	return humago.New(mux, cfg)
 }
 
-var indexRe = regexp.MustCompile(`\[(\d+)\]`)
+// logServerError is the one place a 5xx error is logged, whichever path built it (handler return,
+// unknown error, Huma failure). It runs for every response Huma writes and passes the value through.
+func logServerError(ctx huma.Context, _ string, v any) (any, error) {
+	if e, ok := v.(*apperr.Error); ok && e.GetStatus() >= http.StatusInternalServerError {
+		slog.ErrorContext(ctx.Context(), "server error",
+			"request_id", RequestIDFrom(ctx.Context()), "method", ctx.Method(), "path", ctx.URL().Path, "err", e.Err)
+	}
+	return v, nil
+}
 
-// toAppError maps what Huma reports onto the old error contract: 422 (bad params or fields) is VALIDATION,
-// 400 (unreadable body) is BAD_REQUEST, anything 5xx is INTERNAL with the cause logged and hidden.
+const (
+	humaValidationFailed = "validation failed"
+	humaBodyRequired     = "request body is required"
+)
+
+// toAppError maps what Huma reports onto the old error contract. Huma's own 422 (bad params or fields)
+// is VALIDATION, its own 400 (body missing or not JSON) is BAD_REQUEST with the fixed body message,
+// 401/403/404/409 keep their message under the matching code, 5xx is INTERNAL with the cause kept for the log.
 func toAppError(ctx context.Context, status int, msg string, errs []error) *apperr.Error {
 	switch {
 	case status >= http.StatusInternalServerError:
-		slog.ErrorContext(ctx, "unhandled error", "request_id", RequestIDFrom(ctx), "err", errors.Join(errs...), "detail", msg)
-		return apperr.New(apperr.CodeInternal, apperr.InternalMessage, errors.Join(errs...))
+		cause := errors.Join(errs...)
+		if cause == nil {
+			cause = errors.New(msg)
+		} else {
+			cause = fmt.Errorf("%s: %w", msg, cause)
+		}
+		return apperr.New(apperr.CodeInternal, apperr.InternalMessage, cause)
 	case status == http.StatusUnprocessableEntity:
 		return validationError(ctx, errs)
-	case status == http.StatusBadRequest:
+	case status == http.StatusBadRequest && (msg == humaValidationFailed || msg == humaBodyRequired):
 		return apperr.BadRequest(i18n.Tr(ctx, "Body permintaan bukan JSON yang valid."))
+	case status == http.StatusUnauthorized:
+		return apperr.New(apperr.CodeUnauthorized, msg, nil)
+	case status == http.StatusForbidden:
+		return apperr.New(apperr.CodeForbidden, msg, nil)
+	case status == http.StatusNotFound:
+		return apperr.New(apperr.CodeNotFound, msg, nil)
+	case status == http.StatusConflict:
+		return apperr.Conflict(msg)
 	default:
-		// shortcut: 408/413/415 become plain BAD_REQUEST with Huma's English text, the old backend never sent them.
+		// shortcut: other 4xx (406/408/413/415) become BAD_REQUEST with Huma's English text, the old backend never sent them.
 		return apperr.BadRequest(msg)
 	}
 }
 
 // validationError reports only the first problem, like the old Zod handler: "(field): reason".
 func validationError(ctx context.Context, errs []error) *apperr.Error {
-	where, reason := "", i18n.Tr(ctx, "cek isian")
+	where, text := "", i18n.Tr(ctx, "cek isian")
 	if len(errs) > 0 {
 		var d *huma.ErrorDetail
 		if errors.As(errs[0], &d) {
-			reason = d.Message
-			// Huma locations look like "body.items[3].name" or "path.id"; the old format has no source prefix.
-			if _, loc, ok := strings.Cut(d.Location, "."); ok {
-				where = " (" + indexRe.ReplaceAllString(loc, ".$1") + ")"
-			}
+			where, text = describe(i18n.LocaleFrom(ctx), d)
 		} else {
-			reason = errs[0].Error()
+			text = errs[0].Error()
 		}
 	}
-	return apperr.New(apperr.CodeValidation, i18n.Tr(ctx, "Data yang dikirim tidak valid{0}: {1}.", where, reason), nil)
+	return apperr.New(apperr.CodeValidation, i18n.Tr(ctx, "Data yang dikirim tidak valid{0}: {1}.", where, text), nil)
 }

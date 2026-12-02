@@ -45,16 +45,48 @@ func Locale(next http.Handler) http.Handler {
 	})
 }
 
+// Wrap applies RequestID (outermost, so every log line has an id), Locale, then Recover.
+func Wrap(h http.Handler) http.Handler {
+	return RequestID(Locale(Recover(h)))
+}
+
+// startedWriter remembers whether the response has begun, so Recover knows if a JSON error can still be sent.
+type startedWriter struct {
+	http.ResponseWriter
+	started bool
+}
+
+func (s *startedWriter) WriteHeader(code int) {
+	s.started = true
+	s.ResponseWriter.WriteHeader(code)
+}
+
+func (s *startedWriter) Write(b []byte) (int, error) {
+	s.started = true
+	return s.ResponseWriter.Write(b)
+}
+
+// Flush keeps streaming (SSE) working through the wrapper.
+func (s *startedWriter) Flush() {
+	s.started = true
+	_ = http.NewResponseController(s.ResponseWriter).Flush() // not flushable means nothing to flush
+}
+
+// Unwrap lets http.ResponseController reach the real writer.
+func (s *startedWriter) Unwrap() http.ResponseWriter { return s.ResponseWriter }
+
 // Recover turns a panic into the INTERNAL error response and keeps the server alive.
+// If the response already started, it logs and aborts the connection instead of appending JSON to it.
 func Recover(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		defer recoverPanic(w, r)
-		next.ServeHTTP(w, r)
+		sw := &startedWriter{ResponseWriter: w}
+		defer recoverPanic(sw, r)
+		next.ServeHTTP(sw, r)
 	})
 }
 
 // recoverPanic must be the deferred function itself, otherwise recover() returns nil.
-func recoverPanic(w http.ResponseWriter, r *http.Request) {
+func recoverPanic(w *startedWriter, r *http.Request) {
 	v := recover()
 	if v == nil {
 		return
@@ -63,8 +95,11 @@ func recoverPanic(w http.ResponseWriter, r *http.Request) {
 	if v == http.ErrAbortHandler {
 		panic(v)
 	}
-	slog.ErrorContext(r.Context(), "panic recovered",
-		"request_id", RequestIDFrom(r.Context()), "panic", v, "stack", string(debug.Stack()))
+	slog.ErrorContext(r.Context(), "panic recovered", "request_id", RequestIDFrom(r.Context()),
+		"response_started", w.started, "panic", v, "stack", string(debug.Stack()))
+	if w.started {
+		panic(http.ErrAbortHandler)
+	}
 	writeError(w, apperr.New(apperr.CodeInternal, apperr.InternalMessage, nil))
 }
 
