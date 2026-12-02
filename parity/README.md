@@ -24,11 +24,11 @@ Cek alat ini sendiri: bandingkan backend lama dengan dirinya sendiri, hasilnya h
 go run ./cmd/parity compare --old http://localhost:3200 --new http://localhost:3200
 ```
 
-Yang dibandingkan: kode status, header `Content-Type` (tanpa parameter) dan `Cache-Control`, dan body. Body JSON dibandingkan per field: urutan key tidak berpengaruh, `1` sama dengan `1.0`, urutan array berpengaruh. Header lain (Date, Server, header keamanan) diabaikan.
+Yang dibandingkan: kode status, header `Content-Type` (tanpa parameter) dan `Cache-Control`, cookie yang di-set (nama, HttpOnly, Secure, SameSite, Path, dan ada atau tidaknya Max-Age dan Expires; nilainya tidak, karena memang beda), dan body. Body JSON dibandingkan per field: urutan key tidak berpengaruh, `1` sama dengan `1.0`, urutan array berpengaruh. Header lain (Date, Server, header keamanan) diabaikan. `--base`, `--old` dan `--new` boleh memakai prefix path (mis. `http://host/v1`).
 
 ## Yang perlu diperhatikan
 
-- Login dan percobaan salah ikut tercatat di log aktivitas demo. Case `auth-login-rate-limited` memakai username yang tidak ada (`parity.ratelimit`) supaya akun asli tidak terkunci. Batas lama: 8 percobaan per username dan IP dalam 5 menit, jadi case ini mengirim 9 kali.
+- Login dan percobaan salah ikut tercatat di log aktivitas demo. Case `auth-login-rate-limited` memakai username acak yang tidak ada (`parity-{{rand}}`, baru tiap run dan tiap backend) supaya akun asli tidak terkunci dan sisa hitungan dari run sebelumnya tidak berpengaruh. Batas lama: 8 percobaan per username dan IP dalam 5 menit, jadi case ini mengirim 9 kali: 8 pertama harus 401, yang ke-9 harus 429.
 - Akun yang dipakai ada di `parity/roles.yaml` (akun demo dari seed lama). Akun `developer` tidak ada di situ karena passwordnya dari env server.
 - Beberapa jawaban berubah sendiri saat simulator jalan (daftar alert yang terbuka, angka unit yang aktif). Case yang dipilih sengaja yang stabil. Kalau case baru berubah antar dua panggilan ke server yang sama, jangan langsung diberi allow: pilih permintaan yang stabil (filter, rentang tanggal) dulu.
 
@@ -45,9 +45,13 @@ query:                      # opsional
   hours: "24"
 body:                       # opsional, dikirim sebagai JSON
   username: dispatcher
-repeat: 1                   # opsional, kirim N kali dan pakai jawaban terakhir (uji rate limit)
-expect_status: 200          # wajib; kalau salah satu backend menjawab status lain, itu dihitung beda
+repeat: 1                   # opsional, kirim N kali; semua jawaban disimpan dan dibandingkan satu per satu
+expect_before: 401          # wajib kalau repeat lebih dari 1: status semua jawaban sebelum yang terakhir
+expect_status: 200          # wajib; status jawaban terakhir. Kalau salah satu backend menjawab lain, itu dihitung beda
+expect_cookie: fms_session  # opsional: cookie ini harus di-set di jawaban terakhir kedua backend
 ```
+
+`{{rand}}` di dalam string body diganti token acak baru tiap kali case dikirim ke satu backend. Key yang salah ketik di file case, `roles.yaml` atau `allow.yaml` membuat load gagal (nama file dan key disebut). File `.yml` ditolak, pakai `.yaml`. Folder case yang kosong juga error.
 
 Field `tables` (cek isi tabel sesudah panggilan) belum didukung. Case yang mengisinya ditolak supaya tidak diam-diam dilewati.
 
@@ -64,12 +68,12 @@ Beda yang memang wajar (waktu server, id acak) ditulis di `parity/allow.yaml`, s
 
 | Rule | Artinya |
 | --- | --- |
-| `ignore-value` | nilai boleh beda, tapi key harus ada di kedua sisi (null dihitung ada) |
-| `iso-time` | kedua nilai harus string waktu ISO 8601 yang sah |
-| `uuid` | kedua nilai harus UUID yang sah |
+| `ignore-value` | nilai boleh beda, tapi key harus ada di kedua sisi dan jenisnya sama (string, angka, bool, null). Ditolak (jadi beda) kalau menunjuk object atau array: tunjuk field di dalamnya |
+| `iso-time` | kedua nilai harus string waktu ISO 8601 yang sah dengan bentuk sama (angka boleh beda, tapi `.683Z` lawan `Z` gagal) |
+| `uuid` | kedua nilai harus UUID yang sah dengan huruf besar atau kecil yang sama |
 | `prefix-until-colon` | teks sebelum `:` pertama harus sama (untuk pesan `VALIDATION`: `Data yang dikirim tidak valid (name): ...`) |
 
-Path tanpa `[*]` yang tidak ada di kedua sisi dihitung beda, supaya aturan basi tidak lolos diam-diam. Key yang mengandung titik belum didukung di `json_path`.
+Path tanpa `[*]` yang tidak ada di kedua sisi dihitung beda, supaya aturan basi tidak lolos diam-diam. Key yang mengandung titik belum didukung di `json_path`. Kalau ada entri yang `case_glob`-nya tidak cocok dengan case mana pun di run itu, harness menulis peringatan.
 
 ## Persetujuan allow
 

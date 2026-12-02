@@ -16,17 +16,24 @@ const (
 )
 
 type recording struct {
-	Case   string            `json:"case"`
-	Method string            `json:"method"`
-	Path   string            `json:"path"`
-	Status int               `json:"status"`
-	Header map[string]string `json:"header"`
-	Body   string            `json:"body"`
+	Case   string `json:"case"`
+	Method string `json:"method"`
+	Path   string `json:"path"`
+	Status int    `json:"status"`
+	// Statuses lists every response of a repeated case, in order.
+	Statuses []int             `json:"statuses"`
+	Cookies  string            `json:"cookies"`
+	Header   map[string]string `json:"header"`
+	Body     string            `json:"body"`
 }
 
 // SaveRecording writes one answer to <dir>/<case>.json.
-func SaveRecording(dir string, c Case, r Response) error {
-	rec := recording{Case: c.Name, Method: c.Method, Path: c.Path, Status: r.Status, Header: map[string]string{}, Body: string(r.Body)}
+func SaveRecording(dir string, c Case, rs []Response) error {
+	r := Last(rs)
+	rec := recording{Case: c.Name, Method: c.Method, Path: c.Path, Status: r.Status, Cookies: cookieSummary(r.Header), Header: map[string]string{}, Body: string(r.Body)}
+	for _, x := range rs {
+		rec.Statuses = append(rec.Statuses, x.Status)
+	}
 	for _, h := range comparedHeaders {
 		rec.Header[h] = headerValue(r.Header, h)
 	}
@@ -58,7 +65,7 @@ func WriteReport(w io.Writer, oldBase, newBase string, results []Result, now tim
 		now.UTC().Format(time.RFC3339), oldBase, newBase, FailedCases(results), len(results))
 	sb.WriteString("| Case | Status lama | Status baru | Beda |\n| --- | --- | --- | --- |\n")
 	for _, r := range results {
-		fmt.Fprintf(&sb, "| %s | %d | %d | %s |\n", r.Case, r.Old.Status, r.New.Status, summary(r))
+		fmt.Fprintf(&sb, "| %s | %d | %d | %s |\n", r.Case, Last(r.Old).Status, Last(r.New).Status, summary(r))
 	}
 	for _, r := range results {
 		if r.Err == nil && len(r.Diffs) == 0 {

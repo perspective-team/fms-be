@@ -66,7 +66,17 @@ func load(c common) ([]parity.Case, parity.Roles, parity.AllowList, error) {
 		return nil, nil, nil, err
 	}
 	allow, err := parity.ParseAllow(b)
-	return cases, roles, allow, err
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("%s: %w", c.allow, err)
+	}
+	names := make([]string, 0, len(cases))
+	for _, cs := range cases {
+		names = append(names, cs.Name)
+	}
+	for _, e := range allow.Unmatched(names) {
+		fmt.Fprintf(os.Stderr, "warning: allow entry %q (%s) matches no case in this run\n", e.CaseGlob, e.JSONPath)
+	}
+	return cases, roles, allow, nil
 }
 
 func record(args []string) error {
@@ -86,23 +96,23 @@ func record(args []string) error {
 	t := parity.NewTarget(*base, roles)
 	bad := 0
 	for _, cs := range cases {
-		r, err := t.Do(context.Background(), cs)
+		rs, err := t.Do(context.Background(), cs)
 		if err != nil {
 			return fmt.Errorf("%s: %w", cs.Name, err)
 		}
-		if err := parity.SaveRecording(*out, cs, r); err != nil {
+		if err := parity.SaveRecording(*out, cs, rs); err != nil {
 			return err
 		}
 		mark := "ok"
-		if r.Status != cs.ExpectStatus {
-			mark = fmt.Sprintf("UNEXPECTED (want %d)", cs.ExpectStatus)
+		if unexpected := cs.Expectations("old", rs); len(unexpected) > 0 {
+			mark = "UNEXPECTED: " + unexpected[0].Reason
 			bad++
 		}
-		fmt.Printf("%-32s %d %s\n", cs.Name, r.Status, mark)
+		fmt.Printf("%-32s %d %s\n", cs.Name, parity.Last(rs).Status, mark)
 	}
 	fmt.Printf("%d recorded in %s\n", len(cases), *out)
 	if bad > 0 {
-		return fmt.Errorf("%d case(s) answered a status other than expect_status", bad)
+		return fmt.Errorf("%d case(s) did not match expect_status, expect_before or expect_cookie", bad)
 	}
 	return nil
 }

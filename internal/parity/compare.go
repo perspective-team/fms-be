@@ -4,6 +4,7 @@ package parity
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math/big"
@@ -66,7 +67,7 @@ type AllowList []AllowEntry
 // ParseAllow reads and validates allow.yaml. Every entry needs a known rule, a $-rooted path and a reason.
 func ParseAllow(data []byte) (AllowList, error) {
 	var l AllowList
-	if err := yaml.Unmarshal(data, &l); err != nil {
+	if err := DecodeStrict(data, &l); err != nil && !errors.Is(err, io.EOF) { // EOF: file with only comments
 		return nil, fmt.Errorf("allow.yaml: %w", err)
 	}
 	for i, e := range l {
@@ -86,6 +87,31 @@ func ParseAllow(data []byte) (AllowList, error) {
 		}
 	}
 	return l, nil
+}
+
+// DecodeStrict reads YAML and fails on keys the target type does not know (a typo must not pass quietly).
+func DecodeStrict(data []byte, v any) error {
+	dec := yaml.NewDecoder(bytes.NewReader(data))
+	dec.KnownFields(true)
+	return dec.Decode(v)
+}
+
+// Unmatched lists entries whose case_glob matches none of the given case names (a stale or misspelled entry).
+func (l AllowList) Unmatched(caseNames []string) AllowList {
+	var out AllowList
+	for _, e := range l {
+		hit := false
+		for _, n := range caseNames {
+			if ok, _ := path.Match(e.CaseGlob, n); ok {
+				hit = true
+				break
+			}
+		}
+		if !hit {
+			out = append(out, e)
+		}
+	}
+	return out
 }
 
 // ForCase keeps the entries whose case_glob matches the case name.
@@ -112,7 +138,35 @@ func Compare(oldR, newR Response, allow AllowList) []Diff {
 			diffs = append(diffs, Diff{"header." + h, o, n, "header differs"})
 		}
 	}
+	if o, n := cookieSummary(oldR.Header), cookieSummary(newR.Header); o != n {
+		diffs = append(diffs, Diff{"header.Set-Cookie", o, n, "cookie names or attributes differ"})
+	}
 	return append(diffs, compareBody(oldR.Body, newR.Body, allow)...)
+}
+
+// cookieSummary lists the cookies a response sets: name and attributes, never the value (values differ by design).
+// Max-Age and Expires are compared as present or absent because they move with the clock.
+func cookieSummary(h http.Header) string {
+	cookies := (&http.Response{Header: h}).Cookies()
+	lines := make([]string, 0, len(cookies))
+	for _, c := range cookies {
+		lines = append(lines, fmt.Sprintf("%s HttpOnly=%t Secure=%t SameSite=%s Path=%s MaxAge=%t Expires=%t",
+			c.Name, c.HttpOnly, c.Secure, sameSiteName(c.SameSite), c.Path, c.MaxAge != 0, !c.Expires.IsZero()))
+	}
+	sort.Strings(lines)
+	return strings.Join(lines, "; ")
+}
+
+func sameSiteName(s http.SameSite) string {
+	switch s {
+	case http.SameSiteLaxMode:
+		return "lax"
+	case http.SameSiteStrictMode:
+		return "strict"
+	case http.SameSiteNoneMode:
+		return "none"
+	}
+	return "unset"
 }
 
 func headerValue(h http.Header, name string) string {
@@ -275,12 +329,19 @@ func sameNumber(a, b json.Number) bool {
 
 // applyRule returns "" when the pair is allowed by the rule, otherwise the reason it is not.
 func applyRule(rule string, o, n any) string {
+	ok, nk := kind(o), kind(n)
+	if ok != nk {
+		return fmt.Sprintf("%s: JSON kind differs (%s vs %s)", rule, ok, nk)
+	}
 	if rule == RuleIgnoreValue {
+		if ok == kindObject || ok == kindArray {
+			return "ignore-value: not allowed on an object or array, point it at the scalar fields inside"
+		}
 		return ""
 	}
-	os, oOK := o.(string)
-	ns, nOK := n.(string)
-	if !oOK || !nOK {
+	os, isStr := o.(string)
+	ns, _ := n.(string)
+	if !isStr {
 		return rule + ": both values must be strings"
 	}
 	switch rule {
@@ -288,14 +349,55 @@ func applyRule(rule string, o, n any) string {
 		if !isISOTime(os) || !isISOTime(ns) {
 			return "iso-time: value is not an ISO 8601 timestamp"
 		}
+		if layout(os) != layout(ns) {
+			return "iso-time: layout differs (fraction digits or zone)"
+		}
 	case RuleUUID:
 		if !uuidRe.MatchString(os) || !uuidRe.MatchString(ns) {
 			return "uuid: value is not a UUID"
+		}
+		if layout(os) != layout(ns) {
+			return "uuid: letter case differs"
 		}
 	case RulePrefixUntilColon:
 		return prefixUntilColon(os, ns)
 	}
 	return ""
+}
+
+const (
+	kindObject = "object"
+	kindArray  = "array"
+)
+
+func kind(v any) string {
+	switch v.(type) {
+	case map[string]any:
+		return kindObject
+	case []any:
+		return kindArray
+	case json.Number:
+		return "number"
+	case string:
+		return "string"
+	case bool:
+		return "bool"
+	}
+	return "null"
+}
+
+// layout masks the parts that may differ between calls (digits, lower case hex) and keeps the rest, so two
+// values with the same shape get the same layout and 20.683Z versus 21Z or A versus a do not.
+func layout(s string) string {
+	return strings.Map(func(r rune) rune {
+		switch {
+		case r >= '0' && r <= '9', r >= 'a' && r <= 'f':
+			return 'x'
+		case r >= 'A' && r <= 'F':
+			return 'X'
+		}
+		return r
+	}, s)
 }
 
 func isISOTime(s string) bool {

@@ -3,6 +3,8 @@ package parity
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -17,16 +19,16 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"go.yaml.in/yaml/v3"
 )
 
 const (
 	// RoleNone sends the request without a session.
-	RoleNone       = "none"
-	loginPath      = "/api/auth/login"
-	requestTimeout = 20 * time.Second
-	maxBodyBytes   = 32 << 20
+	RoleNone        = "none"
+	loginPath       = "/api/auth/login"
+	requestTimeout  = 20 * time.Second
+	maxBodyBytes    = 32 << 20
+	tokenBytes      = 6
+	randPlaceholder = "{{rand}}"
 )
 
 // Case is one request sent to both backends. Files in parity/cases hold one case each.
@@ -38,8 +40,12 @@ type Case struct {
 	Query        map[string]string `yaml:"query"`
 	Body         any               `yaml:"body"`
 	ExpectStatus int               `yaml:"expect_status"`
-	// Repeat sends the request this many times and keeps only the last answer (rate limit probes).
-	Repeat int `yaml:"repeat"`
+	// ExpectCookie is a cookie name the last response must set on both backends (login cases).
+	ExpectCookie string `yaml:"expect_cookie"`
+	// Repeat sends the request this many times (rate limit probes). Every response is kept and compared;
+	// expect_status is for the last one, expect_before for all the earlier ones.
+	Repeat       int `yaml:"repeat"`
+	ExpectBefore int `yaml:"expect_before"`
 	// Tables is reserved for table diffs after the call; not supported yet, so a case that sets it is refused.
 	Tables []string `yaml:"tables"`
 }
@@ -60,7 +66,7 @@ func LoadRoles(file string) (Roles, error) {
 		return nil, err
 	}
 	var r Roles
-	if err := yaml.Unmarshal(b, &r); err != nil {
+	if err := DecodeStrict(b, &r); err != nil {
 		return nil, fmt.Errorf("%s: %w", file, err)
 	}
 	return r, nil
@@ -71,15 +77,22 @@ func LoadCases(dir string, roles Roles) ([]Case, error) {
 	var cases []Case
 	seen := map[string]string{}
 	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || filepath.Ext(p) != ".yaml" {
+		if err != nil || d.IsDir() {
 			return err
+		}
+		switch filepath.Ext(p) {
+		case ".yml":
+			return fmt.Errorf("%s: use the .yaml extension, .yml files are not loaded", p)
+		case ".yaml":
+		default:
+			return nil
 		}
 		b, err := os.ReadFile(p) //nolint:gosec // walking the cases dir given by the developer
 		if err != nil {
 			return err
 		}
 		var c Case
-		if err := yaml.Unmarshal(b, &c); err != nil {
+		if err := DecodeStrict(b, &c); err != nil {
 			return fmt.Errorf("%s: %w", p, err)
 		}
 		if err := c.validate(roles); err != nil {
@@ -94,6 +107,9 @@ func LoadCases(dir string, roles Roles) ([]Case, error) {
 	})
 	if err != nil {
 		return nil, err
+	}
+	if len(cases) == 0 {
+		return nil, fmt.Errorf("no cases found in %s", dir)
 	}
 	sort.Slice(cases, func(i, j int) bool { return cases[i].Name < cases[j].Name })
 	return cases, nil
@@ -117,6 +133,9 @@ func (c *Case) validate(roles Roles) error {
 	}
 	if c.Repeat == 0 {
 		c.Repeat = 1
+	}
+	if c.Repeat > 1 && c.ExpectBefore == 0 {
+		return errors.New("repeat above 1 needs expect_before (the status of every response before the last)")
 	}
 	return nil
 }
@@ -159,19 +178,55 @@ func (t *Target) client(ctx context.Context, role string) (*http.Client, error) 
 	return c, nil
 }
 
-// Do sends the case (Repeat times) and returns the last response.
-func (t *Target) Do(ctx context.Context, c Case) (Response, error) {
+// Do sends the case (Repeat times) and returns every response in order. "{{rand}}" in body strings becomes a
+// fresh random token per Do, so a rate limit probe never depends on counters left by an earlier run.
+func (t *Target) Do(ctx context.Context, c Case) ([]Response, error) {
 	cl, err := t.client(ctx, c.Role)
 	if err != nil {
-		return Response{}, err
+		return nil, err
 	}
-	var resp Response
+	token, err := randomToken()
+	if err != nil {
+		return nil, err
+	}
+	c.Body = substitute(c.Body, token)
+	out := make([]Response, 0, max(c.Repeat, 1))
 	for range max(c.Repeat, 1) {
-		if resp, err = t.send(ctx, cl, c); err != nil {
-			return Response{}, err
+		resp, err := t.send(ctx, cl, c)
+		if err != nil {
+			return nil, err
 		}
+		out = append(out, resp)
 	}
-	return resp, nil
+	return out, nil
+}
+
+func randomToken() (string, error) {
+	b := make([]byte, tokenBytes)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
+}
+
+func substitute(v any, token string) any {
+	switch x := v.(type) {
+	case string:
+		return strings.ReplaceAll(x, randPlaceholder, token)
+	case map[string]any:
+		out := make(map[string]any, len(x))
+		for k, e := range x {
+			out[k] = substitute(e, token)
+		}
+		return out
+	case []any:
+		out := make([]any, len(x))
+		for i, e := range x {
+			out[i] = substitute(e, token)
+		}
+		return out
+	}
+	return v
 }
 
 func (t *Target) send(ctx context.Context, cl *http.Client, c Case) (Response, error) {
@@ -179,7 +234,7 @@ func (t *Target) send(ctx context.Context, cl *http.Client, c Case) (Response, e
 	if err != nil {
 		return Response{}, err
 	}
-	u.Path = c.Path
+	u.Path = strings.TrimRight(u.Path, "/") + c.Path // keep a path prefix of the base URL
 	q := url.Values{}
 	for k, v := range c.Query {
 		q.Set(k, v)
@@ -205,24 +260,36 @@ func (t *Target) send(ctx context.Context, cl *http.Client, c Case) (Response, e
 		return Response{}, err
 	}
 	defer func() { _ = res.Body.Close() }()
-	b, err := io.ReadAll(io.LimitReader(res.Body, maxBodyBytes))
+	b, err := io.ReadAll(io.LimitReader(res.Body, maxBodyBytes+1))
 	if err != nil {
 		return Response{}, err
+	}
+	if len(b) > maxBodyBytes {
+		return Response{}, fmt.Errorf("%s %s: body over %d bytes", c.Method, c.Path, maxBodyBytes)
 	}
 	return Response{Status: res.StatusCode, Header: res.Header, Body: b}, nil
 }
 
-// Result is the outcome of one case.
+// Result is the outcome of one case. Old and New hold every response of the sequence.
 type Result struct {
 	Case  string
-	Old   Response
-	New   Response
+	Old   []Response
+	New   []Response
 	Diffs []Diff
 	Err   error
 }
 
-// Check sends the case to both targets and compares. A status other than expect_status on either side is a diff too,
-// so a case that stopped doing what its name says cannot pass quietly.
+// Last returns the final response of a sequence (zero value when empty).
+func Last(rs []Response) Response {
+	if len(rs) == 0 {
+		return Response{}
+	}
+	return rs[len(rs)-1]
+}
+
+// Check sends the case to both targets and compares every response of the sequence. A status other than the
+// expected one, or a missing expected cookie, on either side is a diff too, so a case that stopped doing what
+// its name says cannot pass quietly.
 func Check(ctx context.Context, c Case, oldT, newT *Target, allow AllowList) Result {
 	r := Result{Case: c.Name}
 	var err error
@@ -234,14 +301,47 @@ func Check(ctx context.Context, c Case, oldT, newT *Target, allow AllowList) Res
 		r.Err = fmt.Errorf("new: %w", err)
 		return r
 	}
-	r.Diffs = Compare(r.Old, r.New, allow.ForCase(c.Name))
-	for _, s := range []struct {
-		side string
-		resp Response
-	}{{"old", r.Old}, {"new", r.New}} {
-		if s.resp.Status != c.ExpectStatus {
-			r.Diffs = append(r.Diffs, Diff{"expect_status", strconv.Itoa(s.resp.Status), strconv.Itoa(c.ExpectStatus), s.side + " backend did not answer the expected status"})
+	al := allow.ForCase(c.Name)
+	for i := range r.Old {
+		for _, d := range Compare(r.Old[i], r.New[i], al) {
+			if len(r.Old) > 1 {
+				d.Path = fmt.Sprintf("#%d %s", i+1, d.Path)
+			}
+			r.Diffs = append(r.Diffs, d)
 		}
 	}
+	for _, s := range []struct {
+		side string
+		rs   []Response
+	}{{"old", r.Old}, {"new", r.New}} {
+		r.Diffs = append(r.Diffs, c.Expectations(s.side, s.rs)...)
+	}
 	return r
+}
+
+// Expectations checks the sequence against expect_status, expect_before and expect_cookie.
+func (c Case) Expectations(side string, rs []Response) []Diff {
+	var out []Diff
+	for i, resp := range rs {
+		want := c.ExpectBefore
+		if i == len(rs)-1 {
+			want = c.ExpectStatus
+		}
+		if resp.Status != want {
+			out = append(out, Diff{"expect_status", strconv.Itoa(resp.Status), strconv.Itoa(want), fmt.Sprintf("%s backend response #%d did not answer the expected status", side, i+1)})
+		}
+	}
+	if c.ExpectCookie != "" && !setsCookie(Last(rs), c.ExpectCookie) {
+		out = append(out, Diff{"expect_cookie", missing, c.ExpectCookie, side + " backend did not set the expected cookie"})
+	}
+	return out
+}
+
+func setsCookie(r Response, name string) bool {
+	for _, c := range (&http.Response{Header: r.Header}).Cookies() {
+		if c.Name == name {
+			return true
+		}
+	}
+	return false
 }

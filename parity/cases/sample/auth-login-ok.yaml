@@ -6,3 +6,4 @@ body:
   username: dispatcher
   password: demo1234
 expect_status: 200
+expect_cookie: fms_session

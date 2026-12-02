@@ -108,9 +108,42 @@ func TestAllowIgnoreValueMissingOnOneSide(t *testing.T) {
 	if paths(d) != "$.data.ts" {
 		t.Fatalf("missing on both sides must differ, got %+v", d)
 	}
-	// Explicit null counts as present.
-	if d := Compare(resp(`{"data":{"ts":null}}`), resp(`{"data":{"ts":"x"}}`), a); len(d) != 0 {
+	// Explicit null counts as present, but null is its own kind.
+	if d := Compare(resp(`{"data":{"ts":null}}`), resp(`{"data":{"ts":null}}`), a); len(d) != 0 {
 		t.Fatalf("got %+v", d)
+	}
+	if d := Compare(resp(`{"data":{"ts":null}}`), resp(`{"data":{"ts":"x"}}`), a); len(d) != 1 {
+		t.Fatalf("null vs string must differ, got %+v", d)
+	}
+}
+
+func TestAllowIgnoreValueNeedsSameKind(t *testing.T) {
+	a := allow("$.v", RuleIgnoreValue)
+	for _, c := range [][2]string{
+		{`{"v":"a"}`, `{"v":1}`},
+		{`{"v":1}`, `{"v":true}`},
+		{`{"v":"a"}`, `{"v":[1]}`},
+		{`{"v":{"a":1}}`, `{"v":"a"}`},
+	} {
+		if d := Compare(resp(c[0]), resp(c[1]), a); len(d) != 1 {
+			t.Errorf("%s vs %s must differ, got %+v", c[0], c[1], d)
+		}
+	}
+	// Objects and arrays are never ignored, even when both sides have the same kind.
+	for _, c := range [][2]string{
+		{`{"v":{"a":1}}`, `{"v":{"a":2}}`},
+		{`{"v":[1]}`, `{"v":[2]}`},
+		{`{"v":{}}`, `{"v":{}}`},
+	} {
+		if d := Compare(resp(c[0]), resp(c[1]), a); len(d) != 1 {
+			t.Errorf("%s vs %s: ignore-value on object or array must be a diff, got %+v", c[0], c[1], d)
+		}
+	}
+	if d := Compare(resp(`{"v":1}`), resp(`{"v":2.5}`), a); len(d) != 0 {
+		t.Fatalf("numbers of any value are fine: %+v", d)
+	}
+	if d := Compare(resp(`{"v":true}`), resp(`{"v":false}`), a); len(d) != 0 {
+		t.Fatalf("bools are fine: %+v", d)
 	}
 }
 
@@ -133,8 +166,18 @@ func TestAllowWildcard(t *testing.T) {
 
 func TestAllowISOTime(t *testing.T) {
 	a := allow("$.data.ts", RuleISOTime)
-	if d := Compare(resp(`{"data":{"ts":"2026-12-02T17:35:20.683Z"}}`), resp(`{"data":{"ts":"2026-12-02T17:35:21Z"}}`), a); len(d) != 0 {
-		t.Fatalf("got %+v", d)
+	if d := Compare(resp(`{"data":{"ts":"2026-12-02T17:35:20.683Z"}}`), resp(`{"data":{"ts":"2026-12-03T01:02:03.004Z"}}`), a); len(d) != 0 {
+		t.Fatalf("same layout must pass, got %+v", d)
+	}
+	for _, c := range [][2]string{
+		{"2026-12-02T17:35:20.683Z", "2026-12-02T17:35:21Z"},          // millis on one side only
+		{"2026-12-02T17:35:20.683Z", "2026-12-02T17:35:20.683+00:00"}, // Z vs offset
+		{"2026-12-02T17:35:20.683Z", "2026-12-02T17:35:20.68Z"},       // different fraction length
+		{"2026-12-02T17:35:20.683Z", "2026-12-02t17:35:20.683z"},      // lower case letters
+	} {
+		if d := Compare(resp(`{"data":{"ts":"`+c[0]+`"}}`), resp(`{"data":{"ts":"`+c[1]+`"}}`), a); len(d) != 1 {
+			t.Errorf("%s vs %s must differ, got %+v", c[0], c[1], d)
+		}
 	}
 	if d := Compare(resp(`{"data":{"ts":"2026-12-02T17:35:20.683Z"}}`), resp(`{"data":{"ts":"yesterday"}}`), a); len(d) != 1 {
 		t.Fatalf("non ISO must differ, got %+v", d)
@@ -152,6 +195,13 @@ func TestAllowUUID(t *testing.T) {
 		t.Fatalf("got %+v", d)
 	}
 	if d := Compare(o, resp(`{"data":{"id":"nope"}}`), a); len(d) != 1 {
+		t.Fatalf("got %+v", d)
+	}
+	upper := resp(`{"data":{"id":"7C9E6679-7425-40DE-944B-E07FC1F90AE7"}}`)
+	if d := Compare(o, upper, a); len(d) != 1 {
+		t.Fatalf("upper case vs lower case must differ, got %+v", d)
+	}
+	if d := Compare(upper, upper, a); len(d) != 0 {
 		t.Fatalf("got %+v", d)
 	}
 }
@@ -191,5 +241,59 @@ func TestParseAllowRejectsUnknownRule(t *testing.T) {
 	l, err := ParseAllow([]byte("- case_glob: x\n  json_path: $.a\n  rule: uuid\n  reason: because\n"))
 	if err != nil || len(l) != 1 {
 		t.Fatalf("got %+v %v", l, err)
+	}
+}
+
+func withCookies(cookies ...string) Response {
+	r := resp(`{}`)
+	for _, c := range cookies {
+		r.Header.Add("Set-Cookie", c)
+	}
+	return r
+}
+
+func TestCompareSetCookie(t *testing.T) {
+	const sess = "fms_session=AAA; Path=/; Expires=Thu, 03 Dec 2026 06:34:28 GMT; Max-Age=46740; HttpOnly; SameSite=lax"
+	// Values and order do not matter, names and attributes do.
+	o := withCookies(sess, "fms_lang=id; Path=/")
+	n := withCookies("fms_lang=id; Path=/", strings.Replace(sess, "AAA", "BBB", 1))
+	if d := Compare(o, n, nil); len(d) != 0 {
+		t.Fatalf("got %+v", d)
+	}
+	for name, other := range map[string]string{
+		"no HttpOnly":    "fms_session=AAA; Path=/; Expires=Thu, 03 Dec 2026 06:34:28 GMT; Max-Age=46740; SameSite=lax",
+		"other SameSite": "fms_session=AAA; Path=/; Expires=Thu, 03 Dec 2026 06:34:28 GMT; Max-Age=46740; HttpOnly; SameSite=strict",
+		"other Path":     "fms_session=AAA; Path=/api; Expires=Thu, 03 Dec 2026 06:34:28 GMT; Max-Age=46740; HttpOnly; SameSite=lax",
+		"no Max-Age":     "fms_session=AAA; Path=/; Expires=Thu, 03 Dec 2026 06:34:28 GMT; HttpOnly; SameSite=lax",
+		"no Expires":     "fms_session=AAA; Path=/; Max-Age=46740; HttpOnly; SameSite=lax",
+		"other name":     "fms_tablet=AAA; Path=/; Expires=Thu, 03 Dec 2026 06:34:28 GMT; Max-Age=46740; HttpOnly; SameSite=lax",
+	} {
+		if d := Compare(withCookies(sess), withCookies(other), nil); paths(d) != "header.Set-Cookie" {
+			t.Errorf("%s: want a Set-Cookie diff, got %+v", name, d)
+		}
+	}
+	if d := Compare(withCookies(sess), resp(`{}`), nil); len(d) != 1 {
+		t.Fatalf("cookie missing on one side must differ, got %+v", d)
+	}
+	// Max-Age value is not compared, only that it is set.
+	if d := Compare(withCookies(sess), withCookies(strings.Replace(sess, "46740", "46800", 1)), nil); len(d) != 0 {
+		t.Fatalf("got %+v", d)
+	}
+}
+
+func TestAllowUnmatched(t *testing.T) {
+	l := AllowList{{CaseGlob: "units-*"}, {CaseGlob: "health"}, {CaseGlob: "nope-*"}}
+	got := l.Unmatched([]string{"units-list", "health"})
+	if len(got) != 1 || got[0].CaseGlob != "nope-*" {
+		t.Fatalf("got %+v", got)
+	}
+}
+
+func TestParseAllowStrictAndEmpty(t *testing.T) {
+	if _, err := ParseAllow([]byte("- case_glob: x\n  json_path: $.a\n  rule: uuid\n  reason: r\n  rason: typo\n")); err == nil || !strings.Contains(err.Error(), "rason") {
+		t.Fatalf("misspelled key must fail and name the key, got %v", err)
+	}
+	if l, err := ParseAllow([]byte("# nothing allowed yet\n")); err != nil || len(l) != 0 {
+		t.Fatalf("comment only file is an empty list: %v %v", l, err)
 	}
 }

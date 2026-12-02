@@ -1,11 +1,15 @@
 # Unknown username on purpose: a real account would be locked on the shared demo.
-# The old limiter allows 8 tries per username and IP in 5 minutes, so the 9th is refused.
+# {{rand}} is a new random token on every run and on every backend, so counters left by an earlier run
+# (they live 5 minutes in Redis) cannot change the result.
+# The old limiter (modules/auth/auth.service.ts) allows 8 tries per username and IP: tries 1 to 8 answer 401,
+# the 9th answers 429. expect_before checks the first 8, expect_status the 9th.
 name: auth-login-rate-limited
 role: none
 method: POST
 path: /api/auth/login
 body:
-  username: parity.ratelimit
+  username: parity-{{rand}}
   password: salah
 repeat: 9
+expect_before: 401
 expect_status: 429
