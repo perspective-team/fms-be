@@ -1,0 +1,132 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Same pinned images as compose.yml. The compose init script does not run for service containers, so fms_test is created in a step.
+    services:
+      db:
+        image: timescale/timescaledb-ha:pg18.7-ts2.32.2
+        env:
+          POSTGRES_USER: fms
+          POSTGRES_PASSWORD: fms_dev_pw
+          POSTGRES_DB: fms
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fms -d fms"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+      redis:
+        image: redis:8.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://fms:fms_dev_pw@127.0.0.1:5432/fms_test?sslmode=disable
+      TEST_REDIS_URL: redis://127.0.0.1:6379/15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - name: Create the test database
+        run: psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U fms -d fms -f infra/db/init/01-test-db.sql
+        env:
+          PGPASSWORD: fms_dev_pw
+      - name: Format
+        run: make fmt-check
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.15.0 # keep equal to GOLANGCI_LINT_VERSION in the Makefile
+      - name: Tests (race detector)
+        run: make test
+      - name: govulncheck
+        run: make vuln
+
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - name: Start infra
+        run: make infra
+      - name: Fresh-clone check of make setup
+        run: scripts/setup-check.sh
+
+  commit-messages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: No Claude attribution in commit messages
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          # A new branch has an all-zero base: look at the head commit only.
+          if [ -z "${BASE//0/}" ]; then set -- -1 "$HEAD"; else set -- "$BASE..$HEAD"; fi
+          if git log --format=%B "$@" | grep -Eiq 'Co-Authored-By:.*Claude|Generated with .*Claude'; then
+            echo "Pesan commit memuat atribusi Claude. Hapus barisnya (git rebase) lalu push ulang."
+            exit 1
+          fi
+
+  image:
+    needs: [check, setup, commit-messages]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write # push the image to GHCR
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: github.event_name == 'push'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Pull requests only build (to catch a broken Dockerfile); the push to GHCR happens on main.
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: ${{ github.event_name == 'push' }}
+          tags: ghcr.io/perspective-team/fms-be:${{ github.sha }}
+          build-args: COMMIT=${{ github.sha }}

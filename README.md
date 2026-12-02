@@ -75,6 +75,17 @@ scripts/setup-check.sh
 
 Script meng-clone commit terakhir ke folder sementara, lalu memastikan `make setup` berhenti dengan pesan jelas saat Docker mati (disimulasikan, Docker tidak dimatikan), lulus saat Docker nyala, dan tidak menimpa `.env` yang sudah ada. Postgres dan Redis yang sedang jalan dipakai ulang, tidak membuat stack kedua.
 
+## Image Docker dan CI
+
+```bash
+docker build --build-arg COMMIT=$(git rev-parse --short HEAD) -t fms-be:dev .
+docker run --rm fms-be:dev /app/fmsctl
+```
+
+Image berisi dua program: `/app/api` (bawaan) dan `/app/fmsctl`. Tanpa shell, jalan sebagai user `nonroot`. Contoh migrasi dari image: `docker run --rm -e DATABASE_URL=... fms-be:dev /app/fmsctl migrate up`.
+
+CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): cek format dan lint, tes dengan `-race`, govulncheck, uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
+
 ## Aturan kerja
 
 Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`.
