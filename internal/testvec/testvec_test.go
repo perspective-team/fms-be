@@ -138,8 +138,8 @@ func TestCheckHandlers(t *testing.T) {
 // testedModules are the vector files some package test runs through Run. Add the module here when
 // adding testdata/vectors/<module>.json, in the same change as the package test that runs it.
 var testedModules = []string{
-	"channels", "format", "geo", "graph", "jsjson", "jsmath", "messages", "mining", "mining-worker",
-	"shift-rules", "shift", "siteconfig", "sta-location",
+	"channels", "detectors", "format", "geo", "graph", "jsjson", "jsmath", "messages", "mining",
+	"mining-worker", "shift-rules", "shift", "siteconfig", "sta-location",
 }
 
 func TestEveryVectorFileHasATest(t *testing.T) {
