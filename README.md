@@ -17,7 +17,7 @@ Perintah di bawah dijalankan di MacBook, di folder repo ini. Daftar lengkap targ
 make setup
 ```
 
-Cukup sekali setelah clone. Langkahnya: cek Go dan Docker, buat `.env` dari `.env.example` (kalau sudah ada tidak ditimpa), unduh library, siapkan alat bantu, pasang git hook, nyalakan Postgres dan Redis, lalu migrasi database. Aman diulang. Kalau Docker belum jalan, setup berhenti dengan pesan `Docker belum jalan`: buka Docker Desktop, tunggu sampai siap, ulangi. Langkah isi data awal (seed) belum ada, menyusul di Tahap 2.
+Cukup sekali setelah clone. Langkahnya: cek Go dan Docker, buat `.env` dari `.env.example` (kalau sudah ada tidak ditimpa), unduh library, siapkan alat bantu, pasang git hook, nyalakan Postgres dan Redis, migrasi database, lalu isi data awal profil `bka` kalau database masih kosong (`fmsctl seed --if-empty`). Aman diulang: database yang sudah berisi tidak disentuh. Kalau Docker belum jalan, setup berhenti dengan pesan `Docker belum jalan`: buka Docker Desktop, tunggu sampai siap, ulangi.
 
 ```bash
 make dev
@@ -44,16 +44,47 @@ make migrate-new name=tambah_sesuatu
 Bikin file migrasi baru di `db/migrations/`. Jangan edit migrasi yang sudah ada.
 
 ```bash
+make seed
+make seed PROFILE=wbn
+```
+
+Isi database dari fixture (`db/fixtures/bka.sql.gz` atau `wbn.sql.gz`, data site tambang dan histori 30 hari). **Data lama di semua tabel itu hilang** (termasuk `telemetry`). Tanpa `PROFILE` dipakai profil yang tersimpan di database, kalau belum ada `bka`. Semua tanggal digeser kelipatan hari penuh supaya data terbaru jatuh di hari ini. Isi `DEVELOPER_PASSWORD` di `.env` (minimal 12 karakter) kalau mau akun `developer` ikut dibuat; kalau kosong dilewati dengan pesan. Yang tidak boleh: `make seed` ke database yang sedang dipakai api, karena `TRUNCATE` menahan semua query sampai selesai. Hanya mengisi kalau kosong: `go run ./cmd/fmsctl seed --if-empty` (itu yang dipakai `make setup`).
+
+```bash
 make reset
 ```
 
-Kosongkan database di `DATABASE_URL`, lalu migrasi lagi. Data di database itu hilang. Hanya mau jalan untuk host `127.0.0.1` atau `localhost`.
+Kosongkan database di `DATABASE_URL`, migrasi lagi, lalu seed lagi (`make seed`). Data di database itu hilang. Hanya mau jalan untuk host `127.0.0.1` atau `localhost`.
+
+```bash
+make gen
+make gen-check
+```
+
+`make gen` membuat ulang kode Go dari query SQL di `db/queries` (sqlc, hasilnya di `internal/dbgen`, jangan diedit tangan). `make gen-check` gagal kalau kode itu belum di-generate; sudah ikut `make check` dan CI.
 
 ```bash
 make check
 ```
 
 Cek format, lint, tes, dan celah keamanan. Harus hijau sebelum commit. Git hook yang dipasang `make setup` menjalankan cek format dan lint otomatis sebelum commit, dan menolak pesan commit yang bukan bentuk `tipe(scope): pesan` (pesan `Merge ...`, `Revert "...`, `fixup!` dan `squash!` tetap boleh) atau yang memuat atribusi Claude.
+
+## Fixture seed dan test vector (jarang dipakai)
+
+Dua script ini membaca repo lama `perspective-fms` (hanya baca, tidak mengubah) dan butuh **Node 24** (dan `pnpm install` yang sudah jalan di repo lama). Selain keduanya, Node tidak dibutuhkan. Dijalankan di MacBook, di folder repo ini; repo lama harus bersih dan sama dengan branch `dev` untuk bagian yang dipakai.
+
+```bash
+tools/seeddump/seeddump.sh /path/ke/perspective-fms bka
+tools/seeddump/seeddump.sh /path/ke/perspective-fms wbn
+```
+
+Membuat ulang `db/fixtures/<profil>.sql.gz` dengan menjalankan seed TypeScript lama di database sementara (`fms_seeddump_<profil>`, dibuang sesudahnya) di Postgres milik fms-be, jadi `make infra` harus sudah jalan. Dipakai kalau seed lama berubah. Argumen ketiga opsional: ref git repo lama (bawaan `dev`).
+
+```bash
+tools/vectors/run.sh /path/ke/perspective-fms mining
+```
+
+Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada: `jsmath`, `format`, `mining`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
 
 ## Catatan `.env`
 
@@ -82,10 +113,10 @@ docker build --build-arg COMMIT=$(git rev-parse --short HEAD) -t fms-be:dev .
 docker run --rm fms-be:dev /app/fmsctl
 ```
 
-Image berisi dua program: `/app/api` (bawaan) dan `/app/fmsctl`. Tanpa shell, jalan sebagai user `nonroot`. Contoh migrasi dari image: `docker run --rm -e DATABASE_URL=... fms-be:dev /app/fmsctl migrate up`.
+Image berisi dua program: `/app/api` (bawaan) dan `/app/fmsctl`. Tanpa shell, jalan sebagai user `nonroot`, membawa `/app/db/fixtures` (kerja di `/app`, jadi `/app/fmsctl seed` menemukan fixture). Contoh migrasi dari image: `docker run --rm -e DATABASE_URL=... fms-be:dev /app/fmsctl migrate up`.
 
 CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): cek format dan lint, tes dengan `-race`, govulncheck, uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
 
 ## Aturan kerja
 
-Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`.
+Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai dan menunggu review akhir; buktinya di `docs/PROGRESS.md`.

@@ -30,7 +30,14 @@ Tahap 2 (3 Des):
 - Data GPS tetap dihapus setelah 3 hari seperti worker lama; pemadatan 7 hari baru terasa kalau masa simpan diubah (lihat Q-5).
 - Data awal profil wbn: jadwal fleet dan target shift ikut digeser ke hari ini supaya tidak basi.
 - Data awal diambil dari branch `dev`; diambil ulang setelah branch `feat/wbn-adt-exc-only` di-merge.
-- Hasil trigonometri boleh beda di digit sangat kecil (relatif 1e-12); label, kode, dan angka yang tampil harus sama persis.
+- Hasil trigonometri boleh beda di digit sangat kecil (relatif 1e-12); label, kode, dan angka yang tampil harus sama persis. Port fdlibm (bit-sama lewat `cos` dan `atan2`) tidak dikerjakan kecuali satu vector membalik keluaran diskret. Kalau salah: satu paket tambahan.
+- Seed menggeser SEMUA tanggal dan timestamp di kedua profil (bka dan wbn) kelipatan hari penuh dari jangkar fixture ke hari ini, bukan hanya jadwal fleet dan target shift. Alasannya aktivitas wbn (pesan, dispatch, alert, `unit_state_daily`) juga relatif waktu seed, dan satu aturan menjaga data tetap konsisten. Akibatnya tanggal histori wbn tidak lagi sama dengan tanggal di Excel klien (jumlah baris sama), dan data terbaru bisa berumur sampai 24 jam. Kalau salah: wbn dikecualikan, hanya dua tabel yang digeser.
+- Akun developer dibuat oleh `fmsctl seed` dari `DEVELOPER_PASSWORD` (minimal 12 karakter, maksimal 72 byte), persis seperti seed lama. Kalau kosong dilewati dengan pesan. Fixture hanya berisi 5 `app_user`, akun developer tidak ikut di dalamnya. Hash bcrypt memakai cost 10 seperti `bcryptjs` lama (rencana sempat menulis 12). Kalau salah: ganti cost satu angka di `internal/seed`.
+- `make setup` mengisi data hanya kalau database masih kosong (`fmsctl seed --if-empty`), jadi aman diulang. `make seed` dan `make reset` mengisi ulang dan menghapus data lama. Kalau salah: setup tidak mengisi data sama sekali.
+- Di kasus yang kode lama melempar error atau berputar selamanya (misal titik NaN, langkah negatif, geometri kosong), kode Go mengembalikan nilai aman supaya worker tidak mati. Daftarnya ada di `docs/TODO.md` (allowlist parity Fase 3). Kalau salah: ganti jadi error, tapi worker bisa berhenti karena satu data buruk.
+- Pembulatan yang melewati `jsmath` diberi penghalang `float64(x)` di pintu masuk, supaya kompiler arm64 tidak menggabungkan perkalian dan pengurangan jadi satu instruksi FMA (yang membuat `Round(5.05*10)` dapat 50, bukan 51 seperti JS). Perkalian yang dijumlahkan di luar `jsmath` dibungkus `float64(...)` satu per satu. Kalau salah: hasil beda satu di angka yang tepat di batas pembulatan, hanya di mesin arm64.
+- Migrasi TimescaleDB memakai kebijakan columnstore 7 hari walau retensi telemetri 3 hari (Q-5): kebijakan tidak berbuat apa-apa sampai retensi diubah. Kalau salah: satu migrasi baru untuk menghapusnya.
+- River (v0.51.2) berlisensi MPL-2.0, bukan MIT seperti tertulis di rencana. Dipakai tanpa diubah, jadi tidak ada kewajiban membuka kode kita. Kalau tidak setuju dengan lisensi itu: ganti antrean job (cari alternatif sebelum Fase 3).
 
 ## Beda yang disengaja dengan backend lama
 
