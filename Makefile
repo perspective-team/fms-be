@@ -21,7 +21,7 @@ setup: doctor ## One-time setup after clone: tools, .env, git hooks, infra, migr
 	$(TOOL) dbmate --version
 	$(MAKE) $(LINT)
 	git config core.hooksPath .githooks
-	@if [ -z "$(SETUP_SKIP_INFRA_UP)" ]; then $(MAKE) infra; fi # the skip is for scripts/setup-check.sh only
+	docker compose up -d --wait --no-recreate db redis # keeps containers that another clone already started
 	$(MAKE) migrate
 	@echo "seed belum tersedia, menyusul di Tahap 2"
 	@echo "Siap. Jalankan: make dev"

@@ -12,7 +12,7 @@ tmp_dir = "tmp"
   delay = 300
   stop_on_error = true
   send_interrupt = true
-  # api shuts down on SIGINT; this is the SIGKILL backstop when it hangs.
+  # api shuts down on SIGINT; this is the SIGKILL backstop when it hangs. Shorter than SHUTDOWN_TIMEOUT on purpose: in dev a hung drain should not block a reload.
   kill_delay = "5s"
 
 [log]

@@ -47,6 +47,8 @@ func execute() int {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	// Restore default signal handling after the first signal, so a second Ctrl-C kills the process during the drain.
+	go func() { <-ctx.Done(); stop() }()
 	ready := func(addr net.Addr) { logger.Info("api listening", "addr", addr.String(), "version", version.String()) }
 	if err := run(ctx, cfg, ready); err != nil {
 		logger.Error("api stopped", "err", err)

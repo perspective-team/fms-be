@@ -44,8 +44,8 @@ esac
 [ ! -e "$clone/.env" ] || fail ".env dibuat padahal Docker mati"
 
 echo "2/3 Docker nyala: harus selesai sampai langkah terakhir"
-# SETUP_SKIP_INFRA_UP reuses the running stack: a second `compose up` from another folder would recreate its containers.
-out=$(cd "$clone" && SETUP_SKIP_INFRA_UP=1 make setup 2>&1) || fail "make setup gagal. Output: $out"
+# setup runs `compose up --no-recreate`, so it reuses the stack started from the main checkout.
+out=$(cd "$clone" && make setup 2>&1) || fail "make setup gagal. Output: $out"
 case "$out" in
 *"Siap. Jalankan: make dev"*) ;;
 *) fail "pesan penutup tidak ada. Output: $out" ;;
@@ -55,7 +55,7 @@ esac
 
 echo "3/3 .env yang sudah ada tidak boleh ditimpa"
 echo "FMS_SETUP_CHECK_MARKER=tetap-ada" >>"$clone/.env"
-out=$(cd "$clone" && SETUP_SKIP_INFRA_UP=1 make setup 2>&1) || fail "make setup kedua gagal. Output: $out"
+out=$(cd "$clone" && make setup 2>&1) || fail "make setup kedua gagal. Output: $out"
 grep -q '^FMS_SETUP_CHECK_MARKER=tetap-ada$' "$clone/.env" || fail ".env ditimpa"
 
 echo "OK: make setup lulus di clone baru"
