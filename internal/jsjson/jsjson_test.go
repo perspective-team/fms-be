@@ -3,6 +3,7 @@ package jsjson
 import (
 	"encoding/json"
 	"math"
+	"reflect"
 	"slices"
 	"testing"
 	"time"
@@ -21,6 +22,24 @@ func check(t *testing.T, v any, out json.RawMessage) {
 	if string(got) != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
+}
+
+// nestedEvent mirrors the literal in cases/jsjson.ts "nested object time".
+type nestedEvent struct {
+	Type string     `json:"type"`
+	Data nestedData `json:"data"`
+}
+
+type nestedData struct {
+	At    Time                `json:"at"`
+	Units Object[nestedPoint] `json:"units"`
+	Inner Object[int]         `json:"inner"`
+	Note  string              `json:"note"`
+}
+
+type nestedPoint struct {
+	At Time `json:"at"`
+	V  Num  `json:"v"`
 }
 
 func TestVectors(t *testing.T) {
@@ -85,34 +104,52 @@ func TestVectors(t *testing.T) {
 			}
 			check(t, xs, out)
 		},
+		"nested": func(t *testing.T, in, out json.RawMessage) {
+			var v struct{ Ms int64 }
+			testvec.Decode(t, in, &v)
+			var units Object[nestedPoint]
+			units.Set("DT-02", nestedPoint{At: TimeMs(v.Ms + 1000), V: Num(math.Copysign(0, -1))})
+			units.Set("7", nestedPoint{At: TimeMs(v.Ms), V: 1.5})
+			var inner Object[int]
+			inner.Set("b", 2)
+			inner.Set("3", 1)
+			check(t, nestedEvent{Type: "kpi", Data: nestedData{
+				At: TimeMs(v.Ms), Units: units, Inner: inner, Note: "<" + lineSep + ">",
+			}}, out)
+		},
 	})
 }
 
-// Values nested in an Object go through the same encoder: no HTML escaping, raw U+2028.
-func TestNestedObject(t *testing.T) {
-	var o Object[any]
-	o.Set("k", "< &>")
-	o.Set("1", Time(time.Date(2026, 11, 5, 2, 30, 0, 123456789, time.FixedZone("WITA", 8*3600))))
-	o.Set("k", Num(math.Copysign(0, -1)))
-	got, err := Marshal(map[string]Object[any]{"o": o})
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := `{"o":{"1":"2026-11-04T18:30:00.123Z","k":0}}`
-	if string(got) != want {
-		t.Errorf("got %s, want %s", got, want)
-	}
+func TestNestedEventTypeIsSafe(t *testing.T) {
+	CheckType(t, reflect.TypeFor[nestedEvent]())
+}
+
+func TestObjectSetGetKeys(t *testing.T) {
+	var o Object[Num]
+	o.Set("k", 1)
+	o.Set("1", 2)
+	o.Set("k", 3) // keeps its first position
 	if !slices.Equal(o.Keys(), []string{"k", "1"}) {
 		t.Errorf("Keys = %v", o.Keys())
 	}
-	if v, ok := o.Get("k"); !ok || v != Num(0) {
+	if v, ok := o.Get("k"); !ok || v != 3 {
 		t.Errorf("Get(k) = %v, %v", v, ok)
 	}
-	got, err = Marshal([]string{"< &>"})
-	if err != nil {
-		t.Fatal(err)
+	if _, ok := o.Get("x"); ok {
+		t.Error("Get(x) found a missing key")
 	}
-	if string(got) != "[\"< &>\"]" {
-		t.Errorf("got %q", got)
+	var empty Object[Num]
+	got, err := Marshal(empty)
+	if err != nil || string(got) != "{}" {
+		t.Errorf("empty Object = %s, %v", got, err)
+	}
+}
+
+// Time from a DB timestamp with microseconds in another zone: UTC, floored to the millisecond.
+func TestTimeMicroseconds(t *testing.T) {
+	ts := time.Date(2026, 11, 5, 10, 30, 0, 123999999, time.FixedZone("WITA", 8*3600))
+	got, err := Marshal(Time(ts))
+	if err != nil || string(got) != `"2026-11-05T02:30:00.123Z"` {
+		t.Errorf("got %s, %v", got, err)
 	}
 }

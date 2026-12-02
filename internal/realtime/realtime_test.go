@@ -3,12 +3,14 @@ package realtime
 import (
 	"bytes"
 	"encoding/json"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/testvec"
 )
@@ -68,6 +70,18 @@ func TestChannelVectors(t *testing.T) {
 	}
 }
 
+// zoneData is a test payload; n is a per-run nonce.
+type zoneData struct {
+	UnitID string `json:"unitId"`
+	Kind   string `json:"kind"`
+	N      string `json:"n"`
+}
+
+func TestPayloadTypesAreSafe(t *testing.T) {
+	jsjson.CheckType(t, reflect.TypeFor[Event]())
+	jsjson.CheckType(t, reflect.TypeFor[zoneData]())
+}
+
 func TestPublishBothChannels(t *testing.T) {
 	rdb := testenv.Redis(t)
 	ctx := t.Context()
@@ -83,7 +97,7 @@ func TestPublishBothChannels(t *testing.T) {
 	// Pub/sub ignores the DB index, so other test runs on the same Redis may publish here too:
 	// a per-run nonce in the payload tells our messages apart.
 	nonce := strconv.FormatInt(time.Now().UnixNano(), 10)
-	ev := Event{Type: "zone", Data: map[string]string{"unitId": "DT-01", "kind": "<enter>", "n": nonce}}
+	ev := Event{Type: "zone", Data: zoneData{UnitID: "DT-01", Kind: "<enter>", N: nonce}}
 	if err := Publish(ctx, rdb, ev, "DT-01"); err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +105,7 @@ func TestPublishBothChannels(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{ChannelUIEvents, ChannelUIUnit("DT-01"), ChannelUIEvents}
-	payload := `{"type":"zone","data":{"kind":"<enter>","n":"` + nonce + `","unitId":"DT-01"}}`
+	payload := `{"type":"zone","data":{"unitId":"DT-01","kind":"<enter>","n":"` + nonce + `"}}`
 	var got []string
 	ch := sub.Channel()
 	timeout := time.After(2 * time.Second)

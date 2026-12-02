@@ -1,6 +1,14 @@
 // Package jsjson encodes JSON byte-identical to JavaScript JSON.stringify, for every value the
 // worker writes to Redis. Go's float64 text already follows the ES number-to-string rule; Num,
 // Time and Object cover the cases where encoding/json differs.
+//
+// Rules for every payload type the worker publishes or stores in Redis:
+//   - numbers that can be fractional, -0, NaN or Infinity are Num, instants are Time, objects
+//     with runtime keys are Object (never float64, time.Time or a map);
+//   - nullable values are pointers (*Num, *Time, *string); the zero Time encodes as
+//     "0001-01-01T00:00:00.000Z", not null;
+//   - slices are initialised (non-nil), because a nil slice encodes as null where JS has [];
+//   - every published type gets a test that calls CheckType.
 package jsjson
 
 import (
@@ -11,6 +19,13 @@ import (
 	"slices"
 	"strconv"
 	"time"
+)
+
+// U+2028 LINE SEPARATOR and U+2029 PARAGRAPH SEPARATOR: encoding/json escapes them, JS does not.
+// Written as UTF-8 byte escapes so the source stays ASCII.
+const (
+	lineSep = "\xe2\x80\xa8"
+	paraSep = "\xe2\x80\xa9"
 )
 
 // Marshal is json.Marshal without HTML escaping, without the trailing newline, and with
@@ -33,9 +48,9 @@ func encode(v any) ([]byte, error) {
 	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil
 }
 
-// unescapeLineSeps turns the escapes   and   back into the raw characters. A match
-// counts only when an odd number of backslashes precedes the "u" (an even run is an escaped
-// backslash followed by literal text).
+// unescapeLineSeps turns the escapes of U+2028 and U+2029 back into the raw characters. A
+// backslash starts an escape only after an even run of backslashes (an odd run means it is
+// itself escaped, and the "u2028" after it is literal text).
 func unescapeLineSeps(b []byte) []byte {
 	if !bytes.Contains(b, []byte(`\u202`)) {
 		return b
@@ -46,9 +61,9 @@ func unescapeLineSeps(b []byte) []byte {
 		c := b[i]
 		if c == '\\' && run%2 == 0 && i+5 < len(b) && b[i+1] == 'u' && string(b[i+2:i+5]) == "202" &&
 			(b[i+5] == '8' || b[i+5] == '9') {
-			sep := " "
+			sep := lineSep
 			if b[i+5] == '9' {
-				sep = " "
+				sep = paraSep
 			}
 			out = append(out, sep...)
 			i += 5
@@ -80,7 +95,8 @@ func (n Num) MarshalJSON() ([]byte, error) {
 	return json.Marshal(f)
 }
 
-// Time is an instant encoded like Date#toJSON: UTC, millisecond precision (truncated).
+// Time is an instant encoded like Date#toJSON: UTC, millisecond precision (sub-ms floored).
+// Use *Time for a nullable instant: the zero Time is year 1, not null.
 type Time time.Time
 
 // TimeMs returns the Time for epoch milliseconds.
@@ -88,7 +104,9 @@ func TimeMs(ms int64) Time { return Time(time.UnixMilli(ms)) }
 
 // MarshalJSON implements json.Marshaler.
 func (t Time) MarshalJSON() ([]byte, error) {
-	ms := time.Time(t).UnixMilli() // truncates toward zero like the JS TimeClip
+	// UnixMilli floors (the nanosecond part is never negative); equal to JS Date for every instant
+	// from 1970 on, the only ones the worker publishes.
+	ms := time.Time(t).UnixMilli()
 	return strconv.AppendQuote(nil, time.UnixMilli(ms).UTC().Format("2006-01-02T15:04:05.000Z")), nil
 }
 
