@@ -20,6 +20,22 @@ func riverMigrationCount(t *testing.T, pool *pgxpool.Pool) int {
 	return n
 }
 
+func TestConcurrentUpAllSucceed(t *testing.T) {
+	dbURL := migratetest.FreshDB(t)
+	ctx, cancel := context.WithTimeout(t.Context(), migratetest.Timeout)
+	defer cancel()
+	const n = 4
+	errs := make(chan error, n)
+	for range n {
+		go func() { errs <- migrate.Up(ctx, dbURL) }()
+	}
+	for range n {
+		if err := <-errs; err != nil {
+			t.Errorf("concurrent Up: %v", err)
+		}
+	}
+}
+
 func TestUpCreatesRiverTables(t *testing.T) {
 	dbURL := migratetest.FreshDB(t)
 	ctx, cancel := context.WithTimeout(t.Context(), migratetest.Timeout)
