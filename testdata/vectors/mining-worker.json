@@ -11770,6 +11770,36 @@
     },
     {
       "fn": "shiftTargetsToEnsure",
+      "name": "shiftTargetsToEnsure: gen kunci angka",
+      "in": {
+        "perShift": {
+          "1": 4,
+          "2": 3,
+          "b": 1
+        },
+        "materials": [
+          {
+            "code": "b",
+            "isActive": true
+          },
+          {
+            "code": "1",
+            "isActive": true
+          },
+          {
+            "code": "2",
+            "isActive": true
+          }
+        ]
+      },
+      "out": {
+        "1": 4,
+        "2": 3,
+        "b": 1
+      }
+    },
+    {
+      "fn": "shiftTargetsToEnsure",
       "name": "shiftTargetsToEnsure: gen urutan sisip",
       "in": {
         "perShift": {

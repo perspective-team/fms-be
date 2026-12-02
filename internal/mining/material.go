@@ -84,6 +84,8 @@ type Target struct {
 }
 
 // ShiftTargetsToEnsure keeps the targets of active, existing materials with a value > 0, in perShift order.
+// Callers must build perShift in JS Object.entries order (integer-like keys first ascending, then
+// insertion order). Duplicate codes are kept, unlike a JS object where the last value wins.
 func ShiftTargetsToEnsure(perShift []Target, materials []MaterialView) []Target {
 	out := []Target{}
 	for _, t := range perShift {

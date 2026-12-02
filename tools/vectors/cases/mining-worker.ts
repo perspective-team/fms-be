@@ -174,7 +174,13 @@ export async function build(ctx: Ctx): Promise<void> {
     { code: 'COAL', isActive: true },
     { code: 'ORE', isActive: true },
   ]);
-  ste('gen urutan sisip', { ORE: 3, OB: 1, COAL: 2 }, [
+  // Integer-like keys come first ascending in Object.entries; the JSON input already carries that order.
+  ste('gen kunci angka', { b: 1, '2': 3, '1': 4 }, [
+    { code: 'b', isActive: true },
+    { code: '1', isActive: true },
+    { code: '2', isActive: true },
+  ]);
+  ste('gen urutan sisip',{ ORE: 3, OB: 1, COAL: 2 }, [
     { code: 'COAL', isActive: true },
     { code: 'OB', isActive: true },
     { code: 'ORE', isActive: true },

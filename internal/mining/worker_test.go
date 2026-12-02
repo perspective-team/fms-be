@@ -147,7 +147,8 @@ func vecPrimaryWaste(t *testing.T, in, out json.RawMessage) {
 	testvec.Exact(t, "sort", w.Sort, got.Sort)
 }
 
-// orderedTargets reads a JSON object in key order (the TS Object.entries order the exporter wrote).
+// orderedTargets reads a JSON object in key order. The exporter writes Object.entries order (integer-like
+// keys first ascending), so the slice is the order a Go caller must build; "gen kunci angka" checks it.
 func orderedTargets(t *testing.T, raw json.RawMessage) []Target {
 	t.Helper()
 	dec := json.NewDecoder(bytes.NewReader(raw))
