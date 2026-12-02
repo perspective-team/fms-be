@@ -23,6 +23,7 @@ done
 
 for f in "$here"/*.sql; do
   name="$(basename "$f")"
+  case "$name" in *_fmsbe_*) continue ;; esac # fms-be only migrations have no counterpart in the old repo
   git -C "$src" cat-file -e "$ref:$dir/$name" 2>/dev/null || { echo "EXTRA    $name (not in $ref)"; fail=1; }
 done
 
