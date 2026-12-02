@@ -85,28 +85,42 @@ func databaseURL(getenv func(string) string, target string) (string, error) {
 	return dbURL, nil
 }
 
-// runSeed checks every argument before it touches the database.
-func runSeed(ctx context.Context, args []string, getenv func(string) string, out io.Writer) error {
+type seedOptions struct {
+	profile, dir string
+	ifEmpty      bool
+	now          time.Time
+}
+
+// parseSeed checks every argument before anything touches the database.
+func parseSeed(args []string) (seedOptions, error) {
 	fs := flag.NewFlagSet("seed", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
-	profile := fs.String("profile", "", "profil site")
-	dir := fs.String("dir", "db/fixtures", "folder fixture")
+	var o seedOptions
+	fs.StringVar(&o.profile, "profile", "", "profil site")
+	fs.StringVar(&o.dir, "dir", "db/fixtures", "folder fixture")
+	fs.BoolVar(&o.ifEmpty, "if-empty", false, "lewati kalau database sudah berisi data")
 	nowArg := fs.String("now", "", "waktu acuan RFC3339")
 	if err := fs.Parse(args); err != nil || fs.NArg() > 0 {
-		return errUsage
+		return o, errUsage
 	}
-	now := time.Now()
+	o.now = time.Now()
 	if *nowArg != "" {
 		t, err := time.Parse(time.RFC3339, *nowArg)
 		if err != nil {
-			return fmt.Errorf("--now %q tidak valid, pakai format RFC3339 seperti 2026-12-03T06:00:00Z", *nowArg)
+			return o, fmt.Errorf("--now %q tidak valid, pakai format RFC3339 seperti 2026-12-03T06:00:00Z", *nowArg)
 		}
-		now = t
+		o.now = t
 	}
-	if *profile != "" {
-		if err := checkFixture(*dir, *profile); err != nil {
-			return err
-		}
+	if o.profile != "" {
+		return o, checkFixture(o.dir, o.profile)
+	}
+	return o, nil
+}
+
+func runSeed(ctx context.Context, args []string, getenv func(string) string, out io.Writer) error {
+	o, err := parseSeed(args)
+	if err != nil {
+		return err
 	}
 	dbURL, err := databaseURL(getenv, "seed")
 	if err != nil {
@@ -118,16 +132,26 @@ func runSeed(ctx context.Context, args []string, getenv func(string) string, out
 		return err
 	}
 	defer pool.Close()
-	if *profile == "" {
-		if *profile, err = storedProfile(ctx, pool); err != nil {
+	if o.ifEmpty {
+		has, err := seed.HasData(ctx, pool)
+		if err != nil {
+			return fmt.Errorf("cek isi database: %w", err)
+		}
+		if has {
+			_, _ = fmt.Fprintln(out, "Database sudah berisi data, seed dilewati. Isi ulang: make seed (data lama hilang) atau make reset.")
+			return nil
+		}
+	}
+	if o.profile == "" {
+		if o.profile, err = storedProfile(ctx, pool); err != nil {
 			return err
 		}
-		if err := checkFixture(*dir, *profile); err != nil {
+		if err := checkFixture(o.dir, o.profile); err != nil {
 			return err
 		}
 	}
-	_, _ = fmt.Fprintf(out, "Profil site: %s\n", *profile)
-	h, err := loadFile(ctx, pool, filepath.Join(*dir, *profile+".sql.gz"), now)
+	_, _ = fmt.Fprintf(out, "Profil site: %s\n", o.profile)
+	h, err := loadFile(ctx, pool, filepath.Join(o.dir, o.profile+".sql.gz"), o.now, out)
 	if err != nil {
 		return err
 	}
@@ -162,7 +186,7 @@ func seedDeveloper(ctx context.Context, pool *pgxpool.Pool, pw string, out io.Wr
 		return nil
 	}
 	if err := seed.UpsertDeveloper(ctx, pool, pw); err != nil {
-		return fmt.Errorf("akun developer: %w", err)
+		return fmt.Errorf("data sudah dimuat, akun developer gagal: %w. Jalankan make seed lagi atau make user-add", err)
 	}
 	_, _ = fmt.Fprintln(out, "Akun developer dibuat")
 	return nil
@@ -179,7 +203,7 @@ func checkFixture(dir, profile string) error {
 	return nil
 }
 
-func loadFile(ctx context.Context, pool *pgxpool.Pool, path string, now time.Time) (seed.Header, error) {
+func loadFile(ctx context.Context, pool *pgxpool.Pool, path string, now time.Time, out io.Writer) (seed.Header, error) {
 	f, err := os.Open(path) //nolint:gosec // path is dir + a profile checked against ^[a-z0-9-]+$
 	if err != nil {
 		return seed.Header{}, err
@@ -190,6 +214,11 @@ func loadFile(ctx context.Context, pool *pgxpool.Pool, path string, now time.Tim
 		return seed.Header{}, fmt.Errorf("buka %s: %w", path, err)
 	}
 	h, err := seed.Load(ctx, pool, gz, now)
+	if errors.Is(err, seed.ErrAnalyze) {
+		// data is already committed: only the planner statistics are missing
+		_, _ = fmt.Fprintf(out, "Peringatan: data sudah dimuat, tapi %v. Jalankan ANALYZE nanti.\n", err)
+		return h, nil
+	}
 	if err != nil {
 		return h, fmt.Errorf("seed gagal, database tidak berubah: %w", err)
 	}

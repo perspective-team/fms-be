@@ -19,6 +19,11 @@ func Profile(ctx context.Context, pool *pgxpool.Pool) (string, error) {
 	return p, err
 }
 
+// HasData reports whether the database already holds site data (any unit row).
+func HasData(ctx context.Context, pool *pgxpool.Pool) (bool, error) {
+	return dbgen.New(pool).HasUnits(ctx)
+}
+
 func upsertDeveloper(ctx context.Context, pool *pgxpool.Pool, hash string) error {
 	return dbgen.New(pool).UpsertDeveloper(ctx, hash)
 }

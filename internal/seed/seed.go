@@ -41,6 +41,9 @@ const (
 	developerMaxBytes   = 72
 )
 
+// ErrAnalyze means Load committed the data but the ANALYZE afterwards failed; the database is NOT unchanged.
+var ErrAnalyze = errors.New("ANALYZE sesudah seed gagal")
+
 var (
 	tableRe  = regexp.MustCompile(`^public\.[a-z_][a-z0-9_]*$`)
 	copyRe   = regexp.MustCompile(`^COPY (public\.[a-z_][a-z0-9_]*) \(("?[a-z_][a-z0-9_]*"?(?:, "?[a-z_][a-z0-9_]*"?)*)\) FROM stdin;$`)
@@ -162,7 +165,7 @@ func Load(ctx context.Context, pool *pgxpool.Pool, r io.Reader, now time.Time) (
 	}
 	// planner statistics for the new data, like the old seed
 	if _, err := pool.Exec(ctx, "ANALYZE"); err != nil {
-		return h, fmt.Errorf("analyze: %w", err)
+		return h, fmt.Errorf("%w: %w", ErrAnalyze, err)
 	}
 	return h, nil
 }

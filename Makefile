@@ -25,7 +25,7 @@ setup: doctor ## One-time setup after clone: tools, .env, git hooks, infra, migr
 	git config core.hooksPath .githooks
 	docker compose up -d --wait --no-recreate db redis # keeps containers that another clone already started
 	$(MAKE) migrate
-	$(MAKE) seed
+	go run ./cmd/fmsctl seed --if-empty # rerunning setup never wipes existing data
 	@echo "Siap. Jalankan: make dev"
 
 dev: doctor infra migrate ## Postgres, Redis and the api with hot reload (the worker joins in a later phase)
@@ -74,7 +74,7 @@ lint: $(LINT) ## Run golangci-lint
 migrate: ## Apply pending migrations to DATABASE_URL (run make infra first)
 	go run ./cmd/fmsctl migrate up
 
-seed: ## Isi ulang database dari fixture (PROFILE=bka|wbn)
+seed: ## Isi ulang database dari fixture (PROFILE=bka|wbn). Data lama hilang!
 	go run ./cmd/fmsctl seed $(if $(PROFILE),--profile $(PROFILE))
 
 test: ## Run tests with the race detector (needs make infra and .env)

@@ -8,3 +8,6 @@ VALUES ('developer', 'Developer', 'developer', 'Developer sistem', $1)
 ON CONFLICT (id) DO UPDATE
 SET full_name = EXCLUDED.full_name, role = EXCLUDED.role, title = EXCLUDED.title,
     password_hash = EXCLUDED.password_hash, is_active = true;
+
+-- name: HasUnits :one
+SELECT EXISTS (SELECT 1 FROM unit) AS has_units;

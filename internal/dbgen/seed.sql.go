@@ -9,6 +9,17 @@ import (
 	"context"
 )
 
+const hasUnits = `-- name: HasUnits :one
+SELECT EXISTS (SELECT 1 FROM unit) AS has_units
+`
+
+func (q *Queries) HasUnits(ctx context.Context) (bool, error) {
+	row := q.db.QueryRow(ctx, hasUnits)
+	var has_units bool
+	err := row.Scan(&has_units)
+	return has_units, err
+}
+
 const siteProfile = `-- name: SiteProfile :one
 SELECT coalesce(value->>'id', '')::text AS profile FROM site_setting WHERE key = 'site_profile'
 `
