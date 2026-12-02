@@ -78,6 +78,27 @@ linters:
           deny:
             - pkg: github.com/perspective-team/fms-be/internal
               desc: i18n must not import other internal packages
+        domain-pure:
+          files:
+            - "**/internal/jsmath/**"
+            - "**/internal/format/**"
+            - "**/internal/mining/**"
+            - "**/internal/shift/**"
+            - "**/internal/geo/**"
+          list-mode: lax
+          deny:
+            - pkg: github.com/jackc
+              desc: pure domain code does no database IO
+            - pkg: github.com/redis
+              desc: pure domain code does no Redis IO
+            - pkg: github.com/danielgtaylor
+              desc: pure domain code knows nothing about HTTP (Huma)
+            - pkg: github.com/riverqueue
+              desc: pure domain code does not run jobs
+            - pkg: github.com/perspective-team/fms-be/internal/platform
+              desc: pure domain code must not depend on platform
+            - pkg: github.com/perspective-team/fms-be/internal/dbgen
+              desc: pure domain code does no database IO
         dbgen-only-repository:
           files:
             - "!**/repository.go"
