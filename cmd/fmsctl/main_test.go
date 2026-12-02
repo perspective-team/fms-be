@@ -2,9 +2,12 @@ package main
 
 import (
 	"bytes"
+	"compress/gzip"
 	"errors"
+	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/perspective-team/fms-be/internal/migrate"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
@@ -84,5 +87,43 @@ func TestSeedLoadsProfile(t *testing.T) {
 	var n int
 	if err := pool.QueryRow(t.Context(), "SELECT count(*) FROM alert").Scan(&n); err != nil || n != 0 {
 		t.Fatalf("alert = %d, %v: data must stay unchanged", n, err)
+	}
+}
+
+func TestSeedRefusesNonLocalHostWithoutYes(t *testing.T) {
+	for _, host := range []string{"db.example.com", "10.0.0.5", "prod-db:5432"} {
+		env := map[string]string{databaseEnv: "postgres://fms:x@" + host + "/fms"}
+		err := run(t.Context(), []string{"seed", "--profile", "bka", "--dir", "../../db/fixtures"}, func(k string) string { return env[k] }, &bytes.Buffer{})
+		if err == nil || !strings.Contains(err.Error(), "--yes") || !strings.Contains(err.Error(), "menghapus") {
+			t.Errorf("%s: err = %v, want refusal that mentions --yes", host, err)
+		}
+	}
+	for _, host := range []string{"127.0.0.1:5442", "localhost", "db", "[::1]:5432"} {
+		if err := checkSeedTarget("postgres://fms:x@"+host+"/fms", false); err != nil {
+			t.Errorf("%s: %v, want allowed", host, err)
+		}
+	}
+	if err := checkSeedTarget("postgres://fms:x@db.example.com/fms", true); err != nil {
+		t.Errorf("--yes: %v, want allowed", err)
+	}
+}
+
+func TestLoadFileRefusesProfileMismatch(t *testing.T) {
+	dir := t.TempDir()
+	path := dir + "/wbn.sql.gz"
+	f, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gz := gzip.NewWriter(f)
+	_, _ = gz.Write([]byte("-- fms-fixture=v1\n-- profile=bka\n-- anchor=2026-12-02T00:00:00Z\n-- shift=days\n-- source=t\n-- tables=public.role\n-- rows=public.role:0\n--\n"))
+	if err := gz.Close(); err != nil {
+		t.Fatal(err)
+	}
+	_ = f.Close()
+	// a nil pool proves the check runs before anything touches the database
+	_, err = loadFile(t.Context(), nil, path, "wbn", time.Now(), &bytes.Buffer{})
+	if err == nil || !strings.Contains(err.Error(), "bka") || !strings.Contains(err.Error(), "wbn") {
+		t.Fatalf("err = %v, want mismatch between bka and wbn", err)
 	}
 }

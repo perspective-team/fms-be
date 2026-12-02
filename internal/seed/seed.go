@@ -32,6 +32,9 @@ type Header struct {
 const (
 	formatVersion = "v1"
 	day           = 24 * time.Hour
+	// Header `shift` values: days moves every date by whole days to now, none loads the dates as dumped.
+	shiftDays = "days"
+	shiftNone = "none"
 	// telemetry is never in a fixture but references unit, so it is emptied with the others, like the old truncateAll.
 	telemetryTable = "public.telemetry"
 	// Same as the old seed (bcryptjs cost 10) and its password rules (data/master/users.json, seed/user.ts).
@@ -62,6 +65,9 @@ func ShiftDays(anchor, now time.Time) int {
 	return int(d / day)
 }
 
+// ReadHeader parses only the header of a fixture stream, so a caller can check it before Load.
+func ReadHeader(r io.Reader) (Header, error) { return readHeader(bufio.NewReader(r)) }
+
 func readHeader(br *bufio.Reader) (Header, error) {
 	kv := map[string]string{}
 	for {
@@ -88,7 +94,7 @@ func readHeader(br *bufio.Reader) (Header, error) {
 		return h, fmt.Errorf("anchor fixture tidak valid: %w", err)
 	}
 	h.Anchor = anchor
-	if h.Shift != "days" && h.Shift != "none" {
+	if h.Shift != shiftDays && h.Shift != shiftNone {
 		return h, fmt.Errorf("shift fixture %q tidak dikenal", h.Shift)
 	}
 	return h, parseTables(&h, kv["tables"], kv["rows"])
@@ -118,8 +124,8 @@ func parseTables(h *Header, tables, rows string) error {
 type block struct{ table, cols, temp string }
 
 // Load replaces the data of every table in the fixture header with the fixture rows (r is the gunzipped
-// stream). Dates move forward by ShiftDays(anchor, now) for every profile (controller ruling: wbn rows are
-// seed-time relative too). One transaction: any error leaves the database as it was.
+// stream). Unless the header says shift=none, dates move forward by ShiftDays(anchor, now) (controller ruling:
+// both bka and wbn fixtures say shift=days). One transaction: any error leaves the database as it was.
 func Load(ctx context.Context, pool *pgxpool.Pool, r io.Reader, now time.Time) (Header, error) {
 	br := bufio.NewReader(r)
 	h, err := readHeader(br)
@@ -146,7 +152,11 @@ func Load(ctx context.Context, pool *pgxpool.Pool, r io.Reader, now time.Time) (
 	if err != nil {
 		return h, err
 	}
-	if err := shiftDates(ctx, tx, blocks, ShiftDays(h.Anchor, now)); err != nil {
+	days := ShiftDays(h.Anchor, now)
+	if h.Shift == shiftNone {
+		days = 0
+	}
+	if err := shiftDates(ctx, tx, blocks, days); err != nil {
 		return h, err
 	}
 	for _, b := range blocks {

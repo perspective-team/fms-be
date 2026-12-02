@@ -8,10 +8,12 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -23,12 +25,15 @@ import (
 )
 
 const (
-	usage          = "pemakaian: fmsctl migrate up|status, atau fmsctl seed [--profile bka|wbn] [--dir db/fixtures] [--now RFC3339]"
+	usage          = "pemakaian: fmsctl migrate up|status, atau fmsctl seed [--profile bka|wbn] [--dir db/fixtures] [--now RFC3339] [--yes]"
 	databaseEnv    = "DATABASE_URL"
 	developerEnv   = "DEVELOPER_PASSWORD"
 	defaultProfile = "bka"
 	commandTimeout = 5 * time.Minute
 )
+
+// localHosts are the database hosts seed accepts without --yes: this laptop and the compose service name.
+var localHosts = []string{"127.0.0.1", "localhost", "::1", "db"}
 
 var (
 	errUsage  = errors.New(usage)
@@ -87,7 +92,7 @@ func databaseURL(getenv func(string) string, target string) (string, error) {
 
 type seedOptions struct {
 	profile, dir string
-	ifEmpty      bool
+	ifEmpty, yes bool
 	now          time.Time
 }
 
@@ -99,6 +104,7 @@ func parseSeed(args []string) (seedOptions, error) {
 	fs.StringVar(&o.profile, "profile", "", "profil site")
 	fs.StringVar(&o.dir, "dir", "db/fixtures", "folder fixture")
 	fs.BoolVar(&o.ifEmpty, "if-empty", false, "lewati kalau database sudah berisi data")
+	fs.BoolVar(&o.yes, "yes", false, "izinkan seed ke database di luar laptop ini (data lama dihapus)")
 	nowArg := fs.String("now", "", "waktu acuan RFC3339")
 	if err := fs.Parse(args); err != nil || fs.NArg() > 0 {
 		return o, errUsage
@@ -126,6 +132,9 @@ func runSeed(ctx context.Context, args []string, getenv func(string) string, out
 	if err != nil {
 		return err
 	}
+	if err := checkSeedTarget(dbURL, o.yes); err != nil {
+		return err
+	}
 	start := time.Now()
 	pool, err := database.Open(ctx, dbURL)
 	if err != nil {
@@ -151,7 +160,7 @@ func runSeed(ctx context.Context, args []string, getenv func(string) string, out
 		}
 	}
 	_, _ = fmt.Fprintf(out, "Profil site: %s\n", o.profile)
-	h, err := loadFile(ctx, pool, filepath.Join(o.dir, o.profile+".sql.gz"), o.now, out)
+	h, err := loadFile(ctx, pool, filepath.Join(o.dir, o.profile+".sql.gz"), o.profile, o.now, out)
 	if err != nil {
 		return err
 	}
@@ -192,6 +201,18 @@ func seedDeveloper(ctx context.Context, pool *pgxpool.Pool, pw string, out io.Wr
 	return nil
 }
 
+// checkSeedTarget stops a seed that would erase a database on another machine, because DATABASE_URL may point at a server.
+func checkSeedTarget(dbURL string, yes bool) error {
+	u, err := url.Parse(dbURL)
+	if err != nil {
+		return fmt.Errorf("%s tidak valid: %w", databaseEnv, errors.Unwrap(err))
+	}
+	if yes || slices.Contains(localHosts, u.Hostname()) {
+		return nil
+	}
+	return fmt.Errorf("%s menunjuk ke %q, bukan komputer ini. Seed menghapus semua data di database itu dan menggantinya dengan fixture. Kalau memang itu yang diinginkan, ulangi dengan --yes", databaseEnv, u.Hostname())
+}
+
 func checkFixture(dir, profile string) error {
 	if !profileRe.MatchString(profile) {
 		return fmt.Errorf("profil %q tidak valid. Pakai huruf kecil, angka, atau strip (format ^[a-z0-9-]+$), contoh bka atau wbn", profile)
@@ -203,16 +224,39 @@ func checkFixture(dir, profile string) error {
 	return nil
 }
 
-func loadFile(ctx context.Context, pool *pgxpool.Pool, path string, now time.Time, out io.Writer) (seed.Header, error) {
+// openFixture opens a gzipped fixture; the caller closes the returned file.
+func openFixture(path string) (*os.File, *gzip.Reader, error) {
 	f, err := os.Open(path) //nolint:gosec // path is dir + a profile checked against ^[a-z0-9-]+$
+	if err != nil {
+		return nil, nil, err
+	}
+	gz, err := gzip.NewReader(f)
+	if err != nil {
+		_ = f.Close()
+		return nil, nil, fmt.Errorf("buka %s: %w", path, err)
+	}
+	return f, gz, nil
+}
+
+// loadFile loads the fixture after its header profile is confirmed to be the requested one.
+func loadFile(ctx context.Context, pool *pgxpool.Pool, path, profile string, now time.Time, out io.Writer) (seed.Header, error) {
+	f, gz, err := openFixture(path)
+	if err != nil {
+		return seed.Header{}, err
+	}
+	hdr, err := seed.ReadHeader(gz)
+	_ = f.Close()
+	if err != nil {
+		return seed.Header{}, fmt.Errorf("fixture %s: %w", path, err)
+	}
+	if hdr.Profile != profile {
+		return seed.Header{}, fmt.Errorf("fixture %s berisi profil %q, padahal diminta %q. Tidak ada yang diubah", path, hdr.Profile, profile)
+	}
+	f, gz, err = openFixture(path)
 	if err != nil {
 		return seed.Header{}, err
 	}
 	defer func() { _ = f.Close() }()
-	gz, err := gzip.NewReader(f)
-	if err != nil {
-		return seed.Header{}, fmt.Errorf("buka %s: %w", path, err)
-	}
 	h, err := seed.Load(ctx, pool, gz, now)
 	if errors.Is(err, seed.ErrAnalyze) {
 		// data is already committed: only the planner statistics are missing

@@ -191,6 +191,27 @@ func fixture(tables, rows, body string) string {
 		"-- tables=" + tables + "\n-- rows=" + rows + "\n--\n" + body
 }
 
+func TestLoadHonoursShiftHeader(t *testing.T) {
+	t.Parallel()
+	pool := migratetest.Migrated(t)
+	anchor := time.Date(2026, 12, 2, 0, 0, 0, 0, time.UTC)
+	stamp := "2026-12-02 00:00:00+00"
+	body := "COPY public.site_setting (key, value, updated_by, updated_at) FROM stdin;\nrules\t{}\t\\N\t" + stamp + "\n\\.\n"
+	for _, c := range []struct{ mode, want string }{{"none", "2026-12-02"}, {"days", "2026-12-07"}} {
+		src := strings.Replace(fixture("public.site_setting", "public.site_setting:1", body), "shift=days", "shift="+c.mode, 1)
+		if _, err := Load(t.Context(), pool, strings.NewReader(src), anchor.Add(5*24*time.Hour)); err != nil {
+			t.Fatalf("%s: %v", c.mode, err)
+		}
+		var got string
+		if err := pool.QueryRow(t.Context(), "SELECT to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') FROM site_setting WHERE key = 'rules'").Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got != c.want {
+			t.Errorf("shift=%s: updated_at %s, want %s", c.mode, got, c.want)
+		}
+	}
+}
+
 func roleIDs(t *testing.T, pool *pgxpool.Pool) string {
 	t.Helper()
 	var s string

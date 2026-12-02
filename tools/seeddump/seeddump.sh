@@ -32,8 +32,7 @@ profile=$2
 ref=${3:-dev}
 
 case "$profile" in
-bka) shift_mode=days ;;
-wbn) shift_mode=none ;;
+bka | wbn) shift_mode=days ;; # both profiles are seed-time relative (controller ruling), see seed.Load
 *)
 	echo "Profil '$profile' tidak dikenal. Pilih bka atau wbn." >&2
 	exit 1
