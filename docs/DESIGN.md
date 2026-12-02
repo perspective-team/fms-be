@@ -76,7 +76,7 @@ These go into `fms-be/CLAUDE.md` and are enforced by lint and CI where possible.
 6. API response `{ data }` or `{ error: { code, message } }` with correct HTTP status; same as the old backend.
 7. Time stored UTC; shift logic WITA through `internal/shift`; `time/tzdata` embedded.
 8. Every query has a context timeout; no queries in loops; logs are JSON and never contain PINs, tokens or passwords.
-9. Only libraries listed in section 8; a new one needs Abel's approval.
+9. Libraries: the ones in section 8, plus any library that is actively maintained, has a permissive license, is clearly better than hand-written code, and passes the same tests and parity (Abel, 2 Dec). Each addition is logged in `docs/PROGRESS.md` with the reason. Small things (under ~100 lines) stay hand-written.
 10. Tests: pure code and services unit-tested; endpoints and queries tested against real Postgres and Redis from Docker; parity for every handler.
 11. `make check` (format, lint, tests, govulncheck) green before every commit; CI runs the same.
 12. Conventional commits in English, no Claude attribution lines, no `.env` committed; PR assignee `marcoabelz`.
@@ -136,7 +136,7 @@ Calls made by Claude, open for Abel to overrule:
 - **No mixed backends.** No proxying of unported paths to the old Next backend. `fms-fe` + `fms-be` go live only as a whole, after 150 of 150 handlers pass. Until then `perspective-fms` stays the system in use, including on 14 December if needed.
 - **SSE.** Same behaviour as old: snapshot and clock first, one SSE message per `ui:events` message, `retry: 3000`, `: ping` every 15 s. The 1-second batching and 500 m tablet filtering from the design artifact are post-parity improvements, not part of this migration.
 - **Deploy.** `fms-be` runs as a separate stack with its own DB and Redis. It never shares the old worker's consumer group. Cutover = dump of the live DB restored into the new stack, then TimescaleDB conversion, rehearsed first on a copy.
-- **Libraries.** Turf functions (`booleanPointInPolygon`, `distance`, `length`) and the DXF import (99 lines) are hand-ported with tests. No new library.
+- **Libraries.** Turf functions (`booleanPointInPolygon`, `distance`, `length`) are hand-ported because Go geo libraries use a different Earth radius than Turf and the numbers must match. For the DXF import, a maintained Go DXF library is used if one parses the same entities; otherwise the 99 lines are ported. Rule 9 applies.
 - **Seed.** `fmsctl seed` loads SQL fixtures dumped from the TypeScript seed (profiles `bka`, `wbn`), so both backends in the parity harness start from identical rows. The random history generator is not ported.
 - **Error codes.** The old backend uses 7 generic codes (`UNAUTHORIZED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, `BAD_REQUEST` 400, `CONFLICT` 409, `VALIDATION` 400, `INTERNAL` 500; `apps/web/src/server/http.ts`) with a translated message. `apperr` mirrors exactly these, so rule 2's example becomes `apperr.CodeNotFound` = `"NOT_FOUND"`. Parity compares status, code and message exactly, except the Zod-generated detail after the colon in `VALIDATION` messages: there the prefix and field path must match and the detail is an allowed difference.
 - **Clock.** "Now" comes from Redis `sim:clock` as in the old backend; the harness pins it. Columns filled by SQL `now()` are normalised, each listed.
