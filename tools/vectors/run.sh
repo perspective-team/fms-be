@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Export test vectors from the old TypeScript domain (the oracle) to testdata/vectors/<module>.json.
+#
+# Usage (from anywhere): tools/vectors/run.sh <path-to-perspective-fms> <module> [ref, default dev]
+#   example: tools/vectors/run.sh ../perspective-fms jsmath
+#
+# The old repo is read-only: this script never installs, writes or checks out anything there.
+# Domain sources are imported from its working tree, so the script refuses to run unless
+# packages/domain and pnpm-lock.yaml in that tree are identical to <ref>.
+#
+# Why Node 24: the old app runs on Node 24 LTS, and Intl output (month names, number
+# separators) comes from the ICU bundled with Node. Another major can ship other ICU data
+# and silently change the vectors.
+set -euo pipefail
+
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+  echo "usage: $0 <path-to-perspective-fms> <module> [ref, default dev]" >&2
+  exit 2
+fi
+
+old="$(cd "$1" && pwd)"
+module="$2"
+ref="${3:-dev}"
+
+if ! git -C "$old" diff --quiet "$ref" -- packages/domain pnpm-lock.yaml; then
+  echo "refusing: $old packages/domain or pnpm-lock.yaml differs from $ref" >&2
+  exit 1
+fi
+if [ -n "$(git -C "$old" ls-files --others --exclude-standard -- packages/domain)" ]; then
+  echo "refusing: $old packages/domain has untracked files" >&2
+  exit 1
+fi
+
+node_version="$(node --version)"
+case "$node_version" in
+  v24.*) ;;
+  *)
+    echo "refusing: need Node 24 (ICU data must match the old app), got $node_version" >&2
+    exit 1
+    ;;
+esac
+
+cd "$(dirname "$0")/../.."
+TZ=UTC OLD_REPO="$old" OLD_REF="$ref" "$old/node_modules/.bin/tsx" tools/vectors/export.ts "$module"
