@@ -111,14 +111,6 @@ func NewLocator(g SiteGeo) (*Locator, error) {
 	return l, nil
 }
 
-func reversed(c []LonLat) []LonLat {
-	out := make([]LonLat, len(c))
-	for i, p := range c {
-		out[len(c)-1-i] = p
-	}
-	return out
-}
-
 // MainRoadLengthM is the length of HR-01 in metres.
 func (l *Locator) MainRoadLengthM() float64 { return float64(l.mainLenKm * metersPerKm) }
 

@@ -299,10 +299,10 @@ func (g *RoadGraph) BuildPath(id string, refs []EdgeRef, fromNode, toNode string
 	}, nil
 }
 
-func reversed(pts []XY) []XY {
-	out := make([]XY, len(pts))
-	for i, p := range pts {
-		out[len(pts)-1-i] = p
+func reversed[T any](s []T) []T {
+	out := make([]T, len(s))
+	for i, p := range s {
+		out[len(s)-1-i] = p
 	}
 	return out
 }
