@@ -39,8 +39,13 @@ func ParsePolygonal(raw json.RawMessage) (Polygons, error) {
 
 // BooleanPointInPolygon is turf 7.4 booleanPointInPolygon with ignoreBoundary=false: a point on
 // any ring's boundary (holes too) counts as inside. Rings must be closed (PostGIS guarantees it),
-// so point-in-polygon-hao's open-ring error is not ported.
+// so point-in-polygon-hao's open-ring error is not ported, and an empty ring is skipped where
+// hao would throw. A geometry-level GeoJSON bbox member is not honoured. A NaN or infinite point
+// is outside (turf returns false; the exact orient2d cannot take it).
 func BooleanPointInPolygon(pt LonLat, polys Polygons) bool {
+	if !finite(pt[0]) || !finite(pt[1]) {
+		return false
+	}
 	for _, rings := range polys {
 		if r := pipHao(pt, rings); r != pipOutside {
 			return true
@@ -87,6 +92,8 @@ func pipHao(p LonLat, rings [][]LonLat) pipResult {
 	return pipInside
 }
 
+func finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
+
 // spansZero is hao's (b <= 0 && a >= 0) || (a <= 0 && b >= 0) (same test either operand order).
 func spansZero(a, b float64) bool {
 	return (b <= 0 && a >= 0) || (a <= 0 && b >= 0)
@@ -109,7 +116,7 @@ func pipEdge(u1, v1, u2, v2 float64) (crossed, boundary bool) {
 
 const (
 	// ccwErrBoundA is robust-predicates@3.0.3 orient2d.js (3 + 16 * epsilon) * epsilon with
-	// epsilon = 2^-53, as JS evaluates it in doubles (Go constant arithmetic would not round).
+	// epsilon = 2^-53; the literal is the double JS computes (checked in Node 24).
 	ccwErrBoundA = 3.3306690738754716e-16
 	// exactPrec holds any product of two float64 mantissas (2 x 53 bits) without rounding.
 	exactPrec = 2 * 53

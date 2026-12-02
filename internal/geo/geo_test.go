@@ -2,6 +2,7 @@ package geo
 
 import (
 	"encoding/json"
+	"math"
 	"testing"
 
 	"github.com/perspective-team/fms-be/internal/testvec"
@@ -405,6 +406,20 @@ func vecLimitFromText(t *testing.T, in, out json.RawMessage) {
 	n, ok := LimitFromText(text)
 	if (want != nil) != ok || (ok && *want != n) {
 		t.Errorf("limitFromText: got %d %v, want %v", n, ok, want)
+	}
+}
+
+// Not a vector case (JSON cannot carry NaN or Infinity): non-finite points are outside, as turf
+// returns false, instead of panicking in the exact orient2d.
+func TestBooleanPointInPolygonNonFinite(t *testing.T) {
+	sq := Polygons{{{{0, 0}, {1, 0}, {1, 1}, {0, 1}, {0, 0}}}}
+	for _, p := range []LonLat{{math.NaN(), 0.5}, {math.Inf(1), 0}, {0.5, math.Inf(-1)}} {
+		if BooleanPointInPolygon(p, sq) {
+			t.Errorf("BooleanPointInPolygon(%v): want false", p)
+		}
+	}
+	if name, ok := PitAt(math.NaN(), 0.5, []PitArea{{Name: "Pit", Geometry: sq}}); ok {
+		t.Errorf("PitAt(NaN): got %q, want none", name)
 	}
 }
 

@@ -59,7 +59,8 @@ func NewGeofenceIndex(p Projection, in []GeofenceInput) *GeofenceIndex {
 	return idx
 }
 
-// Load replaces the indexed geofences.
+// Load replaces the indexed geofences in place. It is not safe concurrently with readers: to
+// reload while serving, build a new index and swap it in (for example an atomic.Pointer).
 func (x *GeofenceIndex) Load(in []GeofenceInput) {
 	x.list = make([]*Geofence, 0, len(in))
 	active := map[string]bool{}

@@ -1,0 +1,1 @@
+testdata/vectors/*.json -diff linguist-generated=true
