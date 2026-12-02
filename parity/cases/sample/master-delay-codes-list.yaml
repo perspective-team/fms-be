@@ -1,0 +1,5 @@
+name: master-delay-codes-list
+role: dispatcher
+method: GET
+path: /api/master/delay-codes
+expect_status: 200

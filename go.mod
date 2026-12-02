@@ -10,6 +10,7 @@ require (
 	github.com/danielgtaylor/huma/v2 v2.41.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/redis/go-redis/v9 v9.24.1
+	go.yaml.in/yaml/v3 v3.0.6
 )
 
 require (

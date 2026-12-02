@@ -1,0 +1,17 @@
+# Login fixtures: the demo accounts from data/master/users.json of perspective-fms (password_demo).
+# The developer account is not here: its password comes from an env var on each server.
+dispatcher:
+  username: dispatcher
+  password: demo1234
+safety:
+  username: safety
+  password: demo1234
+manager:
+  username: manager
+  password: demo1234
+maintenance:
+  username: maintenance
+  password: demo1234
+admin:
+  username: admin
+  password: demo1234
