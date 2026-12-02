@@ -39,6 +39,14 @@ Tahap 2 (3 Des):
 - Migrasi TimescaleDB memakai kebijakan columnstore 7 hari walau retensi telemetri 3 hari (Q-5): kebijakan tidak berbuat apa-apa sampai retensi diubah. Kalau salah: satu migrasi baru untuk menghapusnya.
 - River (v0.51.2) berlisensi MPL-2.0, bukan MIT seperti tertulis di rencana. Dipakai tanpa diubah, jadi tidak ada kewajiban membuka kode kita. Kalau tidak setuju dengan lisensi itu: ganti antrean job (cari alternatif sebelum Fase 3).
 
+Tahap 3 (3 Des, rencana):
+- Perekam shift dan worker lama untuk pembanding dijalankan dari salinan `git archive dev` (seperti seeddump), bukan dari checkout repo lama, jadi lu tidak perlu pindah branch di perspective-fms. Kalau salah: perekam menolak jalan dan lu perlu checkout `dev`.
+- Rekaman shift 5 Nov digeser hari penuh ke depan menyesuaikan jangkar data awal. Kalau salah: rekam ulang di tanggal lain.
+- Ganti profil site di BE Go memuat fixture, bukan generator histori TS. Jumlah data sama; tanggal mengikuti aturan geser hari.
+- Alert tanpa kunci dedupe bisa dobel kalau batch diulang sesudah crash: perilaku lama, disalin apa adanya, diperbaiki setelah parity.
+- wbn direkam 2 jam dulu; rekaman satu shift penuh masuk TODO sebelum PoC.
+- River tidak dipakai di Tahap 3: timer lama membaca state di memori, jadi tetap timer biasa supaya perilaku sama.
+
 ## Beda yang disengaja dengan backend lama
 
 - B-1 (3 Des, Task 7): path `/api/...` yang tidak ada dan metode yang salah. Backend lama: path yang butuh login dijawab 401 JSON `UNAUTHORIZED` kalau belum login (middleware jalan sebelum routing), 404 halaman HTML Next.js kalau sudah login atau path publik; metode salah dijawab 405 tanpa body. fms-be: 404 JSON `NOT_FOUND` (pesan "Alamat tidak ditemukan. Periksa URL yang dipanggil.") dan 405 JSON dengan header `Allow` (kode `BAD_REQUEST`, karena tujuh kode error tetap). Status sama, body JSON karena Android butuh JSON. Setelah auth dibuat (Tahap 2), path yang tidak ada di luar prefix publik harus dijawab 401 dulu bagi yang belum login, supaya sama dengan lama. Perlu dicatat di harness parity sebagai beda yang diizinkan (hanya body).
