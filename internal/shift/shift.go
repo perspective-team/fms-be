@@ -8,6 +8,7 @@
 package shift
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -60,6 +61,14 @@ type Calendar struct {
 	Loc      *time.Location
 }
 
+// NewCalendar checks the zone: a Calendar with a nil Loc panics inside package time on first use.
+func NewCalendar(s Schedule, loc *time.Location) (Calendar, error) {
+	if loc == nil {
+		return Calendar{}, errors.New("shift: calendar needs a site time zone")
+	}
+	return Calendar{Schedule: s, Loc: loc}, nil
+}
+
 // Day is one production day: DS start to the next DS start.
 type Day struct {
 	Date       string
@@ -90,10 +99,14 @@ const (
 
 func ms(t time.Time) time.Time { return time.UnixMilli(t.UnixMilli()).UTC() }
 
-// splitInts reads "a<sep>b<sep>c" like JS `s.split(sep).map(Number)` for well-formed input.
+// splitInts reads the first n parts of s like JS `s.split(sep).map(Number)` with `?? 0`, for
+// well-formed input: "06:30:00" (Postgres time as text) is 6, 30.
 func splitInts(s, sep string, n int) []int {
 	out := make([]int, n)
-	for k, p := range strings.SplitN(s, sep, n) {
+	for k, p := range strings.Split(s, sep) {
+		if k == n {
+			break
+		}
 		out[k], _ = strconv.Atoi(p)
 	}
 	return out
@@ -258,6 +271,9 @@ func (c Calendar) Between(from, to time.Time) []Info {
 	}
 	for x := c.At(from); x.Start.Before(to); x = c.At(x.End) {
 		out = append(out, x)
+		if !x.End.After(x.Start) {
+			break // no progress: only bad schedule data gets here, the old loop never ended
+		}
 	}
 	return out
 }

@@ -10,7 +10,7 @@ import (
 
 const module = "shift"
 
-var fixtureNames = []string{"INITIAL", "SA", "SB", "SC", "SD"}
+var fixtureNames = []string{"INITIAL", "SA", "SB", "SC", "SD", "SE"}
 
 // fromWire is the old versionFromWire, only needed to read fixtures (no server caller).
 func fromWire(t *testing.T, w VersionWire) Version {
@@ -278,6 +278,32 @@ func TestVectors(t *testing.T) {
 			sameJSON(t, out, scheds[i.Schedule].Wire())
 		},
 	})
+}
+
+// Postgres `time` as text is HH:MM:SS; JS split(':') reads the first two parts.
+func TestAtLocalIgnoresSeconds(t *testing.T) {
+	got := atLocal(time.UTC, "2026-11-05", "06:30:00", 0)
+	if want := time.Date(2026, 11, 5, 6, 30, 0, 0, time.UTC); !got.Equal(want) {
+		t.Errorf("got %s, want %s", got, want)
+	}
+}
+
+// DS and NS at the same hour give a zero-length shift; Between must still stop.
+func TestBetweenStopsOnEmptyShift(t *testing.T) {
+	c, err := NewCalendar(Schedule{{EffectiveFrom: Origin, DSStart: "06:00", NSStart: "06:00"}}, zone(t, "Asia/Makassar"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	from := time.Date(2026, 11, 5, 0, 0, 0, 0, time.UTC)
+	if got := c.Between(from, from.Add(48*time.Hour)); len(got) != 1 {
+		t.Errorf("got %d shifts %+v, want 1", len(got), got)
+	}
+}
+
+func TestNewCalendarNeedsZone(t *testing.T) {
+	if _, err := NewCalendar(InitialSchedule, nil); err == nil {
+		t.Error("NewCalendar(nil zone): want error")
+	}
 }
 
 // JS Date holds milliseconds, Postgres microseconds: sub-ms input must land where the ms value lands.

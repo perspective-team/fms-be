@@ -24,6 +24,18 @@ export async function build(ctx: Ctx): Promise<void> {
     SB: fx.SB as Sched,
     SC: fx.SC as Sched,
     SD: fx.SD as Sched,
+    // non-zero minutes, uneven DS 11.5 h / NS 12.5 h (WITA); built from wire like the API does
+    SE: f.scheduleFromWire([
+      f.versionToWire(fx.V0),
+      {
+        effectiveFrom: '2026-11-07T22:15:00.000Z',
+        transitionStart: '2026-11-07T10:00:00.000Z',
+        dsStart: '06:15',
+        nsStart: '17:45',
+        dsIshomaStart: '11:45',
+        nsIshomaStart: '23:15',
+      },
+    ]),
   };
   for (const [name, s] of Object.entries(SCHEDS)) ctx.fixture(name, f.scheduleToWire(s));
   // A fresh array per call: the old shiftAtIn caches per schedule array, the vectors record the uncached result.
@@ -118,7 +130,7 @@ export async function build(ctx: Ctx): Promise<void> {
   const sweepFrom = Date.parse('2026-11-05T00:00:00.000Z');
   const sweepTo = Date.parse('2026-11-10T00:00:00.000Z');
   const versionEdges: number[] = [];
-  for (const v of [fx.vA, fx.vB, fx.vC, fx.vD] as { transitionStart: Date; effectiveFrom: Date }[])
+  for (const v of [fx.vA, fx.vB, fx.vC, fx.vD, SCHEDS.SE?.[1]] as { transitionStart: Date; effectiveFrom: Date }[])
     versionEdges.push(v.transitionStart.getTime(), v.effectiveFrom.getTime());
   for (const s of Object.keys(SCHEDS)) {
     for (const tz of ZONES) {
