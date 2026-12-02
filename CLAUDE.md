@@ -60,13 +60,13 @@ Targets marked (planned) are created by later tasks. Until then the command does
 | --- | --- | --- |
 | `make help` | list targets | ready |
 | `make doctor` | check Go, Docker, Docker Compose are installed and the Docker daemon runs | ready |
-| `make setup` | install tools, create `.env`, start infra, migrate | planned |
-| `make dev` | infra plus api and worker with hot reload | planned |
+| `make setup` | doctor, create `.env` if missing, tools, git hooks, infra, migrate (seed comes in phase 2) | ready |
+| `make dev` | infra plus api with hot reload (worker comes later) | ready |
 | `make infra` | only Postgres and Redis in Docker (waits until healthy) | ready |
 | `make down` | stop containers (data stays) | ready |
 | `make migrate` | run migrations (`fmsctl migrate up`) | ready |
-| `make migrate-new name=...` | create a new migration file | planned |
-| `make reset` | empty the DB, migrate, seed again | planned |
+| `make migrate-new name=...` | create a new migration file | ready |
+| `make reset` | empty the local dev DB named in `DATABASE_URL`, migrate (seed comes in phase 2) | ready |
 | `make check` | fmt, lint, test, vuln (must be green before every commit) | ready |
 | `make fmt` | format code | ready |
 | `make fmt-check` | fail if any file is not formatted (used by `make check`) | ready |

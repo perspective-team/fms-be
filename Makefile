@@ -2,14 +2,32 @@ GOLANGCI_LINT_VERSION := v2.15.0
 TOOL := go tool -modfile=tools/go.mod
 LINT := bin/golangci-lint
 
+# .env is read as Make syntax, so keep it to KEY=VALUE with no quotes and no $ or # in values.
 -include .env
-export DATABASE_URL TEST_DATABASE_URL TEST_REDIS_URL
+export DATABASE_URL REDIS_URL HTTP_ADDR SITE_TZ LOG_LEVEL SHUTDOWN_TIMEOUT TEST_DATABASE_URL TEST_REDIS_URL
 
 .DEFAULT_GOAL := help
-.PHONY: help doctor infra down migrate fmt fmt-check lint test vuln check gen
+.PHONY: help setup dev doctor infra down migrate migrate-new reset fmt fmt-check lint test vuln check gen
 
 help: ## Show this list
-	@grep -E '^[a-zA-Z_./-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_./-]+:.*## ' $(firstword $(MAKEFILE_LIST)) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+
+setup: doctor ## One-time setup after clone: tools, .env, git hooks, infra, migrations
+	@test -f .env || { cp .env.example .env && echo "Membuat .env dari .env.example"; }
+	go mod download
+	$(TOOL) sqlc version
+	$(TOOL) air -v
+	$(TOOL) govulncheck -version
+	$(TOOL) dbmate --version
+	$(MAKE) $(LINT)
+	git config core.hooksPath .githooks
+	@if [ -z "$(SETUP_SKIP_INFRA_UP)" ]; then $(MAKE) infra; fi # the skip is for scripts/setup-check.sh only
+	$(MAKE) migrate
+	@echo "seed belum tersedia, menyusul di Tahap 2"
+	@echo "Siap. Jalankan: make dev"
+
+dev: doctor infra ## Postgres, Redis and the api with hot reload (the worker joins in a later phase)
+	$(TOOL) air -c .air.toml
 
 doctor: ## Check Go, Docker and Docker Compose are installed and running
 	@command -v go >/dev/null || { echo "Go belum terpasang. Jalankan: brew install go"; exit 1; }
@@ -23,6 +41,15 @@ infra: ## Start Postgres and Redis in Docker and wait until healthy
 
 down: ## Stop the containers (data stays in the volumes)
 	docker compose down
+
+migrate-new: ## Create a migration file: make migrate-new name=add_something
+	@echo "$$name" | grep -Eq '^[a-z0-9_]+$$' || { echo "Pakai: make migrate-new name=nama_migrasi (huruf kecil, angka, garis bawah)"; exit 1; }
+	$(TOOL) dbmate --migrations-dir db/migrations new "$$name"
+
+reset: ## Empty the local dev database, migrate again (data is lost)
+	scripts/recreate-db.sh
+	$(MAKE) migrate
+	@echo "seed belum tersedia, menyusul di Tahap 2"
 
 $(LINT): ## Install golangci-lint into bin/ (pinned version)
 	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/$(GOLANGCI_LINT_VERSION)/install.sh | sh -s -- -b bin $(GOLANGCI_LINT_VERSION)

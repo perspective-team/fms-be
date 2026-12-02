@@ -103,13 +103,15 @@ func recoverPanic(w *startedWriter, r *http.Request) {
 	writeError(w, apperr.New(apperr.CodeInternal, apperr.InternalMessage, nil))
 }
 
-func writeError(w http.ResponseWriter, e *apperr.Error) {
+func writeError(w http.ResponseWriter, e *apperr.Error) { writeErrorStatus(w, e.GetStatus(), e) }
+
+func writeErrorStatus(w http.ResponseWriter, status int, e *apperr.Error) {
 	b, err := json.Marshal(e)
 	if err != nil { // unreachable: Error holds only strings
 		http.Error(w, apperr.InternalMessage, http.StatusInternalServerError)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(e.GetStatus())
+	w.WriteHeader(status)
 	_, _ = w.Write(b)
 }

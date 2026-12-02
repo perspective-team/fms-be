@@ -3,7 +3,10 @@ package migrate_test
 import (
 	"context"
 	"crypto/rand"
+	"errors"
+	"io"
 	"io/fs"
+	"net"
 	"net/url"
 	"os"
 	"strings"
@@ -79,5 +82,49 @@ func TestUpOnEmptyDB(t *testing.T) {
 	}
 	if got := appliedCount(t, pool); got != len(files) {
 		t.Fatalf("after second Up rows = %d, want %d", got, len(files))
+	}
+}
+
+// hangingServer accepts TCP connections and never answers, like a database that is up but stuck.
+func hangingServer(t *testing.T) string {
+	t.Helper()
+	ln, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ln.Close() })
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			t.Cleanup(func() { _ = c.Close() })
+		}
+	}()
+	return "postgres://fms:x@" + ln.Addr().String() + "/fms?sslmode=disable"
+}
+
+func TestUpAndStatusReturnWhenContextEndsDuringHungConnect(t *testing.T) {
+	dbURL := hangingServer(t)
+	calls := map[string]func(context.Context) error{
+		"Up":     func(ctx context.Context) error { return migrate.Up(ctx, dbURL) },
+		"Status": func(ctx context.Context) error { _, err := migrate.Status(ctx, dbURL, io.Discard); return err },
+	}
+	for name, call := range calls {
+		t.Run(name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 300*time.Millisecond)
+			defer cancel()
+			done := make(chan error, 1)
+			go func() { done <- call(ctx) }()
+			select {
+			case err := <-done:
+				if !errors.Is(err, context.DeadlineExceeded) {
+					t.Fatalf("err = %v, want deadline exceeded", err)
+				}
+			case <-time.After(3 * time.Second):
+				t.Fatal("still blocked 3s after the context ended")
+			}
+		})
 	}
 }
