@@ -128,6 +128,15 @@ func assertJSON(t *testing.T, rec *httptest.ResponseRecorder, status int, want s
 
 const internalBody = `{"error":{"code":"INTERNAL","message":"Terjadi kesalahan di server. Coba lagi sebentar lagi, kalau masih gagal hubungi admin."}}`
 
+// The old backend returns the bare body: no "$schema" property and no Link header.
+func TestSuccessBodyHasNoSchemaLink(t *testing.T) {
+	rec := do(t, newHandler(), "GET", "/ok", "", nil)
+	assertJSON(t, rec, 200, `{"ok":true}`)
+	if link := rec.Header().Get("Link"); link != "" {
+		t.Errorf("Link header = %q, want none", link)
+	}
+}
+
 func TestApperrIsWrittenAsContract(t *testing.T) {
 	h := newHandler()
 	assertJSON(t, do(t, h, "GET", "/forbidden", "", nil), 403,

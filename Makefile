@@ -3,7 +3,7 @@ TOOL := go tool -modfile=tools/go.mod
 LINT := bin/golangci-lint
 
 .DEFAULT_GOAL := help
-.PHONY: help doctor fmt fmt-check lint test vuln check gen
+.PHONY: help doctor infra down fmt fmt-check lint test vuln check gen
 
 help: ## Show this list
 	@grep -E '^[a-zA-Z_./-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -14,6 +14,12 @@ doctor: ## Check Go, Docker and Docker Compose are installed and running
 	@docker compose version >/dev/null 2>&1 || { echo "Docker Compose tidak ditemukan. Update Docker Desktop ke versi terbaru."; exit 1; }
 	@docker info >/dev/null 2>&1 || { echo "Docker belum jalan. Buka Docker Desktop dulu, tunggu sampai ikon paus diam, lalu ulangi."; exit 1; }
 	@echo "OK: Go, Docker dan Docker Compose siap."
+
+infra: ## Start Postgres and Redis in Docker and wait until healthy
+	docker compose up -d --wait db redis
+
+down: ## Stop the containers (data stays in the volumes)
+	docker compose down
 
 $(LINT): ## Install golangci-lint into bin/ (pinned version)
 	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/$(GOLANGCI_LINT_VERSION)/install.sh | sh -s -- -b bin $(GOLANGCI_LINT_VERSION)

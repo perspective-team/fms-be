@@ -62,8 +62,8 @@ Targets marked (planned) are created by later tasks. Until then the command does
 | `make doctor` | check Go, Docker, Docker Compose are installed and the Docker daemon runs | ready |
 | `make setup` | install tools, create `.env`, start infra, migrate | planned |
 | `make dev` | infra plus api and worker with hot reload | planned |
-| `make infra` | only Postgres and Redis in Docker | planned |
-| `make down` | stop containers (data stays) | planned |
+| `make infra` | only Postgres and Redis in Docker (waits until healthy) | ready |
+| `make down` | stop containers (data stays) | ready |
 | `make migrate` | run migrations | planned |
 | `make migrate-new name=...` | create a new migration file | planned |
 | `make reset` | empty the DB, migrate, seed again | planned |

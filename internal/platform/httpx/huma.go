@@ -33,6 +33,8 @@ func NewAPI(mux *http.ServeMux) huma.API {
 	cfg.DocsPath = ""
 	// The old Zod objects ignored unknown properties; Huma rejects them unless this is set.
 	cfg.AllowAdditionalPropertiesByDefault = true
+	// The old backend returns bare bodies: drop Huma's "$schema" body property and Link header.
+	cfg.CreateHooks = nil
 	cfg.Transformers = append(cfg.Transformers, logServerError)
 	return humago.New(mux, cfg)
 }
