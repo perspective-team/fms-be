@@ -1,0 +1,92 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/perspective-team/fms-be
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - revive
+    - goconst
+    - mnd
+    - depguard
+    - funlen
+    - cyclop
+    - gosec
+    - contextcheck
+    - noctx
+  settings:
+    revive:
+      rules:
+        - name: var-naming
+    funlen:
+      lines: 80
+      statements: -1
+    cyclop:
+      max-complexity: 15
+    depguard:
+      rules:
+        platform-no-domain:
+          files:
+            - "**/internal/platform/**"
+          deny:
+            # Domain names come from the old modules list; add new domains here when they appear.
+            - pkg: github.com/perspective-team/fms-be/internal/access
+            - pkg: github.com/perspective-team/fms-be/internal/activity
+            - pkg: github.com/perspective-team/fms-be/internal/alerts
+            - pkg: github.com/perspective-team/fms-be/internal/attendance
+            - pkg: github.com/perspective-team/fms-be/internal/auth
+            - pkg: github.com/perspective-team/fms-be/internal/breakdowns
+            - pkg: github.com/perspective-team/fms-be/internal/chat
+            - pkg: github.com/perspective-team/fms-be/internal/demo
+            - pkg: github.com/perspective-team/fms-be/internal/dispatch
+            - pkg: github.com/perspective-team/fms-be/internal/fleets
+            - pkg: github.com/perspective-team/fms-be/internal/fuel
+            - pkg: github.com/perspective-team/fms-be/internal/geofences
+            - pkg: github.com/perspective-team/fms-be/internal/master
+            - pkg: github.com/perspective-team/fms-be/internal/materials
+            - pkg: github.com/perspective-team/fms-be/internal/operators
+            - pkg: github.com/perspective-team/fms-be/internal/production
+            - pkg: github.com/perspective-team/fms-be/internal/replacements
+            - pkg: github.com/perspective-team/fms-be/internal/reports
+            - pkg: github.com/perspective-team/fms-be/internal/roads
+            - pkg: github.com/perspective-team/fms-be/internal/routes
+            - pkg: github.com/perspective-team/fms-be/internal/safety
+            - pkg: github.com/perspective-team/fms-be/internal/settings
+            - pkg: github.com/perspective-team/fms-be/internal/shifts
+            - pkg: github.com/perspective-team/fms-be/internal/site
+            - pkg: github.com/perspective-team/fms-be/internal/tablet
+            - pkg: github.com/perspective-team/fms-be/internal/units
+            - pkg: github.com/perspective-team/fms-be/internal/weather
+            - pkg: github.com/perspective-team/fms-be/internal/worker
+        dbgen-only-repository:
+          files:
+            - "!**/repository.go"
+            - "!**/internal/dbgen/**"
+            - "!**/*_test.go"
+          deny:
+            - pkg: github.com/perspective-team/fms-be/internal/dbgen
+              desc: only repository.go files may import dbgen
+  exclusions:
+    presets:
+      - comments
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters:
+          - mnd
+          - goconst
+          - funlen
+          - gosec

@@ -1,0 +1,39 @@
+GOLANGCI_LINT_VERSION := v2.15.0
+TOOL := go tool -modfile=tools/go.mod
+LINT := bin/golangci-lint
+
+.DEFAULT_GOAL := help
+.PHONY: help doctor fmt fmt-check lint test vuln check gen
+
+help: ## Show this list
+	@grep -E '^[a-zA-Z_./-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+
+doctor: ## Check Go, Docker and Docker Compose are installed and running
+	@command -v go >/dev/null || { echo "Go belum terpasang. Jalankan: brew install go"; exit 1; }
+	@command -v docker >/dev/null || { echo "Docker belum terpasang. Jalankan: brew install --cask docker"; exit 1; }
+	@docker compose version >/dev/null 2>&1 || { echo "Docker Compose tidak ditemukan. Update Docker Desktop ke versi terbaru."; exit 1; }
+	@docker info >/dev/null 2>&1 || { echo "Docker belum jalan. Buka Docker Desktop dulu, tunggu sampai ikon paus diam, lalu ulangi."; exit 1; }
+	@echo "OK: Go, Docker dan Docker Compose siap."
+
+$(LINT): ## Install golangci-lint into bin/ (pinned version)
+	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/$(GOLANGCI_LINT_VERSION)/install.sh | sh -s -- -b bin $(GOLANGCI_LINT_VERSION)
+
+fmt: $(LINT) ## Format code (gofumpt + goimports)
+	$(LINT) fmt
+
+fmt-check: $(LINT) ## Fail if any file is not formatted
+	@test -z "$$($(LINT) fmt --diff)" || { $(LINT) fmt --diff; echo "Ada file yang belum rapi. Jalankan: make fmt"; exit 1; }
+
+lint: $(LINT) ## Run golangci-lint
+	$(LINT) run ./...
+
+test: ## Run tests with the race detector
+	go test -race ./...
+
+vuln: ## Scan dependencies and stdlib with govulncheck
+	$(TOOL) govulncheck ./...
+
+check: fmt-check lint test vuln ## Format check, lint, tests, govulncheck (green before every commit)
+
+gen: ## Code generation (sqlc is added in a later task)
+	@:

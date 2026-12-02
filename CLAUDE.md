@@ -58,8 +58,8 @@ Targets marked (planned) are created by later tasks. Until then the command does
 
 | Target | What it does | Status |
 | --- | --- | --- |
-| `make help` | list targets | planned |
-| `make doctor` | check Docker, Go, tools are installed | planned |
+| `make help` | list targets | ready |
+| `make doctor` | check Docker, Go, tools are installed | ready |
 | `make setup` | install tools, create `.env`, start infra, migrate | planned |
 | `make dev` | infra plus api and worker with hot reload | planned |
 | `make infra` | only Postgres and Redis in Docker | planned |
@@ -67,9 +67,9 @@ Targets marked (planned) are created by later tasks. Until then the command does
 | `make migrate` | run migrations | planned |
 | `make migrate-new name=...` | create a new migration file | planned |
 | `make reset` | empty the DB, migrate, seed again | planned |
-| `make check` | fmt, lint, test, vuln (must be green before every commit) | planned |
-| `make fmt` | format code | planned |
-| `make lint` | golangci-lint | planned |
-| `make test` | tests | planned |
-| `make vuln` | govulncheck | planned |
-| `make gen` | sqlc and other code generation | planned |
+| `make check` | fmt, lint, test, vuln (must be green before every commit) | ready |
+| `make fmt` | format code | ready |
+| `make lint` | golangci-lint (installs `bin/golangci-lint` on first run) | ready |
+| `make test` | tests | ready |
+| `make vuln` | govulncheck | ready |
+| `make gen` | sqlc and other code generation | ready (empty until sqlc task) |
