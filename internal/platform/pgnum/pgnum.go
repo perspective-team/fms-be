@@ -44,6 +44,9 @@ func (r Real) MarshalJSON() ([]byte, error) {
 	if math.IsNaN(f) || math.IsInf(f, 0) {
 		return []byte("null"), nil
 	}
+	if f == 0 { // JSON.stringify(-0) is "0", Go would write "-0"
+		return []byte("0"), nil
+	}
 	return json.Marshal(f)
 }
 

@@ -54,6 +54,7 @@ func TestRealMarshalJSON(t *testing.T) {
 		"+Inf":    {pgnum.Real(math.Inf(1)), "null"},
 		"-Inf":    {pgnum.Real(math.Inf(-1)), "null"},
 		"integer": {pgnum.Real(5), "5"},
+		"-0":      {pgnum.Real(math.Copysign(0, -1)), "0"},
 	}
 	for name, c := range cases {
 		got, err := json.Marshal(struct {
