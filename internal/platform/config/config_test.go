@@ -19,6 +19,10 @@ func setRequired(t *testing.T) {
 
 func TestLoadDefaults(t *testing.T) {
 	setRequired(t)
+	// An empty value falls back to envDefault, so a dev shell cannot leak into this test.
+	for _, k := range []string{"HTTP_ADDR", "SITE_TZ", "LOG_LEVEL", "SHUTDOWN_TIMEOUT"} {
+		t.Setenv(k, "")
+	}
 
 	got, err := Load()
 	if err != nil {
@@ -38,21 +42,35 @@ func TestLoadDefaults(t *testing.T) {
 }
 
 func TestLoadMissingRequired(t *testing.T) {
-	t.Setenv("DATABASE_URL", "")
-	t.Setenv("REDIS_URL", testRedisURL)
+	for _, key := range []string{"DATABASE_URL", "REDIS_URL"} {
+		t.Run(key, func(t *testing.T) {
+			setRequired(t)
+			t.Setenv(key, "")
 
-	_, err := Load()
-	if err == nil || !strings.Contains(err.Error(), "DATABASE_URL") {
-		t.Errorf("Load() error = %v, want an error naming DATABASE_URL", err)
+			_, err := Load()
+			if err == nil || !strings.Contains(err.Error(), key) {
+				t.Errorf("Load() error = %v, want an error naming %s", err, key)
+			}
+		})
 	}
 }
 
-func TestLoadBadTZ(t *testing.T) {
-	setRequired(t)
-	t.Setenv("SITE_TZ", "Mars/Base")
+func TestLoadInvalid(t *testing.T) {
+	tests := []struct{ key, value string }{
+		{"SITE_TZ", "Mars/Base"},
+		{"LOG_LEVEL", "verbose"},
+		{"SHUTDOWN_TIMEOUT", "0s"},
+		{"SHUTDOWN_TIMEOUT", "-5s"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.key+"="+tc.value, func(t *testing.T) {
+			setRequired(t)
+			t.Setenv(tc.key, tc.value)
 
-	_, err := Load()
-	if err == nil || !strings.Contains(err.Error(), "SITE_TZ") {
-		t.Errorf("Load() error = %v, want an error naming SITE_TZ", err)
+			_, err := Load()
+			if err == nil || !strings.Contains(err.Error(), tc.key) {
+				t.Errorf("Load() error = %v, want an error naming %s", err, tc.key)
+			}
+		})
 	}
 }
