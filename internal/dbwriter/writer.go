@@ -2,8 +2,7 @@
 // plus batches for the telemetry trail and the hourly fuel totals. Flush runs before XACK, so a
 // stream entry is only acknowledged once everything derived from it is in the database.
 //
-// A Writer is used from the worker goroutine only; Flush calls are serialised, Enqueue and the Add
-// methods must not run while a Flush is in progress.
+// A Writer is used from the worker goroutine only (no locks); Flush calls are never concurrent.
 package dbwriter
 
 import (
@@ -15,12 +14,12 @@ import (
 	"log/slog"
 	"net"
 	"regexp"
-	"sync"
 	"syscall"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/puddle/v2"
 
 	"github.com/perspective-team/fms-be/internal/jsmath"
 )
@@ -28,14 +27,19 @@ import (
 const (
 	telemetryBatchSize = 2000
 	fuelFlushEvery     = 10 * time.Second
-	opTimeout          = 30 * time.Second // one job or one batch statement (CLAUDE.md rule 8)
-	isoMillis          = "2006-01-02T15:04:05.000Z"
+	opTimeout          = 30 * time.Second // client side: one job or one batch (CLAUDE.md rule 8)
+	// Server side, per statement inside a job or fuel transaction: the server aborts (and rolls back) before the
+	// client gives up, so nothing commits after the client stopped waiting. A job of several statements can still
+	// outlast opTimeout in total; then the client cancels and the connection is dropped, which also rolls back.
+	statementTimeout = opTimeout - 5*time.Second
+	isoMillis        = "2006-01-02T15:04:05.000Z"
 )
 
 // transientCode matches W:writer.ts isTransient: connection exceptions (08), serialization failure,
 // deadlock, insufficient resources such as too many connections (53), operator intervention such as
-// admin shutdown or "cannot connect now" (57P).
-var transientCode = regexp.MustCompile(`^(08|40001|40P01|53|57P)`)
+// admin shutdown or "cannot connect now" (57P). Two additions, both intended deviations: 57014 (query
+// cancelled, our own statement_timeout) and 25006 (read-only transaction, a failover in progress).
+var transientCode = regexp.MustCompile(`^(08|40001|40P01|53|57P|57014|25006)`)
 
 // IsTransient reports whether err is a temporary database problem (connection lost, restart, deadlock,
 // server full, timeout). Such a job or batch stays queued and is retried; any other error is logged and skipped.
@@ -53,7 +57,8 @@ func IsTransient(err error) bool {
 	case errors.Is(err, syscall.ECONNREFUSED), errors.Is(err, syscall.ECONNRESET),
 		errors.Is(err, syscall.ETIMEDOUT), errors.Is(err, syscall.EPIPE),
 		errors.Is(err, io.EOF), errors.Is(err, io.ErrUnexpectedEOF), errors.Is(err, net.ErrClosed),
-		errors.Is(err, context.DeadlineExceeded), errors.As(err, &dnsErr):
+		errors.Is(err, context.DeadlineExceeded), errors.As(err, &dnsErr),
+		errors.Is(err, pgconn.ErrConnClosed), errors.Is(err, puddle.ErrClosedPool), pgconn.SafeToRetry(err):
 		return true
 	case errors.As(err, &netErr):
 		return netErr.Timeout()
@@ -122,10 +127,10 @@ func (q *fuelQueue) add(k fuelKey, d FuelAgg) {
 
 // Writer is the serial DB writer.
 type Writer struct {
-	db  DB
-	log *slog.Logger
+	pool        *pgxpool.Pool
+	log         *slog.Logger
+	stmtTimeout time.Duration
 
-	flushMu       sync.Mutex
 	jobs          []namedJob
 	telemetry     []TelemetryRow
 	fuel          fuelQueue
@@ -135,7 +140,7 @@ type Writer struct {
 
 // New returns a Writer on pool.
 func New(pool *pgxpool.Pool, log *slog.Logger) *Writer {
-	return &Writer{db: pool, log: log, fuel: newFuelQueue(), stats: map[string]JobStat{}}
+	return &Writer{pool: pool, log: log, stmtTimeout: statementTimeout, fuel: newFuelQueue(), stats: map[string]JobStat{}}
 }
 
 // Enqueue adds a job; jobs run in enqueue order.
@@ -150,6 +155,8 @@ func (w *Writer) AddFuel(unitID string, hourStartMs int64, d FuelAgg) {
 }
 
 // Backlog is the number of queued jobs and telemetry rows (fuel totals are not counted, like the old writer).
+// Memory is unbounded while the database is down (like the old writer): the caller must stop reading the
+// stream while Flush keeps failing and Backlog stays high.
 func (w *Writer) Backlog() int { return len(w.jobs) + len(w.telemetry) }
 
 // Stats returns the live per-job counters for the progress log. The caller resets them (clear) after logging.
@@ -160,8 +167,6 @@ func (w *Writer) Stats() map[string]JobStat { return w.stats }
 // batch still queued (nothing after a failed job runs); the caller retries the whole Flush. Other errors
 // are logged and the job or batch is dropped. A cancelled ctx returns its error and keeps everything.
 func (w *Writer) Flush(ctx context.Context, force bool) error {
-	w.flushMu.Lock()
-	defer w.flushMu.Unlock()
 	if err := w.flushJobs(ctx); err != nil {
 		return err
 	}
@@ -184,7 +189,7 @@ func (w *Writer) flushJobs(ctx context.Context) error {
 		j := w.jobs[0]
 		start := time.Now()
 		opCtx, cancel := context.WithTimeout(ctx, opTimeout)
-		err := j.run(opCtx, w.db)
+		err := inTx(opCtx, w.pool, w.stmtTimeout, func(tx DB) error { return j.run(opCtx, tx) })
 		cancel()
 		if err != nil {
 			if stop(ctx, err) { // per unit order is kept: the failed job stays at the head
@@ -197,6 +202,7 @@ func (w *Writer) flushJobs(ctx context.Context) error {
 			st.Total += time.Since(start)
 			w.stats[j.name] = st
 		}
+		w.jobs[0] = namedJob{} // let the job closure be collected
 		w.jobs = w.jobs[1:]
 	}
 	return nil
@@ -228,7 +234,9 @@ func (w *Writer) flushTelemetry(ctx context.Context) error {
 				FuelOutLph: r.FuelOutLph, FuelTotalL: r.FuelTotalL, Payload: r.Payload, Hm: r.Hm,
 			}
 		}
-		err := w.writeBatch(ctx, rows, insertTelemetry)
+		err := w.writeBatch(ctx, rows, func(c context.Context, body json.RawMessage) error {
+			return insertTelemetry(c, w.pool, body) // DO NOTHING on conflict: safe to repeat, no transaction needed
+		})
 		if err != nil {
 			if stop(ctx, err) {
 				return fmt.Errorf("telemetry batch: %w", err)
@@ -264,7 +272,11 @@ func (w *Writer) flushFuel(ctx context.Context) error {
 			DistanceM: jsmath.Round(d.DistanceM),
 		}
 	}
-	err := w.writeBatch(ctx, rows, upsertFuelHourly)
+	// The upsert adds, so it must never commit after the client gave up: run it in a transaction
+	// the server aborts (statement_timeout) before the client timeout.
+	err := w.writeBatch(ctx, rows, func(c context.Context, body json.RawMessage) error {
+		return inTx(c, w.pool, w.stmtTimeout, func(tx DB) error { return upsertFuelHourly(c, tx, body) })
+	})
 	if stop(ctx, err) {
 		return fmt.Errorf("fuel batch: %w", err) // not stored: the totals stay queued
 	}
@@ -277,12 +289,13 @@ func (w *Writer) flushFuel(ctx context.Context) error {
 	return nil
 }
 
-func (w *Writer) writeBatch(ctx context.Context, rows any, write func(context.Context, DB, json.RawMessage) error) error {
+func (w *Writer) writeBatch(ctx context.Context, rows any, write func(context.Context, json.RawMessage) error) error {
+	// Rows hold no NaN or Inf (the stream parser rejects them), so Marshal cannot fail on them.
 	body, err := json.Marshal(rows)
 	if err != nil {
 		return fmt.Errorf("encode batch: %w", err)
 	}
 	opCtx, cancel := context.WithTimeout(ctx, opTimeout)
 	defer cancel()
-	return write(opCtx, w.db, body)
+	return write(opCtx, body)
 }

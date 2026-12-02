@@ -17,6 +17,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/puddle/v2"
 
 	"github.com/perspective-team/fms-be/internal/dbgen"
 	"github.com/perspective-team/fms-be/internal/dbwriter"
@@ -347,6 +348,85 @@ func TestDBDownThenBack(t *testing.T) {
 	}
 }
 
+// A job slower than the statement timeout is aborted by the server, so nothing it did is committed
+// and a retry cannot double it. The error is transient and the job stays queued.
+func TestSlowJobAbortedServerSide(t *testing.T) {
+	w, pool := newWriter(t)
+	w.SetStatementTimeout(300 * time.Millisecond)
+	w.Enqueue("slow", func(ctx context.Context, db dbgen.DBTX) error {
+		if _, err := db.Exec(ctx, `INSERT INTO telemetry (unit_id, ts, geom, speed_kmh) VALUES ($1, $2, ST_SetSRID(ST_MakePoint(1, 1), 4326), 1)`,
+			unitID, t0); err != nil {
+			return err
+		}
+		_, err := db.Exec(ctx, `SELECT pg_sleep(5)`)
+		return err
+	})
+	start := time.Now()
+	err := w.Flush(t.Context(), true)
+	if !dbwriter.IsTransient(err) {
+		t.Fatalf("Flush err = %v, want a transient error (57014)", err)
+	}
+	if time.Since(start) > 4*time.Second {
+		t.Errorf("Flush took %v, the server should have aborted after 300 ms", time.Since(start))
+	}
+	if got := count(t, pool, "telemetry"); got != 0 {
+		t.Errorf("telemetry rows = %d, want 0 (the aborted job must not be committed)", got)
+	}
+	if w.Backlog() != 1 {
+		t.Errorf("Backlog = %d, want 1", w.Backlog())
+	}
+}
+
+// Same guarantee for the additive fuel upsert: blocked by a table lock, aborted by the server,
+// totals kept; written once when the lock is gone.
+func TestFuelUpsertAbortedServerSide(t *testing.T) {
+	w, pool := newWriter(t)
+	w.SetStatementTimeout(300 * time.Millisecond)
+	w.AddFuel(unitID, t0.UnixMilli(), fuelOf(2, 0, 2, 5, 0, 0, 5, 10))
+
+	lock, err := pool.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = lock.Rollback(context.WithoutCancel(t.Context())) })
+	if _, err := lock.Exec(t.Context(), `LOCK TABLE fuel_hourly IN ACCESS EXCLUSIVE MODE`); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Flush(t.Context(), true); !dbwriter.IsTransient(err) {
+		t.Fatalf("Flush err = %v, want a transient error (57014)", err)
+	}
+	if err := lock.Rollback(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Flush(t.Context(), true); err != nil {
+		t.Fatal(err)
+	}
+	var in float64
+	if err := pool.QueryRow(t.Context(), `SELECT fuel_in_l FROM fuel_hourly`).Scan(&in); err != nil || in != 2 {
+		t.Errorf("fuel_in_l = %v (%v), want 2 written once", in, err)
+	}
+}
+
+// A closed pool must keep the queue (the caller retries), never drop the job as a data error.
+func TestClosedPoolKeepsQueue(t *testing.T) {
+	w, pool := newWriter(t)
+	ran := 0
+	w.Enqueue("job", func(context.Context, dbgen.DBTX) error { ran++; return nil })
+	w.AddTelemetry(telemetryRows(1)[0])
+	pool.Close()
+	if err := w.Flush(t.Context(), true); !dbwriter.IsTransient(err) {
+		t.Fatalf("Flush err = %v, want a transient error", err)
+	}
+	if w.Backlog() != 2 || ran != 0 {
+		t.Errorf("Backlog = %d, ran = %d, want 2 and 0", w.Backlog(), ran)
+	}
+}
+
+type retryableErr struct{}
+
+func (retryableErr) Error() string     { return "not sent" }
+func (retryableErr) SafeToRetry() bool { return true }
+
 func TestIsTransient(t *testing.T) {
 	dnsErr := &net.DNSError{Err: "no such host", IsTemporary: true}
 	dial := func(errno syscall.Errno) error {
@@ -371,6 +451,11 @@ func TestIsTransient(t *testing.T) {
 		{"server closed connection", fmt.Errorf("read: %w", io.ErrUnexpectedEOF), true},
 		{"eof", io.EOF, true},
 		{"deadline exceeded", fmt.Errorf("query: %w", context.DeadlineExceeded), true},
+		{"read only transaction (failover)", &pgconn.PgError{Code: "25006"}, true},
+		{"statement timeout 57014", &pgconn.PgError{Code: "57014"}, true},
+		{"safe to retry", fmt.Errorf("send: %w", retryableErr{}), true},
+		{"conn closed", fmt.Errorf("exec: %w", pgconn.ErrConnClosed), true},
+		{"pool closed", fmt.Errorf("acquire: %w", puddle.ErrClosedPool), true},
 		{"unique violation", &pgconn.PgError{Code: "23505"}, false},
 		{"numeric out of range", &pgconn.PgError{Code: "22003"}, false},
 		{"syntax error", &pgconn.PgError{Code: "42601"}, false},
