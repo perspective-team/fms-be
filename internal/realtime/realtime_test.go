@@ -1,0 +1,116 @@
+package realtime
+
+import (
+	"bytes"
+	"encoding/json"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/perspective-team/fms-be/internal/platform/testenv"
+	"github.com/perspective-team/fms-be/internal/testvec"
+)
+
+func TestChannelVectors(t *testing.T) {
+	goNames := map[string]any{
+		"StreamTelemetryRaw":       StreamTelemetryRaw,
+		"StreamOps":                StreamOps,
+		"StreamMaxLenTelemetryRaw": StreamMaxLenTelemetryRaw,
+		"StreamMaxLenOps":          StreamMaxLenOps,
+		"GroupWorker":              GroupWorker,
+		"StreamDataField":          StreamDataField,
+		"ChannelSimCommand":        ChannelSimCommand,
+		"ChannelWorkerCommand":     ChannelWorkerCommand,
+		"ChannelUIEvents":          ChannelUIEvents,
+		"ChannelUIUnit":            ChannelUIUnit("DT-01"),
+		"KeyLiveUnit":              KeyLiveUnit("DT-01"),
+		"KeyLiveSnapshot":          KeyLiveSnapshot,
+		"KeyLiveKpiShift":          KeyLiveKpiShift,
+		"KeySimClock":              KeySimClock,
+		"KeySimState":              KeySimState,
+		"KeyWorkerState":           KeyWorkerState,
+		"KeyTabletSeen":            KeyTabletSeen(12),
+		"KeyTabletPinFails":        KeyTabletPinFails("DT-01"),
+		"KeyAccessVersion":         KeyAccessVersion,
+		"KeyShiftSchedule":         KeyShiftSchedule,
+		"KeyShiftScheduleVersion":  KeyShiftScheduleVersion,
+		"KeySiteProfileJob":        KeySiteProfileJob,
+	}
+	seen := map[string]bool{}
+	testvec.Run(t, "channels", map[string]testvec.Handler{
+		"value": func(t *testing.T, in, out json.RawMessage) {
+			var v struct{ Name string }
+			testvec.Decode(t, in, &v)
+			seen[v.Name] = true
+			got, ok := goNames[v.Name]
+			if !ok {
+				t.Fatalf("no Go name %s", v.Name)
+			}
+			gb, err := json.Marshal(got)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(gb, out) {
+				t.Errorf("%s = %s, want %s", v.Name, gb, out)
+			}
+		},
+	})
+	for name := range goNames {
+		if !seen[name] {
+			t.Errorf("Go name %s has no TS case", name)
+		}
+	}
+	// live:* is Go-only (SCAN pattern for the live:unit:* keys); it must still match them.
+	if KeyLivePattern != "live:*" {
+		t.Errorf("KeyLivePattern = %q", KeyLivePattern)
+	}
+}
+
+func TestPublishBothChannels(t *testing.T) {
+	rdb := testenv.Redis(t)
+	ctx := t.Context()
+	sub := rdb.Subscribe(ctx, ChannelUIEvents, ChannelUIUnit("DT-01"))
+	t.Cleanup(func() { _ = sub.Close() })
+	if _, err := sub.Receive(ctx); err != nil { // first subscribe confirmation
+		t.Fatal(err)
+	}
+	if _, err := sub.Receive(ctx); err != nil { // second subscribe confirmation
+		t.Fatal(err)
+	}
+
+	// Pub/sub ignores the DB index, so other test runs on the same Redis may publish here too:
+	// a per-run nonce in the payload tells our messages apart.
+	nonce := strconv.FormatInt(time.Now().UnixNano(), 10)
+	ev := Event{Type: "zone", Data: map[string]string{"unitId": "DT-01", "kind": "<enter>", "n": nonce}}
+	if err := Publish(ctx, rdb, ev, "DT-01"); err != nil {
+		t.Fatal(err)
+	}
+	if err := Publish(ctx, rdb, ev, ""); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{ChannelUIEvents, ChannelUIUnit("DT-01"), ChannelUIEvents}
+	payload := `{"type":"zone","data":{"kind":"<enter>","n":"` + nonce + `","unitId":"DT-01"}}`
+	var got []string
+	ch := sub.Channel()
+	timeout := time.After(2 * time.Second)
+	for len(got) < len(want)+1 {
+		select {
+		case m := <-ch:
+			if !strings.Contains(m.Payload, nonce) {
+				continue
+			}
+			if m.Payload != payload {
+				t.Errorf("payload %s, want %s", m.Payload, payload)
+			}
+			got = append(got, m.Channel)
+		case <-timeout:
+			if !slices.Equal(got, want) {
+				t.Errorf("channels %v, want %v", got, want)
+			}
+			return
+		}
+	}
+	t.Errorf("channels %v, want %v", got, want)
+}
