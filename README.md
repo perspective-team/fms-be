@@ -53,7 +53,7 @@ Kosongkan database di `DATABASE_URL`, lalu migrasi lagi. Data di database itu hi
 make check
 ```
 
-Cek format, lint, tes, dan celah keamanan. Harus hijau sebelum commit. Git hook yang dipasang `make setup` menjalankan cek format dan lint otomatis sebelum commit, dan menolak pesan commit yang bukan bentuk `tipe(scope): pesan` atau yang memuat atribusi Claude.
+Cek format, lint, tes, dan celah keamanan. Harus hijau sebelum commit. Git hook yang dipasang `make setup` menjalankan cek format dan lint otomatis sebelum commit, dan menolak pesan commit yang bukan bentuk `tipe(scope): pesan` (pesan `Merge ...`, `Revert "...`, `fixup!` dan `squash!` tetap boleh) atau yang memuat atribusi Claude.
 
 ## Catatan `.env`
 

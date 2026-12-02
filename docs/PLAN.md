@@ -6,7 +6,7 @@ Tiap fase punya gerbang. Fase berikutnya mulai setelah gerbang lulus. Sumber: `d
 | --- | --- | --- | --- |
 | 0 | Repo, `make setup`, `make dev`, CI, Docker image, config, logging, apperr, kerangka Huma | Clone baru: `make setup` lalu `make dev` jalan; `make check` hijau | [plans/2026-12-02-phase-0-1-foundation.md](superpowers/plans/2026-12-02-phase-0-1-foundation.md) |
 | 1 | Kerangka parity harness yang jalan terhadap backend lama | Harness merekam respons lama untuk 10 handler contoh | [plans/2026-12-02-phase-0-1-foundation.md](superpowers/plans/2026-12-02-phase-0-1-foundation.md) |
-| 2 | Migrasi, TimescaleDB, sqlc, seed (bka, wbn), `mining`/`shift`/`geo` | Semua test vector hasil ekspor lulus | belum ditulis |
+| 2 | Migrasi, TimescaleDB, sqlc, seed (bka, wbn), `mining`/`shift`/`geo` | Semua test vector hasil ekspor lulus | [plans/2026-12-03-phase-2-data-domain.md](superpowers/plans/2026-12-03-phase-2-data-domain.md) |
 | 3 | Pipeline worker dan detektor | Parity replay worker lulus; `sim-check` cocok | belum ditulis |
 | 4 | Auth, SSE hub, endpoint tablet, `openapi.json` untuk Bang Kholil | Handler tablet 100% parity | belum ditulis |
 | 5 | Domain sisanya (dispatch, alerts, breakdowns, chat, fuel, production, safety, reports + Excel, site editor, master, settings, access, activity, demo) | 150 dari 150 handler lulus parity | belum ditulis |
