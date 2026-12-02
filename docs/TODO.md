@@ -11,18 +11,17 @@ Tidak ada yang memblokir gerbang. Kerjakan di putaran hardening akhir Fase 2 ata
 - [ ] `internal/geo`: tambah penjaga margin ambang di vector `describe` (titik tepat di batas 0,05 km, 5 m, `onRoad`, 450 m, 60 m bisa berbalik karena beda `sin`, `cos`, `atan2` Go lawan V8; belum pernah terlihat). Opsional: checksum `cum` untuk rute WBN di `graph.json` (sekarang hanya 37 rute site yang punya `cum` penuh).
 - [ ] `internal/geo`: `GeofenceIndex.Load` tidak aman dipanggil bersamaan dengan pembaca; saat worker memuat ulang geofence, bangun indeks baru lalu tukar lewat `atomic.Pointer`.
 - [ ] `internal/shift`: `Plan` memakai `Field ""` untuk "tidak ada field" dan `WorkWindowEnd` memberi alasan sebagai string; jadikan enum bertipe. Konstanta status kehadiran bisa diberi awalan `Attendance*` (opsional).
-- [ ] `internal/migrate/river.go`: kunci advisory memegang satu koneksi; kalau `pool_max_conns=1`, River butuh koneksi kedua dan macet sampai konteks habis. Jaga pool minimal 2 untuk jalur migrate.
 - [ ] `tools/seeddump/seeddump.sh`: pemeriksaan drift mengabaikan file untracked di `packages/shared` dan `packages/domain`; nama project compose bisa ditimpa `.env` (tambah `-p fms-be`); tambah `trap` untuk `INT` dan `TERM`.
 - [ ] `internal/seed`: pesan kegagalan sesudah commit (akun developer, ANALYZE) belum punya tes untuk jalur ANALYZE; tiap blok `COPY` ditampung di memori (terbesar sekitar 20 MB tidak terkompresi, ada komentar `shortcut:`).
 - [ ] `testdata/vectors` dan `db/fixtures`: ukuran vector 20 MB lebih (geo 5,7, shift-rules 4,7, graph 3,4, sta-location 2,6, shift 1,9). Kalau repo terasa berat, potong varian `±1e-9` lon di `geo.json` dan sapuan sesi 20 menit di `shift-rules.json`. Tanyakan Abel dulu.
 - [ ] Q-P2-4: bit-sama lewat `cos` dan `atan2` (port fdlibm) hanya dikerjakan kalau satu vector membalik keluaran diskret (label, kode, status).
 - [ ] Setelah `feat/wbn-adt-exc-only` di-merge ke `dev`, buat ulang fixture dengan `tools/seeddump/seeddump.sh <repo-lama> wbn` (Q-P2-3). Satu perintah, hasil fixture dan `rows` berubah.
 
-- [ ] `internal/migrate/migrate_test.go:27` (`freshDB`): jadikan `testenv` bersama, dengan template database yang sudah termigrasi lalu `CREATE DATABASE ... TEMPLATE`, supaya tiap tes cepat dan terisolasi.
+- [ ] `internal/migrate/migratetest/migratetest.go:24` (`FreshDB`): jadikan `testenv` bersama, dengan template database yang sudah termigrasi lalu `CREATE DATABASE ... TEMPLATE`, supaya tiap tes cepat dan terisolasi.
 - [ ] `internal/platform/testenv/testenv.go:37` (`Redis`): beri prefix key per tes, karena sekarang semua tes berbagi Redis DB 15 dan bisa saling ganggu kalau jalan paralel.
 - [ ] `internal/migrate/migrate_test.go`: sapu database sisa `fms_mig_*` yang tertinggal kalau tes mati di tengah.
 - [ ] `parity/README.md` dan `cmd/parity`: jalankan parity ke satu instance backend lama khusus tes, bukan ke demo, karena login dan percobaan salah menambah baris di log aktivitas demo.
-- [ ] `internal/migrate/migrate_test.go:102`: `t.Cleanup` dipanggil dari goroutine accept; pindahkan supaya cleanup hanya jalan dari goroutine tes.
+- [ ] `internal/migrate/migrate_test.go:72`: `t.Cleanup` dipanggil dari goroutine accept; pindahkan supaya cleanup hanya jalan dari goroutine tes.
 
 ## Fase 3 (worker dan detektor)
 
@@ -47,8 +46,9 @@ Di kasus ini kode lama melempar error atau berputar selamanya, Go mengembalikan 
 
 Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan ini sudah dites di sisi domain tapi belum ada pemanggilnya:
 
-- [ ] Lapisan respons: waktu dikirim UTC dengan tepat 3 digit milidetik dan `Z`, seperti `toISOString` JS (`t.UTC().Format("2006-01-02T15:04:05.000Z")`). pgx mengembalikan `timestamptz` di zona lokal proses, dan `time.Time` Go menulis `RFC3339Nano` (`...T10:00:00Z`, tanpa `.000`). Termasuk `shift.Info` dan `shift.VersionWire`.
-- [ ] Lapisan respons: normalisasi float `-0` jadi `0` di mana-mana (Go menulis `-0`, JS menulis `0`). `pgnum.Real` sudah melakukannya untuk kolom dari sqlc; float di struct domain (`mining`, `geo`) belum.
+- [ ] Lapisan respons: tag `json` pada tipe domain (`geo`, `shift`, `mining`) hanya ada untuk membaca vector tes. Respons API dan UI dibentuk lewat DTO handler dan encoder respons yang cocok dengan JS, bukan dengan meng-encode tipe domain langsung.
+- [ ] Lapisan respons: waktu dikirim UTC dengan tepat 3 digit milidetik dan `Z`, seperti `toISOString` JS (`t.UTC().Format("2006-01-02T15:04:05.000Z")`). pgx mengembalikan `timestamptz` di zona lokal proses, dan `time.Time` Go menulis `RFC3339Nano` (`...T10:00:00Z`, tanpa `.000`). `shift.Info` sudah punya `MarshalJSON` yang melakukannya (dites); `shift.VersionWire` sudah berupa string; tipe lain pakai encoder respons.
+- [ ] Lapisan respons: normalisasi float `-0` jadi `0` dan `NaN`/`Infinity` jadi `null` di mana-mana (Go menulis `-0` dan gagal meng-encode NaN, JS menulis `0` dan `null`). `pgnum.Real` (kolom `float4`) sudah melakukannya; kolom `numeric` dipetakan ke `float64` biasa oleh sqlc, jadi `numeric` NaN/Infinity harus di-encode sebagai `null` di sini. Float di struct domain (`mining`, `geo`) belum.
 - [ ] Lapisan respons: `shift.Plan.Field` kosong (`""`) harus jadi JSON `null`, bukan string kosong.
 - [ ] Lapisan respons: `-infinity` dari Postgres (misal `shift_schedule.effective_from`) dipetakan ke nilai yang dikirim endpoint lama (kemungkinan `null`; cek di backend lama). `pgnum.Date` menolak tanggal tak hingga, jadi jangan lewat `pgnum.Date`.
 - [ ] Loader jadwal shift (repository): potong waktu versi (`effective_from`, `transition_start`) ke milidetik sebelum membangun `shift.Version` (Postgres punya mikrodetik, `Date` JS hanya milidetik), dan petakan `-infinity` pgx ke `shift.Origin`.
@@ -84,7 +84,7 @@ Catatan cutover TimescaleDB (dari Task 1 Fase 2). Latih sekali di salinan data s
 - [ ] `down` migrasi hanya mendekompres dan mematikan columnstore; menjadikan tabel hypertable tidak bisa dibalik, dan mendekompres tabel besar butuh disk sementara. Rencana rollback cutover harus pakai restore dump, bukan `down`.
 - [ ] Belum dites: restore dump telemetri besar dengan `migrate_data => true`, dan job kebijakan yang jalan sendiri di latar belakang (di tes dipanggil `convert_to_columnstore` manual).
 - [ ] `fmsctl seed` memakai `TRUNCATE` (kunci `ACCESS EXCLUSIVE`) dan `session_replication_role = replica` (butuh superuser). Jangan jalankan terhadap database yang api atau worker-nya sedang hidup; pakai hanya di database dev atau demo.
-- [ ] Image `fms-be` sudah membawa `/app/db/fixtures` dan `WORKDIR /app`; seed dari image server: `docker run --rm -e DATABASE_URL=... IMAGE /app/fmsctl seed --profile wbn` (data di server hilang). Jadwalkan hanya setelah ada keputusan Abel untuk server.
+- [ ] Image `fms-be` sudah membawa `/app/db/fixtures` dan `WORKDIR /app`; seed dari image server: `docker run --rm -e DATABASE_URL=... IMAGE /app/fmsctl seed --profile wbn --yes` (data di server hilang; tanpa `--yes` seed menolak host selain `127.0.0.1`, `localhost`, `db`). Jadwalkan hanya setelah ada keputusan Abel untuk server.
 
 ## Diterima, tidak diubah
 

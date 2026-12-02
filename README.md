@@ -48,7 +48,7 @@ make seed
 make seed PROFILE=wbn
 ```
 
-Isi database dari fixture (`db/fixtures/bka.sql.gz` atau `wbn.sql.gz`, data site tambang dan histori 30 hari). **Data lama di semua tabel itu hilang** (termasuk `telemetry`). Tanpa `PROFILE` dipakai profil yang tersimpan di database, kalau belum ada `bka`. Semua tanggal digeser kelipatan hari penuh supaya data terbaru jatuh di hari ini. Isi `DEVELOPER_PASSWORD` di `.env` (minimal 12 karakter) kalau mau akun `developer` ikut dibuat; kalau kosong dilewati dengan pesan. Yang tidak boleh: `make seed` ke database yang sedang dipakai api, karena `TRUNCATE` menahan semua query sampai selesai. Hanya mengisi kalau kosong: `go run ./cmd/fmsctl seed --if-empty` (itu yang dipakai `make setup`).
+Isi database dari fixture (`db/fixtures/bka.sql.gz` atau `wbn.sql.gz`, data site tambang dan histori 30 hari). **Data lama di semua tabel itu hilang** (termasuk `telemetry`). Tanpa `PROFILE` dipakai profil yang tersimpan di database, kalau belum ada `bka`. Semua tanggal digeser kelipatan hari penuh supaya data terbaru jatuh di hari ini. Isi `DEVELOPER_PASSWORD` di `.env` (minimal 12 karakter) kalau mau akun `developer` ikut dibuat; kalau kosong dilewati dengan pesan. Yang tidak boleh: `make seed` ke database yang sedang dipakai api, karena `TRUNCATE` menahan semua query sampai selesai. Hanya mengisi kalau kosong: `go run ./cmd/fmsctl seed --if-empty` (itu yang dipakai `make setup`). Seed menolak database di komputer lain (host selain `127.0.0.1`, `localhost`, `::1`, `db`) kecuali ditambah `--yes`, dan menolak fixture yang profil di headernya beda dengan yang diminta.
 
 ```bash
 make reset
@@ -61,7 +61,7 @@ make gen
 make gen-check
 ```
 
-`make gen` membuat ulang kode Go dari query SQL di `db/queries` (sqlc, hasilnya di `internal/dbgen`, jangan diedit tangan). `make gen-check` gagal kalau kode itu belum di-generate; sudah ikut `make check` dan CI.
+`make gen` membuat ulang kode Go dari query SQL di `db/queries` (sqlc, hasilnya di `internal/dbgen`, jangan diedit tangan). `make gen-check` gagal kalau kode itu belum di-generate; sudah ikut `make check` dan CI. `make fma-check` membangun kode untuk arm64 dan gagal kalau ada instruksi gabungan kali-tambah (hasil hitungan bisa beda bit dengan JS); juga ikut `make check` dan CI.
 
 ```bash
 make check
