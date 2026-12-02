@@ -22,6 +22,7 @@ const (
 // Round is JS Math.round: ties go toward +Infinity, and a zero result keeps the sign of x.
 // Go math.Round differs for negative ties, and floor(x+0.5) is wrong for 0.49999999999999994.
 func Round(x float64) float64 {
+	x = float64(x) // explicit conversion rounds: stops arm64 fusing a caller's a*b into x-f below
 	f := math.Floor(x)
 	if x-f >= half {
 		f++
@@ -73,6 +74,7 @@ func ToFixed(x float64, digits int) string {
 // Infinity beats NaN, then the values are scaled by the largest and summed with Kahan
 // compensation. It can differ from Go math.Hypot in the last bit.
 func Hypot(a, b float64) float64 {
+	a, b = float64(a), float64(b) // explicit conversion rounds: no FMA fusion with a caller's product
 	vals := [2]float64{a, b}
 	hasNaN := false
 	maxAbs := 0.0

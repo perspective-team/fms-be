@@ -16,6 +16,14 @@ func TestVectors(t *testing.T) {
 			testvec.Decode(t, out, &want)
 			testvec.Exact(t, "round", float64(want), Round(float64(i.X)))
 		},
+		// a and b come from the decoded JSON, so the compiler cannot fold the product.
+		"roundProduct": func(t *testing.T, in, out json.RawMessage) {
+			var i struct{ A, B testvec.Num }
+			var want testvec.Num
+			testvec.Decode(t, in, &i)
+			testvec.Decode(t, out, &want)
+			testvec.Exact(t, "roundProduct", float64(want), Round(float64(i.A)*float64(i.B)))
+		},
 		"toFixed": func(t *testing.T, in, out json.RawMessage) {
 			var i struct {
 				X      testvec.Num

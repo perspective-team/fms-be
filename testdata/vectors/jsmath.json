@@ -127,6 +127,2814 @@
       "out": "-Infinity"
     },
     {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #0 5.05 10",
+      "in": {
+        "a": 5.05,
+        "b": 10
+      },
+      "out": 51
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #1 1.005 1000",
+      "in": {
+        "a": 1.005,
+        "b": 1000
+      },
+      "out": 1005
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #2 2.675 100",
+      "in": {
+        "a": 2.675,
+        "b": 100
+      },
+      "out": 268
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #3 1.015 100",
+      "in": {
+        "a": 1.015,
+        "b": 100
+      },
+      "out": 101
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #4 8.345 100",
+      "in": {
+        "a": 8.345,
+        "b": 100
+      },
+      "out": 835
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #5 0.285 100",
+      "in": {
+        "a": 0.285,
+        "b": 100
+      },
+      "out": 28
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #6 4.35 100",
+      "in": {
+        "a": 4.35,
+        "b": 100
+      },
+      "out": 435
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #7 1.45 10",
+      "in": {
+        "a": 1.45,
+        "b": 10
+      },
+      "out": 15
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #8 2.5 2",
+      "in": {
+        "a": 2.5,
+        "b": 2
+      },
+      "out": 5
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #9 -5.05 10",
+      "in": {
+        "a": -5.05,
+        "b": 10
+      },
+      "out": -50
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #10 -1.005 1000",
+      "in": {
+        "a": -1.005,
+        "b": 1000
+      },
+      "out": -1005
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #11 12.345 100",
+      "in": {
+        "a": 12.345,
+        "b": 100
+      },
+      "out": 1235
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #12 1.17 10",
+      "in": {
+        "a": 1.17,
+        "b": 10
+      },
+      "out": 12
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #13 6.196 100",
+      "in": {
+        "a": 6.196,
+        "b": 100
+      },
+      "out": 620
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #14 97.691 1000",
+      "in": {
+        "a": 97.691,
+        "b": 1000
+      },
+      "out": 97691
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #15 69.903 10",
+      "in": {
+        "a": 69.903,
+        "b": 10
+      },
+      "out": 699
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #16 52.145 100",
+      "in": {
+        "a": 52.145,
+        "b": 100
+      },
+      "out": 5215
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #17 40.552 1000",
+      "in": {
+        "a": 40.552,
+        "b": 1000
+      },
+      "out": 40552
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #18 46.623 10",
+      "in": {
+        "a": 46.623,
+        "b": 10
+      },
+      "out": 466
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #19 23.993 100",
+      "in": {
+        "a": 23.993,
+        "b": 100
+      },
+      "out": 2399
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #20 55.333 1000",
+      "in": {
+        "a": 55.333,
+        "b": 1000
+      },
+      "out": 55333
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #21 72.982 10",
+      "in": {
+        "a": 72.982,
+        "b": 10
+      },
+      "out": 730
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #22 25.782 100",
+      "in": {
+        "a": 25.782,
+        "b": 100
+      },
+      "out": 2578
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #23 15.595 1000",
+      "in": {
+        "a": 15.595,
+        "b": 1000
+      },
+      "out": 15595
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #24 76.409 10",
+      "in": {
+        "a": 76.409,
+        "b": 10
+      },
+      "out": 764
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #25 51.84 100",
+      "in": {
+        "a": 51.84,
+        "b": 100
+      },
+      "out": 5184
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #26 19.714 1000",
+      "in": {
+        "a": 19.714,
+        "b": 1000
+      },
+      "out": 19714
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #27 36.796 10",
+      "in": {
+        "a": 36.796,
+        "b": 10
+      },
+      "out": 368
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #28 29.325 100",
+      "in": {
+        "a": 29.325,
+        "b": 100
+      },
+      "out": 2933
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #29 53.474 1000",
+      "in": {
+        "a": 53.474,
+        "b": 1000
+      },
+      "out": 53474
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #30 29.633 10",
+      "in": {
+        "a": 29.633,
+        "b": 10
+      },
+      "out": 296
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #31 97.795 100",
+      "in": {
+        "a": 97.795,
+        "b": 100
+      },
+      "out": 9780
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #32 24.753 1000",
+      "in": {
+        "a": 24.753,
+        "b": 1000
+      },
+      "out": 24753
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #33 87.778 10",
+      "in": {
+        "a": 87.778,
+        "b": 10
+      },
+      "out": 878
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #34 19.079 100",
+      "in": {
+        "a": 19.079,
+        "b": 100
+      },
+      "out": 1908
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #35 14.366 1000",
+      "in": {
+        "a": 14.366,
+        "b": 1000
+      },
+      "out": 14366
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #36 15.464 10",
+      "in": {
+        "a": 15.464,
+        "b": 10
+      },
+      "out": 155
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #37 29.095 100",
+      "in": {
+        "a": 29.095,
+        "b": 100
+      },
+      "out": 2910
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #38 54.79 1000",
+      "in": {
+        "a": 54.79,
+        "b": 1000
+      },
+      "out": 54790
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #39 76.187 10",
+      "in": {
+        "a": 76.187,
+        "b": 10
+      },
+      "out": 762
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #40 7.452 100",
+      "in": {
+        "a": 7.452,
+        "b": 100
+      },
+      "out": 745
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #41 91.294 1000",
+      "in": {
+        "a": 91.294,
+        "b": 1000
+      },
+      "out": 91294
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #42 55.371 10",
+      "in": {
+        "a": 55.371,
+        "b": 10
+      },
+      "out": 554
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #43 62.162 100",
+      "in": {
+        "a": 62.162,
+        "b": 100
+      },
+      "out": 6216
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #44 68.009 1000",
+      "in": {
+        "a": 68.009,
+        "b": 1000
+      },
+      "out": 68009
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #45 96.599 10",
+      "in": {
+        "a": 96.599,
+        "b": 10
+      },
+      "out": 966
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #46 62.438 100",
+      "in": {
+        "a": 62.438,
+        "b": 100
+      },
+      "out": 6244
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #47 92.12 1000",
+      "in": {
+        "a": 92.12,
+        "b": 1000
+      },
+      "out": 92120
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #48 82.763 10",
+      "in": {
+        "a": 82.763,
+        "b": 10
+      },
+      "out": 828
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #49 3.998 100",
+      "in": {
+        "a": 3.998,
+        "b": 100
+      },
+      "out": 400
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #50 17.494 1000",
+      "in": {
+        "a": 17.494,
+        "b": 1000
+      },
+      "out": 17494
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #51 35.698 10",
+      "in": {
+        "a": 35.698,
+        "b": 10
+      },
+      "out": 357
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #52 42.532 100",
+      "in": {
+        "a": 42.532,
+        "b": 100
+      },
+      "out": 4253
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #53 2.018 1000",
+      "in": {
+        "a": 2.018,
+        "b": 1000
+      },
+      "out": 2018
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #54 8.811 10",
+      "in": {
+        "a": 8.811,
+        "b": 10
+      },
+      "out": 88
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #55 76.802 100",
+      "in": {
+        "a": 76.802,
+        "b": 100
+      },
+      "out": 7680
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #56 36.897 1000",
+      "in": {
+        "a": 36.897,
+        "b": 1000
+      },
+      "out": 36897
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #57 42.672 10",
+      "in": {
+        "a": 42.672,
+        "b": 10
+      },
+      "out": 427
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #58 46.866 100",
+      "in": {
+        "a": 46.866,
+        "b": 100
+      },
+      "out": 4687
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #59 94.622 1000",
+      "in": {
+        "a": 94.622,
+        "b": 1000
+      },
+      "out": 94622
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #60 70.328 10",
+      "in": {
+        "a": 70.328,
+        "b": 10
+      },
+      "out": 703
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #61 68.83 100",
+      "in": {
+        "a": 68.83,
+        "b": 100
+      },
+      "out": 6883
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #62 33.065 1000",
+      "in": {
+        "a": 33.065,
+        "b": 1000
+      },
+      "out": 33065
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #63 35.633 10",
+      "in": {
+        "a": 35.633,
+        "b": 10
+      },
+      "out": 356
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #64 13.879 100",
+      "in": {
+        "a": 13.879,
+        "b": 100
+      },
+      "out": 1388
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #65 13.329 1000",
+      "in": {
+        "a": 13.329,
+        "b": 1000
+      },
+      "out": 13329
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #66 91.303 10",
+      "in": {
+        "a": 91.303,
+        "b": 10
+      },
+      "out": 913
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #67 32.243 100",
+      "in": {
+        "a": 32.243,
+        "b": 100
+      },
+      "out": 3224
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #68 19.038 1000",
+      "in": {
+        "a": 19.038,
+        "b": 1000
+      },
+      "out": 19038
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #69 63.221 10",
+      "in": {
+        "a": 63.221,
+        "b": 10
+      },
+      "out": 632
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #70 33.677 100",
+      "in": {
+        "a": 33.677,
+        "b": 100
+      },
+      "out": 3368
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #71 4.363 1000",
+      "in": {
+        "a": 4.363,
+        "b": 1000
+      },
+      "out": 4363
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #72 68.425 10",
+      "in": {
+        "a": 68.425,
+        "b": 10
+      },
+      "out": 684
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #73 92.137 100",
+      "in": {
+        "a": 92.137,
+        "b": 100
+      },
+      "out": 9214
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #74 54.787 1000",
+      "in": {
+        "a": 54.787,
+        "b": 1000
+      },
+      "out": 54787
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #75 82.658 10",
+      "in": {
+        "a": 82.658,
+        "b": 10
+      },
+      "out": 827
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #76 65.524 100",
+      "in": {
+        "a": 65.524,
+        "b": 100
+      },
+      "out": 6552
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #77 91.988 1000",
+      "in": {
+        "a": 91.988,
+        "b": 1000
+      },
+      "out": 91988
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #78 11.704 10",
+      "in": {
+        "a": 11.704,
+        "b": 10
+      },
+      "out": 117
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #79 52.993 100",
+      "in": {
+        "a": 52.993,
+        "b": 100
+      },
+      "out": 5299
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #80 64.917 1000",
+      "in": {
+        "a": 64.917,
+        "b": 1000
+      },
+      "out": 64917
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #81 89.106 10",
+      "in": {
+        "a": 89.106,
+        "b": 10
+      },
+      "out": 891
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #82 96.05 100",
+      "in": {
+        "a": 96.05,
+        "b": 100
+      },
+      "out": 9605
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #83 83.796 1000",
+      "in": {
+        "a": 83.796,
+        "b": 1000
+      },
+      "out": 83796
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #84 59.423 10",
+      "in": {
+        "a": 59.423,
+        "b": 10
+      },
+      "out": 594
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #85 96.387 100",
+      "in": {
+        "a": 96.387,
+        "b": 100
+      },
+      "out": 9639
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #86 96.751 1000",
+      "in": {
+        "a": 96.751,
+        "b": 1000
+      },
+      "out": 96751
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #87 54.857 10",
+      "in": {
+        "a": 54.857,
+        "b": 10
+      },
+      "out": 549
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #88 81.852 100",
+      "in": {
+        "a": 81.852,
+        "b": 100
+      },
+      "out": 8185
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #89 0.57 1000",
+      "in": {
+        "a": 0.57,
+        "b": 1000
+      },
+      "out": 570
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #90 51.607 10",
+      "in": {
+        "a": 51.607,
+        "b": 10
+      },
+      "out": 516
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #91 32.806 100",
+      "in": {
+        "a": 32.806,
+        "b": 100
+      },
+      "out": 3281
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #92 72.427 1000",
+      "in": {
+        "a": 72.427,
+        "b": 1000
+      },
+      "out": 72427
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #93 54.95 10",
+      "in": {
+        "a": 54.95,
+        "b": 10
+      },
+      "out": 550
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #94 75.542 100",
+      "in": {
+        "a": 75.542,
+        "b": 100
+      },
+      "out": 7554
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #95 97.693 1000",
+      "in": {
+        "a": 97.693,
+        "b": 1000
+      },
+      "out": 97693
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #96 55.755 10",
+      "in": {
+        "a": 55.755,
+        "b": 10
+      },
+      "out": 558
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #97 82.316 100",
+      "in": {
+        "a": 82.316,
+        "b": 100
+      },
+      "out": 8232
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #98 42.999 1000",
+      "in": {
+        "a": 42.999,
+        "b": 1000
+      },
+      "out": 42999
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #99 64.235 10",
+      "in": {
+        "a": 64.235,
+        "b": 10
+      },
+      "out": 642
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #100 73.855 100",
+      "in": {
+        "a": 73.855,
+        "b": 100
+      },
+      "out": 7386
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #101 55.17 1000",
+      "in": {
+        "a": 55.17,
+        "b": 1000
+      },
+      "out": 55170
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #102 31.238 10",
+      "in": {
+        "a": 31.238,
+        "b": 10
+      },
+      "out": 312
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #103 23.684 100",
+      "in": {
+        "a": 23.684,
+        "b": 100
+      },
+      "out": 2368
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #104 0.931 1000",
+      "in": {
+        "a": 0.931,
+        "b": 1000
+      },
+      "out": 931
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #105 2.407 10",
+      "in": {
+        "a": 2.407,
+        "b": 10
+      },
+      "out": 24
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #106 94.34 100",
+      "in": {
+        "a": 94.34,
+        "b": 100
+      },
+      "out": 9434
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #107 83.337 1000",
+      "in": {
+        "a": 83.337,
+        "b": 1000
+      },
+      "out": 83337
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #108 63.06 10",
+      "in": {
+        "a": 63.06,
+        "b": 10
+      },
+      "out": 631
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #109 1.44 100",
+      "in": {
+        "a": 1.44,
+        "b": 100
+      },
+      "out": 144
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #110 61.89 1000",
+      "in": {
+        "a": 61.89,
+        "b": 1000
+      },
+      "out": 61890
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #111 59.49 10",
+      "in": {
+        "a": 59.49,
+        "b": 10
+      },
+      "out": 595
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #112 71.685 100",
+      "in": {
+        "a": 71.685,
+        "b": 100
+      },
+      "out": 7169
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #113 99.486 1000",
+      "in": {
+        "a": 99.486,
+        "b": 1000
+      },
+      "out": 99486
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #114 27.8 10",
+      "in": {
+        "a": 27.8,
+        "b": 10
+      },
+      "out": 278
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #115 98.628 100",
+      "in": {
+        "a": 98.628,
+        "b": 100
+      },
+      "out": 9863
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #116 64.997 1000",
+      "in": {
+        "a": 64.997,
+        "b": 1000
+      },
+      "out": 64997
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #117 80.492 10",
+      "in": {
+        "a": 80.492,
+        "b": 10
+      },
+      "out": 805
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #118 62.44 100",
+      "in": {
+        "a": 62.44,
+        "b": 100
+      },
+      "out": 6244
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #119 83.014 1000",
+      "in": {
+        "a": 83.014,
+        "b": 1000
+      },
+      "out": 83014
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #120 13.906 10",
+      "in": {
+        "a": 13.906,
+        "b": 10
+      },
+      "out": 139
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #121 99.42 100",
+      "in": {
+        "a": 99.42,
+        "b": 100
+      },
+      "out": 9942
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #122 50.693 1000",
+      "in": {
+        "a": 50.693,
+        "b": 1000
+      },
+      "out": 50693
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #123 56.689 10",
+      "in": {
+        "a": 56.689,
+        "b": 10
+      },
+      "out": 567
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #124 16.088 100",
+      "in": {
+        "a": 16.088,
+        "b": 100
+      },
+      "out": 1609
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #125 39.617 1000",
+      "in": {
+        "a": 39.617,
+        "b": 1000
+      },
+      "out": 39617
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #126 21.067 10",
+      "in": {
+        "a": 21.067,
+        "b": 10
+      },
+      "out": 211
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #127 81.354 100",
+      "in": {
+        "a": 81.354,
+        "b": 100
+      },
+      "out": 8135
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #128 86.157 1000",
+      "in": {
+        "a": 86.157,
+        "b": 1000
+      },
+      "out": 86157
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #129 73.592 10",
+      "in": {
+        "a": 73.592,
+        "b": 10
+      },
+      "out": 736
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #130 65.846 100",
+      "in": {
+        "a": 65.846,
+        "b": 100
+      },
+      "out": 6585
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #131 99.024 1000",
+      "in": {
+        "a": 99.024,
+        "b": 1000
+      },
+      "out": 99024
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #132 60.931 10",
+      "in": {
+        "a": 60.931,
+        "b": 10
+      },
+      "out": 609
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #133 73.646 100",
+      "in": {
+        "a": 73.646,
+        "b": 100
+      },
+      "out": 7365
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #134 95.539 1000",
+      "in": {
+        "a": 95.539,
+        "b": 1000
+      },
+      "out": 95539
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #135 48.922 10",
+      "in": {
+        "a": 48.922,
+        "b": 10
+      },
+      "out": 489
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #136 22.977 100",
+      "in": {
+        "a": 22.977,
+        "b": 100
+      },
+      "out": 2298
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #137 58.401 1000",
+      "in": {
+        "a": 58.401,
+        "b": 1000
+      },
+      "out": 58401
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #138 79.568 10",
+      "in": {
+        "a": 79.568,
+        "b": 10
+      },
+      "out": 796
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #139 85.392 100",
+      "in": {
+        "a": 85.392,
+        "b": 100
+      },
+      "out": 8539
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #140 18.992 1000",
+      "in": {
+        "a": 18.992,
+        "b": 1000
+      },
+      "out": 18992
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #141 55.49 10",
+      "in": {
+        "a": 55.49,
+        "b": 10
+      },
+      "out": 555
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #142 47.77 100",
+      "in": {
+        "a": 47.77,
+        "b": 100
+      },
+      "out": 4777
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #143 52.565 1000",
+      "in": {
+        "a": 52.565,
+        "b": 1000
+      },
+      "out": 52565
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #144 18.021 10",
+      "in": {
+        "a": 18.021,
+        "b": 10
+      },
+      "out": 180
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #145 25.063 100",
+      "in": {
+        "a": 25.063,
+        "b": 100
+      },
+      "out": 2506
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #146 43.896 1000",
+      "in": {
+        "a": 43.896,
+        "b": 1000
+      },
+      "out": 43896
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #147 47.751 10",
+      "in": {
+        "a": 47.751,
+        "b": 10
+      },
+      "out": 478
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #148 17.084 100",
+      "in": {
+        "a": 17.084,
+        "b": 100
+      },
+      "out": 1708
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #149 0.321 1000",
+      "in": {
+        "a": 0.321,
+        "b": 1000
+      },
+      "out": 321
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #150 17.315 10",
+      "in": {
+        "a": 17.315,
+        "b": 10
+      },
+      "out": 173
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #151 2.411 100",
+      "in": {
+        "a": 2.411,
+        "b": 100
+      },
+      "out": 241
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #152 10.723 1000",
+      "in": {
+        "a": 10.723,
+        "b": 1000
+      },
+      "out": 10723
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #153 87.631 10",
+      "in": {
+        "a": 87.631,
+        "b": 10
+      },
+      "out": 876
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #154 98.282 100",
+      "in": {
+        "a": 98.282,
+        "b": 100
+      },
+      "out": 9828
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #155 6.012 1000",
+      "in": {
+        "a": 6.012,
+        "b": 1000
+      },
+      "out": 6012
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #156 17.445 10",
+      "in": {
+        "a": 17.445,
+        "b": 10
+      },
+      "out": 174
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #157 40.504 100",
+      "in": {
+        "a": 40.504,
+        "b": 100
+      },
+      "out": 4050
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #158 49.9 1000",
+      "in": {
+        "a": 49.9,
+        "b": 1000
+      },
+      "out": 49900
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #159 73.233 10",
+      "in": {
+        "a": 73.233,
+        "b": 10
+      },
+      "out": 732
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #160 36.825 100",
+      "in": {
+        "a": 36.825,
+        "b": 100
+      },
+      "out": 3683
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #161 36.002 1000",
+      "in": {
+        "a": 36.002,
+        "b": 1000
+      },
+      "out": 36002
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #162 79.153 10",
+      "in": {
+        "a": 79.153,
+        "b": 10
+      },
+      "out": 792
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #163 71.073 100",
+      "in": {
+        "a": 71.073,
+        "b": 100
+      },
+      "out": 7107
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #164 80.011 1000",
+      "in": {
+        "a": 80.011,
+        "b": 1000
+      },
+      "out": 80011
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #165 52.999 10",
+      "in": {
+        "a": 52.999,
+        "b": 10
+      },
+      "out": 530
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #166 79.832 100",
+      "in": {
+        "a": 79.832,
+        "b": 100
+      },
+      "out": 7983
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #167 41.217 1000",
+      "in": {
+        "a": 41.217,
+        "b": 1000
+      },
+      "out": 41217
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #168 56.264 10",
+      "in": {
+        "a": 56.264,
+        "b": 10
+      },
+      "out": 563
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #169 29.265 100",
+      "in": {
+        "a": 29.265,
+        "b": 100
+      },
+      "out": 2927
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #170 52.726 1000",
+      "in": {
+        "a": 52.726,
+        "b": 1000
+      },
+      "out": 52726
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #171 77.648 10",
+      "in": {
+        "a": 77.648,
+        "b": 10
+      },
+      "out": 776
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #172 8.001 100",
+      "in": {
+        "a": 8.001,
+        "b": 100
+      },
+      "out": 800
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #173 25.22 1000",
+      "in": {
+        "a": 25.22,
+        "b": 1000
+      },
+      "out": 25220
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #174 82.684 10",
+      "in": {
+        "a": 82.684,
+        "b": 10
+      },
+      "out": 827
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #175 82.737 100",
+      "in": {
+        "a": 82.737,
+        "b": 100
+      },
+      "out": 8274
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #176 77.467 1000",
+      "in": {
+        "a": 77.467,
+        "b": 1000
+      },
+      "out": 77467
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #177 42.983 10",
+      "in": {
+        "a": 42.983,
+        "b": 10
+      },
+      "out": 430
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #178 35.691 100",
+      "in": {
+        "a": 35.691,
+        "b": 100
+      },
+      "out": 3569
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #179 92.033 1000",
+      "in": {
+        "a": 92.033,
+        "b": 1000
+      },
+      "out": 92033
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #180 25.133 10",
+      "in": {
+        "a": 25.133,
+        "b": 10
+      },
+      "out": 251
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #181 36.141 100",
+      "in": {
+        "a": 36.141,
+        "b": 100
+      },
+      "out": 3614
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #182 47.696 1000",
+      "in": {
+        "a": 47.696,
+        "b": 1000
+      },
+      "out": 47696
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #183 83.031 10",
+      "in": {
+        "a": 83.031,
+        "b": 10
+      },
+      "out": 830
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #184 40.404 100",
+      "in": {
+        "a": 40.404,
+        "b": 100
+      },
+      "out": 4040
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #185 97.457 1000",
+      "in": {
+        "a": 97.457,
+        "b": 1000
+      },
+      "out": 97457
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #186 55.128 10",
+      "in": {
+        "a": 55.128,
+        "b": 10
+      },
+      "out": 551
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #187 43.631 100",
+      "in": {
+        "a": 43.631,
+        "b": 100
+      },
+      "out": 4363
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #188 33.856 1000",
+      "in": {
+        "a": 33.856,
+        "b": 1000
+      },
+      "out": 33856
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #189 53.704 10",
+      "in": {
+        "a": 53.704,
+        "b": 10
+      },
+      "out": 537
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #190 29.325 100",
+      "in": {
+        "a": 29.325,
+        "b": 100
+      },
+      "out": 2933
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #191 88.419 1000",
+      "in": {
+        "a": 88.419,
+        "b": 1000
+      },
+      "out": 88419
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #192 57.226 10",
+      "in": {
+        "a": 57.226,
+        "b": 10
+      },
+      "out": 572
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #193 98.604 100",
+      "in": {
+        "a": 98.604,
+        "b": 100
+      },
+      "out": 9860
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #194 84.1 1000",
+      "in": {
+        "a": 84.1,
+        "b": 1000
+      },
+      "out": 84100
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #195 49.564 10",
+      "in": {
+        "a": 49.564,
+        "b": 10
+      },
+      "out": 496
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #196 43.681 100",
+      "in": {
+        "a": 43.681,
+        "b": 100
+      },
+      "out": 4368
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #197 69.767 1000",
+      "in": {
+        "a": 69.767,
+        "b": 1000
+      },
+      "out": 69767
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #198 93.107 10",
+      "in": {
+        "a": 93.107,
+        "b": 10
+      },
+      "out": 931
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #199 55.065 100",
+      "in": {
+        "a": 55.065,
+        "b": 100
+      },
+      "out": 5507
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #200 65.737 1000",
+      "in": {
+        "a": 65.737,
+        "b": 1000
+      },
+      "out": 65737
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #201 16.238 10",
+      "in": {
+        "a": 16.238,
+        "b": 10
+      },
+      "out": 162
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #202 69.33 100",
+      "in": {
+        "a": 69.33,
+        "b": 100
+      },
+      "out": 6933
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #203 39.08 1000",
+      "in": {
+        "a": 39.08,
+        "b": 1000
+      },
+      "out": 39080
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #204 60.971 10",
+      "in": {
+        "a": 60.971,
+        "b": 10
+      },
+      "out": 610
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #205 85.603 100",
+      "in": {
+        "a": 85.603,
+        "b": 100
+      },
+      "out": 8560
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #206 38.382 1000",
+      "in": {
+        "a": 38.382,
+        "b": 1000
+      },
+      "out": 38382
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #207 29.538 10",
+      "in": {
+        "a": 29.538,
+        "b": 10
+      },
+      "out": 295
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #208 9.052 100",
+      "in": {
+        "a": 9.052,
+        "b": 100
+      },
+      "out": 905
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #209 68.346 1000",
+      "in": {
+        "a": 68.346,
+        "b": 1000
+      },
+      "out": 68346
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #210 73.213 10",
+      "in": {
+        "a": 73.213,
+        "b": 10
+      },
+      "out": 732
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #211 96.463 100",
+      "in": {
+        "a": 96.463,
+        "b": 100
+      },
+      "out": 9646
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #212 31.742 1000",
+      "in": {
+        "a": 31.742,
+        "b": 1000
+      },
+      "out": 31742
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #213 25.964 10",
+      "in": {
+        "a": 25.964,
+        "b": 10
+      },
+      "out": 260
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #214 6.741 100",
+      "in": {
+        "a": 6.741,
+        "b": 100
+      },
+      "out": 674
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #215 72.036 1000",
+      "in": {
+        "a": 72.036,
+        "b": 1000
+      },
+      "out": 72036
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #216 92.619 10",
+      "in": {
+        "a": 92.619,
+        "b": 10
+      },
+      "out": 926
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #217 78.419 100",
+      "in": {
+        "a": 78.419,
+        "b": 100
+      },
+      "out": 7842
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #218 82.878 1000",
+      "in": {
+        "a": 82.878,
+        "b": 1000
+      },
+      "out": 82878
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #219 96.274 10",
+      "in": {
+        "a": 96.274,
+        "b": 10
+      },
+      "out": 963
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #220 22.651 100",
+      "in": {
+        "a": 22.651,
+        "b": 100
+      },
+      "out": 2265
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #221 97.876 1000",
+      "in": {
+        "a": 97.876,
+        "b": 1000
+      },
+      "out": 97876
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #222 28.259 10",
+      "in": {
+        "a": 28.259,
+        "b": 10
+      },
+      "out": 283
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #223 53.843 100",
+      "in": {
+        "a": 53.843,
+        "b": 100
+      },
+      "out": 5384
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #224 39.109 1000",
+      "in": {
+        "a": 39.109,
+        "b": 1000
+      },
+      "out": 39109
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #225 71.356 10",
+      "in": {
+        "a": 71.356,
+        "b": 10
+      },
+      "out": 714
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #226 76.01 100",
+      "in": {
+        "a": 76.01,
+        "b": 100
+      },
+      "out": 7601
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #227 62.373 1000",
+      "in": {
+        "a": 62.373,
+        "b": 1000
+      },
+      "out": 62373
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #228 72.552 10",
+      "in": {
+        "a": 72.552,
+        "b": 10
+      },
+      "out": 726
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #229 62.15 100",
+      "in": {
+        "a": 62.15,
+        "b": 100
+      },
+      "out": 6215
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #230 59.419 1000",
+      "in": {
+        "a": 59.419,
+        "b": 1000
+      },
+      "out": 59419
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #231 27.192 10",
+      "in": {
+        "a": 27.192,
+        "b": 10
+      },
+      "out": 272
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #232 83.195 100",
+      "in": {
+        "a": 83.195,
+        "b": 100
+      },
+      "out": 8320
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #233 48.26 1000",
+      "in": {
+        "a": 48.26,
+        "b": 1000
+      },
+      "out": 48260
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #234 13.982 10",
+      "in": {
+        "a": 13.982,
+        "b": 10
+      },
+      "out": 140
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #235 72.254 100",
+      "in": {
+        "a": 72.254,
+        "b": 100
+      },
+      "out": 7225
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #236 46.39 1000",
+      "in": {
+        "a": 46.39,
+        "b": 1000
+      },
+      "out": 46390
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #237 55.953 10",
+      "in": {
+        "a": 55.953,
+        "b": 10
+      },
+      "out": 560
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #238 55.13 100",
+      "in": {
+        "a": 55.13,
+        "b": 100
+      },
+      "out": 5513
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #239 88.803 1000",
+      "in": {
+        "a": 88.803,
+        "b": 1000
+      },
+      "out": 88803
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #240 95.303 10",
+      "in": {
+        "a": 95.303,
+        "b": 10
+      },
+      "out": 953
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #241 15.33 100",
+      "in": {
+        "a": 15.33,
+        "b": 100
+      },
+      "out": 1533
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #242 10.175 1000",
+      "in": {
+        "a": 10.175,
+        "b": 1000
+      },
+      "out": 10175
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #243 28.691 10",
+      "in": {
+        "a": 28.691,
+        "b": 10
+      },
+      "out": 287
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #244 52.387 100",
+      "in": {
+        "a": 52.387,
+        "b": 100
+      },
+      "out": 5239
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #245 39.276 1000",
+      "in": {
+        "a": 39.276,
+        "b": 1000
+      },
+      "out": 39276
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #246 91.006 10",
+      "in": {
+        "a": 91.006,
+        "b": 10
+      },
+      "out": 910
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #247 85.727 100",
+      "in": {
+        "a": 85.727,
+        "b": 100
+      },
+      "out": 8573
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #248 53.011 1000",
+      "in": {
+        "a": 53.011,
+        "b": 1000
+      },
+      "out": 53011
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #249 90.796 10",
+      "in": {
+        "a": 90.796,
+        "b": 10
+      },
+      "out": 908
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #250 27.873 100",
+      "in": {
+        "a": 27.873,
+        "b": 100
+      },
+      "out": 2787
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #251 49.312 1000",
+      "in": {
+        "a": 49.312,
+        "b": 1000
+      },
+      "out": 49312
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #252 92.594 10",
+      "in": {
+        "a": 92.594,
+        "b": 10
+      },
+      "out": 926
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #253 67.593 100",
+      "in": {
+        "a": 67.593,
+        "b": 100
+      },
+      "out": 6759
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #254 79.579 1000",
+      "in": {
+        "a": 79.579,
+        "b": 1000
+      },
+      "out": 79579
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #255 33.353 10",
+      "in": {
+        "a": 33.353,
+        "b": 10
+      },
+      "out": 334
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #256 90.957 100",
+      "in": {
+        "a": 90.957,
+        "b": 100
+      },
+      "out": 9096
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #257 96.962 1000",
+      "in": {
+        "a": 96.962,
+        "b": 1000
+      },
+      "out": 96962
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #258 84.279 10",
+      "in": {
+        "a": 84.279,
+        "b": 10
+      },
+      "out": 843
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #259 0.268 100",
+      "in": {
+        "a": 0.268,
+        "b": 100
+      },
+      "out": 27
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #260 16.748 1000",
+      "in": {
+        "a": 16.748,
+        "b": 1000
+      },
+      "out": 16748
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #261 75.262 10",
+      "in": {
+        "a": 75.262,
+        "b": 10
+      },
+      "out": 753
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #262 10.453 100",
+      "in": {
+        "a": 10.453,
+        "b": 100
+      },
+      "out": 1045
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #263 8.252 1000",
+      "in": {
+        "a": 8.252,
+        "b": 1000
+      },
+      "out": 8252
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #264 91.182 10",
+      "in": {
+        "a": 91.182,
+        "b": 10
+      },
+      "out": 912
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #265 27.127 100",
+      "in": {
+        "a": 27.127,
+        "b": 100
+      },
+      "out": 2713
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #266 58.93 1000",
+      "in": {
+        "a": 58.93,
+        "b": 1000
+      },
+      "out": 58930
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #267 26.217 10",
+      "in": {
+        "a": 26.217,
+        "b": 10
+      },
+      "out": 262
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #268 79.391 100",
+      "in": {
+        "a": 79.391,
+        "b": 100
+      },
+      "out": 7939
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #269 71.958 1000",
+      "in": {
+        "a": 71.958,
+        "b": 1000
+      },
+      "out": 71958
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #270 5.749 10",
+      "in": {
+        "a": 5.749,
+        "b": 10
+      },
+      "out": 57
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #271 44.666 100",
+      "in": {
+        "a": 44.666,
+        "b": 100
+      },
+      "out": 4467
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #272 97.951 1000",
+      "in": {
+        "a": 97.951,
+        "b": 1000
+      },
+      "out": 97951
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #273 8.237 10",
+      "in": {
+        "a": 8.237,
+        "b": 10
+      },
+      "out": 82
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #274 8.545 100",
+      "in": {
+        "a": 8.545,
+        "b": 100
+      },
+      "out": 855
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #275 38.12 1000",
+      "in": {
+        "a": 38.12,
+        "b": 1000
+      },
+      "out": 38120
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #276 78.922 10",
+      "in": {
+        "a": 78.922,
+        "b": 10
+      },
+      "out": 789
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #277 69.131 100",
+      "in": {
+        "a": 69.131,
+        "b": 100
+      },
+      "out": 6913
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #278 27.195 1000",
+      "in": {
+        "a": 27.195,
+        "b": 1000
+      },
+      "out": 27195
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #279 49.754 10",
+      "in": {
+        "a": 49.754,
+        "b": 10
+      },
+      "out": 498
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #280 10.635 100",
+      "in": {
+        "a": 10.635,
+        "b": 100
+      },
+      "out": 1064
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #281 48.268 1000",
+      "in": {
+        "a": 48.268,
+        "b": 1000
+      },
+      "out": 48268
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #282 43.715 10",
+      "in": {
+        "a": 43.715,
+        "b": 10
+      },
+      "out": 437
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #283 54.427 100",
+      "in": {
+        "a": 54.427,
+        "b": 100
+      },
+      "out": 5443
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #284 16.8 1000",
+      "in": {
+        "a": 16.8,
+        "b": 1000
+      },
+      "out": 16800
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #285 77.227 10",
+      "in": {
+        "a": 77.227,
+        "b": 10
+      },
+      "out": 772
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #286 30.321 100",
+      "in": {
+        "a": 30.321,
+        "b": 100
+      },
+      "out": 3032
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #287 69.185 1000",
+      "in": {
+        "a": 69.185,
+        "b": 1000
+      },
+      "out": 69185
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #288 83.247 10",
+      "in": {
+        "a": 83.247,
+        "b": 10
+      },
+      "out": 832
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #289 3.695 100",
+      "in": {
+        "a": 3.695,
+        "b": 100
+      },
+      "out": 370
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #290 18.205 1000",
+      "in": {
+        "a": 18.205,
+        "b": 1000
+      },
+      "out": 18205
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #291 71.718 10",
+      "in": {
+        "a": 71.718,
+        "b": 10
+      },
+      "out": 717
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #292 89.293 100",
+      "in": {
+        "a": 89.293,
+        "b": 100
+      },
+      "out": 8929
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #293 28.189 1000",
+      "in": {
+        "a": 28.189,
+        "b": 1000
+      },
+      "out": 28189
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #294 83.985 10",
+      "in": {
+        "a": 83.985,
+        "b": 10
+      },
+      "out": 840
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #295 64.436 100",
+      "in": {
+        "a": 64.436,
+        "b": 100
+      },
+      "out": 6444
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #296 32.242 1000",
+      "in": {
+        "a": 32.242,
+        "b": 1000
+      },
+      "out": 32242
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #297 9.477 10",
+      "in": {
+        "a": 9.477,
+        "b": 10
+      },
+      "out": 95
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #298 10.674 100",
+      "in": {
+        "a": 10.674,
+        "b": 100
+      },
+      "out": 1067
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #299 98.84 1000",
+      "in": {
+        "a": 98.84,
+        "b": 1000
+      },
+      "out": 98840
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #300 69.343 10",
+      "in": {
+        "a": 69.343,
+        "b": 10
+      },
+      "out": 693
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #301 25.777 100",
+      "in": {
+        "a": 25.777,
+        "b": 100
+      },
+      "out": 2578
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #302 51.794 1000",
+      "in": {
+        "a": 51.794,
+        "b": 1000
+      },
+      "out": 51794
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #303 7.08 10",
+      "in": {
+        "a": 7.08,
+        "b": 10
+      },
+      "out": 71
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #304 51.596 100",
+      "in": {
+        "a": 51.596,
+        "b": 100
+      },
+      "out": 5160
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #305 42.649 1000",
+      "in": {
+        "a": 42.649,
+        "b": 1000
+      },
+      "out": 42649
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #306 77.92 10",
+      "in": {
+        "a": 77.92,
+        "b": 10
+      },
+      "out": 779
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #307 16.227 100",
+      "in": {
+        "a": 16.227,
+        "b": 100
+      },
+      "out": 1623
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #308 74.115 1000",
+      "in": {
+        "a": 74.115,
+        "b": 1000
+      },
+      "out": 74115
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #309 17.046 10",
+      "in": {
+        "a": 17.046,
+        "b": 10
+      },
+      "out": 170
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #310 23.888 100",
+      "in": {
+        "a": 23.888,
+        "b": 100
+      },
+      "out": 2389
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #311 20.463 1000",
+      "in": {
+        "a": 20.463,
+        "b": 1000
+      },
+      "out": 20463
+    },
+    {
       "fn": "toFixed",
       "name": "gen toFixed 0.25 1",
       "in": {

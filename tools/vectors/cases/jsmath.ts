@@ -11,6 +11,18 @@ export function build(ctx: Ctx): void {
   ];
   for (const x of rounds) ctx.case('round', `gen round ${show(x)}`, { x }, () => Math.round(x));
 
+  // Round of a product: on arm64 the compiler may fuse a*b into the x - floor(x) step (FMA),
+  // which breaks ties like 5.05*10. The product is computed in JS, so the expectation is V8's.
+  const products: [number, number][] = [
+    [5.05, 10], [1.005, 1000], [2.675, 100], [1.015, 100], [8.345, 100], [0.285, 100], [4.35, 100],
+    [1.45, 10], [2.5, 2], [-5.05, 10], [-1.005, 1000], [12.345, 100],
+  ];
+  const pr = ctx.rng(7);
+  for (let i = 0; i < 300; i++) products.push([Math.round(pr() * 1e5) / 1e3, [10, 100, 1000][i % 3] as number]);
+  for (const [i, [a, b]] of products.entries()) {
+    ctx.case('roundProduct', `gen roundProduct #${i} ${show(a)} ${show(b)}`, { a, b }, () => Math.round(a * b));
+  }
+
   const fixed: [number, number][] = [
     [0.25, 1], [0.35, 1], [0.05, 1], [-0.05, 1], [-0, 1], [15780.25, 1], [15780.2, 1], [12345.65, 1],
     [123.45, 1], [1e21, 1], [1.005, 2], [2.5, 0], [0.5, 0], [-0.5, 0], [-0.25, 1], [-0.04, 1],
