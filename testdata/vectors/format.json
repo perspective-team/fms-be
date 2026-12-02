@@ -1,0 +1,4679 @@
+{
+  "meta": {
+    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "node": "v24.22.1",
+    "icu": "78.3"
+  },
+  "fixtures": {},
+  "cases": [
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0 0",
+      "in": {
+        "locale": "id",
+        "n": 0,
+        "decimals": 0
+      },
+      "out": "0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0 1",
+      "in": {
+        "locale": "id",
+        "n": 0,
+        "decimals": 1
+      },
+      "out": "0,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0 2",
+      "in": {
+        "locale": "id",
+        "n": 0,
+        "decimals": 2
+      },
+      "out": "0,00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -0 0",
+      "in": {
+        "locale": "id",
+        "n": "-0",
+        "decimals": 0
+      },
+      "out": "-0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -0 1",
+      "in": {
+        "locale": "id",
+        "n": "-0",
+        "decimals": 1
+      },
+      "out": "-0,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -0 2",
+      "in": {
+        "locale": "id",
+        "n": "-0",
+        "decimals": 2
+      },
+      "out": "-0,00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1 0",
+      "in": {
+        "locale": "id",
+        "n": 1,
+        "decimals": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1 1",
+      "in": {
+        "locale": "id",
+        "n": 1,
+        "decimals": 1
+      },
+      "out": "1,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1 2",
+      "in": {
+        "locale": "id",
+        "n": 1,
+        "decimals": 2
+      },
+      "out": "1,00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1234 0",
+      "in": {
+        "locale": "id",
+        "n": 1234,
+        "decimals": 0
+      },
+      "out": "1.234"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1234 1",
+      "in": {
+        "locale": "id",
+        "n": 1234,
+        "decimals": 1
+      },
+      "out": "1.234,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1234 2",
+      "in": {
+        "locale": "id",
+        "n": 1234,
+        "decimals": 2
+      },
+      "out": "1.234,00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 12345 0",
+      "in": {
+        "locale": "id",
+        "n": 12345,
+        "decimals": 0
+      },
+      "out": "12.345"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 12345 1",
+      "in": {
+        "locale": "id",
+        "n": 12345,
+        "decimals": 1
+      },
+      "out": "12.345,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 12345 2",
+      "in": {
+        "locale": "id",
+        "n": 12345,
+        "decimals": 2
+      },
+      "out": "12.345,00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 12500 0",
+      "in": {
+        "locale": "id",
+        "n": 12500,
+        "decimals": 0
+      },
+      "out": "12.500"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 12500 1",
+      "in": {
+        "locale": "id",
+        "n": 12500,
+        "decimals": 1
+      },
+      "out": "12.500,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 12500 2",
+      "in": {
+        "locale": "id",
+        "n": 12500,
+        "decimals": 2
+      },
+      "out": "12.500,00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1234567.891 0",
+      "in": {
+        "locale": "id",
+        "n": 1234567.891,
+        "decimals": 0
+      },
+      "out": "1.234.568"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1234567.891 1",
+      "in": {
+        "locale": "id",
+        "n": 1234567.891,
+        "decimals": 1
+      },
+      "out": "1.234.567,9"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1234567.891 2",
+      "in": {
+        "locale": "id",
+        "n": 1234567.891,
+        "decimals": 2
+      },
+      "out": "1.234.567,89"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.5 0",
+      "in": {
+        "locale": "id",
+        "n": 0.5,
+        "decimals": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.5 1",
+      "in": {
+        "locale": "id",
+        "n": 0.5,
+        "decimals": 1
+      },
+      "out": "0,5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.5 2",
+      "in": {
+        "locale": "id",
+        "n": 0.5,
+        "decimals": 2
+      },
+      "out": "0,50"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1.5 0",
+      "in": {
+        "locale": "id",
+        "n": 1.5,
+        "decimals": 0
+      },
+      "out": "2"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1.5 1",
+      "in": {
+        "locale": "id",
+        "n": 1.5,
+        "decimals": 1
+      },
+      "out": "1,5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1.5 2",
+      "in": {
+        "locale": "id",
+        "n": 1.5,
+        "decimals": 2
+      },
+      "out": "1,50"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 2.5 0",
+      "in": {
+        "locale": "id",
+        "n": 2.5,
+        "decimals": 0
+      },
+      "out": "3"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 2.5 1",
+      "in": {
+        "locale": "id",
+        "n": 2.5,
+        "decimals": 1
+      },
+      "out": "2,5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 2.5 2",
+      "in": {
+        "locale": "id",
+        "n": 2.5,
+        "decimals": 2
+      },
+      "out": "2,50"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -2.5 0",
+      "in": {
+        "locale": "id",
+        "n": -2.5,
+        "decimals": 0
+      },
+      "out": "-3"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -2.5 1",
+      "in": {
+        "locale": "id",
+        "n": -2.5,
+        "decimals": 1
+      },
+      "out": "-2,5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -2.5 2",
+      "in": {
+        "locale": "id",
+        "n": -2.5,
+        "decimals": 2
+      },
+      "out": "-2,50"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1.005 0",
+      "in": {
+        "locale": "id",
+        "n": 1.005,
+        "decimals": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1.005 1",
+      "in": {
+        "locale": "id",
+        "n": 1.005,
+        "decimals": 1
+      },
+      "out": "1,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1.005 2",
+      "in": {
+        "locale": "id",
+        "n": 1.005,
+        "decimals": 2
+      },
+      "out": "1,01"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.045 0",
+      "in": {
+        "locale": "id",
+        "n": 0.045,
+        "decimals": 0
+      },
+      "out": "0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.045 1",
+      "in": {
+        "locale": "id",
+        "n": 0.045,
+        "decimals": 1
+      },
+      "out": "0,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.045 2",
+      "in": {
+        "locale": "id",
+        "n": 0.045,
+        "decimals": 2
+      },
+      "out": "0,05"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -0.04 0",
+      "in": {
+        "locale": "id",
+        "n": -0.04,
+        "decimals": 0
+      },
+      "out": "-0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -0.04 1",
+      "in": {
+        "locale": "id",
+        "n": -0.04,
+        "decimals": 1
+      },
+      "out": "-0,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -0.04 2",
+      "in": {
+        "locale": "id",
+        "n": -0.04,
+        "decimals": 2
+      },
+      "out": "-0,04"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 999.995 0",
+      "in": {
+        "locale": "id",
+        "n": 999.995,
+        "decimals": 0
+      },
+      "out": "1.000"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 999.995 1",
+      "in": {
+        "locale": "id",
+        "n": 999.995,
+        "decimals": 1
+      },
+      "out": "1.000,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 999.995 2",
+      "in": {
+        "locale": "id",
+        "n": 999.995,
+        "decimals": 2
+      },
+      "out": "1.000,00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.30000000000000004 0",
+      "in": {
+        "locale": "id",
+        "n": 0.30000000000000004,
+        "decimals": 0
+      },
+      "out": "0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.30000000000000004 1",
+      "in": {
+        "locale": "id",
+        "n": 0.30000000000000004,
+        "decimals": 1
+      },
+      "out": "0,3"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.30000000000000004 2",
+      "in": {
+        "locale": "id",
+        "n": 0.30000000000000004,
+        "decimals": 2
+      },
+      "out": "0,30"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 123456789012.345 0",
+      "in": {
+        "locale": "id",
+        "n": 123456789012.345,
+        "decimals": 0
+      },
+      "out": "123.456.789.012"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 123456789012.345 1",
+      "in": {
+        "locale": "id",
+        "n": 123456789012.345,
+        "decimals": 1
+      },
+      "out": "123.456.789.012,3"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 123456789012.345 2",
+      "in": {
+        "locale": "id",
+        "n": 123456789012.345,
+        "decimals": 2
+      },
+      "out": "123.456.789.012,35"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1e+21 0",
+      "in": {
+        "locale": "id",
+        "n": 1e+21,
+        "decimals": 0
+      },
+      "out": "1.000.000.000.000.000.000.000"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1e+21 1",
+      "in": {
+        "locale": "id",
+        "n": 1e+21,
+        "decimals": 1
+      },
+      "out": "1.000.000.000.000.000.000.000,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1e+21 2",
+      "in": {
+        "locale": "id",
+        "n": 1e+21,
+        "decimals": 2
+      },
+      "out": "1.000.000.000.000.000.000.000,00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id NaN 0",
+      "in": {
+        "locale": "id",
+        "n": "NaN",
+        "decimals": 0
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id NaN 1",
+      "in": {
+        "locale": "id",
+        "n": "NaN",
+        "decimals": 1
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id NaN 2",
+      "in": {
+        "locale": "id",
+        "n": "NaN",
+        "decimals": 2
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id Infinity 0",
+      "in": {
+        "locale": "id",
+        "n": "Infinity",
+        "decimals": 0
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id Infinity 1",
+      "in": {
+        "locale": "id",
+        "n": "Infinity",
+        "decimals": 1
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id Infinity 2",
+      "in": {
+        "locale": "id",
+        "n": "Infinity",
+        "decimals": 2
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -Infinity 0",
+      "in": {
+        "locale": "id",
+        "n": "-Infinity",
+        "decimals": 0
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -Infinity 1",
+      "in": {
+        "locale": "id",
+        "n": "-Infinity",
+        "decimals": 1
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -Infinity 2",
+      "in": {
+        "locale": "id",
+        "n": "-Infinity",
+        "decimals": 2
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.95 0",
+      "in": {
+        "locale": "id",
+        "n": 0.95,
+        "decimals": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.95 1",
+      "in": {
+        "locale": "id",
+        "n": 0.95,
+        "decimals": 1
+      },
+      "out": "1,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.95 2",
+      "in": {
+        "locale": "id",
+        "n": 0.95,
+        "decimals": 2
+      },
+      "out": "0,95"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 99.95 0",
+      "in": {
+        "locale": "id",
+        "n": 99.95,
+        "decimals": 0
+      },
+      "out": "100"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 99.95 1",
+      "in": {
+        "locale": "id",
+        "n": 99.95,
+        "decimals": 1
+      },
+      "out": "100,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 99.95 2",
+      "in": {
+        "locale": "id",
+        "n": 99.95,
+        "decimals": 2
+      },
+      "out": "99,95"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1.45 0",
+      "in": {
+        "locale": "id",
+        "n": 1.45,
+        "decimals": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1.45 1",
+      "in": {
+        "locale": "id",
+        "n": 1.45,
+        "decimals": 1
+      },
+      "out": "1,5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1.45 2",
+      "in": {
+        "locale": "id",
+        "n": 1.45,
+        "decimals": 2
+      },
+      "out": "1,45"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -1234.5 0",
+      "in": {
+        "locale": "id",
+        "n": -1234.5,
+        "decimals": 0
+      },
+      "out": "-1.235"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -1234.5 1",
+      "in": {
+        "locale": "id",
+        "n": -1234.5,
+        "decimals": 1
+      },
+      "out": "-1.234,5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -1234.5 2",
+      "in": {
+        "locale": "id",
+        "n": -1234.5,
+        "decimals": 2
+      },
+      "out": "-1.234,50"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1e-7 0",
+      "in": {
+        "locale": "id",
+        "n": 1e-7,
+        "decimals": 0
+      },
+      "out": "0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1e-7 1",
+      "in": {
+        "locale": "id",
+        "n": 1e-7,
+        "decimals": 1
+      },
+      "out": "0,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1e-7 2",
+      "in": {
+        "locale": "id",
+        "n": 1e-7,
+        "decimals": 2
+      },
+      "out": "0,00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 5e-324 0",
+      "in": {
+        "locale": "id",
+        "n": 5e-324,
+        "decimals": 0
+      },
+      "out": "0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 5e-324 1",
+      "in": {
+        "locale": "id",
+        "n": 5e-324,
+        "decimals": 1
+      },
+      "out": "0,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 5e-324 2",
+      "in": {
+        "locale": "id",
+        "n": 5e-324,
+        "decimals": 2
+      },
+      "out": "0,00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 4503599627370497 0",
+      "in": {
+        "locale": "id",
+        "n": 4503599627370497,
+        "decimals": 0
+      },
+      "out": "4.503.599.627.370.497"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 4503599627370497 1",
+      "in": {
+        "locale": "id",
+        "n": 4503599627370497,
+        "decimals": 1
+      },
+      "out": "4.503.599.627.370.497,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 4503599627370497 2",
+      "in": {
+        "locale": "id",
+        "n": 4503599627370497,
+        "decimals": 2
+      },
+      "out": "4.503.599.627.370.497,00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1e+300 0",
+      "in": {
+        "locale": "id",
+        "n": 1e+300,
+        "decimals": 0
+      },
+      "out": "1.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1e+300 1",
+      "in": {
+        "locale": "id",
+        "n": 1e+300,
+        "decimals": 1
+      },
+      "out": "1.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000,0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 1e+300 2",
+      "in": {
+        "locale": "id",
+        "n": 1e+300,
+        "decimals": 2
+      },
+      "out": "1.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000.000,00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -999999.5 0",
+      "in": {
+        "locale": "id",
+        "n": -999999.5,
+        "decimals": 0
+      },
+      "out": "-1.000.000"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -999999.5 1",
+      "in": {
+        "locale": "id",
+        "n": -999999.5,
+        "decimals": 1
+      },
+      "out": "-999.999,5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id -999999.5 2",
+      "in": {
+        "locale": "id",
+        "n": -999999.5,
+        "decimals": 2
+      },
+      "out": "-999.999,50"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.78 0",
+      "in": {
+        "locale": "id",
+        "n": 0.78,
+        "decimals": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.78 1",
+      "in": {
+        "locale": "id",
+        "n": 0.78,
+        "decimals": 1
+      },
+      "out": "0,8"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber id 0.78 2",
+      "in": {
+        "locale": "id",
+        "n": 0.78,
+        "decimals": 2
+      },
+      "out": "0,78"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0 0",
+      "in": {
+        "locale": "en",
+        "n": 0,
+        "decimals": 0
+      },
+      "out": "0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0 1",
+      "in": {
+        "locale": "en",
+        "n": 0,
+        "decimals": 1
+      },
+      "out": "0.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0 2",
+      "in": {
+        "locale": "en",
+        "n": 0,
+        "decimals": 2
+      },
+      "out": "0.00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -0 0",
+      "in": {
+        "locale": "en",
+        "n": "-0",
+        "decimals": 0
+      },
+      "out": "-0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -0 1",
+      "in": {
+        "locale": "en",
+        "n": "-0",
+        "decimals": 1
+      },
+      "out": "-0.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -0 2",
+      "in": {
+        "locale": "en",
+        "n": "-0",
+        "decimals": 2
+      },
+      "out": "-0.00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1 0",
+      "in": {
+        "locale": "en",
+        "n": 1,
+        "decimals": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1 1",
+      "in": {
+        "locale": "en",
+        "n": 1,
+        "decimals": 1
+      },
+      "out": "1.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1 2",
+      "in": {
+        "locale": "en",
+        "n": 1,
+        "decimals": 2
+      },
+      "out": "1.00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1234 0",
+      "in": {
+        "locale": "en",
+        "n": 1234,
+        "decimals": 0
+      },
+      "out": "1,234"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1234 1",
+      "in": {
+        "locale": "en",
+        "n": 1234,
+        "decimals": 1
+      },
+      "out": "1,234.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1234 2",
+      "in": {
+        "locale": "en",
+        "n": 1234,
+        "decimals": 2
+      },
+      "out": "1,234.00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 12345 0",
+      "in": {
+        "locale": "en",
+        "n": 12345,
+        "decimals": 0
+      },
+      "out": "12,345"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 12345 1",
+      "in": {
+        "locale": "en",
+        "n": 12345,
+        "decimals": 1
+      },
+      "out": "12,345.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 12345 2",
+      "in": {
+        "locale": "en",
+        "n": 12345,
+        "decimals": 2
+      },
+      "out": "12,345.00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 12500 0",
+      "in": {
+        "locale": "en",
+        "n": 12500,
+        "decimals": 0
+      },
+      "out": "12,500"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 12500 1",
+      "in": {
+        "locale": "en",
+        "n": 12500,
+        "decimals": 1
+      },
+      "out": "12,500.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 12500 2",
+      "in": {
+        "locale": "en",
+        "n": 12500,
+        "decimals": 2
+      },
+      "out": "12,500.00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1234567.891 0",
+      "in": {
+        "locale": "en",
+        "n": 1234567.891,
+        "decimals": 0
+      },
+      "out": "1,234,568"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1234567.891 1",
+      "in": {
+        "locale": "en",
+        "n": 1234567.891,
+        "decimals": 1
+      },
+      "out": "1,234,567.9"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1234567.891 2",
+      "in": {
+        "locale": "en",
+        "n": 1234567.891,
+        "decimals": 2
+      },
+      "out": "1,234,567.89"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.5 0",
+      "in": {
+        "locale": "en",
+        "n": 0.5,
+        "decimals": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.5 1",
+      "in": {
+        "locale": "en",
+        "n": 0.5,
+        "decimals": 1
+      },
+      "out": "0.5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.5 2",
+      "in": {
+        "locale": "en",
+        "n": 0.5,
+        "decimals": 2
+      },
+      "out": "0.50"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1.5 0",
+      "in": {
+        "locale": "en",
+        "n": 1.5,
+        "decimals": 0
+      },
+      "out": "2"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1.5 1",
+      "in": {
+        "locale": "en",
+        "n": 1.5,
+        "decimals": 1
+      },
+      "out": "1.5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1.5 2",
+      "in": {
+        "locale": "en",
+        "n": 1.5,
+        "decimals": 2
+      },
+      "out": "1.50"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 2.5 0",
+      "in": {
+        "locale": "en",
+        "n": 2.5,
+        "decimals": 0
+      },
+      "out": "3"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 2.5 1",
+      "in": {
+        "locale": "en",
+        "n": 2.5,
+        "decimals": 1
+      },
+      "out": "2.5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 2.5 2",
+      "in": {
+        "locale": "en",
+        "n": 2.5,
+        "decimals": 2
+      },
+      "out": "2.50"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -2.5 0",
+      "in": {
+        "locale": "en",
+        "n": -2.5,
+        "decimals": 0
+      },
+      "out": "-3"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -2.5 1",
+      "in": {
+        "locale": "en",
+        "n": -2.5,
+        "decimals": 1
+      },
+      "out": "-2.5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -2.5 2",
+      "in": {
+        "locale": "en",
+        "n": -2.5,
+        "decimals": 2
+      },
+      "out": "-2.50"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1.005 0",
+      "in": {
+        "locale": "en",
+        "n": 1.005,
+        "decimals": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1.005 1",
+      "in": {
+        "locale": "en",
+        "n": 1.005,
+        "decimals": 1
+      },
+      "out": "1.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1.005 2",
+      "in": {
+        "locale": "en",
+        "n": 1.005,
+        "decimals": 2
+      },
+      "out": "1.01"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.045 0",
+      "in": {
+        "locale": "en",
+        "n": 0.045,
+        "decimals": 0
+      },
+      "out": "0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.045 1",
+      "in": {
+        "locale": "en",
+        "n": 0.045,
+        "decimals": 1
+      },
+      "out": "0.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.045 2",
+      "in": {
+        "locale": "en",
+        "n": 0.045,
+        "decimals": 2
+      },
+      "out": "0.05"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -0.04 0",
+      "in": {
+        "locale": "en",
+        "n": -0.04,
+        "decimals": 0
+      },
+      "out": "-0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -0.04 1",
+      "in": {
+        "locale": "en",
+        "n": -0.04,
+        "decimals": 1
+      },
+      "out": "-0.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -0.04 2",
+      "in": {
+        "locale": "en",
+        "n": -0.04,
+        "decimals": 2
+      },
+      "out": "-0.04"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 999.995 0",
+      "in": {
+        "locale": "en",
+        "n": 999.995,
+        "decimals": 0
+      },
+      "out": "1,000"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 999.995 1",
+      "in": {
+        "locale": "en",
+        "n": 999.995,
+        "decimals": 1
+      },
+      "out": "1,000.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 999.995 2",
+      "in": {
+        "locale": "en",
+        "n": 999.995,
+        "decimals": 2
+      },
+      "out": "1,000.00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.30000000000000004 0",
+      "in": {
+        "locale": "en",
+        "n": 0.30000000000000004,
+        "decimals": 0
+      },
+      "out": "0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.30000000000000004 1",
+      "in": {
+        "locale": "en",
+        "n": 0.30000000000000004,
+        "decimals": 1
+      },
+      "out": "0.3"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.30000000000000004 2",
+      "in": {
+        "locale": "en",
+        "n": 0.30000000000000004,
+        "decimals": 2
+      },
+      "out": "0.30"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 123456789012.345 0",
+      "in": {
+        "locale": "en",
+        "n": 123456789012.345,
+        "decimals": 0
+      },
+      "out": "123,456,789,012"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 123456789012.345 1",
+      "in": {
+        "locale": "en",
+        "n": 123456789012.345,
+        "decimals": 1
+      },
+      "out": "123,456,789,012.3"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 123456789012.345 2",
+      "in": {
+        "locale": "en",
+        "n": 123456789012.345,
+        "decimals": 2
+      },
+      "out": "123,456,789,012.35"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1e+21 0",
+      "in": {
+        "locale": "en",
+        "n": 1e+21,
+        "decimals": 0
+      },
+      "out": "1,000,000,000,000,000,000,000"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1e+21 1",
+      "in": {
+        "locale": "en",
+        "n": 1e+21,
+        "decimals": 1
+      },
+      "out": "1,000,000,000,000,000,000,000.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1e+21 2",
+      "in": {
+        "locale": "en",
+        "n": 1e+21,
+        "decimals": 2
+      },
+      "out": "1,000,000,000,000,000,000,000.00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en NaN 0",
+      "in": {
+        "locale": "en",
+        "n": "NaN",
+        "decimals": 0
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en NaN 1",
+      "in": {
+        "locale": "en",
+        "n": "NaN",
+        "decimals": 1
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en NaN 2",
+      "in": {
+        "locale": "en",
+        "n": "NaN",
+        "decimals": 2
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en Infinity 0",
+      "in": {
+        "locale": "en",
+        "n": "Infinity",
+        "decimals": 0
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en Infinity 1",
+      "in": {
+        "locale": "en",
+        "n": "Infinity",
+        "decimals": 1
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en Infinity 2",
+      "in": {
+        "locale": "en",
+        "n": "Infinity",
+        "decimals": 2
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -Infinity 0",
+      "in": {
+        "locale": "en",
+        "n": "-Infinity",
+        "decimals": 0
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -Infinity 1",
+      "in": {
+        "locale": "en",
+        "n": "-Infinity",
+        "decimals": 1
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -Infinity 2",
+      "in": {
+        "locale": "en",
+        "n": "-Infinity",
+        "decimals": 2
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.95 0",
+      "in": {
+        "locale": "en",
+        "n": 0.95,
+        "decimals": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.95 1",
+      "in": {
+        "locale": "en",
+        "n": 0.95,
+        "decimals": 1
+      },
+      "out": "1.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.95 2",
+      "in": {
+        "locale": "en",
+        "n": 0.95,
+        "decimals": 2
+      },
+      "out": "0.95"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 99.95 0",
+      "in": {
+        "locale": "en",
+        "n": 99.95,
+        "decimals": 0
+      },
+      "out": "100"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 99.95 1",
+      "in": {
+        "locale": "en",
+        "n": 99.95,
+        "decimals": 1
+      },
+      "out": "100.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 99.95 2",
+      "in": {
+        "locale": "en",
+        "n": 99.95,
+        "decimals": 2
+      },
+      "out": "99.95"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1.45 0",
+      "in": {
+        "locale": "en",
+        "n": 1.45,
+        "decimals": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1.45 1",
+      "in": {
+        "locale": "en",
+        "n": 1.45,
+        "decimals": 1
+      },
+      "out": "1.5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1.45 2",
+      "in": {
+        "locale": "en",
+        "n": 1.45,
+        "decimals": 2
+      },
+      "out": "1.45"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -1234.5 0",
+      "in": {
+        "locale": "en",
+        "n": -1234.5,
+        "decimals": 0
+      },
+      "out": "-1,235"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -1234.5 1",
+      "in": {
+        "locale": "en",
+        "n": -1234.5,
+        "decimals": 1
+      },
+      "out": "-1,234.5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -1234.5 2",
+      "in": {
+        "locale": "en",
+        "n": -1234.5,
+        "decimals": 2
+      },
+      "out": "-1,234.50"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1e-7 0",
+      "in": {
+        "locale": "en",
+        "n": 1e-7,
+        "decimals": 0
+      },
+      "out": "0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1e-7 1",
+      "in": {
+        "locale": "en",
+        "n": 1e-7,
+        "decimals": 1
+      },
+      "out": "0.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1e-7 2",
+      "in": {
+        "locale": "en",
+        "n": 1e-7,
+        "decimals": 2
+      },
+      "out": "0.00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 5e-324 0",
+      "in": {
+        "locale": "en",
+        "n": 5e-324,
+        "decimals": 0
+      },
+      "out": "0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 5e-324 1",
+      "in": {
+        "locale": "en",
+        "n": 5e-324,
+        "decimals": 1
+      },
+      "out": "0.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 5e-324 2",
+      "in": {
+        "locale": "en",
+        "n": 5e-324,
+        "decimals": 2
+      },
+      "out": "0.00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 4503599627370497 0",
+      "in": {
+        "locale": "en",
+        "n": 4503599627370497,
+        "decimals": 0
+      },
+      "out": "4,503,599,627,370,497"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 4503599627370497 1",
+      "in": {
+        "locale": "en",
+        "n": 4503599627370497,
+        "decimals": 1
+      },
+      "out": "4,503,599,627,370,497.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 4503599627370497 2",
+      "in": {
+        "locale": "en",
+        "n": 4503599627370497,
+        "decimals": 2
+      },
+      "out": "4,503,599,627,370,497.00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1e+300 0",
+      "in": {
+        "locale": "en",
+        "n": 1e+300,
+        "decimals": 0
+      },
+      "out": "1,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1e+300 1",
+      "in": {
+        "locale": "en",
+        "n": 1e+300,
+        "decimals": 1
+      },
+      "out": "1,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000.0"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 1e+300 2",
+      "in": {
+        "locale": "en",
+        "n": 1e+300,
+        "decimals": 2
+      },
+      "out": "1,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000.00"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -999999.5 0",
+      "in": {
+        "locale": "en",
+        "n": -999999.5,
+        "decimals": 0
+      },
+      "out": "-1,000,000"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -999999.5 1",
+      "in": {
+        "locale": "en",
+        "n": -999999.5,
+        "decimals": 1
+      },
+      "out": "-999,999.5"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en -999999.5 2",
+      "in": {
+        "locale": "en",
+        "n": -999999.5,
+        "decimals": 2
+      },
+      "out": "-999,999.50"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.78 0",
+      "in": {
+        "locale": "en",
+        "n": 0.78,
+        "decimals": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.78 1",
+      "in": {
+        "locale": "en",
+        "n": 0.78,
+        "decimals": 1
+      },
+      "out": "0.8"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "gen fmtNumber en 0.78 2",
+      "in": {
+        "locale": "en",
+        "n": 0.78,
+        "decimals": 2
+      },
+      "out": "0.78"
+    },
+    {
+      "fn": "fmtNumber",
+      "name": "test fmtNumber id 12500",
+      "in": {
+        "locale": "id",
+        "n": 12500,
+        "decimals": 0
+      },
+      "out": "12.500"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "gen fmtSpeed id 0",
+      "in": {
+        "locale": "id",
+        "n": 0
+      },
+      "out": "0 km/jam"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "gen fmtSpeed id 32.4",
+      "in": {
+        "locale": "id",
+        "n": 32.4
+      },
+      "out": "32 km/jam"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "gen fmtSpeed id 32.5",
+      "in": {
+        "locale": "id",
+        "n": 32.5
+      },
+      "out": "33 km/jam"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "gen fmtSpeed id -0.4",
+      "in": {
+        "locale": "id",
+        "n": -0.4
+      },
+      "out": "-0 km/jam"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "gen fmtSpeed id 120",
+      "in": {
+        "locale": "id",
+        "n": 120
+      },
+      "out": "120 km/jam"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "gen fmtSpeed id NaN",
+      "in": {
+        "locale": "id",
+        "n": "NaN"
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm id 0",
+      "in": {
+        "locale": "id",
+        "n": 0
+      },
+      "out": "KM 0,0"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm id 5",
+      "in": {
+        "locale": "id",
+        "n": 5
+      },
+      "out": "KM 5,0"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm id 5.05",
+      "in": {
+        "locale": "id",
+        "n": 5.05
+      },
+      "out": "KM 5,1"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm id 5.04999",
+      "in": {
+        "locale": "id",
+        "n": 5.04999
+      },
+      "out": "KM 5,0"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm id 12.345",
+      "in": {
+        "locale": "id",
+        "n": 12.345
+      },
+      "out": "KM 12,3"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm id -0.04",
+      "in": {
+        "locale": "id",
+        "n": -0.04
+      },
+      "out": "KM -0,0"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm id NaN",
+      "in": {
+        "locale": "id",
+        "n": "NaN"
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id 0",
+      "in": {
+        "locale": "id",
+        "n": 0
+      },
+      "out": "0 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id 4",
+      "in": {
+        "locale": "id",
+        "n": 4
+      },
+      "out": "0 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id 5",
+      "in": {
+        "locale": "id",
+        "n": 5
+      },
+      "out": "10 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id 595",
+      "in": {
+        "locale": "id",
+        "n": 595
+      },
+      "out": "600 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id 600",
+      "in": {
+        "locale": "id",
+        "n": 600
+      },
+      "out": "600 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id 994.9",
+      "in": {
+        "locale": "id",
+        "n": 994.9
+      },
+      "out": "990 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id 995",
+      "in": {
+        "locale": "id",
+        "n": 995
+      },
+      "out": "1.000 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id 999.9",
+      "in": {
+        "locale": "id",
+        "n": 999.9
+      },
+      "out": "1.000 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id 1000",
+      "in": {
+        "locale": "id",
+        "n": 1000
+      },
+      "out": "1,0 km"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id 1234",
+      "in": {
+        "locale": "id",
+        "n": 1234
+      },
+      "out": "1,2 km"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id 1250",
+      "in": {
+        "locale": "id",
+        "n": 1250
+      },
+      "out": "1,3 km"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id 10050",
+      "in": {
+        "locale": "id",
+        "n": 10050
+      },
+      "out": "10,1 km"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance id NaN",
+      "in": {
+        "locale": "id",
+        "n": "NaN"
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "gen fmtSpeed en 0",
+      "in": {
+        "locale": "en",
+        "n": 0
+      },
+      "out": "0 km/h"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "gen fmtSpeed en 32.4",
+      "in": {
+        "locale": "en",
+        "n": 32.4
+      },
+      "out": "32 km/h"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "gen fmtSpeed en 32.5",
+      "in": {
+        "locale": "en",
+        "n": 32.5
+      },
+      "out": "33 km/h"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "gen fmtSpeed en -0.4",
+      "in": {
+        "locale": "en",
+        "n": -0.4
+      },
+      "out": "-0 km/h"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "gen fmtSpeed en 120",
+      "in": {
+        "locale": "en",
+        "n": 120
+      },
+      "out": "120 km/h"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "gen fmtSpeed en NaN",
+      "in": {
+        "locale": "en",
+        "n": "NaN"
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm en 0",
+      "in": {
+        "locale": "en",
+        "n": 0
+      },
+      "out": "KM 0.0"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm en 5",
+      "in": {
+        "locale": "en",
+        "n": 5
+      },
+      "out": "KM 5.0"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm en 5.05",
+      "in": {
+        "locale": "en",
+        "n": 5.05
+      },
+      "out": "KM 5.1"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm en 5.04999",
+      "in": {
+        "locale": "en",
+        "n": 5.04999
+      },
+      "out": "KM 5.0"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm en 12.345",
+      "in": {
+        "locale": "en",
+        "n": 12.345
+      },
+      "out": "KM 12.3"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm en -0.04",
+      "in": {
+        "locale": "en",
+        "n": -0.04
+      },
+      "out": "KM -0.0"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "gen fmtKm en NaN",
+      "in": {
+        "locale": "en",
+        "n": "NaN"
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en 0",
+      "in": {
+        "locale": "en",
+        "n": 0
+      },
+      "out": "0 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en 4",
+      "in": {
+        "locale": "en",
+        "n": 4
+      },
+      "out": "0 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en 5",
+      "in": {
+        "locale": "en",
+        "n": 5
+      },
+      "out": "10 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en 595",
+      "in": {
+        "locale": "en",
+        "n": 595
+      },
+      "out": "600 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en 600",
+      "in": {
+        "locale": "en",
+        "n": 600
+      },
+      "out": "600 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en 994.9",
+      "in": {
+        "locale": "en",
+        "n": 994.9
+      },
+      "out": "990 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en 995",
+      "in": {
+        "locale": "en",
+        "n": 995
+      },
+      "out": "1,000 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en 999.9",
+      "in": {
+        "locale": "en",
+        "n": 999.9
+      },
+      "out": "1,000 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en 1000",
+      "in": {
+        "locale": "en",
+        "n": 1000
+      },
+      "out": "1.0 km"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en 1234",
+      "in": {
+        "locale": "en",
+        "n": 1234
+      },
+      "out": "1.2 km"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en 1250",
+      "in": {
+        "locale": "en",
+        "n": 1250
+      },
+      "out": "1.3 km"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en 10050",
+      "in": {
+        "locale": "en",
+        "n": 10050
+      },
+      "out": "10.1 km"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "gen fmtDistance en NaN",
+      "in": {
+        "locale": "en",
+        "n": "NaN"
+      },
+      "out": "-"
+    },
+    {
+      "fn": "fmtKm",
+      "name": "test fmtKm id 5.24",
+      "in": {
+        "locale": "id",
+        "n": 5.24
+      },
+      "out": "KM 5,2"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "test fmtSpeed id 31.6",
+      "in": {
+        "locale": "id",
+        "n": 31.6
+      },
+      "out": "32 km/jam"
+    },
+    {
+      "fn": "fmtSpeed",
+      "name": "test fmtSpeed en 32",
+      "in": {
+        "locale": "en",
+        "n": 32
+      },
+      "out": "32 km/h"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "test fmtDistance id 604",
+      "in": {
+        "locale": "id",
+        "n": 604
+      },
+      "out": "600 m"
+    },
+    {
+      "fn": "fmtDistance",
+      "name": "test fmtDistance id 1240",
+      "in": {
+        "locale": "id",
+        "n": 1240
+      },
+      "out": "1,2 km"
+    },
+    {
+      "fn": "formatSta",
+      "name": "formatSta -3",
+      "in": {
+        "n": -3
+      },
+      "out": "STA 0+000"
+    },
+    {
+      "fn": "formatSta",
+      "name": "formatSta 0",
+      "in": {
+        "n": 0
+      },
+      "out": "STA 0+000"
+    },
+    {
+      "fn": "formatSta",
+      "name": "formatSta 0.5",
+      "in": {
+        "n": 0.5
+      },
+      "out": "STA 0+001"
+    },
+    {
+      "fn": "formatSta",
+      "name": "formatSta 999.5",
+      "in": {
+        "n": 999.5
+      },
+      "out": "STA 1+000"
+    },
+    {
+      "fn": "formatSta",
+      "name": "formatSta 1249.5",
+      "in": {
+        "n": 1249.5
+      },
+      "out": "STA 1+250"
+    },
+    {
+      "fn": "formatSta",
+      "name": "formatSta 1250",
+      "in": {
+        "n": 1250
+      },
+      "out": "STA 1+250"
+    },
+    {
+      "fn": "formatSta",
+      "name": "formatSta 100000",
+      "in": {
+        "n": 100000
+      },
+      "out": "STA 100+000"
+    },
+    {
+      "fn": "formatSta",
+      "name": "formatSta 50",
+      "in": {
+        "n": 50
+      },
+      "out": "STA 0+050"
+    },
+    {
+      "fn": "formatSta",
+      "name": "formatSta 1249.6",
+      "in": {
+        "n": 1249.6
+      },
+      "out": "STA 1+250"
+    },
+    {
+      "fn": "fmtHmInput",
+      "name": "fmtHmInput 0",
+      "in": {
+        "n": 0
+      },
+      "out": "0,0"
+    },
+    {
+      "fn": "fmtHmInput",
+      "name": "fmtHmInput 0.05",
+      "in": {
+        "n": 0.05
+      },
+      "out": "0,1"
+    },
+    {
+      "fn": "fmtHmInput",
+      "name": "fmtHmInput 15780.2",
+      "in": {
+        "n": 15780.2
+      },
+      "out": "15780,2"
+    },
+    {
+      "fn": "fmtHmInput",
+      "name": "fmtHmInput 15780.25",
+      "in": {
+        "n": 15780.25
+      },
+      "out": "15780,3"
+    },
+    {
+      "fn": "fmtHmInput",
+      "name": "fmtHmInput 12345.65",
+      "in": {
+        "n": 12345.65
+      },
+      "out": "12345,6"
+    },
+    {
+      "fn": "fmtHmInput",
+      "name": "fmtHmInput 1000000",
+      "in": {
+        "n": 1000000
+      },
+      "out": "1000000,0"
+    },
+    {
+      "fn": "fmtHmInput",
+      "name": "fmtHmInput 100",
+      "in": {
+        "n": 100
+      },
+      "out": "100,0"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-01-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-01-15T02:30:00Z"
+      },
+      "out": "10.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-01-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-01-15T02:30:00Z"
+      },
+      "out": "15 Jan 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-02-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-02-15T02:30:00Z"
+      },
+      "out": "10.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-02-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-02-15T02:30:00Z"
+      },
+      "out": "15 Feb 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-03-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-03-15T02:30:00Z"
+      },
+      "out": "10.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-03-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-03-15T02:30:00Z"
+      },
+      "out": "15 Mar 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-04-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-04-15T02:30:00Z"
+      },
+      "out": "10.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-04-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-04-15T02:30:00Z"
+      },
+      "out": "15 Apr 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-05-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-05-15T02:30:00Z"
+      },
+      "out": "10.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-05-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-05-15T02:30:00Z"
+      },
+      "out": "15 Mei 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-06-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-06-15T02:30:00Z"
+      },
+      "out": "10.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-06-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-06-15T02:30:00Z"
+      },
+      "out": "15 Jun 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-07-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-07-15T02:30:00Z"
+      },
+      "out": "10.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-07-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-07-15T02:30:00Z"
+      },
+      "out": "15 Jul 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-08-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-08-15T02:30:00Z"
+      },
+      "out": "10.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-08-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-08-15T02:30:00Z"
+      },
+      "out": "15 Agu 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-09-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-09-15T02:30:00Z"
+      },
+      "out": "10.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-09-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-09-15T02:30:00Z"
+      },
+      "out": "15 Sep 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-10-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-10-15T02:30:00Z"
+      },
+      "out": "10.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-10-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-10-15T02:30:00Z"
+      },
+      "out": "15 Okt 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-11-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-15T02:30:00Z"
+      },
+      "out": "10.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-11-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-15T02:30:00Z"
+      },
+      "out": "15 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-12-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-12-15T02:30:00Z"
+      },
+      "out": "10.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-12-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-12-15T02:30:00Z"
+      },
+      "out": "15 Des 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-11-04T16:00:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-04T16:00:00Z"
+      },
+      "out": "00.00"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-11-04T16:00:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-04T16:00:00Z"
+      },
+      "out": "5 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-12-31T15:59:59.999Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-12-31T15:59:59.999Z"
+      },
+      "out": "23.59"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-12-31T15:59:59.999Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-12-31T15:59:59.999Z"
+      },
+      "out": "31 Des 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-11-05T02:42:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-05T02:42:00Z"
+      },
+      "out": "10.42"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-11-05T02:42:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-05T02:42:00Z"
+      },
+      "out": "5 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Makassar 2026-11-05T16:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-05T16:30:00Z"
+      },
+      "out": "00.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Makassar 2026-11-05T16:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-05T16:30:00Z"
+      },
+      "out": "6 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-01-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-01-15T02:30:00Z"
+      },
+      "out": "11.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-01-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-01-15T02:30:00Z"
+      },
+      "out": "15 Jan 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-02-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-02-15T02:30:00Z"
+      },
+      "out": "11.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-02-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-02-15T02:30:00Z"
+      },
+      "out": "15 Feb 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-03-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-03-15T02:30:00Z"
+      },
+      "out": "11.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-03-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-03-15T02:30:00Z"
+      },
+      "out": "15 Mar 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-04-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-04-15T02:30:00Z"
+      },
+      "out": "11.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-04-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-04-15T02:30:00Z"
+      },
+      "out": "15 Apr 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-05-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-05-15T02:30:00Z"
+      },
+      "out": "11.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-05-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-05-15T02:30:00Z"
+      },
+      "out": "15 Mei 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-06-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-06-15T02:30:00Z"
+      },
+      "out": "11.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-06-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-06-15T02:30:00Z"
+      },
+      "out": "15 Jun 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-07-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-07-15T02:30:00Z"
+      },
+      "out": "11.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-07-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-07-15T02:30:00Z"
+      },
+      "out": "15 Jul 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-08-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-08-15T02:30:00Z"
+      },
+      "out": "11.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-08-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-08-15T02:30:00Z"
+      },
+      "out": "15 Agu 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-09-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-09-15T02:30:00Z"
+      },
+      "out": "11.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-09-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-09-15T02:30:00Z"
+      },
+      "out": "15 Sep 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-10-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-10-15T02:30:00Z"
+      },
+      "out": "11.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-10-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-10-15T02:30:00Z"
+      },
+      "out": "15 Okt 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-11-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-15T02:30:00Z"
+      },
+      "out": "11.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-11-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-15T02:30:00Z"
+      },
+      "out": "15 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-12-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-12-15T02:30:00Z"
+      },
+      "out": "11.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-12-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-12-15T02:30:00Z"
+      },
+      "out": "15 Des 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-11-04T16:00:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-04T16:00:00Z"
+      },
+      "out": "01.00"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-11-04T16:00:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-04T16:00:00Z"
+      },
+      "out": "5 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-12-31T15:59:59.999Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-12-31T15:59:59.999Z"
+      },
+      "out": "00.59"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-12-31T15:59:59.999Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-12-31T15:59:59.999Z"
+      },
+      "out": "1 Jan 2027"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-11-05T02:42:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-05T02:42:00Z"
+      },
+      "out": "11.42"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-11-05T02:42:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-05T02:42:00Z"
+      },
+      "out": "5 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jayapura 2026-11-05T16:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-05T16:30:00Z"
+      },
+      "out": "01.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jayapura 2026-11-05T16:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-05T16:30:00Z"
+      },
+      "out": "6 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-01-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-01-15T02:30:00Z"
+      },
+      "out": "09.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-01-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-01-15T02:30:00Z"
+      },
+      "out": "15 Jan 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-02-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-02-15T02:30:00Z"
+      },
+      "out": "09.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-02-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-02-15T02:30:00Z"
+      },
+      "out": "15 Feb 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-03-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-03-15T02:30:00Z"
+      },
+      "out": "09.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-03-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-03-15T02:30:00Z"
+      },
+      "out": "15 Mar 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-04-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-04-15T02:30:00Z"
+      },
+      "out": "09.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-04-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-04-15T02:30:00Z"
+      },
+      "out": "15 Apr 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-05-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-05-15T02:30:00Z"
+      },
+      "out": "09.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-05-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-05-15T02:30:00Z"
+      },
+      "out": "15 Mei 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-06-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-06-15T02:30:00Z"
+      },
+      "out": "09.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-06-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-06-15T02:30:00Z"
+      },
+      "out": "15 Jun 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-07-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-07-15T02:30:00Z"
+      },
+      "out": "09.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-07-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-07-15T02:30:00Z"
+      },
+      "out": "15 Jul 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-08-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-08-15T02:30:00Z"
+      },
+      "out": "09.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-08-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-08-15T02:30:00Z"
+      },
+      "out": "15 Agu 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-09-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-09-15T02:30:00Z"
+      },
+      "out": "09.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-09-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-09-15T02:30:00Z"
+      },
+      "out": "15 Sep 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-10-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-10-15T02:30:00Z"
+      },
+      "out": "09.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-10-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-10-15T02:30:00Z"
+      },
+      "out": "15 Okt 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-11-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-15T02:30:00Z"
+      },
+      "out": "09.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-11-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-15T02:30:00Z"
+      },
+      "out": "15 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-12-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-12-15T02:30:00Z"
+      },
+      "out": "09.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-12-15T02:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-12-15T02:30:00Z"
+      },
+      "out": "15 Des 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-11-04T16:00:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-04T16:00:00Z"
+      },
+      "out": "23.00"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-11-04T16:00:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-04T16:00:00Z"
+      },
+      "out": "4 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-12-31T15:59:59.999Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-12-31T15:59:59.999Z"
+      },
+      "out": "22.59"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-12-31T15:59:59.999Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-12-31T15:59:59.999Z"
+      },
+      "out": "31 Des 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-11-05T02:42:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-05T02:42:00Z"
+      },
+      "out": "09.42"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-11-05T02:42:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-05T02:42:00Z"
+      },
+      "out": "5 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime id Asia/Jakarta 2026-11-05T16:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-05T16:30:00Z"
+      },
+      "out": "23.30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate id Asia/Jakarta 2026-11-05T16:30:00Z",
+      "in": {
+        "locale": "id",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-05T16:30:00Z"
+      },
+      "out": "5 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-01-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-01-15T02:30:00Z"
+      },
+      "out": "10:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-01-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-01-15T02:30:00Z"
+      },
+      "out": "15 Jan 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-02-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-02-15T02:30:00Z"
+      },
+      "out": "10:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-02-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-02-15T02:30:00Z"
+      },
+      "out": "15 Feb 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-03-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-03-15T02:30:00Z"
+      },
+      "out": "10:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-03-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-03-15T02:30:00Z"
+      },
+      "out": "15 Mar 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-04-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-04-15T02:30:00Z"
+      },
+      "out": "10:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-04-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-04-15T02:30:00Z"
+      },
+      "out": "15 Apr 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-05-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-05-15T02:30:00Z"
+      },
+      "out": "10:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-05-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-05-15T02:30:00Z"
+      },
+      "out": "15 May 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-06-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-06-15T02:30:00Z"
+      },
+      "out": "10:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-06-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-06-15T02:30:00Z"
+      },
+      "out": "15 Jun 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-07-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-07-15T02:30:00Z"
+      },
+      "out": "10:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-07-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-07-15T02:30:00Z"
+      },
+      "out": "15 Jul 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-08-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-08-15T02:30:00Z"
+      },
+      "out": "10:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-08-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-08-15T02:30:00Z"
+      },
+      "out": "15 Aug 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-09-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-09-15T02:30:00Z"
+      },
+      "out": "10:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-09-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-09-15T02:30:00Z"
+      },
+      "out": "15 Sept 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-10-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-10-15T02:30:00Z"
+      },
+      "out": "10:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-10-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-10-15T02:30:00Z"
+      },
+      "out": "15 Oct 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-11-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-15T02:30:00Z"
+      },
+      "out": "10:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-11-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-15T02:30:00Z"
+      },
+      "out": "15 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-12-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-12-15T02:30:00Z"
+      },
+      "out": "10:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-12-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-12-15T02:30:00Z"
+      },
+      "out": "15 Dec 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-11-04T16:00:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-04T16:00:00Z"
+      },
+      "out": "00:00"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-11-04T16:00:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-04T16:00:00Z"
+      },
+      "out": "5 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-12-31T15:59:59.999Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-12-31T15:59:59.999Z"
+      },
+      "out": "23:59"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-12-31T15:59:59.999Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-12-31T15:59:59.999Z"
+      },
+      "out": "31 Dec 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-11-05T02:42:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-05T02:42:00Z"
+      },
+      "out": "10:42"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-11-05T02:42:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-05T02:42:00Z"
+      },
+      "out": "5 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Makassar 2026-11-05T16:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-05T16:30:00Z"
+      },
+      "out": "00:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Makassar 2026-11-05T16:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Makassar",
+        "t": "2026-11-05T16:30:00Z"
+      },
+      "out": "6 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-01-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-01-15T02:30:00Z"
+      },
+      "out": "11:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-01-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-01-15T02:30:00Z"
+      },
+      "out": "15 Jan 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-02-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-02-15T02:30:00Z"
+      },
+      "out": "11:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-02-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-02-15T02:30:00Z"
+      },
+      "out": "15 Feb 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-03-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-03-15T02:30:00Z"
+      },
+      "out": "11:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-03-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-03-15T02:30:00Z"
+      },
+      "out": "15 Mar 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-04-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-04-15T02:30:00Z"
+      },
+      "out": "11:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-04-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-04-15T02:30:00Z"
+      },
+      "out": "15 Apr 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-05-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-05-15T02:30:00Z"
+      },
+      "out": "11:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-05-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-05-15T02:30:00Z"
+      },
+      "out": "15 May 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-06-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-06-15T02:30:00Z"
+      },
+      "out": "11:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-06-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-06-15T02:30:00Z"
+      },
+      "out": "15 Jun 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-07-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-07-15T02:30:00Z"
+      },
+      "out": "11:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-07-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-07-15T02:30:00Z"
+      },
+      "out": "15 Jul 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-08-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-08-15T02:30:00Z"
+      },
+      "out": "11:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-08-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-08-15T02:30:00Z"
+      },
+      "out": "15 Aug 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-09-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-09-15T02:30:00Z"
+      },
+      "out": "11:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-09-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-09-15T02:30:00Z"
+      },
+      "out": "15 Sept 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-10-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-10-15T02:30:00Z"
+      },
+      "out": "11:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-10-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-10-15T02:30:00Z"
+      },
+      "out": "15 Oct 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-11-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-15T02:30:00Z"
+      },
+      "out": "11:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-11-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-15T02:30:00Z"
+      },
+      "out": "15 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-12-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-12-15T02:30:00Z"
+      },
+      "out": "11:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-12-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-12-15T02:30:00Z"
+      },
+      "out": "15 Dec 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-11-04T16:00:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-04T16:00:00Z"
+      },
+      "out": "01:00"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-11-04T16:00:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-04T16:00:00Z"
+      },
+      "out": "5 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-12-31T15:59:59.999Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-12-31T15:59:59.999Z"
+      },
+      "out": "00:59"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-12-31T15:59:59.999Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-12-31T15:59:59.999Z"
+      },
+      "out": "1 Jan 2027"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-11-05T02:42:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-05T02:42:00Z"
+      },
+      "out": "11:42"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-11-05T02:42:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-05T02:42:00Z"
+      },
+      "out": "5 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jayapura 2026-11-05T16:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-05T16:30:00Z"
+      },
+      "out": "01:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jayapura 2026-11-05T16:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jayapura",
+        "t": "2026-11-05T16:30:00Z"
+      },
+      "out": "6 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-01-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-01-15T02:30:00Z"
+      },
+      "out": "09:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-01-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-01-15T02:30:00Z"
+      },
+      "out": "15 Jan 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-02-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-02-15T02:30:00Z"
+      },
+      "out": "09:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-02-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-02-15T02:30:00Z"
+      },
+      "out": "15 Feb 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-03-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-03-15T02:30:00Z"
+      },
+      "out": "09:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-03-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-03-15T02:30:00Z"
+      },
+      "out": "15 Mar 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-04-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-04-15T02:30:00Z"
+      },
+      "out": "09:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-04-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-04-15T02:30:00Z"
+      },
+      "out": "15 Apr 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-05-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-05-15T02:30:00Z"
+      },
+      "out": "09:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-05-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-05-15T02:30:00Z"
+      },
+      "out": "15 May 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-06-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-06-15T02:30:00Z"
+      },
+      "out": "09:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-06-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-06-15T02:30:00Z"
+      },
+      "out": "15 Jun 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-07-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-07-15T02:30:00Z"
+      },
+      "out": "09:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-07-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-07-15T02:30:00Z"
+      },
+      "out": "15 Jul 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-08-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-08-15T02:30:00Z"
+      },
+      "out": "09:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-08-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-08-15T02:30:00Z"
+      },
+      "out": "15 Aug 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-09-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-09-15T02:30:00Z"
+      },
+      "out": "09:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-09-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-09-15T02:30:00Z"
+      },
+      "out": "15 Sept 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-10-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-10-15T02:30:00Z"
+      },
+      "out": "09:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-10-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-10-15T02:30:00Z"
+      },
+      "out": "15 Oct 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-11-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-15T02:30:00Z"
+      },
+      "out": "09:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-11-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-15T02:30:00Z"
+      },
+      "out": "15 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-12-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-12-15T02:30:00Z"
+      },
+      "out": "09:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-12-15T02:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-12-15T02:30:00Z"
+      },
+      "out": "15 Dec 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-11-04T16:00:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-04T16:00:00Z"
+      },
+      "out": "23:00"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-11-04T16:00:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-04T16:00:00Z"
+      },
+      "out": "4 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-12-31T15:59:59.999Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-12-31T15:59:59.999Z"
+      },
+      "out": "22:59"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-12-31T15:59:59.999Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-12-31T15:59:59.999Z"
+      },
+      "out": "31 Dec 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-11-05T02:42:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-05T02:42:00Z"
+      },
+      "out": "09:42"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-11-05T02:42:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-05T02:42:00Z"
+      },
+      "out": "5 Nov 2026"
+    },
+    {
+      "fn": "fmtTime",
+      "name": "fmtTime en Asia/Jakarta 2026-11-05T16:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-05T16:30:00Z"
+      },
+      "out": "23:30"
+    },
+    {
+      "fn": "fmtDate",
+      "name": "fmtDate en Asia/Jakarta 2026-11-05T16:30:00Z",
+      "in": {
+        "locale": "en",
+        "tz": "Asia/Jakarta",
+        "t": "2026-11-05T16:30:00Z"
+      },
+      "out": "5 Nov 2026"
+    },
+    {
+      "fn": "tzLabel",
+      "name": "tzLabel Asia/Makassar",
+      "in": {
+        "tz": "Asia/Makassar"
+      },
+      "out": "WITA"
+    },
+    {
+      "fn": "tzLabel",
+      "name": "tzLabel Asia/Jayapura",
+      "in": {
+        "tz": "Asia/Jayapura"
+      },
+      "out": "WIT"
+    },
+    {
+      "fn": "tzLabel",
+      "name": "tzLabel Asia/Jakarta",
+      "in": {
+        "tz": "Asia/Jakarta"
+      },
+      "out": "WIB"
+    },
+    {
+      "fn": "tzLabel",
+      "name": "tzLabel UTC",
+      "in": {
+        "tz": "UTC"
+      },
+      "out": "UTC"
+    },
+    {
+      "fn": "tzLabel",
+      "name": "tzLabel Europe/London",
+      "in": {
+        "tz": "Europe/London"
+      },
+      "out": "Europe/London"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit id km/jam",
+      "in": {
+        "locale": "id",
+        "u": "km/jam"
+      },
+      "out": "km/jam"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit id L/jam",
+      "in": {
+        "locale": "id",
+        "u": "L/jam"
+      },
+      "out": "L/jam"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit id jam",
+      "in": {
+        "locale": "id",
+        "u": "jam"
+      },
+      "out": "jam"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit id mnt",
+      "in": {
+        "locale": "id",
+        "u": "mnt"
+      },
+      "out": "mnt"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit id dtk",
+      "in": {
+        "locale": "id",
+        "u": "dtk"
+      },
+      "out": "dtk"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit id rit",
+      "in": {
+        "locale": "id",
+        "u": "rit"
+      },
+      "out": "rit"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit id rit/jam",
+      "in": {
+        "locale": "id",
+        "u": "rit/jam"
+      },
+      "out": "rit/jam"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit id BCM",
+      "in": {
+        "locale": "id",
+        "u": "BCM"
+      },
+      "out": "BCM"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit id jamming",
+      "in": {
+        "locale": "id",
+        "u": "jamming"
+      },
+      "out": "jamming"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit id ritase",
+      "in": {
+        "locale": "id",
+        "u": "ritase"
+      },
+      "out": "ritase"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit id mnt dtk",
+      "in": {
+        "locale": "id",
+        "u": "mnt dtk"
+      },
+      "out": "mnt dtk"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit en km/jam",
+      "in": {
+        "locale": "en",
+        "u": "km/jam"
+      },
+      "out": "km/h"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit en L/jam",
+      "in": {
+        "locale": "en",
+        "u": "L/jam"
+      },
+      "out": "L/h"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit en jam",
+      "in": {
+        "locale": "en",
+        "u": "jam"
+      },
+      "out": "h"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit en mnt",
+      "in": {
+        "locale": "en",
+        "u": "mnt"
+      },
+      "out": "min"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit en dtk",
+      "in": {
+        "locale": "en",
+        "u": "dtk"
+      },
+      "out": "sec"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit en rit",
+      "in": {
+        "locale": "en",
+        "u": "rit"
+      },
+      "out": "trip"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit en rit/jam",
+      "in": {
+        "locale": "en",
+        "u": "rit/jam"
+      },
+      "out": "trip/h"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit en BCM",
+      "in": {
+        "locale": "en",
+        "u": "BCM"
+      },
+      "out": "BCM"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit en jamming",
+      "in": {
+        "locale": "en",
+        "u": "jamming"
+      },
+      "out": "jamming"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit en ritase",
+      "in": {
+        "locale": "en",
+        "u": "ritase"
+      },
+      "out": "ritase"
+    },
+    {
+      "fn": "localUnit",
+      "name": "localUnit en mnt dtk",
+      "in": {
+        "locale": "en",
+        "u": "mnt dtk"
+      },
+      "out": "min sec"
+    }
+  ]
+}
