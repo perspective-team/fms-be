@@ -1,10 +1,12 @@
 GOLANGCI_LINT_VERSION := v2.15.0
 TOOL := go tool -modfile=tools/go.mod
 LINT := bin/golangci-lint
+LINT_VERSIONED := $(LINT)-$(GOLANGCI_LINT_VERSION)
 
 # .env is read as Make syntax, so keep it to KEY=VALUE with no quotes and no $ or # in values.
+# A bare export passes every variable from .env on, so a new setting needs no change here.
 -include .env
-export DATABASE_URL REDIS_URL HTTP_ADDR SITE_TZ LOG_LEVEL SHUTDOWN_TIMEOUT TEST_DATABASE_URL TEST_REDIS_URL
+export
 
 .DEFAULT_GOAL := help
 .PHONY: help setup dev doctor infra down migrate migrate-new reset fmt fmt-check lint test vuln check gen
@@ -26,7 +28,7 @@ setup: doctor ## One-time setup after clone: tools, .env, git hooks, infra, migr
 	@echo "seed belum tersedia, menyusul di Tahap 2"
 	@echo "Siap. Jalankan: make dev"
 
-dev: doctor infra ## Postgres, Redis and the api with hot reload (the worker joins in a later phase)
+dev: doctor infra migrate ## Postgres, Redis and the api with hot reload (the worker joins in a later phase)
 	$(TOOL) air -c .air.toml
 
 doctor: ## Check Go, Docker and Docker Compose are installed and running
@@ -51,8 +53,14 @@ reset: ## Empty the local dev database, migrate again (data is lost)
 	$(MAKE) migrate
 	@echo "seed belum tersedia, menyusul di Tahap 2"
 
-$(LINT): ## Install golangci-lint into bin/ (pinned version)
+$(LINT): $(LINT_VERSIONED) ## Point bin/golangci-lint at the pinned version
+	ln -sf $(notdir $(LINT_VERSIONED)) $(LINT)
+
+# Keyed on the version, so bumping GOLANGCI_LINT_VERSION installs the new one by itself.
+$(LINT_VERSIONED):
+	rm -f $(LINT)
 	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/$(GOLANGCI_LINT_VERSION)/install.sh | sh -s -- -b bin $(GOLANGCI_LINT_VERSION)
+	mv $(LINT) $(LINT_VERSIONED)
 
 fmt: $(LINT) ## Format code (gofumpt + goimports)
 	$(LINT) fmt
