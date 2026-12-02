@@ -9,7 +9,7 @@ LINT_VERSIONED := $(LINT)-$(GOLANGCI_LINT_VERSION)
 export
 
 .DEFAULT_GOAL := help
-.PHONY: help setup dev doctor infra down migrate migrate-new reset fmt fmt-check lint test vuln check gen
+.PHONY: help setup dev doctor infra down migrate migrate-new reset fmt fmt-check lint test vuln check gen gen-check
 
 help: ## Show this list
 	@grep -E '^[a-zA-Z_./-]+:.*## ' $(firstword $(MAKEFILE_LIST)) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -81,7 +81,10 @@ test: ## Run tests with the race detector (needs make infra and .env)
 vuln: ## Scan dependencies and stdlib with govulncheck
 	$(TOOL) govulncheck ./...
 
-check: fmt-check lint test vuln ## Format check, lint, tests, govulncheck (green before every commit)
+check: gen-check fmt-check lint test vuln ## Generated code, format check, lint, tests, govulncheck (green before every commit)
 
-gen: ## Code generation (sqlc is added in a later task)
-	@:
+gen: ## Generate Go code from db/queries with sqlc (writes internal/dbgen)
+	$(TOOL) sqlc generate
+
+gen-check: ## Fail if internal/dbgen is out of date with db/migrations and db/queries
+	@$(TOOL) sqlc diff || { echo "Kode sqlc belum di-generate. Jalankan: make gen"; exit 1; }

@@ -57,6 +57,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U fms -d fms -f infra/db/init/01-test-db.sql
         env:
           PGPASSWORD: fms_dev_pw
+      - name: Generated code is up to date
+        run: make gen-check
       - name: Format
         run: make fmt-check
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
