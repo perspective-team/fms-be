@@ -103,11 +103,12 @@ func TestCaseValidate(t *testing.T) {
 	roles := Roles{"a": {}}
 	good := Case{Name: "n", Role: "a", Method: "GET", Path: "/x", ExpectStatus: 200}
 	for name, mutate := range map[string]func(*Case){
-		"name with space": func(c *Case) { c.Name = "a b" },
-		"no status":       func(c *Case) { c.ExpectStatus = 0 },
-		"unknown role":    func(c *Case) { c.Role = "zzz" },
-		"tables":          func(c *Case) { c.Tables = []string{"unit"} },
-		"relative path":   func(c *Case) { c.Path = "x" },
+		"name with space":              func(c *Case) { c.Name = "a b" },
+		"no status":                    func(c *Case) { c.ExpectStatus = 0 },
+		"unknown role":                 func(c *Case) { c.Role = "zzz" },
+		"tables":                       func(c *Case) { c.Tables = []string{"unit"} },
+		"relative path":                func(c *Case) { c.Path = "x" },
+		"expect_before without repeat": func(c *Case) { c.ExpectBefore = 401 },
 	} {
 		c := good
 		mutate(&c)
@@ -253,5 +254,37 @@ func TestExpectCookie(t *testing.T) {
 	c.ExpectCookie = "other"
 	if r := Check(context.Background(), c, NewTarget(srv.URL, Roles{}), NewTarget(srv.URL, Roles{}), nil); len(r.Diffs) != 2 {
 		t.Fatalf("want one diff per side, got %+v", r.Diffs)
+	}
+}
+
+func TestTargetDoesNotFollowRedirects(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case loginPath:
+			_, _ = w.Write([]byte(`{}`))
+		case "/old":
+			http.Redirect(w, r, "/new", http.StatusTemporaryRedirect)
+		}
+	}))
+	defer srv.Close()
+	roles := Roles{"a": {Username: "u", Password: "p"}}
+	for _, role := range []string{RoleNone, "a"} {
+		rs, err := NewTarget(srv.URL, roles).Do(context.Background(), Case{Role: role, Method: http.MethodGet, Path: "/old"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := Last(rs); got.Status != http.StatusTemporaryRedirect || got.Header.Get("Location") != "/new" {
+			t.Errorf("role %s: status %d Location %q, want the 307 itself", role, got.Status, got.Header.Get("Location"))
+		}
+	}
+}
+
+func TestDecodeStrictRefusesSecondDocument(t *testing.T) {
+	var c Case
+	if err := DecodeStrict([]byte(goodCase+"---\n"+goodCase), &c); err == nil {
+		t.Fatal("a second YAML document must be an error")
+	}
+	if err := DecodeStrict([]byte(goodCase), &c); err != nil {
+		t.Fatalf("single document: %v", err)
 	}
 }

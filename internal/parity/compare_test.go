@@ -179,6 +179,12 @@ func TestAllowISOTime(t *testing.T) {
 			t.Errorf("%s vs %s must differ, got %+v", c[0], c[1], d)
 		}
 	}
+	if d := Compare(resp(`{"data":{"ts":"2026-12-02T17:35:20+08:00"}}`), resp(`{"data":{"ts":"2026-12-02T17:35:20+07:00"}}`), a); len(d) != 1 {
+		t.Fatalf("other zone offset must differ, got %+v", d)
+	}
+	if d := Compare(resp(`{"data":{"ts":"2026-12-02T17:35:20+08:00"}}`), resp(`{"data":{"ts":"2026-12-03T01:02:03+08:00"}}`), a); len(d) != 0 {
+		t.Fatalf("same offset must pass, got %+v", d)
+	}
 	if d := Compare(resp(`{"data":{"ts":"2026-12-02T17:35:20.683Z"}}`), resp(`{"data":{"ts":"yesterday"}}`), a); len(d) != 1 {
 		t.Fatalf("non ISO must differ, got %+v", d)
 	}
@@ -253,7 +259,7 @@ func withCookies(cookies ...string) Response {
 }
 
 func TestCompareSetCookie(t *testing.T) {
-	const sess = "fms_session=AAA; Path=/; Expires=Thu, 03 Dec 2026 06:34:28 GMT; Max-Age=46740; HttpOnly; SameSite=lax"
+	const sess = "fms_session=AAA; Path=/; Expires=Thu, 03 Dec 2099 06:34:28 GMT; Max-Age=46740; HttpOnly; SameSite=lax"
 	// Values and order do not matter, names and attributes do.
 	o := withCookies(sess, "fms_lang=id; Path=/")
 	n := withCookies("fms_lang=id; Path=/", strings.Replace(sess, "AAA", "BBB", 1))
@@ -261,12 +267,12 @@ func TestCompareSetCookie(t *testing.T) {
 		t.Fatalf("got %+v", d)
 	}
 	for name, other := range map[string]string{
-		"no HttpOnly":    "fms_session=AAA; Path=/; Expires=Thu, 03 Dec 2026 06:34:28 GMT; Max-Age=46740; SameSite=lax",
-		"other SameSite": "fms_session=AAA; Path=/; Expires=Thu, 03 Dec 2026 06:34:28 GMT; Max-Age=46740; HttpOnly; SameSite=strict",
-		"other Path":     "fms_session=AAA; Path=/api; Expires=Thu, 03 Dec 2026 06:34:28 GMT; Max-Age=46740; HttpOnly; SameSite=lax",
-		"no Max-Age":     "fms_session=AAA; Path=/; Expires=Thu, 03 Dec 2026 06:34:28 GMT; HttpOnly; SameSite=lax",
-		"no Expires":     "fms_session=AAA; Path=/; Max-Age=46740; HttpOnly; SameSite=lax",
-		"other name":     "fms_tablet=AAA; Path=/; Expires=Thu, 03 Dec 2026 06:34:28 GMT; Max-Age=46740; HttpOnly; SameSite=lax",
+		"no HttpOnly":    "fms_session=AAA; Path=/; Expires=Thu, 03 Dec 2099 06:34:28 GMT; Max-Age=46740; SameSite=lax",
+		"other SameSite": "fms_session=AAA; Path=/; Expires=Thu, 03 Dec 2099 06:34:28 GMT; Max-Age=46740; HttpOnly; SameSite=strict",
+		"other Path":     "fms_session=AAA; Path=/api; Expires=Thu, 03 Dec 2099 06:34:28 GMT; Max-Age=46740; HttpOnly; SameSite=lax",
+		"no lifetime":    "fms_session=AAA; Path=/; HttpOnly; SameSite=lax",
+		"deleted":        "fms_session=AAA; Path=/; Max-Age=0; HttpOnly; SameSite=lax",
+		"other name":     "fms_tablet=AAA; Path=/; Expires=Thu, 03 Dec 2099 06:34:28 GMT; Max-Age=46740; HttpOnly; SameSite=lax",
 	} {
 		if d := Compare(withCookies(sess), withCookies(other), nil); paths(d) != "header.Set-Cookie" {
 			t.Errorf("%s: want a Set-Cookie diff, got %+v", name, d)
@@ -278,6 +284,37 @@ func TestCompareSetCookie(t *testing.T) {
 	// Max-Age value is not compared, only that it is set.
 	if d := Compare(withCookies(sess), withCookies(strings.Replace(sess, "46740", "46800", 1)), nil); len(d) != 0 {
 		t.Fatalf("got %+v", d)
+	}
+}
+
+func TestCookieLifetimeIsAbsentDeleteOrSet(t *testing.T) {
+	const base = "s=A; Path=/; HttpOnly; "
+	same := [][2]string{
+		{"Max-Age=0", "Expires=Thu, 01 Jan 1970 00:00:00 GMT"},                 // two spellings of delete
+		{"Max-Age=-1", "Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT"},     // delete with or without Expires
+		{"Max-Age=46740", "Expires=Thu, 03 Dec 2099 06:34:28 GMT"},             // two spellings of set
+		{"Max-Age=46740; Expires=Thu, 03 Dec 2099 06:34:28 GMT", "Max-Age=60"}, // value is not compared
+	}
+	for _, c := range same {
+		if d := Compare(withCookies(base+c[0]), withCookies(base+c[1]), nil); len(d) != 0 {
+			t.Errorf("%q vs %q must match, got %+v", c[0], c[1], d)
+		}
+	}
+	diff := [][2]string{{"Max-Age=0", "Max-Age=60"}, {"Max-Age=0", "SameSite=lax"}, {"Max-Age=60", "SameSite=lax"}}
+	for _, c := range diff {
+		if d := Compare(withCookies(base+c[0]), withCookies(base+c[1]), nil); paths(d) != "header.Set-Cookie" {
+			t.Errorf("%q vs %q must differ, got %+v", c[0], c[1], d)
+		}
+	}
+}
+
+func TestSecurityHeadersAndLocationAreCompared(t *testing.T) {
+	for _, h := range []string{"X-Content-Type-Options", "Referrer-Policy", "X-Frame-Options", "Permissions-Policy", "Location"} {
+		o, n := resp(`{}`), resp(`{}`)
+		o.Header.Set(h, "a")
+		if d := Compare(o, n, nil); paths(d) != "header."+h {
+			t.Errorf("%s: got %+v", h, d)
+		}
 	}
 }
 

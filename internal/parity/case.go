@@ -137,6 +137,9 @@ func (c *Case) validate(roles Roles) error {
 	if c.Repeat > 1 && c.ExpectBefore == 0 {
 		return errors.New("repeat above 1 needs expect_before (the status of every response before the last)")
 	}
+	if c.Repeat == 1 && c.ExpectBefore != 0 {
+		return errors.New("expect_before only makes sense with repeat above 1")
+	}
 	return nil
 }
 
@@ -152,10 +155,13 @@ func NewTarget(base string, roles Roles) *Target {
 	return &Target{Base: strings.TrimRight(base, "/"), roles: roles, clients: map[string]*http.Client{}}
 }
 
+// noRedirect returns the 3xx itself, so a redirect is compared (status and Location) instead of followed.
+func noRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+
 func (t *Target) client(ctx context.Context, role string) (*http.Client, error) {
 	if role == RoleNone {
 		// No jar: a login case with role none must not leave a session for the next case.
-		return &http.Client{Timeout: requestTimeout}, nil
+		return &http.Client{Timeout: requestTimeout, CheckRedirect: noRedirect}, nil
 	}
 	if c, ok := t.clients[role]; ok {
 		return c, nil
@@ -164,7 +170,7 @@ func (t *Target) client(ctx context.Context, role string) (*http.Client, error) 
 	if err != nil {
 		return nil, err
 	}
-	c := &http.Client{Timeout: requestTimeout, Jar: jar}
+	c := &http.Client{Timeout: requestTimeout, Jar: jar, CheckRedirect: noRedirect}
 	cred := t.roles[role]
 	login := Case{Method: http.MethodPost, Path: loginPath, Body: map[string]string{"username": cred.Username, "password": cred.Password}}
 	resp, err := t.send(ctx, c, login)

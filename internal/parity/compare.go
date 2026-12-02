@@ -33,8 +33,11 @@ const (
 	maxShowRunes = 160
 )
 
-// comparedHeaders are the only headers that count; everything else (Date, Server, security headers) is noise.
-var comparedHeaders = []string{"Content-Type", "Cache-Control"}
+// comparedHeaders are the only headers that count; everything else (Date, Server) is noise.
+var comparedHeaders = []string{
+	"Content-Type", "Cache-Control", "Location",
+	"X-Content-Type-Options", "Referrer-Policy", "X-Frame-Options", "Permissions-Policy",
+}
 
 var uuidRe = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
@@ -93,7 +96,14 @@ func ParseAllow(data []byte) (AllowList, error) {
 func DecodeStrict(data []byte, v any) error {
 	dec := yaml.NewDecoder(bytes.NewReader(data))
 	dec.KnownFields(true)
-	return dec.Decode(v)
+	if err := dec.Decode(v); err != nil {
+		return err
+	}
+	// A second document would be ignored by Decode, so a stray "---" must fail loudly.
+	if err := dec.Decode(new(any)); !errors.Is(err, io.EOF) {
+		return errors.New("more than one YAML document in the file")
+	}
+	return nil
 }
 
 // Unmatched lists entries whose case_glob matches none of the given case names (a stale or misspelled entry).
@@ -145,16 +155,30 @@ func Compare(oldR, newR Response, allow AllowList) []Diff {
 }
 
 // cookieSummary lists the cookies a response sets: name and attributes, never the value (values differ by design).
-// Max-Age and Expires are compared as present or absent because they move with the clock.
+// The lifetime is compared as absent, delete or set (see lifetime), never as a number, because it moves with the clock.
 func cookieSummary(h http.Header) string {
 	cookies := (&http.Response{Header: h}).Cookies()
 	lines := make([]string, 0, len(cookies))
 	for _, c := range cookies {
-		lines = append(lines, fmt.Sprintf("%s HttpOnly=%t Secure=%t SameSite=%s Path=%s MaxAge=%t Expires=%t",
-			c.Name, c.HttpOnly, c.Secure, sameSiteName(c.SameSite), c.Path, c.MaxAge != 0, !c.Expires.IsZero()))
+		lines = append(lines, fmt.Sprintf("%s HttpOnly=%t Secure=%t SameSite=%s Path=%s Lifetime=%s",
+			c.Name, c.HttpOnly, c.Secure, sameSiteName(c.SameSite), c.Path, lifetime(c)))
 	}
 	sort.Strings(lines)
 	return strings.Join(lines, "; ")
+}
+
+// lifetime reduces Max-Age and Expires to what the browser does with the cookie: Max-Age wins over Expires,
+// Max-Age<=0 or a past Expires deletes it, so the two ways to delete a cookie compare equal.
+func lifetime(c *http.Cookie) string {
+	switch {
+	case c.MaxAge > 0:
+		return "set"
+	case c.MaxAge < 0, !c.Expires.IsZero() && c.Expires.Before(time.Now()):
+		return "delete"
+	case c.Expires.IsZero():
+		return "absent"
+	}
+	return "set"
 }
 
 func sameSiteName(s http.SameSite) string {
@@ -386,18 +410,25 @@ func kind(v any) string {
 	return "null"
 }
 
+// zoneOffsetRe is a numeric UTC offset at the end of a timestamp, such as +08:00.
+var zoneOffsetRe = regexp.MustCompile(`[+-]\d{2}:\d{2}$`)
+
 // layout masks the parts that may differ between calls (digits, lower case hex) and keeps the rest, so two
 // values with the same shape get the same layout and 20.683Z versus 21Z or A versus a do not.
+// A trailing zone offset stays literal: +08:00 versus +07:00 is a real difference.
 func layout(s string) string {
-	return strings.Map(func(r rune) rune {
-		switch {
-		case r >= '0' && r <= '9', r >= 'a' && r <= 'f':
-			return 'x'
-		case r >= 'A' && r <= 'F':
-			return 'X'
-		}
-		return r
-	}, s)
+	zone := zoneOffsetRe.FindString(s)
+	return strings.Map(layoutRune, strings.TrimSuffix(s, zone)) + zone
+}
+
+func layoutRune(r rune) rune {
+	switch {
+	case r >= '0' && r <= '9', r >= 'a' && r <= 'f':
+		return 'x'
+	case r >= 'A' && r <= 'F':
+		return 'X'
+	}
+	return r
 }
 
 func isISOTime(s string) bool {

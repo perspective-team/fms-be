@@ -24,7 +24,7 @@ Cek alat ini sendiri: bandingkan backend lama dengan dirinya sendiri, hasilnya h
 go run ./cmd/parity compare --old http://localhost:3200 --new http://localhost:3200
 ```
 
-Yang dibandingkan: kode status, header `Content-Type` (tanpa parameter) dan `Cache-Control`, cookie yang di-set (nama, HttpOnly, Secure, SameSite, Path, dan ada atau tidaknya Max-Age dan Expires; nilainya tidak, karena memang beda), dan body. Body JSON dibandingkan per field: urutan key tidak berpengaruh, `1` sama dengan `1.0`, urutan array berpengaruh. Header lain (Date, Server, header keamanan) diabaikan. `--base`, `--old` dan `--new` boleh memakai prefix path (mis. `http://host/v1`).
+Yang dibandingkan: kode status, header `Content-Type` (tanpa parameter), `Cache-Control`, `Location`, dan empat header keamanan (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), cookie yang di-set (nama, HttpOnly, Secure, SameSite, Path, dan masa hidupnya: tidak ada, dihapus, atau di-set; angkanya tidak, karena bergerak mengikuti jam; nilai cookie juga tidak, karena memang beda), dan body. Body JSON dibandingkan per field: urutan key tidak berpengaruh, `1` sama dengan `1.0`, urutan array berpengaruh. Redirect (301/302/307/308) tidak diikuti: status dan `Location`-nya yang dibandingkan. Header lain (Date, Server) diabaikan. `--base`, `--old` dan `--new` boleh memakai prefix path (mis. `http://host/v1`).
 
 ## Yang perlu diperhatikan
 
@@ -69,7 +69,7 @@ Beda yang memang wajar (waktu server, id acak) ditulis di `parity/allow.yaml`, s
 | Rule | Artinya |
 | --- | --- |
 | `ignore-value` | nilai boleh beda, tapi key harus ada di kedua sisi dan jenisnya sama (string, angka, bool, null). Ditolak (jadi beda) kalau menunjuk object atau array: tunjuk field di dalamnya |
-| `iso-time` | kedua nilai harus string waktu ISO 8601 yang sah dengan bentuk sama (angka boleh beda, tapi `.683Z` lawan `Z` gagal) |
+| `iso-time` | kedua nilai harus string waktu ISO 8601 yang sah dengan bentuk sama (angka boleh beda, tapi `.683Z` lawan `Z` gagal, dan zona `+08:00` lawan `+07:00` juga gagal) |
 | `uuid` | kedua nilai harus UUID yang sah dengan huruf besar atau kecil yang sama |
 | `prefix-until-colon` | teks sebelum `:` pertama harus sama (untuk pesan `VALIDATION`: `Data yang dikirim tidak valid (name): ...`) |
 
