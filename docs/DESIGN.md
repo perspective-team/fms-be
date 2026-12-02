@@ -1,0 +1,145 @@
+# Design: fms-be (Go) and fms-fe (Next.js)
+
+Status: draft for Abel's approval, 2 December 2026.
+Visual version (plain language, Express to Go mapping): https://claude.ai/artifact/BXF2oZ7922NsKdRa9CbH7w
+
+## 1. Why
+
+Perspective FMS must handle 200 to 300 units with live dashboards and an Android native tablet app (built by Bang Kholil). The current demo (`perspective-fms`) works, but its backend lives inside Next.js. Abel decided to rebuild the backend in Go and connect a web front end to it, as fast as possible, without lowering quality.
+
+## 2. Goals
+
+- `fms-be`: a Go backend that behaves exactly like the current `perspective-fms` backend: same API paths, request and response JSON, error codes and messages, SSE events, Redis messages, database schema and derived numbers.
+- `fms-fe`: the current `perspective-fms` web UI, moved to its own repo and talking to `fms-be` over `/api`.
+- A parity harness that proves sameness, run in CI. An endpoint is done only when it passes its own tests, the parity check, and a review by a second agent.
+- A stable API contract (`openapi.json`) for the Android tablet app, published first.
+- `make setup` after clone installs everything; `make dev` runs locally; `make up-prod` runs on the server.
+- Tracking files in each repo: `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/TODO.md`, `docs/QUESTIONS.md`.
+
+## 3. Non-goals
+
+- No change to `perspective-fms`, `be-fms` or `fe-fms`. `perspective-fms` stays the pitching demo and the parity reference.
+- No new features and no behaviour changes during the migration. Bugs found in the old backend are logged in `QUESTIONS.md`, copied as-is, and fixed after parity is reached, on Abel's decision.
+- No rewrite of the simulator: the existing `perspective-fms-simulator` image is reused.
+- No redesign of the UI.
+
+## 4. Anti-goals
+
+- Shortcuts that would not survive production: skipped tests, disabled lint rules, hardcoded values, `TODO` code paths shipped as done, parity "accepted" by loosening the comparison.
+- Claiming done without evidence (command output in `PROGRESS.md`).
+
+## 5. Constraints
+
+- Deadline pressure: target 14 December 2026. Scope is cut, quality is not. Whatever is not parity-proven by then is not used.
+- Same PostgreSQL schema: migrations are copied from `perspective-fms/infra/db/migrations` unchanged; new migrations only add (TimescaleDB, River tables).
+- Team knows Go; Abel does not, so docs and reports are in plain Indonesian.
+- Stack changes need Abel's approval (approved: Go stack in the design artifact).
+
+## 6. Approaches considered
+
+| Approach | Trade-off | Decision |
+| --- | --- | --- |
+| A. Go backend + current web UI moved to `fms-fe` | UI already finished and tested; only `/api` target changes. Fastest path to a full product | **Chosen** |
+| B. Go backend + continue `fe-fms` (paused at P4 Task 7) | Cleaner template, but most screens still to build | Rejected: too slow |
+| C. Keep Node backend (`be-fms`) | No rewrite risk | Rejected by Abel: Go chosen |
+
+## 7. What the contract is
+
+Measured on 2 December 2026 in `perspective-fms`:
+
+- 120 route files, 150 handlers under `apps/web/src/app/api`. All are called by the UI (some through built URLs such as master CRUD `${endpoint}/${key}` and unit detail tabs). None are dead.
+- 2 UI files read the database directly (`app/(app)/layout.tsx`, `app/(app)/units/[id]/page.tsx`); in `fms-fe` they call the API instead.
+- SSE: `/api/stream` (control room) and `/api/tablet/stream` (tablet), event names and payloads in `docs/04-architecture.md`.
+- Redis: names in `packages/shared/src/channels.ts`, message shapes in `packages/shared`.
+- Error body `{ error: { code, message } }`; the message is Indonesian or English through the existing dictionary, so `fms-be` carries the same message catalogue.
+- Session cookies `fms_session` and `fms_tablet` (iron-session). For the Android app see question Q-3.
+
+## 8. Architecture of fms-be
+
+As in the design artifact:
+
+- Programs: `cmd/api` (REST + SSE, stateless, can run 2), `cmd/worker` (telemetry, single active with a Postgres advisory lock), `cmd/fmsctl` (migrate, seed, user add), `cmd/ingest` later (GPS brand pending).
+- Package per domain under `internal/<domain>/` with `routes.go`, `handler.go`, `service.go`, `repository.go`, `<domain>.go`.
+- Libraries: Huma v2 on `net/http` ServeMux, pgx v5 + sqlc, dbmate (embedded), go-redis v9 with Redis 8, River, caarlos0/env, excelize, x/crypto. Tests: `testing` + testify. Tools pinned in `tools/go.mod`; golangci-lint as pinned binary.
+- Pure domain code (`mining`, `shift`, `geo`) ported from `packages/domain` with test vectors exported from the TypeScript tests.
+- Realtime: same SSE behaviour as today (section 12a), per-client bounded queue so one slow tablet cannot block others.
+
+## 8a. Coding rules (agreed with Abel, 30 Nov and 2 Dec 2026)
+
+These go into `fms-be/CLAUDE.md` and are enforced by lint and CI where possible.
+
+1. Layers: route (`routes.go`) -> handler -> service -> repository, one package per domain. Handler: input, role check, response. Service: logic, transactions, publish. Repository: SQL only. Domains call each other through services, never another domain's repository (`depguard`).
+2. No hardcode. Error codes in one file `internal/apperr/codes.go` (`apperr.CodeUnitNotFound`, value `"UNIT_NOT_FOUND"`). Other values by kind: Redis names in `internal/realtime/channels.go`, status enums in their domain, per-server settings in `.env` via `config.Config`, business rules in `site_setting`, user-facing text in the message catalogue, fixed technical numbers as named constants in the file that uses them. Lint: `goconst`, `mnd`.
+3. Go naming: MixedCaps, never ALL_CAPS; initialisms upper case (`userID`, `apiURL`). Lint: `revive`.
+4. SQL hand-written in `db/queries/*.sql`, code generated by sqlc, always parameterised. No ORM. Heavy aggregation in SQL, business formulas in pure packages.
+5. Schema changes are new migration files only; existing migrations are never edited.
+6. API response `{ data }` or `{ error: { code, message } }` with correct HTTP status; same as the old backend.
+7. Time stored UTC; shift logic WITA through `internal/shift`; `time/tzdata` embedded.
+8. Every query has a context timeout; no queries in loops; logs are JSON and never contain PINs, tokens or passwords.
+9. Only libraries listed in section 8; a new one needs Abel's approval.
+10. Tests: pure code and services unit-tested; endpoints and queries tested against real Postgres and Redis from Docker; parity for every handler.
+11. `make check` (format, lint, tests, govulncheck) green before every commit; CI runs the same.
+12. Conventional commits in English, no Claude attribution lines, no `.env` committed; PR assignee `marcoabelz`.
+13. Docs follow code in the same PR; progress, todo and questions logged in `docs/`.
+14. Auth: session tokens are random 32 bytes stored as SHA-256 hashes; the same token is accepted as cookie (web) or `Authorization: Bearer` (Android). Revocable at any time.
+
+## 9. Parity harness
+
+Lives in `fms-be/parity/`.
+
+1. Start both backends against two copies of the same seeded database (profiles `bka` and `wbn`) and the same fixed clock.
+2. Request suite: every handler gets cases for success, validation error, unauthorised, forbidden and not found, per role. Cases come from the existing Vitest route tests and e2e flows plus hand-written ones.
+3. Run each case on both, compare status, headers that matter (content type, set-cookie names) and JSON body field by field. Allowed differences are listed per field with a reason (for example generated ids), reviewed by Abel.
+4. Writes: after each mutating case, compare the affected tables in both databases.
+5. Worker: replay a recorded `tlm:raw` and `evt:ops` stream (one full shift) into both workers and compare derived tables (cycles, alerts, fuel, unit state) and published UI events.
+6. SSE: subscribe to both streams during the replay and compare event sequences after normalising timing.
+7. Excel exports: compare cell values sheet by sheet.
+
+The report lists per handler: pass, fail, or not yet covered.
+
+## 10. Work breakdown
+
+Each phase ends with a gate. Phases 4 and 5 run in parallel agents, one domain per agent, each followed by a separate review agent and the parity check.
+
+| Phase | Content | Gate |
+| --- | --- | --- |
+| 0 | Repos, `make setup`, `make dev`, CI, Docker image, config, logging, apperr, Huma skeleton | Fresh clone: `make setup` then `make dev` works; `make check` green |
+| 1 | Parity harness skeleton running against the old backend | Harness records old responses for 10 sample handlers |
+| 2 | Migrations, TimescaleDB, sqlc, seed (bka, wbn), `mining`/`shift`/`geo` | All exported test vectors pass |
+| 3 | Worker pipeline and detectors | Worker replay parity passes; `sim-check` matches |
+| 4 | Auth, SSE hub, tablet endpoints, `openapi.json` for Bang Kholil | Tablet handlers 100% parity |
+| 5 | Remaining domains (dispatch, alerts, breakdowns, chat, fuel, production, safety, reports + Excel, site editor, master, settings, access, activity, demo) | 150 of 150 handlers parity pass |
+| 6 | `fms-fe`: copy web app, remove API and server modules, proxy `/api` to `fms-be`, fix 2 direct-DB pages | Existing e2e suite passes against `fms-be` |
+| 7 | Load test 300 units / 350 connections, backup and restore, server runbook | Targets met, runbook reviewed |
+
+## 11. Agent workflow
+
+- Orchestrated with the Workflow tool, one module per implementer agent, isolated git worktrees.
+- Every implementer brief includes: the old route files and service code to mirror, the parity cases, the definition of done, and the shell rules.
+- A separate reviewer agent reads the diff against the old code, never the implementer's summary.
+- Nothing merges to `main` without: `make check` green, parity pass for the module, review pass.
+- Daily report to Abel in plain Indonesian: phases, handler parity count, blockers, questions.
+
+## 12. Open questions
+
+- Q-1: exact PoC date and must-have modules.
+- Q-2: GPS brand and protocol (needed by about 15 December for `cmd/ingest`).
+- Q-3 (decided 2 Dec): Android uses `Authorization: Bearer`, web keeps cookies, same session table (rule 14). Bang Kholil to be informed.
+- Q-4: real site map data from the client.
+- Q-5: raw telemetry retention (default 12 months).
+
+## 12a. Decisions after the builder check (2 Dec)
+
+Calls made by Claude, open for Abel to overrule:
+
+- **Sessions.** The old control room cookie is a sealed iron-session; the tablet cookie is checked against `operator_session`. `fms-be` adds one new table `auth_session` (additive migration, allowed). Cookie names, attributes and TTL (13 h) stay the same; cookie values differ, so parity compares names and attributes only. Tablet login keeps its JSON body and adds one field `token` for Android: the only intended contract difference, listed in the parity allow-list. Android sends the UI language in `Accept-Language`, web keeps the locale cookie.
+- **No mixed backends.** No proxying of unported paths to the old Next backend. `fms-fe` + `fms-be` go live only as a whole, after 150 of 150 handlers pass. Until then `perspective-fms` stays the system in use, including on 14 December if needed.
+- **SSE.** Same behaviour as old: snapshot and clock first, one SSE message per `ui:events` message, `retry: 3000`, `: ping` every 15 s. The 1-second batching and 500 m tablet filtering from the design artifact are post-parity improvements, not part of this migration.
+- **Deploy.** `fms-be` runs as a separate stack with its own DB and Redis. It never shares the old worker's consumer group. Cutover = dump of the live DB restored into the new stack, then TimescaleDB conversion, rehearsed first on a copy.
+- **Libraries.** Turf functions (`booleanPointInPolygon`, `distance`, `length`) and the DXF import (99 lines) are hand-ported with tests. No new library.
+- **Seed.** `fmsctl seed` loads SQL fixtures dumped from the TypeScript seed (profiles `bka`, `wbn`), so both backends in the parity harness start from identical rows. The random history generator is not ported.
+- **Clock.** "Now" comes from Redis `sim:clock` as in the old backend; the harness pins it. Columns filled by SQL `now()` are normalised, each listed.
+
+## 13. Left to the builder
+
+Exact package names inside domains, test case data, normalisation rules (each listed and reviewed), CI job layout, Makefile details.
