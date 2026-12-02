@@ -31,8 +31,11 @@ Aturan: hasil tes hanya dari perintah yang benar-benar dijalankan. Tidak dijalan
 ## Pustaka tambahan (aturan 9)
 
 - `github.com/caarlos0/env/v11` (v11.4.2, MIT): baca env ke struct, termasuk wajib, default, dan durasi. Dipilih supaya tidak menulis parser env sendiri (Task 3).
+- `github.com/danielgtaylor/huma/v2` (v2.41.0, MIT) dengan adapter `humago` di `http.ServeMux`: routing, validasi input, dan `openapi.json` untuk kontrak Android. Sesuai DESIGN bagian 8 (Task 4).
 
 ## Catatan sesi
+
+- 3 Des 2026: Task 4 selesai. Paket `internal/apperr` (7 kode error, pesan sama dengan backend lama), `internal/i18n` (`Tr` dengan `{0}`, kamus Inggris diisi seperlunya) dan `internal/platform/httpx` (Huma, request id, bahasa, tangkap panic). Bahasa: cookie `fms_lang` menentukan; `Accept-Language` hanya dipakai kalau cookie tidak ada (Android). Validasi Huma (422) jadi `VALIDATION` 400 dengan teks `Data yang dikirim tidak valid (field): alasan.`; teks alasannya masih bahasa Inggris bawaan Huma, beda dari Zod lama yang Indonesia. Tes: `make check` hijau, 23 tes baru. `internal/apperr` dan `internal/i18n` ditambah ke daftar boleh-impor di aturan depguard `internal/platform`.
 
 - 3 Des 2026: Task 3 selesai. `internal/platform/config` membaca 6 setelan dari env: `DATABASE_URL` dan `REDIS_URL` wajib, sisanya punya default (`HTTP_ADDR=:4000`, `SITE_TZ=Asia/Makassar`, `LOG_LEVEL=info`, `SHUTDOWN_TIMEOUT=15s`). Nilai salah ditolak saat start. `SESSION_SECRET` sengaja tidak ada: session nanti pakai token acak di database. Tes: `go test -race ./internal/platform/config/` lulus 9 tes, `make check` hijau.
 - 3 Des 2026: Task 2 selesai. `make check` menjalankan cek format, golangci-lint (0 issue), tes dengan `-race`, dan govulncheck. Alat bantu (sqlc v1.31.1, air v1.67.4, dbmate v2.38.2, govulncheck) dikunci di `tools/go.mod`, golangci-lint v2.15.0 di `bin/`. Linter menjaga folder `internal/platform` supaya tidak mengimpor folder fitur.

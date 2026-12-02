@@ -45,6 +45,8 @@ linters:
           allow:
             - github.com/perspective-team/fms-be/internal/platform
             - github.com/perspective-team/fms-be/internal/version
+            - github.com/perspective-team/fms-be/internal/apperr
+            - github.com/perspective-team/fms-be/internal/i18n
           deny:
             - pkg: github.com/perspective-team/fms-be/internal
               desc: platform must not import domain packages
