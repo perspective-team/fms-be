@@ -84,7 +84,7 @@ Membuat ulang `db/fixtures/<profil>.sql.gz` dengan menjalankan seed TypeScript l
 tools/vectors/run.sh /path/ke/perspective-fms mining
 ```
 
-Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada: `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
+Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada: `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`, `channels`, `detectors`, `jsjson`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
 
 ```bash
 tools/sitedata/sync.sh /path/ke/perspective-fms
@@ -92,6 +92,13 @@ tools/sitedata/sync.sh /path/ke/perspective-fms --check
 ```
 
 Menyalin `site.json` dan `units.json` untuk master (bka) dan `profiles/wbn` dari repo lama ke `internal/siteconfig/data`, lewat `git show <ref>:<path>` (bawaan `dev`). Dengan `--check` tidak ada yang disalin; script keluar dengan kode 1 kalau ada file yang beda. Jalankan kalau data site di repo lama berubah, sebelum membuat ulang vector `siteconfig`.
+
+```bash
+tools/replay/record.sh /path/ke/perspective-fms bka
+tools/replay/record.sh /path/ke/perspective-fms wbn --hours 2
+```
+
+Merekam satu shift simulasi dari repo lama (lewat `git archive dev`, repo lama tidak diubah, butuh Node 24) ke `testdata/replay/`. Rekaman ini kunci jawaban tes worker. Tiga file di atas 25 MB tidak masuk git; nanti diunduh dari GitHub release `replay-2026-12-03` (belum dipublikasikan), lalu cek dengan `shasum -a 256 -c <file>.sha256` di folder itu. Format: `testdata/replay/README.md`.
 
 ## Catatan `.env`
 

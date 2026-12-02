@@ -46,7 +46,11 @@ Tahap 3 (3 Des, rencana):
 - Alert tanpa kunci dedupe bisa dobel kalau batch diulang sesudah crash: perilaku lama, disalin apa adanya, diperbaiki setelah parity.
 - wbn direkam 2 jam dulu; rekaman satu shift penuh masuk TODO sebelum PoC.
 - River tidak dipakai di Tahap 3: timer lama membaca state di memori, jadi tetap timer biasa supaya perilaku sama.
+- Penulis database menganggap error 25006 (database read-only saat failover) dan 57014 (query dibatalkan batas waktu kita sendiri) sementara: dicoba ulang, antrean tetap. Kode lama tidak. Tanpa ini job itu dibuang diam-diam. Kalau salah: hapus dua kode itu dari `internal/dbwriter/writer.go`.
+- Ganti status unit memakai SQL lama apa adanya. Kalau waktu ganti lebih tua dari interval yang masih terbuka, database menolak (23505), transaksi dibatalkan, lalu dicatat dan dilewati seperti kode lama (tidak dicoba ulang). Diperbaiki setelah parity atas keputusan lu.
+- Retensi telemetri memakai jam simulasi, retensi log login (90 hari) memakai jam dinding, sama seperti timer lama.
 
 ## Beda yang disengaja dengan backend lama
 
 - B-1 (3 Des, Task 7): path `/api/...` yang tidak ada dan metode yang salah. Backend lama: path yang butuh login dijawab 401 JSON `UNAUTHORIZED` kalau belum login (middleware jalan sebelum routing), 404 halaman HTML Next.js kalau sudah login atau path publik; metode salah dijawab 405 tanpa body. fms-be: 404 JSON `NOT_FOUND` (pesan "Alamat tidak ditemukan. Periksa URL yang dipanggil.") dan 405 JSON dengan header `Allow` (kode `BAD_REQUEST`, karena tujuh kode error tetap). Status sama, body JSON karena Android butuh JSON. Setelah auth dibuat (Tahap 2), path yang tidak ada di luar prefix publik harus dijawab 401 dulu bagi yang belum login, supaya sama dengan lama. Perlu dicatat di harness parity sebagai beda yang diizinkan (hanya body).
+- B-2 (3 Des, Tahap 3): penulis database worker mencoba ulang error 25006 dan 57014 (lihat keputusan Tahap 3). Hanya terlihat saat database bermasalah; tidak masuk body API.

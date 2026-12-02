@@ -25,8 +25,15 @@ Tidak ada yang memblokir gerbang. Kerjakan di putaran hardening akhir Fase 2 ata
 
 ## Fase 3 (worker dan detektor)
 
-- [ ] `fmsctl seed`: bersihkan state live di Redis (posisi terakhir, antrean, key turunan) sesudah seed. Butuh `internal/realtime/channels.go` (nama channel dan key hanya dari satu file, aturan 2). Sekarang seed hanya menyentuh Postgres, jadi worker bisa memegang state Redis lama yang tidak cocok dengan data baru.
-- [ ] Masih terbuka: port interpreter, detektor (ritase, overspeed, idle, BBM, status, saran dispatch), dan `prepareRoads` dari `packages/domain` lama. Aturan worker `mining` dan `siteconfig` sudah selesai (vector `mining-worker`, `siteconfig`); interpreter dan detektor perlu modul vector baru lewat `tools/vectors/run.sh`.
+- [ ] `fmsctl seed`: bersihkan state live di Redis (posisi terakhir, antrean, key turunan) sesudah seed. Nama key sudah ada di `internal/realtime/channels.go` (`KeyLivePattern`); tinggal dipanggil dari `fmsctl seed` (Task 18). Sekarang seed hanya menyentuh Postgres, jadi worker bisa memegang state Redis lama yang tidak cocok dengan data baru.
+- [ ] Masih terbuka: interpreter dan `prepareRoads` (Task 9), lalu loop worker. Sudah: detektor (`detect`, vector `detectors`), writer (`dbwriter`, `statelog`, `rollup`).
+- [ ] Publikasikan 3 rekaman replay di atas 25 MB sebagai aset GitHub release `replay-2026-12-03` (repo belum di-push, release belum ada). Salinannya ada di `testdata/replay/` checkout utama di laptop Abel; cek lewat `.sha256`.
+- [ ] Rekam satu shift penuh wbn (sekarang hanya 2 jam, `wbn-2026-11-05-DS-2h`) sebelum PoC.
+- [ ] `tools/replay/record.sh`: folder kerja sementara (sekitar 1 GB per rekaman) tidak dihapus, tambah `trap`. `.sha256` menghitung byte gzip, jadi gzip Apple dan GNU bisa beda hasil; catat di README atau hitung juga hash isi mentah.
+- [ ] `internal/dbwriter`: antrean tumbuh tanpa batas saat database mati; loop worker (Task 18) harus berhenti membaca stream selama `Flush` gagal. Satu job berisi beberapa statement masih bisa lewat 30 dtk total, lalu klien membatalkan dan koneksi dibuang (rollback).
+- [ ] `internal/rollup`: pemanggil harus mencegah dua rollup jalan bersamaan (flag `rolling` lama). `StateDailyBounds` mengembalikan `interface{}`; tambah cast `::timestamptz` supaya sqlc memberi tipe.
+- [ ] Pemanggil `statelog.Switch` (Task 15/16) harus mengisi `Entry.HadOpen` dari `hasOpenLog` sebelum transisi.
+- [ ] `internal/detect`: `CycleState` dengan NaN atau Inf membuat `json.Marshal` gagal; penulis `worker:state` (Task 18) harus lewat `jsjson` atau ubah ke `null`. Waktu pecahan ms di `CycleRecord` dipotong `int64(x)` seperti `Date` JS saat ditulis ke DB.
 - [ ] Parity replay worker: pakai `--now` yang sama di kedua sisi saat seed, karena seed menggeser semua tanggal ke hari ini (database lama yang di-seed hari lain beda tanggalnya).
 
 ### Daftar beda sengaja yang harus masuk allowlist parity
@@ -40,6 +47,7 @@ Di kasus ini kode lama melempar error atau berputar selamanya, Go mengembalikan 
 - [ ] `pointAt` dan `probeAlong` dengan geometri kosong (nol titik): titik NaN atau jalur keluar dibuang (lama: `TypeError`).
 - [ ] `projectOnto` pada edge kosong: menempel ke titik asal (lama: lempar error).
 - [ ] `geo.BooleanPointInPolygon` dan `PitAt` dengan titik tidak terbatas (NaN, Inf): di luar (turf juga false, tapi `big.Float` akan panic kalau tidak dijaga). Anggota `bbox` di level geometri GeoJSON diabaikan (turf menghormatinya), cincin kosong dilewati (hao melempar).
+- [ ] `dbwriter.IsTransient`: kode 25006 (read-only saat failover) dan 57014 (dibatalkan `statement_timeout` kita sendiri) dianggap sementara dan dicoba ulang. Kode lama hanya 08, 40001, 40P01, 53, 57P. Hanya terlihat saat database bermasalah (B-2).
 - [ ] `geo.ParsePolygonal` menolak tipe selain Polygon dan MultiPolygon dengan error (turf lama diam-diam false untuk Point). Pemanggil harus meneruskan error itu, bukan menelan.
 
 ## Fase 4 (auth, SSE, tablet)
