@@ -150,7 +150,8 @@ func Distance(l i18n.Locale, meters float64) string {
 
 // Sta is formatSta: road chainage `STA 1+250`, rounded to the meter, at least 0, same in every language.
 // The math stays in float64 like JS, so NaN gives `STA NaN+NaN` and huge values print every digit
-// (an int64 conversion would be undefined and differ per CPU).
+// (an int64 conversion would be undefined and differ per CPU). The NaN, Infinity and huge-value
+// vectors are fn formatSta in testdata/vectors/sta-location.json (checked by internal/geo tests).
 func Sta(m float64) string {
 	v := max(0, jsmath.Round(m)) // builtin max keeps NaN like Math.max
 	rest := jsString(math.Mod(v, metersPerKm))

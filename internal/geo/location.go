@@ -67,6 +67,7 @@ type LocationInfo struct {
 }
 
 // Locator describes positions on one site. Build it with NewLocator; it is read-only afterwards.
+// It shares the caller's SiteGeo slices (no copy): do not modify them while the Locator is in use.
 type Locator struct {
 	geo       SiteGeo
 	main      []LonLat
@@ -122,7 +123,8 @@ func reversed(c []LonLat) []LonLat {
 func (l *Locator) MainRoadLengthM() float64 { return float64(l.mainLenKm * metersPerKm) }
 
 // NearestSegment is the closest road segment (first wins on a tie) and its distance in metres.
-// NewLocator guarantees at least one segment.
+// NewLocator guarantees at least one segment. A NaN coordinate (the old turf point() threw) gives
+// the first segment and +Inf.
 func (l *Locator) NearestSegment(lon, lat float64) (RoadSegment, float64) {
 	p := LonLat{lon, lat}
 	best, bestD := 0, 0.0
@@ -150,7 +152,7 @@ func roadWidth(s RoadSegment) float64 {
 	if s.WidthM != nil {
 		w = *s.WidthM
 	}
-	return w/2 + onRoadExtraM
+	return float64(w/halve) + onRoadExtraM // w/2 becomes w*0.5; float64() keeps it out of an FMA
 }
 
 func isNamedArea(t string) bool { return t == "loading" || t == "dumping" || t == "facility" }
