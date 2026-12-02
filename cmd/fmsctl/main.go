@@ -8,7 +8,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -17,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/perspective-team/fms-be/internal/migrate"
@@ -202,15 +202,23 @@ func seedDeveloper(ctx context.Context, pool *pgxpool.Pool, pw string, out io.Wr
 }
 
 // checkSeedTarget stops a seed that would erase a database on another machine, because DATABASE_URL may point at a server.
+// It checks the config pgx will really dial (a ?host= parameter overrides the host in the URL, and a list
+// of hosts adds fallbacks), without connecting.
 func checkSeedTarget(dbURL string, yes bool) error {
-	u, err := url.Parse(dbURL)
+	cfg, err := pgconn.ParseConfig(dbURL)
 	if err != nil {
-		return fmt.Errorf("%s tidak valid: %w", databaseEnv, errors.Unwrap(err))
+		// the pgx error can repeat the connection string, password included, so the cause is dropped on purpose
+		return fmt.Errorf("%s tidak valid. Periksa isinya di .env", databaseEnv)
 	}
-	if yes || slices.Contains(localHosts, u.Hostname()) {
+	hosts := []string{cfg.Host}
+	for _, f := range cfg.Fallbacks {
+		hosts = append(hosts, f.Host)
+	}
+	_, hasHostaddr := cfg.RuntimeParams["hostaddr"] // pgx does not use it, but libpq would dial it
+	if yes || (!hasHostaddr && !slices.ContainsFunc(hosts, func(h string) bool { return !slices.Contains(localHosts, h) })) {
 		return nil
 	}
-	return fmt.Errorf("%s menunjuk ke %q, bukan komputer ini. Seed menghapus semua data di database itu dan menggantinya dengan fixture. Kalau memang itu yang diinginkan, ulangi dengan --yes", databaseEnv, u.Hostname())
+	return fmt.Errorf("%s menunjuk ke %q, bukan komputer ini. Seed menghapus semua data di database itu dan menggantinya dengan fixture. Kalau memang itu yang diinginkan, ulangi dengan --yes", databaseEnv, strings.Join(slices.Compact(hosts), ","))
 }
 
 func checkFixture(dir, profile string) error {

@@ -127,3 +127,35 @@ func TestLoadFileRefusesProfileMismatch(t *testing.T) {
 		t.Fatalf("err = %v, want mismatch between bka and wbn", err)
 	}
 }
+
+// pgx lets ?host= override the host of the URL, so the guard must look at the parsed config, not the URL text.
+func TestCheckSeedTargetUsesParsedPgxConfig(t *testing.T) {
+	refused := []string{
+		"postgres://u:p@localhost/fms?host=prod.example.com",
+		"postgres://u:p@localhost/fms?hostaddr=10.1.1.1",
+		"postgres://u:p@localhost,prod.example.com/fms",
+		"postgres://u:p@localhost/fms?host=/var/run/postgresql",
+		"host=prod.example.com user=u dbname=fms",
+	}
+	for _, u := range refused {
+		err := checkSeedTarget(u, false)
+		if err == nil || !strings.Contains(err.Error(), "--yes") {
+			t.Errorf("%s: err = %v, want refusal that mentions --yes", u, err)
+		}
+		if err := checkSeedTarget(u, true); err != nil {
+			t.Errorf("%s with --yes: %v, want allowed", u, err)
+		}
+	}
+	for _, u := range []string{
+		"postgres://fms:fms_dev_pw@127.0.0.1:5442/fms?sslmode=disable", // .env.example
+		"postgres://u:p@prod.example.com/fms?host=localhost",
+		"postgres://u:p@localhost,db/fms",
+	} {
+		if err := checkSeedTarget(u, false); err != nil {
+			t.Errorf("%s: %v, want allowed", u, err)
+		}
+	}
+	if err := checkSeedTarget("postgres://u:s3cret@h:badport/fms", false); err == nil || strings.Contains(err.Error(), "s3cret") {
+		t.Errorf("invalid URL: err = %v, want an error without the password", err)
+	}
+}
