@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"runtime/debug"
+	"time"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
@@ -33,11 +34,11 @@ func RequestID(next http.Handler) http.Handler {
 	})
 }
 
-// Locale stores the display language in the request context. The old backend's cookie decides;
-// Accept-Language is used only when the cookie is absent (Android).
+// Locale stores the display language in the request context. Only the old backend's cookie decides;
+// a missing or unknown value means Indonesian. Android gets its own way to choose in Phase 4 (see docs/TODO.md).
 func Locale(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		loc := i18n.FromAcceptLanguage(r.Header.Get("Accept-Language"))
+		loc := i18n.LocaleID
 		if c, err := r.Cookie(i18n.LocaleCookie); err == nil {
 			loc = i18n.ParseLocale(c.Value)
 		}
@@ -45,9 +46,50 @@ func Locale(next http.Handler) http.Handler {
 	})
 }
 
-// Wrap applies RequestID (outermost, so every log line has an id), Locale, then Recover.
+// SecurityHeaders sends the same four headers as the old Next.js config on every response.
+func SecurityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		h.Set("X-Frame-Options", "SAMEORIGIN")
+		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)")
+		next.ServeHTTP(w, r)
+	})
+}
+
+// statusWriter records the status for the access log (200 until a handler says otherwise, like net/http).
+type statusWriter struct {
+	http.ResponseWriter
+	status int
+}
+
+func (s *statusWriter) WriteHeader(code int) {
+	s.status = code
+	s.ResponseWriter.WriteHeader(code)
+}
+
+// Unwrap lets http.ResponseController (Flush for SSE) reach the real writer.
+func (s *statusWriter) Unwrap() http.ResponseWriter { return s.ResponseWriter }
+
+// AccessLog writes one line per request when it ends, also when the handler panics.
+func AccessLog(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		sw := &statusWriter{ResponseWriter: w, status: http.StatusOK}
+		defer logRequest(r, sw, start)
+		next.ServeHTTP(sw, r)
+	})
+}
+
+func logRequest(r *http.Request, sw *statusWriter, start time.Time) {
+	slog.InfoContext(r.Context(), "request", "request_id", RequestIDFrom(r.Context()),
+		"method", r.Method, "path", r.URL.Path, "status", sw.status, "duration", time.Since(start).String())
+}
+
+// Wrap applies RequestID (outermost, so every log line has an id), AccessLog, SecurityHeaders, Locale, then Recover.
 func Wrap(h http.Handler) http.Handler {
-	return RequestID(Locale(Recover(h)))
+	return RequestID(AccessLog(SecurityHeaders(Locale(Recover(h)))))
 }
 
 // startedWriter remembers whether the response has begun, so Recover knows if a JSON error can still be sent.

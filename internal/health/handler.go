@@ -3,16 +3,17 @@ package health
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"sync"
 	"time"
 )
 
 const (
-	probeTimeout = 1500 * time.Millisecond
-	statusOK     = "ok"
-	statusDown   = "down"
-	statusDegrad = "degraded"
+	probeTimeout   = 1500 * time.Millisecond
+	statusOK       = "ok"
+	statusDown     = "down"
+	statusDegraded = "degraded"
 	// Same layout as JavaScript toISOString(): UTC, milliseconds, literal Z.
 	isoMillis = "2006-01-02T15:04:05.000Z"
 )
@@ -49,8 +50,8 @@ type Output struct {
 func (h *Handler) Check(ctx context.Context, _ *struct{}) (*Output, error) {
 	var dbState, redisState string
 	var wg sync.WaitGroup
-	wg.Go(func() { dbState = run(ctx, h.db) })
-	wg.Go(func() { redisState = run(ctx, h.redis) })
+	wg.Go(func() { dbState = run(ctx, "db", h.db) })
+	wg.Go(func() { redisState = run(ctx, "redis", h.redis) })
 	wg.Wait()
 
 	out := &Output{Status: http.StatusOK, CacheControl: "no-store"}
@@ -60,15 +61,16 @@ func (h *Handler) Check(ctx context.Context, _ *struct{}) (*Output, error) {
 	}
 	if dbState != statusOK || redisState != statusOK {
 		out.Status = http.StatusServiceUnavailable
-		out.Body.Data.Status = statusDegrad
+		out.Body.Data.Status = statusDegraded
 	}
 	return out, nil
 }
 
-func run(ctx context.Context, p Probe) string {
+func run(ctx context.Context, name string, p Probe) string {
 	ctx, cancel := context.WithTimeout(ctx, probeTimeout)
 	defer cancel()
 	if err := p(ctx); err != nil {
+		slog.WarnContext(ctx, "health probe failed", "probe", name, "err", err)
 		return statusDown
 	}
 	return statusOK

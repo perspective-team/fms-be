@@ -166,6 +166,17 @@ func captureLogs(t *testing.T) *bytes.Buffer {
 	return &buf
 }
 
+// nonAccessLines drops the per-request access line, so error-log tests can count their own lines.
+func nonAccessLines(logs *bytes.Buffer) []string {
+	var out []string
+	for _, l := range strings.Split(strings.TrimSpace(logs.String()), "\n") {
+		if !strings.Contains(l, "msg=request ") {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
 func TestUnknownErrorIsHiddenAndLoggedOnceWithRequestID(t *testing.T) {
 	logs := captureLogs(t)
 	rec := do(t, newHandler(), "GET", "/db", "", nil)
@@ -177,7 +188,7 @@ func TestUnknownErrorIsHiddenAndLoggedOnceWithRequestID(t *testing.T) {
 	if id == "" {
 		t.Fatal("missing X-Request-ID")
 	}
-	lines := strings.Split(strings.TrimSpace(logs.String()), "\n")
+	lines := nonAccessLines(logs)
 	if len(lines) != 1 {
 		t.Fatalf("want exactly 1 log line, got %d: %s", len(lines), logs)
 	}
@@ -214,7 +225,7 @@ func TestServerErrorsAreLoggedOnceWhateverThePath(t *testing.T) {
 			if strings.Contains(rec.Body.String(), "rahasia") {
 				t.Error("cause leaked to the client")
 			}
-			lines := strings.Split(strings.TrimSpace(logs.String()), "\n")
+			lines := nonAccessLines(logs)
 			if len(lines) != 1 || !strings.Contains(lines[0], "request_id="+rec.Header().Get("X-Request-ID")) {
 				t.Errorf("want 1 log line with the request id, got: %s", logs)
 			}
@@ -302,7 +313,7 @@ func TestLocalePrecedence(t *testing.T) {
 		want string
 	}{
 		{"cookie en", map[string]string{"Cookie": i18n.LocaleCookie + "=en"}, enNotFound},
-		{"no cookie, accept-language en", map[string]string{"Accept-Language": "en-US,en;q=0.9"}, enNotFound},
+		{"accept-language is ignored, the old backend reads only the cookie", map[string]string{"Accept-Language": "en-US,en;q=0.9"}, idNotFound},
 		{"cookie id beats accept-language en", map[string]string{"Cookie": i18n.LocaleCookie + "=id", "Accept-Language": "en"}, idNotFound},
 		{"unknown cookie value means id, header ignored", map[string]string{"Cookie": i18n.LocaleCookie + "=fr", "Accept-Language": "en"}, idNotFound},
 		{"nothing means id", nil, idNotFound},
@@ -318,5 +329,47 @@ func TestEnglishValidationMessage(t *testing.T) {
 	rec := do(t, newHandler(), "GET", "/units/abc", "", map[string]string{"Cookie": i18n.LocaleCookie + "=en"})
 	if !strings.Contains(rec.Body.String(), "The submitted data is not valid (id): ") {
 		t.Errorf("body = %s", rec.Body)
+	}
+}
+
+func TestSecurityHeadersOnEveryResponse(t *testing.T) {
+	want := map[string]string{
+		"X-Content-Type-Options": "nosniff",
+		"Referrer-Policy":        "strict-origin-when-cross-origin",
+		"X-Frame-Options":        "SAMEORIGIN",
+		"Permissions-Policy":     "camera=(), microphone=(), geolocation=(self)",
+	}
+	h := newHandler()
+	for _, path := range []string{"/ok", "/missing", "/panic", "/nope"} {
+		rec := do(t, h, "GET", path, "", nil)
+		for k, v := range want {
+			if got := rec.Header().Get(k); got != v {
+				t.Errorf("%s %s = %q, want %q", path, k, got, v)
+			}
+		}
+	}
+}
+
+func TestAccessLogLineHasRequestFields(t *testing.T) {
+	logs := captureLogs(t)
+	rec := do(t, newHandler(), "GET", "/missing", "", nil)
+	var line string
+	for _, l := range strings.Split(logs.String(), "\n") {
+		if strings.Contains(l, "msg=request ") {
+			line = l
+		}
+	}
+	for _, want := range []string{"request_id=" + rec.Header().Get("X-Request-ID"), "method=GET", "path=/missing", "status=404", "duration="} {
+		if !strings.Contains(line, want) {
+			t.Errorf("access line lacks %q: %q", want, line)
+		}
+	}
+}
+
+func TestAccessLogCoversPanicsAndRecoveredStatus(t *testing.T) {
+	logs := captureLogs(t)
+	do(t, newHandler(), "GET", "/panic", "", nil)
+	if !strings.Contains(logs.String(), "status=500") {
+		t.Errorf("no 500 access line: %s", logs)
 	}
 }

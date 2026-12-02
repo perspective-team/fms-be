@@ -3,6 +3,7 @@ package migrate
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/url"
@@ -22,7 +23,8 @@ const (
 func open(databaseURL string, out io.Writer) (*dbmate.DB, error) {
 	u, err := url.Parse(databaseURL)
 	if err != nil {
-		return nil, fmt.Errorf("migrate: parse database url: %w", err)
+		// url.Error repeats the whole URL, password included, so the cause is dropped on purpose.
+		return nil, errors.New("DATABASE_URL is not a valid URL")
 	}
 	q := u.Query()
 	if !q.Has("connect_timeout") {

@@ -3,7 +3,7 @@ package redisx
 
 import (
 	"context"
-	"fmt"
+	"errors"
 
 	"github.com/redis/go-redis/v9"
 )
@@ -13,7 +13,8 @@ import (
 func Open(_ context.Context, url string) (*redis.Client, error) {
 	opts, err := redis.ParseURL(url)
 	if err != nil {
-		return nil, fmt.Errorf("parse redis url: %w", err)
+		// The cause repeats the whole URL, password included, so it is dropped on purpose.
+		return nil, errors.New("REDIS_URL is not a valid URL")
 	}
 	return redis.NewClient(opts), nil
 }

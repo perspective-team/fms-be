@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 )
 
@@ -22,7 +23,7 @@ func fallbackHandler() http.Handler {
 func fallbackDo(t *testing.T, method, target, lang string) *httptest.ResponseRecorder {
 	req := httptest.NewRequestWithContext(t.Context(), method, target, nil)
 	if lang != "" {
-		req.Header.Set("Accept-Language", lang)
+		req.Header.Set("Cookie", i18n.LocaleCookie+"="+lang)
 	}
 	rec := httptest.NewRecorder()
 	fallbackHandler().ServeHTTP(rec, req)

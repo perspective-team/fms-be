@@ -2,6 +2,7 @@ package migrate
 
 import (
 	"io"
+	"strings"
 	"testing"
 )
 
@@ -18,5 +19,15 @@ func TestOpenAddsConnectTimeoutOnlyWhenAbsent(t *testing.T) {
 		if got := m.DatabaseURL.Query().Get("connect_timeout"); got != want {
 			t.Errorf("%s: connect_timeout = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestOpenErrorDoesNotLeakPassword(t *testing.T) {
+	_, err := open("postgres://u:s3cret@h:badport/db", io.Discard)
+	if err == nil {
+		t.Fatal("want an error")
+	}
+	if strings.Contains(err.Error(), "s3cret") || err.Error() != "DATABASE_URL is not a valid URL" {
+		t.Errorf("error = %q", err)
 	}
 }

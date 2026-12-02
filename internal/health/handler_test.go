@@ -1,8 +1,10 @@
 package health_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -98,5 +100,19 @@ func TestHangingProbeTimesOut(t *testing.T) {
 	}
 	if took < time.Second || took > 2*time.Second {
 		t.Errorf("took %s, want about 1.5s (parallel probes, 1.5s limit each)", took)
+	}
+}
+
+func TestProbeFailureIsLoggedAtWarnWithTheError(t *testing.T) {
+	var buf bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	t.Cleanup(func() { slog.SetDefault(old) })
+
+	get(t, health.NewHandler(func(context.Context) error { return errors.New("connection refused") }, up))
+	for _, want := range []string{"level=WARN", "health probe failed", "probe=db", "connection refused"} {
+		if !strings.Contains(buf.String(), want) {
+			t.Errorf("log lacks %q: %s", want, buf.String())
+		}
 	}
 }

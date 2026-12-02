@@ -29,6 +29,8 @@ const (
 	startupTimeout = 10 * time.Second
 	// Slowloris guard. No read or write timeout on purpose: SSE responses stay open for hours.
 	readHeaderTimeout = 10 * time.Second
+	// Closes keep-alive connections that sit idle between requests; it never cuts an open SSE response.
+	idleTimeout = 120 * time.Second
 )
 
 func main() { os.Exit(execute()) }
@@ -76,7 +78,7 @@ func run(ctx context.Context, cfg config.Config, ready func(net.Addr)) error {
 	if err != nil {
 		return fmt.Errorf("listen on %s: %w", cfg.HTTPAddr, err)
 	}
-	srv := &http.Server{Handler: httpx.Wrap(httpx.JSONFallback(mux)), ReadHeaderTimeout: readHeaderTimeout}
+	srv := &http.Server{Handler: httpx.Wrap(httpx.JSONFallback(mux)), ReadHeaderTimeout: readHeaderTimeout, IdleTimeout: idleTimeout}
 	if ready != nil {
 		ready(ln.Addr())
 	}

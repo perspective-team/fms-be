@@ -44,20 +44,3 @@ func TestParseLocale(t *testing.T) {
 		}
 	}
 }
-
-func TestFromAcceptLanguage(t *testing.T) {
-	cases := map[string]i18n.Locale{
-		"":                  i18n.LocaleID,
-		"en":                i18n.LocaleEN,
-		"en-US,en;q=0.9":    i18n.LocaleEN,
-		"id-ID,id;q=0.9,en": i18n.LocaleID,
-		"fr-FR, en;q=0.5":   i18n.LocaleEN,
-		"fr-FR":             i18n.LocaleID,
-		"EN-gb":             i18n.LocaleEN,
-	}
-	for in, want := range cases {
-		if got := i18n.FromAcceptLanguage(in); got != want {
-			t.Errorf("FromAcceptLanguage(%q) = %q, want %q", in, got, want)
-		}
-	}
-}

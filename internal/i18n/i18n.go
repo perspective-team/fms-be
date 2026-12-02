@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
-	"strings"
 )
 
 // Locale is a display language.
@@ -39,20 +38,6 @@ func LocaleFrom(ctx context.Context) Locale {
 func ParseLocale(v string) Locale {
 	if v == string(LocaleEN) {
 		return LocaleEN
-	}
-	return LocaleID
-}
-
-// FromAcceptLanguage picks a locale for clients without the cookie (Android).
-// shortcut: q-values are ignored and the first en or id tag wins, upgrade if a client sends odd weights.
-func FromAcceptLanguage(header string) Locale {
-	for part := range strings.SplitSeq(header, ",") {
-		tag, _, _ := strings.Cut(strings.TrimSpace(part), ";")
-		primary, _, _ := strings.Cut(strings.ToLower(tag), "-")
-		switch Locale(primary) {
-		case LocaleEN, LocaleID:
-			return Locale(primary)
-		}
 	}
 	return LocaleID
 }
