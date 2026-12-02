@@ -2,8 +2,11 @@ GOLANGCI_LINT_VERSION := v2.15.0
 TOOL := go tool -modfile=tools/go.mod
 LINT := bin/golangci-lint
 
+-include .env
+export DATABASE_URL TEST_DATABASE_URL TEST_REDIS_URL
+
 .DEFAULT_GOAL := help
-.PHONY: help doctor infra down fmt fmt-check lint test vuln check gen
+.PHONY: help doctor infra down migrate fmt fmt-check lint test vuln check gen
 
 help: ## Show this list
 	@grep -E '^[a-zA-Z_./-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -33,7 +36,11 @@ fmt-check: $(LINT) ## Fail if any file is not formatted
 lint: $(LINT) ## Run golangci-lint
 	$(LINT) run ./...
 
-test: ## Run tests with the race detector
+migrate: ## Apply pending migrations to DATABASE_URL (run make infra first)
+	go run ./cmd/fmsctl migrate up
+
+test: ## Run tests with the race detector (needs make infra and .env)
+	@test -n "$$TEST_DATABASE_URL" && test -n "$$TEST_REDIS_URL" || { echo "isi TEST_DATABASE_URL dan TEST_REDIS_URL di .env, lalu jalankan make infra"; exit 1; }
 	go test -race ./...
 
 vuln: ## Scan dependencies and stdlib with govulncheck

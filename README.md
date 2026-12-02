@@ -31,7 +31,13 @@ make infra
 
 Nyalakan Postgres (127.0.0.1:5442) dan Redis (127.0.0.1:6390) di Docker saja. Port ini sengaja beda dari demo lama (5433 dan 6380); ubah lewat `DB_PORT` dan `REDIS_PORT` di `.env`. `make down` mematikannya, data tetap aman.
 
-Tes yang butuh database dan Redis baru jalan kalau `TEST_DATABASE_URL` dan `TEST_REDIS_URL` diisi (contohnya ada di `.env.example`). Kalau kosong, tes itu dilewati.
+```bash
+make migrate
+```
+
+Jalankan migrasi database (`DATABASE_URL` dari `.env`). Aman diulang, yang sudah jalan dilewati. Cek status: `go run ./cmd/fmsctl migrate status`.
+
+`make test` dan `make check` membaca `.env` (salin dari `.env.example`) dan berhenti dengan pesan kalau `TEST_DATABASE_URL` atau `TEST_REDIS_URL` kosong, supaya tes database tidak diam-diam dilewati. Nyalakan infra dulu dengan `make infra`.
 
 ```bash
 make check

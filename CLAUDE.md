@@ -64,13 +64,13 @@ Targets marked (planned) are created by later tasks. Until then the command does
 | `make dev` | infra plus api and worker with hot reload | planned |
 | `make infra` | only Postgres and Redis in Docker (waits until healthy) | ready |
 | `make down` | stop containers (data stays) | ready |
-| `make migrate` | run migrations | planned |
+| `make migrate` | run migrations (`fmsctl migrate up`) | ready |
 | `make migrate-new name=...` | create a new migration file | planned |
 | `make reset` | empty the DB, migrate, seed again | planned |
 | `make check` | fmt, lint, test, vuln (must be green before every commit) | ready |
 | `make fmt` | format code | ready |
 | `make fmt-check` | fail if any file is not formatted (used by `make check`) | ready |
 | `make lint` | golangci-lint (installs `bin/golangci-lint` on first run) | ready |
-| `make test` | tests | ready |
+| `make test` | tests (loads `.env`; fails if `TEST_DATABASE_URL` or `TEST_REDIS_URL` is unset) | ready |
 | `make vuln` | govulncheck | ready |
 | `make gen` | sqlc and other code generation | ready (empty until sqlc task) |
