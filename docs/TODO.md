@@ -12,6 +12,8 @@ Hal yang sengaja ditunda dari review akhir Fase 0-1 (2 Des 2026). Tiap baris: te
 
 ## Fase 4 (auth, SSE, tablet)
 
+- Harness parity membandingkan header `Location` apa adanya. Kalau ada case yang kena redirect absolut, buang hanya origin yang sama dengan `--base` target itu dan pertahankan path + query (`internal/parity/compare.go`).
+
 - [ ] `cmd/api/main.go:97` (shutdown): tutup hub SSE lewat `srv.RegisterOnShutdown`, karena `Shutdown` menunggu koneksi SSE yang tidak pernah selesai sampai batas waktu habis.
 - [ ] Urutan error validasi: Huma mengurutkan field menurut abjad, Zod lama menurut urutan deklarasi, jadi pesan "field pertama yang salah" bisa beda kalau ada lebih dari satu field salah. Putuskan: ikuti urutan Zod atau izinkan beda lewat allow-list.
 - [ ] `internal/platform/httpx/validation.go:178` (`describe`) dan `huma.go:89`: sisa celah teks validasi: jenis error yang belum diterjemahkan, "diterima undefined" untuk field wajib yang hilang, pesan khusus Zod (`.refine` dan sejenisnya), dan hanya error pertama yang dilaporkan.
