@@ -1,0 +1,37 @@
+# Progress fms-be
+
+Catat di sini apa yang selesai, bukti (output perintah), pustaka yang ditambah beserta alasannya (aturan 9), dan catatan sesi. Yang terbaru di atas.
+
+## Format laporan tiap task
+
+```markdown
+## <Nama task>: selesai | sebagian | gagal
+
+**1. Hasil**
+- <apa yang jadi atau berubah, 1 baris per poin>
+- Docs: <docs yang diubah, atau 1 kalimat kenapa tidak perlu>
+
+**2. Tes**
+| Cek | Hasil |
+| --- | --- |
+| `<perintah persis>` | lulus: <angka, misal 42 test> |
+| `<perintah persis>` | gagal: <inti error> |
+| <yang belum dites> | belum dites: <alasan> |
+
+**3. Butuh dari lu**
+- [ ] <aksi konkret: tes manual X, setup akun Y, isi secret Z, approve PR #n>
+- Kalau tidak ada: tulis "Tidak ada."
+
+**4. Next**
+- <maks 3 langkah berikutnya, yang paling penting duluan>
+```
+
+Aturan: hasil tes hanya dari perintah yang benar-benar dijalankan. Tidak dijalankan berarti "belum dites" plus alasannya. Pertanyaan yang menunggu Abel masuk ke bagian 3.
+
+## Pustaka tambahan (aturan 9)
+
+Belum ada.
+
+## Catatan sesi
+
+- 2 Des 2026: repo dibuat. Kerangka, aturan, dan file tracking ditulis (Task 1 fase 0).

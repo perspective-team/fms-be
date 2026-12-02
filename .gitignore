@@ -1,0 +1,6 @@
+.env
+bin/
+tmp/
+coverage.out
+parity/out/
+.DS_Store
