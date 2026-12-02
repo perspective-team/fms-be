@@ -58,7 +58,7 @@ func (s siteJSON) geo(t *testing.T) SiteGeo {
 		if err != nil {
 			t.Fatal(err)
 		}
-		g.Geofences = append(g.Geofences, AreaFeature{ID: x.ID, Type: x.Type, Name: x.Name, SpeedLimitKmh: x.SpeedLimitKmh, Active: x.Active, Geometry: polys})
+		g.Geofences = append(g.Geofences, AreaFeature{ID: x.ID, Type: GeofenceType(x.Type), Name: x.Name, SpeedLimitKmh: x.SpeedLimitKmh, Active: x.Active, Geometry: polys})
 	}
 	return g
 }

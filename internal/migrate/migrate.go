@@ -12,12 +12,11 @@ import (
 
 	"github.com/amacneil/dbmate/v2/pkg/dbmate"
 	_ "github.com/amacneil/dbmate/v2/pkg/driver/postgres" // registers the postgres driver
-
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/riverqueue/river/riverdriver/riverpgxv5"
 	"github.com/riverqueue/river/rivermigrate"
 
 	"github.com/perspective-team/fms-be/db"
-	"github.com/perspective-team/fms-be/internal/platform/database"
 )
 
 const (
@@ -27,6 +26,8 @@ const (
 	// Advisory lock key serializing River migrations (ASCII "FMSRIVER"), distinct from dbmate's own lock.
 	riverLockKey  = 0x464d535249564552
 	unlockTimeout = 5 * time.Second
+	// The advisory-lock connection plus one for River's own queries.
+	riverMinConns = 2
 )
 
 // withConnectTimeout parses databaseURL and adds a default connect_timeout when it has none.
@@ -100,7 +101,13 @@ func riverUp(ctx context.Context, databaseURL string) error {
 	if err != nil {
 		return err
 	}
-	pool, err := database.Open(ctx, u.String())
+	cfg, err := pgxpool.ParseConfig(u.String())
+	if err != nil {
+		return errors.New("migrate river: DATABASE_URL is not a valid connection string") // the cause can repeat the password
+	}
+	// The lock below holds one connection for the whole run and River needs another, so pool_max_conns=1 would deadlock.
+	cfg.MaxConns = max(cfg.MaxConns, riverMinConns)
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return fmt.Errorf("migrate river: %w", err)
 	}

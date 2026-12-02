@@ -318,3 +318,31 @@ func TestAtTruncatesToMillis(t *testing.T) {
 		t.Errorf("10:00:00.000000: got %s, want NS", ns.Code)
 	}
 }
+
+func TestInfoMarshalJSONIsJSCompatible(t *testing.T) {
+	// 3 ms digits and Z even when the time carries a zone and nanoseconds, like JS Date#toISOString
+	loc := time.FixedZone("WITA", 8*3600)
+	i := Info{
+		Code: DS, Name: Names[DS], ShiftDate: "2026-12-03",
+		Start: time.Date(2026, 12, 3, 6, 0, 0, 0, loc), End: time.Date(2026, 12, 3, 18, 0, 0, 123456789, loc),
+	}
+	got, err := json.Marshal(i)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `{"code":"DS","name":"Shift Siang","shiftDate":"2026-12-03","start":"2026-12-02T22:00:00.000Z","end":"2026-12-03T10:00:00.123Z"}`
+	if string(got) != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+}
+
+func TestEmptyScheduleFallsBackToInitial(t *testing.T) {
+	at := time.Date(2026, 12, 3, 1, 0, 0, 0, time.UTC)
+	var empty Schedule
+	if got, want := empty.StatusAt(at), InitialSchedule.StatusAt(at); got.Active != want.Active || got.InTransition != nil || got.Scheduled != nil {
+		t.Errorf("StatusAt = %+v, want %+v", got, want)
+	}
+	if got := empty.Trim(at); len(got) != 1 || got[0].DSStart != InitialSchedule[0].DSStart || !got[0].EffectiveFrom.Equal(Origin) {
+		t.Errorf("Trim = %+v, want the initial schedule", got)
+	}
+}

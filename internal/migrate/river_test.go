@@ -3,6 +3,7 @@ package migrate_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -66,5 +67,16 @@ func TestUpCreatesRiverTables(t *testing.T) {
 	}
 	if after := riverMigrationCount(t, pool); after != before {
 		t.Fatalf("river_migration rows after second Up = %d, want %d", after, before)
+	}
+}
+
+// riverUp holds one connection for the advisory lock and River needs another, so a pool capped at
+// one connection by the URL must not deadlock.
+func TestRiverUpWorksWithSingleConnectionPool(t *testing.T) {
+	dbURL := migratetest.FreshDB(t) + "&pool_max_conns=1"
+	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+	defer cancel()
+	if err := migrate.RiverUp(ctx, dbURL); err != nil {
+		t.Fatalf("RiverUp with pool_max_conns=1: %v", err)
 	}
 }

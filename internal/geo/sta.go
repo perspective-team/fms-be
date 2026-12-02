@@ -196,8 +196,7 @@ func StaPoints(segs []StaSegment, step float64, proj Projection) []StaPoint {
 func appendItemPoints(out []StaPoint, road string, s StaSegment, it ChainItem, idx int, step float64, proj Projection) []StaPoint {
 	coords := s.Coordinates
 	if it.Reversed {
-		coords = slices.Clone(coords)
-		slices.Reverse(coords)
+		coords = reversed(coords)
 	}
 	pts := make([]XY, len(coords))
 	for i, c := range coords {

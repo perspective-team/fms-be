@@ -34,18 +34,16 @@ type RoadSegment struct {
 	Coordinates                                []LonLat
 }
 
-// RoadNode is one road node (road-nodes feature).
-type RoadNode struct {
-	ID, Kind, Name string
-	Coordinates    LonLat
-}
+// RoadNode is one road node (road-nodes feature), the same shape as the road graph's NodeInput.
+type RoadNode = NodeInput
 
 // AreaFeature is one geofence feature. Active nil means active.
 type AreaFeature struct {
-	ID, Type, Name string
-	SpeedLimitKmh  *float64
-	Active         *bool
-	Geometry       Polygons
+	ID, Name      string
+	Type          GeofenceType
+	SpeedLimitKmh *float64
+	Active        *bool
+	Geometry      Polygons
 }
 
 // SiteGeo is the site geometry the locator works on.
@@ -147,7 +145,9 @@ func roadWidth(s RoadSegment) float64 {
 	return float64(w/halve) + onRoadExtraM // w/2 becomes w*0.5; float64() keeps it out of an FMA
 }
 
-func isNamedArea(t string) bool { return t == "loading" || t == "dumping" || t == "facility" }
+func isNamedArea(t GeofenceType) bool {
+	return t == GeofenceLoading || t == GeofenceDumping || t == GeofenceFacility
+}
 
 // Describe gives the label of a position: a named area, `HR-01 KM 5,0 (dekat X)`, `HR-02, 600 m
 // dari X`, or `600 m dari X`. A NaN coordinate (the old turf point() threw) gives the unknown label.

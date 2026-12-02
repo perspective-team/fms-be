@@ -8,6 +8,7 @@
 package shift
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strconv"
@@ -27,13 +28,24 @@ const (
 // Names are the display names of the shift codes.
 var Names = map[Code]string{DS: "Shift Siang", NS: "Shift Malam"}
 
-// Info is one shift.
+// Info is one shift. The json tags decode test vectors; MarshalJSON writes times like JS Date#toISOString.
 type Info struct {
 	Code      Code      `json:"code"`
 	Name      string    `json:"name"`
 	ShiftDate string    `json:"shiftDate"`
 	Start     time.Time `json:"start"`
 	End       time.Time `json:"end"`
+}
+
+// MarshalJSON writes start and end in UTC with 3 ms digits and Z (isoLayout), not time.Time's RFC 3339.
+func (i Info) MarshalJSON() ([]byte, error) {
+	return json.Marshal(struct {
+		Code      Code   `json:"code"`
+		Name      string `json:"name"`
+		ShiftDate string `json:"shiftDate"`
+		Start     string `json:"start"`
+		End       string `json:"end"`
+	}{i.Code, i.Name, i.ShiftDate, i.Start.UTC().Format(isoLayout), i.End.UTC().Format(isoLayout)})
 }
 
 // Version is one schedule version; hours are site wall-clock `HH:MM`.
@@ -152,11 +164,14 @@ func (c Calendar) info(code Code, start, end time.Time) Info {
 	return Info{Code: code, Name: Names[code], ShiftDate: SiteDate(start, c.Loc), Start: start.UTC(), End: end.UTC()}
 }
 
-func (c Calendar) schedule() Schedule {
-	if len(c.Schedule) == 0 {
-		return InitialSchedule // old currentShiftSchedule() default
+func (c Calendar) schedule() Schedule { return c.Schedule.orInitial() }
+
+// orInitial is the old currentShiftSchedule() default: an empty schedule means no change was ever made.
+func (s Schedule) orInitial() Schedule {
+	if len(s) == 0 {
+		return InitialSchedule
 	}
-	return c.Schedule
+	return s
 }
 
 // versionIndexAt is the index of the last version with EffectiveFrom <= at.
@@ -282,6 +297,7 @@ func (c Calendar) Between(from, to time.Time) []Info {
 // and the last version while its transition shift has not started.
 func (s Schedule) StatusAt(now time.Time) Status {
 	now = ms(now)
+	s = s.orInitial()
 	i := s.versionIndexAt(now)
 	st := Status{Active: s[i]}
 	if i+1 < len(s) {
@@ -297,6 +313,7 @@ func (s Schedule) StatusAt(now time.Time) Status {
 
 // Trim makes the version active at `at` the initial version and drops the history before it.
 func (s Schedule) Trim(at time.Time) Schedule {
+	s = s.orInitial()
 	i := s.versionIndexAt(ms(at))
 	first := s[i]
 	first.EffectiveFrom, first.TransitionStart = Origin, nil

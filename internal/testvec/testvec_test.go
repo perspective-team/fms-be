@@ -3,6 +3,8 @@ package testvec
 import (
 	"encoding/json"
 	"math"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -130,5 +132,25 @@ func TestCheckHandlers(t *testing.T) {
 	}
 	if err := checkHandlers([]string{"round"}, map[string]func(*testing.T, json.RawMessage, json.RawMessage){"round": h}); err != nil {
 		t.Errorf("unexpected error %v", err)
+	}
+}
+
+// testedModules are the vector files some package test runs through Run. Add the module here when
+// adding testdata/vectors/<module>.json, in the same change as the package test that runs it.
+var testedModules = []string{"format", "geo", "graph", "jsmath", "mining", "shift-rules", "shift", "sta-location"}
+
+func TestEveryVectorFileHasATest(t *testing.T) {
+	files, err := filepath.Glob("../../testdata/vectors/*.json")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no vector files found: %v", err)
+	}
+	var have []string
+	for _, f := range files {
+		have = append(have, strings.TrimSuffix(filepath.Base(f), ".json"))
+	}
+	slices.Sort(have)
+	want := slices.Sorted(slices.Values(testedModules))
+	if !slices.Equal(have, want) {
+		t.Errorf("vector files %v, tested modules %v: update testedModules and add a package test that calls testvec.Run", have, want)
 	}
 }
