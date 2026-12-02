@@ -1,0 +1,11 @@
+# Unknown username on purpose: a real account would be locked on the shared demo.
+# The old limiter allows 8 tries per username and IP in 5 minutes, so the 9th is refused.
+name: auth-login-rate-limited
+role: none
+method: POST
+path: /api/auth/login
+body:
+  username: parity.ratelimit
+  password: salah
+repeat: 9
+expect_status: 429

@@ -1,0 +1,6 @@
+# Allowed differences between the old and the new backend. Every entry needs a reason.
+# Abel reviews each new entry (see parity/README.md). Rules: ignore-value, iso-time, uuid, prefix-until-colon.
+- case_glob: health
+  json_path: $.data.ts
+  rule: iso-time
+  reason: server clock at the moment of the call, never equal between two calls

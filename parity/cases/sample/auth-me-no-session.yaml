@@ -1,0 +1,5 @@
+name: auth-me-no-session
+role: none
+method: GET
+path: /api/auth/me
+expect_status: 401
