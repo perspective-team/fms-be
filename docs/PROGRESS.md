@@ -30,7 +30,7 @@ Aturan: hasil tes hanya dari perintah yang benar-benar dijalankan. Tidak dijalan
 
 ## Pustaka tambahan (aturan 9)
 
-Belum ada.
+- `github.com/caarlos0/env/v11` (v11.4.2, MIT): baca env ke struct, termasuk wajib, default, dan durasi. Dipilih supaya tidak menulis parser env sendiri (Task 3).
 
 ## Catatan sesi
 
