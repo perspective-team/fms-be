@@ -56,7 +56,6 @@ func TestValidationReasonsInBothLocales(t *testing.T) {
 		{"expected number got string", okPath, withField(t, "price", "x"), " (price)", "Input tidak valid: diharapkan number, diterima string", "Invalid input: expected number, received string"},
 		{"expected object got array", okPath, `[]`, "", "Input tidak valid: diharapkan object, diterima array", "Invalid input: expected object, received array"},
 		{"missing required names the field", okPath, withField(t, "name", nil), " (name)", "Input tidak valid: diharapkan nilai, diterima undefined", "Invalid input: expected value, received undefined"},
-		{"unknown key", okPath, withField(t, "extra", 1), "", "Kunci tidak dikenali : extra", "Unrecognized key: extra"},
 		{"unknown kind keeps Huma text", okPath, withField(t, "step", 3), " (step)", "expected number to be a multiple of 5", "expected number to be a multiple of 5"},
 	}
 	h := newHandler()

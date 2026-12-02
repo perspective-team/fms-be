@@ -31,6 +31,8 @@ func init() {
 func NewAPI(mux *http.ServeMux) huma.API {
 	cfg := huma.DefaultConfig("Perspective FMS", version.String())
 	cfg.DocsPath = ""
+	// The old Zod objects ignored unknown properties; Huma rejects them unless this is set.
+	cfg.AllowAdditionalPropertiesByDefault = true
 	cfg.Transformers = append(cfg.Transformers, logServerError)
 	return humago.New(mux, cfg)
 }

@@ -57,6 +57,9 @@ func newHandler() http.Handler {
 	})
 	huma.Get(api, "/units/{id}", func(context.Context, *unitIn) (*okOut, error) { return &okOut{}, nil })
 	huma.Post(api, "/items", func(context.Context, *itemIn) (*okOut, error) { return &okOut{}, nil })
+	huma.Post(api, "/echo", func(_ context.Context, in *itemIn) (*itemIn, error) {
+		return in, nil
+	})
 	huma.Post(api, "/d/{id}", func(context.Context, *richIn) (*okOut, error) { return &okOut{}, nil })
 	for path, mk := range map[string]func() error{
 		"/h400": func() error { return huma.Error400BadRequest("Pesan khusus 400") },
@@ -262,6 +265,16 @@ func TestInvalidBodyFieldIsValidation400(t *testing.T) {
 	rec := do(t, newHandler(), "POST", "/items", `{"name":""}`, nil)
 	if rec.Code != 400 || !strings.HasPrefix(rec.Body.String(), `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (name): `) {
 		t.Errorf("status %d body %s", rec.Code, rec.Body)
+	}
+}
+
+func TestUnknownBodyPropertiesAreIgnored(t *testing.T) {
+	rec := do(t, newHandler(), "POST", "/echo", `{"name":"abc","extra":{"x":1}}`, nil)
+	if rec.Code != 200 {
+		t.Fatalf("status = %d, body %s", rec.Code, rec.Body)
+	}
+	if got := strings.TrimSpace(rec.Body.String()); got != `{"name":"abc"}` {
+		t.Errorf("handler saw more than the declared fields: %s", got)
 	}
 }
 
