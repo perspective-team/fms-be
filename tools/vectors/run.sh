@@ -22,12 +22,17 @@ old="$(cd "$1" && pwd)"
 module="$2"
 ref="${3:-dev}"
 
-if ! git -C "$old" diff --quiet "$ref" -- packages/domain pnpm-lock.yaml; then
-  echo "refusing: $old packages/domain or pnpm-lock.yaml differs from $ref" >&2
+# Everything the exporter can read from the old working tree: domain and shared sources, the
+# lockfile, and the default-profile data that @fms/shared's config loader reads (FMS_ROOT below).
+# Other data (data/profiles) is not guarded: case files must read it from <ref> with git show
+# (like ctx.siteFile) and pass it in, never select a non-default site profile.
+guarded=(packages/domain packages/shared pnpm-lock.yaml data/master data/site)
+if ! git -C "$old" diff --quiet "$ref" -- "${guarded[@]}"; then
+  echo "refusing: $old differs from $ref in one of: ${guarded[*]}" >&2
   exit 1
 fi
-if [ -n "$(git -C "$old" ls-files --others --exclude-standard -- packages/domain)" ]; then
-  echo "refusing: $old packages/domain has untracked files" >&2
+if [ -n "$(git -C "$old" ls-files --others --exclude-standard -- "${guarded[@]}")" ]; then
+  echo "refusing: $old has untracked files in one of: ${guarded[*]}" >&2
   exit 1
 fi
 
@@ -41,4 +46,4 @@ case "$node_version" in
 esac
 
 cd "$(dirname "$0")/../.."
-TZ=UTC OLD_REPO="$old" OLD_REF="$ref" "$old/node_modules/.bin/tsx" tools/vectors/export.ts "$module"
+TZ=UTC FMS_ROOT="$old" OLD_REPO="$old" OLD_REF="$ref" "$old/node_modules/.bin/tsx" tools/vectors/export.ts "$module"

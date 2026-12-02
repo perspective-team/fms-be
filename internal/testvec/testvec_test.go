@@ -33,6 +33,7 @@ type recorder struct {
 
 func (r *recorder) Helper()               {}
 func (r *recorder) Errorf(string, ...any) { r.failed = true }
+func (r *recorder) Fatalf(string, ...any) { r.failed = true }
 
 func TestExactSeparatesNegativeZero(t *testing.T) {
 	negZero := math.Copysign(0, -1)
@@ -70,10 +71,37 @@ func TestRelAbs(t *testing.T) {
 	if !r.failed {
 		t.Error("Rel passed a 1% difference")
 	}
-	r = &recorder{}
-	Abs(r, "x", 5, math.NaN(), 0.1)
-	if !r.failed {
-		t.Error("Abs passed NaN")
+	inf, nan := math.Inf(1), math.NaN()
+	mismatches := []struct{ want, got float64 }{
+		{5, nan}, {inf, 5}, {inf, -inf}, {nan, 1}, {5, inf}, {-inf, inf},
+	}
+	for _, m := range mismatches {
+		r = &recorder{}
+		Rel(r, "x", m.want, m.got, 1e-6)
+		if !r.failed {
+			t.Errorf("Rel passed want %v got %v", m.want, m.got)
+		}
+		r = &recorder{}
+		Abs(r, "x", m.want, m.got, 0.1)
+		if !r.failed {
+			t.Errorf("Abs passed want %v got %v", m.want, m.got)
+		}
+	}
+}
+
+func TestDecode(t *testing.T) {
+	var v struct{ X Num }
+	r := &recorder{}
+	Decode(r, json.RawMessage(`{"x":"-0"}`), &v)
+	if r.failed || !math.Signbit(float64(v.X)) {
+		t.Errorf("valid input: failed=%v x=%v", r.failed, v.X)
+	}
+	for _, raw := range []string{`{"x":1,"extra":2}`, `{"x":`, `{"x":"nope"}`} {
+		r = &recorder{}
+		Decode(r, json.RawMessage(raw), &v)
+		if !r.failed {
+			t.Errorf("%s decoded without failing", raw)
+		}
 	}
 }
 

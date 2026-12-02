@@ -67,13 +67,18 @@ const ctx = {
   case(fn: string, name: string, input: unknown, thunk: () => unknown): void {
     if (names.has(name)) throw new Error(`duplicate case name ${name}`);
     names.add(name);
-    let out: unknown;
+    const encodedIn = encode(input); // before the call, so a function that mutates its input cannot change it
+    let result: unknown;
     try {
-      out = encode(thunk());
+      result = thunk();
     } catch (e) {
-      out = { throws: e instanceof Error ? e.message : String(e) };
+      // A missing file is a broken exporter setup, never domain behaviour: stop instead of recording it.
+      if ((e as { code?: unknown } | null)?.code === 'ENOENT') throw e;
+      cases.push({ fn, name, in: encodedIn, out: { throws: e instanceof Error ? e.message : String(e) } });
+      return;
     }
-    cases.push({ fn, name, in: encode(input), out });
+    if (result === undefined) throw new Error(`case ${name}: ${fn} returned undefined, which JSON cannot carry`);
+    cases.push({ fn, name, in: encodedIn, out: encode(result) });
   },
 };
 

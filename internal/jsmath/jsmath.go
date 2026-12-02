@@ -3,6 +3,7 @@
 package jsmath
 
 import (
+	"fmt"
 	"math"
 	"math/big"
 	"strconv"
@@ -12,8 +13,10 @@ import (
 const (
 	// toFixedLimit is the magnitude from which JS toFixed falls back to String(x).
 	toFixedLimit = 1e21
-	half         = 0.5
-	decimalBase  = 10
+	// maxFixedDigits is the largest digits argument JS toFixed accepts.
+	maxFixedDigits = 100
+	half           = 0.5
+	decimalBase    = 10
 )
 
 // Round is JS Math.round: ties go toward +Infinity, and a zero result keeps the sign of x.
@@ -29,9 +32,12 @@ func Round(x float64) float64 {
 	return f
 }
 
-// ToFixed is JS Number.prototype.toFixed for digits 0..100 (JS throws outside that range).
-// It rounds the exact decimal value of the double, ties to the larger magnitude.
+// ToFixed is JS Number.prototype.toFixed. It rounds the exact decimal value of the double,
+// ties to the larger magnitude. Like the RangeError in JS, digits outside 0..100 panic.
 func ToFixed(x float64, digits int) string {
+	if digits < 0 || digits > maxFixedDigits {
+		panic(fmt.Sprintf("jsmath.ToFixed: digits %d outside 0..%d", digits, maxFixedDigits))
+	}
 	switch {
 	case math.IsNaN(x):
 		return "NaN"

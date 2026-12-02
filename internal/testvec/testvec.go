@@ -3,6 +3,7 @@
 package testvec
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -109,6 +110,17 @@ func Fixture(t testing.TB, module, name string, v any) {
 	}
 }
 
+// Decode decodes raw into v and fails the test on any error, including fields v does not have
+// (a renamed field in the exporter must not silently decode to a zero value).
+func Decode(t testing.TB, raw json.RawMessage, v any) {
+	t.Helper()
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(v); err != nil {
+		t.Fatalf("testvec: decode %s: %v", raw, err)
+	}
+}
+
 // Num is a float64 that also decodes the exporter's "NaN", "Infinity", "-Infinity" and "-0".
 type Num float64
 
@@ -142,6 +154,13 @@ func same(want, got float64) bool {
 	return math.Float64bits(want) == math.Float64bits(got) || (math.IsNaN(want) && math.IsNaN(got))
 }
 
+func finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
+
+// near is the tolerance check: equal values pass, otherwise both must be finite and within tol.
+func near(want, got, tol float64) bool {
+	return same(want, got) || (finite(want) && finite(got) && math.Abs(got-want) <= tol)
+}
+
 // Exact requires got to be bit-equal to want (NaN equals NaN, -0 differs from 0).
 func Exact(t testing.TB, field string, want, got float64) {
 	t.Helper()
@@ -150,18 +169,20 @@ func Exact(t testing.TB, field string, want, got float64) {
 	}
 }
 
-// Rel requires |got-want| <= rel*|want|; equal values (including infinities and NaN) always pass.
+// Rel requires |got-want| <= rel*|want|; equal values (including infinities and NaN) always pass,
+// any other NaN or infinity fails.
 func Rel(t testing.TB, field string, want, got, rel float64) {
 	t.Helper()
-	if !same(want, got) && !(math.Abs(got-want) <= rel*math.Abs(want)) {
+	if !near(want, got, rel*math.Abs(want)) {
 		t.Errorf("%s: got %v, want %v (rel %g)", field, got, want, rel)
 	}
 }
 
-// Abs requires |got-want| <= abs; equal values (including infinities and NaN) always pass.
+// Abs requires |got-want| <= abs; equal values (including infinities and NaN) always pass,
+// any other NaN or infinity fails.
 func Abs(t testing.TB, field string, want, got, abs float64) {
 	t.Helper()
-	if !same(want, got) && !(math.Abs(got-want) <= abs) {
+	if !near(want, got, abs) {
 		t.Errorf("%s: got %v, want %v (abs %g)", field, got, want, abs)
 	}
 }

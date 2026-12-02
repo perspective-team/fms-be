@@ -119,6 +119,14 @@
       "out": "Infinity"
     },
     {
+      "fn": "round",
+      "name": "gen round -Infinity",
+      "in": {
+        "x": "-Infinity"
+      },
+      "out": "-Infinity"
+    },
+    {
       "fn": "toFixed",
       "name": "gen toFixed 0.25 1",
       "in": {
@@ -216,6 +224,51 @@
         "digits": 2
       },
       "out": "1.00"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 2.5 0",
+      "in": {
+        "x": 2.5,
+        "digits": 0
+      },
+      "out": "3"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 0.5 0",
+      "in": {
+        "x": 0.5,
+        "digits": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed -0.5 0",
+      "in": {
+        "x": -0.5,
+        "digits": 0
+      },
+      "out": "-1"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed -0.25 1",
+      "in": {
+        "x": -0.25,
+        "digits": 1
+      },
+      "out": "-0.3"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed -0.04 1",
+      "in": {
+        "x": -0.04,
+        "digits": 1
+      },
+      "out": "-0.0"
     },
     {
       "fn": "hypot",
