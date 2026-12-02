@@ -85,6 +85,10 @@ linters:
             - "**/internal/mining/**"
             - "**/internal/shift/**"
             - "**/internal/geo/**"
+            - "**/internal/jsjson/**"
+            - "**/internal/detect/**"
+            - "**/internal/interp/**"
+            - "**/internal/siteconfig/**"
           list-mode: lax
           deny:
             - pkg: github.com/jackc
