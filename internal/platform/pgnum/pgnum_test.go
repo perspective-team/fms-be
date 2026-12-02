@@ -1,6 +1,8 @@
 package pgnum_test
 
 import (
+	"encoding/json"
+	"math"
 	"testing"
 	"uuid"
 
@@ -39,6 +41,30 @@ func TestRealRoundTripsAsParameter(t *testing.T) {
 	}
 	if got != in {
 		t.Fatalf("round trip = %v, want %v", float64(got), float64(in))
+	}
+}
+
+func TestRealMarshalJSON(t *testing.T) {
+	cases := map[string]struct {
+		in   pgnum.Real
+		want string
+	}{
+		"finite":  {pgnum.Real(12.3), "12.3"},
+		"NaN":     {pgnum.Real(math.NaN()), "null"},
+		"+Inf":    {pgnum.Real(math.Inf(1)), "null"},
+		"-Inf":    {pgnum.Real(math.Inf(-1)), "null"},
+		"integer": {pgnum.Real(5), "5"},
+	}
+	for name, c := range cases {
+		got, err := json.Marshal(struct {
+			V pgnum.Real `json:"v"`
+		}{c.in})
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if want := `{"v":` + c.want + `}`; string(got) != want {
+			t.Errorf("%s: json = %s, want %s", name, got, want)
+		}
 	}
 }
 

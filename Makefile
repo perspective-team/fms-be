@@ -87,5 +87,4 @@ gen: ## Generate Go code from db/queries with sqlc (writes internal/dbgen)
 	$(TOOL) sqlc generate
 
 gen-check: ## Fail if internal/dbgen is out of date with db/migrations and db/queries
-	$(MAKE) gen
-	@git diff --exit-code -- internal/dbgen || { echo "Kode sqlc belum di-generate. Jalankan: make gen"; exit 1; }
+	@$(TOOL) sqlc diff || { echo "Kode sqlc belum di-generate. Jalankan: make gen"; exit 1; }

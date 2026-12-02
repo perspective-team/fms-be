@@ -3,8 +3,10 @@
 package pgnum
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"strconv"
 	"time"
 
@@ -34,6 +36,15 @@ func (r *Real) ScanFloat64(v pgtype.Float8) error {
 // Float64Value implements pgtype.Float64Valuer.
 func (r Real) Float64Value() (pgtype.Float8, error) {
 	return pgtype.Float8{Float64: float64(r), Valid: true}, nil
+}
+
+// MarshalJSON writes NaN and +-Inf as null, like the old JS (JSON.stringify(NaN) is "null"); encoding/json would fail.
+func (r Real) MarshalJSON() ([]byte, error) {
+	f := float64(r)
+	if math.IsNaN(f) || math.IsInf(f, 0) {
+		return []byte("null"), nil
+	}
+	return json.Marshal(f)
 }
 
 // Date is a Postgres date as YYYY-MM-DD.
