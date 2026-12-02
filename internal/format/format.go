@@ -23,6 +23,10 @@ const (
 	distanceStep = 10
 	kmStep       = 10
 	groupSize    = 3
+	// staMeterDigits is the padStart(3, '0') of the metre part of an STA.
+	staMeterDigits = 3
+	// jsExpFrom is where JS String(x) switches to exponent form.
+	jsExpFrom = 1e21
 )
 
 var tzLabels = map[string]string{
@@ -145,9 +149,29 @@ func Distance(l i18n.Locale, meters float64) string {
 }
 
 // Sta is formatSta: road chainage `STA 1+250`, rounded to the meter, at least 0, same in every language.
+// The math stays in float64 like JS, so NaN gives `STA NaN+NaN` and huge values print every digit
+// (an int64 conversion would be undefined and differ per CPU). The NaN, Infinity and huge-value
+// vectors are fn formatSta in testdata/vectors/sta-location.json (checked by internal/geo tests).
 func Sta(m float64) string {
-	v := int64(max(0, jsmath.Round(m)))
-	return fmt.Sprintf("STA %d+%03d", v/metersPerKm, v%metersPerKm)
+	v := max(0, jsmath.Round(m)) // builtin max keeps NaN like Math.max
+	rest := jsString(math.Mod(v, metersPerKm))
+	if len(rest) < staMeterDigits {
+		rest = strings.Repeat("0", staMeterDigits-len(rest)) + rest
+	}
+	return "STA " + jsString(math.Floor(v/metersPerKm)) + "+" + rest
+}
+
+// jsString is JS String(x) for the non-negative whole numbers, NaN and Infinity that Sta prints.
+func jsString(x float64) string {
+	switch {
+	case math.IsNaN(x):
+		return "NaN"
+	case math.IsInf(x, 1):
+		return "Infinity"
+	case x >= jsExpFrom:
+		return strconv.FormatFloat(x, 'g', -1, 64) // 1e+21, like JS from 1e21 up
+	}
+	return strconv.FormatFloat(x, 'f', -1, 64)
 }
 
 // HmInput is fmtHmInput: the typed HM format, one decimal with a comma, no grouping (`15780,2`).

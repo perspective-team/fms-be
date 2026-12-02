@@ -46,7 +46,8 @@ func NewProjection(origin LonLat) Projection {
 
 // ToXY projects lon/lat to local metres.
 func (p Projection) ToXY(lon, lat float64) XY {
-	return XY{X: (lon - p.Lon0) * p.kx, Y: (lat - p.Lat0) * p.ky}
+	// float64() rounds each product: inlined callers subtract two ToXY results, which arm64 fused (FMSUBD).
+	return XY{X: float64((lon - p.Lon0) * p.kx), Y: float64((lat - p.Lat0) * p.ky)}
 }
 
 // ToLonLat is the inverse of ToXY.
