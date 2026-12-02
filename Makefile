@@ -9,7 +9,7 @@ LINT_VERSIONED := $(LINT)-$(GOLANGCI_LINT_VERSION)
 export
 
 .DEFAULT_GOAL := help
-.PHONY: help setup dev doctor infra down migrate migrate-new reset fmt fmt-check lint test vuln check gen gen-check
+.PHONY: help setup dev doctor infra down migrate migrate-new seed reset fmt fmt-check lint test vuln check gen gen-check
 
 help: ## Show this list
 	@grep -E '^[a-zA-Z_./-]+:.*## ' $(firstword $(MAKEFILE_LIST)) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -25,7 +25,7 @@ setup: doctor ## One-time setup after clone: tools, .env, git hooks, infra, migr
 	git config core.hooksPath .githooks
 	docker compose up -d --wait --no-recreate db redis # keeps containers that another clone already started
 	$(MAKE) migrate
-	@echo "seed belum tersedia, menyusul di Tahap 2"
+	go run ./cmd/fmsctl seed --if-empty # rerunning setup never wipes existing data
 	@echo "Siap. Jalankan: make dev"
 
 dev: doctor infra migrate ## Postgres, Redis and the api with hot reload (the worker joins in a later phase)
@@ -48,10 +48,10 @@ migrate-new: ## Create a migration file: make migrate-new name=add_something
 	@echo "$$name" | grep -Eq '^[a-z0-9_]+$$' || { echo "Pakai: make migrate-new name=nama_migrasi (huruf kecil, angka, garis bawah)"; exit 1; }
 	$(TOOL) dbmate --migrations-dir db/migrations new "$$name"
 
-reset: ## Empty the local dev database, migrate again (data is lost)
+reset: ## Empty the local dev database, migrate and seed again (data is lost)
 	scripts/recreate-db.sh
 	$(MAKE) migrate
-	@echo "seed belum tersedia, menyusul di Tahap 2"
+	$(MAKE) seed
 
 $(LINT): $(LINT_VERSIONED) ## Point bin/golangci-lint at the pinned version
 	ln -sf $(notdir $(LINT_VERSIONED)) $(LINT)
@@ -73,6 +73,9 @@ lint: $(LINT) ## Run golangci-lint
 
 migrate: ## Apply pending migrations to DATABASE_URL (run make infra first)
 	go run ./cmd/fmsctl migrate up
+
+seed: ## Isi ulang database dari fixture (PROFILE=bka|wbn). Data lama hilang!
+	go run ./cmd/fmsctl seed $(if $(PROFILE),--profile $(PROFILE))
 
 test: ## Run tests with the race detector (needs make infra and .env)
 	@test -n "$$TEST_DATABASE_URL" && test -n "$$TEST_REDIS_URL" || { echo "isi TEST_DATABASE_URL dan TEST_REDIS_URL di .env, lalu jalankan make infra"; exit 1; }

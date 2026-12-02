@@ -1,0 +1,295 @@
+package seed
+
+import (
+	"bufio"
+	"compress/gzip"
+	"context"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/crypto/bcrypt"
+
+	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
+)
+
+const fixtureDir = "../../db/fixtures/"
+
+func loadFixture(t *testing.T, pool *pgxpool.Pool, profile string, now time.Time) Header {
+	t.Helper()
+	f, err := os.Open(fixtureDir + profile + ".sql.gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = f.Close() }()
+	gz, err := gzip.NewReader(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := Load(t.Context(), pool, gz, now)
+	if err != nil {
+		t.Fatalf("load %s: %v", profile, err)
+	}
+	return h
+}
+
+func fixtureAnchor(t *testing.T, profile string) time.Time {
+	t.Helper()
+	f, err := os.Open(fixtureDir + profile + ".sql.gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = f.Close() }()
+	gz, err := gzip.NewReader(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := readHeader(bufio.NewReader(gz))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h.Anchor
+}
+
+func count(t *testing.T, pool *pgxpool.Pool, table string) int64 {
+	t.Helper()
+	var n int64
+	if err := pool.QueryRow(t.Context(), "SELECT count(*) FROM "+table).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+func TestShiftDays(t *testing.T) {
+	a := time.Date(2026, 12, 2, 18, 28, 6, 0, time.UTC)
+	cases := []struct {
+		now  time.Time
+		want int
+	}{
+		{a.Add(23*time.Hour + 59*time.Minute), 0},
+		{a.Add(24 * time.Hour), 1},
+		{a.Add(-time.Hour), 0},
+		{a.Add(10*24*time.Hour + 3*time.Hour), 10},
+	}
+	for _, c := range cases {
+		if got := ShiftDays(a, c.now); got != c.want {
+			t.Errorf("ShiftDays(%v) = %d, want %d", c.now.Sub(a), got, c.want)
+		}
+	}
+}
+
+func TestLoadBkaCounts(t *testing.T) {
+	t.Parallel()
+	pool := migratetest.Migrated(t)
+	anchor := fixtureAnchor(t, "bka")
+	for i := range 2 { // second load must give the same counts (idempotent)
+		if i == 1 { // the old seed also empties telemetry (FK to unit)
+			if _, err := pool.Exec(t.Context(), `INSERT INTO telemetry (unit_id, ts, geom, speed_kmh)
+				VALUES ('DT-101', now(), ST_SetSRID(ST_MakePoint(117, -1), 4326), 0)`); err != nil {
+				t.Fatal(err)
+			}
+		}
+		h := loadFixture(t, pool, "bka", anchor)
+		if n := count(t, pool, "telemetry"); n != 0 {
+			t.Fatalf("telemetry = %d, want 0", n)
+		}
+		if h.Profile != "bka" || len(h.Tables) != 47 {
+			t.Fatalf("header = %+v", h)
+		}
+		for _, tbl := range h.Tables {
+			if got := count(t, pool, tbl); got != h.Rows[tbl] {
+				t.Errorf("%s: count %d, header %d", tbl, got, h.Rows[tbl])
+			}
+		}
+	}
+	var sp string
+	if err := pool.QueryRow(t.Context(), "SELECT value->>'id' FROM site_setting WHERE key = 'site_profile'").Scan(&sp); err != nil || sp != "bka" {
+		t.Fatalf("site_profile = %q, %v", sp, err)
+	}
+}
+
+type maxima struct {
+	login, started time.Time
+	shiftDate      time.Time
+}
+
+func readMaxima(t *testing.T, pool *pgxpool.Pool) maxima {
+	t.Helper()
+	var m maxima
+	err := pool.QueryRow(t.Context(), `SELECT (SELECT max(login_at) FROM operator_session),
+		(SELECT max(shift_date) FROM operator_session), (SELECT max(started_at) FROM unit_state_log)`).
+		Scan(&m.login, &m.shiftDate, &m.started)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+func checkShift(t *testing.T, base, got maxima, days int) {
+	t.Helper()
+	d := time.Duration(days) * 24 * time.Hour
+	if got.login.Sub(base.login) != d || got.started.Sub(base.started) != d {
+		t.Errorf("timestamps moved %v / %v, want %v", got.login.Sub(base.login), got.started.Sub(base.started), d)
+	}
+	if got.shiftDate.Sub(base.shiftDate) != d {
+		t.Errorf("shift_date moved %v, want %v", got.shiftDate.Sub(base.shiftDate), d)
+	}
+}
+
+func TestLoadBkaShiftsWholeDays(t *testing.T) {
+	t.Parallel()
+	pool := migratetest.Migrated(t)
+	anchor := fixtureAnchor(t, "bka")
+	loadFixture(t, pool, "bka", anchor)
+	base := readMaxima(t, pool)
+	loadFixture(t, pool, "bka", anchor.Add(10*24*time.Hour+3*time.Hour))
+	checkShift(t, base, readMaxima(t, pool), 10)
+	loadFixture(t, pool, "bka", anchor.Add(10*24*time.Hour-time.Minute))
+	checkShift(t, base, readMaxima(t, pool), 9)
+}
+
+// Controller ruling: wbn rows are seed-time relative too, so wbn shifts like bka.
+func TestLoadWbnShiftsWholeDays(t *testing.T) {
+	if testing.Short() {
+		t.Skip("large fixture")
+	}
+	t.Parallel()
+	pool := migratetest.Migrated(t)
+	anchor := fixtureAnchor(t, "wbn")
+	q := `SELECT (SELECT max(started_at) FROM fleet_assignment), (SELECT max(created_at) FROM message),
+		(SELECT max(shift_date) FROM shift_target)`
+	read := func() (a, b, c time.Time) {
+		if err := pool.QueryRow(t.Context(), q).Scan(&a, &b, &c); err != nil {
+			t.Fatal(err)
+		}
+		return a, b, c
+	}
+	h := loadFixture(t, pool, "wbn", anchor)
+	if h.Profile != "wbn" {
+		t.Fatalf("profile %q", h.Profile)
+	}
+	a0, b0, c0 := read()
+	loadFixture(t, pool, "wbn", anchor.Add(30*24*time.Hour))
+	a1, b1, c1 := read()
+	want := 30 * 24 * time.Hour
+	if a1.Sub(a0) != want || b1.Sub(b0) != want || c1.Sub(c0) != want {
+		t.Errorf("moved %v %v %v, want %v", a1.Sub(a0), b1.Sub(b0), c1.Sub(c0), want)
+	}
+	for _, tbl := range h.Tables {
+		if got := count(t, pool, tbl); got != h.Rows[tbl] {
+			t.Errorf("%s: count %d, header %d", tbl, got, h.Rows[tbl])
+		}
+	}
+}
+
+const roleCols = "id, name, description, sort, full_access, home_key, updated_at, updated_by"
+
+func fixture(tables, rows, body string) string {
+	return "-- fms-fixture=v1\n-- profile=test\n-- anchor=2026-12-02T00:00:00Z\n-- shift=days\n-- source=test\n" +
+		"-- tables=" + tables + "\n-- rows=" + rows + "\n--\n" + body
+}
+
+func roleIDs(t *testing.T, pool *pgxpool.Pool) string {
+	t.Helper()
+	var s string
+	if err := pool.QueryRow(t.Context(), "SELECT coalesce(string_agg(id, ',' ORDER BY id), '') FROM role").Scan(&s); err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+func TestLoadRejectsForbiddenTables(t *testing.T) {
+	t.Parallel()
+	pool := migratetest.Migrated(t)
+	before := roleIDs(t, pool)
+	if before == "" {
+		t.Fatal("migrations should insert roles")
+	}
+	roleBlock := "COPY public.role (" + roleCols + ") FROM stdin;\nx\tX\t\\N\t9\tf\tlive\t\\N\t\\N\n\\.\n"
+	cases := map[string]string{
+		"spatial_ref_sys":   fixture("public.role,public.spatial_ref_sys", "public.role:1,public.spatial_ref_sys:0", roleBlock),
+		"schema_migrations": fixture("public.role,public.schema_migrations", "public.role:1,public.schema_migrations:0", roleBlock),
+		"telemetry":         fixture("public.role,public.telemetry", "public.role:1,public.telemetry:0", roleBlock),
+		"river":             fixture("public.role,public.river_job", "public.role:1,public.river_job:0", roleBlock),
+		"other schema":      fixture("public.role,private.x", "public.role:1,private.x:0", roleBlock),
+		"bad version":       strings.Replace(fixture("public.role", "public.role:1", roleBlock), "=v1", "=v2", 1),
+		"stray statement":   fixture("public.role", "public.role:1", roleBlock+"DROP TABLE public.unit;\n"),
+		"unlisted copy":     fixture("public.material", "public.material:0", roleBlock),
+		"row count":         fixture("public.role", "public.role:2", roleBlock),
+	}
+	for name, src := range cases {
+		if _, err := Load(t.Context(), pool, strings.NewReader(src), time.Now()); err == nil {
+			t.Errorf("%s: want error", name)
+		}
+	}
+	if got := roleIDs(t, pool); got != before {
+		t.Fatalf("roles changed: %q, want %q", got, before)
+	}
+}
+
+func TestLoadRollsBackOnBadRow(t *testing.T) {
+	t.Parallel()
+	pool := migratetest.Migrated(t)
+	before := roleIDs(t, pool)
+	materials := count(t, pool, "material")
+	src := fixture("public.role,public.material", "public.role:1,public.material:1",
+		"COPY public.role ("+roleCols+") FROM stdin;\nx\tX\t\\N\t9\tf\tlive\t\\N\t\\N\n\\.\n"+
+			"COPY public.material (code, name, unit, density_t_per_bcm, kind, is_active, sort, color, updated_at, updated_by) FROM stdin;\n"+
+			"OB\tOverburden\tBCM\tnot-a-number\twaste\tt\t1\tchart-1\t\\N\t\\N\n\\.\n")
+	if _, err := Load(t.Context(), pool, strings.NewReader(src), time.Now()); err == nil {
+		t.Fatal("want error for malformed row")
+	}
+	if got := roleIDs(t, pool); got != before {
+		t.Fatalf("roles changed: %q, want %q", got, before)
+	}
+	if got := count(t, pool, "material"); got != materials {
+		t.Fatalf("material count %d, want %d", got, materials)
+	}
+}
+
+func TestUpsertDeveloper(t *testing.T) {
+	t.Parallel()
+	pool := migratetest.Migrated(t)
+	loadFixture(t, pool, "bka", fixtureAnchor(t, "bka"))
+	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
+	defer cancel()
+	for _, pw := range []string{"first-password-1", "second-password-2"} {
+		if err := UpsertDeveloper(ctx, pool, pw); err != nil {
+			t.Fatal(err)
+		}
+		var name, role, title, hash string
+		var active bool
+		err := pool.QueryRow(ctx, "SELECT full_name, role, title, password_hash, is_active FROM app_user WHERE id = 'developer'").
+			Scan(&name, &role, &title, &hash, &active)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if name != "Developer" || role != "developer" || title != "Developer sistem" || !active {
+			t.Fatalf("row = %q %q %q %v", name, role, title, active)
+		}
+		if cost, _ := bcrypt.Cost([]byte(hash)); cost != 10 || bcrypt.CompareHashAndPassword([]byte(hash), []byte(pw)) != nil {
+			t.Fatalf("hash cost %d does not match %q", cost, pw)
+		}
+	}
+	if n := count(t, pool, "app_user"); n != 6 {
+		t.Fatalf("app_user = %d, want 6", n)
+	}
+}
+
+func TestDeveloperPasswordProblem(t *testing.T) {
+	cases := map[string]string{
+		"":                      "DEVELOPER_PASSWORD kosong di .env",
+		"short":                 "DEVELOPER_PASSWORD minimal 12 karakter",
+		strings.Repeat("a", 73): "DEVELOPER_PASSWORD maksimal 72 byte",
+		"long-enough-pw":        "",
+		strings.Repeat("é", 36): "",
+		strings.Repeat("é", 37): "DEVELOPER_PASSWORD maksimal 72 byte",
+	}
+	for pw, want := range cases {
+		if got := DeveloperPasswordProblem(pw); got != want {
+			t.Errorf("%q: got %q, want %q", pw, got, want)
+		}
+	}
+}

@@ -13,6 +13,9 @@ RUN CGO_ENABLED=0 go build -trimpath \
 
 FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
 COPY --from=build /out/api /out/fmsctl /app/
+# `fmsctl seed` reads db/fixtures relative to the working directory.
+COPY --from=build /src/db/fixtures /app/db/fixtures
+WORKDIR /app
 USER nonroot
 EXPOSE 4000
 # CMD, not ENTRYPOINT, so `docker run IMAGE /app/fmsctl migrate up` runs the other binary from the same image.
