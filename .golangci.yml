@@ -41,36 +41,13 @@ linters:
         platform-no-domain:
           files:
             - "**/internal/platform/**"
+          list-mode: lax
+          allow:
+            - github.com/perspective-team/fms-be/internal/platform
+            - github.com/perspective-team/fms-be/internal/version
           deny:
-            # Domain names come from the old modules list; add new domains here when they appear.
-            - pkg: github.com/perspective-team/fms-be/internal/access
-            - pkg: github.com/perspective-team/fms-be/internal/activity
-            - pkg: github.com/perspective-team/fms-be/internal/alerts
-            - pkg: github.com/perspective-team/fms-be/internal/attendance
-            - pkg: github.com/perspective-team/fms-be/internal/auth
-            - pkg: github.com/perspective-team/fms-be/internal/breakdowns
-            - pkg: github.com/perspective-team/fms-be/internal/chat
-            - pkg: github.com/perspective-team/fms-be/internal/demo
-            - pkg: github.com/perspective-team/fms-be/internal/dispatch
-            - pkg: github.com/perspective-team/fms-be/internal/fleets
-            - pkg: github.com/perspective-team/fms-be/internal/fuel
-            - pkg: github.com/perspective-team/fms-be/internal/geofences
-            - pkg: github.com/perspective-team/fms-be/internal/master
-            - pkg: github.com/perspective-team/fms-be/internal/materials
-            - pkg: github.com/perspective-team/fms-be/internal/operators
-            - pkg: github.com/perspective-team/fms-be/internal/production
-            - pkg: github.com/perspective-team/fms-be/internal/replacements
-            - pkg: github.com/perspective-team/fms-be/internal/reports
-            - pkg: github.com/perspective-team/fms-be/internal/roads
-            - pkg: github.com/perspective-team/fms-be/internal/routes
-            - pkg: github.com/perspective-team/fms-be/internal/safety
-            - pkg: github.com/perspective-team/fms-be/internal/settings
-            - pkg: github.com/perspective-team/fms-be/internal/shifts
-            - pkg: github.com/perspective-team/fms-be/internal/site
-            - pkg: github.com/perspective-team/fms-be/internal/tablet
-            - pkg: github.com/perspective-team/fms-be/internal/units
-            - pkg: github.com/perspective-team/fms-be/internal/weather
-            - pkg: github.com/perspective-team/fms-be/internal/worker
+            - pkg: github.com/perspective-team/fms-be/internal
+              desc: platform must not import domain packages
         dbgen-only-repository:
           files:
             - "!**/repository.go"

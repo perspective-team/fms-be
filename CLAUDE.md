@@ -59,7 +59,7 @@ Targets marked (planned) are created by later tasks. Until then the command does
 | Target | What it does | Status |
 | --- | --- | --- |
 | `make help` | list targets | ready |
-| `make doctor` | check Docker, Go, tools are installed | ready |
+| `make doctor` | check Go, Docker, Docker Compose are installed and the Docker daemon runs | ready |
 | `make setup` | install tools, create `.env`, start infra, migrate | planned |
 | `make dev` | infra plus api and worker with hot reload | planned |
 | `make infra` | only Postgres and Redis in Docker | planned |
@@ -69,6 +69,7 @@ Targets marked (planned) are created by later tasks. Until then the command does
 | `make reset` | empty the DB, migrate, seed again | planned |
 | `make check` | fmt, lint, test, vuln (must be green before every commit) | ready |
 | `make fmt` | format code | ready |
+| `make fmt-check` | fail if any file is not formatted (used by `make check`) | ready |
 | `make lint` | golangci-lint (installs `bin/golangci-lint` on first run) | ready |
 | `make test` | tests | ready |
 | `make vuln` | govulncheck | ready |

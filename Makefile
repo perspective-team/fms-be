@@ -22,7 +22,7 @@ fmt: $(LINT) ## Format code (gofumpt + goimports)
 	$(LINT) fmt
 
 fmt-check: $(LINT) ## Fail if any file is not formatted
-	@test -z "$$($(LINT) fmt --diff)" || { $(LINT) fmt --diff; echo "Ada file yang belum rapi. Jalankan: make fmt"; exit 1; }
+	@out=$$($(LINT) fmt --diff 2>&1) || { echo "$$out"; echo "Formatter gagal jalan."; exit 1; }; test -z "$$out" || { echo "$$out"; echo "Ada file yang belum rapi atau formatter memberi peringatan. Jalankan: make fmt"; exit 1; }
 
 lint: $(LINT) ## Run golangci-lint
 	$(LINT) run ./...
