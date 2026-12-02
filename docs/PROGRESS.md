@@ -34,5 +34,7 @@ Aturan: hasil tes hanya dari perintah yang benar-benar dijalankan. Tidak dijalan
 
 ## Catatan sesi
 
+- 3 Des 2026: Task 3 selesai. `internal/platform/config` membaca 6 setelan dari env: `DATABASE_URL` dan `REDIS_URL` wajib, sisanya punya default (`HTTP_ADDR=:4000`, `SITE_TZ=Asia/Makassar`, `LOG_LEVEL=info`, `SHUTDOWN_TIMEOUT=15s`). Nilai salah ditolak saat start. `SESSION_SECRET` sengaja tidak ada: session nanti pakai token acak di database. Tes: `go test -race ./internal/platform/config/` lulus 9 tes, `make check` hijau.
+- 3 Des 2026: Task 2 selesai. `make check` menjalankan cek format, golangci-lint (0 issue), tes dengan `-race`, dan govulncheck. Alat bantu (sqlc v1.31.1, air v1.67.4, dbmate v2.38.2, govulncheck) dikunci di `tools/go.mod`, golangci-lint v2.15.0 di `bin/`. Linter menjaga folder `internal/platform` supaya tidak mengimpor folder fitur.
 - 3 Des 2026: toolchain Go dinaikkan ke go1.27.4 (go.mod dan tools/go.mod). Alasannya govulncheck menemukan 15 celah di stdlib go1.27.1; dengan go1.27.4 hasilnya `No vulnerabilities found.` Cek patch Go terbaru tiap kali `make vuln` merah.
 - 2 Des 2026: repo dibuat. Kerangka, aturan, dan file tracking ditulis (Task 1 fase 0).
