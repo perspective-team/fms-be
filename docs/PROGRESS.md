@@ -46,6 +46,14 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 ## Catatan sesi
 
+- 3 Des 2026: **Fase 3 (worker) sedang jalan**, cabang `feat/phase-3`. Sudah selesai, semuanya lulus lewat vector dari kode TypeScript lama:
+  - Aturan worker `mining` (`StatusAfterRepair`, `ArrivedAt`, aturan material, kelas unit): 577 vector (`mining-worker`).
+  - `siteconfig` (baca `site.json` dan `units.json` untuk bka dan wbn): 258 vector, plus `tools/sitedata/sync.sh` untuk menyalin data site dari repo lama (`--check` hanya membandingkan).
+  - Baca pesan realtime (telemetri, event ops, perintah worker, gaya zod): 964 vector (`messages`).
+  - `go.mod` tidak berubah, tidak ada pustaka baru.
+  - Yang belum: interpreter, detektor, dan `prepareRoads` (daftar di `docs/TODO.md`).
+  - Catatan: tes database di `make check` sempat tidak stabil selama 8 agen memakai satu Postgres yang sama.
+  - Docs: `CLAUDE.md`, `README.md`, `docs/PLAN.md`, `docs/TODO.md` disesuaikan.
 - 3 Des 2026: perbaikan review akhir Fase 2 selesai (cabang `feat/phase-2`). Perubahan yang terlihat: `seed.Load` kini membaca header `shift` (`none` tidak menggeser tanggal) dan header fixture wbn diubah ke `shift=days` (satu baris beda, isi lain sama persis; `seeddump.sh` menulis `days` untuk dua profil); `fmsctl seed` menolak host selain `127.0.0.1`, `localhost`, `::1`, `db` tanpa `--yes` dan menolak fixture yang profil headernya beda; `migrate.Up` tidak lagi macet saat `pool_max_conns=1` (pool River minimal 2); `Schedule.StatusAt` dan `Trim` tidak panic di jadwal kosong; `shift.Info` punya `MarshalJSON` gaya JS; `RoadNode` jadi alias `NodeInput`, `AreaFeature.Type` bertipe `GeofenceType`; `make fma-check` (ikut `make check` dan CI) menggantikan cek FMA manual per paket; tes baru memastikan tiap file vector terdaftar. Docs (`CLAUDE.md`, `README.md`, `docs/TODO.md`) disesuaikan. `make check` hijau di MacBook arm64.
 - 3 Des 2026: **Fase 2 selesai, menunggu review akhir.** Gerbang (cabang `feat/phase-2`, commit kode terakhir `1f25e93`). Perintah dijalankan di MacBook arm64 dengan `.env` dari `.env.example`:
 

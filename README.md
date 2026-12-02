@@ -71,7 +71,7 @@ Cek format, lint, tes, dan celah keamanan. Harus hijau sebelum commit. Git hook 
 
 ## Fixture seed dan test vector (jarang dipakai)
 
-Dua script ini membaca repo lama `perspective-fms` (hanya baca, tidak mengubah) dan butuh **Node 24** (dan `pnpm install` yang sudah jalan di repo lama). Selain keduanya, Node tidak dibutuhkan. Dijalankan di MacBook, di folder repo ini; repo lama harus bersih dan sama dengan branch `dev` untuk bagian yang dipakai.
+Tiga script ini membaca repo lama `perspective-fms` (hanya baca, tidak mengubah). `seeddump.sh` dan `vectors/run.sh` butuh **Node 24** (dan `pnpm install` yang sudah jalan di repo lama); `sitedata/sync.sh` hanya butuh git, tanpa Node. Dijalankan di MacBook, di folder repo ini; repo lama harus bersih dan sama dengan branch `dev` untuk bagian yang dipakai.
 
 ```bash
 tools/seeddump/seeddump.sh /path/ke/perspective-fms bka
@@ -84,7 +84,14 @@ Membuat ulang `db/fixtures/<profil>.sql.gz` dengan menjalankan seed TypeScript l
 tools/vectors/run.sh /path/ke/perspective-fms mining
 ```
 
-Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada: `jsmath`, `format`, `mining`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
+Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada: `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
+
+```bash
+tools/sitedata/sync.sh /path/ke/perspective-fms
+tools/sitedata/sync.sh /path/ke/perspective-fms --check
+```
+
+Menyalin `site.json` dan `units.json` untuk master (bka) dan `profiles/wbn` dari repo lama ke `internal/siteconfig/data`, lewat `git show <ref>:<path>` (bawaan `dev`). Dengan `--check` tidak ada yang disalin; script keluar dengan kode 1 kalau ada file yang beda. Jalankan kalau data site di repo lama berubah, sebelum membuat ulang vector `siteconfig`.
 
 ## Catatan `.env`
 
@@ -119,4 +126,4 @@ CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): cek fo
 
 ## Aturan kerja
 
-Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai dan menunggu review akhir; buktinya di `docs/PROGRESS.md`.
+Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai, review akhir bersih; buktinya di `docs/PROGRESS.md`. Fase 3 (worker) sedang dikerjakan.

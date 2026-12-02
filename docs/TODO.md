@@ -26,7 +26,7 @@ Tidak ada yang memblokir gerbang. Kerjakan di putaran hardening akhir Fase 2 ata
 ## Fase 3 (worker dan detektor)
 
 - [ ] `fmsctl seed`: bersihkan state live di Redis (posisi terakhir, antrean, key turunan) sesudah seed. Butuh `internal/realtime/channels.go` (nama channel dan key hanya dari satu file, aturan 2). Sekarang seed hanya menyentuh Postgres, jadi worker bisa memegang state Redis lama yang tidak cocok dengan data baru.
-- [ ] Port `prepareRoads`, detektor (ritase, overspeed, idle, BBM, status, saran dispatch) dan interpreter dari `packages/domain` lama. Vector untuk `graph`, `geo`, `mining` sudah ada; detektor dan interpreter perlu modul vector baru lewat `tools/vectors/run.sh`.
+- [ ] Masih terbuka: port interpreter, detektor (ritase, overspeed, idle, BBM, status, saran dispatch), dan `prepareRoads` dari `packages/domain` lama. Aturan worker `mining` dan `siteconfig` sudah selesai (vector `mining-worker`, `siteconfig`); interpreter dan detektor perlu modul vector baru lewat `tools/vectors/run.sh`.
 - [ ] Parity replay worker: pakai `--now` yang sama di kedua sisi saat seed, karena seed menggeser semua tanggal ke hari ini (database lama yang di-seed hari lain beda tanggalnya).
 
 ### Daftar beda sengaja yang harus masuk allowlist parity
@@ -84,7 +84,7 @@ Catatan cutover TimescaleDB (dari Task 1 Fase 2). Latih sekali di salinan data s
 - [ ] `down` migrasi hanya mendekompres dan mematikan columnstore; menjadikan tabel hypertable tidak bisa dibalik, dan mendekompres tabel besar butuh disk sementara. Rencana rollback cutover harus pakai restore dump, bukan `down`.
 - [ ] Belum dites: restore dump telemetri besar dengan `migrate_data => true`, dan job kebijakan yang jalan sendiri di latar belakang (di tes dipanggil `convert_to_columnstore` manual).
 - [ ] `fmsctl seed` memakai `TRUNCATE` (kunci `ACCESS EXCLUSIVE`) dan `session_replication_role = replica` (butuh superuser). Jangan jalankan terhadap database yang api atau worker-nya sedang hidup; pakai hanya di database dev atau demo.
-- [ ] Image `fms-be` sudah membawa `/app/db/fixtures` dan `WORKDIR /app`; seed dari image server: `docker run --rm -e DATABASE_URL=... IMAGE /app/fmsctl seed --profile wbn --yes` (data di server hilang; tanpa `--yes` seed menolak host selain `127.0.0.1`, `localhost`, `db`). Jadwalkan hanya setelah ada keputusan Abel untuk server.
+- [ ] Image `fms-be` sudah membawa `/app/db/fixtures` dan `WORKDIR /app`; seed dari image server: `docker run --rm -e DATABASE_URL=... IMAGE /app/fmsctl seed --profile wbn --yes` (data di server hilang; tanpa `--yes` seed menolak host selain `127.0.0.1`, `localhost`, `::1`, `db`). Jadwalkan hanya setelah ada keputusan Abel untuk server.
 
 ## Diterima, tidak diubah
 
