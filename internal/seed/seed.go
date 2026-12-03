@@ -18,7 +18,10 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
 	"golang.org/x/crypto/bcrypt"
+
+	"github.com/perspective-team/fms-be/internal/realtime"
 )
 
 // Header is the `-- key=value` block at the top of a fixture.
@@ -306,4 +309,25 @@ func UpsertDeveloper(ctx context.Context, pool *pgxpool.Pool, pw string) error {
 		return fmt.Errorf("hash password developer: %w", err)
 	}
 	return upsertDeveloper(ctx, pool, string(hash))
+}
+
+// ClearRedis empties the live state after a seed so the simulator and the worker start from the seeded data, then
+// bumps the access and shift schedule versions so the web reloads its caches (old run.ts clearLiveState, same keys
+// and the same KEYS live:* scan). The caller only warns on an error, like the old seed.
+func ClearRedis(ctx context.Context, rdb redis.Cmdable) error {
+	live, err := rdb.Keys(ctx, realtime.KeyLivePattern).Result()
+	if err != nil {
+		return err
+	}
+	keys := append([]string{
+		realtime.StreamTelemetryRaw, realtime.StreamOps, realtime.KeySimState, realtime.KeySimClock,
+		realtime.KeyWorkerState, realtime.KeyShiftSchedule,
+	}, live...)
+	if err := rdb.Del(ctx, keys...).Err(); err != nil {
+		return err
+	}
+	if err := rdb.Incr(ctx, realtime.KeyAccessVersion).Err(); err != nil {
+		return err
+	}
+	return rdb.Incr(ctx, realtime.KeyShiftScheduleVersion).Err()
 }

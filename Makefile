@@ -9,7 +9,12 @@ LINT_VERSIONED := $(LINT)-$(GOLANGCI_LINT_VERSION)
 export
 
 .DEFAULT_GOAL := help
-.PHONY: help setup dev doctor infra replay-up down migrate migrate-new seed reset fmt fmt-check lint fma-check test vuln check gen gen-check
+.PHONY: help setup dev worker doctor infra replay-up replay replay-data down migrate migrate-new seed reset fmt fmt-check lint fma-check test vuln check gen gen-check
+
+# Replay recordings over 25 MB live in this GitHub release (checked against the committed .sha256 files).
+REPLAY_RELEASE := replay-2026-12-03
+RECORDING ?= testdata/replay/bka-2026-11-05-DS.stream.ndjson.gz
+REPLAY_OUT ?= parity/out/replay
 
 help: ## Show this list
 	@grep -E '^[a-zA-Z_./-]+:.*## ' $(firstword $(MAKEFILE_LIST)) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -28,8 +33,12 @@ setup: doctor ## One-time setup after clone: tools, .env, git hooks, infra, migr
 	go run ./cmd/fmsctl seed --if-empty # rerunning setup never wipes existing data
 	@echo "Siap. Jalankan: make dev"
 
-dev: doctor infra migrate ## Postgres, Redis and the api with hot reload (the worker joins in a later phase)
-	$(TOOL) air -c .air.toml
+dev: doctor infra migrate ## Postgres, Redis, the worker and the api with hot reload (restart make dev after worker changes)
+	go build -o bin/worker ./cmd/worker
+	bin/worker & pid=$$!; trap 'kill $$pid 2>/dev/null' EXIT INT TERM; $(TOOL) air -c .air.toml
+
+worker: ## Run only the worker (streams, timers) against DATABASE_URL and REDIS_URL
+	go run ./cmd/worker
 
 doctor: ## Check Go, Docker and Docker Compose are installed and running
 	@command -v go >/dev/null || { echo "Go belum terpasang. Jalankan: brew install go"; exit 1; }
@@ -43,6 +52,14 @@ infra: ## Start Postgres and Redis in Docker and wait until healthy
 
 replay-up: ## Start only the two replay Redis servers (cmd/replay); naming them leaves db and redis alone
 	docker compose --profile replay up -d --wait redis-replay-old redis-replay-new
+
+replay-data: ## Download the large replay recordings (GitHub release) and check their SHA-256
+	cd testdata/replay && gh release download $(REPLAY_RELEASE) --skip-existing && shasum -a 256 -c *.sha256
+
+replay: replay-up ## Replay a recorded shift on the old and the new worker, then diff (RECORDING=..., UNTIL=ISO time)
+	go run ./cmd/replay run --side old --recording $(RECORDING) --out $(REPLAY_OUT)/old $(if $(UNTIL),--until $(UNTIL))
+	go run ./cmd/replay run --side new --recording $(RECORDING) --out $(REPLAY_OUT)/new $(if $(UNTIL),--until $(UNTIL))
+	go run ./cmd/replay diff $(REPLAY_OUT)/old $(REPLAY_OUT)/new --report $(REPLAY_OUT)/report.md
 
 down: ## Stop the containers (data stays in the volumes)
 	docker compose down

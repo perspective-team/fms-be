@@ -69,3 +69,20 @@ RETURNING id;
 -- name: WorkerShiftRitase :many
 SELECT unit_id, count(*)::int AS n FROM cycle
 WHERE shift_date = @shift_date AND shift_code = @shift_code AND status = 'valid' GROUP BY unit_id;
+
+-- Runtime (Task 18): packages/db/src/repo/shift-schedule.ts loadShiftSchedule (-infinity comes back as NULL) and the
+-- audit insert of apps/worker/src/site-profile.ts.
+-- name: WorkerShiftSchedule :many
+SELECT CASE WHEN isfinite(effective_from) THEN effective_from END AS effective_from,
+       transition_start,
+       to_char(ds_start, 'HH24:MI')::text AS ds_start,
+       to_char(ns_start, 'HH24:MI')::text AS ns_start,
+       to_char(ds_ishoma_start, 'HH24:MI')::text AS ds_ishoma_start,
+       to_char(ns_ishoma_start, 'HH24:MI')::text AS ns_ishoma_start
+FROM shift_schedule
+WHERE cancelled_at IS NULL
+ORDER BY shift_schedule.effective_from;
+
+-- name: WorkerAuditSiteProfile :exec
+INSERT INTO audit_log (actor, action, entity, entity_id, data)
+VALUES (@actor, 'site_profile_switch', 'site_profile', @entity_id, @data);

@@ -56,7 +56,7 @@ func TestSeedLoadsProfile(t *testing.T) {
 	if err := migrate.Up(t.Context(), dbURL); err != nil {
 		t.Fatal(err)
 	}
-	env := map[string]string{databaseEnv: dbURL, "DEVELOPER_PASSWORD": "dev-password-123"}
+	env := map[string]string{databaseEnv: dbURL, "DEVELOPER_PASSWORD": "dev-password-123", redisEnv: os.Getenv("TEST_REDIS_URL")}
 	var out bytes.Buffer
 	getenv := func(k string) string { return env[k] }
 	args := []string{"seed", "--if-empty", "--dir", "../../db/fixtures"}
@@ -64,7 +64,7 @@ func TestSeedLoadsProfile(t *testing.T) {
 	if err := run(t.Context(), args, getenv, &out); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Profil site: bka\n", "Data dimuat: alert=335 alert_activity=1060 ", " weather_log=14\n", "Akun developer dibuat\n", "Seed selesai dalam "} {
+	for _, want := range []string{"Profil site: bka\n", "Data dimuat: alert=335 alert_activity=1060 ", " weather_log=14\n", "State live di Redis dibersihkan.", "Akun developer dibuat\n", "Seed selesai dalam "} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("output lacks %q:\n%s", want, out.String())
 		}

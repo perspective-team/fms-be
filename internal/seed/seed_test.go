@@ -13,6 +13,8 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
+	"github.com/perspective-team/fms-be/internal/platform/testenv"
+	"github.com/perspective-team/fms-be/internal/realtime"
 )
 
 const fixtureDir = "../../db/fixtures/"
@@ -312,5 +314,39 @@ func TestDeveloperPasswordProblem(t *testing.T) {
 		if got := DeveloperPasswordProblem(pw); got != want {
 			t.Errorf("%q: got %q, want %q", pw, got, want)
 		}
+	}
+}
+
+// TestClearRedis: the live state of the old seed (run.ts clearLiveState) is deleted and both versions go up by one.
+func TestClearRedis(t *testing.T) {
+	rdb := testenv.Redis(t)
+	ctx := t.Context()
+	cleared := []string{
+		realtime.StreamTelemetryRaw, realtime.StreamOps, realtime.KeySimState, realtime.KeySimClock,
+		realtime.KeyWorkerState, realtime.KeyShiftSchedule, realtime.KeyLiveSnapshot, realtime.KeyLiveUnit("DT-101"),
+	}
+	for _, k := range cleared {
+		if err := rdb.Set(ctx, k, "x", 0).Err(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const keep = "seedtest:keep"
+	rdb.Set(ctx, keep, "x", time.Minute)
+	t.Cleanup(func() { rdb.Del(context.Background(), keep) })
+	access, _ := rdb.IncrBy(ctx, realtime.KeyAccessVersion, 0).Result()
+	sched, _ := rdb.IncrBy(ctx, realtime.KeyShiftScheduleVersion, 0).Result()
+	if err := ClearRedis(ctx, rdb); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := rdb.Exists(ctx, cleared...).Result(); err != nil || n != 0 {
+		t.Errorf("%d listed keys left, %v", n, err)
+	}
+	if n, _ := rdb.Exists(ctx, keep).Result(); n != 1 {
+		t.Error("an unrelated key was deleted")
+	}
+	a, _ := rdb.Get(ctx, realtime.KeyAccessVersion).Int64()
+	s, _ := rdb.Get(ctx, realtime.KeyShiftScheduleVersion).Int64()
+	if a != access+1 || s != sched+1 {
+		t.Errorf("versions %d -> %d and %d -> %d, want +1 each", access, a, sched, s)
 	}
 }

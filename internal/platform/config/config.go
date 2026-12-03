@@ -20,7 +20,19 @@ type Config struct {
 	SiteTZ          string        `env:"SITE_TZ" envDefault:"Asia/Makassar"`
 	LogLevel        string        `env:"LOG_LEVEL" envDefault:"info"`
 	ShutdownTimeout time.Duration `env:"SHUTDOWN_TIMEOUT" envDefault:"15s"`
+
+	// Worker settings (W:config.ts): telemetry kept this many days (1 to 90), one trail point per unit every N
+	// seconds (1 to 60), the stream consumer name, and how often a standby worker tries the advisory lock again.
+	TelemetryRetentionDays int           `env:"TELEMETRY_RETENTION_DAYS" envDefault:"3"`
+	TelemetrySaveIntervalS int           `env:"TELEMETRY_SAVE_INTERVAL_S" envDefault:"5"`
+	WorkerConsumer         string        `env:"WORKER_CONSUMER" envDefault:"worker-1"`
+	WorkerLockRetry        time.Duration `env:"WORKER_LOCK_RETRY" envDefault:"5s"`
 }
+
+const (
+	maxRetentionDays = 90
+	maxSaveIntervalS = 60
+)
 
 // Load reads and validates the settings from the process environment.
 func Load() (Config, error) {
@@ -36,6 +48,15 @@ func Load() (Config, error) {
 	}
 	if cfg.ShutdownTimeout <= 0 {
 		return Config{}, fmt.Errorf("config: SHUTDOWN_TIMEOUT %v must be greater than zero", cfg.ShutdownTimeout)
+	}
+	if cfg.TelemetryRetentionDays < 1 || cfg.TelemetryRetentionDays > maxRetentionDays {
+		return Config{}, fmt.Errorf("config: TELEMETRY_RETENTION_DAYS %d must be 1 to %d", cfg.TelemetryRetentionDays, maxRetentionDays)
+	}
+	if cfg.TelemetrySaveIntervalS < 1 || cfg.TelemetrySaveIntervalS > maxSaveIntervalS {
+		return Config{}, fmt.Errorf("config: TELEMETRY_SAVE_INTERVAL_S %d must be 1 to %d", cfg.TelemetrySaveIntervalS, maxSaveIntervalS)
+	}
+	if cfg.WorkerLockRetry <= 0 {
+		return Config{}, fmt.Errorf("config: WORKER_LOCK_RETRY %v must be greater than zero", cfg.WorkerLockRetry)
 	}
 	return cfg, nil
 }

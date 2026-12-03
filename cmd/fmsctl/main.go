@@ -21,6 +21,7 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/migrate"
 	"github.com/perspective-team/fms-be/internal/platform/database"
+	"github.com/perspective-team/fms-be/internal/platform/redisx"
 	"github.com/perspective-team/fms-be/internal/seed"
 )
 
@@ -28,6 +29,8 @@ const (
 	usage          = "pemakaian: fmsctl migrate up|status, atau fmsctl seed [--profile bka|wbn] [--dir db/fixtures] [--now RFC3339] [--yes]"
 	databaseEnv    = "DATABASE_URL"
 	developerEnv   = "DEVELOPER_PASSWORD"
+	redisEnv       = "REDIS_URL"
+	redisTimeout   = 10 * time.Second
 	defaultProfile = "bka"
 	commandTimeout = 5 * time.Minute
 )
@@ -56,7 +59,7 @@ func execute() int {
 	return 0
 }
 
-// run reads only DATABASE_URL (and DEVELOPER_PASSWORD for seed), so it works without REDIS_URL and the other server settings.
+// run reads only DATABASE_URL (and DEVELOPER_PASSWORD and the optional REDIS_URL for seed), so it works without REDIS_URL and the other server settings.
 func run(ctx context.Context, args []string, getenv func(string) string, out io.Writer) error {
 	if len(args) > 0 && args[0] == "seed" {
 		return runSeed(ctx, args[1:], getenv, out)
@@ -169,11 +172,32 @@ func runSeed(ctx context.Context, args []string, getenv func(string) string, out
 		counts[i] = fmt.Sprintf("%s=%d", strings.TrimPrefix(t, "public."), h.Rows[t])
 	}
 	_, _ = fmt.Fprintf(out, "Data dimuat: %s\n", strings.Join(counts, " "))
+	clearRedis(ctx, getenv(redisEnv), out)
 	if err := seedDeveloper(ctx, pool, getenv(developerEnv), out); err != nil {
 		return err
 	}
 	_, _ = fmt.Fprintf(out, "Seed selesai dalam %.1f dtk\n", time.Since(start).Seconds())
 	return nil
+}
+
+// clearRedis empties the live state in Redis after a load, like the old seed: skipped without REDIS_URL, and a Redis
+// problem only warns (the data is already loaded).
+func clearRedis(ctx context.Context, url string, out io.Writer) {
+	if url == "" {
+		return
+	}
+	ctx, cancel := context.WithTimeout(ctx, redisTimeout)
+	defer cancel()
+	rdb, err := redisx.Open(ctx, url)
+	if err == nil {
+		defer func() { _ = rdb.Close() }()
+		err = seed.ClearRedis(ctx, rdb)
+	}
+	if err != nil {
+		_, _ = fmt.Fprintf(out, "Redis tidak bisa dibersihkan (lewati): %v\n", err)
+		return
+	}
+	_, _ = fmt.Fprintln(out, "State live di Redis dibersihkan. Restart `make dev` kalau sedang jalan.")
 }
 
 // storedProfile is like the old seed: no profile given = the one stored in the database, else bka.
