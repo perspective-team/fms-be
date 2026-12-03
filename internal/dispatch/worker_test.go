@@ -19,6 +19,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sitectx"
+	"github.com/perspective-team/fms-be/internal/testvec"
 )
 
 // Ported from W:dispatch.test.ts and W:dispatch-snapshot.test.ts. The DB tests use a fresh migrated database with
@@ -75,9 +76,36 @@ func newHarness(t *testing.T, pool *pgxpool.Pool, sc *sitectx.Ctx, statusOf Stat
 			t.Fatal(err)
 		}
 		h.events = append(h.events, published{unitID, string(b)})
+		if pool != nil {
+			checkCommitted(t, pool, b)
+		}
 	}
 	h.w = NewWorker(sc, pool, h.writer, publish, statusOf, log)
 	return h
+}
+
+// eventTables is the table each published event type describes.
+var eventTables = map[string]string{"order_updated": "dispatch_order", "suggestion": "dispatch_suggestion", "alert": "alert"}
+
+// checkCommitted reads the row of a published event from another connection: it must already be committed with the
+// published status (events go out only after the writer job's transaction commits).
+func checkCommitted(t *testing.T, pool *pgxpool.Pool, event []byte) {
+	t.Helper()
+	var ev struct {
+		Type string `json:"type"`
+		Data struct {
+			ID     int64  `json:"id"`
+			Status string `json:"status"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(event, &ev); err != nil {
+		t.Fatal(err)
+	}
+	var status string
+	err := pool.QueryRow(t.Context(), "SELECT status FROM "+eventTables[ev.Type]+" WHERE id = $1", ev.Data.ID).Scan(&status)
+	if err != nil || status != ev.Data.Status {
+		t.Errorf("%s %d published before commit: db status %q (%v), event %q", ev.Type, ev.Data.ID, status, err, ev.Data.Status)
+	}
 }
 
 func exec(t *testing.T, pool *pgxpool.Pool, q string, args ...any) {
@@ -473,6 +501,36 @@ func checkStoredExpected(t *testing.T, h *harness, id int64, event string) {
 		!reflect.DeepEqual(ev.Data.Expected, dbExpected) {
 		t.Errorf("stored expected %s differs from the event", stored)
 	}
+}
+
+// TestSuggestionEventVector pins the full `suggestion` event bytes against the old worker (tools/vectors/cases/dispatch.ts):
+// the snapshots of snapshotCtx are the vector input, the event of a fresh database (id 1) its output.
+func TestSuggestionEventVector(t *testing.T) {
+	testvec.Run(t, "dispatch", map[string]testvec.Handler{
+		"suggestionEvent": func(t *testing.T, in, out json.RawMessage) {
+			var input struct {
+				Snapshots []mining.FleetSnapshot `json:"snapshots"`
+			}
+			testvec.Decode(t, in, &input)
+			var want string
+			if err := json.Unmarshal(out, &want); err != nil {
+				t.Fatal(err)
+			}
+			h := newHarness(t, newPool(t), snapshotCtx(), statuses(nil))
+			got := h.w.Snapshots()
+			for i := range got {
+				slices.Sort(got[i].AcceptsTruckModels) // map key order; only includes() reads it
+			}
+			if !reflect.DeepEqual(got, input.Snapshots) {
+				t.Fatalf("snapshots = %+v\nwant %+v", got, input.Snapshots)
+			}
+			h.w.Evaluate(at("03:00").UnixMilli())
+			h.flush(t)
+			if len(h.events) != 2 || h.events[1].json != want {
+				t.Errorf("events = %+v\nwant suggestion %s", h.events, want)
+			}
+		},
+	})
 }
 
 func TestResetFromDB(t *testing.T) {

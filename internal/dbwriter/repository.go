@@ -20,6 +20,8 @@ import (
 //
 // A job must be idempotent (unique keys, ON CONFLICT): after a real connection loss during COMMIT the
 // outcome is unknown and the job is retried, exactly like the old worker.
+//
+// Publishes (and other side effects that must follow committed data) inside a job go through Defer(ctx, ...).
 type Job func(ctx context.Context, db dbgen.DBTX) error
 
 // DB is what the writer runs statements on (a pool or a transaction).

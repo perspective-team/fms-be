@@ -200,6 +200,12 @@ func eqPtr(a, b *string) bool { return (a == nil) == (b == nil) && (a == nil || 
 
 func atMs(ts int64) time.Time { return time.UnixMilli(ts).UTC() }
 
+// publishAfterCommit publishes ev once the running writer job commits (dropped on rollback). Every publish of the
+// old dispatch runs inside a writer job; the old writer autocommitted, so its events always followed committed data.
+func (w *Worker) publishAfterCommit(ctx context.Context, ev realtime.Event, unitID string) {
+	dbwriter.Defer(ctx, func() { w.publish(ev, unitID) })
+}
+
 func orderEvent(o orderRow) realtime.Event {
 	return realtime.Event{Type: "order_updated", Data: OrderUpdated{
 		ID: o.ID, UnitID: o.UnitID, Kind: o.Kind, FleetID: o.FleetID, Status: o.Status, CreatedAt: jsjson.Time(o.CreatedAt),
@@ -233,7 +239,7 @@ func (w *Worker) OnOrderAcked(orderID int64, unitID string, tsMs int64, operator
 				w.TrackArrival(unitID, o.ID, target)
 			}
 		}
-		w.publish(orderEvent(*o), unitID)
+		w.publishAfterCommit(ctx, orderEvent(*o), unitID)
 		return nil
 	})
 }
@@ -291,7 +297,7 @@ func (w *Worker) complete(orderID int64, unitID string, tsMs int64) {
 		if err != nil || o == nil {
 			return err
 		}
-		w.publish(orderEvent(*o), unitID)
+		w.publishAfterCommit(ctx, orderEvent(*o), unitID)
 		return nil
 	})
 }
@@ -432,7 +438,7 @@ func (w *Worker) suggest(ctx context.Context, db dbwriter.DB, s *mining.Rebalanc
 			return err
 		}
 		if ok {
-			w.publish(realtime.Event{Type: "suggestion", Data: SuggestionExpired{ID: o.ID, Status: "expired"}}, "")
+			w.publishAfterCommit(ctx, realtime.Event{Type: "suggestion", Data: SuggestionExpired{ID: o.ID, Status: "expired"}}, "")
 		}
 	}
 	if s == nil || same != nil {
@@ -482,8 +488,8 @@ func (w *Worker) create(ctx context.Context, db dbwriter.DB, s *mining.Rebalance
 	if err != nil {
 		return err
 	}
-	w.publish(realtime.Event{Type: "alert", Data: a}, "")
-	w.publish(realtime.Event{Type: "suggestion", Data: SuggestionOpen{
+	w.publishAfterCommit(ctx, realtime.Event{Type: "alert", Data: a}, "")
+	w.publishAfterCommit(ctx, realtime.Event{Type: "suggestion", Data: SuggestionOpen{
 		ID: id, Status: "open", Reason: reason, UnitIDs: units, FromFleetID: s.FromFleetID, ToFleetID: s.ToFleetID, Expected: expected,
 	}}, "")
 	return nil
