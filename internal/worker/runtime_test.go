@@ -592,13 +592,51 @@ func TestLockLostStops(t *testing.T) {
 	e := newRunEnv(t)
 	r := e.start(t, testHooks{})
 	eventually(t, "worker ready", r.logs, func() bool { return e.hasState(t) })
-	var n int
-	if err := e.pool.QueryRow(t.Context(), `SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
-		WHERE datname = current_database() AND application_name = $1`, lockAppName).Scan(&n); err != nil || n != 1 {
-		t.Fatalf("terminated %d lock connections, %v", n, err)
-	}
+	e.killLock(t)
 	err := r.wait(t, 10*time.Second)
 	if !errors.Is(err, ErrLockLost) {
 		t.Errorf("Run = %v, want ErrLockLost", err)
+	}
+}
+
+func (e *runEnv) killLock(t *testing.T) {
+	t.Helper()
+	var n int
+	if err := e.pool.QueryRow(t.Context(), `SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
+		WHERE datname = current_database() AND application_name = $1`, lockAppName).Scan(&n); err != nil || n != 1 {
+		t.Errorf("terminated %d lock connections, %v", n, err)
+	}
+}
+
+// TestLockLostNoWrites: a lock lost while a batch waits for its flush writes nothing more: no DB row (neither the
+// batch flush nor the shutdown flush), no XACK and no new worker:state, so a standby replays the batch alone.
+func TestLockLostNoWrites(t *testing.T) {
+	e := newRunEnv(t)
+	e.simClock(t, tLate)
+	e.groups(t)
+	var proc *Processor
+	h := testHooks{
+		processor: func(p *Processor) { proc = p },
+		beforeFlush: func(attempt int) {
+			if attempt != 0 || proc.w.Backlog() == 0 {
+				return
+			}
+			e.killLock(t)
+			time.Sleep(3 * lockPingEvery) // the pinger notices the dead connection
+		},
+	}
+	e.xadd(t, realtime.StreamTelemetryRaw, tlmJSON(t, "DT-104", tLate, nil))
+	r := e.start(t, h)
+	if err := r.wait(t, 30*time.Second); !errors.Is(err, ErrLockLost) {
+		t.Fatalf("Run = %v, want ErrLockLost", err)
+	}
+	if n := e.count(t, `SELECT count(*) FROM telemetry WHERE unit_id = 'DT-104'`); n != 0 {
+		t.Errorf("telemetry rows = %d, want 0 (nothing flushed after the lock was lost)", n)
+	}
+	if p := e.pending(t, realtime.StreamTelemetryRaw); p != 1 {
+		t.Errorf("pending = %d, want 1 (no XACK after the lock was lost)", p)
+	}
+	if e.hasState(t) {
+		t.Error("worker:state written after the lock was lost")
 	}
 }
