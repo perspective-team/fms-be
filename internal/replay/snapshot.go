@@ -1,0 +1,183 @@
+package replay
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/redis/go-redis/v9"
+
+	"github.com/perspective-team/fms-be/internal/realtime"
+)
+
+const (
+	tablesDir     = "tables"
+	redisFile     = "redis.ndjson"
+	EventsFile    = "events.ndjson"
+	telemetryName = "telemetry"
+	dirPerm       = 0o750
+	filePerm      = 0o640
+	scanCount     = 1000
+	// keyUnitStarted is the natural key of the tables of unit periods.
+	keyUnitStarted = "unit_id, started_at"
+)
+
+// Compared is every table the worker writes, with its natural key (R7). The whole row text is the last
+// sort key, so rows that tie on the key still come out in one order.
+var Compared = []struct{ Table, Key string }{
+	{"unit_state_log", keyUnitStarted},
+	{"cycle", "unit_id, dump_end_at"},
+	{"overspeed_event", keyUnitStarted},
+	{"geofence_event", "unit_id, geofence_id, entered_at"},
+	{"refuel_event", "unit_id, ts"},
+	{"fuel_hourly", "unit_id, hour_start"},
+	{"alert", "type, unit_id, created_at, id"},
+	{"alert_activity", "alert_id, ts, id"},
+	{"breakdown", "unit_id, reported_at"},
+	{"operator_session", "unit_id, login_at"},
+	{"dispatch_order", "id"},
+	{"dispatch_suggestion", "created_at, id"},
+	{"fleet_assignment", keyUnitStarted},
+	{"shift_target", "shift_date, shift_code, material_code"},
+	{"unit_state_daily", "day_start, unit_id, status, reason_code, operator_id"},
+	{"trail_hourly", "hour_start, fleet_id, x1, y1, x2, y2"},
+	{"weather_log", "started_at"},
+	{"audit_log", "id"}, // seeded empty (no DEVELOPER_PASSWORD), so every row is the worker's
+}
+
+// telemetryQuery is per unit: row count and SHA-256 of its rows sorted as text.
+const telemetryQuery = `SELECT unit_id, count(*) AS rows,
+  encode(sha256(convert_to(string_agg(r::text, E'\n' ORDER BY r::text COLLATE "C"), 'UTF8')), 'hex') AS sha256
+  FROM telemetry r GROUP BY unit_id ORDER BY unit_id COLLATE "C"`
+
+// KV is one Redis string key and value.
+type KV struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+}
+
+// Snapshot writes <out>/tables/<table>.tsv (column names, then COPY text rows), tables/telemetry.tsv and
+// <out>/redis.ndjson. conn must use TimeZone UTC. It returns the row count per table.
+func Snapshot(ctx context.Context, conn *pgx.Conn, rdb *redis.Client, out string) (map[string]int, error) {
+	dir := filepath.Join(out, tablesDir)
+	if err := os.MkdirAll(dir, dirPerm); err != nil {
+		return nil, err
+	}
+	rows := map[string]int{}
+	for _, t := range Compared {
+		cols, err := columns(ctx, conn, t.Table)
+		if err != nil {
+			return nil, err
+		}
+		q := "SELECT " + strings.Join(cols, ", ") + " FROM " + t.Table + " r ORDER BY " + t.Key + `, r::text COLLATE "C"`
+		if rows[t.Table], err = copyTo(ctx, conn, filepath.Join(dir, t.Table+".tsv"), cols, q); err != nil {
+			return nil, err
+		}
+	}
+	n, err := copyTo(ctx, conn, filepath.Join(dir, telemetryName+".tsv"), []string{"unit_id", "rows", "sha256"}, telemetryQuery)
+	if err != nil {
+		return nil, err
+	}
+	rows[telemetryName] = n
+	kvs, err := redisValues(ctx, rdb)
+	if err != nil {
+		return nil, err
+	}
+	return rows, writeNDJSON(filepath.Join(out, redisFile), kvs)
+}
+
+func columns(ctx context.Context, conn *pgx.Conn, table string) ([]string, error) {
+	r, err := conn.Query(ctx, `SELECT column_name FROM information_schema.columns
+		WHERE table_schema = 'public' AND table_name = $1 ORDER BY ordinal_position`, table)
+	if err != nil {
+		return nil, err
+	}
+	cols, err := pgx.CollectRows(r, pgx.RowTo[string])
+	if err == nil && len(cols) == 0 {
+		err = errors.New("tabel " + table + " tidak ada")
+	}
+	for i, c := range cols {
+		cols[i] = pgx.Identifier{c}.Sanitize()
+	}
+	return cols, err
+}
+
+// copyTo writes the header line and COPY text output of q; it returns the number of rows.
+func copyTo(ctx context.Context, conn *pgx.Conn, path string, cols []string, q string) (int, error) {
+	var buf bytes.Buffer
+	header := strings.ReplaceAll(strings.Join(cols, "\t"), `"`, "")
+	buf.WriteString(header + "\n")
+	tag, err := conn.PgConn().CopyTo(ctx, &buf, "COPY ("+q+") TO STDOUT")
+	if err != nil {
+		return 0, fmt.Errorf("COPY %s: %w", filepath.Base(path), err)
+	}
+	return int(tag.RowsAffected()), os.WriteFile(path, buf.Bytes(), filePerm)
+}
+
+// redisValues reads live:* plus the worker's other keys, sorted by key.
+func redisValues(ctx context.Context, rdb *redis.Client) ([]KV, error) {
+	iter := rdb.Scan(ctx, 0, realtime.KeyLivePattern, scanCount).Iterator()
+	keys := slices.Collect(iter.Vals(ctx))
+	if err := iter.Err(); err != nil {
+		return nil, err
+	}
+	keys = append(keys, realtime.KeyWorkerState, realtime.KeyShiftSchedule, realtime.KeySiteProfileJob)
+	slices.Sort(keys)
+	keys = slices.Compact(keys)
+	var out []KV
+	for _, k := range keys {
+		v, err := rdb.Get(ctx, k).Result()
+		if errors.Is(err, redis.Nil) {
+			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("GET %s: %w", k, err)
+		}
+		out = append(out, KV{k, v})
+	}
+	return out, nil
+}
+
+func writeNDJSON[T any](path string, items []T) error {
+	f, err := os.Create(path) //nolint:gosec // output folder given by the developer
+	if err != nil {
+		return err
+	}
+	w := bufio.NewWriter(f)
+	enc := json.NewEncoder(w)
+	enc.SetEscapeHTML(false)
+	for _, it := range items {
+		if err := enc.Encode(it); err != nil {
+			_ = f.Close()
+			return err
+		}
+	}
+	return errors.Join(w.Flush(), f.Close())
+}
+
+// readNDJSON reads a file written by writeNDJSON.
+func readNDJSON[T any](path string) ([]T, error) {
+	f, err := os.Open(path) //nolint:gosec // snapshot folder given by the developer
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+	var out []T
+	dec := json.NewDecoder(bufio.NewReader(f))
+	for dec.More() {
+		var v T
+		if err := dec.Decode(&v); err != nil {
+			return nil, fmt.Errorf("%s: %w", path, err)
+		}
+		out = append(out, v)
+	}
+	return out, nil
+}
