@@ -23,7 +23,7 @@ Cukup sekali setelah clone. Langkahnya: cek Go dan Docker, buat `.env` dari `.en
 make dev
 ```
 
-Nyalakan Postgres dan Redis, lalu jalankan API dengan hot reload (otomatis build ulang kalau kode atau SQL berubah). Cek: `curl localhost:4000/api/health`. Berhenti dengan Ctrl-C; container tetap hidup, matikan dengan `make down`. Worker menyusul di fase berikutnya.
+Nyalakan Postgres dan Redis, migrasi, jalankan worker di latar belakang, lalu jalankan API dengan hot reload (otomatis build ulang kalau kode atau SQL berubah). Worker tidak ikut hot reload: kalau kode worker berubah, hentikan `make dev` dan jalankan lagi. Cek: `curl localhost:4000/api/health`. Berhenti dengan Ctrl-C (worker ikut berhenti); container tetap hidup, matikan dengan `make down`. Mau worker saja: `make worker`. Worker membaca data dari simulator lewat Redis; satu worker saja yang aktif, worker kedua menunggu sebagai cadangan.
 
 ```bash
 make infra
@@ -100,6 +100,31 @@ tools/replay/record.sh /path/ke/perspective-fms wbn --hours 2
 
 Merekam satu shift simulasi dari repo lama (lewat `git archive dev`, repo lama tidak diubah, butuh Node 24) ke `testdata/replay/`. Rekaman ini kunci jawaban tes worker. Tiga file di atas 25 MB tidak masuk git; nanti diunduh dari GitHub release `replay-2026-12-03` (belum dipublikasikan), lalu cek dengan `shasum -a 256 -c <file>.sha256` di folder itu. Format: `testdata/replay/README.md`.
 
+## Replay worker
+
+Tes utama worker: satu shift simulasi yang sudah direkam dimasukkan ke worker TypeScript lama dan ke worker Go dengan jam yang dikendalikan, lalu isi database (20 tabel), 8 jenis event, dan key Redis keduanya dibandingkan. Kalau ada beda, harus nol, atau tercatat sebagai beda yang disetujui. Dijalankan di MacBook, di folder repo ini. Butuh repo lama di `../perspective-fms` dan **Node 24**, tapi hanya untuk merekam dan untuk sisi worker lama; sisi Go dan perbandingannya tidak butuh Node.
+
+```bash
+make replay-up
+```
+
+Nyalakan dua Redis khusus replay: `127.0.0.1:6391` (worker lama) dan `127.0.0.1:6392` (worker Go). Ubah port lewat `REPLAY_OLD_REDIS_PORT` dan `REPLAY_NEW_REDIS_PORT`. Jangan pakai `docker compose --profile replay up` polos: dari folder lain itu ikut membuat ulang Postgres dan Redis utama.
+
+```bash
+make replay
+make replay UNTIL=2026-11-04T23:00:00Z
+```
+
+Jalankan sisi lama, sisi Go, lalu bandingkan; laporan di `parity/out/replay/report.md`. Satu shift bka penuh sekitar 2 jam per sisi, `UNTIL` memotongnya (jam rekaman asli). Pakai database sementara `fms_replay_old` dan `fms_replay_new` di Postgres compose, dan menolak host selain komputer ini. Rekaman besar diunduh dulu dengan `make replay-data` (butuh `gh`; release `replay-2026-12-03` belum dipublikasikan, jadi sekarang salinannya hanya di komputer Abel). Worker lama dijalankan dari salinan `git archive dev` repo lama, repo itu tidak diubah.
+
+```bash
+make replay-golden
+```
+
+Hasil worker lama untuk 2 jam pertama bka, di-gzip ke `testdata/replay/golden/`, supaya CI (job `worker-replay`) cukup menjalankan worker Go tanpa Node. Dibuat ulang kalau rekaman atau data awal bka berubah.
+
+Beda yang diizinkan ada di `parity/worker-allow.yaml`. Tiap baris wajib punya alasan dan persetujuan Abel. Sekarang isinya dua kolom yang diisi `now()` oleh database (`audit_log.ts`, `dispatch_order.created_at`). Tes crash: tambahkan `--crash-after-flush 100` ke `go run ./cmd/replay run --side new ...`; worker Go dimatikan sesudah menulis batch ke-100 dan sebelum konfirmasi, dinyalakan lagi, lalu hasilnya dibandingkan dengan jalan biasa. Beda yang wajar dicatat di `docs/PROGRESS.md`.
+
 ## Catatan `.env`
 
 - Makefile membaca `.env` sebagai sintaks Make. Tulis `KEY=VALUE` saja: tanpa tanda kutip, tanpa `$` atau `#` di dalam nilai.
@@ -133,4 +158,4 @@ CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): cek fo
 
 ## Aturan kerja
 
-Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai, review akhir bersih; buktinya di `docs/PROGRESS.md`. Fase 3 (worker) sedang dikerjakan.
+Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai, review akhir bersih; buktinya di `docs/PROGRESS.md`. Fase 3 (worker dan detektor) sudah selesai ditulis dan dites; gerbang terakhirnya (replay shift penuh, CI) dicatat di `docs/PROGRESS.md`. Berikutnya Fase 4 (auth, SSE, tablet).

@@ -8,6 +8,11 @@ Sumber: `docs/DESIGN.md` bagian 12. Bug yang ketemu di backend lama juga dicatat
 - Q-2: merek dan protokol GPS. Dibutuhkan sekitar 15 Desember untuk `cmd/ingest`.
 - Q-4: data peta site asli dari klien.
 - Q-5: berapa lama data telemetri mentah disimpan. Bawaan: 12 bulan.
+- Q-P3-1: rekaman shift diambil 5 Nov (shift DS), tapi histori fixture bka berakhir di jangkarnya (3 Des), jadi harness menggeser rekaman maju kelipatan hari penuh supaya mulai sesudah jangkar. Pilihan lain: rekam langsung hari sesudah jangkar. Sementara: pakai geser, karena satu rekaman melayani vector interpreter, sim-check, dan replay worker. Kalau salah: rekam ulang di tanggal lain (`tools/replay/record.sh ... --date`), sekitar 4 menit per profil.
+- Q-P3-2: checkout repo lama sedang di branch `feat/wbn-adt-exc-only`, sedangkan perekam, runner worker lama, dan script vector butuh kode `dev`. Sementara: perekam dan runner jalan dari salinan `git archive dev` (seperti `seeddump`) dan hanya menjaga `pnpm-lock.yaml` dan `node_modules`; lu tidak perlu pindah branch. Kalau salah (mau ref lain): sebut refnya, argumen terakhir script menerima ref.
+- Q-P3-3: ganti profil site di worker Go memuat fixture, bukan menjalankan generator histori TS (DESIGN 12a). Langkah progresnya sama, tapi `master` dan `history` selesai dalam satu transaksi, dan datanya beda dari histori TS yang dibuat ulang (jumlah sama). Cukup untuk demo? Butuh keputusan Abel. Kalau salah: port generator histori ke Go (pekerjaan besar).
+- Q-P3-4: alert tanpa kunci dedupe (idle, BBM tamper, pelanggaran geofence, offline, hm_missing) dobel kalau satu batch diulang sesudah crash. Itu perilaku worker lama, disalin apa adanya. Perbaikan menunggu keputusan Abel sesudah parity. Kalau mau diperbaiki: tambah kunci dedupe per jenis alert (perubahan perilaku, jadi lewat persetujuan).
+- Q-P3-5: wbn baru direkam 2 jam (ukuran file). Perlu satu shift penuh sebelum PoC? Sementara: 2 jam sekarang, rekaman penuh masuk `docs/TODO.md`. Kalau perlu: rekam `tools/replay/record.sh <repo lama> wbn` tanpa `--hours` (file jauh lebih besar, replay sekitar 2 jam per sisi).
 
 ## Sudah dijawab
 
@@ -49,6 +54,44 @@ Tahap 3 (3 Des, rencana):
 - Penulis database menganggap error 25006 (database read-only saat failover) dan 57014 (query dibatalkan batas waktu kita sendiri) sementara: dicoba ulang, antrean tetap. Kode lama tidak. Tanpa ini job itu dibuang diam-diam. Kalau salah: hapus dua kode itu dari `internal/dbwriter/writer.go`.
 - Ganti status unit memakai SQL lama apa adanya. Kalau waktu ganti lebih tua dari interval yang masih terbuka, database menolak (23505), transaksi dibatalkan, lalu dicatat dan dilewati seperti kode lama (tidak dicoba ulang). Diperbaiki setelah parity atas keputusan lu.
 - Retensi telemetri memakai jam simulasi, retensi log login (90 hari) memakai jam dinding, sama seperti timer lama.
+
+Tahap 3 (3 Des, saat pengerjaan, keputusan pengendali):
+- Jam replay melangkah ke tiap waktu jatuh tempo satu per satu (urutan daftar kalau sama), callback dijalankan berurutan, dan `Date.now()` di dalam callback sama dengan waktu jatuh temponya. Worker Go meniru ini dan mengosongkan antrean writer sebelum membalas `ok`. Ini paling dekat dengan waktu produksi dan bisa diulang di dua sisi, tapi replay jadi lambat (satu shift sekitar 2 jam per sisi). Kalau salah: langkah jam dibuat lebih kasar, lebih cepat tapi beda dari produksi.
+- Perintah compose replay selalu menyebut nama dua layanan (`make replay-up`). `docker compose --profile replay up` polos dari folder lain membuat ulang Postgres bersama.
+- Event yang di worker lama terbit di dalam job writer di worker Go terbit lewat `dbwriter.Defer`: sesudah commit, dibuang kalau rollback, satu kali walau job diulang. Worker lama tidak memakai transaksi, jadi event selalu menyusul data yang sudah tersimpan. Akibatnya publish ganda saat commit diulang hilang; di kasus commit sebagian lalu gagal, event tidak terbit padahal di lama terbit (tidak muncul di replay, kegagalan tidak disuntikkan). Kalau salah: terbitkan langsung di dalam job (balik ke perilaku lama, risiko event untuk data yang batal).
+- `alert.ResolveByRef` dan `alert.ResolveOpen` mengembalikan baris diurut `id`; SQL lama tanpa `ORDER BY` (urutan fisik tabel). Hanya terlihat kalau satu referensi punya beberapa alert terbuka sekaligus. Kalau salah: hapus `ORDER BY`, urutan jadi bergantung rencana query.
+- `alert.ResolveOpen` dengan actor kosong ditulis `system`; TS menyimpan kosong, tidak terjangkau (actor event ops wajib berisi).
+- `jsjson.Object` membaca JSON dengan menjaga urutan key, supaya `worker:state` yang dibaca ulang tidak berubah urutannya. Kalau salah: urutan key mengikuti `map` Go, byte `worker:state` beda dari lama.
+- `parity/worker-allow.yaml` mulai dengan dua baris: `audit_log.ts` dan `dispatch_order.created_at` (kolom yang diisi `now()` oleh database, tidak diisi worker). Yang lain wajib alasan dan persetujuan lu.
+- Saat worker pindah ke mode live, rollup jalan sebelum batch pertama dan KPI sesudahnya, karena di TS `kpiTick` menunggu `simNow` dulu sehingga batch itu sudah terproses. Kalau salah: KPI pertama dihitung tanpa batch live dan replay menunjukkan beda.
+- Worker Go memegang kunci advisory Postgres supaya hanya satu yang aktif (worker TS tidak punya). Kunci hilang: tidak ada tulis dan tidak ada ACK lagi, worker berhenti. Worker kedua menunggu dan mencoba tiap `WORKER_LOCK_RETRY`. Kalau salah: hapus `internal/worker/lock.go`, tapi dua worker bisa memproses stream yang sama.
+- Ganti profil site dikerjakan di dalam proses worker (satu transaksi `seed.Load`, lalu `ClearRedis`), bukan proses anak seperti TS. Terkait Q-P3-3.
+- `worker:state` byte sama dengan lama sampai ke `suspect_if` di aturan ritase dan `loaderUnitId` yang tiga keadaan (tidak ada, `null`, id); itu ketemu di replay 1 jam dan diperbaiki. Enam key opsional di `LiveUnit` (`simOperatorId`, `sessionOperatorId`, `noOperator`, `leftLoadedAlertAt`, `fatigueAlertAt`, `bdEngineS`) tetap berurutan tetap, sedangkan TS memakai urutan pertama diisi; `worker:state` hanya dibaca worker sendiri dan dibandingkan sebagai JSON terurai, jadi tidak terlihat. Kalau salah: simpan urutan pengisian per unit.
+- Di bawah `-race` (yang dipakai `make check`) tes replay interpreter hanya membandingkan 150.000 sampel pertama bka dan melewati wbn dan sim-check, karena replay penuh lewat batas waktu 10 menit. Replay penuh jalan di `go test ./internal/interp/` polos. Kalau salah: naikkan `-timeout` di Makefile, `make check` jadi lebih lama.
+- Beda kecil worker Go dari TS yang dicatat saat review: waktu simulasi dibaca hanya sebagai RFC3339 (simulator hanya menulis itu); entri stream tanpa field `d` dianggap rusak (TS memakai field pertama); error di kelanjutan timer offline dan dispatch dicatat di log (TS jadi unhandled rejection); `cmd:worker` baru dilayani sesudah retry flush selesai; `PUBLISH` menunggu balasan maksimal 5 detik (TS tidak menunggu) dan hanya mencatat gagal. Kalau salah: ubah satu per satu, tidak ada yang mengubah angka.
+- Untuk daftar sisa kecil per paket lihat `docs/TODO.md` bagian Fase 3.
+
+## Bug backend lama yang disalin di Tahap 3
+
+Disalin apa adanya (parity dulu), tidak diperbaiki sebelum lu putuskan. "Kalau salah" berarti: kalau lu mau diperbaiki, ini langkahnya.
+
+- Alert tanpa kunci dedupe dobel kalau batch diulang sesudah crash (Q-P3-4). Kalau salah: kunci dedupe per jenis alert.
+- Siklus yang diulang sesudah crash: baris sudah ada (`ON CONFLICT DO NOTHING`), tapi `rit` di memori naik lagi dan `dispatch.onCycle` dipanggil lagi, sedangkan event dan `lastCycleId` dilewati. `rit` dan state dispatch menghitung siklus itu dua kali. Kalau salah: naikkan `rit` hanya kalau baris benar-benar baru.
+- Konfirmasi (XACK dan `worker:state` dalam satu MULTI) gagal sesudah flush berhasil: entri tetap pending sampai worker dimulai ulang, baru dibaca ulang. Kalau salah: coba ulang MULTI sebelum membaca batch berikutnya.
+- Sesi tablet yang kedaluwarsa: kalau `cmd:sim` gagal terbit, alert `hm_missing` untuk sesi itu tidak pernah dibuat (sesi sudah tertutup, tidak ada coba ulang). Kalau salah: buat alert sebelum publish.
+- BBM `fuel_hourly` dijumlah dua kali untuk batch yang diulang sesudah crash (upsert tambah): terlihat di crash replay, 40 baris dan `fuelUsedL` serta `fuelRatio` di event `kpi`. Kalau salah: simpan penanda batch yang sudah dihitung.
+- `weather_changed` tidak punya kunci unik: diulang sesudah crash, menutup interval lalu membuka interval nol detik yang dobel. Kalau salah: tambah kunci unik supaya ulangan tidak membuka interval baru.
+- `breakdown_updated` (tahap) terbit walau UPDATE tidak mengenai baris apa pun (breakdown sudah selesai), jadi UI bisa menerima tahap basi. Kalau salah: terbitkan hanya kalau ada baris yang berubah.
+- `breakdown_reported` dengan `breakdownId` dari web: tidak ada insert, tapi alert breakdown baru dibuat tiap diulang saat `seenOps` hilang (alert tanpa kunci dedupe). Dengan id kosong, ulangan kena `ON CONFLICT` dan tidak membuat alert.
+- `breakdown_reported` mencatat status `breakdown` lewat `transition`, bukan `effective`, jadi unit yang sedang offline mendapat interval breakdown selagi offline. Kalau salah: lewat `effective`.
+- `breakdown_updated` selesai: perubahan status di memori (S06, S14, Operasi) dan pembersihan `bdEngineS` terjadi saat antre, walau job lalu tidak menemukan breakdown terbuka.
+- Job login dan logout sesi simulasi mengubah `u.simOperatorId` di dalam job writer; kalau transaksi di-rollback, perubahan itu tidak dibatalkan.
+- Pesan isi BBM memakai `Math.round(consumed ?? 0)`: `?? 0` tidak pernah terpakai. Kategori breakdown yang tidak dikenal membuat INSERT gagal di foreign key dan job error (gagal satu batch).
+- Cabang mati saat memilih payload siklus (`status === 'valid' ? (measured ?? nominal) : (measured ?? nominal)`); `payload_source ?? 'nominal'` menyimpan string kosong di TS, Go menganggap kosong sebagai tidak ada (tidak terjangkau).
+- Perbandingan daftar unit saran dispatch memakai `.join()` dengan koma, jadi id unit yang memuat koma bisa dianggap sama. Aman dengan id asli. Go meniru; `passModels` menganggap `specs.passes` yang bukan objek sebagai kosong (JS `Object.keys` mendaftar indeksnya), aman karena data seed selalu objek.
+- `restore()` interpreter menyimpan referensi ke objek zona milik snapshot, yang lalu diubah. Tidak ada efek fungsional (snapshot dibuang). Entri stream tanpa field `d` dibaca dari `fields[0]` di TS.
+- SQL KPI lama tanpa `ORDER BY` di beberapa tempat (baris standby hujan, `sum(s.seconds)`, rentang cuaca dengan `started_at` sama): jumlah float bergantung rencana query, jadi dua sisi bisa beda di digit terakhir. Belum terlihat di replay bka.
+- `context.ts` lama memilih material bawaan dengan `localeCompare`, bukan urutan kode. Go meniru dengan perbandingan ICU untuk ASCII.
 
 ## Beda yang disengaja dengan backend lama
 

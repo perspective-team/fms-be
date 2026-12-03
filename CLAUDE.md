@@ -50,6 +50,50 @@ Pure code ported from `packages/domain` of the old repo. depguard (`domain-pure`
 - No package-level mutable state and no `init()`; old global setters become parameters or fields of a struct (`Calendar`, `GeofenceIndex`, `RoadGraph`). Read-only lookup tables are fine.
 - Times are compared at millisecond precision (`UnixMilli`), like JS `Date`. Where old code threw or looped forever on bad input, Go returns a safe value (worker must not crash); these deviations are listed in `docs/TODO.md` and go in the parity allowlist.
 
+## Worker (Phase 3): packages and rules
+
+The Go worker is a port of `apps/worker` of the old repo. It reads the Redis streams `tlm:raw` and `evt:ops`, derives everything (cycles, overspeed, idle, fuel, alerts, KPI, dispatch suggestions) and writes Postgres and Redis. Where each part lives:
+
+| Package | What lives there |
+| --- | --- |
+| `internal/detect`, `internal/interp` | pure detectors (overspeed, idle, cycle) and the telemetry interpreter (see Domain packages) |
+| `internal/realtime` | Redis names (`channels.go`), the publisher, and parsers for telemetry, ops events and `cmd:worker` that behave like zod |
+| `internal/dbwriter` | the one serial writer: queued jobs in transactions, telemetry and fuel batches, `Defer` |
+| `internal/statelog`, `internal/rollup` | unit state log switch; daily and hourly trail rollups, retention |
+| `internal/alert`, `internal/breakdown` | alert and breakdown SQL writes |
+| `internal/opsession` | simulated and timed-out operator sessions |
+| `internal/sitectx` | site context loader (units, fleets, materials, roads, geofences, rules) with in-place reloads |
+| `internal/kpi` | live shift KPI |
+| `internal/dispatch` | order tracking and rebalance suggestions (worker side) |
+| `internal/worker` | processor core, telemetry, ops events (`ops_*.go`), and the runtime: `run.go` loop, `stream.go`, `timers.go`, `clock.go`, `lock.go`, `schedule.go`, `siteprofile.go` |
+| `internal/replay` | harness library: recording reader, feeder, old-worker clock control, capture, snapshot, diff |
+| `cmd/worker` | the worker binary (`--clock wall\|manual`) |
+| `cmd/replay` | `run` and `diff` of the replay gate |
+
+Rules for worker code:
+
+- One goroutine does all processing. Processor, interpreter, `sitectx.Ctx`, `dispatch.Worker` and `kpi.Computer` are not safe for concurrent use and have no locks. Timers run on the same loop through the clock. This also means `geo.GeofenceIndex.Load` never races a reader.
+- Time comes from the `Clock` interface (`NowMs`, `Every`) in `internal/worker/clock.go`, never from `time.Now` or `time.AfterFunc`. Production uses the wall clock; replay uses the manual clock (`--clock manual`, commands on fd 3, replies on fd 4).
+- Redis channel, stream and key names come only from `internal/realtime/channels.go`.
+- All JSON written to Redis (events, `worker:state`, `live:*`) goes through `jsjson`. Payload structs list fields in the same order as the TS object literal; fractions, `-0`, NaN, times and dynamic-key objects use `jsjson.Num`, `Time`, `Object`; every published type has a `jsjson.CheckType` test.
+- A publish that the old worker did inside a writer job goes through `dbwriter.Defer(ctx, fn)`: it runs once after the commit and is dropped on rollback (the old worker did not use transactions, so its events always followed committed data). Timers publish directly, like the old ones.
+- Writer jobs get a `pgx.Tx`, must be idempotent (`ON CONFLICT`) and must not catch SQL errors. Only `repository.go` of a package imports `dbgen`.
+- Exactly one worker is active: it holds a Postgres advisory lock (new, the old worker had none); a second one stays on standby. After the lock is lost nothing is written or ACKed.
+- Old behaviour is copied, including bugs. Each one goes to `docs/QUESTIONS.md`; fixes wait for Abel after parity.
+- Tests: worker packages with a database run with `-p 1` (shared Postgres). `internal/worker` runtime tests use Redis DB 14, `cmd/replay` tests DB 13, everything else DB 15, so never run two copies of the same package against one Redis at once.
+
+### Replay gate (old worker against Go worker)
+
+`cmd/replay` feeds one recorded shift to the old TypeScript worker and to the Go worker with a controlled clock, then diffs 20 tables, 8 event types and the Redis keys. Expected values are never typed by hand.
+
+- Re-record (needs Node 24 and the old repo): `tools/replay/record.sh <old repo> bka` and `tools/replay/record.sh <old repo> wbn --hours 2` write `testdata/replay/<profile>-<date>-<shift>.{stream,interp}.ndjson.gz` from `git archive dev`. Format: `testdata/replay/README.md`. Files over 25 MB are not in git; `make replay-data` downloads them from the GitHub release `replay-2026-12-03` and checks `.sha256`.
+- Run: `make replay-up` (only the two replay Redis servers, 127.0.0.1:6391 old and :6392 new), then `make replay` (old side, new side, diff, report in `parity/out/replay/report.md`). Variables: `RECORDING=<stream file>`, `UNTIL=<ISO time>` (stops early, compared with the recorded clock), `REPLAY_OUT=<dir>`. A full bka shift takes about 2 h per side. Both sides use scratch databases `fms_replay_old` and `fms_replay_new` on the compose Postgres and refuse non-local hosts and the ports 5433, 6380, 6390.
+- Never run a bare `docker compose --profile replay up` (from another worktree it recreates the shared db and redis); `make replay-up` names the two services.
+- `make replay-golden`: old side on the first 2 h of bka, gzipped per file into `testdata/replay/golden/bka-2026-11-05-DS` (nothing over 25 MB, needs the old repo). CI job `worker-replay` runs only the Go side for the same window and diffs against it, so it needs no Node. Keep `GOLDEN_UNTIL` in the Makefile equal to `--until` in `.github/workflows/ci.yml`. Regenerate the golden when the fixture anchor changes.
+- Allowed differences live in `parity/worker-allow.yaml`. Every entry needs a reason and Abel's approval. Start list: `audit_log.ts` and `dispatch_order.created_at` (now()-filled columns the worker does not set).
+- Crash replay: `go run ./cmd/replay run --side new ... --crash-after-flush 100` kills the Go worker after the flush of the 100th non-empty batch and before the XACK, restarts it once and replays the pending batch. Compare it with a clean Go run; only the differences listed in `docs/PROGRESS.md` (fuel_hourly counted twice, identity gaps, one extra KPI and `cmd:sim` after restart) are expected.
+- Sim-check numbers: `go test -count=1 ./internal/interp/` runs `TestReplayBka`, `TestReplayWbn` and `TestSimCheck` over the recordings (under `-race`, as in `make check`, only the first 150 000 bka samples run and wbn and sim-check are skipped, so the full check needs the plain command; a missing recording is skipped with a hint, not failed).
+
 ## Shell rules (also put these in every subagent brief)
 
 Permission pop-ups appear when a command is too complex to check. So:
@@ -76,7 +120,8 @@ Targets marked (planned) are created by later tasks. Until then the command does
 | `make help` | list targets | ready |
 | `make doctor` | check Go, Docker, Docker Compose are installed and the Docker daemon runs | ready |
 | `make setup` | doctor, create `.env` if missing, tools, git hooks, infra, migrate, `fmsctl seed --if-empty` (seeds only an empty DB, safe to rerun) | ready |
-| `make dev` | infra plus api with hot reload (worker comes later) | ready |
+| `make dev` | infra, migrate, the worker (built to `bin/worker`, runs in the background) and the api with hot reload; restart `make dev` after worker changes | ready |
+| `make worker` | run only the worker (`go run ./cmd/worker`) against `DATABASE_URL` and `REDIS_URL` | ready |
 | `make infra` | only Postgres and Redis in Docker (waits until healthy) | ready |
 | `make down` | stop containers (data stays) | ready |
 | `make migrate` | run migrations (`fmsctl migrate up`) | ready |
@@ -88,6 +133,12 @@ Targets marked (planned) are created by later tasks. Until then the command does
 | `tools/vectors/run.sh <old repo> <module> [ref]` | regenerate `testdata/vectors/<module>.json` from `tools/vectors/cases/<module>.ts` (needs Node 24) | ready |
 | `tools/replay/record.sh <old repo> <bka\|wbn> [--date D] [--shift DS\|NS] [--hours N] [ref]` | record one simulated shift from `git archive <ref>` of the old repo into `testdata/replay/` (needs Node 24; format in `testdata/replay/README.md`) | ready |
 | `tools/sitedata/sync.sh <old repo> [ref] [--check]` | copy `site.json` and `units.json` of master (bka) and `profiles/wbn` from the old repo into `internal/siteconfig/data` via `git show <ref>:<path>`; `--check` copies nothing and exits 1 on any difference (needs git only, no Node) | ready |
+| `make replay-up` | start only `redis-replay-old` and `redis-replay-new` (127.0.0.1:6391 and :6392, `REPLAY_OLD_REDIS_PORT` and `REPLAY_NEW_REDIS_PORT`); a bare `docker compose --profile replay up` would also recreate db and redis | ready |
+| `make replay-data` | download the recordings over 25 MB from the GitHub release `replay-2026-12-03` and check SHA-256 (needs `gh`; the release is not published yet) | ready |
+| `make replay` | `replay-up`, old side, new side, diff with report (`RECORDING=`, `UNTIL=`, `REPLAY_OUT=`); needs the old repo at `../perspective-fms` and Node 24 | ready |
+| `go run ./cmd/replay run --side old\|new --recording <stream> --out <dir> [--chunk 500] [--until ISO] [--keep] [--crash-after-flush n]` | one side of the replay; `--side old` starts `tools/replay/oldworker.sh` (old worker from `git archive dev`); `--crash-after-flush` is side new only | ready |
+| `go run ./cmd/replay diff <oldDir> <newDir> [--allow parity/worker-allow.yaml] [--report md]` | compare two run outputs (plain or `.gz` files); exit 1 on any difference | ready |
+| `make replay-golden` | old side on the first 2 h of bka into `testdata/replay/golden/` (gzipped, for the CI job `worker-replay`) | ready |
 | `make check` | gen-check, fmt-check, lint, fma-check, test, vuln (must be green before every commit) | ready |
 | `make fma-check` | fail if the arm64 build of our code has a fused multiply-add (`scripts/fma-check.sh`, about 30 s) | ready |
 | `make fmt` | format code | ready |

@@ -47,6 +47,52 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 ## Catatan sesi
 
+- 3 Des 2026: **Fase 3 (worker) selesai ditulis, gerbang menunggu hasil terakhir.** Cabang `feat/phase-3`, rencana `docs/superpowers/plans/2026-12-03-phase-3-worker.md`. Tidak ada pustaka baru (`go.mod` hanya memindah `puddle/v2` dari indirect ke direct). Docs: `CLAUDE.md`, `README.md`, `docs/PLAN.md`, `docs/TODO.md`, `docs/QUESTIONS.md`, `testdata/replay/README.md`.
+
+  **Hasil replay (bukti gerbang).** Satu rekaman bka (shift DS 5 Nov, 864.019 sampel) dimasukkan ke worker lama dan worker Go, lalu `go run ./cmd/replay diff`:
+
+  | Cek | Hasil |
+  | --- | --- |
+  | `make replay` bka satu shift penuh | 0 beda: 20 tabel, 8 jenis event, key Redis. Dua baris `worker-allow.yaml` (`audit_log.ts`, `dispatch_order.created_at`) tidak terpakai |
+  | `make replay UNTIL=2026-11-04T23:00:00Z` (1 jam bka, penelusuran awal) | 1 beda: `worker:state` interpreter (`cycle.rules.suspect_if` hilang di Go x40, `inDump.loaderUnitId: null` hilang x7). Diperbaiki di `870b82b`, lalu shift penuh 0 beda |
+  | crash replay bka penuh (`--crash-after-flush 100`) lawan jalan biasa Go | 26.844 beda posisi, semuanya beda yang sudah didokumentasikan (rincian di bawah), tidak ada yang tak terduga |
+  | `go test -count=1 ./internal/interp/` (`TestReplayBka` 864.019 sampel, `TestReplayWbn` 1.087.347 sampel, `TestSimCheck`) | 0 beda, 0 sampel tidak sama byte; angka sim-check sama dengan `check.ts` lama (bka: F1 148 rit, 5.911,9 payload; F2 186; F4 87; F3 68; overspeed 0, idle 8) |
+  | wbn replay 2 jam (`wbn-2026-11-05-DS-2h`) | <!-- WBN_RESULT --> |
+  | CI `worker-replay` dan `make check` di PR | <!-- CI_RESULT --> |
+
+  Beda crash replay yang sudah dikenal (analisis lengkap: 20 tabel dibandingkan sebagai himpunan tanpa kolom `id`, event per jenis): `fuel_hourly` 40 baris dihitung dua kali (upsert tambah, sama seperti worker lama) yang ikut mengubah `fuelUsedL` dan `fuelRatio` di sekitar 4.116 event `kpi`; `id` bergeser (`geofence_event` +3, `unit_state_log` +1) karena `ON CONFLICT` memakai nomor urut tanpa menambah baris; 1 event `kpi` dan 1 `cmd:sim shift_schedule` ekstra saat start ulang; 361 event `units` beda sedikit (di bawah 6e-6 derajat) karena cache delta UI mulai kosong (worker lama sama). Baris `cycle`, `alert`, `overspeed_event`, `refuel_event` dan tabel lain identik. Alert ganda tanpa kunci dedupe tidak terpicu di titik crash ini (Q-P3-4 tetap berlaku).
+
+  **Keputusan River.** River tidak dipakai di Fase 3. Semua timer lama (posisi 1 detik, offline 5 detik, sesi 1 menit, dispatch 10 detik, KPI 10 detik, rollup 5 menit, retensi 1 jam) membaca state di memori proses, sehingga tidak ada yang bisa jadi job River tanpa mengubah perilaku (job River jalan di proses lain atau di antrean, tanpa akses ke state itu). Jadi tetap timer biasa lewat `Clock`. River tetap dipakai untuk migrasinya saja (Fase 2).
+
+  **Laporan per task (1 sampai 19).** Semuanya lulus review (opus, atau sonnet untuk putaran perbaikan kecil) sebelum digabung ke `feat/phase-3`. `make check` hijau (lint 0 issue, `fma-check`, tes `-race`, govulncheck bersih) di `872adb5`. Tes database dijalankan `-p 1` karena Postgres bersama.
+
+  Gelombang 1:
+  - Task 1, `jsjson` dan `realtime` (`96db2f1..525bc84`): encoder JSON yang sama persis dengan `JSON.stringify` (`Num`, `Time`, `Object` dengan urutan key JS), nama channel dan key Redis, `Publish`. 1 putaran perbaikan: `jsjson.CheckType` menolak `float64`, `time.Time`, `map`. Tes: 67 lulus; vector `jsjson` 35 case, `channels` 22 case.
+  - Task 2, perekam (`25b2ea1`): `tools/replay/record.sh` dan `record.ts` merekam satu shift dari `git archive dev` (seed 42, Node 24.22.1). bka penuh 864.019 sampel, wbn 2 jam 1.087.347 sampel; tabel `check.ts` sama baris demi baris. Tiga file di atas 25 MB masuk `.gitignore` plus `.sha256`; release GitHub belum dibuat.
+  - Task 3, `detect` (`62621aa`): overspeed, idle, ritase. Vector `detectors` 1.234 case (11,5 MB), bandingan bit demi bit. Waktu pecahan ms di `CycleRecord` disimpan `float64`.
+  - Task 4, tambahan `mining` (`d80ddf3..fb7e76e`): kelas unit, penugasan, aturan material. Vector `mining-worker` 577 case.
+  - Task 5, `siteconfig` (`aa07639`): `site.json` dan `units.json` bka dan wbn ter-embed, `MergeRules` dan `MergeTargets` memvalidasi seperti zod. Vector `siteconfig` 258 case; `tools/sitedata/sync.sh`.
+  - Task 6, baca pesan (`48ac340`): telemetri, event ops, perintah worker seperti zod (key persis, panjang catatan dihitung per code point). Vector `messages` 964 case.
+  - Task 7, `dbwriter` (`70f8b06`, `4b5fd02`): antrean job berurutan, batch telemetri 2.000 baris, fuel dijumlah per jam. 1 putaran perbaikan: tiap job dalam transaksi dengan `statement_timeout` 25 dtk (tidak ada penjumlahan BBM ganda saat coba ulang), 25006 dan 57014 dianggap sementara. Tes: 13 lulus.
+  - Task 8, `statelog` dan `rollup` (`88f53c2`): ganti status unit, `unit_state_daily`, `trail_hourly`, retensi. `unit_state_daily` hasil Go sama persis dengan fixture TS (8.672 baris). Tes: 6 + 4 lulus.
+
+  Gelombang 2:
+  - Task 9, `interp` (`e64f4bf..67b8c66`): interpreter telemetri. Vector `interpreter` 22 case (22,7 MB); replay bka 864.019 dan wbn 1.087.347 sampel, 0 beda; `TestSimCheck` cocok dengan `check.ts`. Di `-race` bka hanya 150.000 sampel pertama.
+  - Task 10, `alert` dan `breakdown` (`e64f4bf..023f55d`): tulis alert dan breakdown. `ResolveOpen` dan `ResolveByRef` mengikuti TS (satu tipe, `refId` angka). Tes: 9 + 5 lulus.
+  - Task 11, `opsession` (`e64f4bf..6dd60b2`): sesi operator simulasi dan sesi tablet yang kedaluwarsa. Tes: 31 lulus (port `sessions.test.ts`).
+  - Task 12, `sitectx` (`e64f4bf..8f024a7`, 1 putaran perbaikan): muat konteks site dengan reload di tempat; `ActiveProfile` env dulu lalu database (brief salah, TS benar); `localeCompare` ICU untuk ASCII ditulis tangan.
+  - Task 13, harness `cmd/replay` (`e64f4bf..9d2238a`, 1 putaran perbaikan): jam terkendali (`oldclock.ts`), feeder, capture, snapshot, diff, penjaga host dan port. Smoke: dua kali 1 jam sisi lama = 0 beda atas 19 tabel; kontrol negatif 207.588 beda. Tes: 11 lulus.
+
+  Gelombang 3:
+  - Task 14, `kpi` (`4c31932..3488e52`): KPI shift live; `Computer` menggantikan variabel global TS. Tes: 7 lulus.
+  - Task 15, `dispatch` (`4c31932..4c65352`, lalu `8f137a3` dan `afd89f0`): pelacakan order dan saran rebalance. Ditambah `dbwriter.Defer` (publish sesudah commit) dan vector `dispatch` yang mengunci byte event saran dari TS. Tes: 13 lulus.
+  - Task 16, inti `worker` (`8abffee..d9ba0e1`): processor, telemetri, zona, siklus, overspeed, offline, BBM, `worker:state`. Tes: port `processor`, `processor-materials`, `processor-shift`, `live-delta`, `ops-dedupe` (kecuali kasus yang butuh isi event ops, dipindah ke Task 17).
+  - Task 17, event ops (`d9ba0e1..c83d413`): 10 jenis event ops (status, breakdown, BBM, order, sesi, cuaca). Tes: 18 subtes `TestOpsWithBka` plus semua kasus yang ditunda Task 16.
+
+  Gelombang 4 dan gerbang:
+  - Task 18, runtime dan `cmd/worker` (`d9ba0e1..9253ebf`, 1 putaran perbaikan; gabung `872adb5`): loop stream (`XREADGROUP`, pending dulu), timer, jam wall dan manual, kunci advisory Postgres, ganti profil site di proses sendiri, `seed.ClearRedis`, config baru (`TELEMETRY_RETENTION_DAYS`, `TELEMETRY_SAVE_INTERVAL_S`, `WORKER_CONSUMER`, `WORKER_LOCK_RETRY`), `make worker`, `make dev` ikut menjalankan worker, `/app/worker` di image. Perbaikan: kunci hilang tidak boleh menulis atau ACK, shutdown aman, KPI sesudah batch live. Smoke 2 menit dengan simulator: 40 unit, 0 error. Tes: `TestLockLostNoWrites`, `TestPendingReplayAfterCrash`, `TestFlushRetryNoAck`, `TestStandbyTakeover`, dan lainnya lulus.
+  - Task 19, gerbang replay (`870b82b`, `b2677ac`): perbaikan `worker:state` (`suspect_if`, `loaderUnitId` tiga keadaan: tidak ada, null, id), mode `--crash-after-flush`, job CI `worker-replay`, diff membaca `.gz`, `make replay-golden`. Hasilnya di tabel di atas. Golden (`testdata/replay/golden/bka-2026-11-05-DS`) harus di-commit sebelum push pertama, kalau tidak job `worker-replay` merah.
+
 - 3 Des 2026: **Fase 3 gelombang 1 selesai** (8 tugas, semua lulus review, digabung ke `feat/phase-3`). Paket baru: `jsjson` (JSON sama persis dengan `JSON.stringify`), `realtime` (nama channel dan key Redis), `detect` (overspeed, idle, ritase; vector `detectors`), `dbwriter` (antrean job berurutan; tiap job dalam transaksi dengan `statement_timeout` 25 dtk di bawah batas klien 30 dtk), `statelog`, `rollup` (`unit_state_daily`, `trail_hourly`, retensi). Perekam shift `tools/replay/record.sh`: bka stream (17,6 MB) masuk git, 3 file lain di atas 25 MB di `.gitignore` dengan `.sha256`. Vector sekarang 14 modul (baru: `channels`, `jsjson`, `detectors`). Belum: interpreter, `prepareRoads`, loop worker (gelombang 2 sampai 4). Docs: `CLAUDE.md`, `README.md`, `testdata/replay/README.md`, `docs/TODO.md`, `docs/QUESTIONS.md`.
 - 3 Des 2026: **Fase 3 (worker) sedang jalan**, cabang `feat/phase-3`. Sudah selesai, semuanya lulus lewat vector dari kode TypeScript lama:
   - Aturan worker `mining` (`StatusAfterRepair`, `ArrivedAt`, aturan material, kelas unit): 577 vector (`mining-worker`).

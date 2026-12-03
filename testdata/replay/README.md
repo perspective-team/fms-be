@@ -12,6 +12,8 @@ Status: the release is not published yet (the repo is not pushed); the only copi
 Once published: `gh release download replay-2026-12-03 -R perspective-team/fms-be -D testdata/replay`.
 The hash covers the gzip bytes, and Apple and GNU gzip can compress differently, so a re-record on Linux may fail
 the check even with identical content.
+Used by `internal/interp/replay_test.go` (interp file) and `cmd/replay` (stream file); `cmd/replay run` needs
+`make replay-up` first (two replay Redis servers on 127.0.0.1:6391 and :6392).
 
 ## Stream file
 

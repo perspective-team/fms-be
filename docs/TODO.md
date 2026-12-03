@@ -9,11 +9,11 @@ Tidak ada yang memblokir gerbang. Kerjakan di putaran hardening akhir Fase 2 ata
 - [ ] `internal/mining`: aturan seri `+1e-9` di `SuggestRebalance` belum dikunci vector; pembungkus `float64(...)` defensif di `report.go:87-90` dan `matchfactor.go:66`, `:68`; tepi yang belum dites (batas atas `safetyScore`, NaN, loader null); urutan key map di `StatusSeconds` dan `OverspeedLabel`.
 - [ ] `internal/format`: vector belum ada untuk `Distance` negatif, `HmInput` negatif atau NaN, `Time` dan `Date` di zona UTC. `Number` dengan desimal negatif panic (hanya 0 sampai 2 dipakai). `jsmath.ToFixed` panic di luar 0..100.
 - [ ] `internal/geo`: tambah penjaga margin ambang di vector `describe` (titik tepat di batas 0,05 km, 5 m, `onRoad`, 450 m, 60 m bisa berbalik karena beda `sin`, `cos`, `atan2` Go lawan V8; belum pernah terlihat). Opsional: checksum `cum` untuk rute WBN di `graph.json` (sekarang hanya 37 rute site yang punya `cum` penuh).
-- [ ] `internal/geo`: `GeofenceIndex.Load` tidak aman dipanggil bersamaan dengan pembaca; saat worker memuat ulang geofence, bangun indeks baru lalu tukar lewat `atomic.Pointer`.
+- [x] `internal/geo`: `GeofenceIndex.Load` tidak aman dipanggil bersamaan dengan pembaca. Selesai di Fase 3: worker memproses semua di satu goroutine, jadi tidak ada pembaca bersamaan. Kalau suatu hari ada goroutine lain yang membaca indeks (misal API), bangun indeks baru lalu tukar lewat `atomic.Pointer`.
 - [ ] `internal/shift`: `Plan` memakai `Field ""` untuk "tidak ada field" dan `WorkWindowEnd` memberi alasan sebagai string; jadikan enum bertipe. Konstanta status kehadiran bisa diberi awalan `Attendance*` (opsional).
 - [ ] `tools/seeddump/seeddump.sh`: pemeriksaan drift mengabaikan file untracked di `packages/shared` dan `packages/domain`; nama project compose bisa ditimpa `.env` (tambah `-p fms-be`); tambah `trap` untuk `INT` dan `TERM`.
 - [ ] `internal/seed`: pesan kegagalan sesudah commit (akun developer, ANALYZE) belum punya tes untuk jalur ANALYZE; tiap blok `COPY` ditampung di memori (terbesar sekitar 20 MB tidak terkompresi, ada komentar `shortcut:`).
-- [ ] `testdata/vectors` dan `db/fixtures`: ukuran vector 20 MB lebih (geo 5,7, shift-rules 4,7, graph 3,4, sta-location 2,6, shift 1,9). Kalau repo terasa berat, potong varian `±1e-9` lon di `geo.json` dan sapuan sesi 20 menit di `shift-rules.json`. Tanyakan Abel dulu.
+- [ ] `testdata/vectors` dan `db/fixtures`: ukuran vector 20 MB lebih (geo 5,7, shift-rules 4,7, graph 3,4, sta-location 2,6, shift 1,9), ditambah Fase 3: `interpreter.json` 22,7 MB, `detectors.json` 11,5 MB. Kalau repo terasa berat, potong varian `±1e-9` lon di `geo.json` dan sapuan sesi 20 menit di `shift-rules.json`. Tanyakan Abel dulu.
 - [ ] Q-P2-4: bit-sama lewat `cos` dan `atan2` (port fdlibm) hanya dikerjakan kalau satu vector membalik keluaran diskret (label, kode, status).
 - [ ] Setelah `feat/wbn-adt-exc-only` di-merge ke `dev`, buat ulang fixture dengan `tools/seeddump/seeddump.sh <repo-lama> wbn` (Q-P2-3). Satu perintah, hasil fixture dan `rows` berubah.
 
@@ -25,17 +25,32 @@ Tidak ada yang memblokir gerbang. Kerjakan di putaran hardening akhir Fase 2 ata
 
 ## Fase 3 (worker dan detektor)
 
-- [ ] `fmsctl seed`: bersihkan state live di Redis (posisi terakhir, antrean, key turunan) sesudah seed. Nama key sudah ada di `internal/realtime/channels.go` (`KeyLivePattern`); tinggal dipanggil dari `fmsctl seed` (Task 18). Sekarang seed hanya menyentuh Postgres, jadi worker bisa memegang state Redis lama yang tidak cocok dengan data baru.
-- [ ] Masih terbuka: `cmd/worker` dan loop runtime (Task 18), gerbang replay (Task 19). Sudah: detektor (`detect`), writer (`dbwriter`, `statelog`, `rollup`), interpreter (`interp`, vector `interpreter`), `alert`, `breakdown`, `opsession`, `sitectx`, `kpi`, `dispatch`, inti `worker` (processor, telemetri, event ops), harness `cmd/replay`.
-- [ ] Bandingan teks yang hanya tepat untuk ASCII (ada komentar `shortcut:`): `internal/worker/sitectx/sitectx.go` (kode material) dan `internal/dispatch/worker.go` (dua tempat). Ganti ke `x/text/collate` kalau ada kode non-ASCII.
-- [ ] `testdata/vectors/interpreter.json` 23,8 MB: masuk hitungan butir ukuran vector di atas.
+Selesai di Fase 3 (dihapus dari daftar): bersihkan Redis sesudah seed (`seed.ClearRedis`), detektor dan interpreter, `--now` yang sama di dua sisi replay (harness men-seed dengan jam rekaman), loop worker berhenti membaca selama `Flush` gagal, flag `rolling` untuk rollup, `jsjson.Marshal` untuk `worker:state`.
+
+Sebelum PoC:
+
 - [ ] Publikasikan 3 rekaman replay di atas 25 MB sebagai aset GitHub release `replay-2026-12-03` (repo belum di-push, release belum ada). Salinannya ada di `testdata/replay/` checkout utama di laptop Abel; cek lewat `.sha256`.
-- [ ] Rekam satu shift penuh wbn (sekarang hanya 2 jam, `wbn-2026-11-05-DS-2h`) sebelum PoC.
-- [ ] `tools/replay/record.sh`: folder kerja sementara (sekitar 1 GB per rekaman) tidak dihapus, tambah `trap`. `.sha256` menghitung byte gzip, jadi gzip Apple dan GNU bisa beda hasil; catat di README atau hitung juga hash isi mentah.
-- [ ] `internal/dbwriter`: antrean tumbuh tanpa batas saat database mati; loop worker (Task 18) harus berhenti membaca stream selama `Flush` gagal. Satu job berisi beberapa statement masih bisa lewat 30 dtk total, lalu klien membatalkan dan koneksi dibuang (rollback).
-- [ ] `internal/rollup`: pemanggil harus mencegah dua rollup jalan bersamaan (flag `rolling` lama). `StateDailyBounds` mengembalikan `interface{}`; tambah cast `::timestamptz` supaya sqlc memberi tipe.
-- [ ] `internal/detect`: tipe `worker:state` sudah lewat `jsjson` (NaN dan Inf jadi `null`); pastikan penulis di Task 18 memakai `jsjson.Marshal`. Waktu pecahan ms di `CycleRecord` dipotong `int64(x)` seperti `Date` JS saat ditulis ke DB.
-- [ ] Parity replay worker: pakai `--now` yang sama di kedua sisi saat seed, karena seed menggeser semua tanggal ke hari ini (database lama yang di-seed hari lain beda tanggalnya).
+- [ ] Rekam satu shift penuh wbn (sekarang hanya 2 jam, `wbn-2026-11-05-DS-2h`, karena ukuran) lalu jalankan replay penuhnya (Q-P3-5).
+- [ ] CI: langkah `go test -count=1 -timeout 20m ./internal/interp/` sesudah `make replay-data`, dengan variabel yang membuat rekaman hilang jadi gagal, bukan dilewati (`replay_test.go:155`). Sekarang `make check` memakai `-race` dan hanya menjalankan 150.000 sampel pertama bka; `TestReplayWbn` dan `TestSimCheck` hanya jalan di perintah polos.
+- [ ] Parity diff dari crash replay terbaca sebagai 26.844 baris posisi. Tambah mode yang membandingkan tabel tanpa kolom `id` dan event sebagai himpunan per jenis.
+- [ ] Kalau replay wbn menunjukkan beda di tempat SQL lama tanpa `ORDER BY` (baris standby hujan, jumlah float `sum(s.seconds)`, rentang cuaca dengan `started_at` sama), masukkan ke `parity/worker-allow.yaml` dengan alasan dan persetujuan Abel.
+
+Sisa kecil Fase 3, per paket (tidak memblokir gerbang):
+
+- [ ] `internal/sitectx/sitectx.go`, `internal/dispatch/worker.go` (dua tempat): bandingan teks hanya tepat untuk ASCII (komentar `shortcut:`); ganti ke `x/text/collate` kalau ada kode non-ASCII. Di dispatch juga: `passModels` mengabaikan `specs.passes` yang bukan objek, dan perbandingan `unitIds` dengan `.join()` koma (sama seperti TS, lihat QUESTIONS).
+- [ ] `internal/sitectx`: `Each` tidak mengunjungi entri yang ditambah saat berjalan (Map JS mengunjunginya); spesifikasi model yang rusak membuat `Load` gagal (TS membawa objek mentah).
+- [ ] `internal/jsjson`: `check.go` mengimpor `testing` di file non-test; pindahkan `CheckType` ke subpaket `jsjson/jsjsontest`.
+- [ ] `internal/realtime`: `-0` pada id bilangan bulat jadi `0`; tidak ada batas ukuran input (tambah batas byte di pembaca stream kalau perlu); UTF-8 rusak dan surrogate tunggal jadi U+FFFD.
+- [ ] `internal/siteconfig`: `tools/sitedata/sync.sh --check` belum masuk `make check` dan CI; file asing di `internal/siteconfig/data` ikut ter-embed; key target ganda; `Rules` hasil gabung berbagi slice dengan dasar; `suspect_if` yang hilang tidak ditolak (zod menolak).
+- [ ] `internal/detect`: `LoaderRef.MarshalJSON` memakai `json.Marshal` (escape HTML), ganti ke `jsjson.Marshal`; belum ada tes yang menghubungkan `RulesFrom` dan `cycleSample`; `Restore` hanya untuk tracker baru (komentar dokumen).
+- [ ] `internal/interp`: kurangi `raceSampleLimit` (sekitar 20.000) atau lewati bka di bawah `-race` (sekarang sekitar 2 menit di `make check`); catat jumlah toleransi yang terpakai di tes vector; encode diff jalur lambat dengan `jsjson` (NaN).
+- [ ] `internal/dbwriter`: satu job berisi beberapa statement masih bisa lewat 30 dtk total, lalu klien membatalkan dan koneksi dibuang (rollback); `Defer` tanpa kolektor (di luar job) jalan langsung tanpa peringatan.
+- [ ] `internal/statelog`, `internal/rollup`: `Switch` butuh `DBTX` yang punya `Begin`; `StateDailyBounds` mengembalikan `interface{}` (tambah cast `::timestamptz`); pemanggil wajib mengisi `Entry.HadOpen` dari `hasOpenLog`.
+- [ ] `internal/alert`: `Actor ""` jadi `system` (TS menyimpan kosong, tidak terjangkau); timeout 10 dtk per panggilan di dalam job writer.
+- [ ] `internal/kpi`: Go memberi timeout 10 dtk pada pembacaan KPI (TS tidak); status unit di luar 6 yang dikenal tidak menambah key; `load_min` yang hilang jadi 0 (TS `null`). Tidak terjangkau dengan data asli.
+- [ ] `internal/worker`: `handleOverspeed` pakai `jsNumber`, bukan `FormatFloat`; komentar basi di `processor_test.go` ("sessions_test.go", "handlers are Task 17"); komentar bagian `worker.sql` menempel ke doc `WorkerBreakdownStage`; `alert_updated` di `SessionHMFilled` dan `checkBreakdownResolved` hanya dicek awalannya; job resolve yang belum di-flush di `testOpsBreakdownResolvedStatus` perlu komentar.
+- [ ] `internal/worker` runtime: urutan ganti profil site (`running` dan `site_profile_reload` ditulis sesudah batch yang sedang jalan; database mati menahan penggantian); `ReloadSchedule` mengisi kalender hanya setelah SET Redis berhasil (TS sebelumnya); retensi saat start berjalan sinkron; `HandleOps` yang gagal di tengah batch melewati KPI saat ganti profil; guard `isLost` di `commit()` belum punya tes sendiri; tes `TestStandbyTakeover` belum mengecek waktu; timer wall dengan instan sama berurutan acak (mode wall saja); tes runtime berbagi nama stream tetap di Redis DB 14 sehingga dua proses tes bersamaan bertabrakan.
+- [ ] `tools/replay`: `record.sh` tidak membersihkan folder kerja sementara (sekitar 1 GB per rekaman; tambah `trap`); `.sha256` menghitung byte gzip, jadi gzip Apple dan GNU bisa beda hasil (catat atau hitung juga hash isi mentah); penjaga lockfile tidak membuktikan `node_modules` terpasang; Ctrl-C pada `replay run --side old` meninggalkan folder ekstrak; sesudah `Quiesce` di sisi lama jalankan satu `LoopPassed` dan `Quiesce` lagi (kelanjutan lebih dari 1 detik bisa menunda job dan memberi beda palsu); `make replay-golden` memakai `rm -rf $(GOLDEN)` yang bisa ditimpa variabel, dan file polos menang atas `.gz` tanpa peringatan; worker palsu di tes `cmd/replay` memakai Redis DB 13 padahal `NUMSUB` berlaku se-server; balasan nyasar di `clockctl` memblokir pembaca.
 
 ### Daftar beda sengaja yang harus masuk allowlist parity
 
@@ -49,6 +64,7 @@ Di kasus ini kode lama melempar error atau berputar selamanya, Go mengembalikan 
 - [ ] `projectOnto` pada edge kosong: menempel ke titik asal (lama: lempar error).
 - [ ] `geo.BooleanPointInPolygon` dan `PitAt` dengan titik tidak terbatas (NaN, Inf): di luar (turf juga false, tapi `big.Float` akan panic kalau tidak dijaga). Anggota `bbox` di level geometri GeoJSON diabaikan (turf menghormatinya), cincin kosong dilewati (hao melempar).
 - [ ] `dbwriter.IsTransient`: kode 25006 (read-only saat failover) dan 57014 (dibatalkan `statement_timeout` kita sendiri) dianggap sementara dan dicoba ulang. Kode lama hanya 08, 40001, 40P01, 53, 57P. Hanya terlihat saat database bermasalah (B-2).
+- [ ] Fase 3: tiga hal kecil di worker Go yang tidak ada di TS dan tidak terjangkau data asli: `ResolveOpen` dengan actor kosong jadi `system`, status unit tak dikenal tidak menambah key di KPI, `load_min` yang hilang jadi 0 (TS `null`). Masukkan ke `parity/worker-allow.yaml` hanya kalau replay menyentuhnya.
 - [ ] `geo.ParsePolygonal` menolak tipe selain Polygon dan MultiPolygon dengan error (turf lama diam-diam false untuk Point). Pemanggil harus meneruskan error itu, bukan menelan.
 
 ## Fase 4 (auth, SSE, tablet)
