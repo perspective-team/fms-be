@@ -75,9 +75,36 @@ func newHarness(t *testing.T, pool *pgxpool.Pool, sc *sitectx.Ctx, statusOf Stat
 			t.Fatal(err)
 		}
 		h.events = append(h.events, published{unitID, string(b)})
+		if pool != nil {
+			checkCommitted(t, pool, b)
+		}
 	}
 	h.w = NewWorker(sc, pool, h.writer, publish, statusOf, log)
 	return h
+}
+
+// eventTables is the table each published event type describes.
+var eventTables = map[string]string{"order_updated": "dispatch_order", "suggestion": "dispatch_suggestion", "alert": "alert"}
+
+// checkCommitted reads the row of a published event from another connection: it must already be committed with the
+// published status (events go out only after the writer job's transaction commits).
+func checkCommitted(t *testing.T, pool *pgxpool.Pool, event []byte) {
+	t.Helper()
+	var ev struct {
+		Type string `json:"type"`
+		Data struct {
+			ID     int64  `json:"id"`
+			Status string `json:"status"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(event, &ev); err != nil {
+		t.Fatal(err)
+	}
+	var status string
+	err := pool.QueryRow(t.Context(), "SELECT status FROM "+eventTables[ev.Type]+" WHERE id = $1", ev.Data.ID).Scan(&status)
+	if err != nil || status != ev.Data.Status {
+		t.Errorf("%s %d published before commit: db status %q (%v), event %q", ev.Type, ev.Data.ID, status, err, ev.Data.Status)
+	}
 }
 
 func exec(t *testing.T, pool *pgxpool.Pool, q string, args ...any) {
