@@ -179,6 +179,21 @@ func (w *Writer) Flush(ctx context.Context, force bool) error {
 	return nil
 }
 
+type deferKey struct{}
+
+type deferred struct{ fns []func() }
+
+// Defer runs fn after the transaction of the running job commits; when the job fails (rolled back, retried or
+// dropped) fn is discarded. Fns run in the order deferred. Outside a job (ctx from no job) fn runs at once.
+// Jobs use it for their publishes, so events always follow committed data like the old autocommit writer.
+func Defer(ctx context.Context, fn func()) {
+	if d, ok := ctx.Value(deferKey{}).(*deferred); ok {
+		d.fns = append(d.fns, fn)
+		return
+	}
+	fn()
+}
+
 // stop reports whether a failed write must stay queued: the error is transient or the caller gave up.
 func stop(ctx context.Context, err error) bool {
 	return err != nil && (IsTransient(err) || ctx.Err() != nil)
@@ -189,8 +204,15 @@ func (w *Writer) flushJobs(ctx context.Context) error {
 		j := w.jobs[0]
 		start := time.Now()
 		opCtx, cancel := context.WithTimeout(ctx, opTimeout)
-		err := inTx(opCtx, w.pool, w.stmtTimeout, func(tx DB) error { return j.run(opCtx, tx) })
+		d := &deferred{} // per attempt: a failed attempt's fns are dropped, a retry collects its own
+		jobCtx := context.WithValue(opCtx, deferKey{}, d)
+		err := inTx(opCtx, w.pool, w.stmtTimeout, func(tx DB) error { return j.run(jobCtx, tx) })
 		cancel()
+		if err == nil {
+			for _, fn := range d.fns {
+				fn()
+			}
+		}
 		if err != nil {
 			if stop(ctx, err) { // per unit order is kept: the failed job stays at the head
 				return fmt.Errorf("job %s: %w", j.name, err)

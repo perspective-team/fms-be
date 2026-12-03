@@ -7,8 +7,9 @@
 #   example: tools/replay/record.sh ../perspective-fms bka
 #
 # Steps:
-#   1. Refuse a profile other than bka/wbn, a node that is not v24, or an old pnpm-lock.yaml that differs
-#      from <ref> (tracked or untracked): node_modules comes from the old working tree, so it must match <ref>.
+#   1. Refuse a profile other than bka/wbn, a node that is not v24, an old pnpm-lock.yaml that differs
+#      from <ref> (tracked or untracked), or an installed node_modules/.pnpm/lock.yaml that is not <ref>'s:
+#      node_modules comes from the old working tree, so it must match <ref>.
 #   2. `git archive <ref>` the simulator, packages and data into a mktemp dir. node_modules: the root one is
 #      a symlink to the old repo's; each package dir gets its own node_modules dir whose entries link to the
 #      old repo's, except @fms/*, which links to the packages inside the extract. So every @fms source is
@@ -78,6 +79,13 @@ if ! git -C "$old" diff --quiet "$ref" -- pnpm-lock.yaml; then
 fi
 if [ -n "$(git -C "$old" ls-files --others --exclude-standard -- pnpm-lock.yaml)" ]; then
 	echo "refusing: $old/pnpm-lock.yaml is untracked" >&2
+	exit 1
+fi
+# The installed node_modules/.pnpm/lock.yaml must be <ref>'s lockfile (pnpm 12: its project document, the one
+# after the install-env document; a lockfile without that document compares whole). Same check as oldworker.sh.
+lock_project='/^---$/ { n++; if (n == 2) { buf = ""; next } } { buf = buf $0 "\n" } END { printf "%s", buf }'
+if ! git -C "$old" show "$ref:pnpm-lock.yaml" | awk "$lock_project" | cmp -s - "$old/node_modules/.pnpm/lock.yaml"; then
+	echo "refusing: $old/node_modules was not installed from $ref's pnpm-lock.yaml (node_modules/.pnpm/lock.yaml differs)" >&2
 	exit 1
 fi
 

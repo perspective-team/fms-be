@@ -9,7 +9,7 @@ LINT_VERSIONED := $(LINT)-$(GOLANGCI_LINT_VERSION)
 export
 
 .DEFAULT_GOAL := help
-.PHONY: help setup dev doctor infra down migrate migrate-new seed reset fmt fmt-check lint fma-check test vuln check gen gen-check
+.PHONY: help setup dev doctor infra replay-up down migrate migrate-new seed reset fmt fmt-check lint fma-check test vuln check gen gen-check
 
 help: ## Show this list
 	@grep -E '^[a-zA-Z_./-]+:.*## ' $(firstword $(MAKEFILE_LIST)) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -40,6 +40,9 @@ doctor: ## Check Go, Docker and Docker Compose are installed and running
 
 infra: ## Start Postgres and Redis in Docker and wait until healthy
 	docker compose up -d --wait db redis
+
+replay-up: ## Start only the two replay Redis servers (cmd/replay); naming them leaves db and redis alone
+	docker compose --profile replay up -d --wait redis-replay-old redis-replay-new
 
 down: ## Stop the containers (data stays in the volumes)
 	docker compose down

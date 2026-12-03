@@ -30,6 +30,30 @@ services:
       timeout: 3s
       retries: 20
 
+  # Worker replay (cmd/replay): one Redis per side, because pub/sub is not scoped by database number.
+  # Start only these two: make replay-up (a bare `--profile replay up` also ups db and redis, and from a worktree recreates them)
+  redis-replay-old:
+    image: redis:8.4-alpine
+    profiles: [replay]
+    ports:
+      - "127.0.0.1:${REPLAY_OLD_REDIS_PORT:-6391}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis-replay-new:
+    image: redis:8.4-alpine
+    profiles: [replay]
+    ports:
+      - "127.0.0.1:${REPLAY_NEW_REDIS_PORT:-6392}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
 volumes:
   dbdata:
   redisdata:

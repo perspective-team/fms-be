@@ -272,6 +272,77 @@ func TestFailedJobKeepsQueue(t *testing.T) {
 	}
 }
 
+func TestDeferRunsAfterCommitInOrder(t *testing.T) {
+	w, pool := newWriter(t)
+	var got []string
+	w.Enqueue("job", func(ctx context.Context, db dbgen.DBTX) error {
+		if _, err := db.Exec(ctx, `INSERT INTO equipment_model (id, class, brand, model, icon) VALUES ('M2', 'dump_truck', 'B', 'M', 'i')`); err != nil {
+			return err
+		}
+		dbwriter.Defer(ctx, func() { got = append(got, fmt.Sprintf("a:%d", count(t, pool, "equipment_model"))) }) //nolint:contextcheck // runs after the job, on the test context
+		dbwriter.Defer(ctx, func() { got = append(got, "b") })
+		if len(got) != 0 {
+			t.Error("deferred fn ran inside the job")
+		}
+		return nil
+	})
+	if err := w.Flush(t.Context(), true); err != nil {
+		t.Fatal(err)
+	}
+	// "a:2": the deferred fn sees the committed row from another connection
+	if !slices.Equal(got, []string{"a:2", "b"}) {
+		t.Errorf("deferred = %v, want [a:2 b]", got)
+	}
+}
+
+func TestDeferDroppedOnRollback(t *testing.T) {
+	w, _ := newWriter(t)
+	ran := false
+	w.Enqueue("bad", func(ctx context.Context, _ dbgen.DBTX) error {
+		dbwriter.Defer(ctx, func() { ran = true })
+		return &pgconn.PgError{Code: "23505"}
+	})
+	if err := w.Flush(t.Context(), true); err != nil {
+		t.Fatal(err)
+	}
+	if ran {
+		t.Error("deferred fn of a rolled back job ran")
+	}
+}
+
+func TestDeferRetryRunsOnce(t *testing.T) {
+	w, _ := newWriter(t)
+	runs, attempts := 0, 0
+	w.Enqueue("flaky", func(ctx context.Context, _ dbgen.DBTX) error {
+		attempts++
+		dbwriter.Defer(ctx, func() { runs++ })
+		if attempts == 1 {
+			return errTransient
+		}
+		return nil
+	})
+	if err := w.Flush(t.Context(), true); !errors.Is(err, errTransient) {
+		t.Fatalf("Flush err = %v, want the transient error", err)
+	}
+	if runs != 0 {
+		t.Fatalf("deferred fn ran after the failed attempt (%d)", runs)
+	}
+	if err := w.Flush(t.Context(), true); err != nil {
+		t.Fatal(err)
+	}
+	if attempts != 2 || runs != 1 {
+		t.Errorf("attempts %d runs %d, want 2 and 1", attempts, runs)
+	}
+}
+
+func TestDeferOutsideJobRunsAtOnce(t *testing.T) {
+	ran := false
+	dbwriter.Defer(t.Context(), func() { ran = true })
+	if !ran {
+		t.Error("Defer outside a job did not run fn")
+	}
+}
+
 func TestNonTransientJobErrorIsSkipped(t *testing.T) {
 	w, _ := newWriter(t)
 	var ran []int

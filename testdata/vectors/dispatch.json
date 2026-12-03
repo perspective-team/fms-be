@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "node": "v24.22.1",
+    "icu": "78.3"
+  },
+  "fixtures": {},
+  "cases": [
+    {
+      "fn": "suggestionEvent",
+      "name": "test F2 over, F4 under",
+      "in": {
+        "snapshots": [
+          {
+            "id": "F2",
+            "trucks": 9,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 18.7,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "HD785-7"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "DT-209",
+              "DT-208",
+              "DT-207",
+              "DT-206",
+              "DT-205",
+              "DT-204",
+              "DT-203",
+              "DT-202",
+              "DT-201"
+            ]
+          },
+          {
+            "id": "F4",
+            "trucks": 4,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 24.2,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "HD785-7"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "DT-213",
+              "DT-212",
+              "DT-211",
+              "DT-210"
+            ]
+          }
+        ]
+      },
+      "out": "{\"type\":\"suggestion\",\"data\":{\"id\":1,\"status\":\"open\",\"reason\":\"Pindahkan DT-208 & DT-209 dari EX-02 ke EX-04. Antri EX-02 6,5 jadi 0,9 mnt/rit, produksi naik ~99 BCM/jam.\",\"unitIds\":[\"DT-208\",\"DT-209\"],\"fromFleetId\":\"F2\",\"toFleetId\":\"F4\",\"expected\":{\"before\":{\"F2\":{\"mf\":1.3475935828877006,\"prodPerHour\":426.8571428571429,\"queueMin\":6.5,\"hangMin\":0},\"F4\":{\"mf\":0.46280991735537186,\"prodPerHour\":197.55371900826447,\"queueMin\":0,\"hangMin\":3.25}},\"after\":{\"F2\":{\"mf\":1.0481283422459893,\"prodPerHour\":426.8571428571429,\"queueMin\":0.8999999999999986,\"hangMin\":0},\"F4\":{\"mf\":0.6942148760330578,\"prodPerHour\":296.3305785123967,\"queueMin\":0,\"hangMin\":1.2333333333333334}},\"gain_per_hour\":98.77685950413218,\"gain_per_shift\":938.3801652892557,\"unit\":\"BCM\"}}}"
+    }
+  ]
+}
