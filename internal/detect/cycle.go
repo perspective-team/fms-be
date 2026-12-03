@@ -1,12 +1,18 @@
 package detect
 
-import "github.com/perspective-team/fms-be/internal/jsmath"
+import (
+	"encoding/json"
 
-// CycleRules bounds a cycle: minimum load and dump dwell, maximum cycle length.
+	"github.com/perspective-team/fms-be/internal/jsmath"
+)
+
+// CycleRules bounds a cycle: minimum load and dump dwell, maximum cycle length. SuspectIf is never read: the old
+// tracker kept the whole site rules.ritase object, so it only rides along into worker:state (nil = DEFAULT_CYCLE_RULES).
 type CycleRules struct {
-	MinLoadDwellS float64 `json:"min_load_dwell_s"`
-	MinDumpDwellS float64 `json:"min_dump_dwell_s"`
-	MaxCycleMin   float64 `json:"max_cycle_min"`
+	MinLoadDwellS float64   `json:"min_load_dwell_s"`
+	MinDumpDwellS float64   `json:"min_dump_dwell_s"`
+	MaxCycleMin   float64   `json:"max_cycle_min"`
+	SuspectIf     *[]string `json:"suspect_if,omitempty"`
 }
 
 // DefaultCycleRules is DEFAULT_CYCLE_RULES of the old code.
@@ -31,14 +37,36 @@ const (
 // ZoneRef is a work area the truck is in. Paired: the area has a destination box (2-box rules).
 // Target nil means every area is a target; false means another fleet's area.
 type ZoneRef struct {
-	ID           string  `json:"id"`
-	MaterialCode *string `json:"materialCode"`
-	LoaderUnitID *string `json:"loaderUnitId,omitempty"`
-	Paired       bool    `json:"paired,omitempty"`
-	Target       *bool   `json:"target,omitempty"`
+	ID           string    `json:"id"`
+	MaterialCode *string   `json:"materialCode"`
+	LoaderUnitID LoaderRef `json:"loaderUnitId,omitzero"`
+	Paired       bool      `json:"paired,omitempty"`
+	Target       *bool     `json:"target,omitempty"`
 }
 
 func (z *ZoneRef) foreign() bool { return z.Target != nil && !*z.Target }
+
+// LoaderRef is ZoneRef.loaderUnitId, which the old refs have in three forms: absent (old-path dump area), null
+// (paired dumping area, load area without a loader) or a unit id.
+type LoaderRef struct {
+	ID  *string
+	Set bool
+}
+
+// Loader is a present loaderUnitId (nil encodes as null).
+func Loader(id *string) LoaderRef { return LoaderRef{ID: id, Set: true} }
+
+// IsZero makes omitzero drop an absent loaderUnitId.
+func (l LoaderRef) IsZero() bool { return !l.Set }
+
+// MarshalJSON encodes the id or null.
+func (l LoaderRef) MarshalJSON() ([]byte, error) { return json.Marshal(l.ID) }
+
+// UnmarshalJSON marks the key present; encoding/json calls it for null too, so null stays null.
+func (l *LoaderRef) UnmarshalJSON(b []byte) error {
+	l.Set = true
+	return json.Unmarshal(b, &l.ID)
+}
 
 // CycleSample is one truck sample. StepM is the distance since the previous sample.
 type CycleSample struct {
@@ -601,7 +629,7 @@ func (c *Cycle) buildRecord(now int64, status string, reason *string) *CycleReco
 	}
 	if c.LoadZone != nil {
 		r.LoadGeofenceID = ptr(c.LoadZone.ID)
-		r.LoaderUnitID = c.LoadZone.LoaderUnitID
+		r.LoaderUnitID = c.LoadZone.LoaderUnitID.ID
 		r.MaterialCode = c.LoadZone.MaterialCode
 	}
 	if c.InDump != nil {

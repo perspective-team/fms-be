@@ -120,8 +120,10 @@ func RulesFrom(c siteconfig.Config) interp.Rules {
 	r := c.Rules
 	ritase := interp.DefaultRules.Ritase
 	if r.Ritase != nil {
+		suspectIf := r.Ritase.SuspectIf // the old tracker held the whole rules.ritase object (W:context.ts:98)
 		ritase = detect.CycleRules{
 			MinLoadDwellS: r.Ritase.MinLoadDwellS, MinDumpDwellS: r.Ritase.MinDumpDwellS, MaxCycleMin: r.Ritase.MaxCycleMin,
+			SuspectIf: &suspectIf,
 		}
 	}
 	return interp.Rules{

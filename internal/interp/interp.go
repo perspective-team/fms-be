@@ -545,7 +545,7 @@ func (it *Interpreter) cycleSample(a haulArea, s Sample, meta UnitMeta, out *Int
 	case a.loadZone != nil && a.loadPaired:
 		cs.LoadZone = pairedRef(a.loadZone, meta, sideLoad)
 	case a.loadZone != nil:
-		cs.LoadZone = &detect.ZoneRef{ID: a.loadZone.ID, MaterialCode: a.loadZone.MaterialCode, LoaderUnitID: a.loaderID}
+		cs.LoadZone = &detect.ZoneRef{ID: a.loadZone.ID, MaterialCode: a.loadZone.MaterialCode, LoaderUnitID: detect.Loader(a.loaderID)}
 	}
 	if g := a.dumpGf; g != nil {
 		if dp, ok := it.dumpPoints.Get(g.ID); ok {
@@ -587,7 +587,7 @@ func target(id string, meta UnitMeta, sd side) *bool {
 
 func pairedRef(g *geo.Geofence, meta UnitMeta, sd side) *detect.ZoneRef {
 	return &detect.ZoneRef{
-		ID: g.ID, MaterialCode: g.MaterialCode, LoaderUnitID: g.LoaderUnitID, Paired: true, Target: target(g.ID, meta, sd),
+		ID: g.ID, MaterialCode: g.MaterialCode, LoaderUnitID: detect.Loader(g.LoaderUnitID), Paired: true, Target: target(g.ID, meta, sd),
 	}
 }
 
