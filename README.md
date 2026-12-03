@@ -84,7 +84,7 @@ Membuat ulang `db/fixtures/<profil>.sql.gz` dengan menjalankan seed TypeScript l
 tools/vectors/run.sh /path/ke/perspective-fms mining
 ```
 
-Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada: `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`, `channels`, `detectors`, `jsjson`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
+Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada: `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`, `channels`, `detectors`, `jsjson`, `interpreter`, `dispatch`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
 
 ```bash
 tools/sitedata/sync.sh /path/ke/perspective-fms

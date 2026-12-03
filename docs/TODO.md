@@ -26,19 +26,20 @@ Tidak ada yang memblokir gerbang. Kerjakan di putaran hardening akhir Fase 2 ata
 ## Fase 3 (worker dan detektor)
 
 - [ ] `fmsctl seed`: bersihkan state live di Redis (posisi terakhir, antrean, key turunan) sesudah seed. Nama key sudah ada di `internal/realtime/channels.go` (`KeyLivePattern`); tinggal dipanggil dari `fmsctl seed` (Task 18). Sekarang seed hanya menyentuh Postgres, jadi worker bisa memegang state Redis lama yang tidak cocok dengan data baru.
-- [ ] Masih terbuka: interpreter dan `prepareRoads` (Task 9), lalu loop worker. Sudah: detektor (`detect`, vector `detectors`), writer (`dbwriter`, `statelog`, `rollup`).
+- [ ] Masih terbuka: `cmd/worker` dan loop runtime (Task 18), gerbang replay (Task 19). Sudah: detektor (`detect`), writer (`dbwriter`, `statelog`, `rollup`), interpreter (`interp`, vector `interpreter`), `alert`, `breakdown`, `opsession`, `sitectx`, `kpi`, `dispatch`, inti `worker` (processor, telemetri, event ops), harness `cmd/replay`.
+- [ ] Bandingan teks yang hanya tepat untuk ASCII (ada komentar `shortcut:`): `internal/worker/sitectx/sitectx.go` (kode material) dan `internal/dispatch/worker.go` (dua tempat). Ganti ke `x/text/collate` kalau ada kode non-ASCII.
+- [ ] `testdata/vectors/interpreter.json` 23,8 MB: masuk hitungan butir ukuran vector di atas.
 - [ ] Publikasikan 3 rekaman replay di atas 25 MB sebagai aset GitHub release `replay-2026-12-03` (repo belum di-push, release belum ada). Salinannya ada di `testdata/replay/` checkout utama di laptop Abel; cek lewat `.sha256`.
 - [ ] Rekam satu shift penuh wbn (sekarang hanya 2 jam, `wbn-2026-11-05-DS-2h`) sebelum PoC.
 - [ ] `tools/replay/record.sh`: folder kerja sementara (sekitar 1 GB per rekaman) tidak dihapus, tambah `trap`. `.sha256` menghitung byte gzip, jadi gzip Apple dan GNU bisa beda hasil; catat di README atau hitung juga hash isi mentah.
 - [ ] `internal/dbwriter`: antrean tumbuh tanpa batas saat database mati; loop worker (Task 18) harus berhenti membaca stream selama `Flush` gagal. Satu job berisi beberapa statement masih bisa lewat 30 dtk total, lalu klien membatalkan dan koneksi dibuang (rollback).
 - [ ] `internal/rollup`: pemanggil harus mencegah dua rollup jalan bersamaan (flag `rolling` lama). `StateDailyBounds` mengembalikan `interface{}`; tambah cast `::timestamptz` supaya sqlc memberi tipe.
-- [ ] Pemanggil `statelog.Switch` (Task 15/16) harus mengisi `Entry.HadOpen` dari `hasOpenLog` sebelum transisi.
-- [ ] `internal/detect`: `CycleState` dengan NaN atau Inf membuat `json.Marshal` gagal; penulis `worker:state` (Task 18) harus lewat `jsjson` atau ubah ke `null`. Waktu pecahan ms di `CycleRecord` dipotong `int64(x)` seperti `Date` JS saat ditulis ke DB.
+- [ ] `internal/detect`: tipe `worker:state` sudah lewat `jsjson` (NaN dan Inf jadi `null`); pastikan penulis di Task 18 memakai `jsjson.Marshal`. Waktu pecahan ms di `CycleRecord` dipotong `int64(x)` seperti `Date` JS saat ditulis ke DB.
 - [ ] Parity replay worker: pakai `--now` yang sama di kedua sisi saat seed, karena seed menggeser semua tanggal ke hari ini (database lama yang di-seed hari lain beda tanggalnya).
 
 ### Daftar beda sengaja yang harus masuk allowlist parity
 
-Di kasus ini kode lama melempar error atau berputar selamanya, Go mengembalikan nilai aman supaya worker tidak mati. Semuanya tidak terjangkau dengan data asli (JSON dan PostGIS tidak membawa NaN, LineString PostGIS punya minimal 2 titik). Tiap baris perlu catatan alasan di `parity/allow.yaml` kalau harness nanti menyentuhnya:
+Di kasus ini kode lama melempar error atau berputar selamanya, Go mengembalikan nilai aman supaya worker tidak mati. Semuanya tidak terjangkau dengan data asli (JSON dan PostGIS tidak membawa NaN, LineString PostGIS punya minimal 2 titik). Tiap baris perlu catatan alasan di `parity/allow.yaml` (API) atau `parity/worker-allow.yaml` (replay worker) kalau harness nanti menyentuhnya:
 
 - [ ] `geo.Describe` dengan koordinat NaN: label `Lokasi tidak dikenal` saja (lama: `coordinates must contain numbers`).
 - [ ] `geo.StaPoints` dengan `step <= 0` atau NaN: `nil` (lama: tidak menghasilkan apa-apa untuk 0 dan NaN, berputar selamanya untuk negatif).
