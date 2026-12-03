@@ -117,6 +117,8 @@ type runEnv struct {
 	url  string
 	rdb  *redis.Client
 	rec  *passRecorder
+	// crashAfter is RunConfig.CrashAfterFlush of the next start
+	crashAfter int
 }
 
 func newRunEnv(t *testing.T) *runEnv {
@@ -149,7 +151,7 @@ func (e *runEnv) startWith(t *testing.T, hooks func(r *running) testHooks) *runn
 		DatabaseURL: e.url, Pool: e.pool, Redis: e.rdb, Clock: NewManualClock(tLate, strings.NewReader(""), io.Discard),
 		Log: slog.New(slog.NewTextHandler(logs, &slog.HandlerOptions{Level: slog.LevelDebug})), Consumer: "worker-1",
 		LockRetry: 200 * time.Millisecond, RetentionDays: 3, SaveIntervalS: 5, FixturesDir: "../../db/fixtures",
-		hooks: h,
+		CrashAfterFlush: e.crashAfter, hooks: h,
 	}
 	go func() { r.done <- Run(ctx, cfg) }()
 	t.Cleanup(func() {
@@ -501,6 +503,48 @@ func TestPendingReplayAfterCrash(t *testing.T) {
 		gb, _ := json.Marshal(got)
 		wb, _ := json.Marshal(want)
 		t.Errorf("state after replay differs from a run without crash:\n%s\n%s", gb, wb)
+	}
+}
+
+// TestCrashAfterFlush: CrashAfterFlush 2 stops Run right after the DB flush of the second non-empty batch (empty reads
+// do not count), before its MULTI: no ACK, no new worker:state. A restart without it replays the batch from id 0.
+func TestCrashAfterFlush(t *testing.T) {
+	e := newRunEnv(t)
+	e.simClock(t, tLate)
+	e.groups(t)
+	e.crashAfter = 2
+	e.xadd(t, realtime.StreamTelemetryRaw, tlmJSON(t, "DT-104", tLate, nil))
+	r := e.start(t, testHooks{})
+	eventually(t, "first batch checkpointed", r.logs, func() bool {
+		return e.pending(t, realtime.StreamTelemetryRaw) == 0 && e.hasState(t) &&
+			e.count(t, `SELECT count(*) FROM telemetry WHERE unit_id = 'DT-104'`) == 1
+	})
+	time.Sleep(1500 * time.Millisecond) // at least one empty read (BLOCK 1000) is committed and must not count
+	before, err := e.rdb.Get(t.Context(), realtime.KeyWorkerState).Result()
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.xadd(t, realtime.StreamTelemetryRaw, tlmJSON(t, "DT-105", tLate+1000, nil))
+	if err := r.wait(t, 30*time.Second); !errors.Is(err, ErrCrashAfterFlush) {
+		t.Fatalf("Run = %v, want ErrCrashAfterFlush; log:\n%s", err, r.logs.String())
+	}
+	if n := e.count(t, `SELECT count(*) FROM telemetry WHERE unit_id = 'DT-105'`); n != 1 {
+		t.Errorf("DT-105 telemetry rows = %d, want 1 (flushed before the crash)", n)
+	}
+	if p := e.pending(t, realtime.StreamTelemetryRaw); p != 1 {
+		t.Errorf("pending = %d, want 1 (no XACK)", p)
+	}
+	if after, _ := e.rdb.Get(t.Context(), realtime.KeyWorkerState).Result(); after != before {
+		t.Error("worker:state changed by the crashed batch")
+	}
+	e.crashAfter = 0
+	again := e.start(t, testHooks{})
+	eventually(t, "replayed batch", again.logs, func() bool {
+		s, _ := e.rdb.Get(t.Context(), realtime.KeyWorkerState).Result()
+		return e.pending(t, realtime.StreamTelemetryRaw) == 0 && s != before
+	})
+	if err := again.stop(t); err != nil {
+		t.Fatal(err)
 	}
 }
 

@@ -49,9 +49,16 @@ type RunConfig struct {
 	// DEVELOPER_PASSWORD the seed uses for the developer account.
 	FixturesDir       string
 	DeveloperPassword string
+	// CrashAfterFlush is for the replay harness only (cmd/worker allows it with --clock manual); 0 is off. Run returns
+	// ErrCrashAfterFlush right after the DB flush of the n-th non-empty batch, before its XACK and worker:state MULTI
+	// and without the shutdown flush: a crash in that window.
+	CrashAfterFlush int
 
 	hooks testHooks
 }
+
+// ErrCrashAfterFlush is Run's result when RunConfig.CrashAfterFlush fired.
+var ErrCrashAfterFlush = errors.New("crash buatan setelah flush (--crash-after-flush)")
 
 // testHooks let tests see inside a run; nil fields do nothing.
 type testHooks struct {
@@ -83,6 +90,7 @@ type runtime struct {
 	fullAt    int64
 	rolling   bool
 	processed int
+	batches   int // non-empty batches flushed, for CrashAfterFlush
 	lastLog   int64
 	pt        map[string]time.Duration
 }
@@ -112,8 +120,8 @@ func Run(ctx context.Context, c RunConfig) error {
 		return fmt.Errorf("worker gagal start: %w", err)
 	}
 	err = r.loop(ctx)
-	// after a lost lock the standby owns the DB: the queued jobs are dropped, not flushed
-	if !errors.Is(err, ErrLockLost) {
+	// after a lost lock the standby owns the DB: the queued jobs are dropped, not flushed; a crash flushes nothing
+	if !errors.Is(err, ErrLockLost) && !errors.Is(err, ErrCrashAfterFlush) {
 		r.shutdown(ctx)
 	}
 	return err
@@ -401,6 +409,9 @@ func (r *runtime) commit(ctx context.Context, res []redis.XStream, entries []ent
 	if r.cfg.hooks.afterFlush != nil {
 		r.cfg.hooks.afterFlush(len(entries) + len(bad))
 	}
+	if r.crashNow(len(entries) + len(bad)) {
+		return ErrCrashAfterFlush
+	}
 	if ctx.Err() != nil {
 		return nil
 	}
@@ -429,6 +440,16 @@ func (r *runtime) commit(ctx context.Context, res []redis.XStream, entries []ent
 	}
 	r.processed += len(entries)
 	return r.progress(ctx)
+}
+
+// crashNow counts a flushed batch of n entries; true at the CrashAfterFlush-th non-empty one (empty reads come every
+// BLOCK second of real time, so they do not count).
+func (r *runtime) crashNow(n int) bool {
+	if r.cfg.CrashAfterFlush <= 0 || n == 0 {
+		return false
+	}
+	r.batches++
+	return r.batches == r.cfg.CrashAfterFlush
 }
 
 // loopError: NOGROUP (streams deleted by a seed) recreates the groups and reads new entries; anything else is

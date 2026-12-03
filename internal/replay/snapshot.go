@@ -3,10 +3,13 @@ package replay
 import (
 	"bufio"
 	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -199,9 +202,46 @@ func writeNDJSON[T any](path string, items []T) error {
 	return errors.Join(w.Flush(), f.Close())
 }
 
-// readNDJSON reads a file written by writeNDJSON.
-func readNDJSON[T any](path string) ([]T, error) {
+type gzFile struct {
+	*gzip.Reader
+	f *os.File
+}
+
+func (g gzFile) Close() error { return errors.Join(g.Reader.Close(), g.f.Close()) }
+
+// openSnap opens a snapshot file, or <path>.gz when path is missing (the committed golden is gzipped per file).
+func openSnap(path string) (io.ReadCloser, error) {
 	f, err := os.Open(path) //nolint:gosec // snapshot folder given by the developer
+	if err == nil {
+		return f, nil
+	}
+	if !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	f, gzErr := os.Open(path + ".gz") //nolint:gosec // snapshot folder given by the developer
+	if gzErr != nil {
+		return nil, err // the error names the plain file
+	}
+	gz, err := gzip.NewReader(f)
+	if err != nil {
+		_ = f.Close()
+		return nil, fmt.Errorf("%s.gz: %w", path, err)
+	}
+	return gzFile{gz, f}, nil
+}
+
+func readSnap(path string) ([]byte, error) {
+	f, err := openSnap(path)
+	if err != nil {
+		return nil, err
+	}
+	b, err := io.ReadAll(f)
+	return b, errors.Join(err, f.Close())
+}
+
+// readNDJSON reads a file written by writeNDJSON (or its .gz).
+func readNDJSON[T any](path string) ([]T, error) {
+	f, err := openSnap(path)
 	if err != nil {
 		return nil, err
 	}

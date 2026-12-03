@@ -38,6 +38,10 @@ const (
 	replyFd      = 4
 	clockWall    = "wall"
 	clockManual  = "manual"
+	// exitCrash and crashLine (replay.CrashLine on fd 4) mark the --crash-after-flush exit; `go run` turns every
+	// non-zero exit status into 1, so the harness relies on the line
+	exitCrash = 3
+	crashLine = "crash"
 )
 
 func main() { os.Exit(execute()) }
@@ -46,7 +50,7 @@ func execute() int {
 	var level slog.LevelVar
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: &level}))
 	slog.SetDefault(logger)
-	clk, err := newClock(os.Args[1:], os.Getenv)
+	clk, crashAfter, err := newClock(os.Args[1:], os.Getenv)
 	if err != nil {
 		logger.Error("argumen worker salah", "err", err)
 		return 1
@@ -73,8 +77,13 @@ func execute() int {
 		DatabaseURL: cfg.DatabaseURL, Pool: pool, Redis: rdb, Clock: clk, Log: logger, Consumer: cfg.WorkerConsumer,
 		LockRetry: cfg.WorkerLockRetry, RetentionDays: cfg.TelemetryRetentionDays,
 		SaveIntervalS: float64(cfg.TelemetrySaveIntervalS), FixturesDir: fixturesDir,
-		DeveloperPassword: os.Getenv(developerPw),
+		DeveloperPassword: os.Getenv(developerPw), CrashAfterFlush: crashAfter,
 	})
+	if errors.Is(err, worker.ErrCrashAfterFlush) {
+		logger.Warn("worker mati sengaja setelah flush (--crash-after-flush)", "batch", crashAfter)
+		_, _ = fmt.Fprintln(os.NewFile(replyFd, "clock-reply"), crashLine)
+		return exitCrash
+	}
 	if err != nil {
 		logger.Error("worker berhenti", "err", err)
 		return 1
@@ -83,38 +92,43 @@ func execute() int {
 	return 0
 }
 
-// newClock reads --clock wall|manual. The manual clock needs REPLAY_WALL_START_MS and the pipes cmd/replay passes
-// as fd 3 (commands) and fd 4 (replies).
-func newClock(args []string, getenv func(string) string) (worker.Clock, error) {
+// newClock reads --clock wall|manual and the replay-only --crash-after-flush n. The manual clock needs
+// REPLAY_WALL_START_MS and the pipes cmd/replay passes as fd 3 (commands) and fd 4 (replies).
+func newClock(args []string, getenv func(string) string) (worker.Clock, int, error) {
 	fs := flag.NewFlagSet("worker", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	mode := fs.String("clock", clockWall, "wall (real time) or manual (cmd/replay)")
+	crash := fs.Int("crash-after-flush", 0, "replay only, needs --clock manual: die (exit 3, line crash on fd 4) after the DB "+
+		"flush of the n-th non-empty batch, before its XACK; 0 = off")
 	if err := fs.Parse(args); err != nil || fs.NArg() > 0 {
-		return nil, errors.New("pemakaian: worker [--clock wall|manual]")
+		return nil, 0, errors.New("pemakaian: worker [--clock wall|manual] [--crash-after-flush n]")
+	}
+	if *crash < 0 || (*crash > 0 && *mode != clockManual) {
+		return nil, 0, errors.New("--crash-after-flush butuh angka positif dan --clock manual (hanya untuk cmd/replay)")
 	}
 	switch *mode {
 	case clockWall:
-		return worker.NewWallClock(), nil
+		return worker.NewWallClock(), 0, nil
 	case clockManual:
 	default:
-		return nil, fmt.Errorf("--clock %q tidak dikenal, pakai wall atau manual", *mode)
+		return nil, 0, fmt.Errorf("--clock %q tidak dikenal, pakai wall atau manual", *mode)
 	}
 	start, err := strconv.ParseInt(getenv(wallStartEnv), 10, 64)
 	if err != nil {
-		return nil, fmt.Errorf("--clock manual butuh %s (epoch ms) dari cmd/replay", wallStartEnv)
+		return nil, 0, fmt.Errorf("--clock manual butuh %s (epoch ms) dari cmd/replay", wallStartEnv)
 	}
 	errFds := errors.New("--clock manual butuh fd 3 (perintah) dan fd 4 (balasan) dari cmd/replay; jalankan lewat cmd/replay")
 	cmd, reply := os.NewFile(cmdFd, "clock-cmd"), os.NewFile(replyFd, "clock-reply")
 	if cmd == nil || reply == nil {
-		return nil, errFds
+		return nil, 0, errFds
 	}
 	if _, err := cmd.Stat(); err != nil {
-		return nil, errFds
+		return nil, 0, errFds
 	}
 	if _, err := reply.Stat(); err != nil {
-		return nil, errFds
+		return nil, 0, errFds
 	}
-	return worker.NewManualClock(start, cmd, reply), nil
+	return worker.NewManualClock(start, cmd, reply), *crash, nil
 }
 
 // connect opens the worker pool (6 connections named fms-worker) and Redis and pings both within startupTimeout.

@@ -71,6 +71,52 @@ jobs:
       - name: govulncheck
         run: make vuln
 
+  # The Go worker on the first 2 h of the bka DS shift (recorded 22:00Z to 00:00Z) against the committed old-side
+  # golden (make replay-golden), so CI needs neither the old repo nor Node. The ports are the harness defaults
+  # (admin Postgres 5442, new-side replay Redis 6392), so no flags are needed.
+  worker-replay:
+    runs-on: ubuntu-latest
+    # 1 h of bka took about 125 s on a laptop (task 13), so 2 h about 4 min; a CI runner may be 3 to 5 times slower.
+    timeout-minutes: 40
+    services:
+      db:
+        image: timescale/timescaledb-ha:pg18.7-ts2.32.2
+        env:
+          POSTGRES_USER: fms
+          POSTGRES_PASSWORD: fms_dev_pw
+          POSTGRES_DB: fms
+        ports:
+          - 5442:5432
+        options: >-
+          --health-cmd "pg_isready -U fms -d fms"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+      redis:
+        image: redis:8.4-alpine
+        ports:
+          - 6392:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - name: Replay the Go worker (first 2 h of bka)
+        # keep --until equal to GOLDEN_UNTIL in the Makefile
+        run: go run ./cmd/replay run --side new --recording testdata/replay/bka-2026-11-05-DS.stream.ndjson.gz --until 2026-11-05T00:00:00Z --out "$RUNNER_TEMP/replay-new"
+      - name: Diff against the golden
+        run: go run ./cmd/replay diff testdata/replay/golden/bka-2026-11-05-DS "$RUNNER_TEMP/replay-new" --allow parity/worker-allow.yaml
+
   setup:
     runs-on: ubuntu-latest
     timeout-minutes: 15

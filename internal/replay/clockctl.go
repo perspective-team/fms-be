@@ -24,6 +24,8 @@ const (
 	stopLimit  = 10 * time.Second
 	// WallStartEnv fixes the worker's wall clock at start (epoch ms).
 	WallStartEnv = "REPLAY_WALL_START_MS"
+	// CrashLine is what the Go worker writes on fd 4 before it exits for --crash-after-flush.
+	CrashLine = "crash"
 )
 
 // Worker is a worker process driven over the clock protocol: commands on its fd 3, replies on its fd 4,
@@ -35,12 +37,14 @@ const (
 // `ok <wallMs>`. The Go worker also flushes its writer queue before replying; the old worker flushes it in
 // its next stream loop iteration, which the harness waits for (LoopPassed) before its quiet check.
 type Worker struct {
-	cmd     *exec.Cmd
-	toChild *os.File
-	replies chan string
-	done    chan struct{}
-	mu      sync.Mutex
-	exitErr error
+	cmd      *exec.Cmd
+	toChild  *os.File
+	replies  chan string
+	done     chan struct{}
+	readDone chan struct{}
+	mu       sync.Mutex
+	exitErr  error
+	crashed  bool
 	// Wall is the worker's wall clock after the last reply.
 	Wall int64
 }
@@ -64,10 +68,20 @@ func StartWorker(cmd *exec.Cmd, wallStart int64) (*Worker, error) {
 	}
 	_ = cmdR.Close()
 	_ = repW.Close()
-	w := &Worker{cmd: cmd, toChild: cmdW, replies: make(chan string), done: make(chan struct{}), Wall: wallStart}
+	w := &Worker{
+		cmd: cmd, toChild: cmdW, replies: make(chan string), done: make(chan struct{}), readDone: make(chan struct{}),
+		Wall: wallStart,
+	}
 	go func() {
+		defer close(w.readDone)
 		sc := bufio.NewScanner(repR)
 		for sc.Scan() {
+			if sc.Text() == CrashLine {
+				w.mu.Lock()
+				w.crashed = true
+				w.mu.Unlock()
+				continue
+			}
 			w.replies <- sc.Text()
 		}
 		_ = repR.Close()
@@ -92,6 +106,18 @@ func (w *Worker) Alive() error {
 	default:
 		return nil
 	}
+}
+
+// Crashed is true when the worker wrote CrashLine on fd 4 (--crash-after-flush). Call it once Alive failed: it waits
+// up to 10 s for fd 4 to close, because the exit and the last line arrive on different goroutines.
+func (w *Worker) Crashed() bool {
+	select {
+	case <-w.readDone:
+	case <-time.After(stopLimit):
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.crashed
 }
 
 // Advance moves the worker's wall clock forward by ms and waits for `ok <wallMs>`.

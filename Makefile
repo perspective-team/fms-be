@@ -9,12 +9,17 @@ LINT_VERSIONED := $(LINT)-$(GOLANGCI_LINT_VERSION)
 export
 
 .DEFAULT_GOAL := help
-.PHONY: help setup dev worker doctor infra replay-up replay replay-data down migrate migrate-new seed reset fmt fmt-check lint fma-check test vuln check gen gen-check
+.PHONY: help setup dev worker doctor infra replay-up replay replay-data replay-golden down migrate migrate-new seed reset fmt fmt-check lint fma-check test vuln check gen gen-check
 
 # Replay recordings over 25 MB live in this GitHub release (checked against the committed .sha256 files).
 REPLAY_RELEASE := replay-2026-12-03
 RECORDING ?= testdata/replay/bka-2026-11-05-DS.stream.ndjson.gz
 REPLAY_OUT ?= parity/out/replay
+# CI golden: old-side output of the first 2 h of the bka DS shift (starts 22:00Z recorded time), gzipped per file.
+# Keep GOLDEN_UNTIL equal to --until in the worker-replay job of .github/workflows/ci.yml.
+GOLDEN_RECORDING := testdata/replay/bka-2026-11-05-DS.stream.ndjson.gz
+GOLDEN := testdata/replay/golden/bka-2026-11-05-DS
+GOLDEN_UNTIL := 2026-11-05T00:00:00Z
 
 help: ## Show this list
 	@grep -E '^[a-zA-Z_./-]+:.*## ' $(firstword $(MAKEFILE_LIST)) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -60,6 +65,13 @@ replay: replay-up ## Replay a recorded shift on the old and the new worker, then
 	go run ./cmd/replay run --side old --recording $(RECORDING) --out $(REPLAY_OUT)/old $(if $(UNTIL),--until $(UNTIL))
 	go run ./cmd/replay run --side new --recording $(RECORDING) --out $(REPLAY_OUT)/new $(if $(UNTIL),--until $(UNTIL))
 	go run ./cmd/replay diff $(REPLAY_OUT)/old $(REPLAY_OUT)/new --report $(REPLAY_OUT)/report.md
+
+replay-golden: replay-up ## Old worker on the first 2 h of bka into the CI golden (gzipped per file, none over 25 MB; needs the old repo)
+	rm -rf $(GOLDEN)
+	go run ./cmd/replay run --side old --recording $(GOLDEN_RECORDING) --until $(GOLDEN_UNTIL) --out $(GOLDEN)
+	find $(GOLDEN) -type f ! -name '*.gz' -exec gzip -9n {} +
+	@big=$$(find $(GOLDEN) -type f -size +25M); test -z "$$big" || { echo "Lebih dari 25 MB, tidak boleh di-commit: $$big"; exit 1; }
+	du -sh $(GOLDEN)
 
 down: ## Stop the containers (data stays in the volumes)
 	docker compose down

@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -33,9 +34,10 @@ const (
 	sideOld      = replay.SideOld
 	sideNew      = replay.SideNew
 	defaultPG    = "postgres://fms:fms_dev_pw@127.0.0.1:5442/postgres?sslmode=disable" //nolint:gosec // local compose dev password, same as .env.example
-	usage        = "usage:\n  replay run --side old|new --recording <stream file> --out <dir> [--chunk 500] [--until <ISO>] [--keep]\n  replay diff <oldDir> <newDir> [--allow parity/worker-allow.yaml] [--report <md>]\n"
+	usage        = "usage:\n  replay run --side old|new --recording <stream file> --out <dir> [--chunk 500] [--until <ISO>] [--keep] [--crash-after-flush <n>]\n  replay diff <oldDir> <newDir> [--allow parity/worker-allow.yaml] [--report <md>]\n"
 	scratchBase  = "fms_replay_"
 	defaultChunk = 500
+	goRun        = "run" // `go run`
 	// live:unit:* keys use EX 300 in real seconds and are rewritten once per 60 sim seconds; a slower step
 	// could let them expire before the snapshot
 	maxStep = 250 * time.Second
@@ -73,7 +75,7 @@ func main() {
 
 type runOpts struct {
 	side, recording, out, until, old, ref, pg, redis, fixtures string
-	chunk                                                      int
+	chunk, crashAfter                                          int
 	keep                                                       bool
 }
 
@@ -91,11 +93,16 @@ func parseRun(args []string) (runOpts, error) {
 	fs.StringVar(&o.redis, "redis", "", "replay Redis URL (default redis://127.0.0.1:6391/0 old, :6392 new, or REPLAY_OLD/NEW_REDIS_PORT)")
 	fs.StringVar(&o.fixtures, "fixtures", "db/fixtures", "fixture folder")
 	fs.BoolVar(&o.keep, "keep", false, "keep the old worker's extract dir in $TMPDIR (side old)")
+	fs.IntVar(&o.crashAfter, "crash-after-flush", 0, "side new: the worker dies once after the DB flush of its n-th "+
+		"non-empty batch (before XACK), then restarts on the same DB and Redis and replays that batch from id 0")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
 	if o.recording == "" || o.out == "" || fs.NArg() > 0 {
 		return o, errUsage
+	}
+	if o.crashAfter < 0 || (o.crashAfter > 0 && o.side != sideNew) {
+		return o, errors.New("--crash-after-flush butuh angka positif dan hanya untuk --side new")
 	}
 	if o.redis == "" {
 		o.redis = replay.DefaultRedisURL(o.side, os.Getenv)
@@ -116,6 +123,10 @@ type harness struct {
 	entries int
 	chunks  int
 	ticks   int
+	// restarted is set once the --crash-after-flush worker died and was started again
+	restarted bool
+	// workerCmd builds the worker command (tests swap it); crash is --crash-after-flush for this start
+	workerCmd func(ctx context.Context, crash int) *exec.Cmd
 }
 
 func run(ctx context.Context, args []string) error {
@@ -139,6 +150,7 @@ func run(ctx context.Context, args []string) error {
 		return fmt.Errorf("tick pertama: %w", err)
 	}
 	h := &harness{o: o, db: scratchBase + o.side}
+	h.workerCmd = h.defaultWorkerCmd
 	start, err := h.prepare(ctx, rd.Meta().Profile, first.Clock)
 	if err != nil {
 		return err
@@ -149,9 +161,12 @@ func run(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	defer h.worker.Stop()
+	defer func() { h.worker.Stop() }() // the worker started last
 	if err := h.feedAll(ctx, rd, first); err != nil {
 		return err
+	}
+	if o.crashAfter > 0 && !h.restarted {
+		return fmt.Errorf("--crash-after-flush %d tidak terjadi: rekaman habis sebelum batch ke-%d", o.crashAfter, o.crashAfter)
 	}
 	if err := capture.Sync(ctx, h.chunks); err != nil {
 		return err
@@ -275,7 +290,7 @@ func (h *harness) recreateDB(ctx context.Context) (string, error) {
 
 // fmsctl runs `go run ./cmd/fmsctl` on the scratch database (no developer account: audit_log stays empty).
 func fmsctl(ctx context.Context, dbURL string, args ...string) error {
-	cmd := exec.CommandContext(ctx, "go", append([]string{"run", "./cmd/fmsctl"}, args...)...) //nolint:gosec // args are this tool's own, profile comes from the recording and fmsctl checks it
+	cmd := exec.CommandContext(ctx, "go", append([]string{goRun, "./cmd/fmsctl"}, args...)...) //nolint:gosec // args are this tool's own, profile comes from the recording and fmsctl checks it
 	cmd.Env = append(os.Environ(), "DATABASE_URL="+dbURL, "DEVELOPER_PASSWORD=")
 	cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
 	if err := cmd.Run(); err != nil {
@@ -293,27 +308,60 @@ func (h *harness) startWorker(ctx context.Context, start time.Time) (*replay.Cap
 	if err != nil {
 		return nil, err
 	}
-	dbURL := h.conn.Config().ConnString()
-	env := []string{"DATABASE_URL=" + dbURL, "REDIS_URL=" + h.o.redis}
-	var cmd *exec.Cmd
+	if err := h.launch(ctx, start.UnixMilli(), h.o.crashAfter); err != nil {
+		return nil, err
+	}
+	return capture, h.quiesce(ctx)
+}
+
+func (h *harness) defaultWorkerCmd(ctx context.Context, crash int) *exec.Cmd {
+	env := []string{"DATABASE_URL=" + h.conn.Config().ConnString(), "REDIS_URL=" + h.o.redis}
 	if h.o.side == sideOld {
 		args := []string{h.o.old, h.o.ref}
 		if h.o.keep {
 			args = append(args, "--keep")
 		}
-		cmd = exec.CommandContext(ctx, "tools/replay/oldworker.sh", args...) //nolint:gosec // flags of the developer running the tool, no shell
+		cmd := exec.CommandContext(ctx, "tools/replay/oldworker.sh", args...) //nolint:gosec // flags of the developer running the tool, no shell
 		cmd.Env = append([]string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME"), "TMPDIR=" + os.TempDir()}, env...)
-	} else {
-		cmd = exec.CommandContext(ctx, "go", "run", "./cmd/worker", "--clock", "manual")
-		cmd.Env = append(os.Environ(), env...)
+		return cmd
 	}
-	if h.worker, err = replay.StartWorker(cmd, start.UnixMilli()); err != nil {
-		return nil, err
+	args := []string{goRun, "./cmd/worker", "--clock", "manual"}
+	if crash > 0 {
+		args = append(args, "--crash-after-flush", strconv.Itoa(crash))
 	}
-	if err := replay.WaitReady(ctx, h.rdb, h.worker.Alive); err != nil {
-		return nil, err
+	cmd := exec.CommandContext(ctx, "go", args...) //nolint:gosec // fixed program, crash is a number
+	cmd.Env = append(os.Environ(), env...)
+	return cmd
+}
+
+// launch starts the worker with its wall clock at wall and waits until it is ready. On a restart worker:state is
+// already there, so readiness is its cmd:worker subscription, the last step of its startup.
+func (h *harness) launch(ctx context.Context, wall int64, crash int) error {
+	var err error
+	if h.worker, err = replay.StartWorker(h.workerCmd(ctx, crash), wall); err != nil {
+		return err
 	}
-	return capture, h.quiesce(ctx)
+	return replay.WaitReady(ctx, h.rdb, h.worker.Alive)
+}
+
+// drained waits until the worker ACKed everything fed. With --crash-after-flush, a worker that died announcing the
+// crash is started once more on the same DB and Redis, its clock where the dead one stopped (the harness only
+// advances after a drained chunk, so no advance was lost), and the wait repeats while it replays the pending batch
+// from id 0.
+func (h *harness) drained(ctx context.Context) error {
+	err := h.feeder.Drained(ctx, h.worker.Alive)
+	if err == nil || h.o.crashAfter == 0 || h.restarted || h.worker.Alive() == nil || !h.worker.Crashed() {
+		return err
+	}
+	h.restarted = true
+	wall := h.worker.Wall
+	h.worker.Stop() // closes its command pipe
+	fmt.Fprintf(os.Stderr, "replay: worker mati setelah flush batch ke-%d (--crash-after-flush), start ulang di jam %d\n",
+		h.o.crashAfter, wall)
+	if err := h.launch(ctx, wall, 0); err != nil {
+		return err
+	}
+	return h.feeder.Drained(ctx, h.worker.Alive)
 }
 
 func (h *harness) quiesce(ctx context.Context) error {
@@ -360,7 +408,7 @@ func (h *harness) feedChunk(ctx context.Context, c replay.Chunk, clockMs int64) 
 	if err := h.feeder.Add(ctx, c); err != nil {
 		return err
 	}
-	if err := h.feeder.Drained(ctx, h.worker.Alive); err != nil {
+	if err := h.drained(ctx); err != nil {
 		return err
 	}
 	if err := h.quiesce(ctx); err != nil {

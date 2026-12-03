@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"path"
 	"path/filepath"
 	"reflect"
@@ -440,11 +439,11 @@ func DiffDirs(oldDir, newDir string, d *Differ) (Summary, error) {
 		names = append(names, t.Table)
 	}
 	for _, name := range append(names, telemetryName, otherName) {
-		o, err := os.ReadFile(filepath.Join(oldDir, tablesDir, name+".tsv")) //nolint:gosec // snapshot folder
+		o, err := readSnap(filepath.Join(oldDir, tablesDir, name+".tsv"))
 		if err != nil {
 			return s, err
 		}
-		n, err := os.ReadFile(filepath.Join(newDir, tablesDir, name+".tsv")) //nolint:gosec // snapshot folder
+		n, err := readSnap(filepath.Join(newDir, tablesDir, name+".tsv"))
 		if err != nil {
 			return s, err
 		}

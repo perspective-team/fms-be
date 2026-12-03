@@ -9,12 +9,31 @@ import (
 
 func TestBadClockFlag(t *testing.T) {
 	for _, args := range [][]string{{"--clock", "fast"}, {"--clock"}, {"extra"}} {
-		if _, err := newClock(args, func(string) string { return "" }); err == nil {
+		if _, _, err := newClock(args, func(string) string { return "" }); err == nil {
 			t.Errorf("newClock(%v) = nil error", args)
 		}
 	}
-	if _, err := newClock(nil, func(string) string { return "" }); err != nil {
-		t.Errorf("default wall clock: %v", err)
+	if _, crash, err := newClock(nil, func(string) string { return "" }); err != nil || crash != 0 {
+		t.Errorf("default wall clock: crash %d, %v", crash, err)
+	}
+}
+
+// TestCrashFlagManualOnly: --crash-after-flush exists only under cmd/replay (manual clock) and must be positive.
+func TestCrashFlagManualOnly(t *testing.T) {
+	for _, args := range [][]string{
+		{"--crash-after-flush", "3"},
+		{"--clock", "wall", "--crash-after-flush", "3"},
+		{"--clock", "manual", "--crash-after-flush", "-1"},
+		{"--clock", "manual", "--crash-after-flush", "x"},
+	} {
+		if _, _, err := newClock(args, func(string) string { return "1000" }); err == nil {
+			t.Errorf("newClock(%v) = nil error", args)
+		}
+	}
+	// accepted with the manual clock: parsing gets as far as the missing wall start
+	_, _, err := newClock([]string{"--clock", "manual", "--crash-after-flush", "3"}, func(string) string { return "" })
+	if err == nil || !strings.Contains(err.Error(), "REPLAY_WALL_START_MS") {
+		t.Errorf("err = %v, want the REPLAY_WALL_START_MS error", err)
 	}
 }
 
@@ -42,7 +61,7 @@ func TestManualClockNeedsFds(t *testing.T) {
 }
 
 func TestManualClockNeedsWallStart(t *testing.T) {
-	if _, err := newClock([]string{"--clock", "manual"}, func(string) string { return "x" }); err == nil ||
+	if _, _, err := newClock([]string{"--clock", "manual"}, func(string) string { return "x" }); err == nil ||
 		!strings.Contains(err.Error(), "REPLAY_WALL_START_MS") {
 		t.Errorf("err = %v, want a REPLAY_WALL_START_MS error", err)
 	}
