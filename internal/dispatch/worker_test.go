@@ -19,6 +19,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sitectx"
+	"github.com/perspective-team/fms-be/internal/testvec"
 )
 
 // Ported from W:dispatch.test.ts and W:dispatch-snapshot.test.ts. The DB tests use a fresh migrated database with
@@ -500,6 +501,36 @@ func checkStoredExpected(t *testing.T, h *harness, id int64, event string) {
 		!reflect.DeepEqual(ev.Data.Expected, dbExpected) {
 		t.Errorf("stored expected %s differs from the event", stored)
 	}
+}
+
+// TestSuggestionEventVector pins the full `suggestion` event bytes against the old worker (tools/vectors/cases/dispatch.ts):
+// the snapshots of snapshotCtx are the vector input, the event of a fresh database (id 1) its output.
+func TestSuggestionEventVector(t *testing.T) {
+	testvec.Run(t, "dispatch", map[string]testvec.Handler{
+		"suggestionEvent": func(t *testing.T, in, out json.RawMessage) {
+			var input struct {
+				Snapshots []mining.FleetSnapshot `json:"snapshots"`
+			}
+			testvec.Decode(t, in, &input)
+			var want string
+			if err := json.Unmarshal(out, &want); err != nil {
+				t.Fatal(err)
+			}
+			h := newHarness(t, newPool(t), snapshotCtx(), statuses(nil))
+			got := h.w.Snapshots()
+			for i := range got {
+				slices.Sort(got[i].AcceptsTruckModels) // map key order; only includes() reads it
+			}
+			if !reflect.DeepEqual(got, input.Snapshots) {
+				t.Fatalf("snapshots = %+v\nwant %+v", got, input.Snapshots)
+			}
+			h.w.Evaluate(at("03:00").UnixMilli())
+			h.flush(t)
+			if len(h.events) != 2 || h.events[1].json != want {
+				t.Errorf("events = %+v\nwant suggestion %s", h.events, want)
+			}
+		},
+	})
 }
 
 func TestResetFromDB(t *testing.T) {
