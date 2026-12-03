@@ -38,6 +38,34 @@ RETURNING id;
 UPDATE breakdown SET engine_seconds = @engine_seconds::integer
 WHERE unit_id = @unit_id AND status <> 'resolved';
 
+-- Ops path (Task 17). Old text: processor.ts (breakdown-stage :786, weather :878, onBreakdown :1080, onRefuel :1130).
+-- numeric columns take the JS number text too; the nullable point is built in SQL like InsertBreakdown.
+
+-- name: WorkerBreakdownStage :exec
+UPDATE breakdown SET status = @status::text,
+       mechanic_arrived_at = CASE WHEN @status::text = 'in_repair' THEN coalesce(mechanic_arrived_at, @at::timestamptz) ELSE mechanic_arrived_at END,
+       acknowledged_at = coalesce(acknowledged_at, @at::timestamptz)
+WHERE id = @id AND status <> 'resolved';
+
+-- name: WorkerBreakdownCategory :one
+SELECT name, safety_alert FROM breakdown_category WHERE code = @code;
+
+-- name: WorkerEndWeather :exec
+UPDATE weather_log SET ended_at = @at::timestamptz WHERE ended_at IS NULL;
+
+-- name: WorkerInsertWeather :exec
+INSERT INTO weather_log (started_at, condition) VALUES (@started_at::timestamptz, @condition::text);
+
+-- name: WorkerInsertRefuel :one
+INSERT INTO refuel_event (unit_id, ts, liters, source, hm, fuelman, geom, consumed_since_prev_l, deviation_pct)
+VALUES (@unit_id::text, @ts::timestamptz, CAST(sqlc.arg('liters')::text AS numeric), @source::text,
+        CAST(sqlc.narg('hm')::text AS numeric), sqlc.narg('fuelman')::text,
+        CASE WHEN sqlc.narg('lon')::float8 IS NOT NULL AND sqlc.narg('lat')::float8 IS NOT NULL
+             THEN ST_SetSRID(ST_MakePoint(sqlc.narg('lon')::float8, sqlc.narg('lat')::float8), 4326) END,
+        CAST(sqlc.narg('consumed')::text AS numeric), CAST(sqlc.narg('deviation')::text AS numeric))
+ON CONFLICT (unit_id, ts) DO NOTHING
+RETURNING id;
+
 -- name: WorkerShiftRitase :many
 SELECT unit_id, count(*)::int AS n FROM cycle
 WHERE shift_date = @shift_date AND shift_code = @shift_code AND status = 'valid' GROUP BY unit_id;

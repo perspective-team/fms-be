@@ -146,7 +146,34 @@ func (p *Processor) applyOps(ctx context.Context, e realtime.Ops) error {
 	if done, err := p.applyReload(ctx, e); done {
 		return err
 	}
-	return nil // remaining types: Task 17 (ops path); unknown ones are ignored like order_created
+	p.applyUnitOps(e, ts)
+	return nil // order_created and unknown types are ignored
+}
+
+// applyUnitOps handles the unit and site events (W:processor.ts:777-885).
+func (p *Processor) applyUnitOps(e realtime.Ops, ts int64) {
+	switch v := e.(type) {
+	case realtime.OpsStatusSet:
+		p.setOpStatus(v.UnitID, mining.UnitStatus(v.Status), v.ReasonCode, v.Source, ts)
+	case realtime.OpsBreakdownReported:
+		p.onBreakdown(v, ts)
+	case realtime.OpsBreakdownUpdated:
+		p.onBreakdownUpdated(v, ts)
+	case realtime.OpsFleetAssigned:
+		p.onFleetAssigned(v)
+	case realtime.OpsRefuelRecorded:
+		p.onRefuel(v, ts)
+	case realtime.OpsOrderAcked:
+		p.onOrderAcked(v, ts)
+	case realtime.OpsOperatorSession:
+		p.onOperatorSession(v)
+	case realtime.OpsSimOperatorSession:
+		p.onSimSession(v, ts)
+	case realtime.OpsSessionHMFilled:
+		p.onSessionHMFilled(v, ts)
+	case realtime.OpsWeatherChanged:
+		p.onWeather(v, ts)
+	}
 }
 
 // applyDispatchReload handles the reload and evaluation events that involve dispatch (W:processor.ts:846-860).

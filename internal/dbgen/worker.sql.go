@@ -12,6 +12,22 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/pgnum"
 )
 
+const workerBreakdownCategory = `-- name: WorkerBreakdownCategory :one
+SELECT name, safety_alert FROM breakdown_category WHERE code = $1
+`
+
+type WorkerBreakdownCategoryRow struct {
+	Name        string
+	SafetyAlert bool
+}
+
+func (q *Queries) WorkerBreakdownCategory(ctx context.Context, code string) (WorkerBreakdownCategoryRow, error) {
+	row := q.db.QueryRow(ctx, workerBreakdownCategory, code)
+	var i WorkerBreakdownCategoryRow
+	err := row.Scan(&i.Name, &i.SafetyAlert)
+	return i, err
+}
+
 const workerBreakdownEngine = `-- name: WorkerBreakdownEngine :exec
 UPDATE breakdown SET engine_seconds = $1::integer
 WHERE unit_id = $2 AND status <> 'resolved'
@@ -24,6 +40,27 @@ type WorkerBreakdownEngineParams struct {
 
 func (q *Queries) WorkerBreakdownEngine(ctx context.Context, arg WorkerBreakdownEngineParams) error {
 	_, err := q.db.Exec(ctx, workerBreakdownEngine, arg.EngineSeconds, arg.UnitID)
+	return err
+}
+
+const workerBreakdownStage = `-- name: WorkerBreakdownStage :exec
+
+UPDATE breakdown SET status = $1::text,
+       mechanic_arrived_at = CASE WHEN $1::text = 'in_repair' THEN coalesce(mechanic_arrived_at, $2::timestamptz) ELSE mechanic_arrived_at END,
+       acknowledged_at = coalesce(acknowledged_at, $2::timestamptz)
+WHERE id = $3 AND status <> 'resolved'
+`
+
+type WorkerBreakdownStageParams struct {
+	Status string
+	At     time.Time
+	ID     int64
+}
+
+// Ops path (Task 17). Old text: processor.ts (breakdown-stage :786, weather :878, onBreakdown :1080, onRefuel :1130).
+// numeric columns take the JS number text too; the nullable point is built in SQL like InsertBreakdown.
+func (q *Queries) WorkerBreakdownStage(ctx context.Context, arg WorkerBreakdownStageParams) error {
+	_, err := q.db.Exec(ctx, workerBreakdownStage, arg.Status, arg.At, arg.ID)
 	return err
 }
 
@@ -49,6 +86,15 @@ func (q *Queries) WorkerCloseCycle(ctx context.Context, arg WorkerCloseCyclePara
 		arg.DistanceEmptyM,
 		arg.ID,
 	)
+	return err
+}
+
+const workerEndWeather = `-- name: WorkerEndWeather :exec
+UPDATE weather_log SET ended_at = $1::timestamptz WHERE ended_at IS NULL
+`
+
+func (q *Queries) WorkerEndWeather(ctx context.Context, at time.Time) error {
+	_, err := q.db.Exec(ctx, workerEndWeather, at)
 	return err
 }
 
@@ -205,6 +251,62 @@ func (q *Queries) WorkerInsertOverspeed(ctx context.Context, arg WorkerInsertOve
 	var id int64
 	err := row.Scan(&id)
 	return id, err
+}
+
+const workerInsertRefuel = `-- name: WorkerInsertRefuel :one
+INSERT INTO refuel_event (unit_id, ts, liters, source, hm, fuelman, geom, consumed_since_prev_l, deviation_pct)
+VALUES ($1::text, $2::timestamptz, CAST($3::text AS numeric), $4::text,
+        CAST($5::text AS numeric), $6::text,
+        CASE WHEN $7::float8 IS NOT NULL AND $8::float8 IS NOT NULL
+             THEN ST_SetSRID(ST_MakePoint($7::float8, $8::float8), 4326) END,
+        CAST($9::text AS numeric), CAST($10::text AS numeric))
+ON CONFLICT (unit_id, ts) DO NOTHING
+RETURNING id
+`
+
+type WorkerInsertRefuelParams struct {
+	UnitID    string
+	Ts        time.Time
+	Liters    string
+	Source    string
+	Hm        *string
+	Fuelman   *string
+	Lon       *float64
+	Lat       *float64
+	Consumed  *string
+	Deviation *string
+}
+
+func (q *Queries) WorkerInsertRefuel(ctx context.Context, arg WorkerInsertRefuelParams) (int64, error) {
+	row := q.db.QueryRow(ctx, workerInsertRefuel,
+		arg.UnitID,
+		arg.Ts,
+		arg.Liters,
+		arg.Source,
+		arg.Hm,
+		arg.Fuelman,
+		arg.Lon,
+		arg.Lat,
+		arg.Consumed,
+		arg.Deviation,
+	)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
+const workerInsertWeather = `-- name: WorkerInsertWeather :exec
+INSERT INTO weather_log (started_at, condition) VALUES ($1::timestamptz, $2::text)
+`
+
+type WorkerInsertWeatherParams struct {
+	StartedAt time.Time
+	Condition string
+}
+
+func (q *Queries) WorkerInsertWeather(ctx context.Context, arg WorkerInsertWeatherParams) error {
+	_, err := q.db.Exec(ctx, workerInsertWeather, arg.StartedAt, arg.Condition)
+	return err
 }
 
 const workerShiftRitase = `-- name: WorkerShiftRitase :many

@@ -20,7 +20,60 @@ type (
 	cycleRow     = dbgen.WorkerInsertCycleParams
 	overspeedRow = dbgen.WorkerInsertOverspeedParams
 	ritaseRow    = dbgen.WorkerShiftRitaseRow
+	refuelRow    = dbgen.WorkerInsertRefuelParams
+	categoryRow  = dbgen.WorkerBreakdownCategoryRow
 )
+
+// breakdownCategory is nil when the code does not exist (old undefined row).
+func breakdownCategory(ctx context.Context, db dbgen.DBTX, code string) (*categoryRow, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	c, err := dbgen.New(db).WorkerBreakdownCategory(ctx, code)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil //nolint:nilnil // unknown category (old undefined row)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("worker: breakdown category %s: %w", code, err)
+	}
+	return &c, nil
+}
+
+func breakdownStage(ctx context.Context, db dbgen.DBTX, id int64, status string, at time.Time) error {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	if err := dbgen.New(db).WorkerBreakdownStage(ctx, dbgen.WorkerBreakdownStageParams{Status: status, At: at, ID: id}); err != nil {
+		return fmt.Errorf("worker: breakdown %d stage %s: %w", id, status, err)
+	}
+	return nil
+}
+
+// insertRefuel: ok false when the refuel already exists (replayed batch).
+func insertRefuel(ctx context.Context, db dbgen.DBTX, arg refuelRow) (id int64, ok bool, err error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	id, err = dbgen.New(db).WorkerInsertRefuel(ctx, arg)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, false, nil
+	}
+	if err != nil {
+		return 0, false, fmt.Errorf("worker: refuel of %s: %w", arg.UnitID, err)
+	}
+	return id, true, nil
+}
+
+// changeWeather closes the open weather interval and opens the new one.
+func changeWeather(ctx context.Context, db dbgen.DBTX, at time.Time, condition string) error {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	q := dbgen.New(db)
+	if err := q.WorkerEndWeather(ctx, at); err != nil {
+		return fmt.Errorf("worker: end weather: %w", err)
+	}
+	if err := q.WorkerInsertWeather(ctx, dbgen.WorkerInsertWeatherParams{StartedAt: at, Condition: condition}); err != nil {
+		return fmt.Errorf("worker: insert weather: %w", err)
+	}
+	return nil
+}
 
 type simSession struct{ UnitID, OperatorID string }
 
