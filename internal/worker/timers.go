@@ -103,10 +103,14 @@ func (r *runtime) unitsTick(ctx context.Context) {
 	if len(changed) > 0 {
 		if b, err := jsjson.Marshal(realtime.Event{Type: "units", Data: changed}); err == nil {
 			p.Publish(ctx, realtime.ChannelUIEvents, b)
+		} else {
+			r.log.Warn("gagal publikasi posisi", "err", err)
 		}
 	}
 	if b, err := jsjson.Marshal(live); err == nil {
 		p.Set(ctx, realtime.KeyLiveSnapshot, b, 0)
+	} else {
+		r.log.Warn("gagal publikasi posisi", "err", err)
 	}
 	now := r.clk.NowMs()
 	full := now-r.fullAt >= fullRefreshMs
@@ -116,6 +120,7 @@ func (r *runtime) unitsTick(ctx context.Context) {
 	for _, u := range live {
 		b, err := jsjson.Marshal(u)
 		if err != nil {
+			r.log.Warn("gagal publikasi posisi", "unit", u.ID, "err", err)
 			continue
 		}
 		if !full && r.sentLive[u.ID] == string(b) {
@@ -180,7 +185,9 @@ func (r *runtime) closeSessions(ctx context.Context) error {
 		return err
 	}
 	// a failure (DB down) is fine: the jobs stay queued and go with the next batch's flush
-	_ = r.w.Flush(ctx, false)
+	if !r.isLost() {
+		_ = r.w.Flush(ctx, false)
+	}
 	ids := make([]int64, len(closed))
 	for i, c := range closed {
 		ids[i] = c.Session.ID

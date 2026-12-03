@@ -111,8 +111,22 @@ func Run(ctx context.Context, c RunConfig) error {
 		}
 		return fmt.Errorf("worker gagal start: %w", err)
 	}
-	defer r.shutdown(ctx)
-	return r.loop(ctx)
+	err = r.loop(ctx)
+	// after a lost lock the standby owns the DB: the queued jobs are dropped, not flushed
+	if !errors.Is(err, ErrLockLost) {
+		r.shutdown(ctx)
+	}
+	return err
+}
+
+// isLost is a non-blocking check of the lock.
+func (r *runtime) isLost() bool {
+	select {
+	case <-r.lost:
+		return true
+	default:
+		return false
+	}
 }
 
 // startup is W:main.ts:59-97 plus the timers and the cmd:worker subscription.
@@ -262,20 +276,18 @@ func (r *runtime) loop(ctx context.Context) error {
 		case <-r.lost:
 			return ErrLockLost
 		case t := <-r.clk.tasks():
+			if r.isLost() { // select picks at random: the lost lock wins over a due timer
+				return ErrLockLost
+			}
 			t(ctx)
-		case m := <-r.cmds:
-			cmd, ok := r.parseCommand(m)
-			if !ok {
+		case m, open := <-r.cmds:
+			if !open { // the subscription closed on shutdown
+				r.cmds = nil
 				continue
 			}
-			// the old stop(): the running loop iteration finishes before the seed
-			if inflight {
-				if err := r.handle(ctx, <-results); err != nil {
-					return err
-				}
+			if cmd, ok := r.parseCommand(m); ok {
+				return r.command(ctx, cmd, inflight, results)
 			}
-			r.switchSiteProfile(ctx, cmd)
-			return nil
 		case b := <-results:
 			inflight = false
 			if err := r.handle(ctx, b); err != nil {
@@ -290,13 +302,30 @@ func (r *runtime) loop(ctx context.Context) error {
 	}
 }
 
+// command is the old stop() then switchSiteProfile: the running loop iteration finishes before the seed. The wait
+// for that read also ends on shutdown or a lost lock (the reader may stop without sending).
+func (r *runtime) command(ctx context.Context, cmd realtime.WorkerCommand, inflight bool, results <-chan readResult) error {
+	if inflight {
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-r.lost:
+			return ErrLockLost
+		case b := <-results:
+			if err := r.handle(ctx, b); err != nil {
+				return err
+			}
+		}
+	}
+	r.switchSiteProfile(ctx, cmd)
+	return nil
+}
+
 // handle is one loop iteration (W:main.ts:306-424). It returns only fatal errors (lock lost); the rest is logged
 // and retried like the old loop.
 func (r *runtime) handle(ctx context.Context, b readResult) error {
-	select {
-	case <-r.lost:
+	if r.isLost() {
 		return ErrLockLost
-	default:
 	}
 	if b.err != nil {
 		return r.loopError(ctx, b.err)
@@ -339,10 +368,10 @@ func (r *runtime) apply(ctx context.Context, entries []entry, n int) error {
 	// per-event UI publishes only once caught up, not while replaying the warm-up buffer
 	wasLive := r.proc.Live
 	r.proc.Live = r.readID == ">" && n < batchSize/2
-	if r.proc.Live && !wasLive {
+	switched := r.proc.Live && !wasLive
+	if switched {
 		r.log.Debug("worker sudah mengejar data, mode live")
-		r.kpiTick(ctx)
-		r.rollupTick(ctx)
+		r.rollupTick(ctx) // its guard and `now` are sync in W:main.ts:348 (before the batch)
 	}
 	for _, e := range entries {
 		if e.tlm != nil {
@@ -350,6 +379,11 @@ func (r *runtime) apply(ctx context.Context, entries []entry, n int) error {
 		} else if err := r.proc.HandleOps(ctx, e.ops); err != nil {
 			return err
 		}
+	}
+	if switched {
+		// W:main.ts:347 `void kpiTick()` first awaits simNow (:197), so the batch's sync telemetry (:353) is applied
+		// before the KPI is computed, which then overlaps the flush (:360)
+		r.kpiTick(ctx)
 	}
 	r.pt["proc"] += time.Since(start)
 	return nil
@@ -376,6 +410,10 @@ func (r *runtime) commit(ctx context.Context, res []redis.XStream, entries []ent
 	state, err := jsjson.Marshal(r.proc.Snapshot())
 	if err != nil {
 		return r.loopError(ctx, err)
+	}
+	// a standby may already replay these entries: no ACK and no state once the lock is gone
+	if r.isLost() {
+		return ErrLockLost
 	}
 	if err := checkpoint(ctx, r.rdb, state, entries, bad); err != nil {
 		return r.loopError(ctx, err)
@@ -423,6 +461,9 @@ func (r *runtime) flushWithRetry(ctx context.Context) error {
 		if r.cfg.hooks.beforeFlush != nil {
 			r.cfg.hooks.beforeFlush(attempt)
 		}
+		if r.isLost() {
+			return ErrLockLost
+		}
 		err := r.w.Flush(ctx, true)
 		if err == nil {
 			if attempt > 0 {
@@ -436,13 +477,8 @@ func (r *runtime) flushWithRetry(ctx context.Context) error {
 		d := min(flushMaxWait, time.Second<<min(attempt, maxBackoffExp))
 		r.log.Error("DB tidak bisa ditulis, dicoba lagi", "err", err, "attempt", attempt, "retryMs", d.Milliseconds(),
 			"backlog", r.w.Backlog())
-		if !r.wait(ctx, d) {
-			select {
-			case <-r.lost:
-				return ErrLockLost
-			default:
-				return ctx.Err()
-			}
+		if !r.wait(ctx, d) && !r.isLost() {
+			return ctx.Err()
 		}
 	}
 }
