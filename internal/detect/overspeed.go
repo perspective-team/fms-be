@@ -54,6 +54,9 @@ type Overspeed struct {
 // NewOverspeed returns a detector with the given rules.
 func NewOverspeed(r mining.OverspeedRules) *Overspeed { return &Overspeed{rules: r} }
 
+// SetRules replaces the rules of a running detector (the old detector held the rules object the worker mutates).
+func (d *Overspeed) SetRules(r mining.OverspeedRules) { d.rules = r }
+
 // Active reports a run that already lasts min_duration_s (the overspeed ring on the map).
 func (d *Overspeed) Active() bool {
 	return d.cur != nil && float64(d.cur.last-d.cur.start) >= d.rules.MinDurationS*msPerS

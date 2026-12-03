@@ -9,6 +9,7 @@ import (
 type Ops interface {
 	OpsType() string
 	TSMs() int64
+	RawTS() string
 }
 
 // OpsBase holds the fields every ops event has, in schema order (`...base` then `type`).
@@ -25,6 +26,9 @@ func (b OpsBase) OpsType() string { return b.Type }
 
 // TSMs returns Date.parse(ts) in epoch ms.
 func (b OpsBase) TSMs() int64 { return b.TSEpochMs }
+
+// RawTS returns ts as sent (the worker's dedupe key and some events use the text, not the parsed time).
+func (b OpsBase) RawTS() string { return b.TS }
 
 // OpsStatusSet is `status_set`.
 type OpsStatusSet struct {

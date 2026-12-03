@@ -15,6 +15,7 @@ import (
 	"bytes"
 	"cmp"
 	"encoding/json"
+	"errors"
 	"math"
 	"slices"
 	"strconv"
@@ -104,10 +105,14 @@ func TimeMs(ms int64) Time { return Time(time.UnixMilli(ms)) }
 
 // MarshalJSON implements json.Marshaler.
 func (t Time) MarshalJSON() ([]byte, error) {
+	return strconv.AppendQuote(nil, ISO(time.Time(t))), nil
+}
+
+// ISO is JS Date#toISOString: UTC, exactly three millisecond digits, Z.
+func ISO(t time.Time) string {
 	// UnixMilli floors (the nanosecond part is never negative); equal to JS Date for every instant
 	// from 1970 on, the only ones the worker publishes.
-	ms := time.Time(t).UnixMilli()
-	return strconv.AppendQuote(nil, time.UnixMilli(ms).UTC().Format("2006-01-02T15:04:05.000Z")), nil
+	return time.UnixMilli(t.UnixMilli()).UTC().Format("2006-01-02T15:04:05.000Z")
 }
 
 // Object is a string-keyed map that encodes its keys in JavaScript property order: canonical
@@ -149,6 +154,34 @@ func arrayIndex(key string) (uint64, bool) {
 		return 0, false
 	}
 	return n, true
+}
+
+// UnmarshalJSON reads an object keeping the key order of the text (JSON.parse insertion order).
+func (o *Object[V]) UnmarshalJSON(b []byte) error {
+	*o = Object[V]{}
+	dec := json.NewDecoder(bytes.NewReader(b))
+	tok, err := dec.Token()
+	if err != nil {
+		return err
+	}
+	if tok == nil { // null
+		return nil
+	}
+	if tok != json.Delim('{') {
+		return errors.New("jsjson: Object is not a JSON object")
+	}
+	for dec.More() {
+		tok, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		var v V
+		if err := dec.Decode(&v); err != nil {
+			return err
+		}
+		o.Set(tok.(string), v) //nolint:forcetypeassert // object keys are always strings
+	}
+	return nil
 }
 
 // MarshalJSON implements json.Marshaler.

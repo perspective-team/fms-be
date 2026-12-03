@@ -152,4 +152,28 @@ func TestTimeMicroseconds(t *testing.T) {
 	if err != nil || string(got) != `"2026-11-05T02:30:00.123Z"` {
 		t.Errorf("got %s, %v", got, err)
 	}
+	if iso := ISO(ts); iso != "2026-11-05T02:30:00.123Z" {
+		t.Errorf("ISO = %s", iso)
+	}
+}
+
+// Object decodes in text order (JSON.parse), so a round trip keeps the bytes; null leaves it empty.
+func TestObjectUnmarshalKeepsOrder(t *testing.T) {
+	const in = `{"5":1,"fatigue":2,"drowsy":3}`
+	var o Object[int]
+	if err := json.Unmarshal([]byte(in), &o); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(o.Keys(), []string{"5", "fatigue", "drowsy"}) {
+		t.Errorf("Keys = %v", o.Keys())
+	}
+	if got, err := Marshal(o); err != nil || string(got) != in {
+		t.Errorf("round trip = %s, %v", got, err)
+	}
+	if err := json.Unmarshal([]byte(`null`), &o); err != nil || len(o.Keys()) != 0 {
+		t.Errorf("null: %v %v", o.Keys(), err)
+	}
+	if err := json.Unmarshal([]byte(`[1]`), &o); err == nil {
+		t.Error("array accepted")
+	}
 }

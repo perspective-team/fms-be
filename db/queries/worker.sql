@@ -1,0 +1,43 @@
+-- Old text: apps/worker/src/processor.ts (handleZones :596, cycle-close :485, handleCycle :673, handleOverspeed :713,
+-- addBreakdownEngine :1061, loadRitase :1251). Only the placeholders changed, plus: real columns take the JS number text
+-- (`CAST(... ::text AS real)`) the old driver sent, so Postgres rounds the same decimal text to float4 (a float64 sent as float4
+-- would round twice), and the nullable path goes through the strict ST_GeomFromText instead of a JS-chosen fragment.
+
+-- name: WorkerInsertGeofenceEvent :exec
+INSERT INTO geofence_event (unit_id, geofence_id, entered_at, exited_at, dwell_s, max_speed_kmh)
+VALUES (@unit_id, @geofence_id, @entered_at, @exited_at, @dwell_s, CAST(sqlc.arg('max_speed_kmh')::text AS real))
+ON CONFLICT (unit_id, geofence_id, entered_at) DO NOTHING;
+
+-- name: WorkerCloseCycle :exec
+UPDATE cycle SET cycle_end_at = @cycle_end_at::timestamptz, return_s = @return_s::integer, total_s = @total_s::integer,
+                 distance_empty_m = @distance_empty_m::integer
+WHERE id = @id AND cycle_end_at IS NULL;
+
+-- name: WorkerInsertCycle :one
+INSERT INTO cycle (unit_id, operator_id, loader_unit_id, fleet_id, material_code, load_geofence_id, dump_geofence_id,
+                   shift_date, shift_code, queue_load_at, load_start_at, load_end_at, dump_arrive_at, dump_start_at,
+                   dump_end_at, queue_load_s, load_s, haul_s, queue_dump_s, dump_s, payload, payload_source,
+                   distance_loaded_m, status, suspect_reason, source)
+VALUES (@unit_id, @operator_id, @loader_unit_id, @fleet_id, @material_code, @load_geofence_id, @dump_geofence_id,
+        @shift_date, @shift_code, @queue_load_at, @load_start_at, @load_end_at, @dump_arrive_at, @dump_start_at,
+        @dump_end_at, @queue_load_s, @load_s, @haul_s, @queue_dump_s, @dump_s, @payload, @payload_source,
+        @distance_loaded_m, @status, @suspect_reason, 'geofence')
+ON CONFLICT (unit_id, dump_end_at) DO NOTHING
+RETURNING id;
+
+-- name: WorkerInsertOverspeed :one
+INSERT INTO overspeed_event (unit_id, operator_id, started_at, ended_at, duration_s, max_speed_kmh, avg_speed_kmh,
+                             speed_limit_kmh, severity, zone_ref, location_label, geom, path)
+VALUES (@unit_id, @operator_id, @started_at, @ended_at, @duration_s, CAST(sqlc.arg('max_speed_kmh')::text AS real),
+        CAST(sqlc.arg('avg_speed_kmh')::text AS real), @speed_limit_kmh, @severity, @zone_ref, @location_label,
+        ST_SetSRID(ST_MakePoint(@lon::float8, @lat::float8), 4326), ST_GeomFromText(sqlc.narg('path')::text, 4326))
+ON CONFLICT (unit_id, started_at) DO NOTHING
+RETURNING id;
+
+-- name: WorkerBreakdownEngine :exec
+UPDATE breakdown SET engine_seconds = @engine_seconds::integer
+WHERE unit_id = @unit_id AND status <> 'resolved';
+
+-- name: WorkerShiftRitase :many
+SELECT unit_id, count(*)::int AS n FROM cycle
+WHERE shift_date = @shift_date AND shift_code = @shift_code AND status = 'valid' GROUP BY unit_id;

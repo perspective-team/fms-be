@@ -494,3 +494,25 @@ func reportDiffs(t testing.TB, prefix string, diffs []string) {
 		t.Errorf("%s%s", prefix, d)
 	}
 }
+
+// AssignRulesInPlace reaches the idle detector of a unit already seen; SetRules (the TS setRules) does not.
+func TestAssignRulesInPlace(t *testing.T) {
+	run := func(apply func(*Interpreter, Rules)) *detect.IdleSignal {
+		proj := geo.NewProjection(geo.SiteOrigin)
+		it := New(proj, geo.NewGeofenceIndex(proj, nil), nil, pointMap{}, DefaultRules)
+		meta := UnitMeta{ID: "DZ-1", Cls: "pickup"}
+		s := Sample{TS: 1_000, Lon: geo.SiteOrigin[0], Lat: geo.SiteOrigin[1], Ignition: true}
+		it.Process(s, "DZ-1", meta) // idle since 1 s, rule 5 min
+		r := DefaultRules
+		r.Idle.MinMinutes = 1
+		apply(it, r)
+		s.TS = 1_000 + 61_000
+		return it.Process(s, "DZ-1", meta).Idle
+	}
+	if got := run((*Interpreter).AssignRulesInPlace); got == nil || got.Kind != detect.IdleStart {
+		t.Errorf("AssignRulesInPlace: idle = %+v, want idle_start after 1 min", got)
+	}
+	if got := run((*Interpreter).SetRules); got != nil {
+		t.Errorf("SetRules: idle = %+v, want nil (detector keeps 5 min)", got)
+	}
+}

@@ -219,6 +219,17 @@ func (it *Interpreter) SetRoads(roads []RoadSegmentGeo) { it.roads = roads }
 // SetRules replaces the rules. Detectors of units already seen keep the rules they were built with.
 func (it *Interpreter) SetRules(r Rules) { it.rules = r }
 
+// AssignRulesInPlace is what the old worker's rules_changed did (W:context.ts applyOverrides, assignRulesInPlace):
+// the detectors held the site's overspeed and idle rule objects, which were mutated in place, so the detectors of
+// units already seen use the new values at once. The cycle trackers keep theirs (ritase was never reassigned).
+func (it *Interpreter) AssignRulesInPlace(r Rules) {
+	it.rules = r
+	for _, u := range it.units {
+		u.overspeed.SetRules(r.Overspeed)
+		u.idle.SetRules(r.Idle.IdleRules)
+	}
+}
+
 // SetSpeedSigns replaces the speed signs.
 func (it *Interpreter) SetSpeedSigns(signs []geo.SpeedSign) { it.signs = geo.SignsBySegment(signs) }
 

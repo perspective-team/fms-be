@@ -48,6 +48,9 @@ type Idle struct {
 // NewIdle returns a detector with the given rules.
 func NewIdle(r IdleRules) *Idle { return &Idle{rules: r} }
 
+// SetRules replaces the rules of a running detector (the old detector held the rules object the worker mutates).
+func (d *Idle) SetRules(r IdleRules) { d.rules = r }
+
 // IdleSince is the start of a reported idle period, nil otherwise.
 func (d *Idle) IdleSince() *int64 {
 	if !d.reported || d.since == nil {
