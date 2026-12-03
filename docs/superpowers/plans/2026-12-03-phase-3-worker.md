@@ -295,7 +295,7 @@ Depends on Task 2. Runs in parallel with the Go worker tasks; its "new" side sta
 
 - [ ] **Step 1: Unit tests** (`replay_test.go`): `TestShiftDays` (anchor before, after, equal to first clock); `TestShiftValues` (instant with offset keeps its offset text form, date strings move, other strings and numbers untouched, nested objects); `TestChunking` (clock lines never split, chunk clock is the tick of the last entry, `--until` stops); `TestDiffEvents` (byte-equal pass; different key order fails even when values are equal; allowed path differs passes; number `1.0` vs `1` fails); `TestDiffTables` and `TestAllowUnmatchedWarns`.
 - [ ] **Step 2:** Run `go test ./internal/replay/`. Expected: FAIL. Implement. Expected: PASS.
-- [ ] **Step 3: Old side smoke.** `docker compose --profile replay up -d --wait`, then `go run ./cmd/replay run --side old --recording testdata/replay/bka-2026-11-05-DS.stream.ndjson.gz --out parity/out/replay/old-1h --until <first clock + 1h>` twice into two folders, then `go run ./cmd/replay diff` on the two. Expected: 0 diffs (the old side is deterministic under the harness). If not, fix the harness, never the comparison. Report run time, row counts, event counts.
+- [ ] **Step 3: Old side smoke.** `make replay-up` (= `docker compose --profile replay up -d --wait redis-replay-old redis-replay-new`; always name the services, an unnamed `up` from a worktree recreates the shared db container), then `go run ./cmd/replay run --side old --recording testdata/replay/bka-2026-11-05-DS.stream.ndjson.gz --out parity/out/replay/old-1h --until <first clock + 1h>` twice into two folders, then `go run ./cmd/replay diff` on the two. Expected: 0 diffs (the old side is deterministic under the harness). If not, fix the harness, never the comparison. Report run time, row counts, event counts.
 - [ ] **Step 4:** `make check` PASS. Commit `feat(replay): worker replay harness with controlled clock`.
 
 ### Task 14: `kpi`
@@ -377,7 +377,7 @@ Depends on Tasks 14, 15, 16. Runs in parallel with Task 17.
 
 **Files:**
 - Create: `internal/worker/clock.go`, `internal/worker/lock.go`, `internal/worker/stream.go`, `internal/worker/timers.go`, `internal/worker/run.go`, `internal/worker/schedule.go`, `internal/worker/siteprofile.go`, `internal/worker/runtime_test.go`, `cmd/worker/main.go`, `cmd/worker/main_test.go`
-- Modify: `internal/platform/config/config.go` (+test), `.env.example`, `Makefile` (`worker`, `dev` also runs the worker, `replay-data` if Task 2 used a release asset, `replay` = `docker compose --profile replay up -d --wait` then `replay run` old and new and `replay diff`), `Dockerfile` (build and ship `/app/worker`), `internal/seed/seed.go` and `cmd/fmsctl/main.go` (Redis clearing after seed)
+- Modify: `internal/platform/config/config.go` (+test), `.env.example`, `Makefile` (`worker`, `dev` also runs the worker, `replay-data` if Task 2 used a release asset, `replay` = `make replay-up` (named replay services only) then `replay run` old and new and `replay diff`), `Dockerfile` (build and ship `/app/worker`), `internal/seed/seed.go` and `cmd/fmsctl/main.go` (Redis clearing after seed)
 
 **Interfaces:**
 - Consumes: everything above; `realtime.ParseTelemetry`, `realtime.ParseOps`, `realtime.ParseWorkerCommand`, `rollup.*`, `opsession.CloseEndedSim`, `opsession.CloseTimedOut`, `kpi.Computer`, `dispatch.NewWorker`, `seed.Load`.
