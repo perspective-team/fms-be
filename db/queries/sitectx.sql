@@ -1,8 +1,3 @@
--- Old text: apps/worker/src/context.ts (loadUnits, fleet select) and packages/db/src/repo/{site-geo,materials,settings}.ts.
--- The two scalar sub-selects of loadUnits (open fleet assignment, roster A and B) are LEFT JOINs here: at most one
--- row each (unique index fleet_assignment_one_open, primary key of unit_roster), so the rows are the same and sqlc
--- sees the columns as nullable. Casts to float8 are gone: the sqlc overrides already map numeric to float64.
-
 -- name: CtxUnits :many
 SELECT u.id, u.class, u.model_id, m.specs, fa.fleet_id, ra.operator_id AS crew_a, rb.operator_id AS crew_b
 FROM unit u
@@ -46,3 +41,9 @@ FROM geofence ORDER BY id;
 
 -- name: CtxSettings :many
 SELECT key, value FROM site_setting;
+
+-- Old text: apps/worker/src/context.ts (loadUnits, fleet select) and packages/db/src/repo/{site-geo,materials,settings}.ts.
+-- (File note at the end: sqlc would turn a header comment into the doc of the first query.)
+-- The two scalar sub-selects of loadUnits (open fleet assignment, roster A and B) are LEFT JOINs here: at most one
+-- row each (unique index fleet_assignment_one_open, primary key of unit_roster), so the rows are the same and sqlc
+-- sees the columns as nullable. Casts to float8 are gone: the sqlc overrides already map numeric to float64.

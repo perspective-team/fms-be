@@ -133,7 +133,9 @@ func (c *Ctx) ReloadGeofences(ctx context.Context, db dbgen.DBTX) error {
 }
 
 // ReloadRoads re-reads roads, nodes and speed signs, then rebuilds the locator and the dump points.
-// Everything is read and built first: when something fails the context is left as it was.
+// Like the old reloadRoads, Roads and Signs are replaced before the locator is built: when the build fails (no active
+// HR-01 segment) the error is returned and the new Roads and Signs stay, with the old Locator, Nodes and DumpPoints.
+// A failed read changes nothing.
 func (c *Ctx) ReloadRoads(ctx context.Context, db dbgen.DBTX) error {
 	roads, err := loadRoads(ctx, db)
 	if err != nil {
@@ -147,11 +149,12 @@ func (c *Ctx) ReloadRoads(ctx context.Context, db dbgen.DBTX) error {
 	if err != nil {
 		return err
 	}
+	c.Roads, c.Signs = roads, signs
 	loc, err := buildLocator(roads, nodes, c.GeofenceRows)
 	if err != nil {
 		return err
 	}
-	c.Roads, c.Signs, c.Locator = roads, signs, loc
+	c.Locator = loc
 	c.Nodes.Clear()
 	for _, n := range nodes {
 		c.Nodes.Set(n.ID, c.Proj.ToXY(n.Coordinates[0], n.Coordinates[1]))
@@ -170,7 +173,8 @@ var siteProfiles = []string{"bka", "wbn"}
 func ActiveProfile(ctx context.Context, db dbgen.DBTX, env string) (string, error) {
 	if e := strings.TrimSpace(env); e != "" {
 		if !slices.Contains(siteProfiles, e) {
-			return "", fmt.Errorf("SITE_PROFILE %q tidak dikenal. Pilihan: %s", e, strings.Join(siteProfiles, ", "))
+			// the old message word for word: the trimmed value is not escaped, a full stop ends it
+			return "", fmt.Errorf(`SITE_PROFILE "%s" tidak dikenal. Pilihan: %s.`, e, strings.Join(siteProfiles, ", ")) //nolint:staticcheck // ST1005
 		}
 		return e, nil
 	}

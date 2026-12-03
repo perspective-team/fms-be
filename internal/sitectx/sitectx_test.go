@@ -187,8 +187,10 @@ func TestActiveProfileEnv(t *testing.T) {
 			t.Errorf("ActiveProfile(%q) = %q, %v", env, got, err)
 		}
 	}
-	if _, err := ActiveProfile(t.Context(), nil, "nikel"); err == nil || !strings.Contains(err.Error(), `"nikel" tidak dikenal`) {
-		t.Errorf("unknown env: %v", err)
+	// byte-identical to resolveSiteProfileId (S:site-profile.ts), the env is trimmed and not escaped
+	_, err := ActiveProfile(t.Context(), nil, " ni\"kel ")
+	if want := `SITE_PROFILE "ni"kel" tidak dikenal. Pilihan: bka, wbn.`; err == nil || err.Error() != want {
+		t.Errorf("unknown env: %v, want %s", err, want)
 	}
 }
 
@@ -266,6 +268,7 @@ func TestWithBkaFixture(t *testing.T) {
 	t.Run("ReloadKeepsIdentity", func(t *testing.T) { testReloadKeepsIdentity(t, pool) })
 	t.Run("ReloadMaterials", func(t *testing.T) { testReloadMaterials(t, pool) })
 	t.Run("ReloadRoads", func(t *testing.T) { testReloadRoads(t, pool) })
+	t.Run("ReloadRoadsPartial", func(t *testing.T) { testReloadRoadsPartial(t, pool) })
 	t.Run("ReloadSigns", func(t *testing.T) { testReloadSigns(t, pool) })
 	t.Run("ReloadGeofences", func(t *testing.T) { testReloadGeofences(t, pool) })
 	t.Run("ReloadRules", func(t *testing.T) { testReloadRules(t, pool) })
@@ -580,6 +583,35 @@ func describedSegment(c *Ctx) string {
 		return *s
 	}
 	return ""
+}
+
+// A failing locator build leaves the new Roads and Signs with the old locator, nodes and dump points (dev context.ts
+// set the interpreter roads and signs before createLocator could throw).
+func testReloadRoadsPartial(t *testing.T, pool *pgxpool.Pool) {
+	tx := begin(t, pool)
+	c, err := Load(t.Context(), tx, "bka")
+	if err != nil {
+		t.Fatal(err)
+	}
+	loc, nodes, dumps := c.Locator, keys(c.Nodes), keys(c.DumpPoints)
+	exec(t, tx, "UPDATE road_segment SET is_active = false WHERE road_code = 'HR-01'")
+	exec(t, tx, `INSERT INTO road_node (id, kind, name, source, geom)
+		VALUES ('N-903', 'junction', 'Uji C', 'editor', ST_SetSRID(ST_MakePoint(116.8564, -0.6345), 4326))`)
+	exec(t, tx, `INSERT INTO road_point (id, kind, segment_id, offset_m, direction, sign_type, speed_limit_kmh, geom)
+		SELECT 'RS-T7', 'sign', id, 10, 'both', 'speed_limit', 15, ST_LineInterpolatePoint(geom, 0.1)
+		FROM road_segment WHERE road_code <> 'HR-01' AND is_active ORDER BY id LIMIT 1`)
+	if err := c.ReloadRoads(t.Context(), tx); err == nil {
+		t.Fatal("ReloadRoads without an active HR-01 segment must fail")
+	}
+	if i := slices.IndexFunc(c.Roads, func(r RoadRow) bool { return r.RoadCode == "HR-01" && !r.IsActive }); i < 0 {
+		t.Error("Roads were not replaced by the new ones")
+	}
+	if !slices.ContainsFunc(c.Signs, func(s geo.SpeedSign) bool { return s.ID == "RS-T7" }) {
+		t.Error("Signs were not replaced by the new ones")
+	}
+	if c.Locator != loc || !slices.Equal(keys(c.Nodes), nodes) || !slices.Equal(keys(c.DumpPoints), dumps) {
+		t.Error("Locator, Nodes or DumpPoints changed although the locator build failed")
+	}
 }
 
 func testReloadSigns(t *testing.T, pool *pgxpool.Pool) {

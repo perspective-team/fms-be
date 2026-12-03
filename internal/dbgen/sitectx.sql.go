@@ -342,7 +342,6 @@ func (q *Queries) CtxSpeedSigns(ctx context.Context) ([]CtxSpeedSignsRow, error)
 }
 
 const ctxUnits = `-- name: CtxUnits :many
-
 SELECT u.id, u.class, u.model_id, m.specs, fa.fleet_id, ra.operator_id AS crew_a, rb.operator_id AS crew_b
 FROM unit u
 JOIN equipment_model m ON m.id = u.model_id
@@ -362,10 +361,6 @@ type CtxUnitsRow struct {
 	CrewB   *string
 }
 
-// Old text: apps/worker/src/context.ts (loadUnits, fleet select) and packages/db/src/repo/{site-geo,materials,settings}.ts.
-// The two scalar sub-selects of loadUnits (open fleet assignment, roster A and B) are LEFT JOINs here: at most one
-// row each (unique index fleet_assignment_one_open, primary key of unit_roster), so the rows are the same and sqlc
-// sees the columns as nullable. Casts to float8 are gone: the sqlc overrides already map numeric to float64.
 func (q *Queries) CtxUnits(ctx context.Context) ([]CtxUnitsRow, error) {
 	rows, err := q.db.Query(ctx, ctxUnits)
 	if err != nil {
