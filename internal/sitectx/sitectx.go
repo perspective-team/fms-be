@@ -8,6 +8,7 @@ package sitectx
 
 import (
 	"cmp"
+	"encoding/json"
 	"log/slog"
 	"slices"
 	"strings"
@@ -33,6 +34,8 @@ type UnitSpecs struct {
 	Payload       map[string]float64 `json:"payload"`
 	PayloadSource string             `json:"payload_source"` // plm, weighbridge or nominal
 	Fuel          *FuelSpec          `json:"fuel"`
+	// Passes is `specs.passes` of a loader (bucket passes per truck model), kept raw: dispatch reads its keys.
+	Passes json.RawMessage `json:"passes"`
 }
 
 // UnitInfo is an active unit with its model (W:context.ts:41).

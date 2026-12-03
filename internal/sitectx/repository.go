@@ -47,7 +47,7 @@ func Load(ctx context.Context, db dbgen.DBTX, profile string) (*Ctx, error) {
 	if err := c.ReloadUnits(ctx, db); err != nil {
 		return nil, err
 	}
-	fleets, err := loadFleets(ctx, db)
+	fleets, err := LoadFleets(ctx, db)
 	if err != nil {
 		return nil, err
 	}
@@ -227,7 +227,8 @@ func loadUnits(ctx context.Context, db dbgen.DBTX, initial map[string]siteconfig
 	return out, nil
 }
 
-func loadFleets(ctx context.Context, db dbgen.DBTX) ([]FleetInfo, error) {
+// LoadFleets reads every fleet by id (also what the dispatch reload of W:dispatch.ts:153 selects).
+func LoadFleets(ctx context.Context, db dbgen.DBTX) ([]FleetInfo, error) {
 	rows, err := dbgen.New(db).CtxFleets(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("sitectx: fleets: %w", err)
