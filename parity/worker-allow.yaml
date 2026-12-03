@@ -1,0 +1,19 @@
+# Allowed differences for `go run ./cmd/replay diff` (old TypeScript worker vs new Go worker).
+# Paths are dot separated, `*` matches one key or array index. Every entry needs a reason, and every entry
+# after this first list is approved by Abel (DESIGN 9.3).
+#
+# Start list: the now()-filled columns of the compared tables that the worker does not set itself, from
+#   SELECT table_name, column_name FROM information_schema.columns
+#   WHERE column_default LIKE '%now()%'
+# (alert.created_at, alert_activity.ts, dispatch_order.created_at, dispatch_suggestion.created_at,
+# audit_log.ts). The worker sets alert.created_at and alert_activity.ts (packages/db repo/alerts.ts) and
+# dispatch_suggestion.created_at (apps/worker dispatch.ts), so those must match.
+tables:
+  - table: audit_log
+    column: ts
+    reason: the worker's only audit_log insert (site-profile.ts, profile switch) leaves ts to now(), the database wall clock
+  - table: dispatch_order
+    column: created_at
+    reason: the worker never inserts dispatch_order; a row without created_at would get now(), the database wall clock
+events: []
+redis: []
