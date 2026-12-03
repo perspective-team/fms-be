@@ -7,10 +7,27 @@ package dbgen
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 
 	"github.com/perspective-team/fms-be/internal/platform/pgnum"
 )
+
+const workerAuditSiteProfile = `-- name: WorkerAuditSiteProfile :exec
+INSERT INTO audit_log (actor, action, entity, entity_id, data)
+VALUES ($1, 'site_profile_switch', 'site_profile', $2, $3)
+`
+
+type WorkerAuditSiteProfileParams struct {
+	Actor    *string
+	EntityID *string
+	Data     json.RawMessage
+}
+
+func (q *Queries) WorkerAuditSiteProfile(ctx context.Context, arg WorkerAuditSiteProfileParams) error {
+	_, err := q.db.Exec(ctx, workerAuditSiteProfile, arg.Actor, arg.EntityID, arg.Data)
+	return err
+}
 
 const workerBreakdownEngine = `-- name: WorkerBreakdownEngine :exec
 UPDATE breakdown SET engine_seconds = $1::integer
@@ -232,6 +249,56 @@ func (q *Queries) WorkerShiftRitase(ctx context.Context, arg WorkerShiftRitasePa
 	for rows.Next() {
 		var i WorkerShiftRitaseRow
 		if err := rows.Scan(&i.UnitID, &i.N); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const workerShiftSchedule = `-- name: WorkerShiftSchedule :many
+SELECT CASE WHEN isfinite(effective_from) THEN effective_from END AS effective_from,
+       transition_start,
+       to_char(ds_start, 'HH24:MI')::text AS ds_start,
+       to_char(ns_start, 'HH24:MI')::text AS ns_start,
+       to_char(ds_ishoma_start, 'HH24:MI')::text AS ds_ishoma_start,
+       to_char(ns_ishoma_start, 'HH24:MI')::text AS ns_ishoma_start
+FROM shift_schedule
+WHERE cancelled_at IS NULL
+ORDER BY shift_schedule.effective_from
+`
+
+type WorkerShiftScheduleRow struct {
+	EffectiveFrom   interface{}
+	TransitionStart *time.Time
+	DsStart         string
+	NsStart         string
+	DsIshomaStart   string
+	NsIshomaStart   string
+}
+
+// Runtime (Task 18): packages/db/src/repo/shift-schedule.ts loadShiftSchedule (-infinity comes back as NULL) and the
+// audit insert of apps/worker/src/site-profile.ts.
+func (q *Queries) WorkerShiftSchedule(ctx context.Context) ([]WorkerShiftScheduleRow, error) {
+	rows, err := q.db.Query(ctx, workerShiftSchedule)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []WorkerShiftScheduleRow
+	for rows.Next() {
+		var i WorkerShiftScheduleRow
+		if err := rows.Scan(
+			&i.EffectiveFrom,
+			&i.TransitionStart,
+			&i.DsStart,
+			&i.NsStart,
+			&i.DsIshomaStart,
+			&i.NsIshomaStart,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
