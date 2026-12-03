@@ -23,6 +23,7 @@ const (
 	redisFile     = "redis.ndjson"
 	EventsFile    = "events.ndjson"
 	telemetryName = "telemetry"
+	otherName     = "other_tables"
 	dirPerm       = 0o750
 	filePerm      = 0o640
 	scanCount     = 1000
@@ -87,11 +88,46 @@ func Snapshot(ctx context.Context, conn *pgx.Conn, rdb *redis.Client, out string
 		return nil, err
 	}
 	rows[telemetryName] = n
+	if rows[otherName], err = otherTables(ctx, conn, filepath.Join(dir, otherName+".tsv")); err != nil {
+		return nil, err
+	}
 	kvs, err := redisValues(ctx, rdb)
 	if err != nil {
 		return nil, err
 	}
 	return rows, writeNDJSON(filepath.Join(out, redisFile), kvs)
+}
+
+// otherTables is the safety net: row count and SHA-256 of the sorted rows of every other table in schema public
+// (River tables and schema_migrations excluded), one line per table. It returns the number of tables.
+func otherTables(ctx context.Context, conn *pgx.Conn, path string) (int, error) {
+	skip := []string{telemetryName}
+	for _, t := range Compared {
+		skip = append(skip, t.Table)
+	}
+	r, err := conn.Query(ctx, `SELECT tablename FROM pg_tables WHERE schemaname = 'public'
+		AND tablename <> 'schema_migrations' AND tablename NOT LIKE 'river\_%' AND NOT tablename = ANY($1)
+		ORDER BY tablename COLLATE "C"`, skip)
+	if err != nil {
+		return 0, err
+	}
+	tables, err := pgx.CollectRows(r, pgx.RowTo[string])
+	if err != nil {
+		return 0, err
+	}
+	var b strings.Builder
+	b.WriteString("table\trows\tsha256\n")
+	for _, t := range tables {
+		var n int64
+		var sum string
+		q := `SELECT count(*), encode(sha256(convert_to(coalesce(string_agg(r::text, E'\n' ORDER BY r::text COLLATE "C"), ''),
+			'UTF8')), 'hex') FROM ` + pgx.Identifier{t}.Sanitize() + " r"
+		if err := conn.QueryRow(ctx, q).Scan(&n, &sum); err != nil {
+			return 0, fmt.Errorf("hash %s: %w", t, err)
+		}
+		fmt.Fprintf(&b, "%s\t%d\t%s\n", t, n, sum)
+	}
+	return len(tables), os.WriteFile(path, []byte(b.String()), filePerm)
 }
 
 func columns(ctx context.Context, conn *pgx.Conn, table string) ([]string, error) {

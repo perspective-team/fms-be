@@ -68,17 +68,19 @@ func ParseAllow(b []byte) (*AllowList, error) {
 		}
 	}
 	for _, e := range a.Events {
-		if e.Type == "" || e.Path == "" || e.Reason == "" {
-			return nil, fmt.Errorf("entri events %+v butuh type, path dan reason", e)
+		if e.Type == "" || badPath(e.Path) || e.Reason == "" {
+			return nil, fmt.Errorf("entri events %+v butuh type, path (tanpa segmen kosong) dan reason", e)
 		}
 	}
 	for _, e := range a.Redis {
-		if e.Key == "" || e.Path == "" || e.Reason == "" {
-			return nil, fmt.Errorf("entri redis %+v butuh key, path dan reason", e)
+		if e.Key == "" || badPath(e.Path) || e.Reason == "" {
+			return nil, fmt.Errorf("entri redis %+v butuh key, path (tanpa segmen kosong) dan reason", e)
 		}
 	}
 	return &a, nil
 }
+
+func badPath(p string) bool { return slices.Contains(strings.Split(p, pathSep), "") }
 
 // Differ compares snapshots and remembers which allow entries excused a difference.
 type Differ struct {
@@ -261,15 +263,22 @@ func (d *Differ) redisEqual(key, a, b string) bool {
 	if key != realtime.KeyWorkerState {
 		return len(pats) > 0 && d.maskedEqual("r", a, b, pats, idx)
 	}
-	va, errA := decodeLoose(a, pats)
-	vb, errB := decodeLoose(b, pats)
-	if errA != nil || errB != nil || !reflect.DeepEqual(va, vb) {
+	if !looseEqual(a, b, pats) {
 		return false
 	}
-	for _, k := range idx {
-		d.used["r"+strconv.Itoa(k)] = true
+	// an entry is used only when the values differ without it
+	for i, k := range idx {
+		if !looseEqual(a, b, slices.Delete(slices.Clone(pats), i, i+1)) {
+			d.used["r"+strconv.Itoa(k)] = true
+		}
 	}
 	return true
+}
+
+func looseEqual(a, b string, pats []string) bool {
+	va, errA := decodeLoose(a, pats)
+	vb, errB := decodeLoose(b, pats)
+	return errA == nil && errB == nil && reflect.DeepEqual(va, vb)
 }
 
 // decodeLoose decodes with UseNumber and drops null members and the allowed paths.
@@ -314,6 +323,9 @@ func join(p, seg string) string {
 }
 
 func matchPath(pat, p string) bool {
+	if p == "" {
+		return false // the root (a whole payload) is never allowed to differ
+	}
 	ps, xs := strings.Split(pat, pathSep), strings.Split(p, pathSep)
 	if len(ps) != len(xs) {
 		return false
@@ -427,7 +439,7 @@ func DiffDirs(oldDir, newDir string, d *Differ) (Summary, error) {
 	for _, t := range Compared {
 		names = append(names, t.Table)
 	}
-	for _, name := range append(names, telemetryName) {
+	for _, name := range append(names, telemetryName, otherName) {
 		o, err := os.ReadFile(filepath.Join(oldDir, tablesDir, name+".tsv")) //nolint:gosec // snapshot folder
 		if err != nil {
 			return s, err

@@ -30,19 +30,18 @@ const (
 	exitUsage    = 2
 	minArgs      = 2
 	dirArgs      = 2
-	sideOld      = "old"
-	sideNew      = "new"
+	sideOld      = replay.SideOld
+	sideNew      = replay.SideNew
 	defaultPG    = "postgres://fms:fms_dev_pw@127.0.0.1:5442/postgres?sslmode=disable" //nolint:gosec // local compose dev password, same as .env.example
-	usage        = "usage:\n  replay run --side old|new --recording <stream file> --out <dir> [--chunk 500] [--until <ISO>]\n  replay diff <oldDir> <newDir> [--allow parity/worker-allow.yaml] [--report <md>]\n"
+	usage        = "usage:\n  replay run --side old|new --recording <stream file> --out <dir> [--chunk 500] [--until <ISO>] [--keep]\n  replay diff <oldDir> <newDir> [--allow parity/worker-allow.yaml] [--report <md>]\n"
 	scratchBase  = "fms_replay_"
 	defaultChunk = 500
+	// live:unit:* keys use EX 300 in real seconds and are rewritten once per 60 sim seconds; a slower step
+	// could let them expire before the snapshot
+	maxStep = 250 * time.Second
 )
 
-var (
-	// The old demo stack; the harness never talks to it.
-	forbiddenPorts = []string{"5433", "6380"}
-	errUsage       = errors.New("argumen tidak valid")
-)
+var errUsage = errors.New("argumen tidak valid")
 
 func main() {
 	if len(os.Args) < minArgs {
@@ -75,6 +74,7 @@ func main() {
 type runOpts struct {
 	side, recording, out, until, old, ref, pg, redis, fixtures string
 	chunk                                                      int
+	keep                                                       bool
 }
 
 func parseRun(args []string) (runOpts, error) {
@@ -88,29 +88,20 @@ func parseRun(args []string) (runOpts, error) {
 	fs.StringVar(&o.old, "old", "../perspective-fms", "path of the old repo (side old)")
 	fs.StringVar(&o.ref, "ref", "dev", "git ref of the old repo (side old)")
 	fs.StringVar(&o.pg, "pg", defaultPG, "admin URL of the compose Postgres (the scratch database is created next to it)")
-	fs.StringVar(&o.redis, "redis", "", "replay Redis URL (default redis://127.0.0.1:6391/0 old, :6392 new)")
+	fs.StringVar(&o.redis, "redis", "", "replay Redis URL (default redis://127.0.0.1:6391/0 old, :6392 new, or REPLAY_OLD/NEW_REDIS_PORT)")
 	fs.StringVar(&o.fixtures, "fixtures", "db/fixtures", "fixture folder")
+	fs.BoolVar(&o.keep, "keep", false, "keep the old worker's extract dir in $TMPDIR (side old)")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
-	if (o.side != sideOld && o.side != sideNew) || o.recording == "" || o.out == "" || o.chunk < 1 || fs.NArg() > 0 {
+	if o.recording == "" || o.out == "" || fs.NArg() > 0 {
 		return o, errUsage
 	}
 	if o.redis == "" {
-		o.redis = map[string]string{sideOld: "redis://127.0.0.1:6391/0", sideNew: "redis://127.0.0.1:6392/0"}[o.side]
+		o.redis = replay.DefaultRedisURL(o.side, os.Getenv)
 	}
-	for _, u := range []string{o.pg, o.redis} {
-		p, err := url.Parse(u)
-		if err != nil {
-			return o, fmt.Errorf("URL tidak valid: %w", err)
-		}
-		for _, bad := range forbiddenPorts {
-			if p.Port() == bad {
-				return o, fmt.Errorf("menolak port %s: itu stack demo lama", bad)
-			}
-		}
-	}
-	return o, nil
+	// DROP DATABASE ... WITH (FORCE) and FLUSHALL follow: only local scratch targets pass
+	return o, replay.CheckRun(o.side, o.pg, o.redis, o.chunk, os.Getenv)
 }
 
 // harness holds what one run needs.
@@ -306,7 +297,11 @@ func (h *harness) startWorker(ctx context.Context, start time.Time) (*replay.Cap
 	env := []string{"DATABASE_URL=" + dbURL, "REDIS_URL=" + h.o.redis}
 	var cmd *exec.Cmd
 	if h.o.side == sideOld {
-		cmd = exec.CommandContext(ctx, "tools/replay/oldworker.sh", h.o.old, h.o.ref) //nolint:gosec // flags of the developer running the tool, no shell
+		args := []string{h.o.old, h.o.ref}
+		if h.o.keep {
+			args = append(args, "--keep")
+		}
+		cmd = exec.CommandContext(ctx, "tools/replay/oldworker.sh", args...) //nolint:gosec // flags of the developer running the tool, no shell
 		cmd.Env = append([]string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME"), "TMPDIR=" + os.TempDir()}, env...)
 	} else {
 		cmd = exec.CommandContext(ctx, "go", "run", "./cmd/worker", "--clock", "manual")
@@ -356,6 +351,7 @@ func (h *harness) feedAll(ctx context.Context, rd *replay.Reader, tick replay.Ti
 }
 
 func (h *harness) feedChunk(ctx context.Context, c replay.Chunk, clockMs int64) error {
+	began := time.Now()
 	h.chunks++
 	h.entries += len(c.Entries)
 	if err := h.feeder.SetClock(ctx, c.Clock); err != nil {
@@ -373,7 +369,23 @@ func (h *harness) feedChunk(ctx context.Context, c replay.Chunk, clockMs int64) 
 	if err := h.worker.Advance(clockMs - h.worker.Wall); err != nil {
 		return err
 	}
-	return h.quiesce(ctx)
+	if h.o.side == sideOld {
+		// the timer callbacks only queued writer jobs; the next full loop iteration flushes them
+		calls, err := replay.ReadGroupCalls(ctx, h.rdb)
+		if err != nil {
+			return err
+		}
+		if err := replay.LoopPassed(ctx, h.rdb, calls, h.worker.Alive); err != nil {
+			return err
+		}
+	}
+	if err := h.quiesce(ctx); err != nil {
+		return err
+	}
+	if took := time.Since(began); took > maxStep {
+		return fmt.Errorf("satu langkah butuh %s (> %s): live:unit:* pakai EX 300 detik jam asli, bisa kedaluwarsa dan snapshot tidak bisa dipercaya. Kurangi beban mesin lalu ulangi", took.Round(time.Second), maxStep)
+	}
+	return nil
 }
 
 func diff(args []string) error {

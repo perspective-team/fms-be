@@ -31,7 +31,7 @@ services:
       retries: 20
 
   # Worker replay (cmd/replay): one Redis per side, because pub/sub is not scoped by database number.
-  # Start only these two: docker compose --profile replay up -d --wait redis-replay-old redis-replay-new
+  # Start only these two: make replay-up (a bare `--profile replay up` also ups db and redis, and from a worktree recreates them)
   redis-replay-old:
     image: redis:8.4-alpine
     profiles: [replay]

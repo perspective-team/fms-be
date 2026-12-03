@@ -3,8 +3,9 @@
 // setTimeout stays real (backoff, shutdown). No dependency.
 //
 // Protocol (internal/replay/clockctl.go): env REPLAY_WALL_START_MS fixes the wall clock at start. The harness
-// writes `advance <ms>` on fd 3; the clock moves forward, every due interval callback fires in due-time order
-// (ties in registration order, like Node) with Date.now() at its due time, then `ok <wallMs>` goes to fd 4.
+// writes `advance <ms>` on fd 3; the clock steps to each due instant up to now+ms (earliest first, ties in
+// registration order), runs that callback (awaiting a returned thenable), then sets now+ms and writes
+// `ok <wallMs>` to fd 4.
 import { writeSync } from 'node:fs'
 import { Socket } from 'node:net'
 import { createInterface } from 'node:readline'
@@ -62,7 +63,10 @@ globalThis.clearInterval = ((h: unknown) => {
   else realClearInterval(h as NodeJS.Timeout)
 }) as typeof clearInterval
 
-function advance(ms: number): void {
+// Steps the clock to each due instant in turn; a callback that returns a thenable is awaited before the next
+// one, so callbacks never overlap. (The old worker's callbacks return undefined: their async work is waited
+// for by the harness's loop and quiet checks, not here.)
+async function advance(ms: number): Promise<void> {
   const target = now + ms
   for (;;) {
     let next: Timer | undefined
@@ -70,19 +74,30 @@ function advance(ms: number): void {
     if (next === undefined) break
     now = next.due
     next.due = now + next.ms
-    next.fn(...next.args)
+    const r = next.fn(...next.args) as unknown
+    if (r !== null && typeof r === 'object' && typeof (r as PromiseLike<unknown>).then === 'function') await r
   }
   now = target
 }
 
+// one command at a time: lines are queued behind the running advance
+let queue = Promise.resolve()
 const input = new Socket({ fd: 3, readable: true, writable: false })
 input.unref()
 createInterface({ input }).on('line', (line) => {
-  const m = /^advance (\d+)$/.exec(line)
-  if (!m) {
-    writeSync(4, `error perintah tidak dikenal: ${line}\n`)
-    return
-  }
-  advance(Number(m[1]))
-  writeSync(4, `ok ${now}\n`)
+  queue = queue.then(async () => {
+    const m = /^advance (\d+)$/.exec(line)
+    if (!m) {
+      writeSync(4, `error perintah tidak dikenal: ${line}\n`)
+      return
+    }
+    await advance(Number(m[1]))
+    writeSync(4, `ok ${now}\n`)
+  })
+  // a throwing timer callback crashes the process, as it would under real timers
+  queue.catch((err) =>
+    process.nextTick(() => {
+      throw err
+    }),
+  )
 })

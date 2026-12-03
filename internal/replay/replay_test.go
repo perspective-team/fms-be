@@ -224,6 +224,68 @@ func TestDiffRedis(t *testing.T) {
 	}
 }
 
+func TestCheckRun(t *testing.T) {
+	const pg = "postgres://fms:pw@127.0.0.1:5442/postgres?sslmode=disable"
+	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	none := env(nil)
+	cases := []struct {
+		name, side, pg, redis string
+		chunk                 int
+		getenv                func(string) string
+		ok                    bool
+	}{
+		{"old defaults", "old", pg, "redis://127.0.0.1:6391/0", 500, none, true},
+		{"new defaults", "new", pg, "redis://localhost:6392/0", 999, none, true},
+		{"new on the old port", "new", pg, "redis://127.0.0.1:6391/0", 500, none, false},
+		{"dev redis 6390", "old", pg, "redis://127.0.0.1:6390/0", 500, none, false},
+		{"demo redis 6380", "old", pg, "redis://127.0.0.1:6380/0", 500, env(map[string]string{"REPLAY_OLD_REDIS_PORT": "6380"}), false},
+		{"port from env", "old", pg, "redis://127.0.0.1:7001/0", 500, env(map[string]string{"REPLAY_OLD_REDIS_PORT": "7001"}), true},
+		{"remote redis", "old", pg, "redis://10.0.0.5:6391/0", 500, none, false},
+		{"remote postgres", "old", "postgres://fms:pw@db.example.com:5442/postgres", "redis://127.0.0.1:6391/0", 500, none, false},
+		{"postgres host param", "old", pg + "&host=10.0.0.5", "redis://127.0.0.1:6391/0", 500, none, false},
+		{"demo postgres 5433", "old", "postgres://fms:pw@127.0.0.1:5433/postgres", "redis://127.0.0.1:6391/0", 500, none, false},
+		{"ipv6 loopback", "old", "postgres://fms:pw@[::1]:5442/postgres", "redis://[::1]:6391/0", 500, none, true},
+		{"chunk 1000 leaves live mode", "old", pg, "redis://127.0.0.1:6391/0", 1000, none, false},
+		{"chunk 0", "old", pg, "redis://127.0.0.1:6391/0", 0, none, false},
+		{"unknown side", "mid", pg, "redis://127.0.0.1:6391/0", 500, none, false},
+	}
+	for _, c := range cases {
+		if err := CheckRun(c.side, c.pg, c.redis, c.chunk, c.getenv); (err == nil) != c.ok {
+			t.Errorf("%s: err %v, want ok=%v", c.name, err, c.ok)
+		}
+	}
+}
+
+func TestReadGroupCalls(t *testing.T) {
+	info := "# Commandstats\r\ncmdstat_xadd:calls=9,usec=1\r\ncmdstat_xreadgroup:calls=42,usec=7,rejected_calls=0\r\n"
+	if n, err := xreadgroupCalls(info); err != nil || n != 42 {
+		t.Errorf("got %d %v", n, err)
+	}
+	if n, err := xreadgroupCalls("# Commandstats\r\n"); err != nil || n != 0 {
+		t.Errorf("no xreadgroup yet: got %d %v", n, err)
+	}
+}
+
+func TestAllowPaths(t *testing.T) {
+	if matchPath("*", "") {
+		t.Error("* must not match the root")
+	}
+	if !matchPath("data.*", "data.a") || matchPath("data.*", "data") {
+		t.Error("data.* matching")
+	}
+	for _, bad := range []string{"data..at", ".at", "data.", ""} {
+		if _, err := ParseAllow([]byte("events:\n  - {type: kpi, path: '" + bad + "', reason: r}\n")); err == nil {
+			t.Errorf("path %q must be refused", bad)
+		}
+	}
+	// a worker:state allow entry is used only when its path really differed
+	d := NewDiffer(&AllowList{Redis: []AllowRedis{{"worker:state", "now", "r"}, {"worker:state", "at", "r"}}})
+	d.Redis([]KV{{"worker:state", `{"now":1,"at":2}`}}, []KV{{"worker:state", `{"now":5,"at":2,"x":null}`}})
+	if len(d.Diffs) != 0 || len(d.Unmatched()) != 1 || !strings.Contains(d.Unmatched()[0], " at") {
+		t.Errorf("diffs %v unmatched %v", d.Diffs, d.Unmatched())
+	}
+}
+
 func TestAllowUnmatchedWarns(t *testing.T) {
 	allow, err := ParseAllow([]byte(`
 tables:

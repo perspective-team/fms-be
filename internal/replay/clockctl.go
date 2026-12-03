@@ -27,8 +27,13 @@ const (
 )
 
 // Worker is a worker process driven over the clock protocol: commands on its fd 3, replies on its fd 4,
-// one line each. `advance <ms>` moves wall time forward, fires every due interval callback in due-time order
-// (ties in registration order), then the worker replies `ok <wallMs>`.
+// one line each. Env REPLAY_WALL_START_MS fixes the wall clock at start. `advance <ms>` steps the clock:
+// repeatedly take the earliest interval callback due at or before now+ms (ties in registration order), set
+// the clock to its due instant, run it and wait for it to finish (old worker: await a returned thenable;
+// Go worker: callbacks run serialised on the worker goroutine), so each callback sees Date.now() == its own
+// due instant and callbacks never overlap. Then the clock is set to now+ms and the worker replies
+// `ok <wallMs>`. The Go worker also flushes its writer queue before replying; the old worker flushes it in
+// its next stream loop iteration, which the harness waits for (LoopPassed) before its quiet check.
 type Worker struct {
 	cmd     *exec.Cmd
 	toChild *os.File
@@ -166,6 +171,40 @@ func Quiesce(ctx context.Context, rdb *redis.Client, conn *pgx.Conn, db string, 
 		last = n
 		return quiet >= quietPolls, nil
 	})
+}
+
+// ReadGroupCalls is how many XREADGROUP calls the replay Redis has served (INFO commandstats).
+func ReadGroupCalls(ctx context.Context, rdb *redis.Client) (int64, error) {
+	info, err := rdb.Info(ctx, "commandstats").Result()
+	if err != nil {
+		return 0, err
+	}
+	return xreadgroupCalls(info)
+}
+
+// LoopPassed waits until XREADGROUP calls reach from+2: the old worker's stream loop finished an iteration
+// that started after the advance, and every iteration flushes the writer queue that timer callbacks filled
+// (dispatch suggestion, offline). Without it the queue flushes up to 1 s later (BLOCK 1000), maybe after
+// the quiet check.
+func LoopPassed(ctx context.Context, rdb *redis.Client, from int64, alive func() error) error {
+	return pollUntil(ctx, alive, "loop worker tidak jalan lagi", func() (bool, error) {
+		n, err := ReadGroupCalls(ctx, rdb)
+		return n >= from+loopCalls, err
+	})
+}
+
+const loopCalls = 2
+
+func xreadgroupCalls(info string) (int64, error) {
+	for l := range strings.SplitSeq(info, "\n") {
+		v, ok := strings.CutPrefix(strings.TrimSpace(l), "cmdstat_xreadgroup:calls=")
+		if !ok {
+			continue
+		}
+		n, _, _ := strings.Cut(v, ",")
+		return strconv.ParseInt(n, 10, 64)
+	}
+	return 0, nil // no XREADGROUP served yet
 }
 
 func commandsProcessed(info string) (int64, error) {
