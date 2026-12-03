@@ -144,7 +144,7 @@ type WorkerInsertGeofenceEventParams struct {
 
 // Old text: apps/worker/src/processor.ts (handleZones :596, cycle-close :485, handleCycle :673, handleOverspeed :713,
 // addBreakdownEngine :1061, loadRitase :1251). Only the placeholders changed, plus: real columns take the JS number text
-// (`::text::real`) the old driver sent, so Postgres rounds the same decimal text to float4 (a float64 sent as float4
+// (`CAST(... ::text AS real)`) the old driver sent, so Postgres rounds the same decimal text to float4 (a float64 sent as float4
 // would round twice), and the nullable path goes through the strict ST_GeomFromText instead of a JS-chosen fragment.
 func (q *Queries) WorkerInsertGeofenceEvent(ctx context.Context, arg WorkerInsertGeofenceEventParams) error {
 	_, err := q.db.Exec(ctx, workerInsertGeofenceEvent,

@@ -314,6 +314,7 @@ func TestWithBka(t *testing.T) {
 		{"UnitsChanged", testUnitsChanged},
 		{"RoadChanged", testRoadChanged},
 		{"ShiftScheduleChanged", testShiftSchedule},
+		{"ShiftScheduleChangedTwice", testShiftScheduleTwice},
 		// task 16 additions (telemetry_test.go)
 		{"LateSampleIgnored", testLateSample},
 		{"CycleEventOnlyOnce", testCycleOnce},
@@ -321,6 +322,7 @@ func TestWithBka(t *testing.T) {
 		{"OfflineAndRecovery", testOffline},
 		{"OverspeedOnce", testOverspeed},
 		{"ZoneEvents", testZones},
+		{"PublishAfterCommit", testPublishAfterCommit},
 		// W:sessions.test.ts processor halves (sessions_test.go)
 		{"SessionNoOperatorSurvivesRestore", testSessionRestore},
 		{"SessionTimedOutHolds", testSessionTimedOut},
@@ -328,6 +330,7 @@ func TestWithBka(t *testing.T) {
 		{"SessionOneFails", testSessionOneFails},
 		{"SessionTimedOutPublishesNull", testSessionTimedOutNull},
 		{"SimSessionsClosed", testSimSessionsClosed},
+		{"DemoResetClearsHold", testDemoResetClearsHold},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) { c.fn(t, e) })
@@ -710,17 +713,30 @@ func testRoadChanged(t *testing.T, e *env) {
 	}
 }
 
+const scheduleEv = `{"type":"shift_schedule_changed","ts":"` + opsTS + `","actor":"developer"}`
+
+// The reload hook is loadScheduleIntoProcess with notifySim false: the processor itself publishes nothing.
 func testShiftSchedule(t *testing.T, e *env) {
 	n := 0
 	p, _ := newProc(t, e, procOpts{schedules: &n})
-	ev := ops(t, `{"type":"shift_schedule_changed","ts":"`+opsTS+`","actor":"developer"}`)
+	if err := p.HandleOps(t.Context(), ops(t, scheduleEv)); err != nil {
+		t.Fatal(err)
+	}
+	if n != 1 || len(e.rec.take()) != 0 {
+		t.Errorf("schedule reloads = %d (publishes must be none: the web already sent cmd:sim)", n)
+	}
+}
+
+func testShiftScheduleTwice(t *testing.T, e *env) {
+	n := 0
+	p, _ := newProc(t, e, procOpts{schedules: &n})
 	for range 2 {
-		if err := p.HandleOps(t.Context(), ev); err != nil {
+		if err := p.HandleOps(t.Context(), ops(t, scheduleEv)); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if n != 2 || len(e.rec.take()) != 0 {
-		t.Errorf("schedule reloads = %d (publishes must be none: the web already sent cmd:sim)", n)
+	if n != 2 {
+		t.Errorf("schedule reloads = %d, want 2", n)
 	}
 }
 
@@ -780,6 +796,23 @@ func testSessionRestore(t *testing.T, e *env) {
 	u := b.units[sessDT]
 	if u.NoOperator == nil || !*u.NoOperator || b.operatorFor(sessDT, sessAt("03:00").UnixMilli()) != nil {
 		t.Errorf("noOperator %v operator %v", u.NoOperator, b.operatorFor(sessDT, sessAt("03:00").UnixMilli()))
+	}
+}
+
+// The demo_reset half of "operator_session: hold dan login baru, demo_reset membersihkan tanda" (the
+// operator_session half is Task 17): the held flag is cleared and the dispatcher reloads.
+func testDemoResetClearsHold(t *testing.T, e *env) {
+	p := sessProc(t, e, nil)
+	d, _ := p.dispatch.(*stubDispatch)
+	p.units[sessDT].applySessionEvent(nil, true)
+	for range 2 { // not deduplicated
+		if err := p.HandleOps(t.Context(), ops(t, `{"type":"demo_reset","ts":"`+opsTS+`","actor":"a"}`)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	u := p.units[sessDT]
+	if u.NoOperator == nil || *u.NoOperator || d.resets != 2 || deref(p.operatorFor(sessDT, sessAt("03:00").UnixMilli())) != "OPR-1002" {
+		t.Errorf("noOperator %v resets %d", u.NoOperator, d.resets)
 	}
 }
 

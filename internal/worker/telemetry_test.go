@@ -2,12 +2,15 @@ package worker
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/perspective-team/fms-be/internal/dbwriter"
 	"github.com/perspective-team/fms-be/internal/detect"
 	"github.com/perspective-team/fms-be/internal/geo"
 	"github.com/perspective-team/fms-be/internal/interp"
@@ -91,6 +94,28 @@ func testCycleOnce(t *testing.T, e *env) {
 	}
 	if b.units["DT-106"].LastCycleID == nil || *b.units["DT-106"].LastCycleID != id {
 		t.Errorf("restored lastCycleId = %v", b.units["DT-106"].LastCycleID)
+	}
+}
+
+// A publish from a writer job goes out only after its transaction commits: a failed job publishes nothing and a good
+// one publishes after the job returns (ruling: dbwriter.Defer).
+func testPublishAfterCommit(t *testing.T, e *env) {
+	p, _ := newProc(t, e, procOpts{})
+	ev := realtime.Event{Type: "zone", Data: ZoneEvent{"DT-101", "GF-LZ-01", "enter", jsjson.TimeMs(tLate)}}
+	p.w.Enqueue("fail", func(ctx context.Context, _ dbwriter.DB) error {
+		p.publishAfterCommit(ctx, ev, "DT-101")
+		return errors.New("gagal")
+	})
+	p.w.Enqueue("ok", func(ctx context.Context, _ dbwriter.DB) error {
+		p.publishAfterCommit(ctx, ev, "DT-101")
+		if pubs := e.rec.take(); len(pubs) != 0 {
+			t.Errorf("published before commit: %v", pubs)
+		}
+		return nil
+	})
+	flush(t, p)
+	if n := len(events(e.rec.take(), "zone")); n != 1 {
+		t.Errorf("zone events after commit = %d, want 1", n)
 	}
 }
 

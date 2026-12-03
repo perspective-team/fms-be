@@ -15,6 +15,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/alert"
 	"github.com/perspective-team/fms-be/internal/dbwriter"
 	"github.com/perspective-team/fms-be/internal/detect"
+	"github.com/perspective-team/fms-be/internal/dispatch"
 	"github.com/perspective-team/fms-be/internal/geo"
 	"github.com/perspective-team/fms-be/internal/interp"
 	"github.com/perspective-team/fms-be/internal/mining"
@@ -43,6 +44,8 @@ type Dispatcher interface {
 	ForceEvaluate()
 	Evaluate(nowMs int64)
 }
+
+var _ Dispatcher = (*dispatch.Worker)(nil)
 
 // Options are the processor settings and the hooks into packages the processor must not import.
 type Options struct {
@@ -317,13 +320,11 @@ func (p *Processor) publish(ctx context.Context, ev realtime.Event, unitID strin
 	}
 }
 
-// deferred stands in for dbwriter.Defer until it lands on feat/phase-3: it runs fn at once.
-func deferred(_ context.Context, fn func()) { fn() }
-
 // publishAfterCommit is a publish the old worker did inside a writer job: it goes out only after the job's
-// transaction commits (controller ruling for Task 16), with the job ctx's values but not its deadline.
+// transaction commits (dropped on rollback, once on retry), with the job ctx's values but not its deadline (the job
+// ctx is cancelled by the time the deferred fns run).
 func (p *Processor) publishAfterCommit(ctx context.Context, ev realtime.Event, unitID string) {
-	deferred(ctx, func() { p.publish(context.WithoutCancel(ctx), ev, unitID) })
+	dbwriter.Defer(ctx, func() { p.publish(context.WithoutCancel(ctx), ev, unitID) })
 }
 
 // Alert severities and roles the worker writes.
