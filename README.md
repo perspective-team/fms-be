@@ -115,7 +115,7 @@ make replay
 make replay UNTIL=2026-11-04T23:00:00Z
 ```
 
-Jalankan sisi lama, sisi Go, lalu bandingkan; laporan di `parity/out/replay/report.md`. Satu shift bka penuh sekitar 2 jam per sisi, `UNTIL` memotongnya (jam rekaman asli). Pakai database sementara `fms_replay_old` dan `fms_replay_new` di Postgres compose, dan menolak host selain komputer ini. Rekaman besar diunduh dulu dengan `make replay-data` (butuh `gh`; release `replay-2026-12-03` belum dipublikasikan, jadi sekarang salinannya hanya di komputer Abel). Worker lama dijalankan dari salinan `git archive dev` repo lama, repo itu tidak diubah.
+Jalankan sisi lama, sisi Go, lalu bandingkan; laporan di `parity/out/replay/report.md`. Satu shift bka penuh sekitar 2 jam per sisi, wbn 2 jam sekitar 2 jam di sisi lama dan 22 menit di sisi Go, `UNTIL` memotongnya (jam rekaman asli). Tiap tick menulis satu baris progres ke stderr. Kalau berhenti, pesan error menyebut tunggu mana yang gagal dan status worker; `unexpected EOF` dengan `worker: masih jalan` berarti koneksi ke Postgres/Redis Docker putus, bukan worker lama mati (cek `docker ps`, lalu ulangi). Pakai database sementara `fms_replay_old` dan `fms_replay_new` di Postgres compose, dan menolak host selain komputer ini. Rekaman besar diunduh dulu dengan `make replay-data` (butuh `gh`; release `replay-2026-12-03` belum dipublikasikan, jadi sekarang salinannya hanya di komputer Abel). Worker lama dijalankan dari salinan `git archive dev` repo lama, repo itu tidak diubah.
 
 ```bash
 make replay-golden

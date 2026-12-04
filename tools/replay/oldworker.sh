@@ -138,4 +138,10 @@ while kill -0 "$pid" 2>/dev/null; do
 	status=0
 	wait "$pid" || status=$?
 done
+# say how node ended: the harness only sees this script's exit status, never node's signal
+if [ "$status" -gt 128 ]; then
+	echo "oldworker: node ended by signal $((status - 128)) ($(kill -l "$((status - 128))"))" >&2
+elif [ "$status" -ne 0 ]; then
+	echo "oldworker: node exited with status $status" >&2
+fi
 exit "$status"

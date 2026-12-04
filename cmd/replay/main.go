@@ -383,11 +383,14 @@ func (h *harness) feedAll(ctx context.Context, rd *replay.Reader, tick replay.Ti
 		if err != nil {
 			return err
 		}
+		began := time.Now()
 		for _, c := range replay.Chunks(tick, h.o.chunk) {
 			if err := h.feedChunk(ctx, c, at.UnixMilli()); err != nil {
 				return fmt.Errorf("tick %s: %w", c.Clock.SimTime, err)
 			}
 		}
+		// progress for long runs (wbn: about an hour per side)
+		fmt.Fprintf(os.Stderr, "%s tick %d %s: %.1f dtk\n", h.o.side, h.ticks, tick.Clock.SimTime, time.Since(began).Seconds())
 		tick, err = rd.Next()
 		if errors.Is(err, io.EOF) {
 			return nil

@@ -266,6 +266,23 @@ func TestReadGroupCalls(t *testing.T) {
 	}
 }
 
+// A Redis/Postgres read error must not pass for a dead worker: it names the wait and the worker's state.
+func TestPollUntilNamesConnError(t *testing.T) {
+	for _, tc := range []struct {
+		alive error
+		want  string
+	}{
+		{nil, "worker tidak diam: unexpected EOF (worker: masih jalan)"},
+		{errors.New("worker berhenti: exit status 137"), "worker tidak diam: unexpected EOF (worker: worker berhenti: exit status 137)"},
+	} {
+		err := pollUntil(t.Context(), func() error { return tc.alive }, "worker tidak diam",
+			func() (bool, error) { return false, io.ErrUnexpectedEOF })
+		if !errors.Is(err, io.ErrUnexpectedEOF) || err.Error() != tc.want {
+			t.Errorf("got %v, want %q", err, tc.want)
+		}
+	}
+}
+
 func TestAllowPaths(t *testing.T) {
 	if matchPath("*", "") {
 		t.Error("* must not match the root")

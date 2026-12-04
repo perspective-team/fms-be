@@ -178,7 +178,7 @@ func Quiesce(ctx context.Context, rdb *redis.Client, conn *pgx.Conn, db string, 
 		time.Sleep(quietEvery)
 		info, err := rdb.Info(ctx, "stats").Result()
 		if err != nil {
-			return false, err
+			return false, fmt.Errorf("redis INFO: %w", err)
 		}
 		n, err := commandsProcessed(info)
 		if err != nil {
@@ -187,7 +187,7 @@ func Quiesce(ctx context.Context, rdb *redis.Client, conn *pgx.Conn, db string, 
 		var busy int
 		if err := conn.QueryRow(ctx, `SELECT count(*) FROM pg_stat_activity
 			WHERE datname = $1 AND application_name = $2 AND state <> 'idle'`, db, WorkerApp).Scan(&busy); err != nil {
-			return false, err
+			return false, fmt.Errorf("postgres pg_stat_activity: %w", err)
 		}
 		if last >= 0 && n-last <= 1 && busy == 0 {
 			quiet++
@@ -203,7 +203,7 @@ func Quiesce(ctx context.Context, rdb *redis.Client, conn *pgx.Conn, db string, 
 func ReadGroupCalls(ctx context.Context, rdb *redis.Client) (int64, error) {
 	info, err := rdb.Info(ctx, "commandstats").Result()
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("redis INFO commandstats: %w", err)
 	}
 	return xreadgroupCalls(info)
 }

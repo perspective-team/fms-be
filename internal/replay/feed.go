@@ -46,7 +46,10 @@ func NewFeeder(rdb *redis.Client) *Feeder { return &Feeder{rdb: rdb, last: map[s
 
 // SetClock writes the sim:clock hash.
 func (f *Feeder) SetClock(ctx context.Context, c Clock) error {
-	return f.rdb.HSet(ctx, realtime.KeySimClock, c.Fields()).Err()
+	if err := f.rdb.HSet(ctx, realtime.KeySimClock, c.Fields()).Err(); err != nil {
+		return fmt.Errorf("HSET %s: %w", realtime.KeySimClock, err)
+	}
+	return nil
 }
 
 // Add XADDs the chunk's entries to evt:ops / tlm:raw in recorded order inside one MULTI.
@@ -111,8 +114,13 @@ func pollUntil(ctx context.Context, alive func() error, what string, cond func()
 	deadline := time.Now().Add(waitLimit)
 	for {
 		ok, err := cond()
-		if err != nil || ok {
-			return err
+		if err != nil {
+			// name the wait and say whether the worker still runs: a bare "unexpected EOF" from Redis or
+			// Postgres looks like a dead worker but is not one
+			return fmt.Errorf("%s: %w (worker: %s)", what, err, workerStatus(alive()))
+		}
+		if ok {
+			return nil
 		}
 		if err := alive(); err != nil {
 			return err
@@ -126,4 +134,11 @@ func pollUntil(ctx context.Context, alive func() error, what string, cond func()
 		case <-time.After(pollEvery):
 		}
 	}
+}
+
+func workerStatus(err error) string {
+	if err == nil {
+		return "masih jalan"
+	}
+	return err.Error()
 }
