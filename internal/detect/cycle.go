@@ -3,6 +3,7 @@ package detect
 import (
 	"encoding/json"
 
+	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/jsmath"
 )
 
@@ -60,7 +61,7 @@ func Loader(id *string) LoaderRef { return LoaderRef{ID: id, Set: true} }
 func (l LoaderRef) IsZero() bool { return !l.Set }
 
 // MarshalJSON encodes the id or null.
-func (l LoaderRef) MarshalJSON() ([]byte, error) { return json.Marshal(l.ID) }
+func (l LoaderRef) MarshalJSON() ([]byte, error) { return jsjson.Marshal(l.ID) }
 
 // UnmarshalJSON marks the key present; encoding/json calls it for null too, so null stays null.
 func (l *LoaderRef) UnmarshalJSON(b []byte) error {
@@ -340,7 +341,11 @@ func (c *Cycle) becomeLoaded(s CycleSample) {
 	c.DistLoaded = 0
 	c.MaxPayload = nil
 	if s.Payload != nil {
-		c.MaxPayload = ptr(*s.Payload)
+		p := *s.Payload
+		if p == 0 {
+			p = 0 // -0 to 0: maxPayload goes to worker:state as a plain number and JSON.stringify writes -0 as 0
+		}
+		c.MaxPayload = &p
 	}
 }
 
