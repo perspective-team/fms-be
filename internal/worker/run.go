@@ -62,9 +62,10 @@ var ErrCrashAfterFlush = errors.New("crash buatan setelah flush (--crash-after-f
 
 // testHooks let tests see inside a run; nil fields do nothing.
 type testHooks struct {
-	processor   func(p *Processor) // after startup, before the first read
-	beforeFlush func(attempt int)  // before each flush of a batch
-	afterFlush  func(entries int)  // a batch is in the DB, before its MULTI (entries counts broken ones too)
+	processor   func(p *Processor)        // after startup, before the first read
+	beforeFlush func(attempt int)         // before each flush of a batch
+	afterFlush  func(entries int)         // a batch is in the DB, before its MULTI (entries counts broken ones too)
+	rollup      func(ctx context.Context) // replaces the rollup DB work
 }
 
 // runtime is the old main.ts closure state. Everything runs on the worker goroutine.
@@ -83,6 +84,7 @@ type runtime struct {
 	disp    *dispatch.Worker
 	kpi     *kpi.Computer
 	cmds    <-chan *redis.Message
+	bg      chan func() // what offLoop runs back on the worker goroutine
 
 	readID    string
 	sentLite  map[string]UnitLite
@@ -110,7 +112,7 @@ func Run(ctx context.Context, c RunConfig) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	r := &runtime{
-		cfg: c, pool: c.Pool, rdb: c.Redis, clk: c.Clock, log: c.Log, lost: lost, readID: "0",
+		cfg: c, pool: c.Pool, rdb: c.Redis, clk: c.Clock, log: c.Log, lost: lost, readID: "0", bg: make(chan func()),
 		sentLite: map[string]UnitLite{}, sentLive: map[string]string{}, pt: map[string]time.Duration{},
 	}
 	if err := r.startup(ctx); err != nil {
@@ -239,6 +241,9 @@ func (r *runtime) statusOf(id string) mining.UnitStatus {
 }
 
 func (r *runtime) shutdown(ctx context.Context) {
+	if r.isLost() { // the standby owns the DB now
+		return
+	}
 	fctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownFlush)
 	defer cancel()
 	if err := r.w.Flush(fctx, true); err != nil {
@@ -288,6 +293,8 @@ func (r *runtime) loop(ctx context.Context) error {
 				return ErrLockLost
 			}
 			t(ctx)
+		case done := <-r.bg:
+			done()
 		case m, open := <-r.cmds:
 			if !open { // the subscription closed on shutdown
 				r.cmds = nil
@@ -519,6 +526,8 @@ func (r *runtime) wait(ctx context.Context, d time.Duration) bool {
 			return true
 		case t := <-r.clk.tasks():
 			t(ctx)
+		case done := <-r.bg:
+			done()
 		}
 	}
 }

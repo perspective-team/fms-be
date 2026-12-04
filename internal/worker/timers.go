@@ -11,6 +11,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/opsession"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/rollup"
+	"github.com/perspective-team/fms-be/internal/shift"
 )
 
 const (
@@ -255,17 +256,25 @@ func (r *runtime) rollupTick(ctx context.Context) {
 	r.rolling = true
 	now := time.UnixMilli(r.proc.Now)
 	later(ctx, func(ctx context.Context) {
-		defer func() { r.rolling = false }()
-		days, err := rollup.RefreshStateDaily(ctx, r.pool, *r.cal, now)
-		if err != nil {
-			r.log.Error("ringkasan status gagal", "err", err)
-			return
-		}
-		r.log.Debug("ringkasan status harian", "days", days)
-		if _, err := rollup.RefreshTrailHourly(ctx, r.pool, now); err != nil {
-			r.log.Error("ringkasan status gagal", "err", err)
-		}
+		cal := *r.cal // read on the worker goroutine: a schedule reload replaces r.cal.Schedule
+		r.offLoop(ctx, func(ctx context.Context) { r.rollup(ctx, cal, now) }, func() { r.rolling = false })
 	})
+}
+
+func (r *runtime) rollup(ctx context.Context, cal shift.Calendar, now time.Time) {
+	if r.cfg.hooks.rollup != nil {
+		r.cfg.hooks.rollup(ctx)
+		return
+	}
+	days, err := rollup.RefreshStateDaily(ctx, r.pool, cal, now)
+	if err != nil {
+		r.log.Error("ringkasan status gagal", "err", err)
+		return
+	}
+	r.log.Debug("ringkasan status harian", "days", days)
+	if _, err := rollup.RefreshTrailHourly(ctx, r.pool, now); err != nil {
+		r.log.Error("ringkasan status gagal", "err", err)
+	}
 }
 
 // retention (1 h and at start): telemetry older than TELEMETRY_RETENTION_DAYS on the sim clock, login logs older
@@ -276,14 +285,39 @@ func (r *runtime) retention(ctx context.Context) {
 		r.log.Error("retensi gagal", "err", err)
 		return
 	}
-	res, err := rollup.Retention(ctx, r.pool, time.UnixMilli(n), r.cfg.RetentionDays)
-	if res.Telemetry > 0 {
-		r.log.Info("retensi telemetri", "deleted", res.Telemetry)
+	r.offLoop(ctx, func(ctx context.Context) {
+		res, err := rollup.Retention(ctx, r.pool, time.UnixMilli(n), r.cfg.RetentionDays)
+		if res.Telemetry > 0 {
+			r.log.Info("retensi telemetri", "deleted", res.Telemetry)
+		}
+		if res.AuthLog > 0 {
+			r.log.Info("retensi log login", "deleted", res.AuthLog)
+		}
+		if err != nil {
+			r.log.Error("retensi gagal", "err", err)
+		}
+	}, nil)
+}
+
+// offLoop runs work like the old `void` promise. On the wall clock it runs in its own goroutine so the consume loop
+// goes on (rollup and retention take seconds on a full DB; work touches only the DB and the logger), then done runs
+// back on the worker goroutine through r.bg. On the manual clock (replay) both run inline, in order, as before.
+func (r *runtime) offLoop(ctx context.Context, work task, done func()) {
+	if _, manual := r.clk.(*manualClock); manual {
+		work(ctx)
+		if done != nil {
+			done()
+		}
+		return
 	}
-	if res.AuthLog > 0 {
-		r.log.Info("retensi log login", "deleted", res.AuthLog)
-	}
-	if err != nil {
-		r.log.Error("retensi gagal", "err", err)
-	}
+	go func() {
+		work(ctx)
+		if done == nil {
+			return
+		}
+		select {
+		case r.bg <- done:
+		case <-ctx.Done():
+		}
+	}()
 }
