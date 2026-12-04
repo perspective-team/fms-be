@@ -2,6 +2,7 @@ package detect
 
 import (
 	"encoding/json"
+	"math"
 	"testing"
 
 	"github.com/perspective-team/fms-be/internal/jsjson"
@@ -32,12 +33,24 @@ func TestCycleStateMatchesOldWorker(t *testing.T) {
 		{"load null loader", ZoneRef{ID: "GF-LZ-01", MaterialCode: &ob, LoaderUnitID: Loader(nil)}, `{"id":"GF-LZ-01","materialCode":"OB","loaderUnitId":null}`},
 		// old-path dump area (D:interpreter.ts:356): no loaderUnitId key at all
 		{"dump no loader", ZoneRef{ID: "GF-DZ-T1", MaterialCode: &ob}, `{"id":"GF-DZ-T1","materialCode":"OB"}`},
+		// JSON.stringify writes < & > raw
+		{"loader html chars", ZoneRef{ID: "Z", MaterialCode: &ob, LoaderUnitID: Loader(ptr("EX<&>1"))}, `{"id":"Z","materialCode":"OB","loaderUnitId":"EX<&>1"}`},
 	} {
 		b, err := jsjson.Marshal(c.v)
 		if err != nil || string(b) != c.want {
 			t.Errorf("%s: %s %v, want %s", c.name, b, err, c.want)
 		}
 	}
+}
+
+// A payload of -0 is kept as 0: maxPayload goes into worker:state as a plain number and JSON.stringify writes -0 as 0.
+func TestMaxPayloadNegativeZero(t *testing.T) {
+	c := &Cycle{}
+	c.becomeLoaded(CycleSample{Payload: ptr(math.Copysign(0, -1))})
+	if b, err := jsjson.Marshal(c.MaxPayload); err != nil || string(b) != "0" {
+		t.Errorf("maxPayload after -0 = %s %v, want 0", b, err)
+	}
+	// later loaded samples keep it: max(0, -0) is 0 in Go and in JS
 }
 
 // A saved TS ref decodes and encodes back to the same bytes (restore keeps null vs absent).

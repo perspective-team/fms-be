@@ -158,7 +158,10 @@ func (r *runtime) doSwitch(ctx context.Context, c realtime.WorkerCommand) error 
 		if err != nil {
 			return err
 		}
-		return r.rdb.Set(ctx, realtime.KeySiteProfileJob, b, 0).Err()
+		// not cancelled by SIGTERM: a seed stopped midway still ends as `error`, not `running` forever
+		sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), redisTimeout)
+		defer cancel()
+		return r.rdb.Set(sctx, realtime.KeySiteProfileJob, b, 0).Err()
 	}
 	if err := save(); err != nil {
 		return err
@@ -239,6 +242,9 @@ func (r *runtime) runSeed(ctx context.Context, profile string, onStep func(strin
 	gz, err := gzip.NewReader(f)
 	if err != nil {
 		return fmt.Errorf("buka %s: %w", path, err)
+	}
+	if r.isLost() { // a standby owns the DB now: no seed over it
+		return ErrLockLost
 	}
 	if _, err := seed.Load(ctx, r.pool, gz, time.UnixMilli(n)); err != nil && !errors.Is(err, seed.ErrAnalyze) {
 		return err

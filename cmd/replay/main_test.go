@@ -170,6 +170,16 @@ func TestDeathWithoutCrashLine(t *testing.T) {
 	}
 }
 
+// TestFmsctlEnvNoRedis: the seed never gets the developer's REDIS_URL (its ClearRedis would wipe the dev Redis).
+func TestFmsctlEnvNoRedis(t *testing.T) {
+	t.Setenv("REDIS_URL", "redis://127.0.0.1:6390/0")
+	cmd := exec.CommandContext(t.Context(), "true")
+	cmd.Env = fmsctlEnv("postgres://x/db")
+	if got := cmd.Environ(); !slices.Contains(got, "REDIS_URL=") || slices.Contains(got, "REDIS_URL=redis://127.0.0.1:6390/0") {
+		t.Errorf("fmsctl env has REDIS_URL %v, want it empty", slices.DeleteFunc(got, func(s string) bool { return !strings.HasPrefix(s, "REDIS_URL=") }))
+	}
+}
+
 func TestCrashFlagSideNewOnly(t *testing.T) {
 	for _, args := range [][]string{
 		{"--side", "old", "--recording", "x", "--out", "o", "--crash-after-flush", "1"},

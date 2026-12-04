@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -16,7 +17,10 @@ import (
 	"github.com/perspective-team/fms-be/internal/siteconfig"
 )
 
-const defaultInitialStatus = "operating" // W:context.ts:203
+const (
+	defaultInitialStatus = "operating" // W:context.ts:203
+	queryTimeout         = 10 * time.Second
+)
 
 // Load reads the whole context of a site profile.
 func Load(ctx context.Context, db dbgen.DBTX, profile string) (*Ctx, error) {
@@ -69,6 +73,8 @@ func Load(ctx context.Context, db dbgen.DBTX, profile string) (*Ctx, error) {
 
 // ReloadRules re-reads the Pengaturan overrides of rules and shift targets (Cfg.Rules and Cfg.Targets change).
 func (c *Ctx) ReloadRules(ctx context.Context, db dbgen.DBTX) error {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	rows, err := dbgen.New(db).CtxSettings(ctx)
 	if err != nil {
 		return fmt.Errorf("sitectx: settings: %w", err)
@@ -178,6 +184,8 @@ func ActiveProfile(ctx context.Context, db dbgen.DBTX, env string) (string, erro
 		}
 		return e, nil
 	}
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	id, err := dbgen.New(db).SiteProfile(ctx)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return "", fmt.Errorf("sitectx: site profile: %w", err)
@@ -206,6 +214,8 @@ func f64(p *int16) *float64 {
 }
 
 func loadUnits(ctx context.Context, db dbgen.DBTX, initial map[string]siteconfig.UnitInitial) ([]UnitInfo, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	rows, err := dbgen.New(db).CtxUnits(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("sitectx: units: %w", err)
@@ -229,6 +239,8 @@ func loadUnits(ctx context.Context, db dbgen.DBTX, initial map[string]siteconfig
 
 // LoadFleets reads every fleet by id (also what the dispatch reload of W:dispatch.ts:153 selects).
 func LoadFleets(ctx context.Context, db dbgen.DBTX) ([]FleetInfo, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	rows, err := dbgen.New(db).CtxFleets(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("sitectx: fleets: %w", err)
@@ -248,6 +260,8 @@ func LoadFleets(ctx context.Context, db dbgen.DBTX) ([]FleetInfo, error) {
 }
 
 func loadMaterials(ctx context.Context, db dbgen.DBTX) ([]MaterialInfo, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	rows, err := dbgen.New(db).CtxMaterials(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("sitectx: materials: %w", err)
@@ -263,6 +277,8 @@ func loadMaterials(ctx context.Context, db dbgen.DBTX) ([]MaterialInfo, error) {
 }
 
 func loadPayloads(ctx context.Context, db dbgen.DBTX) ([]mining.PayloadRow, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	rows, err := dbgen.New(db).CtxModelPayloads(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("sitectx: model payloads: %w", err)
@@ -275,6 +291,8 @@ func loadPayloads(ctx context.Context, db dbgen.DBTX) ([]mining.PayloadRow, erro
 }
 
 func loadRoads(ctx context.Context, db dbgen.DBTX) ([]RoadRow, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	rows, err := dbgen.New(db).CtxRoadSegments(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("sitectx: road segments: %w", err)
@@ -297,6 +315,8 @@ func loadRoads(ctx context.Context, db dbgen.DBTX) ([]RoadRow, error) {
 }
 
 func loadNodes(ctx context.Context, db dbgen.DBTX) ([]geo.RoadNode, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	rows, err := dbgen.New(db).CtxRoadNodes(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("sitectx: road nodes: %w", err)
@@ -315,6 +335,8 @@ func loadNodes(ctx context.Context, db dbgen.DBTX) ([]geo.RoadNode, error) {
 }
 
 func loadSigns(ctx context.Context, db dbgen.DBTX) ([]geo.SpeedSign, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	rows, err := dbgen.New(db).CtxSpeedSigns(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("sitectx: speed signs: %w", err)
@@ -332,6 +354,8 @@ func loadSigns(ctx context.Context, db dbgen.DBTX) ([]geo.SpeedSign, error) {
 }
 
 func loadGeofences(ctx context.Context, db dbgen.DBTX) ([]GeofenceRow, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	rows, err := dbgen.New(db).CtxGeofences(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("sitectx: geofences: %w", err)

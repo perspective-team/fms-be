@@ -291,12 +291,24 @@ func (h *harness) recreateDB(ctx context.Context) (string, error) {
 // fmsctl runs `go run ./cmd/fmsctl` on the scratch database (no developer account: audit_log stays empty).
 func fmsctl(ctx context.Context, dbURL string, args ...string) error {
 	cmd := exec.CommandContext(ctx, "go", append([]string{goRun, "./cmd/fmsctl"}, args...)...) //nolint:gosec // args are this tool's own, profile comes from the recording and fmsctl checks it
-	cmd.Env = append(os.Environ(), "DATABASE_URL="+dbURL, "DEVELOPER_PASSWORD=")
+	cmd.Env = fmsctlEnv(dbURL)
 	cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("fmsctl %s: %w", strings.Join(args, " "), err)
 	}
 	return nil
+}
+
+// fmsctlEnv: an empty REDIS_URL skips the seed's Redis clear (`make replay` exports .env, whose REDIS_URL is the
+// dev Redis, not the replay one).
+func fmsctlEnv(dbURL string) []string {
+	return append(os.Environ(), "DATABASE_URL="+dbURL, "DEVELOPER_PASSWORD=", "REDIS_URL=")
+}
+
+// workerDefaults pins the worker settings of config.go to their defaults (empty = default), so a developer .env
+// cannot make the new side differ from the old one, which starts with a clean env.
+var workerDefaults = []string{
+	"TELEMETRY_RETENTION_DAYS=", "TELEMETRY_SAVE_INTERVAL_S=", "WORKER_CONSUMER=", "WORKER_LOCK_RETRY=",
 }
 
 // startWorker subscribes the capture first, then starts the worker and waits until it is ready.
@@ -330,7 +342,7 @@ func (h *harness) defaultWorkerCmd(ctx context.Context, crash int) *exec.Cmd {
 		args = append(args, "--crash-after-flush", strconv.Itoa(crash))
 	}
 	cmd := exec.CommandContext(ctx, "go", args...) //nolint:gosec // fixed program, crash is a number
-	cmd.Env = append(os.Environ(), env...)
+	cmd.Env = append(append(os.Environ(), workerDefaults...), env...)
 	return cmd
 }
 

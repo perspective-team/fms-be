@@ -47,6 +47,16 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 ## Catatan sesi
 
+- 4 Des 2026: **perbaikan review akhir Fase 3** (cabang `fix/p3-final` dari `feat/phase-3`). Harness replay tidak lagi menghapus Redis dev saat seed (`REDIS_URL` kosong untuk `fmsctl`) dan mengunci setelan worker sisi baru ke bawaan; query `sitectx` di bawah batas waktu 10 detik; `make replay-golden` menolak `GOLDEN` di luar `testdata/replay/golden/`; ganti profil site yang terputus SIGTERM ditulis `error` (bukan `running`) dan tidak seed kalau kunci hilang; `LoaderRef` tanpa escape HTML; payload `-0` jadi `0` di `worker:state`. Rollup dan retensi dipindah ke goroutine sendiri di jam dinding, diukur dulu di database dev (fixture bka 30 hari plus 2.764.800 baris telemetri sintetis, 40 unit tiap 5 detik, 4 hari):
+
+  | Kerja | Waktu |
+  | --- | --- |
+  | KPI (`kpi.Compute`, 3 kali) | 0,46 / 0,18 / 0,21 detik, tetap di loop |
+  | `RefreshStateDaily` pertama / berikutnya | 0,56 / 0,11 detik |
+  | `RefreshTrailHourly` pertama (26 jam) / berikutnya | 18,6 / 0,005 detik |
+  | `Retention` pertama (hapus 691.160) / per jam (hapus 28.800), termasuk `ANALYZE` | 14,6 / 10,3 detik |
+
+  Jam manual (replay) tidak berubah, jadi replay tetap 0 beda. Docs: `README.md` (catatan deploy worker: sambungan langsung atau PgBouncer session, `restart: unless-stopped`), `.env.example`, `docs/QUESTIONS.md`, `docs/TODO.md`.
 - 3 Des 2026: **Fase 3 (worker) selesai ditulis, gerbang menunggu hasil terakhir.** Cabang `feat/phase-3`, rencana `docs/superpowers/plans/2026-12-03-phase-3-worker.md`. Tidak ada pustaka baru (`go.mod` hanya memindah `puddle/v2` dari indirect ke direct). Docs: `CLAUDE.md`, `README.md`, `docs/PLAN.md`, `docs/TODO.md`, `docs/QUESTIONS.md`, `testdata/replay/README.md`.
 
   **Hasil replay (bukti gerbang).** Satu rekaman bka (shift DS 5 Nov, 864.019 sampel) dimasukkan ke worker lama dan worker Go, lalu `go run ./cmd/replay diff`:

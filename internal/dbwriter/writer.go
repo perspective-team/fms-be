@@ -173,6 +173,8 @@ func (w *Writer) Flush(ctx context.Context, force bool) error {
 	if err := w.flushTelemetry(ctx); err != nil {
 		return err
 	}
+	// wall time where TS used Date.now() (the harness clock): no replay effect, since every batch flush and the flush
+	// before each `ok` are force=true on both sides, so the DB the harness compares holds the same fuel rows
 	if len(w.fuel.keys) > 0 && (force || time.Since(w.lastFuelFlush) > fuelFlushEvery) {
 		return w.flushFuel(ctx)
 	}

@@ -317,7 +317,7 @@ func TestDeveloperPasswordProblem(t *testing.T) {
 	}
 }
 
-// TestClearRedis: the live state of the old seed (run.ts clearLiveState) is deleted and both versions go up by one.
+// TestClearRedis: the live state of the old seed (run.ts clearLiveState) is deleted and both versions go up.
 func TestClearRedis(t *testing.T) {
 	rdb := testenv.Redis(t)
 	ctx := t.Context()
@@ -346,7 +346,8 @@ func TestClearRedis(t *testing.T) {
 	}
 	a, _ := rdb.Get(ctx, realtime.KeyAccessVersion).Int64()
 	s, _ := rdb.Get(ctx, realtime.KeyShiftScheduleVersion).Int64()
-	if a != access+1 || s != sched+1 {
-		t.Errorf("versions %d -> %d and %d -> %d, want +1 each", access, a, sched, s)
+	// at least: other packages' tests share Redis DB 15 and may bump them meanwhile
+	if a < access+1 || s < sched+1 {
+		t.Errorf("versions %d -> %d and %d -> %d, want at least +1 each", access, a, sched, s)
 	}
 }
