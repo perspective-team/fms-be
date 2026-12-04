@@ -67,6 +67,7 @@ replay: replay-up ## Replay a recorded shift on the old and the new worker, then
 	go run ./cmd/replay diff $(REPLAY_OUT)/old $(REPLAY_OUT)/new --report $(REPLAY_OUT)/report.md
 
 replay-golden: replay-up ## Old worker on the first 2 h of bka into the CI golden (gzipped per file, none over 25 MB; needs the old repo)
+	@case "$(GOLDEN)" in *..*|*' '*) echo "GOLDEN tidak boleh berisi .. atau spasi: $(GOLDEN)"; exit 1;; testdata/replay/golden/?*) ;; *) echo "GOLDEN harus di bawah testdata/replay/golden/: $(GOLDEN)"; exit 1;; esac
 	rm -rf $(GOLDEN)
 	go run ./cmd/replay run --side old --recording $(GOLDEN_RECORDING) --until $(GOLDEN_UNTIL) --out $(GOLDEN)
 	find $(GOLDEN) -type f ! -name '*.gz' -exec gzip -9n {} +

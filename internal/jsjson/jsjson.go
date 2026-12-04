@@ -139,7 +139,8 @@ func (o *Object[V]) Get(key string) (V, bool) {
 	return v, ok
 }
 
-// Keys returns the keys in insertion order.
+// Keys returns the keys in plain insertion order, not the JS Object.keys order (integer keys first, ascending) that
+// MarshalJSON writes.
 func (o *Object[V]) Keys() []string { return slices.Clone(o.keys) }
 
 const maxArrayIndex = 1<<32 - 2
