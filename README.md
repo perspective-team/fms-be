@@ -154,6 +154,11 @@ docker run --rm fms-be:dev /app/fmsctl
 
 Image berisi dua program: `/app/api` (bawaan) dan `/app/fmsctl`. Tanpa shell, jalan sebagai user `nonroot`, membawa `/app/db/fixtures` (kerja di `/app`, jadi `/app/fmsctl seed` menemukan fixture). Contoh migrasi dari image: `docker run --rm -e DATABASE_URL=... fms-be:dev /app/fmsctl migrate up`.
 
+Catatan deploy worker:
+
+- `DATABASE_URL` worker harus sambungan langsung ke Postgres atau lewat PgBouncer mode session. Worker memegang kunci advisory per sesi (supaya cuma satu worker yang jalan); di PgBouncer mode transaction kunci itu bisa pindah sambungan dan lepas diam-diam.
+- Setelah ganti profil site, worker keluar dengan kode 0 dan mengandalkan Docker untuk menyalakannya lagi. Pakai `restart: unless-stopped` atau `always`, jangan `on-failure` (kode 0 tidak dianggap gagal, worker tidak nyala lagi).
+
 CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): cek format dan lint, tes dengan `-race`, govulncheck, uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
 
 ## Aturan kerja

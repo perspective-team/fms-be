@@ -72,7 +72,7 @@ The Go worker is a port of `apps/worker` of the old repo. It reads the Redis str
 
 Rules for worker code:
 
-- One goroutine does all processing. Processor, interpreter, `sitectx.Ctx`, `dispatch.Worker` and `kpi.Computer` are not safe for concurrent use and have no locks. Timers run on the same loop through the clock. This also means `geo.GeofenceIndex.Load` never races a reader.
+- One goroutine does all processing. Processor, interpreter, `sitectx.Ctx`, `dispatch.Worker` and `kpi.Computer` are not safe for concurrent use and have no locks. Timers run on the same loop through the clock. This also means `geo.GeofenceIndex.Load` never races a reader. The one exception is `offLoop` (`internal/worker/timers.go`): on the wall clock the rollup and retention DB work (seconds on a full DB) runs in its own goroutine touching only the pool and the logger, with state read before and `rolling` cleared back on the loop through `r.bg`; the manual clock runs it inline.
 - Time comes from the `Clock` interface (`NowMs`, `Every`) in `internal/worker/clock.go`, never from `time.Now` or `time.AfterFunc`. Production uses the wall clock; replay uses the manual clock (`--clock manual`, commands on fd 3, replies on fd 4).
 - Redis channel, stream and key names come only from `internal/realtime/channels.go`.
 - All JSON written to Redis (events, `worker:state`, `live:*`) goes through `jsjson`. Payload structs list fields in the same order as the TS object literal; fractions, `-0`, NaN, times and dynamic-key objects use `jsjson.Num`, `Time`, `Object`; every published type has a `jsjson.CheckType` test.
