@@ -57,11 +57,12 @@ type Service struct {
 	store      *auth.Store
 	breakdowns *breakdown.Service
 	photos     *operator.Service
+	flow       flowDeps // work flow siblings (service_flow.go)
 }
 
 // NewService builds the tablet service on the api's pool, Redis, session store and sibling services.
 func NewService(pool *pgxpool.Pool, rdb redis.Cmdable, store *auth.Store, bd *breakdown.Service, photos *operator.Service) *Service {
-	return &Service{pool: pool, rdb: rdb, store: store, breakdowns: bd, photos: photos}
+	return &Service{pool: pool, rdb: rdb, store: store, breakdowns: bd, photos: photos, flow: newFlowDeps(pool, rdb, bd)}
 }
 
 func (s *Service) openBreakdown(ctx context.Context, unitID string) (*int64, error) {

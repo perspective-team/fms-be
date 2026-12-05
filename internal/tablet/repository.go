@@ -259,6 +259,27 @@ func reasonCategory(ctx context.Context, db DBTX, code string) (*string, error) 
 	return r, wrap("reason category", err)
 }
 
+// P2HTemplateRow is a P2H template with its items (JSON array of {key, sectionCode, sectionTitle, sort, label, pic,
+// dangerCode}) and danger codes ({"AA": {"action", "label"}}) as stored.
+type P2HTemplateRow = dbgen.TabletP2hTemplatesForClassRow
+
+// p2hTemplateForUnit is the P2H form of the unit (the first active template of its class), nil when the class has
+// none (a fixed plant: HM start only) or the unit does not exist (old p2hTemplateForUnit, DB:p2h.ts).
+func p2hTemplateForUnit(ctx context.Context, db DBTX, unitID string) (*P2HTemplateRow, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	q := dbgen.New(db)
+	cls, err := one(q.TabletUnitClass(ctx, unitID))
+	if err != nil || cls == nil {
+		return nil, wrap("unit class", err)
+	}
+	rows, err := q.TabletP2hTemplatesForClass(ctx, *cls)
+	if err != nil || len(rows) == 0 {
+		return nil, wrap("p2h template", err)
+	}
+	return &rows[0], nil
+}
+
 // activeOrderRoute is the route of the `follow_route` order in force: the last order the unit accepted is a
 // follow_route, not done, and accepted within 12 hours of now (the site clock, the clock acknowledged_at is written
 // with). nil when none.
