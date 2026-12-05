@@ -56,12 +56,24 @@ type Diff struct {
 	Reason string
 }
 
+// What an allow entry applies to.
+const (
+	SourceBody  = "body"
+	SourceRedis = "redis"
+	SourceTable = "table"
+)
+
 // AllowEntry lets one JSON path differ in the cases whose name matches CaseGlob.
 type AllowEntry struct {
 	CaseGlob string `yaml:"case_glob"`
 	JSONPath string `yaml:"json_path"`
 	Rule     string `yaml:"rule"`
 	Reason   string `yaml:"reason"`
+	// Source is body (default: the response body, also the framed events of an SSE case), redis (a stream, pub/sub
+	// channel or key) or table (the rows of a table). Channel narrows redis to one stream, channel or key name
+	// (`evt:ops`, `ui:events`, `live:snapshot`) and table to one table name; empty means all of that source.
+	Source  string `yaml:"source"`
+	Channel string `yaml:"channel"`
 }
 
 // AllowList is the content of parity/allow.yaml.
@@ -88,8 +100,32 @@ func ParseAllow(data []byte) (AllowList, error) {
 		if _, err := path.Match(e.CaseGlob, ""); err != nil {
 			return nil, fmt.Errorf("allow.yaml entry %d: bad case_glob: %w", i+1, err)
 		}
+		switch e.Source {
+		case "", SourceBody:
+			if e.Channel != "" {
+				return nil, fmt.Errorf("allow.yaml entry %d: channel only goes with source redis or table", i+1)
+			}
+		case SourceRedis, SourceTable:
+		default:
+			return nil, fmt.Errorf("allow.yaml entry %d: unknown source %q (body, redis or table)", i+1, e.Source)
+		}
 	}
 	return l, nil
+}
+
+// For keeps the entries of one source (empty source means body) and, when they name one, one channel.
+func (l AllowList) For(source, channel string) AllowList {
+	var out AllowList
+	for _, e := range l {
+		s := e.Source
+		if s == "" {
+			s = SourceBody
+		}
+		if s == source && (e.Channel == "" || e.Channel == channel) {
+			out = append(out, e)
+		}
+	}
+	return out
 }
 
 // DecodeStrict reads YAML and fails on keys the target type does not know (a typo must not pass quietly).
@@ -227,6 +263,11 @@ func compareBody(oldB, newB []byte, allow AllowList) []Diff {
 		}
 		return []Diff{{"body", clip(os), clip(ns), "body differs (not JSON on at least one side)"}}
 	}
+	return compareValues(o, n, allow)
+}
+
+// compareValues walks two parsed JSON values (a body, a list of stream entries, the rows of a table).
+func compareValues(o, n any, allow AllowList) []Diff {
 	w := &walker{}
 	for _, e := range allow {
 		w.rules = append(w.rules, &compiledRule{entry: e, re: pathRegexp(e.JSONPath), exact: !strings.Contains(e.JSONPath, "[*]")})

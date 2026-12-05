@@ -1,22 +1,13 @@
 package parity
 
 import (
-	"bytes"
-	"context"
-	"crypto/rand"
-	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"net/http"
-	"net/http/cookiejar"
-	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -25,13 +16,46 @@ const (
 	// RoleNone sends the request without a session.
 	RoleNone        = "none"
 	loginPath       = "/api/auth/login"
+	tabletLoginPath = "/api/tablet/login"
 	requestTimeout  = 20 * time.Second
 	maxBodyBytes    = 32 << 20
 	tokenBytes      = 6
 	randPlaceholder = "{{rand}}"
+	// Role kinds of parity/roles.yaml.
+	KindControl = "control"
+	KindTablet  = "tablet"
 )
 
-// Case is one request sent to both backends. Files in parity/cases hold one case each.
+// Step is one request of a case. The steps of a case share one session (cookie jar).
+type Step struct {
+	Method       string            `yaml:"method"`
+	Path         string            `yaml:"path"`
+	Query        map[string]string `yaml:"query"`
+	Body         any               `yaml:"body"`
+	Headers      map[string]string `yaml:"headers"`
+	ExpectStatus int               `yaml:"expect_status"`
+}
+
+// Publish is one raw message put on a Redis channel of each side while an SSE stream is open.
+type Publish struct {
+	Channel string `yaml:"channel"`
+	Message string `yaml:"message"`
+}
+
+// SSE opens a stream on both sides, publishes Publish after the first ReadEventsBeforePublish data events and
+// reads ReadEvents data events in all. The framed lines are compared (see sse.go).
+type SSE struct {
+	Path                    string            `yaml:"path"`
+	Query                   map[string]string `yaml:"query"`
+	Headers                 map[string]string `yaml:"headers"`
+	ReadEvents              int               `yaml:"read_events"`
+	TimeoutMS               int               `yaml:"timeout_ms"`
+	ReadEventsBeforePublish int               `yaml:"read_events_before_publish"`
+	Publish                 []Publish         `yaml:"publish"`
+}
+
+// Case is one scenario sent to both backends. Files in parity/cases hold one case each. A case is one of:
+// a single request (method, path, ...), a list of steps, or an SSE stream.
 type Case struct {
 	Name         string            `yaml:"name"`
 	Role         string            `yaml:"role"`
@@ -39,21 +63,51 @@ type Case struct {
 	Path         string            `yaml:"path"`
 	Query        map[string]string `yaml:"query"`
 	Body         any               `yaml:"body"`
+	Headers      map[string]string `yaml:"headers"`
 	ExpectStatus int               `yaml:"expect_status"`
 	// ExpectCookie is a cookie name the last response must set on both backends (login cases).
 	ExpectCookie string `yaml:"expect_cookie"`
 	// Repeat sends the request this many times (rate limit probes). Every response is kept and compared;
 	// expect_status is for the last one, expect_before for all the earlier ones.
-	Repeat       int `yaml:"repeat"`
-	ExpectBefore int `yaml:"expect_before"`
-	// Tables is reserved for table diffs after the call; not supported yet, so a case that sets it is refused.
-	Tables []string `yaml:"tables"`
+	Repeat       int    `yaml:"repeat"`
+	ExpectBefore int    `yaml:"expect_before"`
+	Steps        []Step `yaml:"steps"`
+	SSE          *SSE   `yaml:"sse"`
+	// SetupSQL runs on both databases and RedisSetup on both Redis servers before the case (and before the
+	// tablet login of the role).
+	SetupSQL   []string   `yaml:"setup_sql"`
+	RedisSetup [][]string `yaml:"redis_setup"`
+	// Tables are compared (rows, old against new) after the case; RedisKeys are glob patterns of keys whose
+	// values are compared too.
+	Tables    []string `yaml:"tables"`
+	RedisKeys []string `yaml:"redis_keys"`
 }
 
-// Credential is a login fixture from parity/roles.yaml.
+// Credential is a login fixture from parity/roles.yaml: a control account (kind control, the default) or a
+// tablet session (kind tablet: unit, operator and PIN).
 type Credential struct {
+	Kind     string `yaml:"kind"`
 	Username string `yaml:"username"`
 	Password string `yaml:"password"`
+	Unit     string `yaml:"unit"`
+	Operator string `yaml:"operator"`
+	PIN      string `yaml:"pin"`
+}
+
+func (c Credential) validate() error {
+	switch c.Kind {
+	case "", KindControl:
+		if c.Username == "" || c.Password == "" || c.Unit != "" || c.Operator != "" || c.PIN != "" {
+			return errors.New("a control role needs username and password and no unit, operator or pin")
+		}
+	case KindTablet:
+		if c.Unit == "" || c.Operator == "" || c.PIN == "" || c.Username != "" || c.Password != "" {
+			return errors.New("a tablet role needs unit, operator and pin and no username or password")
+		}
+	default:
+		return fmt.Errorf("unknown kind %q (control or tablet)", c.Kind)
+	}
+	return nil
 }
 
 // Roles maps a role name used in cases to a seeded account.
@@ -69,11 +123,35 @@ func LoadRoles(file string) (Roles, error) {
 	if err := DecodeStrict(b, &r); err != nil {
 		return nil, fmt.Errorf("%s: %w", file, err)
 	}
+	for name, c := range r {
+		if err := c.validate(); err != nil {
+			return nil, fmt.Errorf("%s: role %s: %w", file, name, err)
+		}
+	}
 	return r, nil
 }
 
-// LoadCases reads every *.yaml under dir (recursively), sorted by case name.
-func LoadCases(dir string, roles Roles) ([]Case, error) {
+// Requests expands the case into the requests it sends, each with the status it must answer. A repeated
+// single request gives Repeat copies (expect_before for all but the last); an SSE case is one GET.
+func (c Case) Requests() []Step {
+	switch {
+	case c.SSE != nil:
+		return []Step{{Method: http.MethodGet, Path: c.SSE.Path, Query: c.SSE.Query, Headers: c.SSE.Headers, ExpectStatus: c.ExpectStatus}}
+	case len(c.Steps) > 0:
+		return c.Steps
+	}
+	n := max(c.Repeat, 1)
+	out := make([]Step, n)
+	for i := range out {
+		out[i] = Step{Method: c.Method, Path: c.Path, Query: c.Query, Body: c.Body, Headers: c.Headers, ExpectStatus: c.ExpectBefore}
+	}
+	out[n-1].ExpectStatus = c.ExpectStatus
+	return out
+}
+
+// LoadCases reads every *.yaml under dir (recursively), sorted by case name. With handlers set, every request
+// of every case must match exactly one handler of parity/handlers.yaml (a nil list skips that check).
+func LoadCases(dir string, roles Roles, handlers Handlers) ([]Case, error) {
 	var cases []Case
 	seen := map[string]string{}
 	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
@@ -98,6 +176,13 @@ func LoadCases(dir string, roles Roles) ([]Case, error) {
 		if err := c.validate(roles); err != nil {
 			return fmt.Errorf("%s: %w", p, err)
 		}
+		if handlers != nil {
+			for i, r := range c.Requests() {
+				if _, err := handlers.Match(r.Method, r.Path); err != nil {
+					return fmt.Errorf("%s: request %d: %w", p, i+1, err)
+				}
+			}
+		}
 		if prev, dup := seen[c.Name]; dup {
 			return fmt.Errorf("%s: case name %q already used in %s", p, c.Name, prev)
 		}
@@ -116,238 +201,102 @@ func LoadCases(dir string, roles Roles) ([]Case, error) {
 }
 
 func (c *Case) validate(roles Roles) error {
+	if err := c.validateIdentity(roles); err != nil {
+		return err
+	}
+	single := c.Method != "" || c.Path != "" || c.Body != nil || c.Query != nil || c.Headers != nil
+	if n := b2i(single) + b2i(len(c.Steps) > 0) + b2i(c.SSE != nil); n > 1 {
+		return errors.New("use one of: method and path, steps, or sse")
+	}
+	var err error
 	switch {
-	case c.Name == "" || strings.ContainsAny(c.Name, `/\ `):
-		return fmt.Errorf("name %q must be non-empty without spaces or slashes (it is the output file name)", c.Name)
+	case c.SSE != nil:
+		err = c.validateSSE()
+	case len(c.Steps) > 0:
+		err = c.validateSteps()
+	default:
+		err = c.validateSingle()
+	}
+	if err != nil {
+		return err
+	}
+	for i, cmd := range c.RedisSetup {
+		if len(cmd) == 0 {
+			return fmt.Errorf("redis_setup entry %d is empty", i+1)
+		}
+	}
+	return nil
+}
+
+func (c *Case) validateSteps() error {
+	if c.ExpectStatus != 0 || c.Repeat != 0 || c.ExpectBefore != 0 {
+		return errors.New("with steps, expect_status goes in each step; repeat and expect_before are not allowed")
+	}
+	for i, s := range c.Steps {
+		if s.Method == "" || !strings.HasPrefix(s.Path, "/") || s.ExpectStatus == 0 {
+			return fmt.Errorf("step %d: method, a path starting with / and expect_status are required", i+1)
+		}
+	}
+	return nil
+}
+
+func (c *Case) validateSingle() error {
+	switch {
 	case c.Method == "" || !strings.HasPrefix(c.Path, "/"):
 		return errors.New("method and a path starting with / are required")
 	case c.ExpectStatus == 0:
 		return errors.New("expect_status is required")
-	case len(c.Tables) > 0:
-		return errors.New("tables is not supported yet")
+	case c.Repeat > 1 && c.ExpectBefore == 0:
+		return errors.New("repeat above 1 needs expect_before (the status of every response before the last)")
+	case c.Repeat <= 1 && c.ExpectBefore != 0:
+		return errors.New("expect_before only makes sense with repeat above 1")
+	}
+	return nil
+}
+
+func b2i(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+// maxSSETimeout stays under requestTimeout, the HTTP client timeout that also bounds a stream.
+const maxSSETimeout = 15000
+
+func (c *Case) validateSSE() error {
+	s := c.SSE
+	switch {
+	case !strings.HasPrefix(s.Path, "/"):
+		return errors.New("sse.path must start with /")
+	case c.ExpectStatus == 0:
+		return errors.New("expect_status is required (the status of the stream response)")
+	case c.Repeat != 0 || c.ExpectBefore != 0:
+		return errors.New("repeat and expect_before are not allowed with sse")
+	case s.ReadEvents < 1:
+		return errors.New("sse.read_events must be at least 1")
+	case s.TimeoutMS < 0 || s.TimeoutMS > maxSSETimeout:
+		return fmt.Errorf("sse.timeout_ms must be between 1 and %d", maxSSETimeout)
+	case s.ReadEventsBeforePublish < 0 || s.ReadEventsBeforePublish > s.ReadEvents:
+		return errors.New("sse.read_events_before_publish must be between 0 and read_events")
+	}
+	for i, p := range s.Publish {
+		if p.Channel == "" {
+			return fmt.Errorf("sse.publish entry %d needs a channel", i+1)
+		}
+	}
+	return nil
+}
+
+func (c *Case) validateIdentity(roles Roles) error {
+	switch {
+	case c.Name == "" || strings.ContainsAny(c.Name, `/\ `):
+		return fmt.Errorf("name %q must be non-empty without spaces or slashes (it is the output file name)", c.Name)
 	case c.Role == "":
 		return errors.New(`role is required ("none" for no login)`)
 	}
 	if _, ok := roles[c.Role]; c.Role != RoleNone && !ok {
 		return fmt.Errorf("role %q is not in roles.yaml", c.Role)
 	}
-	if c.Repeat == 0 {
-		c.Repeat = 1
-	}
-	if c.Repeat > 1 && c.ExpectBefore == 0 {
-		return errors.New("repeat above 1 needs expect_before (the status of every response before the last)")
-	}
-	if c.Repeat == 1 && c.ExpectBefore != 0 {
-		return errors.New("expect_before only makes sense with repeat above 1")
-	}
 	return nil
-}
-
-// Target is one running backend. It logs in once per role and keeps the session cookie.
-type Target struct {
-	Base    string
-	roles   Roles
-	clients map[string]*http.Client
-}
-
-// NewTarget makes a target for a base URL such as http://localhost:3200.
-func NewTarget(base string, roles Roles) *Target {
-	return &Target{Base: strings.TrimRight(base, "/"), roles: roles, clients: map[string]*http.Client{}}
-}
-
-// noRedirect returns the 3xx itself, so a redirect is compared (status and Location) instead of followed.
-func noRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
-
-func (t *Target) client(ctx context.Context, role string) (*http.Client, error) {
-	if role == RoleNone {
-		// No jar: a login case with role none must not leave a session for the next case.
-		return &http.Client{Timeout: requestTimeout, CheckRedirect: noRedirect}, nil
-	}
-	if c, ok := t.clients[role]; ok {
-		return c, nil
-	}
-	jar, err := cookiejar.New(nil)
-	if err != nil {
-		return nil, err
-	}
-	c := &http.Client{Timeout: requestTimeout, Jar: jar, CheckRedirect: noRedirect}
-	cred := t.roles[role]
-	login := Case{Method: http.MethodPost, Path: loginPath, Body: map[string]string{"username": cred.Username, "password": cred.Password}}
-	resp, err := t.send(ctx, c, login)
-	if err != nil {
-		return nil, fmt.Errorf("login as %s on %s: %w", role, t.Base, err)
-	}
-	if resp.Status != http.StatusOK {
-		return nil, fmt.Errorf("login as %s on %s: status %d: %s", role, t.Base, resp.Status, clip(string(resp.Body)))
-	}
-	t.clients[role] = c
-	return c, nil
-}
-
-// Do sends the case (Repeat times) and returns every response in order. "{{rand}}" in body strings becomes a
-// fresh random token per Do, so a rate limit probe never depends on counters left by an earlier run.
-func (t *Target) Do(ctx context.Context, c Case) ([]Response, error) {
-	cl, err := t.client(ctx, c.Role)
-	if err != nil {
-		return nil, err
-	}
-	token, err := randomToken()
-	if err != nil {
-		return nil, err
-	}
-	c.Body = substitute(c.Body, token)
-	out := make([]Response, 0, max(c.Repeat, 1))
-	for range max(c.Repeat, 1) {
-		resp, err := t.send(ctx, cl, c)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, resp)
-	}
-	return out, nil
-}
-
-func randomToken() (string, error) {
-	b := make([]byte, tokenBytes)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(b), nil
-}
-
-func substitute(v any, token string) any {
-	switch x := v.(type) {
-	case string:
-		return strings.ReplaceAll(x, randPlaceholder, token)
-	case map[string]any:
-		out := make(map[string]any, len(x))
-		for k, e := range x {
-			out[k] = substitute(e, token)
-		}
-		return out
-	case []any:
-		out := make([]any, len(x))
-		for i, e := range x {
-			out[i] = substitute(e, token)
-		}
-		return out
-	}
-	return v
-}
-
-func (t *Target) send(ctx context.Context, cl *http.Client, c Case) (Response, error) {
-	u, err := url.Parse(t.Base)
-	if err != nil {
-		return Response{}, err
-	}
-	u.Path = strings.TrimRight(u.Path, "/") + c.Path // keep a path prefix of the base URL
-	q := url.Values{}
-	for k, v := range c.Query {
-		q.Set(k, v)
-	}
-	u.RawQuery = q.Encode()
-	var body io.Reader
-	if c.Body != nil {
-		b, err := json.Marshal(c.Body)
-		if err != nil {
-			return Response{}, err
-		}
-		body = bytes.NewReader(b)
-	}
-	req, err := http.NewRequestWithContext(ctx, c.Method, u.String(), body)
-	if err != nil {
-		return Response{}, err
-	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	res, err := cl.Do(req) //nolint:gosec // the target URL is the developer's own --base/--old/--new flag
-	if err != nil {
-		return Response{}, err
-	}
-	defer func() { _ = res.Body.Close() }()
-	b, err := io.ReadAll(io.LimitReader(res.Body, maxBodyBytes+1))
-	if err != nil {
-		return Response{}, err
-	}
-	if len(b) > maxBodyBytes {
-		return Response{}, fmt.Errorf("%s %s: body over %d bytes", c.Method, c.Path, maxBodyBytes)
-	}
-	return Response{Status: res.StatusCode, Header: res.Header, Body: b}, nil
-}
-
-// Result is the outcome of one case. Old and New hold every response of the sequence.
-type Result struct {
-	Case  string
-	Old   []Response
-	New   []Response
-	Diffs []Diff
-	Err   error
-}
-
-// Last returns the final response of a sequence (zero value when empty).
-func Last(rs []Response) Response {
-	if len(rs) == 0 {
-		return Response{}
-	}
-	return rs[len(rs)-1]
-}
-
-// Check sends the case to both targets and compares every response of the sequence. A status other than the
-// expected one, or a missing expected cookie, on either side is a diff too, so a case that stopped doing what
-// its name says cannot pass quietly.
-func Check(ctx context.Context, c Case, oldT, newT *Target, allow AllowList) Result {
-	r := Result{Case: c.Name}
-	var err error
-	if r.Old, err = oldT.Do(ctx, c); err != nil {
-		r.Err = fmt.Errorf("old: %w", err)
-		return r
-	}
-	if r.New, err = newT.Do(ctx, c); err != nil {
-		r.Err = fmt.Errorf("new: %w", err)
-		return r
-	}
-	al := allow.ForCase(c.Name)
-	for i := range r.Old {
-		for _, d := range Compare(r.Old[i], r.New[i], al) {
-			if len(r.Old) > 1 {
-				d.Path = fmt.Sprintf("#%d %s", i+1, d.Path)
-			}
-			r.Diffs = append(r.Diffs, d)
-		}
-	}
-	for _, s := range []struct {
-		side string
-		rs   []Response
-	}{{"old", r.Old}, {"new", r.New}} {
-		r.Diffs = append(r.Diffs, c.Expectations(s.side, s.rs)...)
-	}
-	return r
-}
-
-// Expectations checks the sequence against expect_status, expect_before and expect_cookie.
-func (c Case) Expectations(side string, rs []Response) []Diff {
-	var out []Diff
-	for i, resp := range rs {
-		want := c.ExpectBefore
-		if i == len(rs)-1 {
-			want = c.ExpectStatus
-		}
-		if resp.Status != want {
-			out = append(out, Diff{"expect_status", strconv.Itoa(resp.Status), strconv.Itoa(want), fmt.Sprintf("%s backend response #%d did not answer the expected status", side, i+1)})
-		}
-	}
-	if c.ExpectCookie != "" && !setsCookie(Last(rs), c.ExpectCookie) {
-		out = append(out, Diff{"expect_cookie", missing, c.ExpectCookie, side + " backend did not set the expected cookie"})
-	}
-	return out
-}
-
-func setsCookie(r Response, name string) bool {
-	for _, c := range (&http.Response{Header: r.Header}).Cookies() {
-		if c.Name == name {
-			return true
-		}
-	}
-	return false
 }

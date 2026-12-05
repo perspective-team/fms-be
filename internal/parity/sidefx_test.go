@@ -1,0 +1,245 @@
+package parity
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/redis/go-redis/v9"
+)
+
+// Slot environment: A is the slot of the task (TEST_DATABASE_URL, TEST_REDIS_URL). The tests compare A against a
+// second side B (TEST_DATABASE_URL_B, TEST_REDIS_URL_B) and skip with a message when B is not set.
+func slotEnv(t *testing.T, name string) string {
+	t.Helper()
+	v := os.Getenv(name)
+	if v == "" {
+		t.Skipf("%s is not set: the side effect tests need a slot A and a slot B (see CLAUDE.md, test isolation)", name)
+	}
+	return v
+}
+
+func randName(t *testing.T) string {
+	t.Helper()
+	b := make([]byte, 4)
+	if _, err := rand.Read(b); err != nil {
+		t.Fatal(err)
+	}
+	return "parity_probe_" + hex.EncodeToString(b)
+}
+
+func connect(t *testing.T, url string) *pgx.Conn {
+	t.Helper()
+	conn, err := pgx.Connect(t.Context(), url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = conn.Close(context.Background()) })
+	return conn
+}
+
+func exec(t *testing.T, conn *pgx.Conn, sql string, args ...any) {
+	t.Helper()
+	if _, err := conn.Exec(t.Context(), sql, args...); err != nil {
+		t.Fatalf("%s: %v", sql, err)
+	}
+}
+
+func okServer() *httptest.Server {
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(`{"data":{}}`)) }))
+}
+
+func TestSetupSQLRunsOnBothDBs(t *testing.T) {
+	urlA, urlB := slotEnv(t, "TEST_DATABASE_URL"), slotEnv(t, "TEST_DATABASE_URL_B")
+	table := randName(t)
+	var conns []*pgx.Conn
+	for _, u := range []string{urlA, urlB} {
+		c := connect(t, u)
+		exec(t, c, "CREATE TABLE "+table+" (id serial PRIMARY KEY, name text NOT NULL)")
+		t.Cleanup(func() { _, _ = c.Exec(context.Background(), "DROP TABLE IF EXISTS "+table) })
+		conns = append(conns, c)
+	}
+	fxA, err := OpenEffects(t.Context(), urlA, "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = fxA.Close(context.Background()) }()
+	fxB, err := OpenEffects(t.Context(), urlB, "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = fxB.Close(context.Background()) }()
+	srv := okServer()
+	defer srv.Close()
+	oldT, newT := NewTarget(srv.URL, Roles{}).WithEffects(fxA), NewTarget(srv.URL, Roles{}).WithEffects(fxB)
+
+	c := Case{
+		Name: "s", Role: RoleNone, Method: "GET", Path: "/api/x", ExpectStatus: 200, Tables: []string{table},
+		// two statements in one string: the simple protocol runs both
+		SetupSQL: []string{"INSERT INTO " + table + "(name) VALUES ('a'); INSERT INTO " + table + "(name) VALUES ('b')"},
+	}
+	r := Check(t.Context(), c, oldT, newT, nil)
+	if r.Err != nil || len(r.Diffs) != 0 {
+		t.Fatalf("got %+v %v", r.Diffs, r.Err)
+	}
+	for i, conn := range conns {
+		var n int
+		if err := conn.QueryRow(t.Context(), "SELECT count(*) FROM "+table).Scan(&n); err != nil || n != 2 {
+			t.Fatalf("db %d: setup_sql must run once on each database, rows %d err %v", i, n, err)
+		}
+	}
+	// A broken statement names itself and stops the case.
+	c.SetupSQL = []string{"SELECT 1", "INSERT INTO no_such_table VALUES (1)"}
+	if r := Check(t.Context(), c, oldT, newT, nil); r.Err == nil || !strings.Contains(r.Err.Error(), "setup_sql 2") {
+		t.Fatalf("got %v", r.Err)
+	}
+}
+
+func TestTableDiffIgnoresListedColumns(t *testing.T) {
+	urlA, urlB := slotEnv(t, "TEST_DATABASE_URL"), slotEnv(t, "TEST_DATABASE_URL_B")
+	table := randName(t)
+	for i, u := range []string{urlA, urlB} {
+		c := connect(t, u)
+		exec(t, c, "CREATE TABLE "+table+" (id integer PRIMARY KEY, name text, amount numeric, stamp timestamptz)")
+		t.Cleanup(func() { _, _ = c.Exec(context.Background(), "DROP TABLE IF EXISTS "+table) })
+		// same rows, inserted in another order, with a different stamp and the same number written differently
+		stamp, amount := "2026-01-01T00:00:00Z", "12.5"
+		if i == 1 {
+			stamp, amount = "2026-01-02T00:00:00Z", "12.50"
+		}
+		ids := []int{1, 2}
+		if i == 1 {
+			ids = []int{2, 1}
+		}
+		for _, id := range ids {
+			exec(t, c, "INSERT INTO "+table+" VALUES ($1, $2, $3, $4)", id, "n", amount, stamp)
+		}
+	}
+	diff := func(tables Tables) []Diff {
+		a, err := OpenEffects(t.Context(), urlA, "", tables)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = a.Close(context.Background()) }()
+		b, err := OpenEffects(t.Context(), urlB, "", tables)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = b.Close(context.Background()) }()
+		ca, err := a.Collect(t.Context(), Mark{}, Case{Tables: []string{table}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		cb, err := b.Collect(t.Context(), Mark{}, Case{Tables: []string{table}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return CompareEffects(ca, cb, nil)
+	}
+	d := diff(nil)
+	if len(d) != 2 || d[0].Path != "table:"+table+" $[0].stamp" {
+		t.Fatalf("without an ignore list only the stamps differ (rows are ordered by key, 12.5 equals 12.50): %+v", d)
+	}
+	if d := diff(Tables{table: {{Column: "stamp", Reason: "now()"}}}); len(d) != 0 {
+		t.Fatalf("a listed column must be left out: %+v", d)
+	}
+	// An unknown table is an error naming it, not an empty compare.
+	a, err := OpenEffects(t.Context(), urlA, "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = a.Close(context.Background()) }()
+	if _, err := a.Collect(t.Context(), Mark{}, Case{Tables: []string{"no_such_table"}}); err == nil || !strings.Contains(err.Error(), "no_such_table") {
+		t.Fatalf("got %v", err)
+	}
+}
+
+// actingBackend does what a backend does for the case: one evt:ops entry, one message per captured channel and a
+// key. n is the number inside the ui:events message, so a test can make the two sides differ.
+func actingBackend(rdb *redis.Client, n string) *httptest.Server {
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		rdb.XAdd(ctx, &redis.XAddArgs{Stream: "evt:ops", Values: map[string]any{"d": `{"type":"order_ack","unitId":"DT-101"}`}})
+		rdb.Publish(ctx, "ui:events", `{"type":"alert","n":`+n+`}`)
+		rdb.Publish(ctx, "ui:unit:DT-101", `{"type":"message"}`)
+		rdb.Publish(ctx, "cmd:sim", `{"cmd":"speed"}`)
+		rdb.Set(ctx, "parity:t:out", `{"v":1}`, 0)
+		_, _ = w.Write([]byte(`{"data":{}}`))
+	}))
+}
+
+// redisSide is a slot Redis for a test: cleaned before and after, with the listener of the harness open.
+func redisSide(t *testing.T, url string) (*redis.Client, *Effects) {
+	t.Helper()
+	opt, err := redis.ParseURL(url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rdb := redis.NewClient(opt)
+	clean := func() { rdb.Del(context.Background(), "evt:ops", "parity:t:out", "parity:t:setup") }
+	clean()
+	fx, err := OpenEffects(t.Context(), "", url, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = fx.Close(context.Background()); clean(); _ = rdb.Close() })
+	return rdb, fx
+}
+
+func TestRedisCaptureOpsAndPubSub(t *testing.T) {
+	rdbA, fxA := redisSide(t, slotEnv(t, "TEST_REDIS_URL"))
+	rdbB, fxB := redisSide(t, slotEnv(t, "TEST_REDIS_URL_B"))
+	// an entry from before the case must not show up in it
+	rdbA.XAdd(t.Context(), &redis.XAddArgs{Stream: "evt:ops", Values: map[string]any{"d": `{"type":"old"}`}})
+
+	srvA, srvB := actingBackend(rdbA, "1"), actingBackend(rdbB, "1")
+	defer srvA.Close()
+	defer srvB.Close()
+	c := Case{
+		Name: "r", Role: RoleNone, Method: "GET", Path: "/api/act", ExpectStatus: 200,
+		RedisSetup: [][]string{{"SET", "parity:t:setup", "from-setup"}}, RedisKeys: []string{"parity:t:*"},
+	}
+	oldT, newT := NewTarget(srvA.URL, Roles{}).WithEffects(fxA), NewTarget(srvB.URL, Roles{}).WithEffects(fxB)
+	o, err := oldT.Execute(t.Context(), c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(o.Effects.Ops) != 1 || len(o.Effects.Pub["ui:events"]) != 1 || len(o.Effects.Pub["ui:unit:DT-101"]) != 1 || len(o.Effects.Pub["cmd:sim"]) != 1 {
+		t.Fatalf("want one evt:ops entry (the one before the case is excluded) and one message per channel, got %+v", o.Effects)
+	}
+	if o.Effects.Keys["parity:t:setup"] != "from-setup" || len(o.Effects.Keys) != 2 {
+		t.Fatalf("redis_setup must run and redis_keys must capture both keys: %+v", o.Effects.Keys)
+	}
+	if r := Check(t.Context(), c, oldT, newT, nil); r.Err != nil || len(r.Diffs) != 0 {
+		t.Fatalf("two sides that did the same: %+v %v", r.Diffs, r.Err)
+	}
+
+	// the other side publishes another payload on ui:events
+	srvB2 := actingBackend(rdbB, "2")
+	defer srvB2.Close()
+	newT2 := NewTarget(srvB2.URL, Roles{}).WithEffects(fxB)
+	r := Check(t.Context(), c, oldT, newT2, nil)
+	if r.Err != nil || len(r.Diffs) != 1 || r.Diffs[0].Path != "redis:pubsub ui:events $[0].n" {
+		t.Fatalf("want one diff on ui:events, got %+v %v", r.Diffs, r.Err)
+	}
+	checkChannelAllow(t, c, oldT, newT2)
+}
+
+// checkChannelAllow: an allow rule for ui:events clears the n diff, one for another channel does not.
+func checkChannelAllow(t *testing.T, c Case, oldT, newT *Target) {
+	t.Helper()
+	allow := AllowList{{CaseGlob: "r", JSONPath: "$[0].n", Rule: RuleIgnoreValue, Reason: "r", Source: SourceRedis, Channel: "ui:events"}}
+	if r := Check(t.Context(), c, oldT, newT, allow); len(r.Diffs) != 0 {
+		t.Fatalf("allowed: %+v", r.Diffs)
+	}
+	allow[0].Channel = "cmd:sim"
+	if r := Check(t.Context(), c, oldT, newT, allow); len(r.Diffs) == 0 {
+		t.Fatal("an allow entry for cmd:sim must not clear a ui:events diff")
+	}
+}

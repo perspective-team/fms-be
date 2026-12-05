@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/perspective-team/fms-be/internal/parity"
@@ -18,17 +19,21 @@ const (
 	exitUsage = 2
 	minArgs   = 2
 	dirPerm   = 0o750
-	usage     = "usage:\n  parity record  --base <oldURL> [--out parity/out/old]\n  parity compare --old <oldURL> --new <newURL> [--report parity/out/report.md]\n"
+	usage     = "usage:\n  parity record  --base <oldURL> [--out parity/out/old]\n" +
+		"  parity compare --old <oldURL> --new <newURL> [--old-db <url> --new-db <url>] [--old-redis <url> --new-redis <url>]\n" +
+		"                 [--gate '<glob>[,<glob>]'] [--report parity/out/report.md]\n"
 )
 
 type common struct {
-	cases, allow, roles string
+	cases, allow, roles, handlers, tables string
 }
 
 func (c *common) register(fs *flag.FlagSet) {
 	fs.StringVar(&c.cases, "cases", "parity/cases", "folder with case files")
 	fs.StringVar(&c.allow, "allow", "parity/allow.yaml", "allow list")
 	fs.StringVar(&c.roles, "roles", "parity/roles.yaml", "login fixtures")
+	fs.StringVar(&c.handlers, "handlers", "parity/handlers.yaml", "handlers of the old backend (tools/parity/handlers.sh)")
+	fs.StringVar(&c.tables, "tables", "parity/tables.yaml", "columns left out of table compares")
 }
 
 func main() {
@@ -52,31 +57,44 @@ func main() {
 	}
 }
 
-func load(c common) ([]parity.Case, parity.Roles, parity.AllowList, error) {
-	roles, err := parity.LoadRoles(c.roles)
-	if err != nil {
-		return nil, nil, nil, err
+type loaded struct {
+	cases    []parity.Case
+	roles    parity.Roles
+	allow    parity.AllowList
+	handlers parity.Handlers
+	tables   parity.Tables
+}
+
+func load(c common) (loaded, error) {
+	var l loaded
+	var err error
+	if l.roles, err = parity.LoadRoles(c.roles); err != nil {
+		return l, err
 	}
-	cases, err := parity.LoadCases(c.cases, roles)
-	if err != nil {
-		return nil, nil, nil, err
+	if l.handlers, err = parity.LoadHandlers(c.handlers); err != nil {
+		return l, err
+	}
+	if l.cases, err = parity.LoadCases(c.cases, l.roles, l.handlers); err != nil {
+		return l, err
+	}
+	if l.tables, err = parity.LoadTables(c.tables); err != nil {
+		return l, err
 	}
 	b, err := os.ReadFile(c.allow) //nolint:gosec // flag given by the developer running the tool
 	if err != nil {
-		return nil, nil, nil, err
+		return l, err
 	}
-	allow, err := parity.ParseAllow(b)
-	if err != nil {
-		return nil, nil, nil, fmt.Errorf("%s: %w", c.allow, err)
+	if l.allow, err = parity.ParseAllow(b); err != nil {
+		return l, fmt.Errorf("%s: %w", c.allow, err)
 	}
-	names := make([]string, 0, len(cases))
-	for _, cs := range cases {
+	names := make([]string, 0, len(l.cases))
+	for _, cs := range l.cases {
 		names = append(names, cs.Name)
 	}
-	for _, e := range allow.Unmatched(names) {
+	for _, e := range l.allow.Unmatched(names) {
 		fmt.Fprintf(os.Stderr, "warning: allow entry %q (%s) matches no case in this run\n", e.CaseGlob, e.JSONPath)
 	}
-	return cases, roles, allow, nil
+	return l, nil
 }
 
 func record(args []string) error {
@@ -89,13 +107,18 @@ func record(args []string) error {
 	if *base == "" {
 		return errors.New("--base is required")
 	}
-	cases, roles, _, err := load(c)
+	l, err := load(c)
 	if err != nil {
 		return err
 	}
-	t := parity.NewTarget(*base, roles)
+	for _, cs := range l.cases {
+		if db, rdb := cs.Needs(); db || rdb {
+			return fmt.Errorf("%s: record sends requests only; cases with setup_sql, tables, redis_setup, redis_keys or sse.publish run in compare", cs.Name)
+		}
+	}
+	t := parity.NewTarget(*base, l.roles)
 	bad := 0
-	for _, cs := range cases {
+	for _, cs := range l.cases {
 		rs, err := t.Do(context.Background(), cs)
 		if err != nil {
 			return fmt.Errorf("%s: %w", cs.Name, err)
@@ -110,9 +133,25 @@ func record(args []string) error {
 		}
 		fmt.Printf("%-32s %d %s\n", cs.Name, parity.Last(rs).Status, mark)
 	}
-	fmt.Printf("%d recorded in %s\n", len(cases), *out)
+	fmt.Printf("%d recorded in %s\n", len(l.cases), *out)
 	if bad > 0 {
 		return fmt.Errorf("%d case(s) did not match expect_status, expect_before or expect_cookie", bad)
+	}
+	return nil
+}
+
+// openSide connects the database and Redis of one side when their URLs are given. With neither it returns nil:
+// the side has no side effects to capture.
+func openSide(ctx context.Context, pg, rd string, tables parity.Tables) (*parity.Effects, error) {
+	if pg == "" && rd == "" {
+		return nil, nil //nolint:nilnil // nil means "no side effects on this side"
+	}
+	return parity.OpenEffects(ctx, pg, rd, tables)
+}
+
+func pairCheck(a, b, an, bn string) error {
+	if (a == "") != (b == "") {
+		return fmt.Errorf("%s and %s go together: give both or neither", an, bn)
 	}
 	return nil
 }
@@ -123,37 +162,93 @@ func compare(args []string) error {
 	c.register(fs)
 	oldURL := fs.String("old", "", "base URL of the old backend")
 	newURL := fs.String("new", "", "base URL of the new backend")
+	oldDB := fs.String("old-db", "", "Postgres URL of the old backend (setup_sql, tables)")
+	newDB := fs.String("new-db", "", "Postgres URL of the new backend")
+	oldRedis := fs.String("old-redis", "", "Redis URL of the old backend (side effects, redis_setup, redis_keys, sse.publish)")
+	newRedis := fs.String("new-redis", "", "Redis URL of the new backend")
+	gate := fs.String("gate", "", "handler globs that must be fully proven, e.g. '* /api/tablet/*,POST /api/auth/*'; exit 1 if not")
 	report := fs.String("report", "parity/out/report.md", "markdown report to write")
 	_ = fs.Parse(args)
 	if *oldURL == "" || *newURL == "" {
 		return errors.New("--old and --new are required")
 	}
-	cases, roles, allow, err := load(c)
+	if err := errors.Join(pairCheck(*oldDB, *newDB, "--old-db", "--new-db"), pairCheck(*oldRedis, *newRedis, "--old-redis", "--new-redis")); err != nil {
+		return err
+	}
+	l, err := load(c)
 	if err != nil {
 		return err
 	}
-	oldT, newT := parity.NewTarget(*oldURL, roles), parity.NewTarget(*newURL, roles)
-	results := make([]parity.Result, 0, len(cases))
-	for _, cs := range cases {
-		r := parity.Check(context.Background(), cs, oldT, newT, allow)
+	if err := checkNeeds(l.cases, *oldDB != "", *oldRedis != ""); err != nil {
+		return err
+	}
+	ctx := context.Background()
+	oldFx, err := openSide(ctx, *oldDB, *oldRedis, l.tables)
+	if err != nil {
+		return fmt.Errorf("old side: %w", err)
+	}
+	newFx, err := openSide(ctx, *newDB, *newRedis, l.tables)
+	if err != nil {
+		return fmt.Errorf("new side: %w", err)
+	}
+	oldT, newT := parity.NewTarget(*oldURL, l.roles).WithEffects(oldFx), parity.NewTarget(*newURL, l.roles).WithEffects(newFx)
+	results := make([]parity.Result, 0, len(l.cases))
+	for _, cs := range l.cases {
+		r := parity.Check(ctx, cs, oldT, newT, l.allow)
 		results = append(results, r)
 		fmt.Printf("%-32s %s\n", cs.Name, outcome(r))
 	}
-	if err := os.MkdirAll(filepath.Dir(*report), dirPerm); err != nil {
+	for _, fx := range []*parity.Effects{oldFx, newFx} {
+		if fx != nil {
+			_ = fx.Close(ctx)
+		}
+	}
+	return finish(l, results, *oldURL, *newURL, *report, *gate)
+}
+
+// checkNeeds fails before any request when a case needs a database or Redis that no flag provides.
+func checkNeeds(cases []parity.Case, haveDB, haveRedis bool) error {
+	for _, cs := range cases {
+		db, rdb := cs.Needs()
+		switch {
+		case db && !haveDB:
+			return fmt.Errorf("%s uses setup_sql or tables: give --old-db and --new-db", cs.Name)
+		case rdb && !haveRedis:
+			return fmt.Errorf("%s uses redis_setup, redis_keys or sse.publish: give --old-redis and --new-redis", cs.Name)
+		}
+	}
+	return nil
+}
+
+func finish(l loaded, results []parity.Result, oldURL, newURL, report, gate string) error {
+	if err := os.MkdirAll(filepath.Dir(report), dirPerm); err != nil {
 		return err
 	}
-	f, err := os.Create(*report) //nolint:gosec // flag given by the developer running the tool
+	f, err := os.Create(report) //nolint:gosec // flag given by the developer running the tool
 	if err != nil {
 		return err
 	}
 	defer func() { _ = f.Close() }()
-	if err := parity.WriteReport(f, *oldURL, *newURL, results, time.Now()); err != nil {
+	if err := parity.WriteReport(f, oldURL, newURL, results, time.Now()); err != nil {
+		return err
+	}
+	var gateFails []string
+	if gate != "" {
+		gateFails = parity.Gate(l.handlers, l.cases, results, strings.Split(gate, ","))
+	}
+	if err := parity.WriteHandlerReport(f, parity.HandlerReport(l.handlers, l.cases, results), gateFails, gate != ""); err != nil {
 		return err
 	}
 	failed := parity.FailedCases(results)
-	fmt.Printf("%d case(s), %d with diffs, report: %s\n", len(results), failed, *report)
-	if failed > 0 {
+	fmt.Printf("%d case(s), %d with diffs, report: %s\n", len(results), failed, report)
+	for _, g := range gateFails {
+		fmt.Println("gate:", g)
+	}
+	switch {
+	case failed > 0:
 		return fmt.Errorf("%d case(s) differ", failed)
+	case len(gateFails) > 0:
+		return fmt.Errorf("gate failed: %d handler(s) not proven", len(gateFails))
 	}
 	return nil
 }

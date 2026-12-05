@@ -1,0 +1,12 @@
+# Columns left out of the table compare (`tables: [name]` in a case), per table. Every column needs a reason.
+# Abel reviews each new entry, like allow.yaml. Rows are ordered by primary key, so an identity column that
+# differs between the two databases needs an entry here only when the case inserts rows on one side first.
+#
+# Start list: the now()-filled columns that a handler leaves to the database wall clock, so they never match
+# between two calls (same two columns as parity/worker-allow.yaml).
+audit_log:
+  - column: ts
+    reason: filled by now(), the database wall clock at the moment of the call
+dispatch_order:
+  - column: created_at
+    reason: filled by now(), the database wall clock at the moment of the call
