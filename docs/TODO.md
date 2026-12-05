@@ -85,6 +85,7 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 
 - [x] `cmd/api/main.go:97` (shutdown): tutup hub SSE lewat `srv.RegisterOnShutdown`, karena `Shutdown` menunggu koneksi SSE yang tidak pernah selesai sampai batas waktu habis. Selesai di Fase 4 Task 6: `main.go` memanggil `srv.RegisterOnShutdown(hub.Close)` dan `defer hub.Close()`.
 - [ ] Urutan error validasi: Huma mengurutkan field menurut abjad, Zod lama menurut urutan deklarasi, jadi pesan "field pertama yang salah" bisa beda kalau ada lebih dari satu field salah. Putuskan: ikuti urutan Zod atau izinkan beda lewat allow-list.
+- [ ] Task 8: login tablet. Kalau key yang lebih akhir salah tipe JSON (misal `pin` angka), error tipe dari Huma menang atas isu zod yang lebih awal (lama: isu zod pertama). Lihat B-5 di `docs/QUESTIONS.md`.
 - [ ] `internal/platform/httpx/validation.go:178` (`describe`) dan `huma.go:89`: sisa celah teks validasi: jenis error yang belum diterjemahkan, "diterima undefined" untuk field wajib yang hilang, pesan khusus Zod (`.refine` dan sejenisnya), dan hanya error pertama yang dilaporkan.
 - [x] `tables`: bandingkan isi tabel sesudah request yang mengubah data, dibutuhkan begitu endpoint tulis diport. Selesai di Fase 4 Task 2 (`internal/parity/sidefx.go`).
 - [x] Laporan per handler, bukan per case, supaya gerbang "150 dari 150 handler" bisa dihitung langsung. Selesai di Fase 4 Task 2 (`WriteHandlerReport` dan `Gate`).
@@ -93,9 +94,9 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 - [ ] `internal/platform/httpx/fallback.go:42`: jawaban 405 memakai kode `BAD_REQUEST` karena hanya ada 7 kode; Android harus membaca status HTTP, bukan kodenya.
 - [ ] Urutan validasi: auth dan cek role sudah ditulis di aturan sebagai middleware operasi Huma (sebelum input dibaca). Pastikan itu benar-benar dipasang di handler pertama yang butuh login.
 - [ ] `getBreakdown` (`internal/breakdown/api_repository.go`) ditulis pgx tangan. Kalau sqlc nanti bisa mengetik kolomnya (PostGIS, range, nullability sub-select), pindahkan ke `db/queries/breakdown_api.sql`.
-- [ ] `unitops.HoldUnit` menerima pengecekan breakdown terbuka sebagai fungsi. Pasang `breakdown.OpenForUnit` ke `HoldUnit` di `cmd/api` saat handler tablet masuk (Task 8).
+- [x] `unitops.HoldUnit` menerima pengecekan breakdown terbuka sebagai fungsi. Pasang `breakdown.OpenForUnit` ke `HoldUnit` di `cmd/api` saat handler tablet masuk (Task 8). Selesai di Fase 4 Task 8: `tablet.Service` memberi `breakdown.OpenForUnit` ke `unitops.HoldUnit` (login yang melepas unit lama, logout).
 - [ ] `db/queries/road.sql` `RoadSigns`: bentuk SQL beda dari `listSigns` lama (tanpa cast `int` pada `speed_limit_kmh`, `lon` dan `lat` di-cast `float8`, bearing NULL lewat `no_bearing`). Tidak ada nilai yang berubah; parity `tablet-roads-ok` yang membuktikannya. Kalau sqlc nanti bisa mengetik CASE dengan NULL, kembalikan ke bentuk lama.
-- [ ] `internal/operator`: `GET /api/tablet/operators/{id}/photo` belum terpasang di `cmd/api/routes.go`; dipasang Task 8 (`internal/tablet`). Sampai itu, case `tablet-op-photo-*` hanya jalan di sisi lama.
+- [x] `internal/operator`: `GET /api/tablet/operators/{id}/photo` belum terpasang di `cmd/api/routes.go`; dipasang Task 8 (`internal/tablet`). Sampai itu, case `tablet-op-photo-*` hanya jalan di sisi lama. Selesai di Fase 4 Task 8: route dipasang oleh `internal/tablet` (`GET /api/tablet/operators/{id}/photo`, tanpa sesi, hanya operator di daftar login unit).
 - [ ] Gerbang penuh (Task 13b) belum dijalankan: 226 case baru divalidasi lama lawan web lama kedua. Run penuh sekitar 5 sampai 7 menit.
 - [ ] `apperr.MarshalJSON`: U+2028 dan U+2029 tetap di-escape (`JSON.stringify` menulisnya mentah). Tidak ada pesan yang memuatnya; kalau suatu hari ada, ganti encoder.
 - [ ] `auth.Service.Login`: `strings.ToLower` beda dari `toLowerCase` JS untuk sedikit huruf non-ASCII (misalnya `İ`); username diasumsikan ASCII.
