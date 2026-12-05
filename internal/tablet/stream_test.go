@@ -68,6 +68,7 @@ func (f *streamFixture) open(t *testing.T, hdr map[string]string) *http.Response
 type tabletClient struct {
 	lines  chan string
 	probed atomic.Bool
+	body   io.Closer
 }
 
 func (f *streamFixture) connect(t *testing.T) *tabletClient {
@@ -77,7 +78,7 @@ func (f *streamFixture) connect(t *testing.T) *tabletClient {
 		b, _ := io.ReadAll(resp.Body)
 		t.Fatalf("stream %d %s", resp.StatusCode, b)
 	}
-	c := &tabletClient{lines: make(chan string, 256)}
+	c := &tabletClient{lines: make(chan string, 256), body: resp.Body}
 	go func() {
 		defer close(c.lines)
 		r := bufio.NewReader(resp.Body)
@@ -140,6 +141,18 @@ func (f *streamFixture) ready(t *testing.T, c *tabletClient) {
 	}
 }
 
+// unsubscribed waits until the hub has no listener left (the stream let go of its subscription).
+func (f *streamFixture) unsubscribed(t *testing.T) {
+	t.Helper()
+	deadline := time.Now().Add(streamWait)
+	for f.hub.Listeners() != 0 {
+		if time.Now().After(deadline) {
+			t.Fatalf("hub still has %d listener(s)", f.hub.Listeners())
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
 func (f *streamFixture) publish(t *testing.T, channel, payload string) {
 	t.Helper()
 	if err := f.rdb.Publish(t.Context(), channel, payload).Err(); err != nil {
@@ -197,6 +210,7 @@ func TestTabletStreamSessionClosedEndsStream(t *testing.T) {
 	exec(t, f.pool, `UPDATE operator_session SET logout_at = now() WHERE id = 1`)
 	f.rdb.Del(t.Context(), realtime.KeyTabletSeen(1))
 	c.ended(t)
+	f.unsubscribed(t)
 	time.Sleep(100 * time.Millisecond) // a few more check periods: the check stopped with the stream
 	if f.rdb.Exists(t.Context(), realtime.KeyTabletSeen(1)).Val() != 0 {
 		t.Error("tablet:seen touched for a closed session")
@@ -206,6 +220,20 @@ func TestTabletStreamSessionClosedEndsStream(t *testing.T) {
 	if resp.StatusCode != http.StatusUnauthorized {
 		t.Errorf("reconnect %d", resp.StatusCode)
 	}
+}
+
+// The tablet closing the connection ends the stream and drops its hub listener (the old cleanup on abort).
+func TestTabletStreamClientLeavesUnsubscribes(t *testing.T) {
+	f := newStream(t, time.Hour)
+	c := f.connect(t)
+	c.next(t) // retry
+	c.next(t) // clock (newEnv sets sim:clock)
+	f.ready(t, c)
+	if n := f.hub.Listeners(); n != 1 {
+		t.Fatalf("listeners while connected = %d, want 1", n)
+	}
+	_ = c.body.Close()
+	f.unsubscribed(t)
 }
 
 func TestTabletStreamSiteChangedRoadAndTimezone(t *testing.T) {

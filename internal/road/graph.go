@@ -5,38 +5,39 @@ import (
 	"sync"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"github.com/perspective-team/fms-be/internal/geo"
 )
 
 // graphCheckEvery: another api instance also edits roads (#36), so the fingerprint is checked at most every 5 s.
 const graphCheckEvery = 5 * time.Second
 
-// graphCache is the per-process cache of M:routes/road-graph.ts. A built graph is never changed, so callers share it.
-type graphCache struct {
+// GraphCache is the road graph cache of M:routes/road-graph.ts. cmd/api builds one per process and shares it, like
+// the old module `cache`. A built graph is never changed, so callers share it. Safe for concurrent use.
+type GraphCache struct {
+	pool  *pgxpool.Pool
+	now   func() time.Time
 	mu    sync.Mutex // held while loading, so concurrent callers wait for one load (the old shared promise)
 	key   string
 	at    time.Time
 	graph *geo.RoadGraph
 }
 
-// cache is the one package-level state allowed here: the road graph of this process, like the old module `cache`.
-var cache graphCache
-
-// Graph is roadGraph(): the road graph from the DB, cached per process and rebuilt when the road tables changed.
-func Graph(ctx context.Context, db DBTX) (*geo.RoadGraph, error) {
-	return cache.get(ctx, db, time.Now())
+// NewGraphCache returns an empty cache on the pool.
+func NewGraphCache(pool *pgxpool.Pool) *GraphCache {
+	return &GraphCache{pool: pool, now: time.Now}
 }
 
-// ResetGraph is resetRoadGraph(): the roads changed in this process, rebuild on the next use without waiting 5 s.
-func ResetGraph() { cache.reset() }
-
-func (c *graphCache) get(ctx context.Context, db DBTX, now time.Time) (*geo.RoadGraph, error) {
+// Get is roadGraph(): the road graph from the DB, rebuilt when the road tables changed.
+func (c *GraphCache) Get(ctx context.Context) (*geo.RoadGraph, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	now := c.now()
 	if c.graph != nil && now.Sub(c.at) < graphCheckEvery {
 		return c.graph, nil
 	}
-	key, err := networkKey(ctx, db)
+	key, err := networkKey(ctx, c.pool)
 	if err != nil {
 		return nil, err
 	}
@@ -44,7 +45,7 @@ func (c *graphCache) get(ctx context.Context, db DBTX, now time.Time) (*geo.Road
 		c.at = now
 		return c.graph, nil
 	}
-	g, err := buildGraph(ctx, db)
+	g, err := buildGraph(ctx, c.pool)
 	if err != nil {
 		c.graph = nil // the old cache was replaced by the failed load, then cleared
 		return nil, err
@@ -53,7 +54,8 @@ func (c *graphCache) get(ctx context.Context, db DBTX, now time.Time) (*geo.Road
 	return g, nil
 }
 
-func (c *graphCache) reset() {
+// Reset is resetRoadGraph(): the roads changed in this process, rebuild on the next use without waiting 5 s.
+func (c *GraphCache) Reset() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.graph = nil

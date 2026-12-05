@@ -17,7 +17,6 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/live"
-	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sse"
 )
@@ -68,11 +67,11 @@ func (h *StreamHandler) Stream(w http.ResponseWriter, r *http.Request) {
 	ctx := i18n.WithLocale(r.Context(), i18n.LocaleID)
 	t, err := h.store.CurrentTablet(ctx, r)
 	if err != nil {
-		writeStreamErr(w, r, apperr.New(apperr.CodeInternal, apperr.InternalMessage, err))
+		sse.WriteError(w, r, apperr.New(apperr.CodeInternal, apperr.InternalMessage, err))
 		return
 	}
 	if t == nil {
-		writeStreamErr(w, r, auth.TabletLoginRequired(ctx))
+		sse.WriteError(w, r, auth.TabletLoginRequired(ctx))
 		return
 	}
 	r, stop := h.hub.Bind(r)
@@ -201,16 +200,4 @@ func siteKind(raw []byte) string {
 	}
 	_ = json.Unmarshal(raw, &ev)
 	return ev.Data.Kind
-}
-
-// writeStreamErr writes the error contract before the stream starts, logging 5xx causes like httpx does.
-func writeStreamErr(w http.ResponseWriter, r *http.Request, e *apperr.Error) {
-	if e.GetStatus() >= http.StatusInternalServerError {
-		slog.ErrorContext(r.Context(), "server error", "request_id", httpx.RequestIDFrom(r.Context()),
-			"method", r.Method, "path", r.URL.Path, "err", e.Err)
-	}
-	b, _ := e.MarshalJSON() // only strings, cannot fail
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(e.GetStatus())
-	_, _ = w.Write(b) //nolint:gosec // G705: our own JSON error body, served as application/json
 }

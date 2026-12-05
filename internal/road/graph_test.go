@@ -12,9 +12,11 @@ import (
 func TestGraphCacheFingerprint(t *testing.T) {
 	pool := migratetest.Migrated(t)
 	seed(t, pool)
-	var c graphCache
-	t0 := time.Date(2026, 12, 5, 0, 0, 0, 0, time.UTC)
-	g1, err := c.get(t.Context(), pool, t0)
+	c := NewGraphCache(pool)
+	now := time.Date(2026, 12, 5, 0, 0, 0, 0, time.UTC)
+	c.now = func() time.Time { return now }
+	at := func(d time.Duration) *GraphCache { now = time.Date(2026, 12, 5, 0, 0, 0, 0, time.UTC).Add(d); return c }
+	g1, err := c.Get(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,19 +29,19 @@ func TestGraphCacheFingerprint(t *testing.T) {
 	if _, err := pool.Exec(t.Context(), `UPDATE road_segment SET updated_at = now() + interval '1 minute' WHERE id = 'E1'`); err != nil {
 		t.Fatal(err)
 	}
-	if g, _ := c.get(t.Context(), pool, t0.Add(graphCheckEvery-time.Millisecond)); g != g1 {
+	if g, _ := at(graphCheckEvery - time.Millisecond).Get(t.Context()); g != g1 {
 		t.Fatal("rebuilt within 5 s")
 	}
-	g2, err := c.get(t.Context(), pool, t0.Add(graphCheckEvery))
+	g2, err := at(graphCheckEvery).Get(t.Context())
 	if err != nil || g2 == g1 {
 		t.Fatalf("not rebuilt after the roads changed (err %v)", err)
 	}
 	// unchanged roads: same graph, and the check time moves on
-	if g, _ := c.get(t.Context(), pool, t0.Add(3*graphCheckEvery)); g != g2 {
+	if g, _ := at(3 * graphCheckEvery).Get(t.Context()); g != g2 {
 		t.Fatal("rebuilt without a change")
 	}
-	c.reset()
-	if g, _ := c.get(t.Context(), pool, t0.Add(3*graphCheckEvery)); g == g2 || g == nil {
+	c.Reset()
+	if g, _ := c.Get(t.Context()); g == g2 || g == nil {
 		t.Fatal("not rebuilt after reset")
 	}
 }

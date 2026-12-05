@@ -11,7 +11,6 @@ import (
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/realtime"
-	"github.com/perspective-team/fms-be/internal/road"
 )
 
 // stateKeys is the key order of the state() literal (tablet.service.ts:760-815).
@@ -24,7 +23,6 @@ var stateKeys = []string{
 // no return route; DT-101 is in it.
 func (e *env) seedFleet(t *testing.T) {
 	t.Helper()
-	road.ResetGraph()
 	exec(t, e.pool,
 		`INSERT INTO equipment_model (id, class, brand, model, icon) VALUES ('M-EX', 'excavator', 'Komatsu', 'PC2000', 'ex')`,
 		`INSERT INTO unit (id, model_id, class, devices) VALUES ('EX-01', 'M-EX', 'excavator', '{}')`,
@@ -205,6 +203,19 @@ func TestStateBeforeP2HSendsTemplate(t *testing.T) {
 	stEqual(t, "p2h after", stField(t, d, "p2h"), `{"done":true,"lastHm":1234.5,"template":null}`)
 	stEqual(t, "session after", stField(t, d, "session"),
 		`{"loginAt":"`+noon+`","hmStart":1240,"unitKind":"hauler","workStarted":false}`)
+}
+
+// lastHm is `p2hState.prevHm ?? u?.hm`: the unit's HM from its other tablet sessions wins over the live HM.
+func TestStatePrevHmBeatsLiveHm(t *testing.T) {
+	e := newEnv(t, noon)
+	ctx := context.WithoutCancel(t.Context())
+	e.rdb.Set(ctx, realtime.KeyLiveUnit(dt101), `{"id":"DT-101","st":"standby","spd":0,"hm":1234.5}`, 0)
+	t.Cleanup(func() { e.rdb.Del(ctx, realtime.KeyLiveUnit(dt101)) })
+	h, cookie, _ := e.state(t)
+	exec(t, e.pool, `INSERT INTO operator_session (unit_id, operator_id, shift_date, shift_code, login_at, logout_at,
+		   hm_login, hm_logout, source)
+		 VALUES ('DT-101', 'OPR-1001', '2026-11-06', 'NS', '2026-11-06T10:00:00Z', '2026-11-06T22:00:00Z', 1200, 1211.5, 'tablet')`)
+	stEqual(t, "p2h", stField(t, e.getState(t, h, cookie), "p2h"), `{"done":false,"lastHm":1211.5,"template":null}`)
 }
 
 // broadcasts: the last 5 of broadcast:all plus the fleet's, sorted by createdAt (stable: all before fleet on a tie),

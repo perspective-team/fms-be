@@ -27,8 +27,9 @@ type deps struct {
 	rdb   *redis.Client
 	cfg   config.Config
 	site  *sitestate.Provider
-	store *auth.Store // the one session store (and role access cache) of the process
-	hub   *sse.Hub    // the one Redis subscriber of the SSE streams; closed by srv.Shutdown
+	store *auth.Store      // the one session store (and role access cache) of the process
+	hub   *sse.Hub         // the one Redis subscriber of the SSE streams; closed by srv.Shutdown
+	roads *road.GraphCache // the one road graph cache of the process
 }
 
 // registerRoutes registers every API route. Huma binds the API middlewares when an operation is registered, so
@@ -49,5 +50,5 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 
 	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), requireTablet)
 	geofence.RegisterRoutes(api, geofence.NewHandler(d.pool), requireTablet)
-	tablet.RegisterRoutes(api, tablet.NewHandler(tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos), d.store), requireTablet)
+	tablet.RegisterRoutes(api, tablet.NewHandler(tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads), d.store), requireTablet)
 }

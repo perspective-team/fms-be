@@ -21,6 +21,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/database"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/redisx"
+	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/sse"
 	"github.com/perspective-team/fms-be/internal/version"
@@ -78,7 +79,7 @@ func run(ctx context.Context, cfg config.Config, ready func(net.Addr)) error {
 	defer hub.Close()              // also when Serve fails; safe after the shutdown hook ran
 	registerRoutes(api, mux, deps{ //nolint:contextcheck // middleware uses the request context
 		pool: pool, rdb: rdb, cfg: cfg, site: sitestate.NewProvider(pool, rdb),
-		store: auth.NewStore(pool, rdb, cfg), hub: hub,
+		store: auth.NewStore(pool, rdb, cfg), hub: hub, roads: road.NewGraphCache(pool),
 	})
 
 	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", cfg.HTTPAddr)

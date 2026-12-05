@@ -18,7 +18,6 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/master"
 	"github.com/perspective-team/fms-be/internal/opsession"
-	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/siteclock"
 	"github.com/perspective-team/fms-be/internal/siteconfig"
@@ -91,7 +90,7 @@ func (s *Service) State(ctx context.Context, cal shift.Calendar, profile string,
 		st.Theme = *cfg.Shifts[i].TabletTheme
 	}
 	r := stateReads{Service: s, chats: chat.NewService(s.pool, s.rdb), orders: dispatch.NewAPIService(s.pool, s.rdb, s.openBreakdown)}
-	openBd, err := r.parallel(ctx, st, t)
+	openBd, err := r.firstReads(ctx, st, t)
 	if err != nil {
 		return nil, err
 	}
@@ -111,8 +110,9 @@ type stateReads struct {
 	orders *dispatch.APIService
 }
 
-// parallel is the old Promise.all; it returns the id of the open breakdown.
-func (s stateReads) parallel(ctx context.Context, st *State, t auth.TabletSession) (openBd *int64, err error) {
+// firstReads are the reads of the old Promise.all, run here one after another (each is a short indexed query); it
+// returns the id of the open breakdown.
+func (s stateReads) firstReads(ctx context.Context, st *State, t auth.TabletSession) (openBd *int64, err error) {
 	now := st.Now
 	if st.Context, err = tabletContext(ctx, s.pool, t.UnitID, t.OperatorID); err != nil {
 		return nil, err
@@ -221,7 +221,7 @@ func (s *Service) stepsFor(ctx context.Context, edgesJSON json.RawMessage, fromN
 	if fromNode == nil || *fromNode == "" || json.Unmarshal(edgesJSON, &edges) != nil || len(edges) == 0 {
 		return []geo.RouteStep{}
 	}
-	g, err := road.Graph(ctx, s.pool)
+	g, err := s.roads.Get(ctx)
 	if err != nil {
 		slog.WarnContext(ctx, "graf jalan gagal dimuat untuk arahan tablet", "err", err)
 		return []geo.RouteStep{}

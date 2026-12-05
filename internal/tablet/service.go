@@ -24,6 +24,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/opsession"
 	"github.com/perspective-team/fms-be/internal/platform/redisx"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/siteclock"
 	"github.com/perspective-team/fms-be/internal/unitops"
@@ -57,11 +58,15 @@ type Service struct {
 	store      *auth.Store
 	breakdowns *breakdown.Service
 	photos     *operator.Service
+	roads      *road.GraphCache
 }
 
-// NewService builds the tablet service on the api's pool, Redis, session store and sibling services.
-func NewService(pool *pgxpool.Pool, rdb redis.Cmdable, store *auth.Store, bd *breakdown.Service, photos *operator.Service) *Service {
-	return &Service{pool: pool, rdb: rdb, store: store, breakdowns: bd, photos: photos}
+// NewService builds the tablet service on the api's pool, Redis, session store, sibling services and the process's
+// road graph cache.
+func NewService(pool *pgxpool.Pool, rdb redis.Cmdable, store *auth.Store, bd *breakdown.Service, photos *operator.Service,
+	roads *road.GraphCache,
+) *Service {
+	return &Service{pool: pool, rdb: rdb, store: store, breakdowns: bd, photos: photos, roads: roads}
 }
 
 func (s *Service) openBreakdown(ctx context.Context, unitID string) (*int64, error) {

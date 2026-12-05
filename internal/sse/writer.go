@@ -3,10 +3,27 @@ package sse
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"sync"
 	"time"
+
+	"github.com/perspective-team/fms-be/internal/apperr"
+	"github.com/perspective-team/fms-be/internal/platform/httpx"
 )
+
+// WriteError writes the JSON error contract of a stream route before the stream opens (the SSE routes run outside
+// Huma), logging 5xx causes like httpx does.
+func WriteError(w http.ResponseWriter, r *http.Request, e *apperr.Error) {
+	if e.GetStatus() >= http.StatusInternalServerError {
+		slog.ErrorContext(r.Context(), "server error", "request_id", httpx.RequestIDFrom(r.Context()),
+			"method", r.Method, "path", r.URL.Path, "err", e.Err)
+	}
+	b, _ := e.MarshalJSON() // only strings, cannot fail
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(e.GetStatus())
+	_, _ = w.Write(b) //nolint:gosec // G705: our own JSON error body, served as application/json
+}
 
 const (
 	// maxBacklog is the old MAX_BACKLOG: a client with more than this queued is dropped
