@@ -45,7 +45,7 @@ Rahasia sesi web lama dibuat sekali ke `tmp/parity/.env` (git-ignored). Log api 
 
 ## Yang perlu diperhatikan
 
-- `parity-reset` memakai `fmsctl seed`, yang hanya mengosongkan tabel milik fixture dan `telemetry`. Tabel yang ditambah fms-be sesudahnya (mis. `auth_session`) tidak ikut kosong. Tabel itu tidak ada di web lama, jadi hanya perlu dikosongkan di sisi baru oleh task yang menambahkannya.
+- `parity-reset` memakai `fmsctl seed`, yang hanya mengosongkan tabel milik fixture dan `telemetry`. `auth_session` tidak ada di fixture dan tidak ada di web lama, jadi `stack.sh reset` mengosongkannya sendiri di database baru (`TRUNCATE auth_session`). Tabel berikutnya yang hanya ada di fms-be harus ditambahkan ke langkah itu.
 - Key `live:unit:*` diisi tanpa TTL (worker asli memberi `EX 300`), supaya tidak hilang karena tidak ada worker.
 - Ganti `PARITY_NOW`: jalankan `PARITY_NOW=<ISO> tools/parity/live-fixture.sh` dan commit hasilnya.
 - `parity-up` membangun api ke `tmp/parity/api` lalu menjalankannya (bukan `go run`, supaya `kill` mengenai proses api sendiri, bukan hanya `go run`).

@@ -91,7 +91,7 @@ tools/sitedata/sync.sh /path/ke/perspective-fms
 tools/sitedata/sync.sh /path/ke/perspective-fms --check
 ```
 
-Menyalin `site.json` dan `units.json` untuk master (bka) dan `profiles/wbn` dari repo lama ke `internal/siteconfig/data`, lewat `git show <ref>:<path>` (bawaan `dev`). Dengan `--check` tidak ada yang disalin; script keluar dengan kode 1 kalau ada file yang beda. Jalankan kalau data site di repo lama berubah, sebelum membuat ulang vector `siteconfig`.
+Menyalin `site.json` dan `units.json` untuk master (bka) dan `profiles/wbn` dari repo lama ke `internal/siteconfig/data`, dan `data/master/breakdown-categories.json` ke `internal/master/data` (dipakai api untuk daftar kategori breakdown di tablet), lewat `git show <ref>:<path>` (bawaan `dev`). Dengan `--check` tidak ada yang disalin; script keluar dengan kode 1 kalau ada file yang beda. Jalankan kalau data site di repo lama berubah, sebelum membuat ulang vector `siteconfig`.
 
 ```bash
 tools/replay/record.sh /path/ke/perspective-fms bka
@@ -169,6 +169,7 @@ make parity-down
 ## Catatan `.env`
 
 - Makefile membaca `.env` sebagai sintaks Make. Tulis `KEY=VALUE` saja: tanpa tanda kutip, tanpa `$` atau `#` di dalam nilai.
+- `COOKIE_SECURE`: isi `true` di server yang pakai HTTPS, supaya cookie login hanya dikirim lewat HTTPS. Di laptop biarkan `false` (kosong juga dianggap `false`). Hanya boleh `true` atau `false` persis. Nilai lain seperti `1`, `TRUE` atau `yes` membuat api tidak mau menyala dan menampilkan pesan config.
 - `make test` dan `make check` berhenti dengan pesan kalau `TEST_DATABASE_URL` atau `TEST_REDIS_URL` kosong, supaya tes database tidak diam-diam dilewati. Nyalakan infra dulu dengan `make infra`.
 - Database `fms_test` hanya dibuat otomatis pada volume Docker yang baru (pertama kali `make infra`). Kalau volume sudah ada dari sebelumnya dan tes bilang database `fms_test` tidak ada, buat sendiri:
 

@@ -28,7 +28,7 @@ Tahap 0 dan 1 (3 Des):
 - Belum ada yang di-push ke GitHub (lokal dulu, sesuai pesan lu). Akibatnya CI belum pernah jalan di GitHub; dicek saat push pertama.
 - Alat pembanding merekam jawaban dari demo yang jalan di laptop lu (port 3200). Efek sampingnya: log aktivitas demo bertambah baris login. Mulai Tahap 2 pakai salinan terpisah.
 - Pesan validasi diterjemahkan ke kata-kata yang sama dengan Zod lama (Indonesia dan Inggris), karena pengguna lama melihat bahasa Indonesia.
-- Bahasa pesan error hanya ikut cookie `fms_lang`, sama dengan backend lama. Android menyusul di Tahap 4.
+- Bahasa pesan error hanya ikut cookie `fms_lang`, sama dengan backend lama. Android menyusul di Tahap 4 (diganti D-P4-5, 5 Des: untuk request Bearer tanpa cookie `fms_lang` dipakai `Accept-Language`).
 - Empat header keamanan backend lama ikut dikirim backend baru.
 
 Tahap 2 (3 Des):

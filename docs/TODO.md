@@ -92,6 +92,8 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 - [x] `Locale`: Android memilih bahasa lewat `Accept-Language` pada request Bearer kalau cookie `fms_lang` tidak ada (D-P4-5, `httpx.Locale`). Kalau nanti mau setelan per akun, itu Q-P4-2.
 - [ ] `internal/platform/httpx/fallback.go:42`: jawaban 405 memakai kode `BAD_REQUEST` karena hanya ada 7 kode; Android harus membaca status HTTP, bukan kodenya.
 - [ ] Urutan validasi: auth dan cek role sudah ditulis di aturan sebagai middleware operasi Huma (sebelum input dibaca). Pastikan itu benar-benar dipasang di handler pertama yang butuh login.
+- [ ] `getBreakdown` (`internal/breakdown/api_repository.go`) ditulis pgx tangan. Kalau sqlc nanti bisa mengetik kolomnya (PostGIS, range, nullability sub-select), pindahkan ke `db/queries/breakdown_api.sql`.
+- [ ] `unitops.HoldUnit` menerima pengecekan breakdown terbuka sebagai fungsi. Pasang `breakdown.OpenForUnit` ke `HoldUnit` di `cmd/api` saat handler tablet masuk (Task 8).
 
 ## Fase 7 (operasi)
 
