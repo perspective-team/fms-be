@@ -15,7 +15,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # shortcut: make test runs packages one at a time (-p 1, shared test Redis db), so 15 min was too short; per-package Redis db would bring it back down
+    timeout-minutes: 35
     # Same pinned images as compose.yml. The compose init script does not run for service containers, so fms_test is created in a step.
     services:
       db:
