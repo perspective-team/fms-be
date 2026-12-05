@@ -203,7 +203,7 @@ func (s stateReads) rest(ctx context.Context, st *State, t auth.TabletSession, o
 		}
 	}
 	if !st.P2H.Done {
-		if st.Template, err = p2hTemplateForUnit(ctx, s.pool, t.UnitID); err != nil {
+		if st.Template, err = stateP2hTemplate(ctx, s.pool, t.UnitID); err != nil {
 			return err
 		}
 	}
