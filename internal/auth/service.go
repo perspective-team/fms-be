@@ -6,7 +6,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf16"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
@@ -15,6 +14,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/platform/redisx"
 	"github.com/perspective-team/fms-be/internal/realtime"
 )
@@ -84,9 +84,9 @@ type failData struct {
 // a login_failed row (an audit failure there is only logged); the success row is not optional, like the old await.
 func (s *Service) Login(ctx context.Context, username, password, ip, ua string) (LoginUser, error) {
 	username = strings.ToLower(username) // shortcut: Go and JS lower-case a few letters (İ) differently, usernames are ASCII
-	ua = jsSlice(ua, uaMax)
+	ua = jsstr.Slice(ua, uaMax)
 	fail := func(actor *string, reason string) {
-		s.auditSafe(ctx, actor, actionLoginFailed, failData{IP: ip, UA: ua, Username: jsSlice(username, userMax), Reason: reason})
+		s.auditSafe(ctx, actor, actionLoginFailed, failData{IP: ip, UA: ua, Username: jsstr.Slice(username, userMax), Reason: reason})
 	}
 	userKey, ipKey := realtime.KeyLoginRateLimit(username), realtime.KeyLoginRateLimitIP(username, ip)
 	for _, rl := range []struct {
@@ -126,7 +126,7 @@ func (s *Service) Login(ctx context.Context, username, password, ip, ua string) 
 	if err != nil {
 		return LoginUser{}, err
 	}
-	if err := insertAudit(ctx, s.pool, &user.ID, actionLogin, b); err != nil {
+	if err := insertAudit(context.WithoutCancel(ctx), s.pool, &user.ID, actionLogin, b); err != nil {
 		return LoginUser{}, err
 	}
 	return LoginUser{ID: user.ID, FullName: user.FullName, Role: user.Role}, nil
@@ -134,7 +134,7 @@ func (s *Service) Login(ctx context.Context, username, password, ip, ua string) 
 
 // RecordLogout is old recordLogout: the logout row, an audit failure only logged.
 func (s *Service) RecordLogout(ctx context.Context, userID, ip, ua string) {
-	s.auditSafe(ctx, &userID, actionLogout, auditMeta{IP: ip, UA: jsSlice(ua, uaMax)})
+	s.auditSafe(ctx, &userID, actionLogout, auditMeta{IP: ip, UA: jsstr.Slice(ua, uaMax)})
 }
 
 // checkRateLimit is old checkRateLimit: INCR, EXPIRE on the first hit, 429 past max. Redis failing or not answering
@@ -142,11 +142,21 @@ func (s *Service) RecordLogout(ctx context.Context, userID, ip, ua string) {
 func (s *Service) checkRateLimit(ctx context.Context, key string, maxHits int64) *apperr.Error {
 	rdb := s.rdb
 	n, err := redisx.Race(ctx, rateLimitTimeout, func(ctx context.Context) (int64, error) {
-		n, err := rdb.Incr(ctx, key).Result()
-		if err == nil && n == 1 {
-			err = rdb.Expire(ctx, key, rateWindow).Err()
+		// One MULTI with EXPIRE NX instead of the old INCR then EXPIRE on n == 1: the TTL is still set only on the
+		// first hit, but a reply that arrives after the race gave up cannot leave a key without TTL (a permanent
+		// lockout), and a key that lost its TTL heals on the next attempt. WithoutCancel: the race deadline must not
+		// stop the pipeline halfway.
+		var incr *redis.IntCmd
+		wctx := context.WithoutCancel(ctx)
+		_, err := rdb.TxPipelined(wctx, func(p redis.Pipeliner) error {
+			incr = p.Incr(wctx, key)
+			p.ExpireNX(wctx, key, rateWindow)
+			return nil
+		})
+		if err != nil {
+			return 0, err
 		}
-		return n, err
+		return incr.Val(), nil
 	})
 	if err != nil {
 		slog.WarnContext(ctx, "rate limit login dilewati: redis tidak tersedia", "err", err)
@@ -168,32 +178,9 @@ func (s *Service) clearRateLimit(ctx context.Context, key string) {
 func (s *Service) auditSafe(ctx context.Context, actor *string, action string, data any) {
 	b, err := jsjson.Marshal(data)
 	if err == nil {
-		err = insertAudit(ctx, s.pool, actor, action, b)
+		err = insertAudit(context.WithoutCancel(ctx), s.pool, actor, action, b)
 	}
 	if err != nil {
 		slog.WarnContext(ctx, "gagal mencatat log aktivitas", "err", err, "action", action)
 	}
-}
-
-// jsSlice is String.prototype.slice(0, n): the first n UTF-16 code units. A surrogate pair cut in half is dropped
-// whole (JS would keep a lone surrogate, which jsonb then rejects).
-func jsSlice(s string, n int) string {
-	units := 0
-	for i, r := range s {
-		w := max(utf16.RuneLen(r), 1)
-		if units+w > n {
-			return s[:i]
-		}
-		units += w
-	}
-	return s
-}
-
-// jsLen is String.prototype.length: UTF-16 code units, what zod's min and max count.
-func jsLen(s string) int {
-	n := 0
-	for _, r := range s {
-		n += max(utf16.RuneLen(r), 1)
-	}
-	return n
 }

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
@@ -45,11 +46,23 @@ func TestCodeValues(t *testing.T) {
 
 func marshal(t *testing.T, err *apperr.Error) string {
 	t.Helper()
-	b, mErr := json.Marshal(err)
+	b, mErr := err.MarshalJSON()
 	if mErr != nil {
 		t.Fatal(mErr)
 	}
 	return string(b)
+}
+
+// JSON.stringify does not escape < > &; neither does the error body.
+func TestMarshalNoHTMLEscape(t *testing.T) {
+	e := apperr.BadRequest("Terlalu besar: <=64 & >0")
+	if got, want := marshal(t, e), `{"error":{"code":"BAD_REQUEST","message":"Terlalu besar: <=64 & >0"}}`; got != want {
+		t.Errorf("got %s\nwant %s", got, want)
+	}
+	// json.Marshal(e) re-escapes: writers must not use it (kept as a guard for that rule)
+	if b, _ := json.Marshal(e); strings.Contains(string(b), "<") {
+		t.Errorf("json.Marshal no longer escapes, the writer rule can be relaxed: %s", b)
+	}
 }
 
 func TestMarshalIndonesian(t *testing.T) {

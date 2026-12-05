@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/redis/go-redis/v9"
 	"golang.org/x/crypto/bcrypt"
@@ -180,7 +181,7 @@ func TestLoginRateLimitPerIP(t *testing.T) {
 	}
 	// the 9th from the same right-most X-Forwarded-For entry is refused, even with the right password
 	expect(t, post(t, h, "/api/auth/login", loginBody("dispatcher", testPassword), ip), http.StatusTooManyRequests, wantTooMany)
-	if ttl := f.rdb.TTL(t.Context(), "rl:login:dispatcher:192.168.1.7").Val(); ttl <= 290e9 || ttl > 300e9 {
+	if ttl := f.rdb.TTL(t.Context(), "rl:login:dispatcher:192.168.1.7").Val(); ttl <= 290*time.Second || ttl > 300*time.Second {
 		t.Fatalf("TTL %v, want 300 s", ttl)
 	}
 	// another IP still gets in
@@ -217,6 +218,26 @@ func TestLoginRateLimitPerUser(t *testing.T) {
 	// other users are not affected
 	expect(t, post(t, h, "/api/auth/login", loginBody("admin", testPassword), nil), http.StatusOK,
 		`{"data":{"user":{"id":"admin","name":"Andi","role":"admin"},"redirectTo":"/live"}}`)
+}
+
+// A counter that lost its TTL (an EXPIRE that never reached Redis) would lock the user out for good; the next
+// attempt gives it the 300 s window again, and a key that has a TTL keeps it (EXPIRE NX).
+func TestLoginRateLimitKeyWithoutTTLHeals(t *testing.T) {
+	f := loginFixture(t)
+	h := f.authAPI(f.rdb, false)
+	ctx := t.Context()
+	f.rdb.Set(ctx, "rl:login:dispatcher", "25", 0)
+	f.rdb.Set(ctx, "rl:login:dispatcher:direct", "1", 100*time.Second)
+	expect(t, post(t, h, "/api/auth/login", loginBody("dispatcher", "salah"), nil), http.StatusTooManyRequests, wantTooMany)
+	if ttl := f.rdb.TTL(ctx, "rl:login:dispatcher").Val(); ttl <= 290*time.Second || ttl > 300*time.Second {
+		t.Fatalf("user key TTL %v, want 300 s", ttl)
+	}
+	expect(t, post(t, h, "/api/auth/login", loginBody("admin", "salah"), nil), http.StatusUnauthorized, wantBadCredentials)
+	f.rdb.Del(ctx, "rl:login:dispatcher")
+	expect(t, post(t, h, "/api/auth/login", loginBody("dispatcher", "salah"), nil), http.StatusUnauthorized, wantBadCredentials)
+	if ttl := f.rdb.TTL(ctx, "rl:login:dispatcher:direct").Val(); ttl > 100*time.Second {
+		t.Fatalf("existing TTL was reset: %v", ttl)
+	}
 }
 
 func TestLoginRedisDownStillWorks(t *testing.T) {
@@ -284,6 +305,21 @@ func TestLogoutRevokes(t *testing.T) {
 	var revoked bool
 	if err := f.pool.QueryRow(t.Context(), `SELECT bool_and(revoked_at IS NOT NULL) FROM auth_session`).Scan(&revoked); err != nil || !revoked {
 		t.Fatalf("all sessions revoked = %v, %v", revoked, err)
+	}
+}
+
+// A tablet token sent to the control logout is not a control session: it stays valid and no row is written.
+func TestLogoutIgnoresTabletToken(t *testing.T) {
+	f := loginFixture(t)
+	h := f.authAPI(f.rdb, false)
+	tab := f.tablet(t)
+	expect(t, post(t, h, "/api/auth/logout", "", bearer(tab)), http.StatusOK, `{"data":{"loggedOut":true}}`)
+	var revoked bool
+	if err := f.pool.QueryRow(t.Context(), `SELECT revoked_at IS NOT NULL FROM auth_session WHERE kind = 'tablet'`).Scan(&revoked); err != nil || revoked {
+		t.Fatalf("tablet session revoked = %v, %v", revoked, err)
+	}
+	if n := len(audits(t, f)); n != 0 {
+		t.Fatalf("%d audit rows, want 0", n)
 	}
 }
 

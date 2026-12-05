@@ -2,7 +2,6 @@ package auth
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"net/http"
 
@@ -125,7 +124,7 @@ func writeErr(ctx huma.Context, e *apperr.Error) {
 		slog.ErrorContext(ctx.Context(), "server error", "request_id", httpx.RequestIDFrom(ctx.Context()),
 			"method", ctx.Method(), "path", ctx.URL().Path, "err", e.Err)
 	}
-	b, _ := json.Marshal(e) // only strings, cannot fail
+	b, _ := e.MarshalJSON() // only strings, cannot fail; not json.Marshal, which would HTML-escape again
 	ctx.SetHeader("Content-Type", "application/json")
 	ctx.SetStatus(e.GetStatus())
 	_, _ = ctx.BodyWriter().Write(b)

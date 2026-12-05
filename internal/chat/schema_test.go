@@ -11,6 +11,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 
 	"github.com/perspective-team/fms-be/internal/i18n"
+	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 )
 
@@ -114,8 +115,8 @@ func TestJSTrim(t *testing.T) {
 		{"a b", "a b"},
 		{"", ""},
 	} {
-		if got := jsTrim(c.in); got != c.want {
-			t.Errorf("jsTrim(%q) = %q, want %q", c.in, got, c.want)
+		if got := jsstr.Trim(c.in); got != c.want {
+			t.Errorf("jsstr.Trim(%q) = %q, want %q", c.in, got, c.want)
 		}
 	}
 }

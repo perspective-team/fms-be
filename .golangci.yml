@@ -89,6 +89,7 @@ linters:
             - "**/internal/shift/**"
             - "**/internal/geo/**"
             - "**/internal/jsjson/**"
+            - "**/internal/jsstr/**"
             - "**/internal/detect/**"
             - "**/internal/interp/**"
             - "**/internal/siteconfig/**"

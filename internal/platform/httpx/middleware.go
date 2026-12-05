@@ -4,7 +4,6 @@ package httpx
 import (
 	"context"
 	"crypto/rand"
-	"encoding/json"
 	"log/slog"
 	"net/http"
 	"runtime/debug"
@@ -170,7 +169,8 @@ func recoverPanic(w *startedWriter, r *http.Request) {
 func writeError(w http.ResponseWriter, e *apperr.Error) { writeErrorStatus(w, e.GetStatus(), e) }
 
 func writeErrorStatus(w http.ResponseWriter, status int, e *apperr.Error) {
-	b, err := json.Marshal(e)
+	// MarshalJSON, not json.Marshal, which would HTML-escape again
+	b, err := e.MarshalJSON()
 	if err != nil { // unreachable: Error holds only strings
 		http.Error(w, apperr.InternalMessage, http.StatusInternalServerError)
 		return

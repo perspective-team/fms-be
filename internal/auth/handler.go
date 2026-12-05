@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"unicode"
 
 	"github.com/danielgtaylor/huma/v2"
 
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/i18n"
+	"github.com/perspective-team/fms-be/internal/jsstr"
 )
 
 // Field limits of loginSchema (M:auth/auth.schema.ts:4-5).
@@ -58,7 +58,7 @@ func (h *Handler) ip(c client) string {
 		return "direct"
 	}
 	xff := strings.Join(c.xff, ", ")
-	if ip := strings.TrimFunc(xff[strings.LastIndex(xff, ",")+1:], isJSSpace); ip != "" {
+	if ip := jsstr.Trim(xff[strings.LastIndex(xff, ",")+1:]); ip != "" {
 		return ip
 	}
 	return "direct"
@@ -98,7 +98,7 @@ type LoginInput struct {
 // keeps the first failure, like the old handler showed the first issue. It also reads the client headers.
 func (in *LoginInput) Resolve(ctx huma.Context) []error {
 	in.client = readClient(ctx)
-	in.Body.Username.v = strings.TrimFunc(in.Body.Username.v, isJSSpace)
+	in.Body.Username.v = jsstr.Trim(in.Body.Username.v)
 	for _, f := range []struct {
 		name, required string
 		value          bodyString
@@ -115,12 +115,13 @@ func (in *LoginInput) Resolve(ctx huma.Context) []error {
 			msg = "Input tidak valid: diharapkan string, diterima null"
 		case f.value.v == "":
 			msg = f.required
-		case jsLen(f.value.v) > f.maxLen:
+		case jsstr.Len(f.value.v) > f.maxLen:
 			msg = "Terlalu besar: diharapkan string memiliki <=" + strconv.Itoa(f.maxLen) + " karakter"
 		default:
 			continue
 		}
-		return []error{&huma.ErrorDetail{Location: "body." + f.name, Message: i18n.Tr(ctx.Context(), msg), Value: f.value.v}}
+		// no Value: the detail must never carry the password (it could reach a log)
+		return []error{&huma.ErrorDetail{Location: "body." + f.name, Message: i18n.Tr(ctx.Context(), msg)}}
 	}
 	return nil
 }
@@ -191,8 +192,9 @@ type LogoutOutput struct {
 	}
 }
 
-// Logout is logoutController: the logout row when the token names a user (active or not), then the token is
-// revoked (D-P4-4) and the cookie deleted, with or without a session.
+// Logout is logoutController: when the token is a live control session (its user active or not) the logout row is
+// written and the token revoked (D-P4-4); the cookie is deleted with or without a session. Any other token (a
+// tablet Bearer) is left alone, so this route cannot end a tablet session behind its operator_session.
 func (h *Handler) Logout(ctx context.Context, in *LogoutInput) (*LogoutOutput, error) {
 	userID, err := h.store.SessionUserID(ctx, in.client.token)
 	if err != nil {
@@ -200,9 +202,9 @@ func (h *Handler) Logout(ctx context.Context, in *LogoutInput) (*LogoutOutput, e
 	}
 	if userID != "" {
 		h.svc.RecordLogout(ctx, userID, h.ip(in.client), in.client.ua)
-	}
-	if err := h.store.Revoke(ctx, in.client.token); err != nil {
-		return nil, err
+		if err := h.store.Revoke(ctx, in.client.token); err != nil {
+			return nil, err
+		}
 	}
 	out := &LogoutOutput{}
 	hdr := http.Header{}
@@ -233,16 +235,4 @@ func (h *Handler) Me(ctx context.Context, _ *struct{}) (*MeOutput, error) {
 	out.Body.Data.User = userDTO{ID: u.UserID, Name: u.Name, Role: u.Role}
 	out.Body.Data.Access = access.KeysOf(m, u.Role)
 	return out, nil
-}
-
-// isJSSpace is a character String.prototype.trim removes: the Unicode Zs spaces plus tab, vertical tab, form feed,
-// the line terminators, no-break space and the BOM (strings.TrimSpace differs: it trims U+0085, not the BOM).
-// Same rule as jsTrim in internal/chat.
-func isJSSpace(r rune) bool {
-	const byteOrderMark, lineSeparator, paragraphSeparator rune = 0xFEFF, 0x2028, 0x2029
-	switch r {
-	case '\t', '\n', '\v', '\f', '\r', byteOrderMark, lineSeparator, paragraphSeparator:
-		return true
-	}
-	return unicode.Is(unicode.Zs, r)
 }
