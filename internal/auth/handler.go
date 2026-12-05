@@ -137,11 +137,15 @@ type userDTO struct {
 type LoginOutput struct {
 	SetCookie string `header:"Set-Cookie"`
 	Body      struct {
-		Data struct {
-			User       userDTO `json:"user"`
-			RedirectTo string  `json:"redirectTo"`
-		} `json:"data"`
+		Data loginDTO `json:"data"`
 	}
+}
+
+// loginDTO, logoutDTO and meDTO are named so the OpenAPI schemas get their own names (an anonymous struct is
+// "DataStruct" with a number suffix).
+type loginDTO struct {
+	User       userDTO `json:"user"`
+	RedirectTo string  `json:"redirectTo"`
 }
 
 // Login is loginController.
@@ -186,10 +190,12 @@ func (in *LogoutInput) Resolve(ctx huma.Context) []error {
 type LogoutOutput struct {
 	SetCookie string `header:"Set-Cookie"`
 	Body      struct {
-		Data struct {
-			LoggedOut bool `json:"loggedOut"`
-		} `json:"data"`
+		Data logoutDTO `json:"data"`
 	}
+}
+
+type logoutDTO struct {
+	LoggedOut bool `json:"loggedOut"`
 }
 
 // Logout is logoutController: when the token is a live control session (its user active or not) the logout row is
@@ -217,11 +223,13 @@ func (h *Handler) Logout(ctx context.Context, in *LogoutInput) (*LogoutOutput, e
 // MeOutput is ok({ user, access }) (auth.controller.ts:42).
 type MeOutput struct {
 	Body struct {
-		Data struct {
-			User   userDTO  `json:"user"`
-			Access []string `json:"access"`
-		} `json:"data"`
+		Data meDTO `json:"data"`
 	}
+}
+
+type meDTO struct {
+	User   userDTO  `json:"user"`
+	Access []string `json:"access"`
 }
 
 // Me is meController; the session check is RequireUser.
