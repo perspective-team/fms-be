@@ -59,7 +59,8 @@ type Service struct {
 	breakdowns *breakdown.Service
 	photos     *operator.Service
 	roads      *road.GraphCache
-	flow       flowDeps // work flow siblings (service_flow.go)
+	flow       flowDeps                     // work flow siblings (service_flow.go)
+	comparePin func(hash, pin []byte) error // bcrypt.CompareHashAndPassword; tests count the calls
 }
 
 // NewService builds the tablet service on the api's pool, Redis, session store, sibling services and the process's
@@ -69,7 +70,7 @@ func NewService(pool *pgxpool.Pool, rdb redis.Cmdable, store *auth.Store, bd *br
 ) *Service {
 	return &Service{
 		pool: pool, rdb: rdb, store: store, breakdowns: bd, photos: photos, roads: roads,
-		flow: newFlowDeps(pool, rdb, bd),
+		flow: newFlowDeps(pool, rdb, bd), comparePin: bcrypt.CompareHashAndPassword,
 	}
 }
 
@@ -283,6 +284,11 @@ func (s *Service) pinFail(ctx context.Context, key string) int64 {
 
 // checkPin is the PIN half of the old login: the cooldown before bcrypt, then the counter on a wrong PIN. It returns
 // the operator when the PIN is right; with Redis unavailable there is no limit.
+//
+// B-15 (fixed old bug): the old code counted the fail after bcrypt, so parallel requests all read a count below 5 and
+// all got a bcrypt check. Here the fail is counted (INCR plus EXPIRE, the same MULTI) before bcrypt, as a reservation:
+// a wrong PIN keeps it as its fail, a right PIN deletes the key as before, and a request whose reservation lands past
+// PinMaxFails is refused with the cooldown without bcrypt. Sequential requests see the same counts and messages.
 func (s *Service) checkPin(ctx context.Context, operatorID, pin string) (*LoginOperator, error) {
 	key := realtime.KeyTabletPinFails(operatorID)
 	fails, ready := s.pinFails(ctx, key)
@@ -293,13 +299,15 @@ func (s *Service) checkPin(ctx context.Context, operatorID, pin string) (*LoginO
 	if err != nil {
 		return nil, err
 	}
-	valid := op != nil && op.PinHash != nil &&
-		bcrypt.CompareHashAndPassword([]byte(*op.PinHash), []byte(pin)) == nil
+	var n int64
+	if ready {
+		n = s.pinFail(ctx, key)
+	}
+	if n > PinMaxFails { // another request took the last attempt meanwhile
+		return nil, pinCooldown(ctx, PinCooldownS)
+	}
+	valid := op != nil && op.PinHash != nil && s.comparePin([]byte(*op.PinHash), []byte(pin)) == nil
 	if op == nil || !op.IsActive || !valid {
-		var n int64
-		if ready {
-			n = s.pinFail(ctx, key)
-		}
 		if n >= PinMaxFails {
 			return nil, pinCooldown(ctx, PinCooldownS)
 		}

@@ -7,9 +7,11 @@ package tablet
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -210,6 +212,49 @@ func TestLoginWrongPinCountsDown(t *testing.T) {
 	if d := e.rdb.TTL(t.Context(), key).Val(); d <= 0 || d > 30*time.Second {
 		t.Errorf("TTL %v, want up to 30 s", d)
 	}
+}
+
+// B-15: 10 wrong PINs in parallel get at most 5 bcrypt checks; the old code (GET, bcrypt, INCR) gave all 10 a check.
+func TestLoginParallelWrongPinsLimited(t *testing.T) {
+	e := newEnv(t, noon)
+	var compares atomic.Int32
+	inner := e.svc.comparePin
+	e.svc.comparePin = func(hash, p []byte) error {
+		compares.Add(1)
+		time.Sleep(50 * time.Millisecond) // keep the checks overlapping, like real bcrypt cost
+		return inner(hash, p)
+	}
+	const n = 10
+	errs := make([]error, n)
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	for i := range n {
+		wg.Go(func() {
+			<-start
+			_, errs[i] = e.svc.checkPin(t.Context(), budi, "0000")
+		})
+	}
+	close(start)
+	wg.Wait()
+	var invalid, cooldown int
+	for _, err := range errs {
+		var ae *apperr.Error
+		switch {
+		case errors.As(err, &ae) && ae.Code == apperr.CodeInvalidPin:
+			invalid++
+		case errors.As(err, &ae) && ae.Code == apperr.CodePinCooldown:
+			cooldown++
+		default:
+			t.Errorf("unexpected %v", err)
+		}
+	}
+	if c := compares.Load(); c > PinMaxFails {
+		t.Errorf("bcrypt checks %d, want at most %d", c, PinMaxFails)
+	}
+	if invalid != PinMaxFails-1 || cooldown != n-invalid {
+		t.Errorf("INVALID_PIN %d, PIN_COOLDOWN %d, want %d and %d", invalid, cooldown, PinMaxFails-1, n-PinMaxFails+1)
+	}
+	t.Logf("bcrypt checks %d, INVALID_PIN %d, PIN_COOLDOWN %d", compares.Load(), invalid, cooldown)
 }
 
 // "selama jeda PIN benar pun ditolak tanpa bcrypt, pesan menyebut sisa detik; operator lain tidak kena".
