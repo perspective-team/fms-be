@@ -46,6 +46,10 @@ docker run -d --name fms-parity-old2 --network <jaringan compose> -p 127.0.0.1:3
 
 Hasil Task 13a dengan cara ini: 226 case, 0 beda, gate lulus untuk 24 handler, dua kali jalan dari `parity-reset` yang segar.
 
+Task 13b: lama `:3291` lawan Go `:3292`, 226 case, gate `Lulus` dua kali dari `parity-reset` yang segar; 8 case beda untuk handler yang belum diport (Go menjawab 404).
+
+`stack.sh` butuh `jq` (memuat `live-fixture.json` ke Redis). Pasang dulu (`brew install jq`) sebelum `make parity-up`.
+
 ## Skrip
 
 | Skrip | Fungsi |

@@ -48,6 +48,32 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 ## Catatan sesi
 
+- 6 Des 2026: **Fase 4: kode selesai, gerbang parity lulus** (cabang `feat/phase-4`, lokal, belum di-push). Task 11, 12 dan 13b sudah digabung. Tinggal review akhir seluruh cabang; push dan PR menunggu Abel. Tidak ada library baru di Task 11 sampai 13b (`go.mod` tidak berubah), jadi "Pustaka tambahan" tidak diubah.
+  - Task 11 dan 12, kontrak API: `go run ./cmd/api openapi` (tanpa config, database, Redis), `cmd/api/apidoc.go` (skema keamanan `tabletCookie`, `controlCookie`, `bearer`, dua route SSE, tabel kode error per endpoint tablet), `docs/api/openapi.json` dan `docs/api/tablet-android.md` (Indonesia, untuk Bang Kholil), `make openapi` dan `make openapi-check` (ikut `make check`), langkah CI `make openapi-check` (gerbang parity tidak ditambahkan ke CI). Tes baru di `cmd/api/openapi_test.go` menemukan alias yang hilang untuk `jsjson.Object[int32]` (sekarang di `httpx/huma.go`) dan nama skema yang disufiks Huma, diperbaiki lewat ganti nama tanpa mengubah JSON: `TabletLoginOutput`, `TabletLogoutOutput`, `RoadsOutput`, `GeofencesOutput`, `loginDTO`, `logoutDTO`, `meDTO`.
+  - Task 13b, gerbang parity: `make parity PARITY_GATE='POST /api/auth/*,GET /api/auth/*,GET /api/stream,* /api/tablet/*'` (variabel `PARITY_GATE` baru, `1897752`, meneruskan `--gate`). Tiga run, 226 case, tiap run mulai dari `parity-reset` yang segar:
+
+    | Run | Hasil |
+    | --- | --- |
+    | 1 (`feat/phase-4` di `2b6698c`) | 21 case beda, gate gagal di 9 handler |
+    | 2 (sesudah `069704d` dan `c6586dd`) | 8 case beda, gate `Lulus` |
+    | 3 (konfirmasi, reset segar) | 8 case beda, gate `Lulus` |
+
+    Enam beda yang ditemukan semuanya diperbaiki di kode Go, tanpa entri allow baru:
+
+    | Beda | Perbaikan |
+    | --- | --- |
+    | `POST /api/auth/logout` tanpa sesi: lama 401 tanpa cookie, Go 200 | `069704d`: 401 UNAUTHORIZED tanpa cookie |
+    | `/api/stream` tanpa sesi: teks 401 lama ikut bahasa request, Go selalu Indonesia | `069704d`: bahasa request, hanya user nonaktif yang tetap Indonesia |
+    | Teks Inggris `invalid_type` zod: lama selalu "received undefined" | `c6586dd`: `httpx.invalidType` |
+    | `hm` salah di P2H dan akhir shift: lama teks khusus "Isi horse meter ... dulu" | `c6586dd`: `hm` dicek di `Resolve` (`tablet.hmValue`) |
+    | `items` P2H bukan objek: lama "diharapkan record, diterima array" | `c6586dd`: `items` dicek di `Resolve` |
+    | `body` pesan hilang: lama "diharapkan string, diterima undefined" | `c6586dd`: `body` tidak wajib untuk Huma, dicek di `Resolve` |
+
+    `make parity` tetap keluar dengan kode 1 di run 2 dan 3 ("parity: 8 case(s) differ"): 8 case contoh Task 1 dari handler yang belum diport (Go menjawab 404): `access-list-forbidden`, `alerts-list`, `master-delay-codes-list`, `master-quick-messages-list`, `materials-list`, `units-list`, `unit-detail-found`, `unit-detail-not-found`. Tidak ada handler gerbang yang kena. Menunggu keputusan Abel (Q-P4-5). Tabel per handler (24 baris, semua `pass`) ada di `parity/out/report.md` hasil run 3 (folder `parity/out` di-gitignore, jadi dibuat ulang lewat `make parity`).
+  - `make test` sekarang `go test -race -p 1 ./...`: di Task 13b `make check` gagal dua kali di `internal/breakdown` karena paket yang jalan bersamaan memakai Redis db yang sama.
+  - Bukti tes, hanya dari laporan: `make check` di slot 2 dengan `GOFLAGS=-p=1` keluar 0 (gen-check, fmt-check, lint `0 issues.`, fma-check, semua tes ok, govulncheck), dan `go test -race -count=1 -p 1 -timeout 590s ./cmd/api/ ./internal/auth/ ./internal/tablet/ ./internal/road/ ./internal/geofence/ ./internal/platform/httpx/` di slot 1: semua ok (`cmd/api` 2,758 detik, `auth` 59,308 detik, `tablet` 206,824 detik, `road` 8,651 detik, `geofence` 5,440 detik, `httpx` 1,649 detik). Sesudah merge, `make fmt-check lint openapi-check` lulus di `feat/phase-4` (lint 0 issues; dijalankan koordinator). `make check` akhir: lihat catatan review akhir.
+  - Docs: `CLAUDE.md`, `README.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/TODO.md`, `docs/QUESTIONS.md`, `docs/DESIGN.md`, `parity/README.md`, `tools/parity/README.md`, `docs/superpowers/plans/2026-12-05-phase-4-auth-sse-tablet.md`; satu komentar kode di `internal/platform/httpx/fallback.go`.
+
 - 5 Des 2026: **Fase 4 berjalan** (cabang `feat/phase-4`). Task 1, 2, 2P, 3, 4, 5, 6, 7a, 7b, 7c, 8, 9, 10 dan 13a sudah digabung ke `feat/phase-4`:
   - Task 1, stack parity: web lama :3291, api baru :3292, Redis :6393 dan :6394, dua database parity, slot tes (`make test-env N=<n>`).
   - Task 2, harness v2: format case `steps`, `sse`, `setup_sql`, `redis_setup`, `redis_keys`, `tables`, role tablet; allow `source` dan `channel`; tangkap efek samping dan efek yang masuk terlambat; laporan per handler dan `--gate`; `make parity` memakai empat flag db dan Redis; `parity/handlers.yaml` (150 handler) dari `tools/parity/handlers.sh`.

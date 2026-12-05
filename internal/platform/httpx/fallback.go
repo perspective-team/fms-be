@@ -39,7 +39,7 @@ func JSONFallback(mux *http.ServeMux) http.Handler {
 		case http.StatusMethodNotAllowed:
 			allow := p.header.Get("Allow")
 			w.Header().Set("Allow", allow)
-			// The seven error codes are fixed, so a 405 carries BAD_REQUEST with the right status.
+			// The old backend has no code for a wrong method and fms-be adds no code outside the contract, so a 405 carries BAD_REQUEST with the right status.
 			writeErrorStatus(w, http.StatusMethodNotAllowed,
 				apperr.BadRequest(i18n.Tr(r.Context(), "Metode permintaan tidak didukung untuk alamat ini. Gunakan: {0}.", allow)))
 		default:

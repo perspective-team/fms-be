@@ -294,7 +294,7 @@ Each implementer works in its own worktree from `feat/phase-4`. A separate revie
 ### Task 14: Docs and phase gate
 
 **Files:**
-- Modify: `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/TODO.md` (close the Phase 4 items done: response layer, shutdown hook, locale, auth middleware order, table diffs, per-handler report, B-1 body rule if done; add what is left), `docs/QUESTIONS.md` (decisions D-P4-1..6, old bugs copied), `CLAUDE.md` (packages `auth`, `sse`, `tablet`, `live`, `unitops`, `siteclock`, `sitestate`, `access`; test slots; parity stack targets), `README.md` (make targets, Android guide link)
+- Modify: `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/TODO.md` (close the Phase 4 items done: response layer, shutdown hook, locale, auth middleware order, table diffs, per-handler report, B-1 body rule if done; add what is left), `docs/QUESTIONS.md` (decisions D-P4-1..6, old bugs copied), `CLAUDE.md` (packages `auth`, `sse`, `tablet`, `live`, `unitops`, `siteclock`, `sitestate`, `access`; test slots; parity stack targets), `README.md` (make targets, Android guide link), `docs/DESIGN.md` (SSE paragraph: the 500 m tablet filter is old behaviour), `parity/README.md` and `tools/parity/README.md` (`PARITY_GATE`, Task 13b result, `jq`)
 - [ ] **Step 1:** Run the `docs-sweep` agent with the changed file list; apply its findings.
 - [ ] **Step 2:** Commit `docs: phase 4 gate`.
 
