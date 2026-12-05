@@ -11,4 +11,5 @@ var en = map[string]string{
 	"Data yang dikirim tidak valid{0}: {1}.":                           "The submitted data is not valid{0}: {1}.",
 	"Alamat tidak ditemukan. Periksa URL yang dipanggil.":              "Address not found. Check the URL you called.",
 	"Metode permintaan tidak didukung untuk alamat ini. Gunakan: {0}.": "Request method not supported for this address. Use: {0}.",
+	"Operator belum masuk di tablet ini. Pilih nama dan masukkan PIN.": "No operator is logged in on this tablet. Select a name and enter the PIN.",
 }

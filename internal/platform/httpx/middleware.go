@@ -43,11 +43,21 @@ func Locale(next http.Handler) http.Handler {
 		loc := i18n.LocaleID
 		if c, err := r.Cookie(i18n.LocaleCookie); err == nil {
 			loc = i18n.ParseLocale(c.Value)
-		} else if strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
+		} else if _, ok := BearerToken(r.Header.Get("Authorization")); ok {
 			loc = i18n.ParseLocale(primaryLanguage(r.Header.Get("Accept-Language")))
 		}
 		next.ServeHTTP(w, r.WithContext(i18n.WithLocale(r.Context(), loc)))
 	})
+}
+
+// BearerToken parses an Authorization header value: ok when the scheme is Bearer (case-insensitive, RFC 9110
+// section 11.1), token is the credentials with spaces trimmed (may be ""). Locale and internal/auth both use it.
+func BearerToken(h string) (token string, ok bool) {
+	scheme, rest, _ := strings.Cut(h, " ")
+	if !strings.EqualFold(scheme, "Bearer") {
+		return "", false
+	}
+	return strings.Trim(rest, " "), true
 }
 
 // primaryLanguage is the primary subtag of the first Accept-Language entry, lower case ("en-US;q=0.9" gives "en").

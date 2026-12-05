@@ -345,11 +345,36 @@ func TestLocaleBearerAcceptLanguage(t *testing.T) {
 		{"bearer cookie id wins", map[string]string{"Authorization": bearer, "Accept-Language": "en", "Cookie": i18n.LocaleCookie + "=id"}, idNotFound},
 		{"bearer cookie en wins", map[string]string{"Authorization": bearer, "Accept-Language": "id", "Cookie": i18n.LocaleCookie + "=en"}, enNotFound},
 		{"basic auth ignores header", map[string]string{"Authorization": "Basic abc", "Accept-Language": "en"}, idNotFound},
+		{"lower-case scheme is bearer (RFC 9110)", map[string]string{"Authorization": "bearer abc", "Accept-Language": "en"}, enNotFound},
+		{"upper-case scheme is bearer", map[string]string{"Authorization": "BEARER abc", "Accept-Language": "en"}, enNotFound},
+		{"bearerx is not bearer", map[string]string{"Authorization": "Bearerx abc", "Accept-Language": "en"}, idNotFound},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			assertJSON(t, do(t, h, "GET", "/missing", "", c.hdr), 404, c.want)
 		})
+	}
+}
+
+// BearerToken is shared by Locale and internal/auth so both agree on what a Bearer request is.
+func TestBearerToken(t *testing.T) {
+	cases := []struct {
+		h, token string
+		ok       bool
+	}{
+		{"Bearer abc", "abc", true},
+		{"bearer abc", "abc", true},
+		{"BEARER  abc ", "abc", true},
+		{"Bearer", "", true},
+		{"Bearer ", "", true},
+		{"Basic abc", "", false},
+		{"Bearerx abc", "", false},
+		{"", "", false},
+	}
+	for _, c := range cases {
+		if token, ok := httpx.BearerToken(c.h); token != c.token || ok != c.ok {
+			t.Errorf("BearerToken(%q) = %q, %v, want %q, %v", c.h, token, ok, c.token, c.ok)
+		}
 	}
 }
 
