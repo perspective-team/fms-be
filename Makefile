@@ -9,7 +9,7 @@ LINT_VERSIONED := $(LINT)-$(GOLANGCI_LINT_VERSION)
 export
 
 .DEFAULT_GOAL := help
-.PHONY: help setup dev worker doctor infra replay-up replay replay-data replay-golden down migrate migrate-new seed reset fmt fmt-check lint fma-check test vuln check gen gen-check
+.PHONY: help setup dev worker doctor infra replay-up replay replay-data replay-golden down migrate migrate-new seed seed-if-empty reset fmt fmt-check lint fma-check test vuln check gen gen-check
 
 # Replay recordings over 25 MB live in this GitHub release (checked against the committed .sha256 files).
 REPLAY_RELEASE := replay-2026-12-03
@@ -35,7 +35,7 @@ setup: doctor ## One-time setup after clone: tools, .env, git hooks, infra, migr
 	git config core.hooksPath .githooks
 	docker compose up -d --wait --no-recreate db redis # keeps containers that another clone already started
 	$(MAKE) migrate
-	go run ./cmd/fmsctl seed --if-empty # rerunning setup never wipes existing data
+	$(MAKE) seed-if-empty # sub-make, because .env may not have existed when this make started
 	@echo "Siap. Jalankan: make dev"
 
 dev: doctor infra migrate ## Postgres, Redis, the worker and the api with hot reload (restart make dev after worker changes)
@@ -109,6 +109,9 @@ migrate: ## Apply pending migrations to DATABASE_URL (run make infra first)
 
 seed: ## Isi ulang database dari fixture (PROFILE=bka|wbn). Data lama hilang!
 	go run ./cmd/fmsctl seed $(if $(PROFILE),--profile $(PROFILE))
+
+seed-if-empty: ## Seed only when the database is empty (setup uses this; never wipes data)
+	go run ./cmd/fmsctl seed --if-empty
 
 test: ## Run tests with the race detector (needs make infra and .env)
 	@test -n "$$TEST_DATABASE_URL" && test -n "$$TEST_REDIS_URL" || { echo "isi TEST_DATABASE_URL dan TEST_REDIS_URL di .env, lalu jalankan make infra"; exit 1; }
