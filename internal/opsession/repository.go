@@ -135,14 +135,78 @@ func closeRow(ctx context.Context, db dbgen.DBTX, p CloseParams, summary []byte)
 	return len(ids) > 0, nil
 }
 
-// unitKind is loader, hauler or support; an unknown unit is support.
-func unitKind(ctx context.Context, db dbgen.DBTX, unitID string) (string, error) {
+// Filter selects open sessions (old openSessions filter). UnitID and OperatorID are ORed, Source is ANDed with the
+// result; an empty field is not set (the old call left it undefined).
+type Filter struct {
+	UnitID, OperatorID, Source string
+}
+
+func optional(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
+}
+
+// OpenSessions lists the sessions without logout, oldest login first (old openSessions).
+func OpenSessions(ctx context.Context, db DBTX, f Filter) ([]OpenSession, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	rows, err := dbgen.New(db).OpsessionOpen(ctx, dbgen.OpsessionOpenParams{
+		UnitID: optional(f.UnitID), OperatorID: optional(f.OperatorID), Source: optional(f.Source),
+	})
+	if err != nil {
+		return nil, fmt.Errorf("opsession: open sessions: %w", err)
+	}
+	out := make([]OpenSession, len(rows))
+	for i, r := range rows {
+		out[i] = toOpenSession(dbgen.OpsessionOpenBySourceRow(r))
+	}
+	return out, nil
+}
+
+// FillMissingHmEnd gives the unit's last closed tablet session (not currentSessionID) the HM the next operator
+// typed, when that session ended `replaced` or `timeout` without an HM. It returns the filled session id, nil when
+// nothing needed filling (old fillMissingHmEnd).
+func FillMissingHmEnd(ctx context.Context, db DBTX, unitID string, currentSessionID int64, hm float64) (*int64, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	id, err := dbgen.New(db).OpsessionFillMissingHmEnd(ctx, dbgen.OpsessionFillMissingHmEndParams{
+		Hm: hm, UnitID: unitID, CurrentSessionID: currentSessionID,
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil //nolint:nilnil // nothing to fill (old null)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("opsession: fill missing HM end of %s: %w", unitID, err)
+	}
+	return &id, nil
+}
+
+// LoginAt is the login time of a session; nil when the session does not exist (the part of the old sessionInfo
+// that the assignment accept needs).
+func LoginAt(ctx context.Context, db DBTX, sessionID int64) (*time.Time, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	t, err := dbgen.New(db).OpsessionLoginAt(ctx, sessionID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil //nolint:nilnil // no such session (old null)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("opsession: login time of session %d: %w", sessionID, err)
+	}
+	t = t.Truncate(time.Millisecond).UTC() // JS Date
+	return &t, nil
+}
+
+// UnitKind is KindLoader, KindHauler or KindSupport; an unknown unit is support (old unitKind).
+func UnitKind(ctx context.Context, db dbgen.DBTX, unitID string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
 	kind, err := dbgen.New(db).OpsessionUnitKind(ctx,
 		dbgen.OpsessionUnitKindParams{HaulerClasses: mining.HaulerClasses, UnitID: unitID})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return kindSupport, nil
+		return KindSupport, nil
 	}
 	if err != nil {
 		return "", fmt.Errorf("opsession: unit kind of %s: %w", unitID, err)
@@ -170,7 +234,7 @@ func production(ctx context.Context, db dbgen.DBTX, kind, unitID string, from, t
 		rows []dbgen.OpsessionHaulerProductionRow
 		err  error
 	)
-	if kind == kindHauler {
+	if kind == KindHauler {
 		rows, err = q.OpsessionHaulerProduction(ctx, dbgen.OpsessionHaulerProductionParams{UnitID: unitID, FromAt: from, ToAt: to})
 	} else {
 		var lr []dbgen.OpsessionLoaderProductionRow

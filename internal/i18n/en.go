@@ -22,4 +22,8 @@ var en = map[string]string{
 	"Pesan masih kosong":                                           "The message is empty",
 	"Pesan terlalu panjang, maksimal 500 karakter":                 "Message too long, maximum 500 characters",
 	"Masih ada isian template yang belum diganti, contoh {loader}": "Some template fields are not filled in yet, for example {loader}",
+
+	// dispatch: accept an order on the tablet (A:lib/i18n/en.ts)
+	"Perintah": "Order",
+	"Perintah ini sudah diterima atau dibatalkan.": "This order was already accepted or cancelled.",
 }
