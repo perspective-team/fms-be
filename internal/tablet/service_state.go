@@ -89,7 +89,7 @@ func (s *Service) State(ctx context.Context, cal shift.Calendar, profile string,
 		cfg.Shifts[i].TabletTheme != nil {
 		st.Theme = *cfg.Shifts[i].TabletTheme
 	}
-	r := stateReads{Service: s, chats: chat.NewService(s.pool, s.rdb), orders: dispatch.NewAPIService(s.pool, s.rdb, s.openBreakdown)}
+	r := stateReads{Service: s}
 	openBd, err := r.firstReads(ctx, st, t)
 	if err != nil {
 		return nil, err
@@ -106,8 +106,6 @@ func (s *Service) State(ctx context.Context, cal shift.Calendar, profile string,
 // stateReads are the reads of state(), split in the old order: the Promise.all, what is derived from it, the rest.
 type stateReads struct {
 	*Service
-	chats  *chat.Service
-	orders *dispatch.APIService
 }
 
 // firstReads are the reads of the old Promise.all, run here one after another (each is a short indexed query); it
@@ -123,16 +121,16 @@ func (s stateReads) firstReads(ctx context.Context, st *State, t auth.TabletSess
 	if st.DelayCodes, err = delayCodesForTablet(ctx, s.pool, t.UnitID, now.Add(-delayCodeWindow), now); err != nil {
 		return nil, err
 	}
-	if st.Messages, err = s.chats.ListMessages(ctx, "unit:"+t.UnitID, unitMessages); err != nil {
+	if st.Messages, err = s.flow.chat.ListMessages(ctx, "unit:"+t.UnitID, unitMessages); err != nil {
 		return nil, err
 	}
-	if st.Broadcasts, err = s.chats.ListMessages(ctx, "broadcast:all", lastBroadcasts); err != nil {
+	if st.Broadcasts, err = s.flow.chat.ListMessages(ctx, "broadcast:all", lastBroadcasts); err != nil {
 		return nil, err
 	}
 	if openBd, err = s.openBreakdown(ctx, t.UnitID); err != nil {
 		return nil, err
 	}
-	if st.Orders, err = s.orders.OpenOrdersForUnit(ctx, t.UnitID); err != nil {
+	if st.Orders, err = s.flow.dispatch.OpenOrdersForUnit(ctx, t.UnitID); err != nil {
 		return nil, err
 	}
 	if st.OrderRoute, err = activeOrderRoute(ctx, s.pool, t.UnitID, now); err != nil {
@@ -171,7 +169,7 @@ func (s stateReads) derived(ctx context.Context, st *State, cal shift.Calendar, 
 		st.OrderSteps = s.stepsFor(ctx, st.OrderRoute.Edges, st.OrderRoute.FromNode)
 	}
 	if f := st.Context.Fleet; f != nil {
-		fleet, err := s.chats.ListMessages(ctx, "broadcast:"+f.ID, lastBroadcasts)
+		fleet, err := s.flow.chat.ListMessages(ctx, "broadcast:"+f.ID, lastBroadcasts)
 		if err != nil {
 			return err
 		}
@@ -187,7 +185,7 @@ func (s stateReads) derived(ctx context.Context, st *State, cal shift.Calendar, 
 
 // rest is what the old literal awaited after the Promise.all.
 func (s stateReads) rest(ctx context.Context, st *State, t auth.TabletSession, openBd *int64) error {
-	quick, err := master.NewService(s.pool).QuickMessagesByKind(ctx)
+	quick, err := s.flow.master.QuickMessagesByKind(ctx)
 	if err != nil {
 		return err
 	}
@@ -210,7 +208,7 @@ func (s stateReads) rest(ctx context.Context, st *State, t auth.TabletSession, o
 	if st.FitCheckDone, err = fitCheckDone(ctx, s.pool, t.SessionID); err != nil {
 		return err
 	}
-	st.Loaders, err = s.orders.FleetLoaders(ctx)
+	st.Loaders, err = s.flow.dispatch.FleetLoaders(ctx)
 	return err
 }
 
