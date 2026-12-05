@@ -109,7 +109,8 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 Sisa dari Task 11 sampai 14 (belum dikerjakan):
 
 - [ ] `make parity` keluar dengan kode 1 selama 8 case contoh handler belum diport; putuskan: kode keluar mengikuti `--gate` (Q-P4-5). Hilang sendiri di Fase 5.
-- [ ] `fmsctl seed` belum mengosongkan `auth_session` (`tools/parity/stack.sh` sudah): tambahkan `auth_session` ke tabel yang dikosongkan seed. Baris sesi yang kedaluwarsa tidak pernah dihapus: tambah pembersihan (retensi) di timer worker atau saat login.
+- [x] `fmsctl seed` mengosongkan `auth_session` (6 Des, B-14; tidak boleh ada di fixture).
+- [ ] Baris `auth_session` yang kedaluwarsa tidak pernah dihapus: tambah pembersihan (retensi) di timer worker atau saat login.
 - [x] `auth.Store.TouchTablet` dengan Redis mati menjawab 500. Dicek di kode lama: `requireTablet` lama menunggu `touchTablet` tanpa `catch`, jadi error Redis juga jadi 500 di sana. Perilaku sama, tidak ada yang perlu diputuskan (dicatat di `docs/QUESTIONS.md`).
 - [ ] `cmd/api/apidoc.go`: tabel kode error per endpoint ditulis tangan; tes hanya memeriksa ada entri. Pertimbangkan tes yang membandingkan dengan kode yang bisa dikembalikan service.
 - [ ] `internal/i18n/en.go`: baris "Isi horse meter awal dulu" dan "Isi horse meter akhir dulu" kemungkinan tidak terpakai lagi sejak 13b (teks Inggris lewat `httpx`); cek lalu hapus.

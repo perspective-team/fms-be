@@ -28,6 +28,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/jsmath"
 	"github.com/perspective-team/fms-be/internal/jsstr"
+	"github.com/perspective-team/fms-be/internal/master"
 	"github.com/perspective-team/fms-be/internal/material"
 	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/opsession"
@@ -62,18 +63,19 @@ const (
 	opsHmFilled     = "session_hm_filled"
 )
 
-// flowDeps are the sibling services the work flow calls (old imports of chat, dispatch and materials). They are built
-// from the pool and Redis, so NewService keeps its signature.
+// flowDeps are the sibling services the work flow and State call (old imports of chat, dispatch, materials and
+// master). They are built from the pool and Redis, so NewService keeps its signature.
 type flowDeps struct {
 	chat      *chat.Service
 	dispatch  *dispatch.APIService
 	materials *material.Service
+	master    *master.Service
 }
 
 func newFlowDeps(pool *pgxpool.Pool, rdb redis.Cmdable, bd *breakdown.Service) flowDeps {
 	return flowDeps{
 		chat: chat.NewService(pool, rdb), dispatch: dispatch.NewAPIService(pool, rdb, bd.OpenForUnit),
-		materials: material.NewService(pool),
+		materials: material.NewService(pool), master: master.NewService(pool),
 	}
 }
 
@@ -678,11 +680,7 @@ func (s *Service) SendMessage(ctx context.Context, t auth.TabletSession, in chat
 	if err != nil {
 		return chat.MessageDTO{}, err
 	}
-	profile := sitestate.From(ctx).Profile
-	if profile == "" {
-		profile = sitestate.DefaultProfile
-	}
-	cfg, err := siteconfig.Load(profile)
+	cfg, err := siteconfig.Load(sitestate.From(ctx).Profile) // sitestate.Middleware always sets the profile
 	if err != nil {
 		return chat.MessageDTO{}, err
 	}

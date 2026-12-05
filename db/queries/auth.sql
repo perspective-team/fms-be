@@ -24,9 +24,12 @@ WHERE token_hash = $1 AND kind = 'control' AND revoked_at IS NULL AND expires_at
 -- name: AuthTabletSession :one
 -- A live tablet token whose operator_session is still open. The join is sessionActive
 -- (A:server/modules/tablet/tablet.repository.ts:96): SELECT id FROM operator_session WHERE id = $1 AND logout_at IS NULL.
+-- Unit and operator must match too (fixed old bug, B-14 in docs/QUESTIONS.md): after a reseed restarts the ids, a
+-- token must not attach to a new session that reuses its id.
 SELECT s.unit_id::text AS unit_id, s.operator_id::text AS operator_id, s.operator_session_id::bigint AS operator_session_id
 FROM auth_session s
 JOIN operator_session o ON o.id = s.operator_session_id AND o.logout_at IS NULL
+  AND o.unit_id = s.unit_id AND o.operator_id = s.operator_id
 WHERE s.token_hash = $1 AND s.kind = 'tablet' AND s.revoked_at IS NULL AND s.expires_at > now();
 
 -- name: AuthRoles :many

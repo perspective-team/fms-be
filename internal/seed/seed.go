@@ -40,6 +40,9 @@ const (
 	shiftNone = "none"
 	// telemetry is never in a fixture but references unit, so it is emptied with the others, like the old truncateAll.
 	telemetryTable = "public.telemetry"
+	// auth_session (fms-be only) is never in a fixture: a reseed logs everyone out, so no token outlives the rows it
+	// names (operator_session ids restart at 1).
+	authSessionTable = "public.auth_session"
 	// Same as the old seed (bcryptjs cost 10) and its password rules (data/master/users.json, seed/user.ts).
 	developerBcryptCost = 10
 	developerEnv        = "DEVELOPER_PASSWORD"
@@ -56,7 +59,7 @@ var (
 	setvalRe = regexp.MustCompile(`^SELECT pg_catalog\.setval\('public\.[a-z_][a-z0-9_]*', \d+, (?:true|false)\);$`)
 	// pg_dump session settings and psql meta-commands: skipped, a non-local SET would leak into the pool.
 	skipPrefixes = []string{"--", "SET ", "SELECT pg_catalog.set_config(", `\restrict `, `\unrestrict `}
-	forbidden    = []string{"public.spatial_ref_sys", "public.schema_migrations", telemetryTable}
+	forbidden    = []string{"public.spatial_ref_sys", "public.schema_migrations", telemetryTable, authSessionTable}
 )
 
 // ShiftDays is the whole number of days from anchor to now, 0 when now is before anchor.
@@ -144,7 +147,7 @@ func Load(ctx context.Context, pool *pgxpool.Pool, r io.Reader, now time.Time) (
 	setup := []string{
 		"SET LOCAL TimeZone = 'UTC'",
 		"SET LOCAL session_replication_role = replica",
-		"TRUNCATE " + strings.Join(append(slices.Clone(h.Tables), telemetryTable), ", ") + " RESTART IDENTITY",
+		"TRUNCATE " + strings.Join(append(slices.Clone(h.Tables), telemetryTable, authSessionTable), ", ") + " RESTART IDENTITY",
 	}
 	for _, s := range setup {
 		if _, err := tx.Exec(ctx, s); err != nil {
