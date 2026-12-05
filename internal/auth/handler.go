@@ -115,7 +115,7 @@ func (in *LoginInput) Resolve(ctx huma.Context) []error {
 			msg = "Input tidak valid: diharapkan string, diterima null"
 		case f.value.v == "":
 			msg = f.required
-		case jsstr.Len(f.value.v) > f.maxLen:
+		case jsstr.CodePoints(f.value.v) > f.maxLen:
 			msg = "Terlalu besar: diharapkan string memiliki <=" + strconv.Itoa(f.maxLen) + " karakter"
 		default:
 			continue

@@ -9,7 +9,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsstr"
 )
 
-// maxBodyLen is `.max(500)` of the message body; zod counts String length (UTF-16 code units).
+// maxBodyLen is `.max(500)` of the message body; zod 4 counts code points (jsstr.CodePoints).
 const maxBodyLen = 500
 
 // SendInput is sendMessageSchema (M:chat/chat.schema.ts:16), the body of a message. quickCode and clientId are checked by
@@ -31,7 +31,7 @@ func (in *SendInput) Resolve(ctx huma.Context) []error {
 	switch {
 	case in.Body == "":
 		msg = "Pesan masih kosong"
-	case jsstr.Len(in.Body) > maxBodyLen:
+	case jsstr.CodePoints(in.Body) > maxBodyLen:
 		msg = "Pesan terlalu panjang, maksimal 500 karakter"
 	case strings.ContainsAny(in.Body, "{}"):
 		msg = "Masih ada isian template yang belum diganti, contoh {loader}"

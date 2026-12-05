@@ -270,6 +270,14 @@ func TestLoginValidation(t *testing.T) {
 			t.Errorf("%s: %d %s\nwant %s", tc.body, rec.Code, got, tc.want)
 		}
 	}
+	// zod 4 counts code points: 64 / 128 emoji pass the schema (then fail the password), 65 / 129 do not
+	emoji := func(n int) string { return strings.Repeat("\U0001F600", n) }
+	expect(t, post(t, h, "/api/auth/login", loginBody(emoji(64), "x"), nil), http.StatusUnauthorized, wantBadCredentials)
+	expect(t, post(t, h, "/api/auth/login", loginBody(emoji(65), "x"), nil), http.StatusBadRequest,
+		`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (username): Terlalu besar: diharapkan string memiliki <=64 karakter."}}`)
+	expect(t, post(t, h, "/api/auth/login", loginBody("a", emoji(128)), nil), http.StatusUnauthorized, wantBadCredentials)
+	expect(t, post(t, h, "/api/auth/login", loginBody("a", emoji(129)), nil), http.StatusBadRequest,
+		`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (password): Terlalu besar: diharapkan string memiliki <=128 karakter."}}`)
 	// trimmed before the length check: 64 letters with spaces around is fine
 	expect(t, post(t, h, "/api/auth/login", loginBody(" "+strings.Repeat("a", 64)+" ", "x"), nil), http.StatusUnauthorized, wantBadCredentials)
 	expect(t, post(t, h, "/api/auth/login", `{"username":"   ","password":"x"}`, map[string]string{"Cookie": "fms_lang=en"}), http.StatusBadRequest,

@@ -74,6 +74,12 @@ func TestSendInputRules(t *testing.T) {
 			`Data yang dikirim tidak valid (clientId): String tidak valid: harus sesuai pola /^[\w-]{8,64}$/.`, `The submitted data is not valid (clientId): Invalid string: must match pattern /^[\w-]{8,64}$/.`,
 		},
 		{"500 characters", `{"body":"` + strings.Repeat("ä", 500) + `"}`, "", ""},
+		// zod 4 counts code points: 500 emoji (1000 UTF-16 units) pass, 501 do not
+		{"500 emoji", `{"body":"` + strings.Repeat("\U0001F600", 500) + `"}`, "", ""},
+		{
+			"501 emoji", `{"body":"` + strings.Repeat("\U0001F600", 501) + `"}`,
+			"Data yang dikirim tidak valid (body): Pesan terlalu panjang, maksimal 500 karakter.", "The submitted data is not valid (body): Message too long, maximum 500 characters.",
+		},
 		{"null quick code, valid client id", `{"body":"x","quickCode":null,"clientId":"abcdef01"}`, "", ""},
 		{"quick code two letters", `{"body":"x","quickCode":"BC01"}`, "", ""},
 	}

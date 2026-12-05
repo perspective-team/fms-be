@@ -12,10 +12,10 @@ func TestTrim(t *testing.T) {
 	}
 }
 
-func TestLenAndSlice(t *testing.T) {
-	s := "ab\U0001F600c" // the emoji is 2 UTF-16 units
-	if n := Len(s); n != 5 {
-		t.Errorf("Len = %d, want 5", n)
+func TestCodePointsAndSlice(t *testing.T) {
+	s := "ab\U0001F600c" // the emoji is 1 code point (zod length) but 2 UTF-16 units (slice)
+	if n := CodePoints(s); n != 4 {
+		t.Errorf("CodePoints = %d, want 4", n)
 	}
 	for n, want := range map[int]string{0: "", 2: "ab", 3: "ab", 4: "ab\U0001F600", 5: s, 9: s} {
 		if got := Slice(s, n); got != want {
