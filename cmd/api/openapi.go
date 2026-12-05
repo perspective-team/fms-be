@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -43,10 +44,23 @@ func writeOpenAPI(w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	b, err := json.MarshalIndent(oapi, "", "  ")
+	// huma.OpenAPI.MarshalJSON escapes HTML itself, so its output is decoded once (UseNumber keeps number text) and
+	// written again without escaping: "<token>" and "<=" stay readable.
+	raw, err := json.Marshal(oapi)
 	if err != nil {
 		return fmt.Errorf("openapi: %w", err)
 	}
-	_, err = w.Write(append(b, '\n'))
-	return err
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var doc any
+	if err := dec.Decode(&doc); err != nil {
+		return fmt.Errorf("openapi: %w", err)
+	}
+	enc := json.NewEncoder(w) // Encode ends with the newline
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(doc); err != nil {
+		return fmt.Errorf("openapi: %w", err)
+	}
+	return nil
 }

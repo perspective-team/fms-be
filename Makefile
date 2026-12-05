@@ -149,7 +149,8 @@ vuln: ## Scan dependencies and stdlib with govulncheck
 check: gen-check openapi-check fmt-check lint fma-check test vuln ## Generated code, OpenAPI, format check, lint, FMA check, tests, govulncheck (green before every commit)
 
 openapi: ## Write docs/api/openapi.json from the registered routes (no DB or Redis needed)
-	go run ./cmd/api openapi > docs/api/openapi.json.tmp && mv docs/api/openapi.json.tmp docs/api/openapi.json
+	go run ./cmd/api openapi > docs/api/openapi.json.tmp || { rm -f docs/api/openapi.json.tmp; exit 1; }
+	mv docs/api/openapi.json.tmp docs/api/openapi.json
 
 openapi-check: ## Fail if docs/api/openapi.json is out of date with the routes
 	@go run ./cmd/api openapi | diff -u docs/api/openapi.json - || { echo "docs/api/openapi.json belum diperbarui. Jalankan: make openapi"; exit 1; }

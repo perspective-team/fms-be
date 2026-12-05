@@ -122,6 +122,7 @@ var tabletDocs = map[string]opDoc{
 			{apperr.CodeConflict, "the unit is in breakdown"},
 			{apperr.CodeP2HRequired, "`operating` before the P2H"},
 			{apperr.CodeNoAssignment, "`operating` without an assignment"},
+			{apperr.CodeAlreadyOperating, "`operating` while another request just started work (a race): treat it as success"},
 		},
 	},
 	"tablet-start-work": {
@@ -226,6 +227,7 @@ func documentAPI(oapi *huma.OpenAPI) {
 			}
 			doc, ok := tabletDocs[op.OperationID]
 			if !ok {
+				// also panics at api boot (registerRoutes): fail fast on purpose, never serve an undocumented tablet op
 				panic(fmt.Sprintf("tablet operation %s has no entry in tabletDocs (cmd/api/apidoc.go)", op.OperationID))
 			}
 			documentTablet(op, doc)

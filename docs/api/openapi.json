@@ -3415,7 +3415,7 @@
     },
     "/api/tablet/login": {
       "post": {
-        "description": "Operator login with the PIN. Closes older open sessions of the unit and of the operator, puts the unit on Standby (S04) unless it is in breakdown, and sets the fms_tablet cookie (13 h). With header `X-FMS-Client: android` the body also carries `token`: send it as `Authorization: Bearer \u003ctoken\u003e` on every later call. After 5 wrong PINs the operator waits 30 seconds (PIN_COOLDOWN).",
+        "description": "Operator login with the PIN. Closes older open sessions of the unit and of the operator, puts the unit on Standby (S04) unless it is in breakdown, and sets the fms_tablet cookie (13 h). With header `X-FMS-Client: android` the body also carries `token`: send it as `Authorization: Bearer <token>` on every later call. After 5 wrong PINs the operator waits 30 seconds (PIN_COOLDOWN).",
         "operationId": "tablet-login",
         "parameters": [
           {
@@ -3649,11 +3649,11 @@
         "operationId": "tablet-logout",
         "parameters": [
           {
-            "description": "Bearer \u003ctoken\u003e (Android); the web sends the fms_tablet cookie.",
+            "description": "Bearer <token> (Android); the web sends the fms_tablet cookie.",
             "in": "header",
             "name": "Authorization",
             "schema": {
-              "description": "Bearer \u003ctoken\u003e (Android); the web sends the fms_tablet cookie.",
+              "description": "Bearer <token> (Android); the web sends the fms_tablet cookie.",
               "type": "string"
             }
           },
@@ -5750,7 +5750,7 @@
                 }
               }
             },
-            "description": "Conflict. `error.code`:\n\n- `CONFLICT`: the unit is in breakdown\n- `P2H_REQUIRED`: `operating` before the P2H\n- `NO_ASSIGNMENT`: `operating` without an assignment"
+            "description": "Conflict. `error.code`:\n\n- `CONFLICT`: the unit is in breakdown\n- `P2H_REQUIRED`: `operating` before the P2H\n- `NO_ASSIGNMENT`: `operating` without an assignment\n- `ALREADY_OPERATING`: `operating` while another request just started work (a race): treat it as success"
           },
           "500": {
             "content": {
