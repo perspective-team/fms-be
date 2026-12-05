@@ -121,6 +121,29 @@ func TestTabletTokenClosedOperatorSession(t *testing.T) {
 	expect(t, get(t, h, "/tablet", bearer(tab)), http.StatusUnauthorized, wantTabletLogin)
 }
 
+// B-14 (fixed old bug): after a reseed the ids restart, so an open operator_session can carry the token's id for
+// another unit or operator. The token must not attach to it.
+func TestTabletTokenReusedSessionID(t *testing.T) {
+	f := newFixture(t)
+	h, tab := f.handler(), f.tablet(t)
+	for _, q := range []string{
+		`INSERT INTO unit (id, model_id, class) VALUES ('DT-102', 'M-DT', 'dump_truck')`,
+		`INSERT INTO operator (id, full_name, crew, role) VALUES ('OPR-1002', 'Nina', 'B', 'operator')`,
+	} {
+		if _, err := f.pool.Exec(t.Context(), q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, set := range []string{
+		`unit_id = 'DT-102', operator_id = 'OPR-1001'`, `unit_id = 'DT-101', operator_id = 'OPR-1002'`,
+	} {
+		if _, err := f.pool.Exec(t.Context(), `UPDATE operator_session SET `+set+` WHERE id = $1`, f.sid); err != nil {
+			t.Fatal(err)
+		}
+		expect(t, get(t, h, "/tablet", bearer(tab)), http.StatusUnauthorized, wantTabletLogin)
+	}
+}
+
 func TestControlTokenOnTabletEndpoint(t *testing.T) {
 	f := newFixture(t)
 	h, tok := f.handler(), f.control(t, "dispatcher")
