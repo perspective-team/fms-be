@@ -16,11 +16,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/perspective-team/fms-be/internal/health"
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/database"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/redisx"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/version"
 )
 
@@ -72,7 +72,7 @@ func run(ctx context.Context, cfg config.Config, ready func(net.Addr)) error {
 
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
-	health.RegisterRoutes(api, health.NewHandler(pool.Ping, func(ctx context.Context) error { return rdb.Ping(ctx).Err() }))
+	registerRoutes(api, mux, deps{pool: pool, rdb: rdb, cfg: cfg, site: sitestate.NewProvider(pool, rdb)}) //nolint:contextcheck // middleware uses the request context
 
 	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", cfg.HTTPAddr)
 	if err != nil {

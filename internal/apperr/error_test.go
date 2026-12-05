@@ -102,3 +102,37 @@ func TestErrorChain(t *testing.T) {
 		t.Error("errors.As should find *Error through wrapping")
 	}
 }
+
+// The old custom codes carry their own status (A:server/modules/auth/auth.service.ts, tablet/tablet.service.ts).
+func TestCustomCodeStatus(t *testing.T) {
+	cases := []struct {
+		code   apperr.Code
+		wire   string
+		status int
+	}{
+		{apperr.CodeInvalidCredentials, "INVALID_CREDENTIALS", http.StatusUnauthorized},
+		{apperr.CodeTooManyAttempts, "TOO_MANY_ATTEMPTS", http.StatusTooManyRequests},
+		{apperr.CodeTabletLoginRequired, "TABLET_LOGIN_REQUIRED", http.StatusUnauthorized},
+		{apperr.CodeInvalidPin, "INVALID_PIN", http.StatusUnauthorized},
+		{apperr.CodePinCooldown, "PIN_COOLDOWN", http.StatusTooManyRequests},
+		{apperr.CodeHMBelowStart, "HM_BELOW_START", http.StatusBadRequest},
+		{apperr.CodeHMLargeGap, "HM_LARGE_GAP", http.StatusBadRequest},
+		{apperr.CodeP2HRequired, "P2H_REQUIRED", http.StatusConflict},
+		{apperr.CodeFitCheckDone, "FIT_CHECK_DONE", http.StatusConflict},
+		{apperr.CodeUnitBreakdown, "UNIT_BREAKDOWN", http.StatusConflict},
+		{apperr.CodeAlreadyOperating, "ALREADY_OPERATING", http.StatusConflict},
+		{apperr.CodeNoAssignment, "NO_ASSIGNMENT", http.StatusConflict},
+		{apperr.CodeNoteRequired, "NOTE_REQUIRED", http.StatusBadRequest},
+	}
+	for _, c := range cases {
+		if string(c.code) != c.wire {
+			t.Errorf("code %q != %q", c.code, c.wire)
+		}
+		if got := apperr.Status(c.code); got != c.status {
+			t.Errorf("Status(%s) = %d, want %d", c.code, got, c.status)
+		}
+		if got := apperr.New(c.code, "x", nil).GetStatus(); got != c.status {
+			t.Errorf("GetStatus(%s) = %d, want %d", c.code, got, c.status)
+		}
+	}
+}

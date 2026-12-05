@@ -56,6 +56,9 @@ linters:
             - github.com/perspective-team/fms-be/internal/version
             - github.com/perspective-team/fms-be/internal/apperr
             - github.com/perspective-team/fms-be/internal/i18n
+            # httpx: Huma type aliases for jsjson and the WithSiteState middleware (Phase 4 contract)
+            - github.com/perspective-team/fms-be/internal/jsjson
+            - github.com/perspective-team/fms-be/internal/sitestate
           deny:
             - pkg: github.com/perspective-team/fms-be/internal
               desc: platform must not import domain packages

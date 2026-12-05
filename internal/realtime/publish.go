@@ -3,6 +3,7 @@ package realtime
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/redis/go-redis/v9"
 
@@ -28,6 +29,27 @@ func Publish(ctx context.Context, rdb redis.Cmdable, ev Event, unitID string) er
 		err = errors.Join(err, rdb.Publish(ctx, ChannelUIUnit(unitID), payload).Err())
 	}
 	return err
+}
+
+// PublishOps sends an ops event to the worker (old publishOps, A:server/ops.ts): validated like opsEventSchema.parse
+// (an invalid event is an error and nothing is sent), then the parsed event, like JSON.stringify(parsed), is added
+// to evt:ops with MAXLEN ~ STREAM_MAXLEN.ops.
+func PublishOps(ctx context.Context, rdb redis.Cmdable, ev any) error {
+	raw, err := jsjson.Marshal(ev)
+	if err != nil {
+		return err
+	}
+	parsed, err := ParseOps(raw)
+	if err != nil {
+		return fmt.Errorf("realtime: event ops tidak valid: %w", err)
+	}
+	payload, err := jsjson.Marshal(parsed)
+	if err != nil {
+		return err
+	}
+	return rdb.XAdd(ctx, &redis.XAddArgs{
+		Stream: StreamOps, MaxLen: StreamMaxLenOps, Approx: true, Values: []any{StreamDataField, payload},
+	}).Err()
 }
 
 // PublishSim sends a simulator command to cmd:sim.

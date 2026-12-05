@@ -2,16 +2,21 @@ package httpx
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"reflect"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
+	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/version"
 )
 
@@ -36,6 +41,9 @@ func NewAPI(mux *http.ServeMux) huma.API {
 	// The old backend returns bare bodies: drop Huma's "$schema" body property and Link header.
 	cfg.CreateHooks = nil
 	cfg.Transformers = append(cfg.Transformers, logServerError)
+	// Response DTOs carry jsjson types; document them as what they encode to.
+	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Time](), reflect.TypeFor[time.Time]())
+	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Num](), reflect.TypeFor[float64]())
 	return humago.New(mux, cfg)
 }
 
@@ -97,4 +105,23 @@ func validationError(ctx context.Context, errs []error) *apperr.Error {
 		}
 	}
 	return apperr.New(apperr.CodeValidation, i18n.Tr(ctx, "Data yang dikirim tidak valid{0}: {1}.", where, text), nil)
+}
+
+// WithSiteState is the Huma middleware that loads the site state (shift calendar, site profile, display zone) and
+// stores it in the request context for sitestate.From, like the old handle() synced the schedule and the display
+// zone before every handler. Routes the old code served without handle() (health) are registered before it.
+func WithSiteState(p *sitestate.Provider) func(huma.Context, func(huma.Context)) {
+	return func(ctx huma.Context, next func(huma.Context)) {
+		s, err := p.Current(ctx.Context())
+		if err != nil { // only a broken embedded site config; the old handle() would have answered INTERNAL
+			slog.ErrorContext(ctx.Context(), "server error", "request_id", RequestIDFrom(ctx.Context()),
+				"method", ctx.Method(), "path", ctx.URL().Path, "err", err)
+			ctx.SetHeader("Content-Type", "application/json")
+			ctx.SetStatus(http.StatusInternalServerError)
+			b, _ := json.Marshal(apperr.New(apperr.CodeInternal, apperr.InternalMessage, nil)) // only strings, cannot fail
+			_, _ = ctx.BodyWriter().Write(b)
+			return
+		}
+		next(huma.WithContext(ctx, sitestate.WithState(ctx.Context(), s)))
+	}
 }

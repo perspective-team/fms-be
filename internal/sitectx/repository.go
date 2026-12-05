@@ -14,6 +14,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/dbgen"
 	"github.com/perspective-team/fms-be/internal/geo"
 	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/siteconfig"
 )
 
@@ -194,6 +195,38 @@ func ActiveProfile(ctx context.Context, db dbgen.DBTX, env string) (string, erro
 		return id, nil
 	}
 	return "bka", nil
+}
+
+// ShiftSchedule is the active shift schedule (DB:shift-schedule.ts loadShiftSchedule): the versions not cancelled,
+// ordered, with `-infinity` as shift.Origin and instants truncated to ms (JS Dates); an empty table is the initial
+// schedule. The worker and the api both load it through here.
+func ShiftSchedule(ctx context.Context, db dbgen.DBTX) (shift.Schedule, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	rows, err := dbgen.New(db).CtxShiftSchedule(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("sitectx: jadwal shift: %w", err)
+	}
+	if len(rows) == 0 {
+		return shift.InitialSchedule, nil
+	}
+	s := make(shift.Schedule, len(rows))
+	for i, r := range rows {
+		v := shift.Version{
+			EffectiveFrom: shift.Origin, DSStart: r.DsStart, NSStart: r.NsStart, DSIshomaStart: r.DsIshomaStart,
+			NSIshomaStart: r.NsIshomaStart,
+		}
+		// -infinity comes back NULL and stays shift.Origin, the old SCHEDULE_ORIGIN (Phase 4 TODO rule)
+		if t, ok := r.EffectiveFrom.(time.Time); ok {
+			v.EffectiveFrom = time.UnixMilli(t.UnixMilli()).UTC()
+		}
+		if r.TransitionStart != nil {
+			t := time.UnixMilli(r.TransitionStart.UnixMilli()).UTC()
+			v.TransitionStart = &t
+		}
+		s[i] = v
+	}
+	return s, nil
 }
 
 // decodeLoose reads JSON into v and ignores keys it does not know (specs and props hold many more).
