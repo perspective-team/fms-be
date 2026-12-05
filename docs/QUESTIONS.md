@@ -100,6 +100,9 @@ Disalin apa adanya (parity dulu), tidak diperbaiki sebelum lu putuskan. "Kalau s
 ## Bug backend lama yang disalin di Tahap 4
 
 - Login tablet dengan operator yang tidak ada: tidak ada bcrypt palsu, jadi jawabannya lebih cepat daripada operator yang ada dengan PIN salah (lama sama, bisa dipakai menebak id operator lewat waktu jawab). Go meniru. Kalau salah: bandingkan dengan hash palsu seperti login control room.
+- Jalan peta tablet: graf jalan untuk langkah belok (`/api/tablet/state`, `haulSteps` dan `retSteps`) selalu memakai proyeksi `SITE_ORIGIN` bka, juga untuk profil wbn. Go meniru (`geo.SiteOrigin`). Kalau salah: ikut origin profil site.
+- `GET /api/tablet/stream`: 401 selalu Bahasa Indonesia walau `fms_lang=en` (sama seperti `/api/stream`). Go meniru.
+- P2H: hitungan X tanpa alasan dicek sebelum cek kirim ulang, jadi kirim ulang dengan alasan kurang tetap 400. Status `operating` saat unit sudah operating tidak melakukan apa-apa dan menjawab `{status, reasonCode: null}` tanpa `acknowledgedAt`. Disalin apa adanya.
 
 ## Beda yang disengaja dengan backend lama
 
@@ -109,3 +112,7 @@ Disalin apa adanya (parity dulu), tidak diperbaiki sebelum lu putuskan. "Kalau s
 - B-4 (5 Des, Task 8): PIN: baca counter (GET) yang lebih lama dari 300 ms atau gagal membuat percobaan itu tanpa jeda dan tanpa INCR (tidak ada hitungan sama sekali). Kode lama menunggu Redis. Terlihat klien hanya kalau Redis lambat atau mati; operator tidak terkunci. Kalau salah: tunggu Redis tanpa batas (login ikut macet saat Redis mati).
 - B-5 (5 Des, Task 8): Kalau dua key body login salah, dan key yang belakangan salah tipe JSON (misal pin angka bukan string), pesan 400 memakai error tipe Huma, bukan isu zod yang lebih awal. Status dan kode sama (VALIDATION 400), detail setelah titik dua bisa beda; masuk allowlist parity. Terkait TODO urutan validasi.
 - B-6 (5 Des, Task 8): Header `X-FMS-Client` dicocokkan tanpa membedakan huruf besar kecil ("Android", "ANDROID" juga dapat token di body). Header ini tambahan baru (D-P4-3), tidak ada di backend lama. Kalau salah: cocokkan persis "android".
+- B-7 (5 Des, Task 9): validasi body tablet. Tipe JSON salah atau null pada `hm`/`honest` mendapat teks bawaan Huma, bukan teks khusus lama. Kalau 2 field atau lebih salah, isu yang dilaporkan pertama bisa beda (Huma cek tipe dulu; key rekaman P2H dicek urut abjad, zod urut JSON). Id order hex atau `Infinity` ditolak (JS `Number()` menerima). `items`/`reasons` null bilang 'object', bukan 'record'. Status dan kode sama (VALIDATION 400). Klien tablet asli tidak mengirim bentuk ini. Kalau salah: resolver khusus per kasus.
+- B-8 (5 Des, Task 10): `GET /api/tablet/state` menjalankan sekitar 17 query berurutan, tidak paralel. Hasil sama. Snapshot Redis yang JSON valid tapi bukan array: kode lama membocorkan timer 60 detik, Go menutup stream (tidak ditiru). Error Redis atau snapshot rusak saat setup menutup stream.
+- B-9 (5 Des, Task 9): `messages` memuat `siteconfig` per request (lama: cache). Hasil sama.
+- B-10 (5 Des, Task 9): `shift-end`: kalau pencabutan token gagal, tetap dijawab ringkasan dan cookie dihapus, kegagalan dicatat di log tanpa token, bukan 500. Kalau salah: kembalikan 500.
