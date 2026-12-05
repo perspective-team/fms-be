@@ -28,7 +28,7 @@ Module path: `github.com/perspective-team/fms-be`. Go 1.27.
 An endpoint or module is done only when all of these hold:
 
 - Its own tests pass (unit, plus real Postgres and Redis where it touches them).
-- The parity harness (`parity/`) passes for it against the old backend, with every allowed difference listed per field with a reason.
+- The parity harness (`parity/`) passes for it against the old backend, with every allowed difference listed per field with a reason. Run it on the isolated parity stack (`make parity`, old web :3291, new api :3292), not against the old demo on :3200.
 - A separate reviewer reads the diff against the old code, not the implementer's summary.
 - `make check` is green.
 - Docs are updated and evidence (command output) is written in `docs/PROGRESS.md`.
@@ -66,9 +66,9 @@ The Go worker is a port of `apps/worker` of the old repo. It reads the Redis str
 | `internal/kpi` | live shift KPI |
 | `internal/dispatch` | order tracking and rebalance suggestions (worker side) |
 | `internal/worker` | processor core, telemetry, ops events (`ops_*.go`), and the runtime: `run.go` loop, `stream.go`, `timers.go`, `clock.go`, `lock.go`, `schedule.go`, `siteprofile.go` |
-| `internal/replay` | harness library: recording reader, feeder, old-worker clock control, capture, snapshot, diff |
+| `internal/replay` | harness library: recording reader, feeder, old-worker clock control, capture, snapshot, diff, live fixture (`livefixture.go`: the `live:*` keys of the golden snapshot, moved by whole days to the shift that contains `now`) |
 | `cmd/worker` | the worker binary (`--clock wall\|manual`) |
-| `cmd/replay` | `run` and `diff` of the replay gate |
+| `cmd/replay` | `run`, `diff` and `live-fixture` of the replay gate |
 
 Rules for worker code:
 
@@ -80,7 +80,7 @@ Rules for worker code:
 - Writer jobs get a `pgx.Tx`, must be idempotent (`ON CONFLICT`) and must not catch SQL errors. Only `repository.go` of a package imports `dbgen`.
 - Exactly one worker is active: it holds a Postgres advisory lock (new, the old worker had none); a second one stays on standby. After the lock is lost nothing is written or ACKed.
 - Old behaviour is copied, including bugs. Each one goes to `docs/QUESTIONS.md`; fixes wait for Abel after parity.
-- Tests: worker packages with a database run with `-p 1` (shared Postgres). `internal/worker` runtime tests use Redis DB 14, `cmd/replay` tests DB 13, everything else DB 15, so never run two copies of the same package against one Redis at once.
+- Tests: worker packages with a database run with `-p 1` (shared Postgres). `internal/worker` runtime tests use Redis DB 14, `cmd/replay` tests DB 13, everything else DB 15, so never run two copies of the same package against one Redis at once. Redis pub/sub is server-wide, not per DB number, so parallel agents each use their own slot: run `make test-env N=<n>` (n = 1 to 9) and copy the two printed export lines.
 
 ### Replay gate (old worker against Go worker)
 
@@ -89,10 +89,16 @@ Rules for worker code:
 - Re-record (needs Node 24 and the old repo): `tools/replay/record.sh <old repo> bka` and `tools/replay/record.sh <old repo> wbn --hours 2` write `testdata/replay/<profile>-<date>-<shift>.{stream,interp}.ndjson.gz` from `git archive dev`. Format: `testdata/replay/README.md`. Files over 25 MB are not in git; `make replay-data` downloads them from the GitHub release `replay-2026-12-03` and checks `.sha256`.
 - Run: `make replay-up` (only the two replay Redis servers, 127.0.0.1:6391 old and :6392 new), then `make replay` (old side, new side, diff, report in `parity/out/replay/report.md`). Variables: `RECORDING=<stream file>`, `UNTIL=<ISO time>` (stops early, compared with the recorded clock), `REPLAY_OUT=<dir>`. A full bka shift takes about 2 h per side. Both sides use scratch databases `fms_replay_old` and `fms_replay_new` on the compose Postgres and refuse non-local hosts and the ports 5433, 6380, 6390.
 - Never run a bare `docker compose --profile replay up` (from another worktree it recreates the shared db and redis); `make replay-up` names the two services.
-- `make replay-golden`: old side on the first 2 h of bka, gzipped per file into `testdata/replay/golden/bka-2026-11-05-DS` (nothing over 25 MB, needs the old repo). CI job `worker-replay` runs only the Go side for the same window and diffs against it, so it needs no Node. Keep `GOLDEN_UNTIL` in the Makefile equal to `--until` in `.github/workflows/ci.yml`. Regenerate the golden when the fixture anchor changes.
+- `make replay-golden`: old side on the first 2 h of bka, gzipped per file into `testdata/replay/golden/bka-2026-11-05-DS` (nothing over 25 MB, needs the old repo). CI job `worker-replay` runs only the Go side for the same window and diffs against it, so it needs no Node. Keep `GOLDEN_UNTIL` in the Makefile equal to `--until` in `.github/workflows/ci.yml`. Regenerate the golden when the fixture anchor changes. After regenerating the golden, regenerate `parity/live-fixture.json` with `PARITY_NOW=2026-12-03T02:00:00Z tools/parity/live-fixture.sh` (the Makefile default `PARITY_NOW`) and commit it.
 - Allowed differences live in `parity/worker-allow.yaml`. Every entry needs a reason and Abel's approval. Start list: `audit_log.ts` and `dispatch_order.created_at` (now()-filled columns the worker does not set).
 - Crash replay: `go run ./cmd/replay run --side new ... --crash-after-flush 100` kills the Go worker after the flush of the 100th non-empty batch and before the XACK, restarts it once and replays the pending batch. Compare it with a clean Go run; only the differences listed in `docs/PROGRESS.md` (fuel_hourly counted twice, identity gaps, one extra KPI and `cmd:sim` after restart) are expected.
 - Sim-check numbers: `go test -count=1 ./internal/interp/` runs `TestReplayBka`, `TestReplayWbn` and `TestSimCheck` over the recordings (under `-race`, as in `make check`, only the first 150 000 bka samples run and wbn and sim-check are skipped, so the full check needs the plain command; a missing recording is skipped with a hint, not failed).
+
+## API and SSE (Phase 4): packages
+
+| Package | What lives there |
+| --- | --- |
+| `internal/sse` | `Hub`: one Redis subscriber per process (`ui:events` and `ui:unit:*`) fanned out to many streams. `Serve` and `Stream`: bounded SSE writer, a client with more than 1 MiB queued is dropped (EventSource reconnects and gets a fresh snapshot), `: ping` every 15 s. `NewTabletUnits`: the tablet unit picker (own unit and units within 500 m every event, far units every 5th). Not wired into `cmd/api` yet. Listeners run on the Redis reader goroutine and must not block (`Stream.Send` never does) |
 
 ## Shell rules (also put these in every subagent brief)
 
@@ -139,6 +145,14 @@ Targets marked (planned) are created by later tasks. Until then the command does
 | `go run ./cmd/replay run --side old\|new --recording <stream> --out <dir> [--chunk 500] [--until ISO] [--keep] [--crash-after-flush n]` | one side of the replay; `--side old` starts `tools/replay/oldworker.sh` (old worker from `git archive dev`); `--crash-after-flush` is side new only | ready |
 | `go run ./cmd/replay diff <oldDir> <newDir> [--allow parity/worker-allow.yaml] [--report md]` | compare two run outputs (plain or `.gz` files); exit 1 on any difference | ready |
 | `make replay-golden` | old side on the first 2 h of bka into `testdata/replay/golden/` (gzipped, for the CI job `worker-replay`) | ready |
+| `make test-env N=<1-9>` | test slot N: database `fms_test_sN` on the compose Postgres and Redis container `fms-be-test-redis-N` on `127.0.0.1:64N0` (N=1 gives 6410); safe to rerun; prints the two `export TEST_DATABASE_URL=...` and `export TEST_REDIS_URL=...` lines (needs `make infra`) | ready |
+| `make parity-build-old` | build the old web image `fms-parity-old-web:current` from `git archive dev` of `OLD_REPO` (default `../perspective-fms`); skipped when that commit is already built | ready |
+| `make parity-up` | start the parity stack: old web :3291, new api :3292 (built to `tmp/parity/api`), Redis :6393 old and :6394 new, databases `fms_parity_old` and `fms_parity_new` (needs `make infra` and `make parity-build-old`) | ready |
+| `make parity-reset` | migrate and seed both parity databases with `PARITY_NOW`, flush both Redis, pin `sim:clock`, load `parity/live-fixture.json`, restart old web and api (parity data is replaced) | ready |
+| `make parity-down` | stop the api and remove old web and the two parity Redis servers (databases stay) | ready |
+| `make parity` | `parity-reset`, then `go run ./cmd/parity compare` of old :3291 against new :3292 over `parity/cases` (stack must be up); one agent at a time | ready |
+| `tools/parity/live-fixture.sh [--check]` | write `parity/live-fixture.json` from the replay golden for `PARITY_NOW` (env var, required); `--check` writes nothing and exits 1 when the committed file does not match | ready |
+| `go run ./cmd/replay live-fixture --golden <dir> --now <ISO> --out <json>` | what `live-fixture.sh` runs: the `live:*` keys of the golden snapshot, moved by whole days to the shift that contains `--now` | ready |
 | `make check` | gen-check, fmt-check, lint, fma-check, test, vuln (must be green before every commit) | ready |
 | `make fma-check` | fail if the arm64 build of our code has a fused multiply-add (`scripts/fma-check.sh`, about 30 s) | ready |
 | `make fmt` | format code | ready |
