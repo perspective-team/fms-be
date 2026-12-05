@@ -20,6 +20,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/unitops/redisrec"
 )
@@ -94,7 +95,7 @@ func newEnv(t *testing.T, simTime string) *env {
 	store := auth.NewStore(pool, rdb, config.Config{})
 	return &env{
 		pool: pool, rdb: rdb, rec: redisrec.Attach(rdb), store: store, cal: cal,
-		svc: NewService(pool, rdb, store, breakdown.NewService(pool, rdb), operator.NewService(pool)),
+		svc: NewService(pool, rdb, store, breakdown.NewService(pool, rdb), operator.NewService(pool), road.NewGraphCache(pool)),
 	}
 }
 

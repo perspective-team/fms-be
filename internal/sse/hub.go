@@ -71,6 +71,13 @@ func (h *Hub) Subscribe(fn func(ev Event)) (unsubscribe func()) {
 	}
 }
 
+// Listeners is the number of subscribed listeners; tests use it to see that a stream unsubscribed.
+func (h *Hub) Listeners() int {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return len(h.listeners)
+}
+
 func removeListener(ls []listener, id int) []listener {
 	out := make([]listener, 0, len(ls))
 	for _, l := range ls {

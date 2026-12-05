@@ -27,8 +27,9 @@ type deps struct {
 	rdb   *redis.Client
 	cfg   config.Config
 	site  *sitestate.Provider
-	store *auth.Store // the one session store (and role access cache) of the process
-	hub   *sse.Hub    // the one Redis subscriber of the SSE streams; closed by srv.Shutdown
+	store *auth.Store      // the one session store (and role access cache) of the process
+	hub   *sse.Hub         // the one Redis subscriber of the SSE streams; closed by srv.Shutdown
+	roads *road.GraphCache // the one road graph cache of the process
 }
 
 // registerRoutes registers every API route. Huma binds the API middlewares when an operation is registered, so
@@ -37,6 +38,7 @@ type deps struct {
 func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	health.RegisterRoutes(api, health.NewHandler(d.pool.Ping, func(ctx context.Context) error { return d.rdb.Ping(ctx).Err() }))
 	live.RegisterRoutes(mux, live.NewHandler(d.store, d.hub, d.rdb)) // plain SSE handler, outside handle() like the old route
+	tablet.RegisterStream(mux, tablet.NewStreamHandler(d.pool, d.rdb, d.store, d.hub))
 
 	api.UseMiddleware(sitestate.Middleware(d.site))
 	auth.RegisterRoutes(api, auth.NewHandler(auth.NewService(d.pool, d.rdb), d.store, d.cfg.TrustProxy))
@@ -48,5 +50,5 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 
 	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), requireTablet)
 	geofence.RegisterRoutes(api, geofence.NewHandler(d.pool), requireTablet)
-	tablet.RegisterRoutes(api, tablet.NewHandler(tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos), d.store), requireTablet)
+	tablet.RegisterRoutes(api, tablet.NewHandler(tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads), d.store), requireTablet)
 }

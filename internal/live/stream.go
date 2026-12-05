@@ -14,7 +14,6 @@ import (
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/i18n"
-	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/sse"
 )
 
@@ -48,16 +47,16 @@ func (h *Handler) Stream(w http.ResponseWriter, r *http.Request) {
 	ctx := i18n.WithLocale(r.Context(), i18n.LocaleID)
 	user, err := h.store.CurrentUser(ctx, r)
 	if err != nil {
-		writeErr(w, r, apperr.New(apperr.CodeInternal, apperr.InternalMessage, err))
+		sse.WriteError(w, r, apperr.New(apperr.CodeInternal, apperr.InternalMessage, err))
 		return
 	}
 	if user == nil {
-		writeErr(w, r, apperr.Unauthorized(ctx))
+		sse.WriteError(w, r, apperr.Unauthorized(ctx))
 		return
 	}
 	m, err := h.store.Access().Get(ctx)
 	if err != nil {
-		writeErr(w, r, apperr.New(apperr.CodeInternal, apperr.InternalMessage, err))
+		sse.WriteError(w, r, apperr.New(apperr.CodeInternal, apperr.InternalMessage, err))
 		return
 	}
 	r, stop := h.hub.Bind(r)
@@ -118,16 +117,4 @@ func (h *Handler) start(ctx context.Context, s *sse.Stream, role string, m acces
 			s.Send(ev.Raw)
 		}
 	})
-}
-
-// writeErr writes the error contract before the stream starts, logging 5xx causes like httpx does.
-func writeErr(w http.ResponseWriter, r *http.Request, e *apperr.Error) {
-	if e.GetStatus() >= http.StatusInternalServerError {
-		slog.ErrorContext(r.Context(), "server error", "request_id", httpx.RequestIDFrom(r.Context()),
-			"method", r.Method, "path", r.URL.Path, "err", e.Err)
-	}
-	b, _ := e.MarshalJSON() // only strings, cannot fail
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(e.GetStatus())
-	_, _ = w.Write(b) //nolint:gosec // G705: our own JSON error body, served as application/json
 }

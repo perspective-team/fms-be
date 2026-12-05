@@ -34,4 +34,10 @@ func RegisterRoutes(api huma.API, h *Handler, tablet func(huma.Context, func(hum
 		OperationID: "tablet-photo", Method: http.MethodGet, Path: "/api/tablet/photo",
 		Summary: "Photo of the session's operator", Tags: tags, Middlewares: huma.Middlewares{tablet},
 	}, h.Photo)
+
+	// Task 10: the screen state (the stream is a plain handler, RegisterStream).
+	huma.Register(api, huma.Operation{
+		OperationID: "tablet-state", Method: http.MethodGet, Path: "/api/tablet/state",
+		Summary: "Everything the tablet screen needs in one call", Tags: tags, Middlewares: huma.Middlewares{tablet},
+	}, h.State)
 }

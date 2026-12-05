@@ -52,9 +52,16 @@ type Targets struct {
 	PerShift []Target `json:"per_shift"`
 }
 
-// Config is the parsed site.json (the fields the worker reads) of one profile.
+// Shift is one entry of `shifts`, the part the tablet state reads. TabletTheme is nil when the entry has none.
+type Shift struct {
+	Code        string  `json:"code"`
+	TabletTheme *string `json:"tablet_theme"`
+}
+
+// Config is the parsed site.json (the fields the worker and the api read) of one profile.
 type Config struct {
 	Site    Site    `json:"site"`
+	Shifts  []Shift `json:"shifts"`
 	Rules   Rules   `json:"rules"`
 	Targets Targets `json:"targets"`
 }
@@ -66,8 +73,9 @@ func Load(profile string) (Config, error) {
 		return Config{}, err
 	}
 	var f struct {
-		Site    Site  `json:"site"`
-		Rules   Rules `json:"rules"`
+		Site    Site    `json:"site"`
+		Shifts  []Shift `json:"shifts"`
+		Rules   Rules   `json:"rules"`
 		Targets struct {
 			PerShift json.RawMessage `json:"per_shift"`
 		} `json:"targets"`
@@ -79,7 +87,7 @@ func Load(profile string) (Config, error) {
 	if err != nil {
 		return Config{}, fmt.Errorf("siteconfig: %s %s targets.per_shift: %w", profile, siteFile, err)
 	}
-	return Config{Site: f.Site, Rules: f.Rules, Targets: Targets{PerShift: perShift}}, nil
+	return Config{Site: f.Site, Shifts: f.Shifts, Rules: f.Rules, Targets: Targets{PerShift: perShift}}, nil
 }
 
 // UnitInitial is `initial` of a unit in units.json (status and reason code before any history).
