@@ -393,7 +393,7 @@
   body: true
   query: false
 - handler: POST /api/auth/logout
-  session: false
+  session: true
   body: false
   query: false
 - handler: POST /api/breakdowns

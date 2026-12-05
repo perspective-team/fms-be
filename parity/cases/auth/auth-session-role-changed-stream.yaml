@@ -1,0 +1,21 @@
+name: auth-session-role-changed-stream
+role: role-changed
+# the stream filters with the role in app_user (maintenance after the trigger), not the dispatcher role of the login:
+# an alert for the dispatcher is dropped, one for maintenance passes. Read: snapshot, clock, alert, clock.
+setup_sql:
+  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-role2', 'Parity Role Dua', 'dispatcher', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
+  - "CREATE OR REPLACE FUNCTION parity_role_user() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN UPDATE app_user SET role = 'maintenance' WHERE id = NEW.actor; RETURN NULL; END $$"
+  - "DROP TRIGGER IF EXISTS parity_role_user ON audit_log"
+  - "CREATE TRIGGER parity_role_user AFTER INSERT ON audit_log FOR EACH ROW WHEN (NEW.action = 'login' AND NEW.actor IN ('parity-role', 'parity-role2')) EXECUTE FUNCTION parity_role_user()"
+expect_status: 200
+sse:
+  path: /api/stream
+  read_events: 4
+  read_events_before_publish: 2
+  publish:
+    - channel: ui:events
+      message: '{"type":"alert","data":{"id":9701,"type":"breakdown","severity":"critical","unitId":"DT-102","title":"DT-102 breakdown","message":null,"locationLabel":null,"status":"open","createdAt":"2026-12-03T02:00:00.000Z","targetRoles":["dispatcher"],"lat":-0.61,"lon":116.84}}'
+    - channel: ui:events
+      message: '{"type":"alert","data":{"id":9702,"type":"breakdown","severity":"critical","unitId":"DT-102","title":"DT-102 breakdown","message":null,"locationLabel":null,"status":"open","createdAt":"2026-12-03T02:00:00.000Z","targetRoles":["maintenance"],"lat":-0.61,"lon":116.84}}'
+    - channel: ui:events
+      message: '{"type":"clock","data":{"simTime":"2026-12-03T02:00:01.000Z","speed":1,"paused":true}}'

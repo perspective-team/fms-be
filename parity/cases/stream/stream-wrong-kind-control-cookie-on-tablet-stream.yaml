@@ -1,0 +1,6 @@
+name: stream-wrong-kind-control-cookie-on-tablet-stream
+role: dispatcher
+expect_status: 401
+sse:
+  path: /api/tablet/stream
+  read_events: 1

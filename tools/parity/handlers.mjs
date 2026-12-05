@@ -2,7 +2,8 @@
 // Usage (through handlers.sh): node handlers.mjs <extract dir with apps/web/src> > parity/handlers.yaml
 //
 // Flags per handler come from reading the route file and the functions it calls (two levels), not from running it:
-//   session: the code calls requireAccess, requireTablet, requireUser, requireDeveloper or throws Errors.unauthorized
+//   session: the code calls requireAccess, requireTablet, requireUser, requireDeveloper or throws Errors.unauthorized,
+//            or the path is outside the public list of the old proxy (see PROXY_PUBLIC)
 //   body:    the code reads a JSON body (parseJson, req.json) or raw bytes (arrayBuffer, formData)
 //   query:   the code parses searchParams.get('x') with no `?? fallback` (so a missing value is a 400)
 // Handlers with no session flag are printed on stderr so a human can check that they are really public.
@@ -93,6 +94,10 @@ function collect(file, text, depth, seen = new Set()) {
   return out
 }
 
+// apps/web/src/proxy.ts answers 401 for every /api path outside this list before any controller runs, so those
+// handlers need a session whatever their controller does (POST /api/auth/logout has none of its own).
+const PROXY_PUBLIC = ['/api/auth/login', '/api/health', '/api/tablet', '/api/map/layout']
+
 const entries = []
 for (const file of walk(api)) {
   const text = readFileSync(file, 'utf8')
@@ -105,7 +110,9 @@ for (const file of walk(api)) {
     const next = rest.slice(1).search(/\n(?:export\s)/)
     const own = next < 0 ? rest : rest.slice(0, next + 1)
     const all = collect(file, own, 2)
-    const session = /\b(?:requireAccess|requireTablet|requireUser|requireDeveloper)\(|Errors\.unauthorized\(/.test(all)
+    const session =
+      /\b(?:requireAccess|requireTablet|requireUser|requireDeveloper)\(|Errors\.unauthorized\(/.test(all) ||
+      !PROXY_PUBLIC.some((p) => path === p || path.startsWith(p + '/'))
     const body = /\bparseJson\(|\.json\(\)|\barrayBuffer\(|\bformData\(/.test(all)
     const query = /\.parse\([^\n]*searchParams\.get\('\w+'\)\s*\)/.test(all)
     entries.push({ handler: `${method} ${path}`, session, body, query })
