@@ -6,6 +6,7 @@ package tablet
 // recorder also orders evt:ops against the pub/sub channels, which is what the parity harness compares).
 
 import (
+	"encoding/json"
 	"fmt"
 	"slices"
 	"sync"
@@ -40,9 +41,21 @@ func TestLoginSameUnitReplacedNotHeld(t *testing.T) {
 		t.Errorf("%d open sessions on DT-101, want 1", n)
 	}
 	if r.UnitID != dt101 || r.OperatorID != budi || r.OperatorName != "Budi" || r.SessionID == old || r.Token == "" {
-		t.Errorf("result %+v", r)
+		t.Errorf("result: unit %s operator %s (%s) session %d (old %d), token empty %t", r.UnitID, r.OperatorID, r.OperatorName,
+			r.SessionID, old, r.Token == "")
 	}
 	e.lines(t, attach(noon, dt101, budi, "Budi", r.SessionID, false)...)
+	// the login marks the new session as seen (touchTablet): sim clock = the site time, TTL 86400 s
+	key := realtime.KeyTabletSeen(r.SessionID)
+	var seen struct{ Wall, Sim int64 }
+	if raw, err := e.rdb.Get(t.Context(), key).Result(); err != nil {
+		t.Errorf("%s: %v", key, err)
+	} else if err := json.Unmarshal([]byte(raw), &seen); err != nil || seen.Sim != ts(noon).UnixMilli() {
+		t.Errorf("%s = %q (%v), want sim %d", key, raw, err, ts(noon).UnixMilli())
+	}
+	if d := e.rdb.TTL(t.Context(), key).Val(); d < 86390*time.Second || d > 86400*time.Second {
+		t.Errorf("%s TTL %v, want 86400 s", key, d)
+	}
 }
 
 // "unit yang dipegang sedang breakdown: status tidak diubah".

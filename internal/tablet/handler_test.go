@@ -105,7 +105,7 @@ func TestLogoutRevokesAndHolds(t *testing.T) {
 	}
 	e.lines(t, hold(noon, budi, dt101, false)...)
 	if s, err := e.store.PeekTablet(t.Context(), token); err != nil || s != nil {
-		t.Errorf("token still valid: %+v %v", s, err)
+		t.Errorf("token still valid (session present %t): %v", s != nil, err) // not %+v: it holds the token
 	}
 	var revoked bool
 	if err := e.pool.QueryRow(t.Context(), `SELECT revoked_at IS NOT NULL FROM auth_session`).Scan(&revoked); err != nil || !revoked {
@@ -129,6 +129,10 @@ func TestLogoutBearer(t *testing.T) {
 	check(t, rec, http.StatusOK, `{"data":{"loggedOut":true}}`)
 	if e.endReason(t, r.SessionID) != "logout" {
 		t.Errorf("session not closed")
+	}
+	var revoked bool
+	if err := e.pool.QueryRow(t.Context(), `SELECT revoked_at IS NOT NULL FROM auth_session`).Scan(&revoked); err != nil || !revoked {
+		t.Errorf("Bearer auth_session not revoked: %v", err)
 	}
 }
 

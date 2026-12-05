@@ -1,8 +1,3 @@
--- Old text: apps/web/src/server/modules/tablet/tablet.repository.ts (every function) and packages/db/src/repo/sessions.ts
--- unitMaxHm (called by p2hInfo). Only the placeholders changed, except: `o.crew IN ${crews}` is `= ANY(@crews::text[])`,
--- lockLogin is one query run twice (unit key, then operator key), and the functions that ran several queries
--- (p2hInfo, tabletContext) are one query per SELECT.
-
 -- name: TabletLockLogin :exec
 SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtext(@key::text))) AS l;
 
@@ -122,3 +117,9 @@ FROM (SELECT id, kind, route_id, status, acknowledged_at FROM dispatch_order
 JOIN route r ON r.id = o.route_id
 LEFT JOIN road_node n ON n.id = r.to_node
 WHERE o.kind = 'follow_route' AND o.status IN ('acknowledged', 'in_progress') AND r.geom IS NOT NULL AND o.acknowledged_at > sqlc.arg(now)::timestamptz - interval '12 hours';
+
+-- File note (at the end so sqlc does not use it as the doc comment of the first query):
+-- Old text: apps/web/src/server/modules/tablet/tablet.repository.ts (every function) and packages/db/src/repo/sessions.ts
+-- unitMaxHm (called by p2hInfo). Only the placeholders changed, except: `o.crew IN ${crews}` is `= ANY(@crews::text[])`,
+-- lockLogin is one query run twice (unit key, then operator key), and the functions that ran several queries
+-- (p2hInfo, tabletContext) are one query per SELECT.

@@ -280,14 +280,9 @@ func (q *Queries) TabletFitCheckDone(ctx context.Context, sessionID int64) (int6
 }
 
 const tabletLockLogin = `-- name: TabletLockLogin :exec
-
 SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtext($1::text))) AS l
 `
 
-// Old text: apps/web/src/server/modules/tablet/tablet.repository.ts (every function) and packages/db/src/repo/sessions.ts
-// unitMaxHm (called by p2hInfo). Only the placeholders changed, except: `o.crew IN ${crews}` is `= ANY(@crews::text[])`,
-// lockLogin is one query run twice (unit key, then operator key), and the functions that ran several queries
-// (p2hInfo, tabletContext) are one query per SELECT.
 func (q *Queries) TabletLockLogin(ctx context.Context, key string) error {
 	_, err := q.db.Exec(ctx, tabletLockLogin, key)
 	return err
