@@ -208,7 +208,7 @@ type AuthTabletSessionRow struct {
 
 // A live tablet token whose operator_session is still open. The join is sessionActive
 // (A:server/modules/tablet/tablet.repository.ts:96): SELECT id FROM operator_session WHERE id = $1 AND logout_at IS NULL.
-// Unit and operator must match too (fixed old bug A1, B-n in docs/QUESTIONS.md): after a reseed restarts the ids, a
+// Unit and operator must match too (fixed old bug, B-14 in docs/QUESTIONS.md): after a reseed restarts the ids, a
 // token must not attach to a new session that reuses its id.
 func (q *Queries) AuthTabletSession(ctx context.Context, tokenHash []byte) (AuthTabletSessionRow, error) {
 	row := q.db.QueryRow(ctx, authTabletSession, tokenHash)
