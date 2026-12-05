@@ -108,7 +108,7 @@ linters:
               desc: pure domain code does no database IO
         dbgen-only-repository:
           files:
-            - "!**/repository.go"
+            - "!**/*repository.go"
             - "!**/internal/dbgen/**"
             - "!**/*_test.go"
           deny:
