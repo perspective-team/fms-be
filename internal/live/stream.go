@@ -43,7 +43,7 @@ func RegisterRoutes(mux *http.ServeMux, h *Handler) {
 // Stream is the GET of A:app/api/stream/route.ts: the session and the access map are checked before the stream
 // opens (an error is the JSON error), then the snapshot, the clock and every ui:events event the role may see.
 func (h *Handler) Stream(w http.ResponseWriter, r *http.Request) {
-	// old bug copied: toErrorResponse ran outside handle()/runWithLocale, so the 401 text is always Indonesian
+	// old bug copied: toErrorResponse ran outside handle()/runWithLocale, so the controller's texts are Indonesian
 	ctx := i18n.WithLocale(r.Context(), i18n.LocaleID)
 	user, err := h.store.CurrentUser(ctx, r)
 	if err != nil {
@@ -51,6 +51,16 @@ func (h *Handler) Stream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if user == nil {
+		// no live session: old proxy.ts answered first, in the request language; a live session of an inactive
+		// user reached the controller, whose text is Indonesian (ctx above)
+		uid, err := h.store.SessionUserID(ctx, auth.RequestToken(r, auth.KindControl))
+		if err != nil {
+			sse.WriteError(w, r, apperr.New(apperr.CodeInternal, apperr.InternalMessage, err))
+			return
+		}
+		if uid == "" {
+			ctx = r.Context()
+		}
 		sse.WriteError(w, r, apperr.Unauthorized(ctx))
 		return
 	}

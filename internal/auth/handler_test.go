@@ -298,9 +298,15 @@ func TestLogoutRevokes(t *testing.T) {
 	if len(a) != 2 || a[1].Action != "logout" || *a[1].Actor != "dispatcher" || a[1].Data["ip"] != "direct" {
 		t.Fatalf("audit %+v", a)
 	}
-	// without a session (or with the revoked one): still ok and the delete cookie, no audit row
-	expect(t, post(t, h, "/api/auth/logout", "", nil), http.StatusOK, `{"data":{"loggedOut":true}}`)
-	expect(t, post(t, h, "/api/auth/logout", "", cookie(CookieControl, tok)), http.StatusOK, `{"data":{"loggedOut":true}}`)
+	// without a session (or with the revoked one): 401 of old proxy.ts, no cookie, no audit row
+	noSession := post(t, h, "/api/auth/logout", "", nil)
+	expect(t, noSession, http.StatusUnauthorized, wantUnauthorized)
+	if sc := noSession.Header().Values("Set-Cookie"); len(sc) != 0 {
+		t.Fatalf("Set-Cookie %v on 401", sc)
+	}
+	expect(t, post(t, h, "/api/auth/logout", "", cookie(CookieControl, tok)), http.StatusUnauthorized, wantUnauthorized)
+	expect(t, post(t, h, "/api/auth/logout", "", map[string]string{"Cookie": "fms_lang=en"}), http.StatusUnauthorized,
+		`{"error":{"code":"UNAUTHORIZED","message":"Session ended. Please log in again."}}`)
 	if n := len(audits(t, f)); n != 2 {
 		t.Fatalf("%d audit rows, want 2", n)
 	}
@@ -316,12 +322,12 @@ func TestLogoutRevokes(t *testing.T) {
 	}
 }
 
-// A tablet token sent to the control logout is not a control session: it stays valid and no row is written.
+// A tablet token sent to the control logout is not a control session: 401, it stays valid and no row is written.
 func TestLogoutIgnoresTabletToken(t *testing.T) {
 	f := loginFixture(t)
 	h := f.authAPI(f.rdb, false)
 	tab := f.tablet(t)
-	expect(t, post(t, h, "/api/auth/logout", "", bearer(tab)), http.StatusOK, `{"data":{"loggedOut":true}}`)
+	expect(t, post(t, h, "/api/auth/logout", "", bearer(tab)), http.StatusUnauthorized, wantUnauthorized)
 	var revoked bool
 	if err := f.pool.QueryRow(t.Context(), `SELECT revoked_at IS NOT NULL FROM auth_session WHERE kind = 'tablet'`).Scan(&revoked); err != nil || revoked {
 		t.Fatalf("tablet session revoked = %v, %v", revoked, err)

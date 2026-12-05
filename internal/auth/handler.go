@@ -10,6 +10,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 
 	"github.com/perspective-team/fms-be/internal/access"
+	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
 )
@@ -193,18 +194,20 @@ type LogoutOutput struct {
 }
 
 // Logout is logoutController: when the token is a live control session (its user active or not) the logout row is
-// written and the token revoked (D-P4-4); the cookie is deleted with or without a session. Any other token (a
-// tablet Bearer) is left alone, so this route cannot end a tablet session behind its operator_session.
+// written, the token revoked (D-P4-4) and the cookie deleted. Without one it is 401 UNAUTHORIZED, no cookie: old
+// proxy.ts answered that before the controller ran (it only unsealed the cookie, so an inactive user still logs
+// out). Any other token (a tablet Bearer) is left alone, so this route cannot end a tablet session.
 func (h *Handler) Logout(ctx context.Context, in *LogoutInput) (*LogoutOutput, error) {
 	userID, err := h.store.SessionUserID(ctx, in.client.token)
 	if err != nil {
 		return nil, err
 	}
-	if userID != "" {
-		h.svc.RecordLogout(ctx, userID, h.ip(in.client), in.client.ua)
-		if err := h.store.Revoke(ctx, in.client.token); err != nil {
-			return nil, err
-		}
+	if userID == "" {
+		return nil, apperr.Unauthorized(ctx)
+	}
+	h.svc.RecordLogout(ctx, userID, h.ip(in.client), in.client.ua)
+	if err := h.store.Revoke(ctx, in.client.token); err != nil {
+		return nil, err
 	}
 	out := &LogoutOutput{}
 	hdr := http.Header{}

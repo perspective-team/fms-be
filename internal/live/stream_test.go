@@ -325,16 +325,22 @@ func TestStreamReloadsAccess(t *testing.T) {
 
 func TestStreamUnauthorizedJSON(t *testing.T) {
 	f := newFixture(t)
-	for name, hdr := range map[string]map[string]string{
-		"no session": nil,
-		"inactive":   {"Cookie": auth.CookieControl + "=" + f.token(t, "manager")},
-		// old bug copied: the route ran outside handle(), so fms_lang is ignored and the text is Indonesian
-		"english cookie": {"Cookie": "fms_lang=en"},
-		"bad bearer":     {"Authorization": "Bearer nope", "Accept-Language": "en"},
+	const wantEN = `{"error":{"code":"UNAUTHORIZED","message":"Session ended. Please log in again."}}`
+	for name, tc := range map[string]struct {
+		hdr  map[string]string
+		want string
+	}{
+		"no session": {nil, wantUnauthorized},
+		"inactive":   {map[string]string{"Cookie": auth.CookieControl + "=" + f.token(t, "manager")}, wantUnauthorized},
+		// no session: old proxy.ts answered in the request language
+		"english cookie": {map[string]string{"Cookie": "fms_lang=en"}, wantEN},
+		"bad bearer":     {map[string]string{"Authorization": "Bearer nope", "Accept-Language": "en"}, wantEN},
+		// old bug copied: a live session of an inactive user reached the controller, which ignored fms_lang
+		"inactive english": {map[string]string{"Cookie": "fms_lang=en; " + auth.CookieControl + "=" + f.token(t, "manager")}, wantUnauthorized},
 	} {
-		resp := f.open(t, hdr)
+		resp := f.open(t, tc.hdr)
 		b, _ := io.ReadAll(resp.Body)
-		if resp.StatusCode != http.StatusUnauthorized || strings.TrimSpace(string(b)) != wantUnauthorized ||
+		if resp.StatusCode != http.StatusUnauthorized || strings.TrimSpace(string(b)) != tc.want ||
 			resp.Header.Get("Content-Type") != "application/json" {
 			t.Errorf("%s: %d %s %s", name, resp.StatusCode, resp.Header.Get("Content-Type"), b)
 		}
