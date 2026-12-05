@@ -84,7 +84,7 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 - Harness parity membandingkan header `Location` apa adanya. Kalau ada case yang kena redirect absolut, buang hanya origin yang sama dengan `--base` target itu dan pertahankan path + query (`internal/parity/compare.go`).
 
 - [x] `cmd/api/main.go:97` (shutdown): tutup hub SSE lewat `srv.RegisterOnShutdown`, karena `Shutdown` menunggu koneksi SSE yang tidak pernah selesai sampai batas waktu habis. Selesai di Fase 4 Task 6: `main.go` memanggil `srv.RegisterOnShutdown(hub.Close)` dan `defer hub.Close()`.
-- [ ] Urutan error validasi: Huma mengurutkan field menurut abjad, Zod lama menurut urutan deklarasi, jadi pesan "field pertama yang salah" bisa beda kalau ada lebih dari satu field salah. Putuskan: ikuti urutan Zod atau izinkan beda lewat allow-list.
+- [ ] Urutan error validasi: Huma mengurutkan field menurut abjad, Zod lama menurut urutan deklarasi, jadi pesan "field pertama yang salah" bisa beda kalau ada lebih dari satu field salah (juga body Task 9: p2h, fit-check, status, dst., lihat B-7). Putuskan: ikuti urutan Zod atau izinkan beda lewat allow-list.
 - [ ] Task 8: login tablet. Kalau key yang lebih akhir salah tipe JSON (misal `pin` angka), error tipe dari Huma menang atas isu zod yang lebih awal (lama: isu zod pertama). Lihat B-5 di `docs/QUESTIONS.md`.
 - [ ] `internal/platform/httpx/validation.go:178` (`describe`) dan `huma.go:89`: sisa celah teks validasi: jenis error yang belum diterjemahkan, "diterima undefined" untuk field wajib yang hilang, pesan khusus Zod (`.refine` dan sejenisnya), dan hanya error pertama yang dilaporkan.
 - [x] `tables`: bandingkan isi tabel sesudah request yang mengubah data, dibutuhkan begitu endpoint tulis diport. Selesai di Fase 4 Task 2 (`internal/parity/sidefx.go`).
@@ -100,6 +100,11 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 - [ ] Gerbang penuh (Task 13b) belum dijalankan: 226 case baru divalidasi lama lawan web lama kedua. Run penuh sekitar 5 sampai 7 menit.
 - [ ] `apperr.MarshalJSON`: U+2028 dan U+2029 tetap di-escape (`JSON.stringify` menulisnya mentah). Tidak ada pesan yang memuatnya; kalau suatu hari ada, ganti encoder.
 - [ ] `auth.Service.Login`: `strings.ToLower` beda dari `toLowerCase` JS untuk sedikit huruf non-ASCII (misalnya `İ`); username diasumsikan ASCII.
+- [ ] db/queries: `tablet.sql`, `tablet_flow.sql` (`internal/tablet`) dan `road_graph.sql` (`internal/road`) terpisah; lipat jadi satu atau biarkan, putuskan di Task 14.
+- [ ] `internal/tablet`: `siteconfig.Load` dibaca di tiap request pesan dan state; cache kalau profiling menunjukkan perlu.
+- [ ] `internal/tablet` state: nilai jsonb mentah lewat `rawJSON` dipadatkan. Angka tidak kanonik (`1.50`, `0.0000001`) dan key objek mirip bilangan bulat (JS mengurutkan ulang) bisa beda dari `JSON.parse`/`JSON.stringify`. Sama dengan `dispatch.OrderTarget`.
+- [ ] `road.GraphCache`: mutex ditahan selama muat dari DB (sama dengan promise bersama lama). Site Editor wajib memanggil `deps.roads.Reset()`.
+- [ ] Sisa `"bka"` yang di-hardcode di `internal/siteconfig` dan `cmd/fmsctl` (`sitestate.DefaultProfile` sudah ada); satukan di review akhir.
 
 ## Fase 7 (operasi)
 
