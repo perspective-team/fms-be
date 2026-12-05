@@ -2,7 +2,11 @@
 
 Alat ini mengirim permintaan yang sama ke backend lama (`perspective-fms`) dan backend baru (`fms-be`), lalu membandingkan jawabannya. Kalau ada beda yang tidak diizinkan, hasilnya gagal.
 
-## Cara jalan
+## Stack parity (Phase 4)
+
+Untuk membandingkan dua backend yang kondisinya sama persis, pakai stack terpisah: `make parity-build-old parity-up`, lalu `make parity` (reset data, lalu compare lama `:3291` lawan baru `:3292`). Cara lengkap, port, dan penjaganya ada di `tools/parity/README.md`. File `parity/live-fixture.json` dibuat oleh `tools/parity/live-fixture.sh`, jangan diedit tangan.
+
+## Cara jalan (backend lama sendiri)
 
 Backend lama harus hidup dan sudah di-seed (demo Docker di `http://localhost:3200`, atau `make dev` di repo lama).
 

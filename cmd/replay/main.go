@@ -34,7 +34,7 @@ const (
 	sideOld      = replay.SideOld
 	sideNew      = replay.SideNew
 	defaultPG    = "postgres://fms:fms_dev_pw@127.0.0.1:5442/postgres?sslmode=disable" //nolint:gosec // local compose dev password, same as .env.example
-	usage        = "usage:\n  replay run --side old|new --recording <stream file> --out <dir> [--chunk 500] [--until <ISO>] [--keep] [--crash-after-flush <n>]\n  replay diff <oldDir> <newDir> [--allow parity/worker-allow.yaml] [--report <md>]\n"
+	usage        = "usage:\n  replay run --side old|new --recording <stream file> --out <dir> [--chunk 500] [--until <ISO>] [--keep] [--crash-after-flush <n>]\n  replay diff <oldDir> <newDir> [--allow parity/worker-allow.yaml] [--report <md>]\n  replay live-fixture --golden <dir> --now <ISO> --out <json>\n"
 	scratchBase  = "fms_replay_"
 	defaultChunk = 500
 	goRun        = "run" // `go run`
@@ -57,6 +57,8 @@ func main() {
 		err = run(ctx, os.Args[2:])
 	case "diff":
 		err = diff(os.Args[2:])
+	case "live-fixture":
+		err = liveFixture(os.Args[2:])
 	default:
 		stop()
 		fmt.Fprint(os.Stderr, usage)
