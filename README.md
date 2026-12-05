@@ -67,7 +67,18 @@ make gen-check
 make check
 ```
 
-Cek format, lint, tes, dan celah keamanan. Harus hijau sebelum commit. Git hook yang dipasang `make setup` menjalankan cek format dan lint otomatis sebelum commit, dan menolak pesan commit yang bukan bentuk `tipe(scope): pesan` (pesan `Merge ...`, `Revert "...`, `fixup!` dan `squash!` tetap boleh) atau yang memuat atribusi Claude.
+Cek kode yang di-generate (`gen-check`), `openapi.json` (`openapi-check`), format, lint, instruksi FMA (`fma-check`), tes, dan celah keamanan. Harus hijau sebelum commit. `make test` menjalankan paket satu per satu (`-p 1`) karena semua paket memakai Redis tes yang sama. Git hook yang dipasang `make setup` menjalankan cek format dan lint otomatis sebelum commit, dan menolak pesan commit yang bukan bentuk `tipe(scope): pesan` (pesan `Merge ...`, `Revert "...`, `fixup!` dan `squash!` tetap boleh) atau yang memuat atribusi Claude.
+
+## Kontrak API untuk Android
+
+`docs/api/openapi.json` adalah daftar lengkap endpoint (buka di Swagger Editor atau impor ke Postman). `docs/api/tablet-android.md` adalah panduan untuk Bang Kholil: login dengan header `X-FMS-Client: android`, token Bearer, bahasa pesan error, event live (SSE), cara menyambung ulang, dan kode error.
+
+```bash
+make openapi
+make openapi-check
+```
+
+`make openapi` menulis ulang `docs/api/openapi.json` dari route yang terdaftar (tanpa database dan Redis). Jalankan setiap kali route, isi body, atau kode error berubah, lalu commit hasilnya. `make openapi-check` gagal kalau berkas itu sudah usang; sudah ikut `make check` dan CI.
 
 ## Fixture seed dan test vector (jarang dipakai)
 
@@ -84,7 +95,7 @@ Membuat ulang `db/fixtures/<profil>.sql.gz` dengan menjalankan seed TypeScript l
 tools/vectors/run.sh /path/ke/perspective-fms mining
 ```
 
-Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada: `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`, `channels`, `detectors`, `jsjson`, `interpreter`, `dispatch`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
+Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada (21): `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`, `channels`, `detectors`, `jsjson`, `interpreter`, `dispatch`, `access`, `assignment`, `fit-check`, `live-filter`, `p2h`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
 
 ```bash
 tools/sitedata/sync.sh /path/ke/perspective-fms
@@ -137,7 +148,13 @@ Pub/sub Redis berlaku untuk seluruh server, bukan per nomor database. Jadi dua t
 make test-env N=1
 ```
 
-Perintah ini membuat database `fms_test_s1` dan Redis `fms-be-test-redis-1` di `127.0.0.1:6410` (slot 2 di 6420, dan seterusnya). Aman diulang. Butuh `make infra` sudah jalan. Hasilnya dua baris `export`: salin, tempel di terminal, lalu jalankan `make test`.
+Perintah ini membuat database `fms_test_s1` dan Redis `fms-be-test-redis-1` di `127.0.0.1:6410` (slot 2 di 6420, dan seterusnya). Aman diulang. Butuh `make infra` sudah jalan. Hasilnya dua baris `export`. Berikan nilainya ke make sebagai argumen, jangan lewat `export` atau `env`:
+
+```bash
+make check TEST_DATABASE_URL='postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_test_s1?sslmode=disable' TEST_REDIS_URL='redis://127.0.0.1:6410/15'
+```
+
+Alasannya: Makefile membaca `.env` dan nilai di `.env` menang atas variabel environment, tetapi argumen make menang atas `.env`. `.env` bawaan (dari `.env.example`) mengarahkan `TEST_REDIS_URL` ke Redis dev `127.0.0.1:6390`; tes parity di `internal/parity` menolak port itu, jadi `make check` dengan `.env` bawaan gagal di sana. Tes itu juga butuh slot kedua (`TEST_DATABASE_URL_B` dan `TEST_REDIS_URL_B`) dan dilewati kalau itu kosong. Kalau menjalankan `go test` sendiri, tambahkan `-p 1`: paket yang jalan bersamaan di Redis yang sama saling melihat `PUBLISH` dan `XADD`.
 
 ## Parity ke backend lama
 
@@ -150,7 +167,7 @@ Stack terpisah untuk membandingkan backend lama (Next.js) dan backend baru (Go) 
 | Redis lama dan baru | `127.0.0.1:6393` dan `127.0.0.1:6394` |
 | database | `fms_parity_old` dan `fms_parity_new` di Postgres compose (5442) |
 
-Butuh repo lama di `../perspective-fms` dan Docker. Jalankan di MacBook, di folder repo ini, satu agen saja dalam satu waktu:
+Butuh repo lama di `../perspective-fms`, Docker, dan `jq` (dipakai `tools/parity/stack.sh`). Jalankan di MacBook, di folder repo ini, satu agen saja dalam satu waktu:
 
 ```bash
 make infra
@@ -164,6 +181,7 @@ make parity-down
 - `make parity-build-old`: bangun image web lama dari `git archive dev`. Lama (beberapa menit), dilewati kalau commit itu sudah pernah dibangun.
 - `make parity-up`: buat dua database, migrasi, nyalakan web lama dan api baru.
 - `make parity`: isi ulang kedua database dengan data yang sama (data di dua database parity diganti), lalu bandingkan jawaban dan juga efek sampingnya (isi tabel, `evt:ops`, pesan pub/sub, key Redis). Keluar dengan kode 1 kalau ada beda. Satu run penuh (226 case auth, tablet dan stream) sekitar 5 sampai 7 menit.
+- Gerbang Fase 4: `make parity PARITY_GATE='POST /api/auth/*,GET /api/auth/*,GET /api/stream,* /api/tablet/*'`. Hasil terakhir: 226 case, 24 dari 24 handler lulus, bagian "Gate" di `parity/out/report.md` tertulis "Lulus". Perintah tetap keluar dengan kode 1 selama 8 case contoh handler yang belum diport (units, alerts, materials, master, access) masih beda; itu hilang di Fase 5.
 - `make parity-down`: matikan api dan hapus kontainer parity. Database tetap ada.
 
 ## Catatan `.env`
@@ -203,8 +221,8 @@ Catatan deploy worker:
 - Setelah ganti profil site, worker keluar dengan kode 0 dan mengandalkan Docker untuk menyalakannya lagi. Pakai `restart: unless-stopped` atau `always`, jangan `on-failure` (kode 0 tidak dianggap gagal, worker tidak nyala lagi).
 - Batas login memakai perintah Redis `EXPIRE ... NX`, jadi Redis server harus versi 7.0 atau lebih baru (compose dan CI memakai 8.4). Di Redis 6 login tetap jalan, tetapi batasnya dilewati dengan peringatan di log.
 
-CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): cek format dan lint, tes dengan `-race`, govulncheck, uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
+CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): `make gen-check`, `make openapi-check`, cek format dan lint, `make fma-check`, tes dengan `-race`, govulncheck, job `worker-replay` (worker Go lawan golden), uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Gerbang parity tidak ada di CI (Task 12 tidak menambahkannya; butuh repo lama dan Docker). Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
 
 ## Aturan kerja
 
-Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai, review akhir bersih; buktinya di `docs/PROGRESS.md`. Fase 3 (worker dan detektor) sudah selesai ditulis dan dites; gerbang terakhirnya (replay shift penuh, CI) dicatat di `docs/PROGRESS.md`. Fase 4 (auth, SSE, tablet) sedang dikerjakan di cabang `feat/phase-4`; login control room dan `/api/stream` sudah jadi; login, logout, daftar unit, daftar operator, foto, state layar (`/api/tablet/state`), stream tablet (`/api/tablet/stream`) dan alur kerja operator (P2H, fit check, mulai kerja, status, breakdown, pesan, ack order, akhir shift, ringkasan shift) juga sudah jadi; yang tersisa: gerbang parity Fase 4 (Task 13b), `openapi.json` (Task 11) dan review akhir.
+Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai, review akhir bersih; buktinya di `docs/PROGRESS.md`. Fase 3 (worker dan detektor) sudah selesai ditulis dan dites; gerbang terakhirnya (replay shift penuh, CI) dicatat di `docs/PROGRESS.md`. Fase 4 (auth, SSE, tablet) kodenya selesai di cabang `feat/phase-4` (belum di-push): login control room, `/api/stream`, login, logout, daftar unit, daftar operator, foto, state layar (`/api/tablet/state`), stream tablet (`/api/tablet/stream`) dan alur kerja operator (P2H, fit check, mulai kerja, status, breakdown, pesan, ack order, akhir shift, ringkasan shift). Yang tersisa: review akhir seluruh cabang dan keputusan Abel di `docs/QUESTIONS.md`. Gerbang parity Fase 4 lulus (226 case, 24 dari 24 handler); kontrak API ada di `docs/api/openapi.json` dan panduan Android di `docs/api/tablet-android.md`.
