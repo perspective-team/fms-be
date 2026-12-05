@@ -94,11 +94,11 @@ parity-reset: ## Re-migrate and seed fms_parity_old and fms_parity_new (PARITY_N
 parity-down: ## Stop the api and remove old-web and the two parity Redis servers (databases stay)
 	tools/parity/stack.sh down
 
-parity: parity-reset ## Reset the parity stack, then compare old and new over parity/cases (stack must be up)
+parity: parity-reset ## Reset the parity stack, then compare old and new over parity/cases (stack must be up; PARITY_GATE='METHOD /path,...' gates those handlers)
 	go run ./cmd/parity compare --old http://127.0.0.1:3291 --new http://127.0.0.1:3292 \
 		--old-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_old?sslmode=disable" \
 		--new-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_new?sslmode=disable" \
-		--old-redis redis://127.0.0.1:6393/0 --new-redis redis://127.0.0.1:6394/0
+		--old-redis redis://127.0.0.1:6393/0 --new-redis redis://127.0.0.1:6394/0 $(if $(PARITY_GATE),--gate "$(PARITY_GATE)")
 
 down: ## Stop the containers (data stays in the volumes)
 	docker compose down
