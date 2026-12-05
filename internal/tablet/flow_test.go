@@ -17,6 +17,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/chat"
 	"github.com/perspective-team/fms-be/internal/opsession"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 // flowEnv is newEnv at 10.00 UTC on the old test day plus fleet F1 (loader DT-105), the delay codes, the "Lainnya"
@@ -776,16 +777,17 @@ func TestMessageBlockedWhenMoving(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "{}")
 	e.setLive(t, dt101, "operating", "", 5.5)
-	_, err := e.svc.SendMessage(t.Context(), s, chat.SendInput{Body: "halo"})
+	ctx := sitestate.WithState(t.Context(), sitestate.State{Profile: sitestate.DefaultProfile}) // as sitestate.Middleware
+	_, err := e.svc.SendMessage(ctx, s, chat.SendInput{Body: "halo"})
 	wantErr(t, err, 409, apperr.CodeConflict, "Ketik pesan saat unit berhenti. Saat jalan pakai tombol pesan cepat.")
 	e.noPublish(t)
 
 	q := "Q01"
-	if _, err := e.svc.SendMessage(t.Context(), s, chat.SendInput{Body: "Siap", QuickCode: &q}); err != nil {
+	if _, err := e.svc.SendMessage(ctx, s, chat.SendInput{Body: "Siap", QuickCode: &q}); err != nil {
 		t.Errorf("quick message while moving: %v", err)
 	}
 	e.setLive(t, dt101, "operating", "", 5)
-	if m, err := e.svc.SendMessage(t.Context(), s, chat.SendInput{Body: "halo"}); err != nil || m.Body != "halo" {
+	if m, err := e.svc.SendMessage(ctx, s, chat.SendInput{Body: "halo"}); err != nil || m.Body != "halo" {
 		t.Errorf("at the limit: %+v %v", m, err)
 	}
 }

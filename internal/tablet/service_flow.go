@@ -680,11 +680,7 @@ func (s *Service) SendMessage(ctx context.Context, t auth.TabletSession, in chat
 	if err != nil {
 		return chat.MessageDTO{}, err
 	}
-	profile := sitestate.From(ctx).Profile
-	if profile == "" {
-		profile = sitestate.DefaultProfile
-	}
-	cfg, err := siteconfig.Load(profile)
+	cfg, err := siteconfig.Load(sitestate.From(ctx).Profile) // sitestate.Middleware always sets the profile
 	if err != nil {
 		return chat.MessageDTO{}, err
 	}
