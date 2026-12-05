@@ -231,7 +231,8 @@ func TestQueryErrorsOverHTTP(t *testing.T) {
 		},
 		{
 			"roster without unit en", "/api/tablet/roster", en, 400,
-			`{"error":{"code":"VALIDATION","message":"The submitted data is not valid: Invalid input: expected string, received null."}}`,
+			// old zodMessage re-rendered the English text from an issue without its input
+			`{"error":{"code":"VALIDATION","message":"The submitted data is not valid: Invalid input: expected string, received undefined."}}`,
 		},
 		{
 			"roster bad unit", "/api/tablet/roster?unit=dt%20101", nil, 400,

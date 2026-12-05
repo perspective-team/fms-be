@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"encoding/json"
 	"strings"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -17,15 +18,39 @@ const maxBodyLen = 500
 // its own message for each, so Resolve does that (Huma runs it after parsing). A resolver error is reported like the old
 // first zod issue: `(body)` and the message in the request language.
 type SendInput struct {
-	Body string `json:"body" doc:"Message text. Trimmed; 1 to 500 characters; no { or }."`
+	// Body is required, but not to Huma: a missing key is zod's invalid_type ("diharapkan string"), which Resolve says.
+	Body string `json:"body" required:"false" doc:"Required. Message text. Trimmed; 1 to 500 characters; no { or }."`
 	// QuickCode is the code of the quick message the text came from; a typed message has none.
 	QuickCode *string `json:"quickCode,omitempty" nullable:"true" pattern:"^[A-Z]{1,2}\\d{2}$" doc:"Quick message code, for example Q01."`
 	// ClientID makes a resend the same message: the same id is stored and published once.
 	ClientID *string `json:"clientId,omitempty" pattern:"^[\\w-]{8,64}$" doc:"Idempotency key made once per message by the client."`
+
+	bodyMissing bool
+}
+
+// UnmarshalJSON decodes the fields and notes a missing body key (zod tells it from an empty body).
+func (in *SendInput) UnmarshalJSON(b []byte) error {
+	type fields SendInput // no methods, so no recursion
+	var f struct {
+		fields
+		Body *string `json:"body"` // shallower, so it wins over fields.Body
+	}
+	if err := json.Unmarshal(b, &f); err != nil {
+		return err
+	}
+	*in = SendInput(f.fields)
+	in.bodyMissing = f.Body == nil
+	if f.Body != nil {
+		in.Body = *f.Body
+	}
+	return nil
 }
 
 // Resolve trims the body and applies the three body rules, in the order of the zod checks (the first failure wins).
 func (in *SendInput) Resolve(ctx huma.Context) []error {
+	if in.bodyMissing {
+		return []error{&huma.ErrorDetail{Location: "body.body", Message: i18n.Tr(ctx.Context(), "Input tidak valid: diharapkan string, diterima undefined")}}
+	}
 	in.Body = jsstr.Trim(in.Body)
 	var msg string
 	switch {
