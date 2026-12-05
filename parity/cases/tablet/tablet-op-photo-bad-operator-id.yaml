@@ -1,0 +1,7 @@
+name: tablet-op-photo-bad-operator-id
+role: none
+method: GET
+path: /api/tablet/operators/abc/photo
+query:
+  unit: DT-101
+expect_status: 400

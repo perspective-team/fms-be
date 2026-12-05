@@ -1,0 +1,9 @@
+name: tablet-p2h-bad-hm-missing-en
+role: tablet-j
+method: POST
+path: /api/tablet/p2h
+headers:
+  Cookie: fms_lang=en
+body:
+  items: {a01: true}
+expect_status: 400

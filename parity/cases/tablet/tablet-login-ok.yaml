@@ -8,3 +8,4 @@ body:
   pin: "1234"
 expect_status: 200
 expect_cookie: fms_tablet
+tables: [operator_session]

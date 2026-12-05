@@ -1,0 +1,6 @@
+name: tablet-status-no-session
+role: none
+method: POST
+path: /api/tablet/status
+body: { status: standby, reasonCode: S06 }
+expect_status: 401

@@ -1,0 +1,15 @@
+name: tablet-breakdown-twice
+role: tablet-g
+# a second report while one is open: 409, nothing is published for it
+setup_sql:
+  - "DELETE FROM breakdown WHERE unit_id = 'DT-107' AND status <> 'resolved'"
+steps:
+  - method: POST
+    path: /api/tablet/breakdown
+    body: { categoryCode: B02 }
+    expect_status: 201
+  - method: POST
+    path: /api/tablet/breakdown
+    body: { categoryCode: B02 }
+    expect_status: 409
+tables: [breakdown]

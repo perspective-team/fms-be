@@ -1,0 +1,10 @@
+name: tablet-order-ack-already-done-en
+role: tablet-a
+setup_sql:
+  - "DELETE FROM dispatch_order WHERE id = 9003"
+  - "INSERT INTO dispatch_order (id, unit_id, kind, target, status, created_by, created_at, acknowledged_at, completed_at) OVERRIDING SYSTEM VALUE VALUES (9003, 'DT-101', 'standby', '{\"reasonCode\":\"S05\"}', 'completed', 'dispatcher', '2026-12-03T01:40:00Z', '2026-12-03T01:41:00Z', '2026-12-03T01:45:00Z')"
+method: POST
+path: /api/tablet/orders/9003/ack
+headers:
+  Cookie: fms_lang=en
+expect_status: 409

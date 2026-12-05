@@ -1,0 +1,11 @@
+name: zz-roster-early-login-window
+role: none
+# 50 minutes before the night shift (18:00 WITA = 10:00Z): crew B operators may log in already, so the roster lists
+# both crews. The clock stays moved until zzz-clock-restore, so these cases sort last (zz-).
+redis_setup:
+  - [HSET, "sim:clock", simTime, "2026-12-03T09:10:00.000Z"]
+method: GET
+path: /api/tablet/roster
+query:
+  unit: DT-101
+expect_status: 200

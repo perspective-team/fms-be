@@ -1,0 +1,5 @@
+name: tablet-units-ok
+role: none
+method: GET
+path: /api/tablet/units
+expect_status: 200

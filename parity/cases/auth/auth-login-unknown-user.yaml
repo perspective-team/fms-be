@@ -1,0 +1,11 @@
+name: auth-login-unknown-user
+role: none
+method: POST
+path: /api/auth/login
+body:
+  username: tidak-ada
+  password: demo1234
+expect_status: 401
+setup_sql:
+  - "TRUNCATE audit_log RESTART IDENTITY"
+tables: [audit_log]

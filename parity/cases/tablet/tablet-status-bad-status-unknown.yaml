@@ -1,0 +1,6 @@
+name: tablet-status-bad-status-unknown
+role: tablet-c
+method: POST
+path: /api/tablet/status
+body: { status: sleeping, reasonCode: null }
+expect_status: 400

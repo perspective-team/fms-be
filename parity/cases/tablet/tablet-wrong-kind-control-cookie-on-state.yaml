@@ -1,0 +1,6 @@
+name: tablet-wrong-kind-control-cookie-on-state
+role: dispatcher
+# a valid control cookie (fms_session) is not a tablet session: 401 TABLET_LOGIN_REQUIRED from the controller
+method: GET
+path: /api/tablet/state
+expect_status: 401

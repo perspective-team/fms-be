@@ -1,0 +1,6 @@
+name: tablet-messages-no-session
+role: none
+method: POST
+path: /api/tablet/messages
+body: { body: "Halo" }
+expect_status: 401

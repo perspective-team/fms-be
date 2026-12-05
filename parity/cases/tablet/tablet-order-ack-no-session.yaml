@@ -1,0 +1,5 @@
+name: tablet-order-ack-no-session
+role: none
+method: POST
+path: /api/tablet/orders/9001/ack
+expect_status: 401

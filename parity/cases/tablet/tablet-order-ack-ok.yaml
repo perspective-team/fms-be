@@ -1,0 +1,18 @@
+name: tablet-order-ack-ok
+role: tablet-a
+# order 9001 is a standby order with a reason, sent to DT-101. The worker is not running, so the order stays "sent":
+# a second tap gets the same 200 and publishes again (old behaviour, the 409 comes only once the worker moved it on)
+setup_sql:
+  - "DELETE FROM dispatch_order WHERE id = 9001"
+  - "INSERT INTO dispatch_order (id, unit_id, kind, target, status, created_by, created_at) OVERRIDING SYSTEM VALUE VALUES (9001, 'DT-101', 'standby', '{\"reasonCode\":\"S05\"}', 'sent', 'dispatcher', '2026-12-03T01:50:00Z')"
+steps:
+  - method: POST
+    path: /api/tablet/orders/9001/ack
+    expect_status: 200
+  - method: POST
+    path: /api/tablet/orders/9001/ack
+    expect_status: 200
+  - method: GET
+    path: /api/tablet/state
+    expect_status: 200
+tables: [dispatch_order, fleet_assignment]

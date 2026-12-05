@@ -1,0 +1,6 @@
+name: tablet-status-maintenance-without-reason
+role: tablet-c
+method: POST
+path: /api/tablet/status
+body: { status: maintenance, reasonCode: null }
+expect_status: 200

@@ -1,0 +1,7 @@
+name: tablet-shift-end-no-session
+role: none
+method: POST
+path: /api/tablet/shift-end
+body:
+  hm: 20000
+expect_status: 401

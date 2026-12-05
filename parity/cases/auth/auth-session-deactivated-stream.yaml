@@ -1,0 +1,12 @@
+name: auth-session-deactivated-stream
+role: deactivated
+# the role logs in after setup_sql; the trigger switches parity-off2 off at that login (see auth-session-deactivated)
+setup_sql:
+  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-off2', 'Parity Off Dua', 'dispatcher', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
+  - "CREATE OR REPLACE FUNCTION parity_off_user() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN UPDATE app_user SET is_active = false WHERE id = NEW.actor; RETURN NULL; END $$"
+  - "DROP TRIGGER IF EXISTS parity_off_user ON audit_log"
+  - "CREATE TRIGGER parity_off_user AFTER INSERT ON audit_log FOR EACH ROW WHEN (NEW.action = 'login' AND NEW.actor IN ('parity-off', 'parity-off2')) EXECUTE FUNCTION parity_off_user()"
+expect_status: 401
+sse:
+  path: /api/stream
+  read_events: 1

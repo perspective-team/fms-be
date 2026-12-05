@@ -1,0 +1,7 @@
+name: tablet-status-operating-already
+role: tablet-b
+# DT-102 is Operating in the live snapshot: "Lanjut operasi" tapped again changes nothing, no P2H needed
+method: POST
+path: /api/tablet/status
+body: { status: operating, reasonCode: null }
+expect_status: 200

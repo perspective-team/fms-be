@@ -1,0 +1,7 @@
+name: tablet-status-operating-without-p2h
+role: tablet-c
+# Operating from any status is "start work": it needs the P2H first
+method: POST
+path: /api/tablet/status
+body: { status: operating, reasonCode: null }
+expect_status: 409

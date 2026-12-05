@@ -1,0 +1,6 @@
+name: tablet-status-bad-status-offline
+role: tablet-c
+method: POST
+path: /api/tablet/status
+body: { status: offline, reasonCode: null }
+expect_status: 400

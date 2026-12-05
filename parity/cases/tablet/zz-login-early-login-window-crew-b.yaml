@@ -1,0 +1,14 @@
+name: zz-login-early-login-window-crew-b
+role: none
+# a crew B operator logs in 50 minutes before the night shift: the session counts for the night shift
+redis_setup:
+  - [HSET, "sim:clock", simTime, "2026-12-03T09:10:00.000Z"]
+steps:
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-101, operatorId: OPR-1037, pin: "1234" }
+    expect_status: 200
+  - method: GET
+    path: /api/tablet/state
+    expect_status: 200
+tables: [operator_session]

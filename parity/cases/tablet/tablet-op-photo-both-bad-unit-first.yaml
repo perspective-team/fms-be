@@ -1,0 +1,5 @@
+name: tablet-op-photo-both-bad-unit-first
+role: none
+method: GET
+path: /api/tablet/operators/abc/photo
+expect_status: 400

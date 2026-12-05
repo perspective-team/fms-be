@@ -1,0 +1,6 @@
+name: tablet-status-bad-reason-pattern
+role: tablet-c
+method: POST
+path: /api/tablet/status
+body: { status: standby, reasonCode: x1 }
+expect_status: 400

@@ -1,0 +1,7 @@
+name: tablet-p2h-bad-items-missing
+role: tablet-j
+method: POST
+path: /api/tablet/p2h
+body:
+  hm: 20000
+expect_status: 400

@@ -1,0 +1,6 @@
+name: tablet-breakdown-bad-note-type
+role: tablet-g
+method: POST
+path: /api/tablet/breakdown
+body: { categoryCode: B01, note: 5 }
+expect_status: 400

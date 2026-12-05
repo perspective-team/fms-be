@@ -1,0 +1,7 @@
+name: tablet-op-photo-unit-without-tablet
+role: none
+method: GET
+path: /api/tablet/operators/OPR-1030/photo
+query:
+  unit: LV-01
+expect_status: 404

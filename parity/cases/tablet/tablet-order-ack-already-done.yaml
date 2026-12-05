@@ -1,0 +1,10 @@
+name: tablet-order-ack-already-done
+role: tablet-a
+# order 9003 is already completed (a stale card): 409
+setup_sql:
+  - "DELETE FROM dispatch_order WHERE id = 9003"
+  - "INSERT INTO dispatch_order (id, unit_id, kind, target, status, created_by, created_at, acknowledged_at, completed_at) OVERRIDING SYSTEM VALUE VALUES (9003, 'DT-101', 'standby', '{\"reasonCode\":\"S05\"}', 'completed', 'dispatcher', '2026-12-03T01:40:00Z', '2026-12-03T01:41:00Z', '2026-12-03T01:45:00Z')"
+method: POST
+path: /api/tablet/orders/9003/ack
+expect_status: 409
+tables: [dispatch_order]

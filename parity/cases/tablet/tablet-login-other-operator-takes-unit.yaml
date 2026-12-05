@@ -1,0 +1,13 @@
+name: tablet-login-other-operator-takes-unit
+role: none
+# A second operator logs in at a unit that already has a session: the first session is replaced, the unit is not held.
+steps:
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-207, operatorId: OPR-1015, pin: "1234" }
+    expect_status: 200
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-207, operatorId: OPR-1016, pin: "1234" }
+    expect_status: 200
+tables: [operator_session]

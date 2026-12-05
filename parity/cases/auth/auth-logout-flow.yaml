@@ -1,0 +1,19 @@
+name: auth-logout-flow
+role: none
+steps:
+  - method: POST
+    path: /api/auth/login
+    body: { username: safety, password: demo1234 }
+    expect_status: 200
+  - method: POST
+    path: /api/auth/logout
+    expect_status: 200
+  - method: GET
+    path: /api/auth/me
+    expect_status: 401
+  - method: POST
+    path: /api/auth/logout
+    expect_status: 401
+setup_sql:
+  - "TRUNCATE audit_log RESTART IDENTITY"
+tables: [audit_log]

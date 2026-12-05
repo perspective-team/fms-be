@@ -1,0 +1,13 @@
+name: tablet-breakdown-ok
+role: tablet-g
+setup_sql:
+  - "DELETE FROM breakdown WHERE unit_id = 'DT-107' AND status <> 'resolved'"
+steps:
+  - method: POST
+    path: /api/tablet/breakdown
+    body: { categoryCode: B01, note: "Mesin overheat, keluar asap putih" }
+    expect_status: 201
+  - method: GET
+    path: /api/tablet/state
+    expect_status: 200
+tables: [breakdown]

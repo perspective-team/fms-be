@@ -1,0 +1,7 @@
+name: auth-me-no-session-en
+role: none
+method: GET
+path: /api/auth/me
+headers:
+  Cookie: fms_lang=en
+expect_status: 401

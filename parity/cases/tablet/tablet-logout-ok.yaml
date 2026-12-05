@@ -1,0 +1,13 @@
+name: tablet-logout-ok
+role: tablet-d
+steps:
+  - method: POST
+    path: /api/tablet/logout
+    expect_status: 200
+  - method: GET
+    path: /api/tablet/state
+    expect_status: 401
+  - method: POST
+    path: /api/tablet/logout
+    expect_status: 200
+tables: [operator_session]

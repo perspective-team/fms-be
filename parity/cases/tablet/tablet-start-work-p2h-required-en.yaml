@@ -1,0 +1,7 @@
+name: tablet-start-work-p2h-required-en
+role: tablet-c
+method: POST
+path: /api/tablet/start-work
+headers:
+  Cookie: fms_lang=en
+expect_status: 409

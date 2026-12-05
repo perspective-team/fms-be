@@ -7,6 +7,9 @@
 audit_log:
   - column: ts
     reason: filled by now(), the database wall clock at the moment of the call
+app_user:
+  - column: created_at
+    reason: filled by now() when a case inserts a user in setup_sql (auth-session-*), the database wall clock
 dispatch_order:
   - column: created_at
     reason: filled by now(), the database wall clock at the moment of the call

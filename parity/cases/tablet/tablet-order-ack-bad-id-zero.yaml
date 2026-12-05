@@ -1,0 +1,5 @@
+name: tablet-order-ack-bad-id-zero
+role: tablet-a
+method: POST
+path: /api/tablet/orders/0/ack
+expect_status: 400

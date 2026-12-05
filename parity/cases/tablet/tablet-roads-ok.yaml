@@ -1,0 +1,5 @@
+name: tablet-roads-ok
+role: tablet-d
+method: GET
+path: /api/tablet/roads
+expect_status: 200

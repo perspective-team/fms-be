@@ -1,0 +1,8 @@
+name: tablet-messages-bad-body-blank-en
+role: tablet-c
+method: POST
+path: /api/tablet/messages
+headers:
+  Cookie: fms_lang=en
+body: { body: "   " }
+expect_status: 400

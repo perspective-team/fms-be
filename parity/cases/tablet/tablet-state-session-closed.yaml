@@ -1,0 +1,11 @@
+name: tablet-state-session-closed
+role: tablet-closed
+# The trigger closes the session of OPR-1020 as soon as the login inserts it: the cookie is valid, the row is not
+# open any more (what another login does to the first tablet). It stays in the parity databases; only OPR-1020 is hit.
+setup_sql:
+  - "CREATE OR REPLACE FUNCTION parity_close_session() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN UPDATE operator_session SET logout_at = login_at, end_reason = 'replaced' WHERE id = NEW.id; RETURN NULL; END $$"
+  - "DROP TRIGGER IF EXISTS parity_close_session ON operator_session"
+  - "CREATE TRIGGER parity_close_session AFTER INSERT ON operator_session FOR EACH ROW WHEN (NEW.operator_id = 'OPR-1020') EXECUTE FUNCTION parity_close_session()"
+method: GET
+path: /api/tablet/state
+expect_status: 401

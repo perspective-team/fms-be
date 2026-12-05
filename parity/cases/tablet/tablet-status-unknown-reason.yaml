@@ -1,0 +1,6 @@
+name: tablet-status-unknown-reason
+role: tablet-c
+method: POST
+path: /api/tablet/status
+body: { status: standby, reasonCode: S99 }
+expect_status: 400

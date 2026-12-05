@@ -1,0 +1,9 @@
+name: tablet-fit-check-bad-honest-missing-en
+role: tablet-i
+method: POST
+path: /api/tablet/fit-check
+headers:
+  Cookie: fms_lang=en
+body:
+  answers: {slept6h: true, medication: false, problem: false, ready: true}
+expect_status: 400

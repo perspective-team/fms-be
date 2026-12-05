@@ -1,0 +1,14 @@
+name: tablet-messages-read-unread
+role: tablet-h
+# two messages from the dispatcher wait on DT-305: the call marks both read and publishes one read event
+setup_sql:
+  - "DELETE FROM message WHERE conversation_id = 'unit:DT-305' AND body LIKE 'Parity baca%'"
+  - "INSERT INTO message (conversation_id, sender_kind, sender_user_id, body, created_at) VALUES ('unit:DT-305', 'dispatcher', 'dispatcher', 'Parity baca satu', '2026-12-03T01:50:00Z'), ('unit:DT-305', 'dispatcher', 'dispatcher', 'Parity baca dua', '2026-12-03T01:51:00Z')"
+steps:
+  - method: POST
+    path: /api/tablet/messages/read
+    expect_status: 200
+  - method: POST
+    path: /api/tablet/messages/read
+    expect_status: 200
+tables: [message]

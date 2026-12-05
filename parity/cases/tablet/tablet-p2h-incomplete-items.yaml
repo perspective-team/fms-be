@@ -1,0 +1,10 @@
+name: tablet-p2h-incomplete-items
+role: tablet-j
+# valid body, but not every point of the unit template is answered
+method: POST
+path: /api/tablet/p2h
+body:
+  items: {a01: true, a02: true}
+  hm: 20000
+expect_status: 400
+tables: [operator_session]

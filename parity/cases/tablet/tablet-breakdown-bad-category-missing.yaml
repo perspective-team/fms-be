@@ -1,0 +1,6 @@
+name: tablet-breakdown-bad-category-missing
+role: tablet-g
+method: POST
+path: /api/tablet/breakdown
+body: { note: "Mesin mati" }
+expect_status: 400

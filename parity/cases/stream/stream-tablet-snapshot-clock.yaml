@@ -1,0 +1,7 @@
+name: stream-tablet-snapshot-clock
+role: tablet-a
+# the snapshot (kpi is null for the tablet) and the clock come first
+expect_status: 200
+sse:
+  path: /api/tablet/stream
+  read_events: 2
