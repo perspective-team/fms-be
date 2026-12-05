@@ -113,7 +113,7 @@ linters:
             - "!**/*_test.go"
           deny:
             - pkg: github.com/perspective-team/fms-be/internal/dbgen
-              desc: only repository.go files may import dbgen
+              desc: only *repository.go files may import dbgen
   exclusions:
     presets:
       - comments

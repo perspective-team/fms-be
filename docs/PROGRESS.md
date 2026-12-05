@@ -48,13 +48,16 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 ## Catatan sesi
 
-- 5 Des 2026: **Fase 4 berjalan** (cabang `feat/phase-4`). Task 1, 2, 2P, 3 dan 5 sudah digabung ke `feat/phase-4`:
+- 5 Des 2026: **Fase 4 berjalan** (cabang `feat/phase-4`). Task 1, 2, 2P, 3, 4, 5, 7a dan 7b sudah digabung ke `feat/phase-4`:
   - Task 1, stack parity: web lama :3291, api baru :3292, Redis :6393 dan :6394, dua database parity, slot tes (`make test-env N=<n>`).
   - Task 2, harness v2: format case `steps`, `sse`, `setup_sql`, `redis_setup`, `redis_keys`, `tables`, role tablet; allow `source` dan `channel`; tangkap efek samping dan efek yang masuk terlambat; laporan per handler dan `--gate`; `make parity` memakai empat flag db dan Redis; `parity/handlers.yaml` (150 handler) dari `tools/parity/handlers.sh`.
   - Task 2P, port murni dengan vektor: `internal/access`, plus `assignment_kind`, `p2h` dan `fit` di `internal/mining`.
   - Task 3, lapisan request: `internal/sitestate`, `internal/siteclock`, `redisx.Race`, kode error custom di `apperr`, `realtime.PublishOps`, jadwal shift pindah ke `sitectx.ShiftSchedule`, aturan urutan di `cmd/api/routes.go`, `make seed-if-empty`. D-P4-5 mengembalikan `Accept-Language`, hanya untuk request Bearer (cookie `fms_lang` tetap menang).
+  - Task 4, sesi dan auth: tabel `auth_session` (migrasi `20261205000000_fmsbe_auth_session`), `internal/auth` (`Store`, cookie dan Bearer, `RequireUser`, `RequireAccess`, `RequireTablet`, `AccessCache`), `httpx.BearerToken`. `COOKIE_SECURE` hanya `true` atau `false` (nilai lain: config gagal). Snapshot replay melewati `auth_session` (`otherTables`), `tools/parity/stack.sh` mengosongkannya di database baru.
   - Task 5, hub SSE: `internal/sse` (`Hub`, `Serve`, `Stream`, `NewTabletUnits`), belum dipasang di `cmd/api`.
-  - Tes: tiap task dites oleh implementernya, gate penuh di Task 13b.
+  - Task 7a, bahan bersama tablet: `internal/unitops` (plus `unitops/redisrec`), `dispatch.APIService`, dan ekspor `opsession` untuk api (`OpenSessions`, `FillMissingHmEnd`, `LoginAt`, `UnitKind`, `ParseTabletSeen`).
+  - Task 7b, irisan tablet: `internal/breakdown` (sisi api), `internal/chat`, `internal/master`, `internal/material`. Aturan depguard `dbgen-only-repository` jadi `!**/*repository.go`. `getBreakdown` ditulis pgx tangan karena sqlc tidak bisa mengetik nullability PostGIS, range dan sub-select. `tools/sitedata/sync.sh` ikut menyalin `breakdown-categories.json`.
+  - Tes: tiap task dites oleh implementernya di slot tes sendiri dan sudah direview. Gate penuh di Task 13b.
   - Docs: `CLAUDE.md`, `README.md`, `docs/DESIGN.md`, `docs/PLAN.md`, `docs/TODO.md`, `parity/README.md`, `tools/parity/README.md` dan rencana Fase 4 disesuaikan dengan Task 1 sampai 5.
 
 - 4 Des 2026: **perbaikan review akhir Fase 3** (cabang `fix/p3-final` dari `feat/phase-3`). Harness replay tidak lagi menghapus Redis dev saat seed (`REDIS_URL` kosong untuk `fmsctl`) dan mengunci setelan worker sisi baru ke bawaan; query `sitectx` di bawah batas waktu 10 detik; `make replay-golden` menolak `GOLDEN` di luar `testdata/replay/golden/`; ganti profil site yang terputus SIGTERM ditulis `error` (bukan `running`) dan tidak seed kalau kunci hilang; `LoaderRef` tanpa escape HTML; payload `-0` jadi `0` di `worker:state`. Rollup dan retensi dipindah ke goroutine sendiri di jam dinding, diukur dulu di database dev (fixture bka 30 hari plus 2.764.800 baris telemetri sintetis, 40 unit tiap 5 detik, 4 hari):
