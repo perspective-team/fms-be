@@ -1,0 +1,201 @@
+# Panduan API tablet untuk aplikasi Android
+
+Untuk Bang Kholil. Isinya cara aplikasi Android ngobrol dengan server FMS: login, kirim data, dengar event live, dan
+cara menangani error. Daftar lengkap endpoint, isi body, dan bentuk jawaban ada di `docs/api/openapi.json`
+(buka di Swagger Editor atau impor ke Postman). Dokumen ini menjelaskan aturan mainnya.
+
+Semua contoh memakai `https://SERVER` sebagai alamat server. Simpan alamat ini di pengaturan aplikasi, jangan
+ditulis mati di kode.
+
+## 1. Ringkasan
+
+| Hal | Aturan |
+| --- | --- |
+| Format | JSON, UTF-8. Waktu selalu ISO 8601 UTC, contoh `2026-12-05T02:00:00.000Z`. |
+| Login | `POST /api/tablet/login` dengan header `X-FMS-Client: android`, simpan `token` dari jawaban. |
+| Panggilan lain | Kirim header `Authorization: Bearer <token>`. |
+| Bahasa pesan error | Header `Accept-Language: en` untuk Inggris, selain itu Indonesia. Cuma berlaku di request yang membawa Bearer dan tanpa cookie `fms_lang`. |
+| Jawaban sukses | `{"data": ...}` |
+| Jawaban gagal | `{"error": {"code": "...", "message": "..."}}` dengan status HTTP yang sesuai. |
+| Event live | `GET /api/tablet/stream` (Server-Sent Events). |
+
+## 2. Login dan token
+
+Alurnya sama dengan tablet web:
+
+1. Pilih unit: `GET /api/tablet/units` (tanpa login). Simpan kode unit di perangkat, contoh `DT-101`.
+2. Daftar operator unit itu: `GET /api/tablet/roster?unit=DT-101` (tanpa login). Foto operator:
+   `GET /api/tablet/operators/{id}/photo?unit=DT-101`.
+3. Login dengan PIN:
+
+```http
+POST /api/tablet/login
+Content-Type: application/json
+X-FMS-Client: android
+
+{"unitId": "DT-101", "operatorId": "OPR-1001", "pin": "1234"}
+```
+
+Jawaban sukses (200):
+
+```json
+{"data": {"unitId": "DT-101", "operator": {"id": "OPR-1001", "name": "Budi"}, "sessionId": 42, "token": "q3J...x8"}}
+```
+
+Hal penting soal token:
+
+- `token` cuma muncul kalau ada header `X-FMS-Client: android`. Tanpa header itu server cuma memasang cookie
+  (cara tablet web), dan Android tidak bisa membaca cookie itu dengan mudah.
+- Simpan token di tempat aman (EncryptedSharedPreferences atau Keystore). Jangan tulis token ke log.
+- Token berlaku paling lama 13 jam, dan cuma selama sesi operator itu masih terbuka. Sesi tertutup kalau operator
+  menekan Shift selesai, kalau ada login baru di unit yang sama atau oleh operator yang sama di unit lain, atau
+  kalau sesi habis karena timeout. Setelah itu token ditolak dengan 401.
+- Login baru selalu memberi token baru. Token lama otomatis tidak berlaku.
+
+## 3. Panggilan sesudah login
+
+Setiap panggilan ke endpoint tablet sesudah login wajib membawa:
+
+```http
+Authorization: Bearer <token>
+Accept-Language: id
+```
+
+- `Accept-Language`: cuma kode bahasa utama yang dibaca. `en`, `en-US` jadi Inggris; `id` atau yang lain jadi
+  Indonesia. Ini cuma mengubah teks `message` di error, bukan `code` dan bukan data. Header ini cuma dibaca di
+  request yang membawa Bearer dan tanpa cookie `fms_lang` (kalau cookie itu ada, cookie yang menang).
+- Saat login belum ada Bearer, jadi pesan error login selalu Bahasa Indonesia. Kalau mau Inggris di layar login,
+  kirim header `Cookie: fms_lang=en`.
+- Jangan kirim header `Authorization` sama sekali saat login, juga yang kosong. Aturan bahasa cuma melihat ada
+  tidaknya skema `Bearer`, bukan token yang sah, jadi header itu bisa mengubah bahasa pesan login.
+- Error 401 dari `GET /api/tablet/stream` (sebelum stream terbuka) selalu Bahasa Indonesia, apa pun headernya.
+- Kalau request membawa Bearer dan cookie sekaligus, Bearer yang dipakai.
+
+Urutan layar sesudah login (ikuti `GET /api/tablet/state`):
+
+1. `p2h.done` masih `false`: tampilkan form P2H dari `p2h.template`, kirim `POST /api/tablet/p2h`.
+2. `fitCheck.done` masih `false` dan tidak ada `breakdown`: form bugar selamat, kirim `POST /api/tablet/fit-check`.
+3. Layar utama. Mulai kerja lewat `POST /api/tablet/start-work`.
+4. Selesai shift: `GET /api/tablet/shift-summary` untuk dialog, lalu `POST /api/tablet/shift-end` dengan HM akhir.
+
+Logout teknis (bukan Shift selesai, misalnya ganti operator sebelum mulai kerja): `POST /api/tablet/logout` dengan
+Bearer. Jawabannya selalu `{"data": {"loggedOut": true}}`, jadi aman diulang. Sesudah itu hapus token dari perangkat.
+
+## 4. Event live (SSE)
+
+`GET /api/tablet/stream` dengan header `Authorization: Bearer <token>` dan `Accept: text/event-stream`. Pakai
+library SSE (misalnya OkHttp EventSource) yang bisa memasang header sendiri.
+
+### Bentuk aliran
+
+```text
+retry: 3000
+
+data: {"type":"snapshot","data":{"units":[...],"kpi":null}}
+
+data: {"type":"clock","data":{"simTime":"2026-12-05T02:00:00.000Z","speed":1,"paused":false}}
+
+data: {"type":"units","data":[{"id":"DT-101","lat":-0.51,"lon":117.12,"spd":24.5,"hdg":90,"st":"operating","rs":null,"act":"hauling","ld":true,"fl":"F1","rit":3}]}
+
+: ping
+```
+
+- Satu event = satu baris `data:` berisi JSON `{"type": ..., "data": ...}`. Tidak ada baris `event:`, jadi
+  baca `type` dari JSON.
+- `: ping` datang tiap 15 detik. Itu cuma penanda koneksi hidup, abaikan.
+- `retry: 3000` artinya server menyarankan tunggu 3 detik sebelum menyambung ulang.
+- Selalu yang pertama: `snapshot` (posisi semua unit, kalau data live ada) lalu `clock`. Pakai `snapshot` untuk
+  mengisi peta dari nol.
+
+### Jenis event
+
+| `type` | Isi `data` | Yang perlu dilakukan |
+| --- | --- | --- |
+| `snapshot` | `{units: UnitLive[], kpi: null}` | Isi ulang semua posisi unit. |
+| `units` | Array posisi unit yang berubah (unit sendiri dan unit dalam 500 m tiap tick, unit jauh tiap 5 tick) | Perbarui posisi. Field: `id`, `lat`, `lon`, `spd` (km/jam), `hdg`, `st` (status), `rs` (kode alasan), `act`, `ld` (bermuatan), `fl` (fleet), `rit`, kadang `loc`, `lim`, `ovs`. |
+| `clock` | `{simTime, speed, paused, weather?}` | Perbarui jam layar. |
+| `message` | Pesan baru (`id`, `conversationId`, `senderKind`, `senderName`, `body`, `quickCode`, `createdAt`, `readAt`), atau `{kind: "read", ids, readAt, conversationId, reader}` | Pesan baru: tambahkan ke chat (abaikan kalau `id` sudah ada). `conversationId` diawali `broadcast:` berarti siaran. `kind: "read"`: tandai `ids` sudah dibaca. |
+| `order` | Perintah dispatcher | Kalau `unitId` unit ini dan `status` `sent`: tampilkan perintah (perintah baru menggantikan yang lama), lalu ambil ulang state. |
+| `order_updated` | Perubahan perintah, atau `{kind: "assignment"}` / `{kind: "fleet"}` | `kind` assignment/fleet: ambil ulang state. Status selain `sent`: hapus perintah itu dari layar. |
+| `breakdown_updated` | `{id, unitId, status, ...}` | Ambil ulang state. Status `resolved` untuk unit ini: perbaikan selesai, logout lalu ke layar login. |
+| `cycle` | `{unitId, rit, status, ...}` | `status` `valid` untuk unit ini: ritase bertambah. |
+| `zone` | `{unitId, geofenceId, kind: "enter" atau "exit", ts}` | Tampilkan banner zona (nama dan tipe dari `/api/tablet/geofences`). |
+| `alert`, `alert_updated` | Alert unit ini | Boleh diabaikan di tablet. |
+| `site_changed` | `{kind: "road"}` atau `{kind: "timezone"}` | `road`: ambil ulang `/api/tablet/roads`. `timezone`: gambar ulang jam. |
+
+Jenis lain yang belum dikenal: abaikan saja, jangan crash. Server bisa menambah jenis baru nanti.
+
+### Menyambung ulang
+
+Koneksi pasti putus sesekali (LTE di tambang). Caranya:
+
+1. Saat koneksi putus, panggil `GET /api/tablet/state` sekali.
+2. Kalau jawabannya 401: sesi sudah ditutup. Hapus token, ke layar login. Jangan sambung ulang stream.
+3. Kalau sukses atau error jaringan: tunggu lalu sambung ulang stream. Jeda naik bertahap: 2, 4, 8, 15 detik
+   (maksimal 15), dikali angka acak 0,5 sampai 1,5 supaya semua tablet tidak menyambung bersamaan setelah server
+   restart. Jeda kembali ke awal setelah sambung berhasil.
+4. Setelah sambung ulang berhasil, ambil ulang `GET /api/tablet/state` dan `GET /api/tablet/roads`. Server tidak
+   mengirim ulang pesan, perintah, atau breakdown yang lewat selama putus.
+
+Kalau stream ditutup server tanpa error (sesi ditutup Shift selesai, login lain, atau timeout), langkah 1 di atas
+akan dapat 401. Server memeriksa sesi tiap 1 menit.
+
+## 5. Error
+
+Selalu putuskan dari status HTTP dulu, lalu `error.code` untuk kasus khusus. `error.message` sudah siap
+ditampilkan ke operator (dalam bahasa yang diminta, lihat bagian 3; pengecualian: 401 dari stream selalu Bahasa
+Indonesia), jadi tidak perlu bikin teks sendiri.
+
+| Status | Arti | Yang dilakukan aplikasi |
+| --- | --- | --- |
+| 400 | Isian salah (`BAD_REQUEST`, `VALIDATION`, `HM_BELOW_START`, `HM_LARGE_GAP`, `NOTE_REQUIRED`) | Tampilkan `message`, biarkan operator memperbaiki. Jangan kirim ulang otomatis. |
+| 401 | `TABLET_LOGIN_REQUIRED`: tidak ada sesi (token hilang, kedaluwarsa, atau sesi sudah ditutup). `INVALID_PIN`: PIN salah. | `TABLET_LOGIN_REQUIRED`: hapus token, ke layar login. `INVALID_PIN`: tampilkan `message` (berisi sisa percobaan). |
+| 404 | `NOT_FOUND`: unit, operator, foto, atau perintah tidak ada | Tampilkan `message`, ambil ulang data. |
+| 409 | Bentrok dengan keadaan sekarang (`CONFLICT`, `P2H_REQUIRED`, `FIT_CHECK_DONE`, `UNIT_BREAKDOWN`, `ALREADY_OPERATING`, `NO_ASSIGNMENT`) | Lihat bagian 6 untuk yang aman dianggap sukses; sisanya tampilkan `message` lalu ambil ulang state. |
+| 429 | `PIN_COOLDOWN`: PIN salah 5 kali | Tampilkan `message`, kunci tombol login selama detik yang disebut (30 detik). |
+| 500 | `INTERNAL`: server bermasalah | Tampilkan `message`, operator boleh coba lagi. |
+
+Daftar kode per endpoint ada di `openapi.json`, di bagian `responses` tiap operasi.
+
+### Cooldown PIN
+
+- Setiap PIN salah, pesan menyebut sisa percobaan ("PIN salah, sisa 3 kali.").
+- PIN salah ke-5 menjawab 429 `PIN_COOLDOWN`. Selama 30 detik berikutnya login operator itu ditolak dengan 429,
+  walaupun PIN-nya benar. Pesan menyebut berapa detik lagi.
+- Hitungan per operator, bukan per tablet. Login sukses mengembalikan hitungan ke 0.
+
+## 6. Kirim ulang dan ketuk dua kali
+
+Di kabin, layar sering tersentuh dua kali dan jawaban server bisa hilang di jalan. Aturan umum:
+
+- Kunci tombol begitu ditekan, buka lagi setelah ada jawaban (sukses atau error).
+- Kalau jawaban hilang (timeout), boleh kirim ulang isi yang sama. Server sudah dirancang tahan dobel:
+
+| Endpoint | Kalau terkirim dua kali |
+| --- | --- |
+| `POST /api/tablet/p2h` | Kiriman kedua dapat jawaban yang sama dengan yang pertama. Tidak ada efek ganda. |
+| `POST /api/tablet/fit-check` | Kiriman kedua dapat 409 `FIT_CHECK_DONE`. Anggap sukses, lanjut ke layar berikutnya. |
+| `POST /api/tablet/start-work` | Kiriman kedua dapat 409 `ALREADY_OPERATING`. Anggap sukses. |
+| `POST /api/tablet/status` dengan `operating` | Kalau unit sudah Operasi, tidak ada yang berubah dan jawabannya sukses. |
+| `POST /api/tablet/shift-end` | Kiriman kedua dapat 401 `TABLET_LOGIN_REQUIRED`: sesi sudah tertutup. Bukan error, beri tahu "Sesi sudah ditutup" lalu ke layar login. |
+| `POST /api/tablet/messages` | Wajib kirim `clientId` (lihat di bawah). Kiriman kedua dengan `clientId` sama dapat pesan yang sama, tidak dobel. |
+| `POST /api/tablet/orders/{id}/ack` | Setelah perintah diterima, kiriman berikutnya dapat 409 `CONFLICT`. Hapus perintah dari layar, ambil ulang state. |
+| `POST /api/tablet/breakdown` | Kiriman kedua dapat 409 `CONFLICT` (breakdown sudah terbuka). Ambil ulang state. |
+| `POST /api/tablet/messages/read`, `POST /api/tablet/logout` | Aman diulang. |
+
+### `clientId` untuk pesan
+
+- Buat id acak sekali per pesan, 8 sampai 64 karakter huruf, angka, `_` atau `-` (contoh: 32 karakter hex dari
+  16 byte acak).
+- Selama isi pesan sama dan belum sukses terkirim, pakai id yang sama untuk setiap kiriman ulang.
+- Setelah sukses, buang id itu. Pesan berikutnya dapat id baru.
+- Teks bebas ditolak (409 `CONFLICT`) saat unit sedang jalan. Pesan cepat (`quickCode`) selalu boleh.
+
+## 7. Yang berubah nanti
+
+Server sedang dipindah dari aplikasi lama ke server baru. Buat aplikasi Android:
+
+- Path, isi body, bentuk jawaban, kode error, dan event SSE tetap sama. Tidak ada yang perlu diganti di kode.
+- Yang mungkin berubah cuma alamat server. Karena itu alamat disimpan di pengaturan, bukan ditulis mati.
+- Kalau nanti ada endpoint baru atau field baru, `openapi.json` diperbarui. Field baru di jawaban boleh muncul
+  kapan saja, jadi parser JSON harus mengabaikan field yang tidak dikenal.

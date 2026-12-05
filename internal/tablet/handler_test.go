@@ -312,7 +312,7 @@ func TestPhotoOK(t *testing.T) {
 
 func TestResponseTypesEncodeLikeJS(t *testing.T) {
 	for _, typ := range []reflect.Type{
-		reflect.TypeFor[UnitsOutput](), reflect.TypeFor[RosterOutput](), reflect.TypeFor[LoginOutput](), reflect.TypeFor[LogoutOutput](),
+		reflect.TypeFor[UnitsOutput](), reflect.TypeFor[RosterOutput](), reflect.TypeFor[TabletLoginOutput](), reflect.TypeFor[TabletLogoutOutput](),
 	} {
 		jsjson.CheckType(t, typ)
 	}

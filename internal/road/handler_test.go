@@ -109,7 +109,7 @@ func TestTabletRoadsShape(t *testing.T) {
 }
 
 func TestResponseTypeEncodesLikeJS(t *testing.T) {
-	jsjson.CheckType(t, reflect.TypeFor[Output]())
+	jsjson.CheckType(t, reflect.TypeFor[RoadsOutput]())
 }
 
 func TestTabletRoadsNeedsTablet(t *testing.T) {

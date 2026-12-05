@@ -123,8 +123,8 @@ type LoginInput struct {
 	Body   TabletLoginBody
 }
 
-// LoginOutput is `ok(login(...))` with the session cookie.
-type LoginOutput struct {
+// TabletLoginOutput is `ok(login(...))` with the session cookie.
+type TabletLoginOutput struct {
 	SetCookie string `header:"Set-Cookie"`
 	Body      struct {
 		Data TabletLoginDTO `json:"data"`
@@ -132,13 +132,13 @@ type LoginOutput struct {
 }
 
 // Login is POST /api/tablet/login (no session).
-func (h *Handler) Login(ctx context.Context, in *LoginInput) (*LoginOutput, error) {
+func (h *Handler) Login(ctx context.Context, in *LoginInput) (*TabletLoginOutput, error) {
 	b := in.Body // Resolve has checked the three fields are set
 	r, err := h.svc.Login(ctx, sitestate.From(ctx).Calendar, *b.UnitID, *b.OperatorID, *b.Pin)
 	if err != nil {
 		return nil, err
 	}
-	out := &LoginOutput{}
+	out := &TabletLoginOutput{}
 	hdr := http.Header{}
 	h.store.SetCookie(hdr, auth.KindTablet, r.Token)
 	out.SetCookie = hdr.Get("Set-Cookie")
@@ -159,8 +159,8 @@ type LogoutInput struct {
 	Cookie        string `cookie:"fms_tablet"`
 }
 
-// LogoutOutput is `ok({ loggedOut: true })` with the delete cookie of session.destroy().
-type LogoutOutput struct {
+// TabletLogoutOutput is `ok({ loggedOut: true })` with the delete cookie of session.destroy().
+type TabletLogoutOutput struct {
 	SetCookie string `header:"Set-Cookie"`
 	Body      struct {
 		Data TabletLogoutDTO `json:"data"`
@@ -168,11 +168,11 @@ type LogoutOutput struct {
 }
 
 // Logout is POST /api/tablet/logout.
-func (h *Handler) Logout(ctx context.Context, in *LogoutInput) (*LogoutOutput, error) {
+func (h *Handler) Logout(ctx context.Context, in *LogoutInput) (*TabletLogoutOutput, error) {
 	if err := h.svc.Logout(ctx, auth.PickToken(in.Authorization, in.Cookie)); err != nil {
 		return nil, err
 	}
-	out := &LogoutOutput{}
+	out := &TabletLogoutOutput{}
 	hdr := http.Header{}
 	h.store.ClearCookie(hdr, auth.KindTablet)
 	out.SetCookie = hdr.Get("Set-Cookie")

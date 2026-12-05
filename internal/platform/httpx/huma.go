@@ -43,9 +43,11 @@ func NewAPI(mux *http.ServeMux) huma.API {
 	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Time](), reflect.TypeFor[time.Time]())
 	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Num](), reflect.TypeFor[float64]())
 	// Ordered maps encode as JSON objects. Without the alias Huma names Object[string] and Object[*string] both
-	// "ObjectString" and panics; add a line per new value type used in a response.
+	// "ObjectString" and panics; add a line per new value type used in a response (cmd/api TestOpenAPITypes fails
+	// on one that is missing).
 	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Object[string]](), reflect.TypeFor[map[string]string]())
 	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Object[*string]](), reflect.TypeFor[map[string]*string]())
+	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Object[int32]](), reflect.TypeFor[map[string]int32]())
 	return humago.New(mux, cfg)
 }
 

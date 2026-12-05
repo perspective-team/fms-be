@@ -71,7 +71,7 @@ func TestTabletGeofencesIncludesInactive(t *testing.T) {
 }
 
 func TestResponseTypeEncodesLikeJS(t *testing.T) {
-	jsjson.CheckType(t, reflect.TypeFor[Output]())
+	jsjson.CheckType(t, reflect.TypeFor[GeofencesOutput]())
 }
 
 func TestTabletGeofencesNeedsTablet(t *testing.T) {

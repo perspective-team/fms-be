@@ -39,6 +39,13 @@ const (
 func main() { os.Exit(execute()) }
 
 func execute() int {
+	if len(os.Args) > 1 && os.Args[1] == "openapi" { // `api openapi`: print the spec, no config, DB or Redis
+		if err := writeOpenAPI(os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		return 0
+	}
 	var level slog.LevelVar
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: &level}))
 	slog.SetDefault(logger)

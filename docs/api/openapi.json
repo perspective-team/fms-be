@@ -1,0 +1,6003 @@
+{
+  "components": {
+    "schemas": {
+      "AckOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AckResult"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "AckResult": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "type": "object"
+      },
+      "AssignmentLoader": {
+        "additionalProperties": true,
+        "properties": {
+          "operatorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unitId",
+          "operatorName"
+        ],
+        "type": "object"
+      },
+      "AssignmentMaterial": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "unit"
+        ],
+        "type": "object"
+      },
+      "AssignmentPerson": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "AssignmentPlace": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "AssignmentTarget": {
+        "additionalProperties": true,
+        "properties": {
+          "production": {
+            "format": "double",
+            "type": "number"
+          },
+          "ritase": {
+            "format": "double",
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BreakdownDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "acknowledgedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "assignedTo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "categoryCode": {
+            "type": "string"
+          },
+          "categoryIcon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "engineSeconds": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hmAtReport": {
+            "format": "double",
+            "type": "number"
+          },
+          "hmAtResolve": {
+            "format": "double",
+            "type": "number"
+          },
+          "hmSource": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "locationLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "mechanicArrivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "mechanicDispatchedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "mttrMin": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "operatorId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operatorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "readyEtaAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "readyEtaByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "replacementUnitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reportedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "resolvedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "returnFleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "unitClass": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "unitModel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "unitModel",
+          "operatorId",
+          "operatorName",
+          "categoryCode",
+          "categoryName",
+          "categoryIcon",
+          "description",
+          "source",
+          "status",
+          "locationLabel",
+          "lon",
+          "lat",
+          "reportedAt",
+          "acknowledgedAt",
+          "mechanicDispatchedAt",
+          "mechanicArrivedAt",
+          "resolvedAt",
+          "assignedTo",
+          "unitClass",
+          "hmAtReport",
+          "hmAtResolve",
+          "engineSeconds",
+          "hmSource",
+          "readyEtaAt",
+          "readyEtaByName",
+          "replacementUnitId",
+          "returnFleetId",
+          "mttrMin"
+        ],
+        "type": "object"
+      },
+      "BreakdownOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BreakdownDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Category": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "icon"
+        ],
+        "type": "object"
+      },
+      "Data": {
+        "additionalProperties": true,
+        "properties": {
+          "db": {
+            "enum": [
+              "ok",
+              "down"
+            ],
+            "type": "string"
+          },
+          "redis": {
+            "enum": [
+              "ok",
+              "down"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "db",
+          "redis",
+          "ts"
+        ],
+        "type": "object"
+      },
+      "FitAnswersBody": {
+        "additionalProperties": true,
+        "properties": {
+          "medication": {
+            "description": "Required. Taking medication.",
+            "type": "boolean"
+          },
+          "problem": {
+            "description": "Required. Has a problem.",
+            "type": "boolean"
+          },
+          "ready": {
+            "description": "Required. Ready to work.",
+            "type": "boolean"
+          },
+          "slept6h": {
+            "description": "Required. Slept 6 hours or more.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "FitCheckBody": {
+        "additionalProperties": true,
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/FitAnswersBody",
+            "description": "Required. Fit to work answers."
+          },
+          "honest": {
+            "description": "Required, must be true (\"Saya menjawab dengan jujur\").",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "FitCheckDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fit": {
+            "type": "boolean"
+          },
+          "risks": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "fit",
+          "risks"
+        ],
+        "type": "object"
+      },
+      "FitCheckOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FitCheckDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "GeofenceCollection": {
+        "additionalProperties": true,
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/GeofenceFeature"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "features"
+        ],
+        "type": "object"
+      },
+      "GeofenceFeature": {
+        "additionalProperties": true,
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/GeofenceGeometry"
+          },
+          "id": {
+            "type": "string"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/GeofenceProps"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "geometry",
+          "properties"
+        ],
+        "type": "object"
+      },
+      "GeofenceGeometry": {
+        "additionalProperties": true,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "type": "object"
+      },
+      "GeofenceProps": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "speedLimitKmh": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "speedLimitKmh",
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "GeofencesOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GeofenceCollection"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "LoginDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "redirectTo": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserDTO"
+          }
+        },
+        "required": [
+          "user",
+          "redirectTo"
+        ],
+        "type": "object"
+      },
+      "LoginInputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "password": {
+            "description": "Password (required), 1 to 128 characters.",
+            "type": "string"
+          },
+          "username": {
+            "description": "Username (required). Trimmed and lower-cased; 1 to 64 characters.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "LoginOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LoginDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "LogoutDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "loggedOut": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "loggedOut"
+        ],
+        "type": "object"
+      },
+      "LogoutOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LogoutDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "MeDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "access": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserDTO"
+          }
+        },
+        "required": [
+          "user",
+          "access"
+        ],
+        "type": "object"
+      },
+      "MeOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MeDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "MessageDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "conversationId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "quickCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "readAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "senderKind": {
+            "type": "string"
+          },
+          "senderName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "senderUnitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "senderUserId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "conversationId",
+          "senderKind",
+          "senderUserId",
+          "senderUnitId",
+          "senderName",
+          "body",
+          "quickCode",
+          "createdAt",
+          "readAt"
+        ],
+        "type": "object"
+      },
+      "MessageOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MessageDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "OrderDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "acknowledgedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "suggestionId": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "target": {
+            "$ref": "#/components/schemas/OrderTarget"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "kind",
+          "fleetId",
+          "status",
+          "note",
+          "target",
+          "createdBy",
+          "createdAt",
+          "acknowledgedAt",
+          "completedAt",
+          "suggestionId"
+        ],
+        "type": "object"
+      },
+      "OrderTarget": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "OutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Data"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "P2HBody": {
+        "additionalProperties": true,
+        "properties": {
+          "hm": {
+            "description": "Required. HM start read from the unit's HM meter (hours).",
+            "format": "double",
+            "maximum": 999999.9,
+            "minimum": 0,
+            "type": "number"
+          },
+          "items": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "description": "Required. Every item of the unit's P2H form, true = safe, false = X. Keys ^[a-z0-9_]{1,16}$.",
+            "type": "object"
+          },
+          "note": {
+            "description": "Optional note, trimmed, at most 300 characters.",
+            "type": "string"
+          },
+          "reasons": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Reason per X item (trimmed, at most 200 characters), required for every X item.",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "P2HDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "breakdownId": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "failed": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "failed",
+          "warnings",
+          "breakdownId"
+        ],
+        "type": "object"
+      },
+      "P2HOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/P2HDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Production": {
+        "additionalProperties": true,
+        "properties": {
+          "material": {
+            "type": "string"
+          },
+          "qty": {
+            "format": "double",
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "material",
+          "qty",
+          "unit"
+        ],
+        "type": "object"
+      },
+      "QuickMessage": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ],
+        "type": "object"
+      },
+      "RawJSON": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ReadOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReadResult"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "ReadResult": {
+        "additionalProperties": true,
+        "properties": {
+          "read": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "read"
+        ],
+        "type": "object"
+      },
+      "RoadsOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TabletRoads"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "RosterDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "crew": {
+            "type": "string"
+          },
+          "operators": {
+            "items": {
+              "$ref": "#/components/schemas/RosterOperatorDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "others": {
+            "items": {
+              "$ref": "#/components/schemas/RosterOtherDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "shiftName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "shiftName",
+          "crew",
+          "operators",
+          "others"
+        ],
+        "type": "object"
+      },
+      "RosterOperatorDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "employeeNo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "isRoster": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photoUpdatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "employeeNo",
+          "photoUpdatedAt",
+          "isRoster"
+        ],
+        "type": "object"
+      },
+      "RosterOtherDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "employeeNo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photoUpdatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "employeeNo",
+          "photoUpdatedAt",
+          "unitId"
+        ],
+        "type": "object"
+      },
+      "RosterOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RosterDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "SegmentCollection": {
+        "additionalProperties": true,
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentFeature"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "features"
+        ],
+        "type": "object"
+      },
+      "SegmentFeature": {
+        "additionalProperties": true,
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/SegmentGeometry"
+          },
+          "id": {
+            "type": "string"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/SegmentProps"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "geometry",
+          "properties"
+        ],
+        "type": "object"
+      },
+      "SegmentGeometry": {
+        "additionalProperties": true,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "type": "object"
+      },
+      "SegmentProps": {
+        "additionalProperties": true,
+        "properties": {
+          "from_node": {
+            "type": "string"
+          },
+          "grade_pct": {
+            "format": "double",
+            "type": "number"
+          },
+          "has_speed_sign": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "length_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "road": {
+            "type": "string"
+          },
+          "road_name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "speed_limit_kmh": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": "integer"
+          },
+          "to_node": {
+            "type": "string"
+          },
+          "two_way": {
+            "type": "boolean"
+          },
+          "used": {
+            "type": "boolean"
+          },
+          "width_m": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "road",
+          "road_name",
+          "kind",
+          "from_node",
+          "to_node",
+          "length_m",
+          "speed_limit_kmh",
+          "width_m",
+          "grade_pct",
+          "two_way",
+          "source",
+          "is_active",
+          "used",
+          "has_speed_sign"
+        ],
+        "type": "object"
+      },
+      "SendInput": {
+        "additionalProperties": true,
+        "properties": {
+          "body": {
+            "description": "Message text. Trimmed; 1 to 500 characters; no { or }.",
+            "type": "string"
+          },
+          "clientId": {
+            "description": "Idempotency key made once per message by the client.",
+            "pattern": "^[\\w-]{8,64}$",
+            "type": "string"
+          },
+          "quickCode": {
+            "description": "Quick message code, for example Q01.",
+            "pattern": "^[A-Z]{1,2}\\d{2}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "type": "object"
+      },
+      "ShiftEndBody": {
+        "additionalProperties": true,
+        "properties": {
+          "confirmLargeGap": {
+            "description": "The operator saw the large HM gap warning and still closes the session (default false).",
+            "type": "boolean"
+          },
+          "hm": {
+            "description": "Required. HM end read from the unit's HM meter (hours).",
+            "format": "double",
+            "maximum": 999999.9,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ShiftEndDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "type": "object"
+      },
+      "ShiftEndOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ShiftEndDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "ShiftSummaryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "endsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "hmStart": {
+            "format": "double",
+            "type": "number"
+          },
+          "liveHm": {
+            "description": "The unit's last HM from telemetry (\"Pakai HM terakhir\").",
+            "format": "double",
+            "type": "number"
+          },
+          "loginAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "materialNames": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Material code to name.",
+            "type": "object"
+          },
+          "prevHm": {
+            "format": "double",
+            "type": "number"
+          },
+          "shiftCode": {
+            "type": "string"
+          },
+          "shiftDate": {
+            "type": "string"
+          },
+          "shiftName": {
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          }
+        },
+        "required": [
+          "summary",
+          "loginAt",
+          "endsAt",
+          "shiftCode",
+          "shiftName",
+          "shiftDate",
+          "hmStart",
+          "prevHm",
+          "liveHm",
+          "materialNames"
+        ],
+        "type": "object"
+      },
+      "ShiftSummaryOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ShiftSummaryDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "SignCollection": {
+        "additionalProperties": true,
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/SignFeature"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "features"
+        ],
+        "type": "object"
+      },
+      "SignFeature": {
+        "additionalProperties": true,
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/SignGeometry"
+          },
+          "id": {
+            "type": "string"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/SignProps"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "geometry",
+          "properties"
+        ],
+        "type": "object"
+      },
+      "SignGeometry": {
+        "additionalProperties": true,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "type": "object"
+      },
+      "SignProps": {
+        "additionalProperties": true,
+        "properties": {
+          "bearing": {
+            "format": "double",
+            "type": "number"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "from_node": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "road": {
+            "type": "string"
+          },
+          "segment_id": {
+            "type": "string"
+          },
+          "sign_type": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "speed_limit_kmh": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "to_node": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sign_type",
+          "speed_limit_kmh",
+          "label",
+          "direction",
+          "bearing",
+          "segment_id",
+          "road",
+          "from_node",
+          "to_node",
+          "source",
+          "is_active"
+        ],
+        "type": "object"
+      },
+      "StartWorkDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "acknowledgedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reasonCode",
+          "acknowledgedAt"
+        ],
+        "type": "object"
+      },
+      "StartWorkOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/StartWorkDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "StateDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "assignment": {
+            "$ref": "#/components/schemas/TabletAssignment"
+          },
+          "breakdown": {
+            "$ref": "#/components/schemas/BreakdownDTO"
+          },
+          "breakdownCategories": {
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "broadcasts": {
+            "items": {
+              "$ref": "#/components/schemas/MessageDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "delayCodes": {
+            "items": {
+              "$ref": "#/components/schemas/StateDelayCodeDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "fitCheck": {
+            "$ref": "#/components/schemas/StateFitCheckDTO"
+          },
+          "fleet": {
+            "$ref": "#/components/schemas/StateFleetDTO"
+          },
+          "live": {
+            "$ref": "#/components/schemas/RawJSON"
+          },
+          "loaders": {
+            "additionalProperties": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": "object"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "now": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "operator": {
+            "$ref": "#/components/schemas/StateOperatorDTO"
+          },
+          "orderRoute": {
+            "$ref": "#/components/schemas/StateOrderRouteDTO"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "p2h": {
+            "$ref": "#/components/schemas/StateP2hDTO"
+          },
+          "quickMessages": {
+            "items": {
+              "$ref": "#/components/schemas/QuickMessage"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "rules": {
+            "$ref": "#/components/schemas/StateRulesDTO"
+          },
+          "session": {
+            "$ref": "#/components/schemas/StateSessionDTO"
+          },
+          "shift": {
+            "$ref": "#/components/schemas/StateShiftDTO"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/StateUnitDTO"
+          }
+        },
+        "required": [
+          "now",
+          "shift",
+          "session",
+          "unit",
+          "operator",
+          "fleet",
+          "live",
+          "delayCodes",
+          "quickMessages",
+          "breakdownCategories",
+          "messages",
+          "broadcasts",
+          "breakdown",
+          "rules",
+          "orders",
+          "orderRoute",
+          "assignment",
+          "p2h",
+          "fitCheck",
+          "loaders"
+        ],
+        "type": "object"
+      },
+      "StateDelayCodeDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "uses": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "category",
+          "name",
+          "pinned",
+          "uses"
+        ],
+        "type": "object"
+      },
+      "StateFitCheckDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "done"
+        ],
+        "type": "object"
+      },
+      "StateFleetDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "calibration": {
+            "$ref": "#/components/schemas/RawJSON"
+          },
+          "dumpName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "haul": {
+            "$ref": "#/components/schemas/RawJSON"
+          },
+          "haulSteps": {
+            "items": {
+              "$ref": "#/components/schemas/StepDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "loadName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loaderUnitId": {
+            "type": "string"
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "materialUnit": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ret": {
+            "$ref": "#/components/schemas/RawJSON"
+          },
+          "retSteps": {
+            "items": {
+              "$ref": "#/components/schemas/StepDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "loaderUnitId",
+          "materialCode",
+          "materialUnit",
+          "loadName",
+          "dumpName",
+          "haul",
+          "ret",
+          "calibration",
+          "haulSteps",
+          "retSteps"
+        ],
+        "type": "object"
+      },
+      "StateOperatorDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "crew": {
+            "type": "string"
+          },
+          "employeeNo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photoUpdatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "employeeNo",
+          "crew",
+          "photoUpdatedAt"
+        ],
+        "type": "object"
+      },
+      "StateOrderRouteDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "destName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "geom": {
+            "$ref": "#/components/schemas/RawJSON"
+          },
+          "name": {
+            "type": "string"
+          },
+          "orderId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "routeId": {
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "orderId",
+          "routeId",
+          "name",
+          "destName",
+          "geom",
+          "steps"
+        ],
+        "type": "object"
+      },
+      "StateOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/StateDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "StateP2hDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "lastHm": {
+            "format": "double",
+            "type": "number"
+          },
+          "template": {
+            "$ref": "#/components/schemas/StateP2hTemplateDTO"
+          }
+        },
+        "required": [
+          "done",
+          "lastHm",
+          "template"
+        ],
+        "type": "object"
+      },
+      "StateP2hTemplateDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "dangerCodes": {
+            "$ref": "#/components/schemas/RawJSON"
+          },
+          "docNo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "$ref": "#/components/schemas/RawJSON"
+          },
+          "notes": {
+            "$ref": "#/components/schemas/RawJSON"
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "unitClasses": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "docNo",
+          "revision",
+          "title",
+          "unitClasses",
+          "notes",
+          "dangerCodes",
+          "items"
+        ],
+        "type": "object"
+      },
+      "StateRulesDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "chatBlockOverKmh": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "chatBlockOverKmh"
+        ],
+        "type": "object"
+      },
+      "StateSessionDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "hmStart": {
+            "format": "double",
+            "type": "number"
+          },
+          "loginAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "unitKind": {
+            "type": "string"
+          },
+          "workStarted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "loginAt",
+          "hmStart",
+          "unitKind",
+          "workStarted"
+        ],
+        "type": "object"
+      },
+      "StateShiftDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "date",
+          "theme",
+          "endsAt"
+        ],
+        "type": "object"
+      },
+      "StateUnitDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "brand": {
+            "type": "string"
+          },
+          "cls": {
+            "type": "string"
+          },
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "icon": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/RawJSON"
+          }
+        },
+        "required": [
+          "id",
+          "cls",
+          "brand",
+          "model",
+          "icon",
+          "payload",
+          "fleetId"
+        ],
+        "type": "object"
+      },
+      "StatusBody": {
+        "additionalProperties": true,
+        "properties": {
+          "reasonCode": {
+            "description": "Required, may be null. Delay code of the status (standby and delay need one).",
+            "pattern": "^[SDMFRP]\\d{2}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "Required. New status; offline and breakdown cannot be chosen on the tablet.",
+            "enum": [
+              "operating",
+              "delay",
+              "standby",
+              "breakdown",
+              "maintenance",
+              "offline"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "StatusDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "acknowledgedAt": {
+            "description": "Only when the status became Mulai kerja: the accept time, or null.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reasonCode"
+        ],
+        "type": "object"
+      },
+      "StatusOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/StatusDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "StepDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "atM": {
+            "format": "double",
+            "type": "number"
+          },
+          "from": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "road": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "atM",
+          "kind",
+          "road",
+          "from",
+          "lon",
+          "lat"
+        ],
+        "type": "object"
+      },
+      "Summary": {
+        "additionalProperties": true,
+        "properties": {
+          "cycles": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hmEnd": {
+            "format": "double",
+            "type": "number"
+          },
+          "hmStart": {
+            "format": "double",
+            "type": "number"
+          },
+          "production": {
+            "items": {
+              "$ref": "#/components/schemas/Production"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "statusSeconds": {
+            "additionalProperties": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "unitKind": {
+            "type": "string"
+          },
+          "workSeconds": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "workSeconds",
+          "statusSeconds",
+          "cycles",
+          "production",
+          "unitKind",
+          "hmStart",
+          "hmEnd"
+        ],
+        "type": "object"
+      },
+      "TabletAssignment": {
+        "additionalProperties": true,
+        "properties": {
+          "acknowledgedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "assignedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "assignedBy": {
+            "$ref": "#/components/schemas/AssignmentPerson"
+          },
+          "dump": {
+            "$ref": "#/components/schemas/AssignmentPlace"
+          },
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fleetName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "load": {
+            "$ref": "#/components/schemas/AssignmentPlace"
+          },
+          "loader": {
+            "$ref": "#/components/schemas/AssignmentLoader"
+          },
+          "material": {
+            "$ref": "#/components/schemas/AssignmentMaterial"
+          },
+          "target": {
+            "$ref": "#/components/schemas/AssignmentTarget"
+          },
+          "task": {
+            "type": "string"
+          },
+          "trucks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "fleetId",
+          "fleetName",
+          "loader",
+          "load",
+          "dump",
+          "material",
+          "target",
+          "assignedBy",
+          "assignedAt",
+          "acknowledgedAt"
+        ],
+        "type": "object"
+      },
+      "TabletBreakdownBody": {
+        "additionalProperties": true,
+        "properties": {
+          "categoryCode": {
+            "description": "Required. Breakdown category, for example B01; B09 (Lainnya) needs a note of 3 characters.",
+            "pattern": "^B\\d{2}$",
+            "type": "string"
+          },
+          "note": {
+            "description": "Optional description, trimmed, at most 500 characters.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TabletLoginBody": {
+        "additionalProperties": true,
+        "properties": {
+          "operatorId": {
+            "description": "Required. Operator id, for example OPR-1001 (^(?:OPR-W?\\d{4}|STF-\\d{2})$).",
+            "type": "string"
+          },
+          "pin": {
+            "description": "Required. 4 to 6 digits.",
+            "type": "string"
+          },
+          "unitId": {
+            "description": "Required. Unit code, for example DT-101 (UNIT_ID_RE).",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TabletLoginDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "operator": {
+            "$ref": "#/components/schemas/TabletLoginOperatorDTO"
+          },
+          "sessionId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "token": {
+            "description": "Session token for Authorization: Bearer; only with X-FMS-Client: android.",
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unitId",
+          "operator",
+          "sessionId"
+        ],
+        "type": "object"
+      },
+      "TabletLoginOperatorDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "TabletLoginOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TabletLoginDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "TabletLogoutDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "loggedOut": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "loggedOut"
+        ],
+        "type": "object"
+      },
+      "TabletLogoutOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TabletLogoutDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "TabletRoads": {
+        "additionalProperties": true,
+        "properties": {
+          "segments": {
+            "$ref": "#/components/schemas/SegmentCollection"
+          },
+          "signs": {
+            "$ref": "#/components/schemas/SignCollection"
+          }
+        },
+        "required": [
+          "segments",
+          "signs"
+        ],
+        "type": "object"
+      },
+      "TabletUnitDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "cls": {
+            "type": "string"
+          },
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "cls",
+          "model",
+          "fleetId"
+        ],
+        "type": "object"
+      },
+      "UnitsOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TabletUnitDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UserDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "description": "The session token (Android: `token` of the tablet login with header `X-FMS-Client: android`). Accepted wherever the cookie of the same kind is; wins over the cookie.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "controlCookie": {
+        "description": "Control room session cookie.",
+        "in": "cookie",
+        "name": "fms_session",
+        "type": "apiKey"
+      },
+      "tabletCookie": {
+        "description": "Tablet session cookie (web tablet).",
+        "in": "cookie",
+        "name": "fms_tablet",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "title": "Perspective FMS",
+    "version": "dev"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "operationId": "auth-login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Control room login: sets the fms_session cookie",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "auth-logout",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Control room logout: revokes the session and deletes the cookie",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "auth-me",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `UNAUTHORIZED`: no valid control room session: log in again"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "controlCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The logged-in user and the menu keys of the role",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Health check for Docker and monitoring",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/stream": {
+      "get": {
+        "description": "Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error (the message is always Indonesian). The stream starts with `retry: 3000`. Every event is one `data:` line holding `{\"type\": ..., \"data\": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` and `clock`, then every `ui:events` event the role may see (units, clock, kpi, alerts, orders, messages, site changes). Control room only.",
+        "operationId": "control-stream",
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The event stream (it stays open)."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `UNAUTHORIZED`: no valid control room session: log in again"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          }
+        },
+        "security": [
+          {
+            "controlCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Live events of the control room (SSE)",
+        "tags": [
+          "stream"
+        ]
+      }
+    },
+    "/api/tablet/breakdown": {
+      "post": {
+        "description": "Report a breakdown of the unit (201). B09 (Lainnya) needs a note of at least 3 characters. A second report while one is open answers 409.",
+        "operationId": "tablet-breakdown",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TabletBreakdownBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreakdownOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON; or the category is unknown\n- `VALIDATION`: a field is missing or invalid (the message names the field); also a note over 500 characters\n- `NOTE_REQUIRED`: B09 without a note of 3 characters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Conflict. `error.code`:\n\n- `CONFLICT`: the unit already has an open breakdown: refetch the state"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Report a breakdown of the unit",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/fit-check": {
+      "post": {
+        "description": "Send the fit to work form once, after the P2H. Risky answers do not block work: the control room gets a warning alert.",
+        "operationId": "tablet-fit-check",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FitCheckBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FitCheckOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON\n- `VALIDATION`: a field is missing or invalid (the message names the field)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Conflict. `error.code`:\n\n- `P2H_REQUIRED`: the P2H of the session is not sent yet\n- `FIT_CHECK_DONE`: already sent this session (a double tap): treat it as success"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send the fit to work form (once, after the P2H)",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/geofences": {
+      "get": {
+        "description": "Active geofences as a GeoJSON FeatureCollection for the map and the zone banners. Refetch on a stream reconnect; retry every 30 s while it fails.",
+        "operationId": "tablet-geofences",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofencesOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Geofences for the tablet map and zone banners",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/login": {
+      "post": {
+        "description": "Operator login with the PIN. Closes older open sessions of the unit and of the operator, puts the unit on Standby (S04) unless it is in breakdown, and sets the fms_tablet cookie (13 h). With header `X-FMS-Client: android` the body also carries `token`: send it as `Authorization: Bearer <token>` on every later call. After 5 wrong PINs the operator waits 30 seconds (PIN_COOLDOWN).",
+        "operationId": "tablet-login",
+        "parameters": [
+          {
+            "description": "Send \"android\" to get the session token in the body (Authorization: Bearer).",
+            "in": "header",
+            "name": "X-FMS-Client",
+            "schema": {
+              "description": "Send \"android\" to get the session token in the body (Authorization: Bearer).",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TabletLoginBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TabletLoginOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON\n- `VALIDATION`: unitId, operatorId or pin is missing or has the wrong format"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `INVALID_PIN`: wrong PIN, or the operator is unknown or inactive (the message says how many tries are left)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not Found. `error.code`:\n\n- `NOT_FOUND`: the unit has no tablet"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Too Many Requests. `error.code`:\n\n- `PIN_COOLDOWN`: 5 wrong PINs: wait the seconds the message names"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Operator login with PIN (sets the fms_tablet cookie)",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/logout": {
+      "post": {
+        "description": "Technical logout (not Shift end): closes the session of the token, if still open, without HM end, holds the unit and revokes the token. Always answers `loggedOut: true`, also without a session, so a retry is safe.",
+        "operationId": "tablet-logout",
+        "parameters": [
+          {
+            "description": "Bearer <token> (Android); the web sends the fms_tablet cookie.",
+            "in": "header",
+            "name": "Authorization",
+            "schema": {
+              "description": "Bearer <token> (Android); the web sends the fms_tablet cookie.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "fms_tablet",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TabletLogoutOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {},
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Technical logout: closes the session and holds the unit",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/messages": {
+      "post": {
+        "description": "Send a message to the dispatcher (201). Free text is refused while the unit moves faster than the site limit; a quick message (`quickCode`) is always allowed. Send a `clientId` made once per message: a resend with the same id returns the same message and publishes nothing again.",
+        "operationId": "tablet-message",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON\n- `VALIDATION`: a field is missing or invalid (the message names the field)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not Found. `error.code`:\n\n- `NOT_FOUND`: the unit has no conversation"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Conflict. `error.code`:\n\n- `CONFLICT`: free text while the unit moves: use a quick message"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a message to the dispatcher",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/messages/read": {
+      "post": {
+        "description": "Mark the dispatcher's messages in the unit's conversation read. No body; safe to repeat (`read` is the number newly marked).",
+        "operationId": "tablet-messages-read",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark the dispatcher's messages read",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/operators/{id}/photo": {
+      "get": {
+        "description": "Photo of an operator on the unit's login list (image bytes, Content-Type from the upload, cached for a day). No session needed; only operators on the list of `unit`.",
+        "operationId": "tablet-roster-photo",
+        "parameters": [
+          {
+            "description": "Operator id, for example OPR-1001.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Operator id, for example OPR-1001.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unit code of the login screen (required).",
+            "explode": false,
+            "in": "query",
+            "name": "unit",
+            "schema": {
+              "description": "Unit code of the login screen (required).",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/*": {
+                "schema": {
+                  "contentMediaType": "application/octet-stream",
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The photo."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request. `error.code`:\n\n- `VALIDATION`: `unit` or the operator id is not valid"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not Found. `error.code`:\n\n- `NOT_FOUND`: the unit has no tablet, the operator is not on its list, or the operator has no photo"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Photo of an operator on the unit's login list",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/orders/{id}/ack": {
+      "post": {
+        "description": "Accept a dispatcher order of this unit. The worker records it; the unit status follows the kind of order. Once the order is no longer `sent` the call answers 409.",
+        "operationId": "tablet-order-ack",
+        "parameters": [
+          {
+            "description": "Dispatch order id (a positive integer).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Dispatch order id (a positive integer).",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AckOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request. `error.code`:\n\n- `VALIDATION`: the id is not a positive integer"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not Found. `error.code`:\n\n- `NOT_FOUND`: no such order for this unit"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Conflict. `error.code`:\n\n- `CONFLICT`: the order was already accepted or cancelled: drop it and refetch the state"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept a dispatcher order",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/p2h": {
+      "post": {
+        "description": "Send the P2H (pre-start check) once per session. Every item of the unit's form must be answered; an X item needs a reason. Passed: the unit goes Standby S06. An X item with a stop code opens a breakdown (B09) and `ok` is false. A resend (lost response, double tap) gets the stored answer and changes nothing.",
+        "operationId": "tablet-p2h",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/P2HBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/P2HOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON; an X item has no reason; the answers do not match the unit's form (reload the state); or the HM start is below the unit's last HM\n- `VALIDATION`: a field is missing or invalid (the message names the field)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send the P2H of the session (once; a resend gets the same answer)",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/photo": {
+      "get": {
+        "description": "Photo of the session's operator (image bytes).",
+        "operationId": "tablet-photo",
+        "responses": {
+          "200": {
+            "content": {
+              "image/*": {
+                "schema": {
+                  "contentMediaType": "application/octet-stream",
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The photo."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not Found. `error.code`:\n\n- `NOT_FOUND`: the operator has no photo"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Photo of the session's operator",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/roads": {
+      "get": {
+        "description": "Road segments and signs (two FeatureCollections) for the map. Refetch on `site_changed` kind `road` and on a stream reconnect.",
+        "operationId": "tablet-roads",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadsOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Road segments and signs for the tablet map",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/roster": {
+      "get": {
+        "description": "The login list of a unit: operators of the crew on shift (both crews in the 60 minutes before the next shift) and crew members working on other units. No session needed.",
+        "operationId": "tablet-roster",
+        "parameters": [
+          {
+            "description": "Unit code (required), for example DT-101.",
+            "explode": false,
+            "in": "query",
+            "name": "unit",
+            "schema": {
+              "description": "Unit code (required), for example DT-101.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request. `error.code`:\n\n- `VALIDATION`: `unit` is missing or not a unit code"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not Found. `error.code`:\n\n- `NOT_FOUND`: the unit has no tablet"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Operators who may log in on a unit now",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/shift-end": {
+      "post": {
+        "description": "Shift end: checks the HM end, closes the session with its summary, holds the unit (Standby S07 unless breakdown), revokes the token and clears the cookie. A second call (double tap, lost response) gets 401 TABLET_LOGIN_REQUIRED: the session is already closed, go to the login screen.",
+        "operationId": "tablet-shift-end",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShiftEndBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftEndOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON\n- `VALIDATION`: a field is missing or invalid (the message names the field)\n- `HM_BELOW_START`: the HM end is below the HM start (or the unit's last HM)\n- `HM_LARGE_GAP`: the HM gap is much larger than the work time: ask the operator, then resend with `confirmLargeGap: true`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open session, also on the second call of a Shift end that went through"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Shift end: close the session with the HM end",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/shift-summary": {
+      "get": {
+        "description": "The session so far (work time, ritase, status times) for the Shift end dialog; the session stays open. `liveHm` is the unit's last HM from telemetry.",
+        "operationId": "tablet-shift-summary",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftSummaryOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Session summary so far for the Shift end dialog",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/start-work": {
+      "post": {
+        "description": "Mulai kerja from the assignment card: records the accept time (once per session) and sets the unit Operating. No body. A second call answers ALREADY_OPERATING.",
+        "operationId": "tablet-start-work",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartWorkOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Conflict. `error.code`:\n\n- `P2H_REQUIRED`: the P2H is not sent yet\n- `UNIT_BREAKDOWN`: the unit is in breakdown\n- `ALREADY_OPERATING`: the unit already operates (a double tap): treat it as success\n- `NO_ASSIGNMENT`: no assignment yet: wait for the dispatcher"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mulai kerja: accept the assignment and go Operating",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/state": {
+      "get": {
+        "description": "Everything the tablet screen needs in one call: shift, session, unit, operator, fleet and route steps, the live unit, delay codes, quick messages, breakdown categories, messages, broadcasts, the open breakdown, open orders and their route, the assignment, the P2H form (while the P2H is not done) and the fit check state. Call it after login, after every reconnect of the stream and whenever an event says to refetch.",
+        "operationId": "tablet-state",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Everything the tablet screen needs in one call",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/status": {
+      "post": {
+        "description": "Set the unit status from the tablet. Standby and delay need a `reasonCode` of that category; offline and breakdown cannot be chosen. `operating` is Mulai kerja (same checks as start-work, the answer then has `acknowledgedAt`), or nothing when the unit already operates.",
+        "operationId": "tablet-status",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON; no reason for standby or delay; unknown reason; or the reason does not belong to the status\n- `VALIDATION`: a field is missing or invalid (the message names the field)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Conflict. `error.code`:\n\n- `CONFLICT`: the unit is in breakdown\n- `P2H_REQUIRED`: `operating` before the P2H\n- `NO_ASSIGNMENT`: `operating` without an assignment\n- `ALREADY_OPERATING`: `operating` while another request just started work (a race): treat it as success"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the unit status from the tablet",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/stream": {
+      "get": {
+        "description": "Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error (the message is always Indonesian). The stream starts with `retry: 3000`. Every event is one `data:` line holding `{\"type\": ..., \"data\": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` `{units: UnitLive[], kpi: null}` (when the live snapshot exists) and `clock` `{simTime, speed, paused, weather?}`, then:\n\n- `units`: UnitLite[] of the own unit and units within 500 m on every tick, farther units every 5th tick\n- `clock`: the site clock\n- `message`: a new message (MessageDTO; a `conversationId` starting `broadcast:` is a broadcast), or `{kind: \"read\", conversationId, ids, readAt, reader}`\n- `order`, `order_updated`: dispatcher orders of the unit (`order_updated` kind `assignment` or `fleet`: refetch the state)\n- `breakdown_updated`: the unit's breakdown changed; status `resolved` means log in again\n- `cycle`: a ritase was recorded `{unitId, rit, status}`\n- `zone`: `{unitId, geofenceId, kind: enter|exit, ts}`\n- `alert`, `alert_updated`: alerts of the unit\n- `site_changed`: `{kind: road|timezone}` (refetch roads, redraw the clock)\n\nIgnore unknown types. The server checks the session every minute and ends the stream once it is closed (Shift end, another login, timeout): the reconnect then gets 401 TABLET_LOGIN_REQUIRED. Nothing missed while disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect.",
+        "operationId": "tablet-stream",
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The event stream (it stays open)."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Live events of the logged-in unit (SSE)",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/units": {
+      "get": {
+        "description": "Active units that carry a tablet, for the unit picker of a tablet that is not paired yet. No session needed.",
+        "operationId": "tablet-units",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitsOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Units that carry a tablet (unit picker)",
+        "tags": [
+          "tablet"
+        ]
+      }
+    }
+  }
+}

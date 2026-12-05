@@ -99,8 +99,8 @@ type TabletRoads struct {
 	Signs    SignCollection    `json:"signs"`
 }
 
-// Output is the raw `NextResponse.json({data}, no-store)` of tabletListController.
-type Output struct {
+// RoadsOutput is the raw `NextResponse.json({data}, no-store)` of tabletListController.
+type RoadsOutput struct {
 	CacheControl string `header:"Cache-Control"`
 	Body         struct {
 		Data TabletRoads `json:"data"`
@@ -114,12 +114,12 @@ type Handler struct{ svc *Service }
 func NewHandler(svc *Service) *Handler { return &Handler{svc: svc} }
 
 // Tablet is GET /api/tablet/roads (the tablet session is checked by the route middleware).
-func (h *Handler) Tablet(ctx context.Context, _ *struct{}) (*Output, error) {
+func (h *Handler) Tablet(ctx context.Context, _ *struct{}) (*RoadsOutput, error) {
 	g, err := h.svc.Tablet(ctx)
 	if err != nil {
 		return nil, err
 	}
-	out := &Output{CacheControl: noStore}
+	out := &RoadsOutput{CacheControl: noStore}
 	out.Body.Data = TabletRoads{
 		Segments: SegmentCollection{Type: collection, Features: make([]SegmentFeature, len(g.Segments))},
 		Signs:    SignCollection{Type: collection, Features: make([]SignFeature, len(g.Signs))},

@@ -44,8 +44,8 @@ type GeofenceCollection struct {
 	Features []GeofenceFeature `json:"features"`
 }
 
-// Output is the response: {"data": FeatureCollection}, sent by the old `ok(...)` without cache headers.
-type Output struct {
+// GeofencesOutput is the response: {"data": FeatureCollection}, sent by the old `ok(...)` without cache headers.
+type GeofencesOutput struct {
 	Body struct {
 		Data GeofenceCollection `json:"data"`
 	}
@@ -58,12 +58,12 @@ type Handler struct{ pool *pgxpool.Pool }
 func NewHandler(pool *pgxpool.Pool) *Handler { return &Handler{pool: pool} }
 
 // Tablet is GET /api/tablet/geofences (the tablet session is checked by the route middleware).
-func (h *Handler) Tablet(ctx context.Context, _ *struct{}) (*Output, error) {
+func (h *Handler) Tablet(ctx context.Context, _ *struct{}) (*GeofencesOutput, error) {
 	rows, err := list(ctx, h.pool)
 	if err != nil {
 		return nil, err
 	}
-	out := &Output{}
+	out := &GeofencesOutput{}
 	out.Body.Data = GeofenceCollection{Type: "FeatureCollection", Features: make([]GeofenceFeature, 0, len(rows))}
 	for _, r := range rows {
 		var g GeofenceGeometry
