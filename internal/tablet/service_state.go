@@ -1,0 +1,230 @@
+package tablet
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/breakdown"
+	"github.com/perspective-team/fms-be/internal/chat"
+	"github.com/perspective-team/fms-be/internal/dispatch"
+	"github.com/perspective-team/fms-be/internal/geo"
+	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/master"
+	"github.com/perspective-team/fms-be/internal/opsession"
+	"github.com/perspective-team/fms-be/internal/road"
+	"github.com/perspective-team/fms-be/internal/shift"
+	"github.com/perspective-team/fms-be/internal/siteclock"
+	"github.com/perspective-team/fms-be/internal/siteconfig"
+)
+
+const (
+	// delayCodeWindow: the "most used" order of the event sheet counts the unit's last 7 days (decision 11 Nov).
+	delayCodeWindow = 7 * 24 * time.Hour
+	// Chat limits of state(): the unit's last 50 messages, the last 5 of each broadcast conversation and of their merge.
+	unitMessages   = 50
+	lastBroadcasts = 5
+	// defaultTheme is used when site.json has no tablet_theme for the shift.
+	defaultTheme = "dark"
+	// operatorToDispatcher is the quick message kind the tablet shows.
+	operatorToDispatcher = "operator_to_dispatcher"
+)
+
+// P2hTemplate is a P2H form with its items (DB:p2h.ts P2hTemplate); Notes, DangerCodes and Items are the stored JSON.
+type P2hTemplate struct {
+	ID          string
+	DocNo       *string
+	Revision    *string
+	Title       string
+	UnitClasses []string
+	Notes       json.RawMessage
+	DangerCodes json.RawMessage
+	Items       json.RawMessage
+}
+
+// State is everything the tablet screen needs in one call (old state(), tablet.service.ts:709). The handler turns it
+// into the response literal.
+type State struct {
+	Now, EndsAt time.Time
+	Shift       shift.Info
+	Theme       string
+	Session     *SessionInfo // nil when the row is gone
+	UnitKind    string
+	Context     TabletContext
+	// HaulSteps and RetSteps are the guidance of the fleet routes (only with a fleet).
+	HaulSteps, RetSteps []geo.RouteStep
+	Live                *UnitLive
+	DelayCodes          []DelayCode
+	QuickMessages       []master.QuickMessage
+	Categories          []master.Category
+	Messages            []chat.MessageDTO
+	Broadcasts          []chat.MessageDTO
+	Breakdown           *breakdown.BreakdownDTO
+	ChatBlockOverKmh    float64
+	Orders              []dispatch.OrderDTO
+	OrderRoute          *ActiveOrderRouteRow
+	OrderSteps          []geo.RouteStep
+	Assignment          dispatch.TabletAssignment
+	P2H                 P2HInfo
+	Template            *P2hTemplate // only while the P2H is not done
+	FitCheckDone        bool
+	Loaders             *jsjson.Object[*string]
+}
+
+// State is old state(t). The old Promise.all failed as a whole on any error, so every read error is the 500; only the
+// route guidance swallows its errors (stepsFor gives []).
+func (s *Service) State(ctx context.Context, cal shift.Calendar, profile string, t auth.TabletSession) (*State, error) {
+	cfg, err := siteconfig.Load(profile)
+	if err != nil {
+		return nil, fmt.Errorf("tablet: state: %w", err)
+	}
+	now := siteclock.Now(ctx, s.rdb)
+	st := &State{Now: now, Shift: cal.At(now), Theme: defaultTheme, ChatBlockOverKmh: cfg.Rules.Chat.BlockFreeTextOverKmh}
+	if i := slices.IndexFunc(cfg.Shifts, func(c siteconfig.Shift) bool { return c.Code == string(st.Shift.Code) }); i >= 0 &&
+		cfg.Shifts[i].TabletTheme != nil {
+		st.Theme = *cfg.Shifts[i].TabletTheme
+	}
+	r := stateReads{Service: s, chats: chat.NewService(s.pool, s.rdb), orders: dispatch.NewAPIService(s.pool, s.rdb, s.openBreakdown)}
+	openBd, err := r.parallel(ctx, st, t)
+	if err != nil {
+		return nil, err
+	}
+	if err := r.derived(ctx, st, cal, t); err != nil {
+		return nil, err
+	}
+	if err := r.rest(ctx, st, t, openBd); err != nil {
+		return nil, err
+	}
+	return st, nil
+}
+
+// stateReads are the reads of state(), split in the old order: the Promise.all, what is derived from it, the rest.
+type stateReads struct {
+	*Service
+	chats  *chat.Service
+	orders *dispatch.APIService
+}
+
+// parallel is the old Promise.all; it returns the id of the open breakdown.
+func (s stateReads) parallel(ctx context.Context, st *State, t auth.TabletSession) (openBd *int64, err error) {
+	now := st.Now
+	if st.Context, err = tabletContext(ctx, s.pool, t.UnitID, t.OperatorID); err != nil {
+		return nil, err
+	}
+	if st.Live, err = s.Live(ctx, t.UnitID); err != nil {
+		return nil, err
+	}
+	if st.DelayCodes, err = delayCodesForTablet(ctx, s.pool, t.UnitID, now.Add(-delayCodeWindow), now); err != nil {
+		return nil, err
+	}
+	if st.Messages, err = s.chats.ListMessages(ctx, "unit:"+t.UnitID, unitMessages); err != nil {
+		return nil, err
+	}
+	if st.Broadcasts, err = s.chats.ListMessages(ctx, "broadcast:all", lastBroadcasts); err != nil {
+		return nil, err
+	}
+	if openBd, err = s.openBreakdown(ctx, t.UnitID); err != nil {
+		return nil, err
+	}
+	if st.Orders, err = s.orders.OpenOrdersForUnit(ctx, t.UnitID); err != nil {
+		return nil, err
+	}
+	if st.OrderRoute, err = activeOrderRoute(ctx, s.pool, t.UnitID, now); err != nil {
+		return nil, err
+	}
+	if st.P2H, err = p2hInfo(ctx, s.pool, t.SessionID, t.UnitID); err != nil {
+		return nil, err
+	}
+	if st.Session, err = sessionInfo(ctx, s.pool, t.SessionID); err != nil {
+		return nil, err
+	}
+	if st.UnitKind, err = opsession.UnitKind(ctx, s.pool, t.UnitID); err != nil {
+		return nil, err
+	}
+	if st.Assignment, err = dispatch.AssignmentFor(ctx, s.pool, t.UnitID); err != nil {
+		return nil, err
+	}
+	return openBd, nil
+}
+
+// derived is the session's shift end, the route guidance and the merged broadcasts.
+func (s stateReads) derived(ctx context.Context, st *State, cal shift.Calendar, t auth.TabletSession) error {
+	st.EndsAt = st.Shift.End
+	if st.Session != nil {
+		sh, err := cal.ByDate(string(st.Session.ShiftDate), shift.Code(st.Session.ShiftCode))
+		if err != nil {
+			return fmt.Errorf("tablet: state: shift of session %d: %w", t.SessionID, err)
+		}
+		st.EndsAt = sh.End
+	}
+	if f := st.Context.Fleet; f != nil {
+		st.HaulSteps = s.stepsFor(ctx, f.HaulEdges, f.HaulFrom)
+		st.RetSteps = s.stepsFor(ctx, f.RetEdges, f.RetFrom)
+	}
+	if st.OrderRoute != nil {
+		st.OrderSteps = s.stepsFor(ctx, st.OrderRoute.Edges, st.OrderRoute.FromNode)
+	}
+	if f := st.Context.Fleet; f != nil {
+		fleet, err := s.chats.ListMessages(ctx, "broadcast:"+f.ID, lastBroadcasts)
+		if err != nil {
+			return err
+		}
+		st.Broadcasts = append(st.Broadcasts, fleet...)
+	}
+	// stable like Array#sort; ISO strings of one format compare like localeCompare
+	slices.SortStableFunc(st.Broadcasts, func(a, b chat.MessageDTO) int {
+		return strings.Compare(jsjson.ISO(time.Time(a.CreatedAt)), jsjson.ISO(time.Time(b.CreatedAt)))
+	})
+	st.Broadcasts = st.Broadcasts[max(0, len(st.Broadcasts)-lastBroadcasts):]
+	return nil
+}
+
+// rest is what the old literal awaited after the Promise.all.
+func (s stateReads) rest(ctx context.Context, st *State, t auth.TabletSession, openBd *int64) error {
+	quick, err := master.NewService(s.pool).QuickMessagesByKind(ctx)
+	if err != nil {
+		return err
+	}
+	st.QuickMessages, _ = quick.Get(operatorToDispatcher)
+	st.Categories = master.BreakdownCategories()
+	if openBd != nil {
+		b, err := s.breakdowns.Get(ctx, *openBd)
+		switch {
+		case err == nil:
+			st.Breakdown = &b
+		case !errors.Is(err, breakdown.ErrNotFound): // gone in between: old getBreakdown gave null
+			return err
+		}
+	}
+	if !st.P2H.Done {
+		if st.Template, err = p2hTemplateForUnit(ctx, s.pool, t.UnitID); err != nil {
+			return err
+		}
+	}
+	if st.FitCheckDone, err = fitCheckDone(ctx, s.pool, t.SessionID); err != nil {
+		return err
+	}
+	st.Loaders, err = s.orders.FleetLoaders(ctx)
+	return err
+}
+
+// stepsFor is the guidance of a stored route; no route, a graph that fails to load or edges that are gone give []
+// (the tablet shows no guidance card).
+func (s *Service) stepsFor(ctx context.Context, edgesJSON json.RawMessage, fromNode *string) []geo.RouteStep {
+	var edges []geo.EdgeRef
+	if fromNode == nil || *fromNode == "" || json.Unmarshal(edgesJSON, &edges) != nil || len(edges) == 0 {
+		return []geo.RouteStep{}
+	}
+	g, err := road.Graph(ctx, s.pool)
+	if err != nil {
+		slog.WarnContext(ctx, "graf jalan gagal dimuat untuk arahan tablet", "err", err)
+		return []geo.RouteStep{}
+	}
+	return geo.RouteManeuvers(g, edges, *fromNode)
+}

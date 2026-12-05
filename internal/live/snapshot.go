@@ -73,19 +73,28 @@ func snapshot(ctx context.Context, rdb redis.Cmdable) ([][]byte, error) {
 		return nil, err
 	}
 	out := [][]byte{snap}
-	clock := clockCmd.Val()
-	if simTime := clock["simTime"]; simTime != "" {
-		speed := 1.0
-		if s, ok := clock["speed"]; ok {
-			speed = jsNumber(s)
-		}
-		b, err := jsjson.Marshal(clockEvent{Type: typeClock, Data: clockData{SimTime: simTime, Speed: jsjson.Num(speed), Paused: clock["paused"] == "1"}})
-		if err != nil {
-			return nil, err
-		}
+	b, err := ClockEvent(clockCmd.Val())
+	if err != nil {
+		return nil, err
+	}
+	if b != nil {
 		out = append(out, b)
 	}
 	return out, nil
+}
+
+// ClockEvent is the clock event of the sim:clock hash, nil when it has no simTime (`speed: Number(speed ?? 1)`,
+// `paused: paused === '1'`). The tablet stream sends the same event.
+func ClockEvent(clock map[string]string) ([]byte, error) {
+	simTime := clock["simTime"]
+	if simTime == "" {
+		return nil, nil
+	}
+	speed := 1.0
+	if s, ok := clock["speed"]; ok {
+		speed = jsNumber(s)
+	}
+	return jsjson.Marshal(clockEvent{Type: typeClock, Data: clockData{SimTime: simTime, Speed: jsjson.Num(speed), Paused: clock["paused"] == "1"}})
 }
 
 // stored is a GET value as JSON; empty or missing gives def (the old `units ? JSON.parse(units) : []`).

@@ -37,6 +37,7 @@ type deps struct {
 func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	health.RegisterRoutes(api, health.NewHandler(d.pool.Ping, func(ctx context.Context) error { return d.rdb.Ping(ctx).Err() }))
 	live.RegisterRoutes(mux, live.NewHandler(d.store, d.hub, d.rdb)) // plain SSE handler, outside handle() like the old route
+	tablet.RegisterStream(mux, tablet.NewStreamHandler(d.pool, d.rdb, d.store, d.hub))
 
 	api.UseMiddleware(sitestate.Middleware(d.site))
 	auth.RegisterRoutes(api, auth.NewHandler(auth.NewService(d.pool, d.rdb), d.store, d.cfg.TrustProxy))

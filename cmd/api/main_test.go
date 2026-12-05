@@ -66,8 +66,12 @@ func TestServesHealthThenShutsDownOnCancel(t *testing.T) {
 	}
 
 	// the auth routes and the stream are wired (without a session both answer the 401 JSON)
-	for _, p := range []string{"/api/stream", "/api/auth/me"} {
-		if code, body := get(t, base, p); code != http.StatusUnauthorized || !strings.Contains(body, `"code":"UNAUTHORIZED"`) {
+	// (the tablet state and stream answer TABLET_LOGIN_REQUIRED without a tablet session)
+	for p, want := range map[string]string{
+		"/api/stream": "UNAUTHORIZED", "/api/auth/me": "UNAUTHORIZED",
+		"/api/tablet/stream": "TABLET_LOGIN_REQUIRED", "/api/tablet/state": "TABLET_LOGIN_REQUIRED",
+	} {
+		if code, body := get(t, base, p); code != http.StatusUnauthorized || !strings.Contains(body, `"code":"`+want+`"`) {
 			t.Fatalf("%s = %d %s", p, code, body)
 		}
 	}
