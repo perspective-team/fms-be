@@ -216,11 +216,11 @@ func TestLoggedInOperator(t *testing.T) {
 	}
 }
 
-// --- parseTabletSeen ---
+// --- ParseTabletSeen ---
 
 func TestTabletSeenOldFormat(t *testing.T) {
 	t.Parallel()
-	if got := parseTabletSeen(ptr("1762309800000")); got != nil {
+	if got := ParseTabletSeen(ptr("1762309800000")); got != nil {
 		t.Errorf("old plain number = %+v, want absent", got)
 	}
 }
@@ -231,16 +231,16 @@ func TestParseTabletSeen(t *testing.T) {
 		nil, ptr(""), ptr("null"), ptr("[1,2]"), ptr(`"x"`), ptr("{bad"), ptr(`{"wall":1}`), ptr(`{"sim":1}`),
 		ptr(`{"wall":"1","sim":2}`), ptr(`{"wall":1,"sim":1e400}`), ptr(`{"wall":true,"sim":2}`),
 	} {
-		if got := parseTabletSeen(raw); got != nil {
-			t.Errorf("parseTabletSeen(%v) = %+v, want nil", deref(raw), got)
+		if got := ParseTabletSeen(raw); got != nil {
+			t.Errorf("ParseTabletSeen(%v) = %+v, want nil", deref(raw), got)
 		}
 	}
-	got := parseTabletSeen(ptr(`{"wall":1000.25,"sim":1583143200000.9}`))
-	if got == nil || got.wallMs != 1000.25 || got.sim == nil || got.sim.UnixMilli() != 1583143200000 {
+	got := ParseTabletSeen(ptr(`{"wall":1000.25,"sim":1583143200000.9}`))
+	if got == nil || got.WallMs != 1000.25 || got.Sim == nil || got.Sim.UnixMilli() != 1583143200000 {
 		t.Fatalf("fractional = %+v", got)
 	}
 	// JS Date beyond +-8.64e15 ms is Invalid Date: the work window then ignores it, like no value
-	if got := parseTabletSeen(ptr(`{"wall":1,"sim":9e15}`)); got == nil || got.sim != nil {
+	if got := ParseTabletSeen(ptr(`{"wall":1,"sim":9e15}`)); got == nil || got.Sim != nil {
 		t.Fatalf("invalid date = %+v, want wall kept and sim nil", got)
 	}
 }

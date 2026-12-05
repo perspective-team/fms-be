@@ -19,8 +19,9 @@ import (
 
 // Unit kinds of a summary (S:session.ts SESSION_UNIT_KINDS).
 const (
-	kindHauler  = "hauler"
-	kindSupport = "support"
+	KindLoader  = "loader"
+	KindHauler  = "hauler"
+	KindSupport = "support"
 )
 
 // End reasons the worker writes.
@@ -126,7 +127,7 @@ func SessionSummary(ctx context.Context, db DBTX, p SummaryParams) (Summary, err
 	if to.Before(from) {
 		to = from
 	}
-	kind, err := unitKind(ctx, db, p.UnitID)
+	kind, err := UnitKind(ctx, db, p.UnitID)
 	if err != nil {
 		return Summary{}, err
 	}
@@ -138,7 +139,7 @@ func SessionSummary(ctx context.Context, db DBTX, p SummaryParams) (Summary, err
 	for _, r := range rows {
 		s.StatusSeconds.Set(r.Status, r.Secs)
 	}
-	if kind != kindSupport {
+	if kind != KindSupport {
 		prod, err := production(ctx, db, kind, p.UnitID, from, to)
 		if err != nil {
 			return Summary{}, err
@@ -308,9 +309,9 @@ func CloseTimedOut(ctx context.Context, db *pgxpool.Pool, rdb redis.Cmdable, cal
 			lastMs   *int64
 			lastSeen *time.Time
 		)
-		if seen := parseTabletSeen(raw); seen != nil {
-			v := lastSeenMs(seen.wallMs)
-			lastMs, lastSeen = &v, seen.sim
+		if seen := ParseTabletSeen(raw); seen != nil {
+			v := lastSeenMs(seen.WallMs)
+			lastMs, lastSeen = &v, seen.Sim
 		}
 		if !shift.SessionTimedOut(info.End, simNow, lastMs, wallNowMs) {
 			continue
@@ -326,19 +327,19 @@ func CloseTimedOut(ctx context.Context, db *pgxpool.Pool, rdb redis.Cmdable, cal
 	return closed, nil
 }
 
-// tabletSeen is a parsed tablet:seen value. sim is nil when JS `new Date(sim)` is an Invalid Date, which
+// TabletSeen is a parsed tablet:seen value. Sim is nil when JS `new Date(sim)` is an Invalid Date, which
 // workWindowEnd then ignores exactly like a missing value.
-type tabletSeen struct {
-	wallMs float64
-	sim    *time.Time
+type TabletSeen struct {
+	WallMs float64
+	Sim    *time.Time
 }
 
 // maxDateMs is the largest JS Date time value (TimeClip).
 const maxDateMs = 8.64e15
 
-// parseTabletSeen is the old parseTabletSeen (S:session.ts): nil when empty, broken, incomplete or the old
+// ParseTabletSeen is the old parseTabletSeen (S:session.ts): nil when empty, broken, incomplete or the old
 // format (a plain number).
-func parseTabletSeen(raw *string) *tabletSeen {
+func ParseTabletSeen(raw *string) *TabletSeen {
 	if raw == nil {
 		return nil
 	}
@@ -351,10 +352,10 @@ func parseTabletSeen(raw *string) *tabletSeen {
 	if !okW || !okS {
 		return nil
 	}
-	out := &tabletSeen{wallMs: wall}
+	out := &TabletSeen{WallMs: wall}
 	if math.Abs(sim) <= maxDateMs {
 		t := time.UnixMilli(int64(math.Trunc(sim))).UTC() // TimeClip truncates toward zero
-		out.sim = &t
+		out.Sim = &t
 	}
 	return out
 }
