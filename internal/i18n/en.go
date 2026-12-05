@@ -26,4 +26,7 @@ var en = map[string]string{
 	// dispatch: accept an order on the tablet (A:lib/i18n/en.ts)
 	"Perintah": "Order",
 	"Perintah ini sudah diterima atau dibatalkan.": "This order was already accepted or cancelled.",
+
+	// operator photo (Task 7c)
+	"Foto operator {0}": "Photo of operator {0}",
 }
