@@ -83,7 +83,7 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 
 - Harness parity membandingkan header `Location` apa adanya. Kalau ada case yang kena redirect absolut, buang hanya origin yang sama dengan `--base` target itu dan pertahankan path + query (`internal/parity/compare.go`).
 
-- [ ] `cmd/api/main.go:97` (shutdown): tutup hub SSE lewat `srv.RegisterOnShutdown`, karena `Shutdown` menunggu koneksi SSE yang tidak pernah selesai sampai batas waktu habis.
+- [x] `cmd/api/main.go:97` (shutdown): tutup hub SSE lewat `srv.RegisterOnShutdown`, karena `Shutdown` menunggu koneksi SSE yang tidak pernah selesai sampai batas waktu habis. Selesai di Fase 4 Task 6: `main.go` memanggil `srv.RegisterOnShutdown(hub.Close)` dan `defer hub.Close()`.
 - [ ] Urutan error validasi: Huma mengurutkan field menurut abjad, Zod lama menurut urutan deklarasi, jadi pesan "field pertama yang salah" bisa beda kalau ada lebih dari satu field salah. Putuskan: ikuti urutan Zod atau izinkan beda lewat allow-list.
 - [ ] `internal/platform/httpx/validation.go:178` (`describe`) dan `huma.go:89`: sisa celah teks validasi: jenis error yang belum diterjemahkan, "diterima undefined" untuk field wajib yang hilang, pesan khusus Zod (`.refine` dan sejenisnya), dan hanya error pertama yang dilaporkan.
 - [x] `tables`: bandingkan isi tabel sesudah request yang mengubah data, dibutuhkan begitu endpoint tulis diport. Selesai di Fase 4 Task 2 (`internal/parity/sidefx.go`).
@@ -97,6 +97,8 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 - [ ] `db/queries/road.sql` `RoadSigns`: bentuk SQL beda dari `listSigns` lama (tanpa cast `int` pada `speed_limit_kmh`, `lon` dan `lat` di-cast `float8`, bearing NULL lewat `no_bearing`). Tidak ada nilai yang berubah; parity `tablet-roads-ok` yang membuktikannya. Kalau sqlc nanti bisa mengetik CASE dengan NULL, kembalikan ke bentuk lama.
 - [ ] `internal/operator`: `GET /api/tablet/operators/{id}/photo` belum terpasang di `cmd/api/routes.go`; dipasang Task 8 (`internal/tablet`). Sampai itu, case `tablet-op-photo-*` hanya jalan di sisi lama.
 - [ ] Gerbang penuh (Task 13b) belum dijalankan: 226 case baru divalidasi lama lawan web lama kedua. Run penuh sekitar 5 sampai 7 menit.
+- [ ] `apperr.MarshalJSON`: U+2028 dan U+2029 tetap di-escape (`JSON.stringify` menulisnya mentah). Tidak ada pesan yang memuatnya; kalau suatu hari ada, ganti encoder.
+- [ ] `auth.Service.Login`: `strings.ToLower` beda dari `toLowerCase` JS untuk sedikit huruf non-ASCII (misalnya `İ`); username diasumsikan ASCII.
 
 ## Fase 7 (operasi)
 
