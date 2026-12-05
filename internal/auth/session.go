@@ -203,15 +203,25 @@ func (s *Store) userOf(ctx context.Context, token string) (*ControlUser, error) 
 }
 
 func (s *Store) tabletOf(ctx context.Context, token string) (*TabletSession, error) {
+	t, err := s.PeekTablet(ctx, token)
+	if err != nil || t == nil {
+		return nil, err
+	}
+	if err := s.TouchTablet(ctx, t.SessionID); err != nil {
+		return nil, err
+	}
+	return t, nil
+}
+
+// PeekTablet is the valid tablet session of token (operator_session still open) without recording the tablet as
+// seen: old logout read the cookie and the open row but never called touchTablet. nil when there is none.
+func (s *Store) PeekTablet(ctx context.Context, token string) (*TabletSession, error) {
 	hash, ok := hashToken(token)
 	if !ok {
 		return nil, nil
 	}
 	t, err := tabletSession(ctx, s.pool, hash)
 	if err != nil || t == nil {
-		return nil, err
-	}
-	if err := s.TouchTablet(ctx, t.OperatorSessionID); err != nil {
 		return nil, err
 	}
 	return &TabletSession{UnitID: t.UnitID, OperatorID: t.OperatorID, SessionID: t.OperatorSessionID, Token: token}, nil
