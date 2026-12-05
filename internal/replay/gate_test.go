@@ -5,9 +5,34 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 )
+
+// TestOtherTablesSkipsAuthSession: the api-only auth_session is not in other_tables, so the golden (made before the
+// table existed) still matches a run on the current schema.
+func TestOtherTablesSkipsAuthSession(t *testing.T) {
+	pool := migratetest.Migrated(t)
+	conn, err := pool.Acquire(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Release()
+	path := filepath.Join(t.TempDir(), "other.tsv")
+	if _, err := otherTables(t.Context(), conn.Conn(), path); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), "\nrole\t") || strings.Contains(string(b), "auth_session") {
+		t.Fatalf("other_tables:\n%s", b)
+	}
+}
 
 // TestWorkerCrashed: only a worker that wrote the crash line on fd 4 before it exited counts as crashed.
 func TestWorkerCrashed(t *testing.T) {

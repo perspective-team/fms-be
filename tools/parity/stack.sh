@@ -9,7 +9,7 @@
 #          --no-deps: a bare `--profile parity up` would also recreate db and redis from a worktree), build and start
 #          the api in the background (pid file tmp/parity/api.pid, log tmp/parity/api.log)
 #   reset  needs PARITY_NOW (RFC 3339). Migrate both databases and seed them (`fmsctl seed --profile bka --now`),
-#          flush both Redis servers, HSET sim:clock (paused), load parity/live-fixture.json, then restart old-web and
+#          empty auth_session of the new database, flush both Redis servers, HSET sim:clock (paused), load parity/live-fixture.json, then restart old-web and
 #          the api so no cache outlives the data. Data in the two parity databases is replaced.
 #   down   stop the api and remove old-web and the two Redis servers (the databases stay)
 #
@@ -176,6 +176,8 @@ cmd_reset() {
 	fmsctl "$new_db_url" "$new_redis_url" migrate up
 	fmsctl "$old_db_url" "$old_redis_url" seed --profile bka --now "$PARITY_NOW" --yes
 	fmsctl "$new_db_url" "$new_redis_url" seed --profile bka --now "$PARITY_NOW" --yes
+	# auth_session (fms-be only) is not in the fixture: tokens of an earlier run must not outlive a reset
+	docker compose exec -T db psql -U fms -d "$new_db" -v ON_ERROR_STOP=1 -c "TRUNCATE auth_session" >/dev/null
 	compose up -d --wait --no-deps redis-parity-old redis-parity-new
 	local svc
 	for svc in redis-parity-old redis-parity-new; do

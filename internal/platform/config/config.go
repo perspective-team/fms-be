@@ -3,6 +3,7 @@ package config
 
 import (
 	"fmt"
+	"os"
 	"slices"
 	"time"
 	_ "time/tzdata" // embedded zone database, so SITE_TZ works on minimal images
@@ -27,6 +28,10 @@ type Config struct {
 	TelemetrySaveIntervalS int           `env:"TELEMETRY_SAVE_INTERVAL_S" envDefault:"5"`
 	WorkerConsumer         string        `env:"WORKER_CONSUMER" envDefault:"worker-1"`
 	WorkerLockRetry        time.Duration `env:"WORKER_LOCK_RETRY" envDefault:"5s"`
+
+	// CookieSecure adds Secure to the session cookies (COOKIE_SECURE, only "true" or "false", default false, like
+	// A:server/env.ts:18). Read by Load, not by the env tags, because strconv.ParseBool would also take "1" and "TRUE".
+	CookieSecure bool `env:"-"`
 }
 
 const (
@@ -57,6 +62,13 @@ func Load() (Config, error) {
 	}
 	if cfg.WorkerLockRetry <= 0 {
 		return Config{}, fmt.Errorf("config: WORKER_LOCK_RETRY %v must be greater than zero", cfg.WorkerLockRetry)
+	}
+	switch v := os.Getenv("COOKIE_SECURE"); v {
+	case "", "false":
+	case "true":
+		cfg.CookieSecure = true
+	default:
+		return Config{}, fmt.Errorf("config: COOKIE_SECURE %q must be true or false", v)
 	}
 	return cfg, nil
 }

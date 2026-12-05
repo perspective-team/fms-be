@@ -102,9 +102,10 @@ func Snapshot(ctx context.Context, conn *pgx.Conn, rdb *redis.Client, out string
 }
 
 // otherTables is the safety net: row count and SHA-256 of the sorted rows of every other table in schema public
-// (River tables and schema_migrations excluded), one line per table. It returns the number of tables.
+// (River tables, schema_migrations and the api-only auth_session excluded), one line per table. It returns the number
+// of tables. auth_session is skipped so the committed golden, made before that table existed, still matches.
 func otherTables(ctx context.Context, conn *pgx.Conn, path string) (int, error) {
-	skip := []string{telemetryName}
+	skip := []string{telemetryName, "auth_session"}
 	for _, t := range Compared {
 		skip = append(skip, t.Table)
 	}
