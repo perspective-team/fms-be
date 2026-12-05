@@ -12,4 +12,14 @@ var en = map[string]string{
 	"Alamat tidak ditemukan. Periksa URL yang dipanggil.":              "Address not found. Check the URL you called.",
 	"Metode permintaan tidak didukung untuk alamat ini. Gunakan: {0}.": "Request method not supported for this address. Use: {0}.",
 	"Operator belum masuk di tablet ini. Pilih nama dan masukkan PIN.": "No operator is logged in on this tablet. Select a name and enter the PIN.",
+
+	// breakdown, chat (Task 7b)
+	"Kategori breakdown tidak dikenal.":                                        "Unknown breakdown category.",
+	"{0} masih punya breakdown yang belum selesai. Perbarui laporan yang ada.": "{0} still has an unresolved breakdown. Update the existing report.",
+	// zod's own English text for a note over 500 characters (the old zodMessage fell back to it)
+	"Terlalu besar: diharapkan string memiliki <=500 karakter": "Too big: expected string to have <=500 characters",
+	"Percakapan unit":                                              "Unit conversation",
+	"Pesan masih kosong":                                           "The message is empty",
+	"Pesan terlalu panjang, maksimal 500 karakter":                 "Message too long, maximum 500 characters",
+	"Masih ada isian template yang belum diganti, contoh {loader}": "Some template fields are not filled in yet, for example {loader}",
 }

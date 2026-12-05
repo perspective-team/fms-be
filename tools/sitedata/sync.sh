@@ -6,6 +6,7 @@
 #
 # Files: exactly what loadSiteConfig (shared/config.ts) and masterFiles.units() (shared/master.ts) read, per
 # profile dir of SITE_PROFILE_DIRS (shared/site-profile.ts): site.json and units.json. Profiles: bka, wbn only.
+# Plus data/master/breakdown-categories.json for the API (internal/master/data).
 # A profile file missing in <ref> is not copied (the old loader then falls back to the bka file; siteconfig.Load does too).
 # Destination: the old path without its leading "data/" (data/master/site.json -> internal/siteconfig/data/master/site.json).
 # Contents come from `git show <ref>:<path>`, never from the old working tree, which can hold another branch.
@@ -36,32 +37,41 @@ names=(site.json units.json)
 
 fail=0
 count=0
+
+# sync_one <old path> <destination file>: copy it, or with --check compare it.
+sync_one() {
+	local src=$1 out=$2
+	if ! git -C "$old" cat-file -e "$ref:$src" 2>/dev/null; then
+		if [ -e "$out" ]; then
+			echo "EXTRA    $src (not in $ref)"
+			fail=1
+		fi
+		return
+	fi
+	count=$((count + 1))
+	if [ "$check" -eq 1 ]; then
+		if [ ! -f "$out" ]; then
+			echo "MISSING  $src"
+			fail=1
+		elif ! git -C "$old" show "$ref:$src" | cmp -s - "$out"; then
+			echo "DIFFERS  $src"
+			fail=1
+		fi
+	else
+		mkdir -p "$(dirname "$out")"
+		git -C "$old" show "$ref:$src" >"$out"
+	fi
+}
+
 for d in "${dirs[@]}"; do
 	for n in "${names[@]}"; do
-		src=$d/$n
-		out=$dest/${src#data/}
-		if ! git -C "$old" cat-file -e "$ref:$src" 2>/dev/null; then
-			if [ -e "$out" ]; then
-				echo "EXTRA    $src (not in $ref)"
-				fail=1
-			fi
-			continue
-		fi
-		count=$((count + 1))
-		if [ "$check" -eq 1 ]; then
-			if [ ! -f "$out" ]; then
-				echo "MISSING  $src"
-				fail=1
-			elif ! git -C "$old" show "$ref:$src" | cmp -s - "$out"; then
-				echo "DIFFERS  $src"
-				fail=1
-			fi
-		else
-			mkdir -p "$(dirname "$out")"
-			git -C "$old" show "$ref:$src" >"$out"
-		fi
+		sync_one "$d/$n" "$dest/${d#data/}/$n"
 	done
 done
+
+# Read by the API, not by the worker: the tablet's breakdown categories (masterFiles.breakdownCategories(); the wbn
+# profile has no copy, so both profiles use this one). Destination is inside the package that embeds it.
+sync_one data/master/breakdown-categories.json "$root/internal/master/data/breakdown-categories.json"
 
 if [ "$fail" -eq 0 ]; then
 	if [ "$check" -eq 1 ]; then
