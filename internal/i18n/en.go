@@ -40,4 +40,13 @@ var en = map[string]string{
 	"Input tidak valid: diharapkan string, diterima null":      "Invalid input: expected string, received null",
 	"Terlalu besar: diharapkan string memiliki <=64 karakter":  "Too big: expected string to have <=64 characters",
 	"Terlalu besar: diharapkan string memiliki <=128 karakter": "Too big: expected string to have <=128 characters",
+
+	// tablet login (Task 8, A:lib/i18n/en.ts:1566, 1758-1768)
+	"Kode unit tidak valid":       "Invalid unit code",
+	"Operator tidak valid":        "Invalid operator",
+	"PIN berupa 4 sampai 6 angka": "PIN must be 4 to 6 digits",
+	"Tablet unit {0}":             "Tablet of unit {0}",
+	"PIN salah. Coba lagi, atau hubungi pengawas kalau lupa PIN.":                 "Wrong PIN. Try again, or contact a supervisor if you forgot it.",
+	"PIN salah, sisa {0} kali.":                                                   "Wrong PIN, {0} tries left.",
+	"PIN salah {0} kali. Tunggu {1} detik lalu coba lagi, atau hubungi pengawas.": "Wrong PIN {0} times. Wait {1} seconds and try again, or contact a supervisor.",
 }

@@ -9,13 +9,16 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/geofence"
 	"github.com/perspective-team/fms-be/internal/health"
 	"github.com/perspective-team/fms-be/internal/live"
+	"github.com/perspective-team/fms-be/internal/operator"
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/sse"
+	"github.com/perspective-team/fms-be/internal/tablet"
 )
 
 // deps is what the route registrations need. Each domain takes the fields it uses.
@@ -38,7 +41,12 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	api.UseMiddleware(sitestate.Middleware(d.site))
 	auth.RegisterRoutes(api, auth.NewHandler(auth.NewService(d.pool, d.rdb), d.store, d.cfg.TrustProxy))
 
-	tablet := auth.RequireTablet(d.store)
-	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), tablet)
-	geofence.RegisterRoutes(api, geofence.NewHandler(d.pool), tablet)
+	// Shared services for every domain.
+	requireTablet := auth.RequireTablet(d.store)
+	breakdowns := breakdown.NewService(d.pool, d.rdb)
+	photos := operator.NewService(d.pool)
+
+	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), requireTablet)
+	geofence.RegisterRoutes(api, geofence.NewHandler(d.pool), requireTablet)
+	tablet.RegisterRoutes(api, tablet.NewHandler(tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos), d.store), requireTablet)
 }
