@@ -34,8 +34,11 @@ const (
 	typeArray     = "array"
 )
 
+// invalidType is zod's invalid_type text. The English one always says "received undefined": the old zodMessage
+// (A:server/http.ts) rendered zod's built-in messages in Indonesian during the parse, and for English re-rendered
+// the finished issue with z.locales.en(), which no longer carries the input.
 func invalidType(expected, received string) reason {
-	return reason{id: fmt.Sprintf(idInvalidType, expected, received), en: fmt.Sprintf(enInvalidType, expected, received)}
+	return reason{id: fmt.Sprintf(idInvalidType, expected, received), en: fmt.Sprintf(enInvalidType, expected, "undefined")}
 }
 
 // parsedType is Zod's name for the JS type of the value Huma reports back (JSON decoded or a raw string).
@@ -143,7 +146,8 @@ var reasonRules = []reasonRule{
 			field: m[1],
 		}
 	}},
-	{regexp.MustCompile(`^expected (string|number|integer|boolean|array|object|null)$`), func(m []string, d *huma.ErrorDetail) reason {
+	// record is never said by Huma; a Resolve reports a z.record field with it
+	{regexp.MustCompile(`^expected (string|number|integer|boolean|array|object|record|null)$`), func(m []string, d *huma.ErrorDetail) reason {
 		expected := m[1]
 		if expected == "integer" {
 			expected = typeNumber

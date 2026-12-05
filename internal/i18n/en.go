@@ -37,7 +37,7 @@ var en = map[string]string{
 	"Username atau password salah. Cek lagi lalu coba masuk.":        "Wrong username or password. Check them, then try again.",
 	// zod's own English text for the loginSchema issues Resolve reports (the old zodMessage fell back to it)
 	"Input tidak valid: diharapkan string, diterima undefined": "Invalid input: expected string, received undefined",
-	"Input tidak valid: diharapkan string, diterima null":      "Invalid input: expected string, received null",
+	"Input tidak valid: diharapkan string, diterima null":      "Invalid input: expected string, received undefined", // re-rendered issue has no input
 	"Terlalu besar: diharapkan string memiliki <=64 karakter":  "Too big: expected string to have <=64 characters",
 	"Terlalu besar: diharapkan string memiliki <=128 karakter": "Too big: expected string to have <=128 characters",
 
