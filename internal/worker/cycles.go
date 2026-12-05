@@ -1,0 +1,230 @@
+package worker
+
+import (
+	"context"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/perspective-team/fms-be/internal/alert"
+	"github.com/perspective-team/fms-be/internal/dbwriter"
+	"github.com/perspective-team/fms-be/internal/detect"
+	"github.com/perspective-team/fms-be/internal/format"
+	"github.com/perspective-team/fms-be/internal/i18n"
+	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/jsmath"
+	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/platform/pgnum"
+	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/sitectx"
+)
+
+const (
+	cycleValid     = "valid"
+	payloadNominal = "nominal"
+	minPathPoints  = 2
+	payloadScale   = 100 // payload is stored with 2 decimals
+)
+
+// CycleEvent is the `cycle` UI event data (W:processor.ts:691 literal order).
+type CycleEvent struct {
+	ID       *int64      `json:"id"`
+	UnitID   string      `json:"unitId"`
+	FleetID  *string     `json:"fleetId"`
+	Material string      `json:"material"`
+	Payload  jsjson.Num  `json:"payload"`
+	Status   string      `json:"status"`
+	TS       jsjson.Time `json:"ts"`
+	Rit      int         `json:"rit"`
+}
+
+// jsDate is `new Date(x)` of a fractional ms value: truncated toward zero.
+func jsDate(ms float64) time.Time { return time.UnixMilli(int64(ms)) }
+
+func jsDatePtr(ms *float64) *time.Time {
+	if ms == nil {
+		return nil
+	}
+	return ptr(jsDate(*ms))
+}
+
+// int32Ptr: the cycle seconds are whole (the detector rounds them); the old driver sent the JS number text.
+func int32Ptr(f *float64) *int32 {
+	if f == nil {
+		return nil
+	}
+	return ptr(int32(*f))
+}
+
+// cycleFleet is the fleet that owns a finished cycle: a truck moved to another fleet mid-cycle stays with the fleet
+// of the loader it was loaded at.
+func (p *Processor) cycleFleet(info sitectx.UnitInfo, c *detect.CycleRecord) (sitectx.FleetInfo, bool) {
+	owns := func(f sitectx.FleetInfo) bool {
+		if truthy(c.LoaderUnitID) {
+			return f.LoaderUnitID == *c.LoaderUnitID
+		}
+		return eqStr(f.LoadGeofenceID, c.LoadGeofenceID)
+	}
+	var current sitectx.FleetInfo
+	hasCurrent := false
+	if info.FleetID != nil {
+		current, hasCurrent = p.sc.Fleets.Get(*info.FleetID)
+	}
+	if hasCurrent && owns(current) {
+		return current, true
+	}
+	var found sitectx.FleetInfo
+	ok := false
+	p.sc.Fleets.Each(func(_ string, f sitectx.FleetInfo) {
+		if !ok && f.IsActive && owns(f) {
+			found, ok = f, true
+		}
+	})
+	if ok {
+		return found, true
+	}
+	return current, hasCurrent
+}
+
+// cycleFleetMaterial: `fleet?.id ?? info.fleetId` and `c.materialCode ?? fleet?.materialCode ?? default`.
+func (p *Processor) cycleFleetMaterial(info sitectx.UnitInfo, c *detect.CycleRecord) (*string, string) {
+	fleet, hasFleet := p.cycleFleet(info, c)
+	fleetID := info.FleetID
+	if hasFleet {
+		fleetID = &fleet.ID
+	}
+	switch {
+	case c.MaterialCode != nil:
+		return fleetID, *c.MaterialCode
+	case hasFleet:
+		return fleetID, fleet.MaterialCode
+	}
+	return fleetID, p.sc.DefaultMaterialCode()
+}
+
+// cyclePayload: the measured payload when there is one (> 0), else the nominal one (always looked up, it warns).
+func (p *Processor) cyclePayload(info sitectx.UnitInfo, c *detect.CycleRecord, material string) (float64, string) {
+	nominal := p.sc.PayloadFor(info.ModelID, material, p.log)
+	if c.MeasuredPayload == nil || *c.MeasuredPayload <= 0 {
+		return nominal, payloadNominal
+	}
+	if info.Specs.PayloadSource == "" {
+		return *c.MeasuredPayload, payloadNominal
+	}
+	return *c.MeasuredPayload, info.Specs.PayloadSource
+}
+
+// handleCycle books a finished cycle (W:processor.ts:644).
+func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
+	info, ok := p.sc.Units.Get(u.ID)
+	if !ok {
+		return
+	}
+	fleetID, material := p.cycleFleetMaterial(info, c)
+	payload, source := p.cyclePayload(info, c, material)
+	s := p.shiftAt(c.DumpEndAt)
+	key := shiftKey(s)
+	if c.Status == cycleValid {
+		if p.dispatch != nil {
+			p.dispatch.OnCycle(u.ID, fleetID, c.DumpEndAt)
+		}
+		if u.RitShiftKey != key {
+			u.RitShiftKey, u.Rit = key, 0
+		}
+		u.Rit++
+	}
+	arg := cycleRow{
+		UnitID: u.ID, OperatorID: p.operatorFor(u.ID, c.DumpEndAt), LoaderUnitID: c.LoaderUnitID, FleetID: fleetID,
+		MaterialCode: material, LoadGeofenceID: c.LoadGeofenceID, DumpGeofenceID: c.DumpGeofenceID,
+		ShiftDate: pgnum.Date(s.ShiftDate), ShiftCode: string(s.Code), QueueLoadAt: jsDatePtr(c.QueueLoadAt),
+		LoadStartAt: jsDatePtr(c.LoadStartAt), LoadEndAt: time.UnixMilli(c.LoadEndAt),
+		DumpArriveAt: jsDatePtr(c.DumpArriveAt), DumpEndAt: time.UnixMilli(c.DumpEndAt),
+		QueueLoadS: int32Ptr(c.QueueLoadS), LoadS: int32Ptr(c.LoadS), HaulS: int32Ptr(c.HaulS),
+		QueueDumpS: int32Ptr(c.QueueDumpS), DumpS: int32Ptr(c.DumpS),
+		Payload: jsmath.Round(float64(payload*payloadScale)) / payloadScale, PayloadSource: source,
+		DistanceLoadedM: ptr(int32(c.DistanceLoadedM)), Status: c.Status, SuspectReason: c.SuspectReason,
+	}
+	if c.DumpStartAt != nil {
+		arg.DumpStartAt = ptr(time.UnixMilli(*c.DumpStartAt))
+	}
+	valid := c.Status == cycleValid
+	p.w.Enqueue("cycle", func(ctx context.Context, db dbwriter.DB) error {
+		id, ok, err := insertCycle(ctx, db, arg)
+		if err != nil || !ok {
+			return err // !ok: a replayed batch, this cycle is already booked (#5)
+		}
+		if valid {
+			u.LastCycleID = &id
+		} else {
+			u.LastCycleID = nil
+		}
+		p.publishAfterCommit(ctx, realtime.Event{Type: "cycle", Data: CycleEvent{
+			ID: &id, UnitID: u.ID, FleetID: fleetID, Material: material, Payload: jsjson.Num(payload), Status: c.Status,
+			TS: jsjson.TimeMs(ts), Rit: u.Rit, // rit as it is when the job runs, like the old closure
+		}}, u.ID)
+		return nil
+	})
+}
+
+// closeCycle closes the previous cycle when the truck reaches a load area again; the cycle id is the one known
+// when the job runs (the cycle insert before it sets it).
+func (p *Processor) closeCycle(u *LiveUnit, c detect.CycleClose) {
+	p.w.Enqueue("cycle-close", func(ctx context.Context, db dbwriter.DB) error {
+		if u.LastCycleID == nil || *u.LastCycleID == 0 {
+			return nil
+		}
+		return closeCycle(ctx, db, *u.LastCycleID, jsDate(c.CycleEndAt), int32(c.ReturnS), int32(c.TotalS),
+			int32(c.DistanceEmptyM))
+	})
+}
+
+// handleOverspeed writes the overspeed event and its alert (W:processor.ts:707).
+func (p *Processor) handleOverspeed(u *LiveUnit, ev detect.OverspeedEvent) {
+	label := p.sc.Locator.Describe(ev.Peak.Lon, ev.Peak.Lat).Label
+	opID := p.operatorFor(u.ID, ev.StartedAt)
+	var path *string
+	if len(ev.Path) >= minPathPoints {
+		pts := make([]string, len(ev.Path))
+		for i, pt := range ev.Path {
+			pts[i] = jsNumber(pt[0]) + " " + jsNumber(pt[1])
+		}
+		path = ptr("LINESTRING(" + strings.Join(pts, ",") + ")")
+	}
+	arg := overspeedRow{
+		UnitID: u.ID, OperatorID: opID, StartedAt: time.UnixMilli(ev.StartedAt), EndedAt: ptr(time.UnixMilli(ev.EndedAt)),
+		DurationS: ptr(int32(ev.DurationS)), MaxSpeedKmh: jsNumber(ev.MaxSpeedKmh), AvgSpeedKmh: jsNumber(ev.AvgSpeedKmh),
+		SpeedLimitKmh: int16(ev.SpeedLimitKmh), Severity: string(ev.Severity), ZoneRef: ev.ZoneRef, LocationLabel: &label,
+		Lon: ev.Peak.Lon, Lat: ev.Peak.Lat, Path: path,
+	}
+	severity := sevWarning
+	if ev.Severity == mining.SeverityCritical {
+		severity = sevCritical
+	}
+	unitID := u.ID
+	p.w.Enqueue("overspeed", func(ctx context.Context, db dbwriter.DB) error {
+		id, ok, err := insertOverspeed(ctx, db, arg)
+		if err != nil || !ok {
+			return err // !ok: a replayed batch, event and alert exist (#5)
+		}
+		a, err := alert.Insert(ctx, db, alert.New{
+			Type: "overspeed", Severity: severity, UnitID: &unitID, RefTable: ptr("overspeed_event"), RefID: &id,
+			Title: "Overspeed " + unitID + ": " + format.Speed(i18n.LocaleID, ev.MaxSpeedKmh) + " di batas " +
+				jsNumber(ev.SpeedLimitKmh),
+			Message: ptr("Tingkat " + strings.ToLower(mining.OverspeedLabel[ev.Severity]) + ", " +
+				strconv.FormatFloat(ev.DurationS, 'f', -1, 64) + " detik di atas batas."),
+			LocationLabel: &label, Lon: ptr(ev.Peak.Lon), Lat: ptr(ev.Peak.Lat),
+			TargetRoles: p.sc.Cfg.Rules.Overspeed.NotifyRoles, CreatedAt: time.UnixMilli(ev.EndedAt),
+			Payload: marshalPayload(struct {
+				Severity    string     `json:"severity"`
+				MaxSpeedKmh jsjson.Num `json:"maxSpeedKmh"`
+				LimitKmh    jsjson.Num `json:"limitKmh"`
+				OperatorID  *string    `json:"operatorId"`
+			}{string(ev.Severity), jsjson.Num(ev.MaxSpeedKmh), jsjson.Num(ev.SpeedLimitKmh), opID}),
+		})
+		if err != nil {
+			return err
+		}
+		p.publishAfterCommit(ctx, realtime.Event{Type: "alert", Data: a}, unitID)
+		return nil
+	})
+}

@@ -1,0 +1,186 @@
+{
+  "meta": {
+    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "node": "v24.22.1",
+    "icu": "78.3"
+  },
+  "fixtures": {},
+  "cases": [
+    {
+      "fn": "value",
+      "name": "StreamTelemetryRaw",
+      "in": {
+        "name": "StreamTelemetryRaw"
+      },
+      "out": "tlm:raw"
+    },
+    {
+      "fn": "value",
+      "name": "StreamOps",
+      "in": {
+        "name": "StreamOps"
+      },
+      "out": "evt:ops"
+    },
+    {
+      "fn": "value",
+      "name": "StreamMaxLenTelemetryRaw",
+      "in": {
+        "name": "StreamMaxLenTelemetryRaw"
+      },
+      "out": 500000
+    },
+    {
+      "fn": "value",
+      "name": "StreamMaxLenOps",
+      "in": {
+        "name": "StreamMaxLenOps"
+      },
+      "out": 200000
+    },
+    {
+      "fn": "value",
+      "name": "GroupWorker",
+      "in": {
+        "name": "GroupWorker"
+      },
+      "out": "worker"
+    },
+    {
+      "fn": "value",
+      "name": "StreamDataField",
+      "in": {
+        "name": "StreamDataField"
+      },
+      "out": "d"
+    },
+    {
+      "fn": "value",
+      "name": "ChannelSimCommand",
+      "in": {
+        "name": "ChannelSimCommand"
+      },
+      "out": "cmd:sim"
+    },
+    {
+      "fn": "value",
+      "name": "ChannelWorkerCommand",
+      "in": {
+        "name": "ChannelWorkerCommand"
+      },
+      "out": "cmd:worker"
+    },
+    {
+      "fn": "value",
+      "name": "ChannelUIEvents",
+      "in": {
+        "name": "ChannelUIEvents"
+      },
+      "out": "ui:events"
+    },
+    {
+      "fn": "value",
+      "name": "ChannelUIUnit",
+      "in": {
+        "name": "ChannelUIUnit"
+      },
+      "out": "ui:unit:DT-01"
+    },
+    {
+      "fn": "value",
+      "name": "KeyLiveUnit",
+      "in": {
+        "name": "KeyLiveUnit"
+      },
+      "out": "live:unit:DT-01"
+    },
+    {
+      "fn": "value",
+      "name": "KeyLiveSnapshot",
+      "in": {
+        "name": "KeyLiveSnapshot"
+      },
+      "out": "live:snapshot"
+    },
+    {
+      "fn": "value",
+      "name": "KeyLiveKpiShift",
+      "in": {
+        "name": "KeyLiveKpiShift"
+      },
+      "out": "live:kpi:shift"
+    },
+    {
+      "fn": "value",
+      "name": "KeySimClock",
+      "in": {
+        "name": "KeySimClock"
+      },
+      "out": "sim:clock"
+    },
+    {
+      "fn": "value",
+      "name": "KeySimState",
+      "in": {
+        "name": "KeySimState"
+      },
+      "out": "sim:state"
+    },
+    {
+      "fn": "value",
+      "name": "KeyWorkerState",
+      "in": {
+        "name": "KeyWorkerState"
+      },
+      "out": "worker:state"
+    },
+    {
+      "fn": "value",
+      "name": "KeyTabletSeen",
+      "in": {
+        "name": "KeyTabletSeen"
+      },
+      "out": "tablet:seen:12"
+    },
+    {
+      "fn": "value",
+      "name": "KeyTabletPinFails",
+      "in": {
+        "name": "KeyTabletPinFails"
+      },
+      "out": "tablet:pin_fail:DT-01"
+    },
+    {
+      "fn": "value",
+      "name": "KeyAccessVersion",
+      "in": {
+        "name": "KeyAccessVersion"
+      },
+      "out": "access:version"
+    },
+    {
+      "fn": "value",
+      "name": "KeyShiftSchedule",
+      "in": {
+        "name": "KeyShiftSchedule"
+      },
+      "out": "shift:schedule"
+    },
+    {
+      "fn": "value",
+      "name": "KeyShiftScheduleVersion",
+      "in": {
+        "name": "KeyShiftScheduleVersion"
+      },
+      "out": "shift:schedule:version"
+    },
+    {
+      "fn": "value",
+      "name": "KeySiteProfileJob",
+      "in": {
+        "name": "KeySiteProfileJob"
+      },
+      "out": "site_profile:job"
+    }
+  ]
+}

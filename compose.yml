@@ -1,0 +1,59 @@
+name: fms-be
+
+services:
+  db:
+    image: timescale/timescaledb-ha:pg18.7-ts2.32.2
+    environment:
+      POSTGRES_USER: fms
+      POSTGRES_PASSWORD: fms_dev_pw
+      POSTGRES_DB: fms
+    ports:
+      - "127.0.0.1:${DB_PORT:-5442}:5432"
+    volumes:
+      - dbdata:/home/postgres/pgdata
+      - ./infra/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fms -d fms"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8.4-alpine
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6390}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Worker replay (cmd/replay): one Redis per side, because pub/sub is not scoped by database number.
+  # Start only these two: make replay-up (a bare `--profile replay up` also ups db and redis, and from a worktree recreates them)
+  redis-replay-old:
+    image: redis:8.4-alpine
+    profiles: [replay]
+    ports:
+      - "127.0.0.1:${REPLAY_OLD_REDIS_PORT:-6391}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis-replay-new:
+    image: redis:8.4-alpine
+    profiles: [replay]
+    ports:
+      - "127.0.0.1:${REPLAY_NEW_REDIS_PORT:-6392}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  dbdata:
+  redisdata:

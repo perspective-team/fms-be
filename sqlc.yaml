@@ -1,0 +1,29 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: db/migrations
+    queries: db/queries
+    gen:
+      go:
+        package: dbgen
+        out: internal/dbgen
+        sql_package: pgx/v5
+        emit_pointers_for_null_types: true
+        overrides:
+          # Why each type is mapped: internal/platform/pgnum and docs/ (old driver returned real as shortest text, date as a string).
+          # Holds -infinity, which time.Time cannot. Only a direct select of this column gets pgtype.Timestamptz:
+          # any expression or view over it is a plain timestamptz (time.Time), so cast it or handle -infinity in SQL.
+          - column: shift_schedule.effective_from
+            go_type: { import: github.com/jackc/pgx/v5/pgtype, type: Timestamptz }
+          - { db_type: pg_catalog.numeric, go_type: float64 }
+          - { db_type: pg_catalog.numeric, nullable: true, go_type: { type: float64, pointer: true } }
+          - { db_type: pg_catalog.float4, go_type: { import: github.com/perspective-team/fms-be/internal/platform/pgnum, type: Real } }
+          - { db_type: pg_catalog.float4, nullable: true, go_type: { import: github.com/perspective-team/fms-be/internal/platform/pgnum, type: Real, pointer: true } }
+          - { db_type: date, go_type: { import: github.com/perspective-team/fms-be/internal/platform/pgnum, type: Date } }
+          - { db_type: date, nullable: true, go_type: { import: github.com/perspective-team/fms-be/internal/platform/pgnum, type: Date, pointer: true } }
+          - { db_type: timestamptz, go_type: { import: time, type: Time } }
+          - { db_type: timestamptz, nullable: true, go_type: { import: time, type: Time, pointer: true } }
+          - { db_type: uuid, go_type: { import: uuid, type: UUID } }
+          - { db_type: uuid, nullable: true, go_type: { import: uuid, type: UUID, pointer: true } }
+          - { db_type: jsonb, go_type: { import: encoding/json, type: RawMessage } }
+          - { db_type: jsonb, nullable: true, go_type: { import: encoding/json, type: RawMessage } }

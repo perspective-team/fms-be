@@ -1,0 +1,19 @@
+# Hot reload for `make dev` (air, version pinned in tools/go.mod). Environment comes from .env through make.
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "go build -o ./tmp/api ./cmd/api"
+  bin = "./tmp/api"
+  # sql is watched because the migrations are embedded into the binary.
+  include_ext = ["go", "sql"]
+  exclude_dir = ["tmp", "bin", "tools", "docs", "parity", ".git", ".superpowers"]
+  exclude_regex = ["_test\\.go$"]
+  delay = 300
+  stop_on_error = true
+  send_interrupt = true
+  # api shuts down on SIGINT; this is the SIGKILL backstop when it hangs. Shorter than SHUTDOWN_TIMEOUT on purpose: in dev a hung drain should not block a reload.
+  kill_delay = "5s"
+
+[log]
+  time = false

@@ -1,0 +1,62 @@
+// Package config loads per-server settings from environment variables.
+package config
+
+import (
+	"fmt"
+	"slices"
+	"time"
+	_ "time/tzdata" // embedded zone database, so SITE_TZ works on minimal images
+
+	"github.com/caarlos0/env/v11"
+)
+
+var logLevels = []string{"debug", "info", "warn", "error"}
+
+// Config holds the per-server settings. Business rules live in site_setting, not here.
+type Config struct {
+	HTTPAddr        string        `env:"HTTP_ADDR" envDefault:":4000"`
+	DatabaseURL     string        `env:"DATABASE_URL,required,notEmpty"`
+	RedisURL        string        `env:"REDIS_URL,required,notEmpty"`
+	SiteTZ          string        `env:"SITE_TZ" envDefault:"Asia/Makassar"`
+	LogLevel        string        `env:"LOG_LEVEL" envDefault:"info"`
+	ShutdownTimeout time.Duration `env:"SHUTDOWN_TIMEOUT" envDefault:"15s"`
+
+	// Worker settings (W:config.ts): telemetry kept this many days (1 to 90), one trail point per unit every N
+	// seconds (1 to 60), the stream consumer name, and how often a standby worker tries the advisory lock again.
+	TelemetryRetentionDays int           `env:"TELEMETRY_RETENTION_DAYS" envDefault:"3"`
+	TelemetrySaveIntervalS int           `env:"TELEMETRY_SAVE_INTERVAL_S" envDefault:"5"`
+	WorkerConsumer         string        `env:"WORKER_CONSUMER" envDefault:"worker-1"`
+	WorkerLockRetry        time.Duration `env:"WORKER_LOCK_RETRY" envDefault:"5s"`
+}
+
+const (
+	maxRetentionDays = 90
+	maxSaveIntervalS = 60
+)
+
+// Load reads and validates the settings from the process environment.
+func Load() (Config, error) {
+	cfg, err := env.ParseAs[Config]()
+	if err != nil {
+		return Config{}, fmt.Errorf("config: %w", err)
+	}
+	if _, err := time.LoadLocation(cfg.SiteTZ); err != nil {
+		return Config{}, fmt.Errorf("config: SITE_TZ %q is not a valid time zone: %w", cfg.SiteTZ, err)
+	}
+	if !slices.Contains(logLevels, cfg.LogLevel) {
+		return Config{}, fmt.Errorf("config: LOG_LEVEL %q must be one of %v", cfg.LogLevel, logLevels)
+	}
+	if cfg.ShutdownTimeout <= 0 {
+		return Config{}, fmt.Errorf("config: SHUTDOWN_TIMEOUT %v must be greater than zero", cfg.ShutdownTimeout)
+	}
+	if cfg.TelemetryRetentionDays < 1 || cfg.TelemetryRetentionDays > maxRetentionDays {
+		return Config{}, fmt.Errorf("config: TELEMETRY_RETENTION_DAYS %d must be 1 to %d", cfg.TelemetryRetentionDays, maxRetentionDays)
+	}
+	if cfg.TelemetrySaveIntervalS < 1 || cfg.TelemetrySaveIntervalS > maxSaveIntervalS {
+		return Config{}, fmt.Errorf("config: TELEMETRY_SAVE_INTERVAL_S %d must be 1 to %d", cfg.TelemetrySaveIntervalS, maxSaveIntervalS)
+	}
+	if cfg.WorkerLockRetry <= 0 {
+		return Config{}, fmt.Errorf("config: WORKER_LOCK_RETRY %v must be greater than zero", cfg.WorkerLockRetry)
+	}
+	return cfg, nil
+}

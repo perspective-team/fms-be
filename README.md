@@ -1,0 +1,166 @@
+# fms-be
+
+Backend Perspective FMS (sistem manajemen armada tambang), ditulis ulang dalam Go. Tujuannya satu: berperilaku persis sama dengan backend `perspective-fms` yang sekarang (Next.js), supaya web `fms-fe` dan aplikasi tablet Android bisa memakainya.
+
+Keputusan desain ada di `docs/DESIGN.md`. Posisi kerja terakhir ada di `docs/PROGRESS.md`.
+
+## Yang harus ada dulu
+
+- Docker Desktop (untuk Postgres dan Redis)
+- Go 1.21 atau lebih baru (proyek ini memakai Go 1.27; Go akan mengunduh versi yang pas sendiri)
+
+## Cara pakai
+
+Perintah di bawah dijalankan di MacBook, di folder repo ini. Daftar lengkap target `make` ada di `CLAUDE.md`.
+
+```bash
+make setup
+```
+
+Cukup sekali setelah clone. Langkahnya: cek Go dan Docker, buat `.env` dari `.env.example` (kalau sudah ada tidak ditimpa), unduh library, siapkan alat bantu, pasang git hook, nyalakan Postgres dan Redis, migrasi database, lalu isi data awal profil `bka` kalau database masih kosong (`fmsctl seed --if-empty`). Aman diulang: database yang sudah berisi tidak disentuh. Kalau Docker belum jalan, setup berhenti dengan pesan `Docker belum jalan`: buka Docker Desktop, tunggu sampai siap, ulangi.
+
+```bash
+make dev
+```
+
+Nyalakan Postgres dan Redis, migrasi, jalankan worker di latar belakang, lalu jalankan API dengan hot reload (otomatis build ulang kalau kode atau SQL berubah). Worker tidak ikut hot reload: kalau kode worker berubah, hentikan `make dev` dan jalankan lagi. Cek: `curl localhost:4000/api/health`. Berhenti dengan Ctrl-C (worker ikut berhenti); container tetap hidup, matikan dengan `make down`. Mau worker saja: `make worker`. Worker membaca data dari simulator lewat Redis; satu worker saja yang aktif, worker kedua menunggu sebagai cadangan.
+
+```bash
+make infra
+```
+
+Nyalakan Postgres (127.0.0.1:5442) dan Redis (127.0.0.1:6390) di Docker saja. Port ini sengaja beda dari demo lama (5433 dan 6380); ubah lewat `DB_PORT` dan `REDIS_PORT` di `.env`. `make down` mematikannya, data tetap aman.
+
+```bash
+make migrate
+```
+
+Jalankan migrasi database (`DATABASE_URL` dari `.env`). Aman diulang, yang sudah jalan dilewati. Cek status: `go run ./cmd/fmsctl migrate status`.
+
+```bash
+make migrate-new name=tambah_sesuatu
+```
+
+Bikin file migrasi baru di `db/migrations/`. Jangan edit migrasi yang sudah ada.
+
+```bash
+make seed
+make seed PROFILE=wbn
+```
+
+Isi database dari fixture (`db/fixtures/bka.sql.gz` atau `wbn.sql.gz`, data site tambang dan histori 30 hari). **Data lama di semua tabel itu hilang** (termasuk `telemetry`). Tanpa `PROFILE` dipakai profil yang tersimpan di database, kalau belum ada `bka`. Semua tanggal digeser kelipatan hari penuh supaya data terbaru jatuh di hari ini. Isi `DEVELOPER_PASSWORD` di `.env` (minimal 12 karakter) kalau mau akun `developer` ikut dibuat; kalau kosong dilewati dengan pesan. Yang tidak boleh: `make seed` ke database yang sedang dipakai api, karena `TRUNCATE` menahan semua query sampai selesai. Hanya mengisi kalau kosong: `go run ./cmd/fmsctl seed --if-empty` (itu yang dipakai `make setup`). Seed menolak database di komputer lain (host selain `127.0.0.1`, `localhost`, `::1`, `db`) kecuali ditambah `--yes`, dan menolak fixture yang profil di headernya beda dengan yang diminta.
+
+```bash
+make reset
+```
+
+Kosongkan database di `DATABASE_URL`, migrasi lagi, lalu seed lagi (`make seed`). Data di database itu hilang. Hanya mau jalan untuk host `127.0.0.1` atau `localhost`.
+
+```bash
+make gen
+make gen-check
+```
+
+`make gen` membuat ulang kode Go dari query SQL di `db/queries` (sqlc, hasilnya di `internal/dbgen`, jangan diedit tangan). `make gen-check` gagal kalau kode itu belum di-generate; sudah ikut `make check` dan CI. `make fma-check` membangun kode untuk arm64 dan gagal kalau ada instruksi gabungan kali-tambah (hasil hitungan bisa beda bit dengan JS); juga ikut `make check` dan CI.
+
+```bash
+make check
+```
+
+Cek format, lint, tes, dan celah keamanan. Harus hijau sebelum commit. Git hook yang dipasang `make setup` menjalankan cek format dan lint otomatis sebelum commit, dan menolak pesan commit yang bukan bentuk `tipe(scope): pesan` (pesan `Merge ...`, `Revert "...`, `fixup!` dan `squash!` tetap boleh) atau yang memuat atribusi Claude.
+
+## Fixture seed dan test vector (jarang dipakai)
+
+Tiga script ini membaca repo lama `perspective-fms` (hanya baca, tidak mengubah). `seeddump.sh` dan `vectors/run.sh` butuh **Node 24** (dan `pnpm install` yang sudah jalan di repo lama); `sitedata/sync.sh` hanya butuh git, tanpa Node. Dijalankan di MacBook, di folder repo ini; repo lama harus bersih dan sama dengan branch `dev` untuk bagian yang dipakai.
+
+```bash
+tools/seeddump/seeddump.sh /path/ke/perspective-fms bka
+tools/seeddump/seeddump.sh /path/ke/perspective-fms wbn
+```
+
+Membuat ulang `db/fixtures/<profil>.sql.gz` dengan menjalankan seed TypeScript lama di database sementara (`fms_seeddump_<profil>`, dibuang sesudahnya) di Postgres milik fms-be, jadi `make infra` harus sudah jalan. Dipakai kalau seed lama berubah. Argumen ketiga opsional: ref git repo lama (bawaan `dev`).
+
+```bash
+tools/vectors/run.sh /path/ke/perspective-fms mining
+```
+
+Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada: `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`, `channels`, `detectors`, `jsjson`, `interpreter`, `dispatch`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
+
+```bash
+tools/sitedata/sync.sh /path/ke/perspective-fms
+tools/sitedata/sync.sh /path/ke/perspective-fms --check
+```
+
+Menyalin `site.json` dan `units.json` untuk master (bka) dan `profiles/wbn` dari repo lama ke `internal/siteconfig/data`, lewat `git show <ref>:<path>` (bawaan `dev`). Dengan `--check` tidak ada yang disalin; script keluar dengan kode 1 kalau ada file yang beda. Jalankan kalau data site di repo lama berubah, sebelum membuat ulang vector `siteconfig`.
+
+```bash
+tools/replay/record.sh /path/ke/perspective-fms bka
+tools/replay/record.sh /path/ke/perspective-fms wbn --hours 2
+```
+
+Merekam satu shift simulasi dari repo lama (lewat `git archive dev`, repo lama tidak diubah, butuh Node 24) ke `testdata/replay/`. Rekaman ini kunci jawaban tes worker. Tiga file di atas 25 MB tidak masuk git; nanti diunduh dari GitHub release `replay-2026-12-03` (belum dipublikasikan), lalu cek dengan `shasum -a 256 -c <file>.sha256` di folder itu. Format: `testdata/replay/README.md`.
+
+## Replay worker
+
+Tes utama worker: satu shift simulasi yang sudah direkam dimasukkan ke worker TypeScript lama dan ke worker Go dengan jam yang dikendalikan, lalu isi database (20 tabel), 8 jenis event, dan key Redis keduanya dibandingkan. Kalau ada beda, harus nol, atau tercatat sebagai beda yang disetujui. Dijalankan di MacBook, di folder repo ini. Butuh repo lama di `../perspective-fms` dan **Node 24**, tapi hanya untuk merekam dan untuk sisi worker lama; sisi Go dan perbandingannya tidak butuh Node.
+
+```bash
+make replay-up
+```
+
+Nyalakan dua Redis khusus replay: `127.0.0.1:6391` (worker lama) dan `127.0.0.1:6392` (worker Go). Ubah port lewat `REPLAY_OLD_REDIS_PORT` dan `REPLAY_NEW_REDIS_PORT`. Jangan pakai `docker compose --profile replay up` polos: dari folder lain itu ikut membuat ulang Postgres dan Redis utama.
+
+```bash
+make replay
+make replay UNTIL=2026-11-04T23:00:00Z
+```
+
+Jalankan sisi lama, sisi Go, lalu bandingkan; laporan di `parity/out/replay/report.md`. Satu shift bka penuh sekitar 2 jam per sisi, wbn 2 jam sekitar 2 jam di sisi lama dan 22 menit di sisi Go, `UNTIL` memotongnya (jam rekaman asli). Tiap tick menulis satu baris progres ke stderr. Kalau berhenti, pesan error menyebut tunggu mana yang gagal dan status worker; `unexpected EOF` dengan `worker: masih jalan` berarti koneksi ke Postgres/Redis Docker putus, bukan worker lama mati (cek `docker ps`, lalu ulangi). Pakai database sementara `fms_replay_old` dan `fms_replay_new` di Postgres compose, dan menolak host selain komputer ini. Rekaman besar diunduh dulu dengan `make replay-data` (butuh `gh`; release `replay-2026-12-03` belum dipublikasikan, jadi sekarang salinannya hanya di komputer Abel). Worker lama dijalankan dari salinan `git archive dev` repo lama, repo itu tidak diubah.
+
+```bash
+make replay-golden
+```
+
+Hasil worker lama untuk 2 jam pertama bka, di-gzip ke `testdata/replay/golden/`, supaya CI (job `worker-replay`) cukup menjalankan worker Go tanpa Node. Dibuat ulang kalau rekaman atau data awal bka berubah.
+
+Beda yang diizinkan ada di `parity/worker-allow.yaml`. Tiap baris wajib punya alasan dan persetujuan Abel. Sekarang isinya dua kolom yang diisi `now()` oleh database (`audit_log.ts`, `dispatch_order.created_at`). Tes crash: tambahkan `--crash-after-flush 100` ke `go run ./cmd/replay run --side new ...`; worker Go dimatikan sesudah menulis batch ke-100 dan sebelum konfirmasi, dinyalakan lagi, lalu hasilnya dibandingkan dengan jalan biasa. Beda yang wajar dicatat di `docs/PROGRESS.md`.
+
+## Catatan `.env`
+
+- Makefile membaca `.env` sebagai sintaks Make. Tulis `KEY=VALUE` saja: tanpa tanda kutip, tanpa `$` atau `#` di dalam nilai.
+- `make test` dan `make check` berhenti dengan pesan kalau `TEST_DATABASE_URL` atau `TEST_REDIS_URL` kosong, supaya tes database tidak diam-diam dilewati. Nyalakan infra dulu dengan `make infra`.
+- Database `fms_test` hanya dibuat otomatis pada volume Docker yang baru (pertama kali `make infra`). Kalau volume sudah ada dari sebelumnya dan tes bilang database `fms_test` tidak ada, buat sendiri:
+
+```bash
+docker compose exec -T db psql -U fms -d postgres -c "CREATE DATABASE fms_test OWNER fms"
+```
+
+## Cek clone baru
+
+Setelah `make infra` jalan dan perubahan sudah di-commit:
+
+```bash
+scripts/setup-check.sh
+```
+
+Script meng-clone commit terakhir ke folder sementara, lalu memastikan `make setup` berhenti dengan pesan jelas saat Docker mati (disimulasikan, Docker tidak dimatikan), lulus saat Docker nyala, dan tidak menimpa `.env` yang sudah ada. Postgres dan Redis yang sedang jalan dipakai ulang, tidak membuat stack kedua.
+
+## Image Docker dan CI
+
+```bash
+docker build --build-arg COMMIT=$(git rev-parse --short HEAD) -t fms-be:dev .
+docker run --rm fms-be:dev /app/fmsctl
+```
+
+Image berisi dua program: `/app/api` (bawaan) dan `/app/fmsctl`. Tanpa shell, jalan sebagai user `nonroot`, membawa `/app/db/fixtures` (kerja di `/app`, jadi `/app/fmsctl seed` menemukan fixture). Contoh migrasi dari image: `docker run --rm -e DATABASE_URL=... fms-be:dev /app/fmsctl migrate up`.
+
+Catatan deploy worker:
+
+- `DATABASE_URL` worker harus sambungan langsung ke Postgres atau lewat PgBouncer mode session. Worker memegang kunci advisory per sesi (supaya cuma satu worker yang jalan); di PgBouncer mode transaction kunci itu bisa pindah sambungan dan lepas diam-diam.
+- Setelah ganti profil site, worker keluar dengan kode 0 dan mengandalkan Docker untuk menyalakannya lagi. Pakai `restart: unless-stopped` atau `always`, jangan `on-failure` (kode 0 tidak dianggap gagal, worker tidak nyala lagi).
+
+CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): cek format dan lint, tes dengan `-race`, govulncheck, uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
+
+## Aturan kerja
+
+Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai, review akhir bersih; buktinya di `docs/PROGRESS.md`. Fase 3 (worker dan detektor) sudah selesai ditulis dan dites; gerbang terakhirnya (replay shift penuh, CI) dicatat di `docs/PROGRESS.md`. Berikutnya Fase 4 (auth, SSE, tablet).

@@ -1,0 +1,7636 @@
+{
+  "meta": {
+    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "node": "v24.22.1",
+    "icu": "78.3"
+  },
+  "fixtures": {},
+  "cases": [
+    {
+      "fn": "round",
+      "name": "gen round 0.5",
+      "in": {
+        "x": 0.5
+      },
+      "out": 1
+    },
+    {
+      "fn": "round",
+      "name": "gen round 1.5",
+      "in": {
+        "x": 1.5
+      },
+      "out": 2
+    },
+    {
+      "fn": "round",
+      "name": "gen round 2.5",
+      "in": {
+        "x": 2.5
+      },
+      "out": 3
+    },
+    {
+      "fn": "round",
+      "name": "gen round -0.5",
+      "in": {
+        "x": -0.5
+      },
+      "out": "-0"
+    },
+    {
+      "fn": "round",
+      "name": "gen round -1.5",
+      "in": {
+        "x": -1.5
+      },
+      "out": -1
+    },
+    {
+      "fn": "round",
+      "name": "gen round -2.5",
+      "in": {
+        "x": -2.5
+      },
+      "out": -2
+    },
+    {
+      "fn": "round",
+      "name": "gen round 0.49999999999999994",
+      "in": {
+        "x": 0.49999999999999994
+      },
+      "out": 0
+    },
+    {
+      "fn": "round",
+      "name": "gen round -0.49999999999999994",
+      "in": {
+        "x": -0.49999999999999994
+      },
+      "out": "-0"
+    },
+    {
+      "fn": "round",
+      "name": "gen round 4503599627370495.5",
+      "in": {
+        "x": 4503599627370495.5
+      },
+      "out": 4503599627370496
+    },
+    {
+      "fn": "round",
+      "name": "gen round -0",
+      "in": {
+        "x": "-0"
+      },
+      "out": "-0"
+    },
+    {
+      "fn": "round",
+      "name": "gen round -0.4",
+      "in": {
+        "x": -0.4
+      },
+      "out": "-0"
+    },
+    {
+      "fn": "round",
+      "name": "gen round 1e+300",
+      "in": {
+        "x": 1e+300
+      },
+      "out": 1e+300
+    },
+    {
+      "fn": "round",
+      "name": "gen round NaN",
+      "in": {
+        "x": "NaN"
+      },
+      "out": "NaN"
+    },
+    {
+      "fn": "round",
+      "name": "gen round Infinity",
+      "in": {
+        "x": "Infinity"
+      },
+      "out": "Infinity"
+    },
+    {
+      "fn": "round",
+      "name": "gen round -Infinity",
+      "in": {
+        "x": "-Infinity"
+      },
+      "out": "-Infinity"
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #0 5.05 10",
+      "in": {
+        "a": 5.05,
+        "b": 10
+      },
+      "out": 51
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #1 1.005 1000",
+      "in": {
+        "a": 1.005,
+        "b": 1000
+      },
+      "out": 1005
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #2 2.675 100",
+      "in": {
+        "a": 2.675,
+        "b": 100
+      },
+      "out": 268
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #3 1.015 100",
+      "in": {
+        "a": 1.015,
+        "b": 100
+      },
+      "out": 101
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #4 8.345 100",
+      "in": {
+        "a": 8.345,
+        "b": 100
+      },
+      "out": 835
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #5 0.285 100",
+      "in": {
+        "a": 0.285,
+        "b": 100
+      },
+      "out": 28
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #6 4.35 100",
+      "in": {
+        "a": 4.35,
+        "b": 100
+      },
+      "out": 435
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #7 1.45 10",
+      "in": {
+        "a": 1.45,
+        "b": 10
+      },
+      "out": 15
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #8 2.5 2",
+      "in": {
+        "a": 2.5,
+        "b": 2
+      },
+      "out": 5
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #9 -5.05 10",
+      "in": {
+        "a": -5.05,
+        "b": 10
+      },
+      "out": -50
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #10 -1.005 1000",
+      "in": {
+        "a": -1.005,
+        "b": 1000
+      },
+      "out": -1005
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #11 12.345 100",
+      "in": {
+        "a": 12.345,
+        "b": 100
+      },
+      "out": 1235
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #12 1.17 10",
+      "in": {
+        "a": 1.17,
+        "b": 10
+      },
+      "out": 12
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #13 6.196 100",
+      "in": {
+        "a": 6.196,
+        "b": 100
+      },
+      "out": 620
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #14 97.691 1000",
+      "in": {
+        "a": 97.691,
+        "b": 1000
+      },
+      "out": 97691
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #15 69.903 10",
+      "in": {
+        "a": 69.903,
+        "b": 10
+      },
+      "out": 699
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #16 52.145 100",
+      "in": {
+        "a": 52.145,
+        "b": 100
+      },
+      "out": 5215
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #17 40.552 1000",
+      "in": {
+        "a": 40.552,
+        "b": 1000
+      },
+      "out": 40552
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #18 46.623 10",
+      "in": {
+        "a": 46.623,
+        "b": 10
+      },
+      "out": 466
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #19 23.993 100",
+      "in": {
+        "a": 23.993,
+        "b": 100
+      },
+      "out": 2399
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #20 55.333 1000",
+      "in": {
+        "a": 55.333,
+        "b": 1000
+      },
+      "out": 55333
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #21 72.982 10",
+      "in": {
+        "a": 72.982,
+        "b": 10
+      },
+      "out": 730
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #22 25.782 100",
+      "in": {
+        "a": 25.782,
+        "b": 100
+      },
+      "out": 2578
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #23 15.595 1000",
+      "in": {
+        "a": 15.595,
+        "b": 1000
+      },
+      "out": 15595
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #24 76.409 10",
+      "in": {
+        "a": 76.409,
+        "b": 10
+      },
+      "out": 764
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #25 51.84 100",
+      "in": {
+        "a": 51.84,
+        "b": 100
+      },
+      "out": 5184
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #26 19.714 1000",
+      "in": {
+        "a": 19.714,
+        "b": 1000
+      },
+      "out": 19714
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #27 36.796 10",
+      "in": {
+        "a": 36.796,
+        "b": 10
+      },
+      "out": 368
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #28 29.325 100",
+      "in": {
+        "a": 29.325,
+        "b": 100
+      },
+      "out": 2933
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #29 53.474 1000",
+      "in": {
+        "a": 53.474,
+        "b": 1000
+      },
+      "out": 53474
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #30 29.633 10",
+      "in": {
+        "a": 29.633,
+        "b": 10
+      },
+      "out": 296
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #31 97.795 100",
+      "in": {
+        "a": 97.795,
+        "b": 100
+      },
+      "out": 9780
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #32 24.753 1000",
+      "in": {
+        "a": 24.753,
+        "b": 1000
+      },
+      "out": 24753
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #33 87.778 10",
+      "in": {
+        "a": 87.778,
+        "b": 10
+      },
+      "out": 878
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #34 19.079 100",
+      "in": {
+        "a": 19.079,
+        "b": 100
+      },
+      "out": 1908
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #35 14.366 1000",
+      "in": {
+        "a": 14.366,
+        "b": 1000
+      },
+      "out": 14366
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #36 15.464 10",
+      "in": {
+        "a": 15.464,
+        "b": 10
+      },
+      "out": 155
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #37 29.095 100",
+      "in": {
+        "a": 29.095,
+        "b": 100
+      },
+      "out": 2910
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #38 54.79 1000",
+      "in": {
+        "a": 54.79,
+        "b": 1000
+      },
+      "out": 54790
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #39 76.187 10",
+      "in": {
+        "a": 76.187,
+        "b": 10
+      },
+      "out": 762
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #40 7.452 100",
+      "in": {
+        "a": 7.452,
+        "b": 100
+      },
+      "out": 745
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #41 91.294 1000",
+      "in": {
+        "a": 91.294,
+        "b": 1000
+      },
+      "out": 91294
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #42 55.371 10",
+      "in": {
+        "a": 55.371,
+        "b": 10
+      },
+      "out": 554
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #43 62.162 100",
+      "in": {
+        "a": 62.162,
+        "b": 100
+      },
+      "out": 6216
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #44 68.009 1000",
+      "in": {
+        "a": 68.009,
+        "b": 1000
+      },
+      "out": 68009
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #45 96.599 10",
+      "in": {
+        "a": 96.599,
+        "b": 10
+      },
+      "out": 966
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #46 62.438 100",
+      "in": {
+        "a": 62.438,
+        "b": 100
+      },
+      "out": 6244
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #47 92.12 1000",
+      "in": {
+        "a": 92.12,
+        "b": 1000
+      },
+      "out": 92120
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #48 82.763 10",
+      "in": {
+        "a": 82.763,
+        "b": 10
+      },
+      "out": 828
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #49 3.998 100",
+      "in": {
+        "a": 3.998,
+        "b": 100
+      },
+      "out": 400
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #50 17.494 1000",
+      "in": {
+        "a": 17.494,
+        "b": 1000
+      },
+      "out": 17494
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #51 35.698 10",
+      "in": {
+        "a": 35.698,
+        "b": 10
+      },
+      "out": 357
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #52 42.532 100",
+      "in": {
+        "a": 42.532,
+        "b": 100
+      },
+      "out": 4253
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #53 2.018 1000",
+      "in": {
+        "a": 2.018,
+        "b": 1000
+      },
+      "out": 2018
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #54 8.811 10",
+      "in": {
+        "a": 8.811,
+        "b": 10
+      },
+      "out": 88
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #55 76.802 100",
+      "in": {
+        "a": 76.802,
+        "b": 100
+      },
+      "out": 7680
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #56 36.897 1000",
+      "in": {
+        "a": 36.897,
+        "b": 1000
+      },
+      "out": 36897
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #57 42.672 10",
+      "in": {
+        "a": 42.672,
+        "b": 10
+      },
+      "out": 427
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #58 46.866 100",
+      "in": {
+        "a": 46.866,
+        "b": 100
+      },
+      "out": 4687
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #59 94.622 1000",
+      "in": {
+        "a": 94.622,
+        "b": 1000
+      },
+      "out": 94622
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #60 70.328 10",
+      "in": {
+        "a": 70.328,
+        "b": 10
+      },
+      "out": 703
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #61 68.83 100",
+      "in": {
+        "a": 68.83,
+        "b": 100
+      },
+      "out": 6883
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #62 33.065 1000",
+      "in": {
+        "a": 33.065,
+        "b": 1000
+      },
+      "out": 33065
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #63 35.633 10",
+      "in": {
+        "a": 35.633,
+        "b": 10
+      },
+      "out": 356
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #64 13.879 100",
+      "in": {
+        "a": 13.879,
+        "b": 100
+      },
+      "out": 1388
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #65 13.329 1000",
+      "in": {
+        "a": 13.329,
+        "b": 1000
+      },
+      "out": 13329
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #66 91.303 10",
+      "in": {
+        "a": 91.303,
+        "b": 10
+      },
+      "out": 913
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #67 32.243 100",
+      "in": {
+        "a": 32.243,
+        "b": 100
+      },
+      "out": 3224
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #68 19.038 1000",
+      "in": {
+        "a": 19.038,
+        "b": 1000
+      },
+      "out": 19038
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #69 63.221 10",
+      "in": {
+        "a": 63.221,
+        "b": 10
+      },
+      "out": 632
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #70 33.677 100",
+      "in": {
+        "a": 33.677,
+        "b": 100
+      },
+      "out": 3368
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #71 4.363 1000",
+      "in": {
+        "a": 4.363,
+        "b": 1000
+      },
+      "out": 4363
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #72 68.425 10",
+      "in": {
+        "a": 68.425,
+        "b": 10
+      },
+      "out": 684
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #73 92.137 100",
+      "in": {
+        "a": 92.137,
+        "b": 100
+      },
+      "out": 9214
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #74 54.787 1000",
+      "in": {
+        "a": 54.787,
+        "b": 1000
+      },
+      "out": 54787
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #75 82.658 10",
+      "in": {
+        "a": 82.658,
+        "b": 10
+      },
+      "out": 827
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #76 65.524 100",
+      "in": {
+        "a": 65.524,
+        "b": 100
+      },
+      "out": 6552
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #77 91.988 1000",
+      "in": {
+        "a": 91.988,
+        "b": 1000
+      },
+      "out": 91988
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #78 11.704 10",
+      "in": {
+        "a": 11.704,
+        "b": 10
+      },
+      "out": 117
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #79 52.993 100",
+      "in": {
+        "a": 52.993,
+        "b": 100
+      },
+      "out": 5299
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #80 64.917 1000",
+      "in": {
+        "a": 64.917,
+        "b": 1000
+      },
+      "out": 64917
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #81 89.106 10",
+      "in": {
+        "a": 89.106,
+        "b": 10
+      },
+      "out": 891
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #82 96.05 100",
+      "in": {
+        "a": 96.05,
+        "b": 100
+      },
+      "out": 9605
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #83 83.796 1000",
+      "in": {
+        "a": 83.796,
+        "b": 1000
+      },
+      "out": 83796
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #84 59.423 10",
+      "in": {
+        "a": 59.423,
+        "b": 10
+      },
+      "out": 594
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #85 96.387 100",
+      "in": {
+        "a": 96.387,
+        "b": 100
+      },
+      "out": 9639
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #86 96.751 1000",
+      "in": {
+        "a": 96.751,
+        "b": 1000
+      },
+      "out": 96751
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #87 54.857 10",
+      "in": {
+        "a": 54.857,
+        "b": 10
+      },
+      "out": 549
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #88 81.852 100",
+      "in": {
+        "a": 81.852,
+        "b": 100
+      },
+      "out": 8185
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #89 0.57 1000",
+      "in": {
+        "a": 0.57,
+        "b": 1000
+      },
+      "out": 570
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #90 51.607 10",
+      "in": {
+        "a": 51.607,
+        "b": 10
+      },
+      "out": 516
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #91 32.806 100",
+      "in": {
+        "a": 32.806,
+        "b": 100
+      },
+      "out": 3281
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #92 72.427 1000",
+      "in": {
+        "a": 72.427,
+        "b": 1000
+      },
+      "out": 72427
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #93 54.95 10",
+      "in": {
+        "a": 54.95,
+        "b": 10
+      },
+      "out": 550
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #94 75.542 100",
+      "in": {
+        "a": 75.542,
+        "b": 100
+      },
+      "out": 7554
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #95 97.693 1000",
+      "in": {
+        "a": 97.693,
+        "b": 1000
+      },
+      "out": 97693
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #96 55.755 10",
+      "in": {
+        "a": 55.755,
+        "b": 10
+      },
+      "out": 558
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #97 82.316 100",
+      "in": {
+        "a": 82.316,
+        "b": 100
+      },
+      "out": 8232
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #98 42.999 1000",
+      "in": {
+        "a": 42.999,
+        "b": 1000
+      },
+      "out": 42999
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #99 64.235 10",
+      "in": {
+        "a": 64.235,
+        "b": 10
+      },
+      "out": 642
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #100 73.855 100",
+      "in": {
+        "a": 73.855,
+        "b": 100
+      },
+      "out": 7386
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #101 55.17 1000",
+      "in": {
+        "a": 55.17,
+        "b": 1000
+      },
+      "out": 55170
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #102 31.238 10",
+      "in": {
+        "a": 31.238,
+        "b": 10
+      },
+      "out": 312
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #103 23.684 100",
+      "in": {
+        "a": 23.684,
+        "b": 100
+      },
+      "out": 2368
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #104 0.931 1000",
+      "in": {
+        "a": 0.931,
+        "b": 1000
+      },
+      "out": 931
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #105 2.407 10",
+      "in": {
+        "a": 2.407,
+        "b": 10
+      },
+      "out": 24
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #106 94.34 100",
+      "in": {
+        "a": 94.34,
+        "b": 100
+      },
+      "out": 9434
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #107 83.337 1000",
+      "in": {
+        "a": 83.337,
+        "b": 1000
+      },
+      "out": 83337
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #108 63.06 10",
+      "in": {
+        "a": 63.06,
+        "b": 10
+      },
+      "out": 631
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #109 1.44 100",
+      "in": {
+        "a": 1.44,
+        "b": 100
+      },
+      "out": 144
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #110 61.89 1000",
+      "in": {
+        "a": 61.89,
+        "b": 1000
+      },
+      "out": 61890
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #111 59.49 10",
+      "in": {
+        "a": 59.49,
+        "b": 10
+      },
+      "out": 595
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #112 71.685 100",
+      "in": {
+        "a": 71.685,
+        "b": 100
+      },
+      "out": 7169
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #113 99.486 1000",
+      "in": {
+        "a": 99.486,
+        "b": 1000
+      },
+      "out": 99486
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #114 27.8 10",
+      "in": {
+        "a": 27.8,
+        "b": 10
+      },
+      "out": 278
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #115 98.628 100",
+      "in": {
+        "a": 98.628,
+        "b": 100
+      },
+      "out": 9863
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #116 64.997 1000",
+      "in": {
+        "a": 64.997,
+        "b": 1000
+      },
+      "out": 64997
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #117 80.492 10",
+      "in": {
+        "a": 80.492,
+        "b": 10
+      },
+      "out": 805
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #118 62.44 100",
+      "in": {
+        "a": 62.44,
+        "b": 100
+      },
+      "out": 6244
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #119 83.014 1000",
+      "in": {
+        "a": 83.014,
+        "b": 1000
+      },
+      "out": 83014
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #120 13.906 10",
+      "in": {
+        "a": 13.906,
+        "b": 10
+      },
+      "out": 139
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #121 99.42 100",
+      "in": {
+        "a": 99.42,
+        "b": 100
+      },
+      "out": 9942
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #122 50.693 1000",
+      "in": {
+        "a": 50.693,
+        "b": 1000
+      },
+      "out": 50693
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #123 56.689 10",
+      "in": {
+        "a": 56.689,
+        "b": 10
+      },
+      "out": 567
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #124 16.088 100",
+      "in": {
+        "a": 16.088,
+        "b": 100
+      },
+      "out": 1609
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #125 39.617 1000",
+      "in": {
+        "a": 39.617,
+        "b": 1000
+      },
+      "out": 39617
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #126 21.067 10",
+      "in": {
+        "a": 21.067,
+        "b": 10
+      },
+      "out": 211
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #127 81.354 100",
+      "in": {
+        "a": 81.354,
+        "b": 100
+      },
+      "out": 8135
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #128 86.157 1000",
+      "in": {
+        "a": 86.157,
+        "b": 1000
+      },
+      "out": 86157
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #129 73.592 10",
+      "in": {
+        "a": 73.592,
+        "b": 10
+      },
+      "out": 736
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #130 65.846 100",
+      "in": {
+        "a": 65.846,
+        "b": 100
+      },
+      "out": 6585
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #131 99.024 1000",
+      "in": {
+        "a": 99.024,
+        "b": 1000
+      },
+      "out": 99024
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #132 60.931 10",
+      "in": {
+        "a": 60.931,
+        "b": 10
+      },
+      "out": 609
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #133 73.646 100",
+      "in": {
+        "a": 73.646,
+        "b": 100
+      },
+      "out": 7365
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #134 95.539 1000",
+      "in": {
+        "a": 95.539,
+        "b": 1000
+      },
+      "out": 95539
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #135 48.922 10",
+      "in": {
+        "a": 48.922,
+        "b": 10
+      },
+      "out": 489
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #136 22.977 100",
+      "in": {
+        "a": 22.977,
+        "b": 100
+      },
+      "out": 2298
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #137 58.401 1000",
+      "in": {
+        "a": 58.401,
+        "b": 1000
+      },
+      "out": 58401
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #138 79.568 10",
+      "in": {
+        "a": 79.568,
+        "b": 10
+      },
+      "out": 796
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #139 85.392 100",
+      "in": {
+        "a": 85.392,
+        "b": 100
+      },
+      "out": 8539
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #140 18.992 1000",
+      "in": {
+        "a": 18.992,
+        "b": 1000
+      },
+      "out": 18992
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #141 55.49 10",
+      "in": {
+        "a": 55.49,
+        "b": 10
+      },
+      "out": 555
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #142 47.77 100",
+      "in": {
+        "a": 47.77,
+        "b": 100
+      },
+      "out": 4777
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #143 52.565 1000",
+      "in": {
+        "a": 52.565,
+        "b": 1000
+      },
+      "out": 52565
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #144 18.021 10",
+      "in": {
+        "a": 18.021,
+        "b": 10
+      },
+      "out": 180
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #145 25.063 100",
+      "in": {
+        "a": 25.063,
+        "b": 100
+      },
+      "out": 2506
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #146 43.896 1000",
+      "in": {
+        "a": 43.896,
+        "b": 1000
+      },
+      "out": 43896
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #147 47.751 10",
+      "in": {
+        "a": 47.751,
+        "b": 10
+      },
+      "out": 478
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #148 17.084 100",
+      "in": {
+        "a": 17.084,
+        "b": 100
+      },
+      "out": 1708
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #149 0.321 1000",
+      "in": {
+        "a": 0.321,
+        "b": 1000
+      },
+      "out": 321
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #150 17.315 10",
+      "in": {
+        "a": 17.315,
+        "b": 10
+      },
+      "out": 173
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #151 2.411 100",
+      "in": {
+        "a": 2.411,
+        "b": 100
+      },
+      "out": 241
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #152 10.723 1000",
+      "in": {
+        "a": 10.723,
+        "b": 1000
+      },
+      "out": 10723
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #153 87.631 10",
+      "in": {
+        "a": 87.631,
+        "b": 10
+      },
+      "out": 876
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #154 98.282 100",
+      "in": {
+        "a": 98.282,
+        "b": 100
+      },
+      "out": 9828
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #155 6.012 1000",
+      "in": {
+        "a": 6.012,
+        "b": 1000
+      },
+      "out": 6012
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #156 17.445 10",
+      "in": {
+        "a": 17.445,
+        "b": 10
+      },
+      "out": 174
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #157 40.504 100",
+      "in": {
+        "a": 40.504,
+        "b": 100
+      },
+      "out": 4050
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #158 49.9 1000",
+      "in": {
+        "a": 49.9,
+        "b": 1000
+      },
+      "out": 49900
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #159 73.233 10",
+      "in": {
+        "a": 73.233,
+        "b": 10
+      },
+      "out": 732
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #160 36.825 100",
+      "in": {
+        "a": 36.825,
+        "b": 100
+      },
+      "out": 3683
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #161 36.002 1000",
+      "in": {
+        "a": 36.002,
+        "b": 1000
+      },
+      "out": 36002
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #162 79.153 10",
+      "in": {
+        "a": 79.153,
+        "b": 10
+      },
+      "out": 792
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #163 71.073 100",
+      "in": {
+        "a": 71.073,
+        "b": 100
+      },
+      "out": 7107
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #164 80.011 1000",
+      "in": {
+        "a": 80.011,
+        "b": 1000
+      },
+      "out": 80011
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #165 52.999 10",
+      "in": {
+        "a": 52.999,
+        "b": 10
+      },
+      "out": 530
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #166 79.832 100",
+      "in": {
+        "a": 79.832,
+        "b": 100
+      },
+      "out": 7983
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #167 41.217 1000",
+      "in": {
+        "a": 41.217,
+        "b": 1000
+      },
+      "out": 41217
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #168 56.264 10",
+      "in": {
+        "a": 56.264,
+        "b": 10
+      },
+      "out": 563
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #169 29.265 100",
+      "in": {
+        "a": 29.265,
+        "b": 100
+      },
+      "out": 2927
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #170 52.726 1000",
+      "in": {
+        "a": 52.726,
+        "b": 1000
+      },
+      "out": 52726
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #171 77.648 10",
+      "in": {
+        "a": 77.648,
+        "b": 10
+      },
+      "out": 776
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #172 8.001 100",
+      "in": {
+        "a": 8.001,
+        "b": 100
+      },
+      "out": 800
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #173 25.22 1000",
+      "in": {
+        "a": 25.22,
+        "b": 1000
+      },
+      "out": 25220
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #174 82.684 10",
+      "in": {
+        "a": 82.684,
+        "b": 10
+      },
+      "out": 827
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #175 82.737 100",
+      "in": {
+        "a": 82.737,
+        "b": 100
+      },
+      "out": 8274
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #176 77.467 1000",
+      "in": {
+        "a": 77.467,
+        "b": 1000
+      },
+      "out": 77467
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #177 42.983 10",
+      "in": {
+        "a": 42.983,
+        "b": 10
+      },
+      "out": 430
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #178 35.691 100",
+      "in": {
+        "a": 35.691,
+        "b": 100
+      },
+      "out": 3569
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #179 92.033 1000",
+      "in": {
+        "a": 92.033,
+        "b": 1000
+      },
+      "out": 92033
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #180 25.133 10",
+      "in": {
+        "a": 25.133,
+        "b": 10
+      },
+      "out": 251
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #181 36.141 100",
+      "in": {
+        "a": 36.141,
+        "b": 100
+      },
+      "out": 3614
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #182 47.696 1000",
+      "in": {
+        "a": 47.696,
+        "b": 1000
+      },
+      "out": 47696
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #183 83.031 10",
+      "in": {
+        "a": 83.031,
+        "b": 10
+      },
+      "out": 830
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #184 40.404 100",
+      "in": {
+        "a": 40.404,
+        "b": 100
+      },
+      "out": 4040
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #185 97.457 1000",
+      "in": {
+        "a": 97.457,
+        "b": 1000
+      },
+      "out": 97457
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #186 55.128 10",
+      "in": {
+        "a": 55.128,
+        "b": 10
+      },
+      "out": 551
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #187 43.631 100",
+      "in": {
+        "a": 43.631,
+        "b": 100
+      },
+      "out": 4363
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #188 33.856 1000",
+      "in": {
+        "a": 33.856,
+        "b": 1000
+      },
+      "out": 33856
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #189 53.704 10",
+      "in": {
+        "a": 53.704,
+        "b": 10
+      },
+      "out": 537
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #190 29.325 100",
+      "in": {
+        "a": 29.325,
+        "b": 100
+      },
+      "out": 2933
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #191 88.419 1000",
+      "in": {
+        "a": 88.419,
+        "b": 1000
+      },
+      "out": 88419
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #192 57.226 10",
+      "in": {
+        "a": 57.226,
+        "b": 10
+      },
+      "out": 572
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #193 98.604 100",
+      "in": {
+        "a": 98.604,
+        "b": 100
+      },
+      "out": 9860
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #194 84.1 1000",
+      "in": {
+        "a": 84.1,
+        "b": 1000
+      },
+      "out": 84100
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #195 49.564 10",
+      "in": {
+        "a": 49.564,
+        "b": 10
+      },
+      "out": 496
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #196 43.681 100",
+      "in": {
+        "a": 43.681,
+        "b": 100
+      },
+      "out": 4368
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #197 69.767 1000",
+      "in": {
+        "a": 69.767,
+        "b": 1000
+      },
+      "out": 69767
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #198 93.107 10",
+      "in": {
+        "a": 93.107,
+        "b": 10
+      },
+      "out": 931
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #199 55.065 100",
+      "in": {
+        "a": 55.065,
+        "b": 100
+      },
+      "out": 5507
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #200 65.737 1000",
+      "in": {
+        "a": 65.737,
+        "b": 1000
+      },
+      "out": 65737
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #201 16.238 10",
+      "in": {
+        "a": 16.238,
+        "b": 10
+      },
+      "out": 162
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #202 69.33 100",
+      "in": {
+        "a": 69.33,
+        "b": 100
+      },
+      "out": 6933
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #203 39.08 1000",
+      "in": {
+        "a": 39.08,
+        "b": 1000
+      },
+      "out": 39080
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #204 60.971 10",
+      "in": {
+        "a": 60.971,
+        "b": 10
+      },
+      "out": 610
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #205 85.603 100",
+      "in": {
+        "a": 85.603,
+        "b": 100
+      },
+      "out": 8560
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #206 38.382 1000",
+      "in": {
+        "a": 38.382,
+        "b": 1000
+      },
+      "out": 38382
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #207 29.538 10",
+      "in": {
+        "a": 29.538,
+        "b": 10
+      },
+      "out": 295
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #208 9.052 100",
+      "in": {
+        "a": 9.052,
+        "b": 100
+      },
+      "out": 905
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #209 68.346 1000",
+      "in": {
+        "a": 68.346,
+        "b": 1000
+      },
+      "out": 68346
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #210 73.213 10",
+      "in": {
+        "a": 73.213,
+        "b": 10
+      },
+      "out": 732
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #211 96.463 100",
+      "in": {
+        "a": 96.463,
+        "b": 100
+      },
+      "out": 9646
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #212 31.742 1000",
+      "in": {
+        "a": 31.742,
+        "b": 1000
+      },
+      "out": 31742
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #213 25.964 10",
+      "in": {
+        "a": 25.964,
+        "b": 10
+      },
+      "out": 260
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #214 6.741 100",
+      "in": {
+        "a": 6.741,
+        "b": 100
+      },
+      "out": 674
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #215 72.036 1000",
+      "in": {
+        "a": 72.036,
+        "b": 1000
+      },
+      "out": 72036
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #216 92.619 10",
+      "in": {
+        "a": 92.619,
+        "b": 10
+      },
+      "out": 926
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #217 78.419 100",
+      "in": {
+        "a": 78.419,
+        "b": 100
+      },
+      "out": 7842
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #218 82.878 1000",
+      "in": {
+        "a": 82.878,
+        "b": 1000
+      },
+      "out": 82878
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #219 96.274 10",
+      "in": {
+        "a": 96.274,
+        "b": 10
+      },
+      "out": 963
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #220 22.651 100",
+      "in": {
+        "a": 22.651,
+        "b": 100
+      },
+      "out": 2265
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #221 97.876 1000",
+      "in": {
+        "a": 97.876,
+        "b": 1000
+      },
+      "out": 97876
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #222 28.259 10",
+      "in": {
+        "a": 28.259,
+        "b": 10
+      },
+      "out": 283
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #223 53.843 100",
+      "in": {
+        "a": 53.843,
+        "b": 100
+      },
+      "out": 5384
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #224 39.109 1000",
+      "in": {
+        "a": 39.109,
+        "b": 1000
+      },
+      "out": 39109
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #225 71.356 10",
+      "in": {
+        "a": 71.356,
+        "b": 10
+      },
+      "out": 714
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #226 76.01 100",
+      "in": {
+        "a": 76.01,
+        "b": 100
+      },
+      "out": 7601
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #227 62.373 1000",
+      "in": {
+        "a": 62.373,
+        "b": 1000
+      },
+      "out": 62373
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #228 72.552 10",
+      "in": {
+        "a": 72.552,
+        "b": 10
+      },
+      "out": 726
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #229 62.15 100",
+      "in": {
+        "a": 62.15,
+        "b": 100
+      },
+      "out": 6215
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #230 59.419 1000",
+      "in": {
+        "a": 59.419,
+        "b": 1000
+      },
+      "out": 59419
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #231 27.192 10",
+      "in": {
+        "a": 27.192,
+        "b": 10
+      },
+      "out": 272
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #232 83.195 100",
+      "in": {
+        "a": 83.195,
+        "b": 100
+      },
+      "out": 8320
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #233 48.26 1000",
+      "in": {
+        "a": 48.26,
+        "b": 1000
+      },
+      "out": 48260
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #234 13.982 10",
+      "in": {
+        "a": 13.982,
+        "b": 10
+      },
+      "out": 140
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #235 72.254 100",
+      "in": {
+        "a": 72.254,
+        "b": 100
+      },
+      "out": 7225
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #236 46.39 1000",
+      "in": {
+        "a": 46.39,
+        "b": 1000
+      },
+      "out": 46390
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #237 55.953 10",
+      "in": {
+        "a": 55.953,
+        "b": 10
+      },
+      "out": 560
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #238 55.13 100",
+      "in": {
+        "a": 55.13,
+        "b": 100
+      },
+      "out": 5513
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #239 88.803 1000",
+      "in": {
+        "a": 88.803,
+        "b": 1000
+      },
+      "out": 88803
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #240 95.303 10",
+      "in": {
+        "a": 95.303,
+        "b": 10
+      },
+      "out": 953
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #241 15.33 100",
+      "in": {
+        "a": 15.33,
+        "b": 100
+      },
+      "out": 1533
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #242 10.175 1000",
+      "in": {
+        "a": 10.175,
+        "b": 1000
+      },
+      "out": 10175
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #243 28.691 10",
+      "in": {
+        "a": 28.691,
+        "b": 10
+      },
+      "out": 287
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #244 52.387 100",
+      "in": {
+        "a": 52.387,
+        "b": 100
+      },
+      "out": 5239
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #245 39.276 1000",
+      "in": {
+        "a": 39.276,
+        "b": 1000
+      },
+      "out": 39276
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #246 91.006 10",
+      "in": {
+        "a": 91.006,
+        "b": 10
+      },
+      "out": 910
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #247 85.727 100",
+      "in": {
+        "a": 85.727,
+        "b": 100
+      },
+      "out": 8573
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #248 53.011 1000",
+      "in": {
+        "a": 53.011,
+        "b": 1000
+      },
+      "out": 53011
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #249 90.796 10",
+      "in": {
+        "a": 90.796,
+        "b": 10
+      },
+      "out": 908
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #250 27.873 100",
+      "in": {
+        "a": 27.873,
+        "b": 100
+      },
+      "out": 2787
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #251 49.312 1000",
+      "in": {
+        "a": 49.312,
+        "b": 1000
+      },
+      "out": 49312
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #252 92.594 10",
+      "in": {
+        "a": 92.594,
+        "b": 10
+      },
+      "out": 926
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #253 67.593 100",
+      "in": {
+        "a": 67.593,
+        "b": 100
+      },
+      "out": 6759
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #254 79.579 1000",
+      "in": {
+        "a": 79.579,
+        "b": 1000
+      },
+      "out": 79579
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #255 33.353 10",
+      "in": {
+        "a": 33.353,
+        "b": 10
+      },
+      "out": 334
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #256 90.957 100",
+      "in": {
+        "a": 90.957,
+        "b": 100
+      },
+      "out": 9096
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #257 96.962 1000",
+      "in": {
+        "a": 96.962,
+        "b": 1000
+      },
+      "out": 96962
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #258 84.279 10",
+      "in": {
+        "a": 84.279,
+        "b": 10
+      },
+      "out": 843
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #259 0.268 100",
+      "in": {
+        "a": 0.268,
+        "b": 100
+      },
+      "out": 27
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #260 16.748 1000",
+      "in": {
+        "a": 16.748,
+        "b": 1000
+      },
+      "out": 16748
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #261 75.262 10",
+      "in": {
+        "a": 75.262,
+        "b": 10
+      },
+      "out": 753
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #262 10.453 100",
+      "in": {
+        "a": 10.453,
+        "b": 100
+      },
+      "out": 1045
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #263 8.252 1000",
+      "in": {
+        "a": 8.252,
+        "b": 1000
+      },
+      "out": 8252
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #264 91.182 10",
+      "in": {
+        "a": 91.182,
+        "b": 10
+      },
+      "out": 912
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #265 27.127 100",
+      "in": {
+        "a": 27.127,
+        "b": 100
+      },
+      "out": 2713
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #266 58.93 1000",
+      "in": {
+        "a": 58.93,
+        "b": 1000
+      },
+      "out": 58930
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #267 26.217 10",
+      "in": {
+        "a": 26.217,
+        "b": 10
+      },
+      "out": 262
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #268 79.391 100",
+      "in": {
+        "a": 79.391,
+        "b": 100
+      },
+      "out": 7939
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #269 71.958 1000",
+      "in": {
+        "a": 71.958,
+        "b": 1000
+      },
+      "out": 71958
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #270 5.749 10",
+      "in": {
+        "a": 5.749,
+        "b": 10
+      },
+      "out": 57
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #271 44.666 100",
+      "in": {
+        "a": 44.666,
+        "b": 100
+      },
+      "out": 4467
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #272 97.951 1000",
+      "in": {
+        "a": 97.951,
+        "b": 1000
+      },
+      "out": 97951
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #273 8.237 10",
+      "in": {
+        "a": 8.237,
+        "b": 10
+      },
+      "out": 82
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #274 8.545 100",
+      "in": {
+        "a": 8.545,
+        "b": 100
+      },
+      "out": 855
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #275 38.12 1000",
+      "in": {
+        "a": 38.12,
+        "b": 1000
+      },
+      "out": 38120
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #276 78.922 10",
+      "in": {
+        "a": 78.922,
+        "b": 10
+      },
+      "out": 789
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #277 69.131 100",
+      "in": {
+        "a": 69.131,
+        "b": 100
+      },
+      "out": 6913
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #278 27.195 1000",
+      "in": {
+        "a": 27.195,
+        "b": 1000
+      },
+      "out": 27195
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #279 49.754 10",
+      "in": {
+        "a": 49.754,
+        "b": 10
+      },
+      "out": 498
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #280 10.635 100",
+      "in": {
+        "a": 10.635,
+        "b": 100
+      },
+      "out": 1064
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #281 48.268 1000",
+      "in": {
+        "a": 48.268,
+        "b": 1000
+      },
+      "out": 48268
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #282 43.715 10",
+      "in": {
+        "a": 43.715,
+        "b": 10
+      },
+      "out": 437
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #283 54.427 100",
+      "in": {
+        "a": 54.427,
+        "b": 100
+      },
+      "out": 5443
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #284 16.8 1000",
+      "in": {
+        "a": 16.8,
+        "b": 1000
+      },
+      "out": 16800
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #285 77.227 10",
+      "in": {
+        "a": 77.227,
+        "b": 10
+      },
+      "out": 772
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #286 30.321 100",
+      "in": {
+        "a": 30.321,
+        "b": 100
+      },
+      "out": 3032
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #287 69.185 1000",
+      "in": {
+        "a": 69.185,
+        "b": 1000
+      },
+      "out": 69185
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #288 83.247 10",
+      "in": {
+        "a": 83.247,
+        "b": 10
+      },
+      "out": 832
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #289 3.695 100",
+      "in": {
+        "a": 3.695,
+        "b": 100
+      },
+      "out": 370
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #290 18.205 1000",
+      "in": {
+        "a": 18.205,
+        "b": 1000
+      },
+      "out": 18205
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #291 71.718 10",
+      "in": {
+        "a": 71.718,
+        "b": 10
+      },
+      "out": 717
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #292 89.293 100",
+      "in": {
+        "a": 89.293,
+        "b": 100
+      },
+      "out": 8929
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #293 28.189 1000",
+      "in": {
+        "a": 28.189,
+        "b": 1000
+      },
+      "out": 28189
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #294 83.985 10",
+      "in": {
+        "a": 83.985,
+        "b": 10
+      },
+      "out": 840
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #295 64.436 100",
+      "in": {
+        "a": 64.436,
+        "b": 100
+      },
+      "out": 6444
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #296 32.242 1000",
+      "in": {
+        "a": 32.242,
+        "b": 1000
+      },
+      "out": 32242
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #297 9.477 10",
+      "in": {
+        "a": 9.477,
+        "b": 10
+      },
+      "out": 95
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #298 10.674 100",
+      "in": {
+        "a": 10.674,
+        "b": 100
+      },
+      "out": 1067
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #299 98.84 1000",
+      "in": {
+        "a": 98.84,
+        "b": 1000
+      },
+      "out": 98840
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #300 69.343 10",
+      "in": {
+        "a": 69.343,
+        "b": 10
+      },
+      "out": 693
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #301 25.777 100",
+      "in": {
+        "a": 25.777,
+        "b": 100
+      },
+      "out": 2578
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #302 51.794 1000",
+      "in": {
+        "a": 51.794,
+        "b": 1000
+      },
+      "out": 51794
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #303 7.08 10",
+      "in": {
+        "a": 7.08,
+        "b": 10
+      },
+      "out": 71
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #304 51.596 100",
+      "in": {
+        "a": 51.596,
+        "b": 100
+      },
+      "out": 5160
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #305 42.649 1000",
+      "in": {
+        "a": 42.649,
+        "b": 1000
+      },
+      "out": 42649
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #306 77.92 10",
+      "in": {
+        "a": 77.92,
+        "b": 10
+      },
+      "out": 779
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #307 16.227 100",
+      "in": {
+        "a": 16.227,
+        "b": 100
+      },
+      "out": 1623
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #308 74.115 1000",
+      "in": {
+        "a": 74.115,
+        "b": 1000
+      },
+      "out": 74115
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #309 17.046 10",
+      "in": {
+        "a": 17.046,
+        "b": 10
+      },
+      "out": 170
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #310 23.888 100",
+      "in": {
+        "a": 23.888,
+        "b": 100
+      },
+      "out": 2389
+    },
+    {
+      "fn": "roundProduct",
+      "name": "gen roundProduct #311 20.463 1000",
+      "in": {
+        "a": 20.463,
+        "b": 1000
+      },
+      "out": 20463
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 0.25 1",
+      "in": {
+        "x": 0.25,
+        "digits": 1
+      },
+      "out": "0.3"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 0.35 1",
+      "in": {
+        "x": 0.35,
+        "digits": 1
+      },
+      "out": "0.3"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 0.05 1",
+      "in": {
+        "x": 0.05,
+        "digits": 1
+      },
+      "out": "0.1"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed -0.05 1",
+      "in": {
+        "x": -0.05,
+        "digits": 1
+      },
+      "out": "-0.1"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed -0 1",
+      "in": {
+        "x": "-0",
+        "digits": 1
+      },
+      "out": "0.0"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 15780.25 1",
+      "in": {
+        "x": 15780.25,
+        "digits": 1
+      },
+      "out": "15780.3"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 15780.2 1",
+      "in": {
+        "x": 15780.2,
+        "digits": 1
+      },
+      "out": "15780.2"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 12345.65 1",
+      "in": {
+        "x": 12345.65,
+        "digits": 1
+      },
+      "out": "12345.6"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 123.45 1",
+      "in": {
+        "x": 123.45,
+        "digits": 1
+      },
+      "out": "123.5"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 1e+21 1",
+      "in": {
+        "x": 1e+21,
+        "digits": 1
+      },
+      "out": "1e+21"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 1.005 2",
+      "in": {
+        "x": 1.005,
+        "digits": 2
+      },
+      "out": "1.00"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 2.5 0",
+      "in": {
+        "x": 2.5,
+        "digits": 0
+      },
+      "out": "3"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed 0.5 0",
+      "in": {
+        "x": 0.5,
+        "digits": 0
+      },
+      "out": "1"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed -0.5 0",
+      "in": {
+        "x": -0.5,
+        "digits": 0
+      },
+      "out": "-1"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed -0.25 1",
+      "in": {
+        "x": -0.25,
+        "digits": 1
+      },
+      "out": "-0.3"
+    },
+    {
+      "fn": "toFixed",
+      "name": "gen toFixed -0.04 1",
+      "in": {
+        "x": -0.04,
+        "digits": 1
+      },
+      "out": "-0.0"
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot 3 4",
+      "in": {
+        "a": 3,
+        "b": 4
+      },
+      "out": 5
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot 0 0",
+      "in": {
+        "a": 0,
+        "b": 0
+      },
+      "out": 0
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot 1e-300 1e-300",
+      "in": {
+        "a": 1e-300,
+        "b": 1e-300
+      },
+      "out": 1.4142135623730952e-300
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot 1e+300 1e+300",
+      "in": {
+        "a": 1e+300,
+        "b": 1e+300
+      },
+      "out": 1.4142135623730952e+300
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot Infinity NaN",
+      "in": {
+        "a": "Infinity",
+        "b": "NaN"
+      },
+      "out": "Infinity"
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot -3 -4",
+      "in": {
+        "a": -3,
+        "b": -4
+      },
+      "out": 5
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #0",
+      "in": {
+        "a": 1213.2450230419636,
+        "b": -620.5132920295
+      },
+      "out": 1362.7179574370416
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #1",
+      "in": {
+        "a": 4229.589521884918,
+        "b": 2036.8084972724319
+      },
+      "out": 4694.466570144033
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #2",
+      "in": {
+        "a": -3902.233215048909,
+        "b": 319.11050621420145
+      },
+      "out": 3915.259324720041
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #3",
+      "in": {
+        "a": -2721.2640680372715,
+        "b": 1496.9358472153544
+      },
+      "out": 3105.8163272590846
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #4",
+      "in": {
+        "a": 4385.695779696107,
+        "b": -332.1953387930989
+      },
+      "out": 4398.258884508744
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #5",
+      "in": {
+        "a": -3000.9151892736554,
+        "b": 4584.706001915038
+      },
+      "out": 5479.509202219584
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #6",
+      "in": {
+        "a": 2948.8507797941566,
+        "b": -2315.981838852167
+      },
+      "out": 3749.599018479932
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #7",
+      "in": {
+        "a": -3632.9539446160197,
+        "b": 8.753852918744087
+      },
+      "out": 3632.9644911066803
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #8",
+      "in": {
+        "a": 2239.3442150205374,
+        "b": 1327.4507811293006
+      },
+      "out": 2603.226476829617
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #9",
+      "in": {
+        "a": -5953.884576447308,
+        "b": -350.61691515147686
+      },
+      "out": 5964.199340301049
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #10",
+      "in": {
+        "a": 4048.049110919237,
+        "b": -5385.4888044297695
+      },
+      "out": 6737.224299891789
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #11",
+      "in": {
+        "a": 1107.8878864645958,
+        "b": -5621.544532477856
+      },
+      "out": 5729.675252543259
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #12",
+      "in": {
+        "a": -2796.5281577780843,
+        "b": -5258.623290807009
+      },
+      "out": 5955.979235345236
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #13",
+      "in": {
+        "a": -3771.7319140210748,
+        "b": 3402.5675179436803
+      },
+      "out": 5079.70740746064
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #14",
+      "in": {
+        "a": 364.0272757038474,
+        "b": -5674.516688100994
+      },
+      "out": 5686.181099911701
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #15",
+      "in": {
+        "a": -3923.9371865987778,
+        "b": 4112.257503904402
+      },
+      "out": 5684.007813399872
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #16",
+      "in": {
+        "a": -147.1209917217493,
+        "b": 3708.2758052274585
+      },
+      "out": 3711.1930741798587
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #17",
+      "in": {
+        "a": -2166.4590518921614,
+        "b": -601.2512566521764
+      },
+      "out": 2248.3433672709566
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #18",
+      "in": {
+        "a": -5550.729436799884,
+        "b": -5383.287185803056
+      },
+      "out": 7732.423824738796
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #19",
+      "in": {
+        "a": 679.1973514482379,
+        "b": 1160.7541535049677
+      },
+      "out": 1344.8640255034466
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #20",
+      "in": {
+        "a": -3057.9039165750146,
+        "b": 1748.3328552916646
+      },
+      "out": 3522.420210011451
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #21",
+      "in": {
+        "a": -3485.87413597852,
+        "b": -2356.444386765361
+      },
+      "out": 4207.629812590691
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #22",
+      "in": {
+        "a": 2863.4564727544785,
+        "b": 4304.531031288207
+      },
+      "out": 5169.948778342261
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #23",
+      "in": {
+        "a": 95.95547150820494,
+        "b": -3549.7188242152333
+      },
+      "out": 3551.0155143987104
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #24",
+      "in": {
+        "a": -2589.516207575798,
+        "b": -2484.1003557667136
+      },
+      "out": 3588.3629647539915
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #25",
+      "in": {
+        "a": -5103.664442896843,
+        "b": 1918.3175219222903
+      },
+      "out": 5452.277768107896
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #26",
+      "in": {
+        "a": 2169.227186590433,
+        "b": 2317.0573990792036
+      },
+      "out": 3174.00402924614
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #27",
+      "in": {
+        "a": 5134.0788044035435,
+        "b": -4944.383692927659
+      },
+      "out": 7127.8113943001235
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #28",
+      "in": {
+        "a": 5324.822961352766,
+        "b": -826.3500351458788
+      },
+      "out": 5388.5613989575395
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #29",
+      "in": {
+        "a": 5307.534609921277,
+        "b": -4352.419107221067
+      },
+      "out": 6863.92567853231
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #30",
+      "in": {
+        "a": -4668.682012706995,
+        "b": -5809.885136783123
+      },
+      "out": 7453.278274584097
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #31",
+      "in": {
+        "a": -1674.651768989861,
+        "b": -219.32978834956884
+      },
+      "out": 1688.9535527770847
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #32",
+      "in": {
+        "a": 1343.0642299354076,
+        "b": 4794.695679098368
+      },
+      "out": 4979.249760847165
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #33",
+      "in": {
+        "a": -5069.011132232845,
+        "b": 2635.1761808618903
+      },
+      "out": 5713.0576194260775
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #34",
+      "in": {
+        "a": 5218.4127839282155,
+        "b": -2660.982339642942
+      },
+      "out": 5857.70082842723
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #35",
+      "in": {
+        "a": 2479.024736210704,
+        "b": -3844.5273712277412
+      },
+      "out": 4574.489518062517
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #36",
+      "in": {
+        "a": 243.79624798893929,
+        "b": 3862.7010975033045
+      },
+      "out": 3870.387109732916
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #37",
+      "in": {
+        "a": -4552.889118902385,
+        "b": 5947.6636201143265
+      },
+      "out": 7490.227090486054
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #38",
+      "in": {
+        "a": 753.6025755107403,
+        "b": 4993.441977538168
+      },
+      "out": 5049.988081654918
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #39",
+      "in": {
+        "a": -792.115562595427,
+        "b": 941.4362898096442
+      },
+      "out": 1230.3452167080661
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #40",
+      "in": {
+        "a": -1956.4550137147307,
+        "b": 1154.8692444339395
+      },
+      "out": 2271.880100803941
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #41",
+      "in": {
+        "a": -2124.5064586400986,
+        "b": 2752.9678903520107
+      },
+      "out": 3477.4070653451963
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #42",
+      "in": {
+        "a": -2457.495859824121,
+        "b": -602.8471626341343
+      },
+      "out": 2530.357801289913
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #43",
+      "in": {
+        "a": 4117.509218864143,
+        "b": 2340.782465413213
+      },
+      "out": 4736.364082058849
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #44",
+      "in": {
+        "a": 5928.137853741646,
+        "b": 4682.3775647208095
+      },
+      "out": 7554.301957928699
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #45",
+      "in": {
+        "a": -817.3023601993918,
+        "b": 542.5575915724039
+      },
+      "out": 980.9953558301609
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #46",
+      "in": {
+        "a": -2448.8458167761564,
+        "b": -4789.470724761486
+      },
+      "out": 5379.20771654055
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #47",
+      "in": {
+        "a": 2360.658148303628,
+        "b": -2240.3327571228147
+      },
+      "out": 3254.50422580611
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #48",
+      "in": {
+        "a": 3431.3109777867794,
+        "b": 4857.305894605815
+      },
+      "out": 5947.042591074362
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #49",
+      "in": {
+        "a": -4876.303835771978,
+        "b": -295.29841616749763
+      },
+      "out": 4885.236970030782
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #50",
+      "in": {
+        "a": 3863.409689627588,
+        "b": -4440.2486169710755
+      },
+      "out": 5885.723592764264
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #51",
+      "in": {
+        "a": 5672.956997528672,
+        "b": -3859.261851757765
+      },
+      "out": 6861.220236681103
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #52",
+      "in": {
+        "a": 2513.155834749341,
+        "b": 2396.2947567924857
+      },
+      "out": 3472.489137659874
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #53",
+      "in": {
+        "a": -3321.814438328147,
+        "b": -1045.6569297239184
+      },
+      "out": 3482.5062207216506
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #54",
+      "in": {
+        "a": -4038.7504091486335,
+        "b": 1855.996672064066
+      },
+      "out": 4444.797916003735
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #55",
+      "in": {
+        "a": -1968.8261384144425,
+        "b": -3516.550524160266
+      },
+      "out": 4030.1865902555633
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #56",
+      "in": {
+        "a": 1546.840670518577,
+        "b": 4642.546394839883
+      },
+      "out": 4893.4602367048155
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #57",
+      "in": {
+        "a": -2083.464433439076,
+        "b": 3509.1276951134205
+      },
+      "out": 4081.029432143027
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #58",
+      "in": {
+        "a": -1284.6505539491773,
+        "b": -4423.286371864378
+      },
+      "out": 4606.060070524815
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #59",
+      "in": {
+        "a": 4364.426272921264,
+        "b": -1563.4753312915564
+      },
+      "out": 4636.018960630191
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #60",
+      "in": {
+        "a": -5885.683357715607,
+        "b": 2849.06901139766
+      },
+      "out": 6538.995551229325
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #61",
+      "in": {
+        "a": 1623.165825381875,
+        "b": 4511.080269701779
+      },
+      "out": 4794.216567530122
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #62",
+      "in": {
+        "a": 4897.9737516492605,
+        "b": -3492.134626954794
+      },
+      "out": 6015.4094727309985
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #63",
+      "in": {
+        "a": 1247.1905909478664,
+        "b": -129.0906574577093
+      },
+      "out": 1253.8535672046205
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #64",
+      "in": {
+        "a": -3791.7186627164483,
+        "b": -5430.311227217317
+      },
+      "out": 6623.096741074725
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #65",
+      "in": {
+        "a": 2466.621469706297,
+        "b": 2500.439557246864
+      },
+      "out": 3512.3239392545993
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #66",
+      "in": {
+        "a": -2502.0946059376,
+        "b": -2694.183790124953
+      },
+      "out": 3676.83338105415
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #67",
+      "in": {
+        "a": -1960.8014887198806,
+        "b": -5650.718436576426
+      },
+      "out": 5981.250816311822
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #68",
+      "in": {
+        "a": -3349.2549061775208,
+        "b": 5922.242796979845
+      },
+      "out": 6803.709883066284
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #69",
+      "in": {
+        "a": 868.2199828326702,
+        "b": 5862.771224230528
+      },
+      "out": 5926.710079483852
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #70",
+      "in": {
+        "a": -4033.6060523986816,
+        "b": -3949.991217814386
+      },
+      "out": 5645.565375297504
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #71",
+      "in": {
+        "a": 731.5698014572263,
+        "b": -2489.955509081483
+      },
+      "out": 2595.2018826305966
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #72",
+      "in": {
+        "a": -1264.1240106895566,
+        "b": -787.0697267353535
+      },
+      "out": 1489.1233223427516
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #73",
+      "in": {
+        "a": -979.7333842143416,
+        "b": 2233.641483820975
+      },
+      "out": 2439.06371019497
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #74",
+      "in": {
+        "a": -1217.8369844332337,
+        "b": -1966.5504014119506
+      },
+      "out": 2313.1034135868063
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #75",
+      "in": {
+        "a": 4747.69679736346,
+        "b": -2072.1990102902055
+      },
+      "out": 5180.215595700913
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #76",
+      "in": {
+        "a": -56.84942007064819,
+        "b": 1330.4379796609282
+      },
+      "out": 1331.6520094554062
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #77",
+      "in": {
+        "a": 556.3448974862695,
+        "b": 1071.5753277763724
+      },
+      "out": 1207.3911247222447
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #78",
+      "in": {
+        "a": -3175.115897320211,
+        "b": -2095.612697303295
+      },
+      "out": 3804.3335209356082
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #79",
+      "in": {
+        "a": -2414.6372247487307,
+        "b": -2153.2121943309903
+      },
+      "out": 3235.2427545638566
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #80",
+      "in": {
+        "a": 2031.5482942387462,
+        "b": -3349.304649978876
+      },
+      "out": 3917.273300421414
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #81",
+      "in": {
+        "a": -3968.344875611365,
+        "b": 2339.8343548178673
+      },
+      "out": 4606.797788027702
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #82",
+      "in": {
+        "a": -2229.3067686259747,
+        "b": -4501.054018735886
+      },
+      "out": 5022.87725792897
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #83",
+      "in": {
+        "a": -2234.4622872769833,
+        "b": -5491.018672473729
+      },
+      "out": 5928.246602050073
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #84",
+      "in": {
+        "a": 930.4300909861922,
+        "b": -3507.747164927423
+      },
+      "out": 3629.0481296434946
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #85",
+      "in": {
+        "a": -221.5908206999302,
+        "b": -1440.8390717580914
+      },
+      "out": 1457.7790376196206
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #86",
+      "in": {
+        "a": 2544.598155654967,
+        "b": 4951.535400934517
+      },
+      "out": 5567.107202171555
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #87",
+      "in": {
+        "a": 3740.3944535180926,
+        "b": -727.6520971208811
+      },
+      "out": 3810.515482497523
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #88",
+      "in": {
+        "a": -4150.29030572623,
+        "b": 4411.564227193594
+      },
+      "out": 6056.963641335428
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #89",
+      "in": {
+        "a": 308.10264497995377,
+        "b": 4084.504402242601
+      },
+      "out": 4096.108330083915
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #90",
+      "in": {
+        "a": 4734.072181396186,
+        "b": -598.7664610147476
+      },
+      "out": 4771.787997544041
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #91",
+      "in": {
+        "a": -4240.848708897829,
+        "b": 1424.9301245436072
+      },
+      "out": 4473.837684985034
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #92",
+      "in": {
+        "a": 3691.110363230109,
+        "b": -3499.0841215476394
+      },
+      "out": 5086.048112553746
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #93",
+      "in": {
+        "a": -1324.2766661569476,
+        "b": 547.9455264285207
+      },
+      "out": 1433.1618849455872
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #94",
+      "in": {
+        "a": 5813.892496749759,
+        "b": -96.00781369954348
+      },
+      "out": 5814.685156055701
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #95",
+      "in": {
+        "a": 4313.786122016609,
+        "b": 4118.31380892545
+      },
+      "out": 5963.996926163622
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #96",
+      "in": {
+        "a": 2923.447910696268,
+        "b": -5357.464461587369
+      },
+      "out": 6103.193683943351
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #97",
+      "in": {
+        "a": -5167.916290462017,
+        "b": -3968.3837816119194
+      },
+      "out": 6515.783039925685
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #98",
+      "in": {
+        "a": 78.51123064756393,
+        "b": 2119.8824336752295
+      },
+      "out": 2121.335792830218
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #99",
+      "in": {
+        "a": 3129.592202603817,
+        "b": 5897.479346953332
+      },
+      "out": 6676.421946098053
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #100",
+      "in": {
+        "a": 3791.728327050805,
+        "b": 1579.3654220178723
+      },
+      "out": 4107.505184710689
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #101",
+      "in": {
+        "a": 4043.7126690521836,
+        "b": 4235.564804635942
+      },
+      "out": 5855.904828813719
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #102",
+      "in": {
+        "a": 1192.6705408841372,
+        "b": -1787.01261151582
+      },
+      "out": 2148.4592369438737
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #103",
+      "in": {
+        "a": -637.1193090453744,
+        "b": 4540.562010370195
+      },
+      "out": 4585.043553116532
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #104",
+      "in": {
+        "a": 2171.8663461506367,
+        "b": -1809.0056218206882
+      },
+      "out": 2826.571202945465
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #105",
+      "in": {
+        "a": 5250.380993820727,
+        "b": 1511.291228234768
+      },
+      "out": 5463.561270527976
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #106",
+      "in": {
+        "a": -2048.023782670498,
+        "b": 4136.038234457374
+      },
+      "out": 4615.323790513212
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #107",
+      "in": {
+        "a": -4180.8646051213145,
+        "b": -1610.999752767384
+      },
+      "out": 4480.507677682605
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #108",
+      "in": {
+        "a": -5760.358884930611,
+        "b": -4973.971084691584
+      },
+      "out": 7610.658502031673
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #109",
+      "in": {
+        "a": 1771.879275329411,
+        "b": 2716.3732470944524
+      },
+      "out": 3243.1835877532953
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #110",
+      "in": {
+        "a": 5471.302659250796,
+        "b": 4553.576574660838
+      },
+      "out": 7118.301230660638
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #111",
+      "in": {
+        "a": -405.02769872546196,
+        "b": 2489.730971865356
+      },
+      "out": 2522.460653607991
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #112",
+      "in": {
+        "a": -4258.169976063073,
+        "b": -2722.7873085066676
+      },
+      "out": 5054.263771550706
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #113",
+      "in": {
+        "a": -4330.3364692255855,
+        "b": -5427.890589460731
+      },
+      "out": 6943.616506393586
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #114",
+      "in": {
+        "a": -2508.1849079579115,
+        "b": -708.1894464790821
+      },
+      "out": 2606.2470766625693
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #115",
+      "in": {
+        "a": 825.166960246861,
+        "b": 2596.4525090530515
+      },
+      "out": 2724.420331749661
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #116",
+      "in": {
+        "a": 3522.85735309124,
+        "b": 3417.491971515119
+      },
+      "out": 4908.133586771994
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #117",
+      "in": {
+        "a": -3648.8987021148205,
+        "b": 1996.2826715782285
+      },
+      "out": 4159.27953414275
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #118",
+      "in": {
+        "a": 213.6573465541005,
+        "b": -677.4747390300035
+      },
+      "out": 710.3671471572361
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #119",
+      "in": {
+        "a": -371.6650363057852,
+        "b": -491.2788514047861
+      },
+      "out": 616.0274417992972
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #120",
+      "in": {
+        "a": -899.3572359904647,
+        "b": -2016.93869009614
+      },
+      "out": 2208.3670703791845
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #121",
+      "in": {
+        "a": -2308.8566036894917,
+        "b": -4228.2543405890465
+      },
+      "out": 4817.567185324008
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #122",
+      "in": {
+        "a": 55.16671668738127,
+        "b": -2791.201245971024
+      },
+      "out": 2791.746364220837
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #123",
+      "in": {
+        "a": 366.68847128748894,
+        "b": 575.4863759502769
+      },
+      "out": 682.3818607491988
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #124",
+      "in": {
+        "a": 1768.4937324374914,
+        "b": -753.7282761186361
+      },
+      "out": 1922.4142102812964
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #125",
+      "in": {
+        "a": -4382.0957550778985,
+        "b": -5954.82511818409
+      },
+      "out": 7393.423117530058
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #126",
+      "in": {
+        "a": -4221.871987916529,
+        "b": 5318.882776424289
+      },
+      "out": 6790.781771762159
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #127",
+      "in": {
+        "a": -5168.421722017229,
+        "b": 4447.86371011287
+      },
+      "out": 6818.803024018112
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #128",
+      "in": {
+        "a": -835.214895196259,
+        "b": 29.592152684926987
+      },
+      "out": 835.7389644250326
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #129",
+      "in": {
+        "a": -4814.50476218015,
+        "b": 3860.0503373891115
+      },
+      "out": 6170.854455602816
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #130",
+      "in": {
+        "a": -5319.180825725198,
+        "b": -1552.6599967852235
+      },
+      "out": 5541.158518069998
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #131",
+      "in": {
+        "a": -3243.483561091125,
+        "b": 2433.175664395094
+      },
+      "out": 4054.6922725248673
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #132",
+      "in": {
+        "a": 768.6029244214296,
+        "b": -4864.592785947025
+      },
+      "out": 4924.937911133197
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #133",
+      "in": {
+        "a": 5596.712487749755,
+        "b": 3001.3042548671365
+      },
+      "out": 6350.670665435079
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #134",
+      "in": {
+        "a": 1934.4063252210617,
+        "b": 3556.6011322662234
+      },
+      "out": 4048.6219192575436
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #135",
+      "in": {
+        "a": 585.6989147141576,
+        "b": 3658.1396777182817
+      },
+      "out": 3704.730640734108
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #136",
+      "in": {
+        "a": 324.65112302452326,
+        "b": -3878.0107386410236
+      },
+      "out": 3891.5762411516725
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #137",
+      "in": {
+        "a": -5062.966271303594,
+        "b": -4849.486900493503
+      },
+      "out": 7010.788162711516
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #138",
+      "in": {
+        "a": -5285.109747201204,
+        "b": -2846.698855049908
+      },
+      "out": 6003.005864673433
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #139",
+      "in": {
+        "a": 2065.685871988535,
+        "b": 2020.3789249062538
+      },
+      "out": 2889.4617356764534
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #140",
+      "in": {
+        "a": 732.0165960118175,
+        "b": 5719.754696823657
+      },
+      "out": 5766.406340926124
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #141",
+      "in": {
+        "a": -5734.405587427318,
+        "b": -1238.834509626031
+      },
+      "out": 5866.695695479528
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #142",
+      "in": {
+        "a": -1945.9538189694285,
+        "b": -2590.4284520074725
+      },
+      "out": 3239.9160221418597
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #143",
+      "in": {
+        "a": 3997.2173385322094,
+        "b": 440.07979799062014
+      },
+      "out": 4021.370000393147
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #144",
+      "in": {
+        "a": -3540.4076389968395,
+        "b": 5331.569219939411
+      },
+      "out": 6400.009109155432
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #145",
+      "in": {
+        "a": 5425.17410684377,
+        "b": -2804.958874359727
+      },
+      "out": 6107.397840031177
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #146",
+      "in": {
+        "a": 220.32347694039345,
+        "b": 4320.189432241023
+      },
+      "out": 4325.80387499689
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #147",
+      "in": {
+        "a": 5224.159969948232,
+        "b": 2219.767260365188
+      },
+      "out": 5676.197149659152
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #148",
+      "in": {
+        "a": 822.4332667887211,
+        "b": 3719.0098324790597
+      },
+      "out": 3808.8621151725474
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #149",
+      "in": {
+        "a": -2256.2889251857996,
+        "b": -71.65765576064587
+      },
+      "out": 2257.426528936258
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #150",
+      "in": {
+        "a": 3003.006932325661,
+        "b": 596.739387139678
+      },
+      "out": 3061.723131140341
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #151",
+      "in": {
+        "a": 2247.324583120644,
+        "b": 651.4414083212614
+      },
+      "out": 2339.8383897983135
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #152",
+      "in": {
+        "a": 552.1703436970711,
+        "b": 5603.659534826875
+      },
+      "out": 5630.798546450999
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #153",
+      "in": {
+        "a": 5811.780785210431,
+        "b": 3198.740378022194
+      },
+      "out": 6633.908041368281
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #154",
+      "in": {
+        "a": -2295.3751450404525,
+        "b": 1578.647430986166
+      },
+      "out": 2785.8346626870557
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #155",
+      "in": {
+        "a": 2015.039979480207,
+        "b": 4376.2187249958515
+      },
+      "out": 4817.849774319236
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #156",
+      "in": {
+        "a": -1357.820039615035,
+        "b": 4535.156238824129
+      },
+      "out": 4734.0592909812185
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #157",
+      "in": {
+        "a": -2196.497135795653,
+        "b": 4558.477163314819
+      },
+      "out": 5060.0705248070635
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #158",
+      "in": {
+        "a": -1041.0590283572674,
+        "b": -1924.233941361308
+      },
+      "out": 2187.8025874404325
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #159",
+      "in": {
+        "a": 394.32736672461033,
+        "b": 4041.0990435630083
+      },
+      "out": 4060.292545129455
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #160",
+      "in": {
+        "a": 1414.3456611782312,
+        "b": 4412.820372730494
+      },
+      "out": 4633.9353999898385
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #161",
+      "in": {
+        "a": 2298.2316026464105,
+        "b": -4189.679238013923
+      },
+      "out": 4778.627482535923
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #162",
+      "in": {
+        "a": -2559.119090437889,
+        "b": 5537.322697229683
+      },
+      "out": 6100.084685666148
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #163",
+      "in": {
+        "a": -160.26132926344872,
+        "b": -2702.059915289283
+      },
+      "out": 2706.808356620471
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #164",
+      "in": {
+        "a": 1569.1873272880912,
+        "b": 3254.5209880918264
+      },
+      "out": 3613.0673575304045
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #165",
+      "in": {
+        "a": 2859.595075249672,
+        "b": 2577.956523746252
+      },
+      "out": 3850.0836137307506
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #166",
+      "in": {
+        "a": -3769.3226700648665,
+        "b": 4160.780327394605
+      },
+      "out": 5614.257415179579
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #167",
+      "in": {
+        "a": 4830.704838037491,
+        "b": 536.7987547069788
+      },
+      "out": 4860.438471505815
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #168",
+      "in": {
+        "a": -344.1123738884926,
+        "b": -5129.867141135037
+      },
+      "out": 5141.395745472247
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #169",
+      "in": {
+        "a": -1.1198949068784714,
+        "b": 4718.585676513612
+      },
+      "out": 4718.585809409852
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #170",
+      "in": {
+        "a": 2103.0424162745476,
+        "b": -946.51067443192
+      },
+      "out": 2306.2241568120508
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #171",
+      "in": {
+        "a": -686.6081161424518,
+        "b": 1390.3532652184367
+      },
+      "out": 1550.6491889709469
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #172",
+      "in": {
+        "a": 2607.273079454899,
+        "b": 214.39106203615665
+      },
+      "out": 2616.0727127377827
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #173",
+      "in": {
+        "a": -5480.184285901487,
+        "b": -3988.894673064351
+      },
+      "out": 6778.178259698009
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #174",
+      "in": {
+        "a": -4829.265086911619,
+        "b": -4546.177877113223
+      },
+      "out": 6632.460672330984
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #175",
+      "in": {
+        "a": -1495.7273891195655,
+        "b": 3938.123608008027
+      },
+      "out": 4212.602280599557
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #176",
+      "in": {
+        "a": 4054.2681897059083,
+        "b": 2200.1987798139453
+      },
+      "out": 4612.804485858467
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #177",
+      "in": {
+        "a": -4983.005776070058,
+        "b": -5606.272263452411
+      },
+      "out": 7500.708983576378
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #178",
+      "in": {
+        "a": -2756.7777363583446,
+        "b": 2400.2799494192004
+      },
+      "out": 3655.293055729578
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #179",
+      "in": {
+        "a": -2763.9297796413302,
+        "b": 4272.801462560892
+      },
+      "out": 5088.825027965755
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #180",
+      "in": {
+        "a": 1513.1240235641599,
+        "b": 4907.357373274863
+      },
+      "out": 5135.3384211483235
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #181",
+      "in": {
+        "a": 4657.688912004232,
+        "b": -1859.0460699051619
+      },
+      "out": 5014.989361009353
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #182",
+      "in": {
+        "a": -4802.595186978579,
+        "b": 1526.6220727935433
+      },
+      "out": 5039.394356778427
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #183",
+      "in": {
+        "a": -3122.383788228035,
+        "b": -237.82520648092031
+      },
+      "out": 3131.4280048928076
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #184",
+      "in": {
+        "a": -2655.211240053177,
+        "b": -2878.439873456955
+      },
+      "out": 3916.064712745643
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #185",
+      "in": {
+        "a": 2645.450469106436,
+        "b": 228.5899305716157
+      },
+      "out": 2655.30818189795
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #186",
+      "in": {
+        "a": -142.75134075433016,
+        "b": 1103.106482885778
+      },
+      "out": 1112.30475044917
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #187",
+      "in": {
+        "a": -4691.059383563697,
+        "b": 3383.264383301139
+      },
+      "out": 5783.815006328872
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #188",
+      "in": {
+        "a": 2269.0930254757404,
+        "b": 5023.378288373351
+      },
+      "out": 5512.087860907464
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #189",
+      "in": {
+        "a": -4600.914493203163,
+        "b": -5294.482578523457
+      },
+      "out": 7014.268311666964
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #190",
+      "in": {
+        "a": -5602.117837406695,
+        "b": -1913.7663301080465
+      },
+      "out": 5919.985289715295
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #191",
+      "in": {
+        "a": -3118.1545704603195,
+        "b": -3240.855270065367
+      },
+      "out": 4497.3359677472445
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #192",
+      "in": {
+        "a": 5884.629160165787,
+        "b": 974.3920834735036
+      },
+      "out": 5964.754838634135
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #193",
+      "in": {
+        "a": 4080.0563413649797,
+        "b": -1900.6084045395255
+      },
+      "out": 4501.01900197265
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #194",
+      "in": {
+        "a": 1789.7098967805505,
+        "b": -5615.021402947605
+      },
+      "out": 5893.345982563211
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #195",
+      "in": {
+        "a": 2816.5253838524222,
+        "b": 3583.3981465548277
+      },
+      "out": 4557.801829239355
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #196",
+      "in": {
+        "a": -1489.4433924928308,
+        "b": -3546.7546731233597
+      },
+      "out": 3846.805210920218
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #197",
+      "in": {
+        "a": 3425.8120665326715,
+        "b": 60.90251449495554
+      },
+      "out": 3426.3533722417865
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #198",
+      "in": {
+        "a": -4342.700885608792,
+        "b": -5010.100219398737
+      },
+      "out": 6630.245484918841
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #199",
+      "in": {
+        "a": 3270.652435719967,
+        "b": -820.4717477783561
+      },
+      "out": 3371.993660163587
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #200",
+      "in": {
+        "a": 4444.447003304958,
+        "b": 3505.452275276184
+      },
+      "out": 5660.503936879242
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #201",
+      "in": {
+        "a": -77.64665968716145,
+        "b": 5419.003718532622
+      },
+      "out": 5419.55997339553
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #202",
+      "in": {
+        "a": -3894.9928237125278,
+        "b": -4254.021154716611
+      },
+      "out": 5767.812850773553
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #203",
+      "in": {
+        "a": 625.4223994910717,
+        "b": 2095.424727536738
+      },
+      "out": 2186.768841591992
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #204",
+      "in": {
+        "a": -3521.26217354089,
+        "b": 3241.9764697551727
+      },
+      "out": 4786.407705707499
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #205",
+      "in": {
+        "a": -3104.428301565349,
+        "b": -4380.009683780372
+      },
+      "out": 5368.608749906232
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #206",
+      "in": {
+        "a": 1918.6433153226972,
+        "b": 1233.455954119563
+      },
+      "out": 2280.9221297943236
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #207",
+      "in": {
+        "a": 665.1661209762096,
+        "b": -3536.0231548547745
+      },
+      "out": 3598.041928627799
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #208",
+      "in": {
+        "a": 5064.404024742544,
+        "b": 261.11188251525164
+      },
+      "out": 5071.130795100747
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #209",
+      "in": {
+        "a": 2941.376080736518,
+        "b": -5401.810669340193
+      },
+      "out": 6150.711483700602
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #210",
+      "in": {
+        "a": 5490.245293825865,
+        "b": 964.3606161698699
+      },
+      "out": 5574.296797300676
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #211",
+      "in": {
+        "a": -2592.6562137901783,
+        "b": -5435.205012559891
+      },
+      "out": 6021.9033346161405
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #212",
+      "in": {
+        "a": -2084.7383150830865,
+        "b": 2543.418682180345
+      },
+      "out": 3288.6338250464237
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #213",
+      "in": {
+        "a": 3132.018394768238,
+        "b": -2987.573563121259
+      },
+      "out": 4328.410218570748
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #214",
+      "in": {
+        "a": 4353.3117128536105,
+        "b": -530.2647007629275
+      },
+      "out": 4385.487831717656
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #215",
+      "in": {
+        "a": -3808.234306052327,
+        "b": 1711.8885610252619
+      },
+      "out": 4175.309686138621
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #216",
+      "in": {
+        "a": 90.17299208790064,
+        "b": -3739.4143072888255
+      },
+      "out": 3740.5013741554017
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #217",
+      "in": {
+        "a": 4229.991179890931,
+        "b": -4950.478856451809
+      },
+      "out": 6511.5333286509
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #218",
+      "in": {
+        "a": -4363.829084672034,
+        "b": 5939.861624501646
+      },
+      "out": 7370.546818144288
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #219",
+      "in": {
+        "a": -3460.0560246035457,
+        "b": -340.9649580717087
+      },
+      "out": 3476.8153238312984
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #220",
+      "in": {
+        "a": 104.4154716655612,
+        "b": 1435.5742614716291
+      },
+      "out": 1439.36654502005
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #221",
+      "in": {
+        "a": -185.58282684534788,
+        "b": 2091.1973929032683
+      },
+      "out": 2099.4159953914177
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #222",
+      "in": {
+        "a": -4099.695612676442,
+        "b": 5748.488696292043
+      },
+      "out": 7060.63923508317
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #223",
+      "in": {
+        "a": 3950.81674028188,
+        "b": -1844.3819554522634
+      },
+      "out": 4360.125882688418
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #224",
+      "in": {
+        "a": -3541.495593264699,
+        "b": 217.27656852453947
+      },
+      "out": 3548.154470191945
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #225",
+      "in": {
+        "a": 3146.4874232187867,
+        "b": -648.4229564666748
+      },
+      "out": 3212.6057079802035
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #226",
+      "in": {
+        "a": -177.85912938416004,
+        "b": -2973.7733798101544
+      },
+      "out": 2979.0874415452795
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #227",
+      "in": {
+        "a": -7.918473333120346,
+        "b": -5582.189521752298
+      },
+      "out": 5582.195138024205
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #228",
+      "in": {
+        "a": 4340.325800701976,
+        "b": -1636.7851328104734
+      },
+      "out": 4638.695250523432
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #229",
+      "in": {
+        "a": -887.6163130626082,
+        "b": -2981.503827497363
+      },
+      "out": 3110.8242947161584
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #230",
+      "in": {
+        "a": 47.594030387699604,
+        "b": -5508.220941759646
+      },
+      "out": 5508.426557100318
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #231",
+      "in": {
+        "a": 1990.2353938668966,
+        "b": -5222.832030616701
+      },
+      "out": 5589.187001974106
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #232",
+      "in": {
+        "a": 4813.745152205229,
+        "b": 3158.254796639085
+      },
+      "out": 5757.318451403668
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #233",
+      "in": {
+        "a": 1895.0345870107412,
+        "b": 3720.9077440202236
+      },
+      "out": 4175.680845739606
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #234",
+      "in": {
+        "a": -5354.9081068485975,
+        "b": 1040.0792313739657
+      },
+      "out": 5454.979893668564
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #235",
+      "in": {
+        "a": 587.1442956849933,
+        "b": -220.22895701229572
+      },
+      "out": 627.087886553512
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #236",
+      "in": {
+        "a": 149.37021676450968,
+        "b": -295.36556638777256
+      },
+      "out": 330.98682672252426
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #237",
+      "in": {
+        "a": -593.4992982074618,
+        "b": 926.2434281408787
+      },
+      "out": 1100.0764996794162
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #238",
+      "in": {
+        "a": -5804.409921169281,
+        "b": 2499.399592168629
+      },
+      "out": 6319.665565067593
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #239",
+      "in": {
+        "a": -5955.533207394183,
+        "b": 2293.2073334231973
+      },
+      "out": 6381.784676596412
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #240",
+      "in": {
+        "a": -3801.213338971138,
+        "b": -1572.0044458284974
+      },
+      "out": 4113.443913082646
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #241",
+      "in": {
+        "a": 2709.268558770418,
+        "b": 5173.458949662745
+      },
+      "out": 5839.932673189605
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #242",
+      "in": {
+        "a": -2651.817041449249,
+        "b": 1417.2474229708314
+      },
+      "out": 3006.779652591475
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #243",
+      "in": {
+        "a": 4831.452565267682,
+        "b": -454.55322694033384
+      },
+      "out": 4852.7881188604915
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #244",
+      "in": {
+        "a": -5452.819154597819,
+        "b": 809.2660903930664
+      },
+      "out": 5512.5446336341765
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #245",
+      "in": {
+        "a": -60.95478404313326,
+        "b": -695.7866940647364
+      },
+      "out": 698.4515798072764
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #246",
+      "in": {
+        "a": -379.8640463501215,
+        "b": 3045.684428885579
+      },
+      "out": 3069.281729340851
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #247",
+      "in": {
+        "a": -4544.018578715622,
+        "b": 2578.186542727053
+      },
+      "out": 5224.476116589262
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #248",
+      "in": {
+        "a": 1140.8557640388608,
+        "b": 5346.97574749589
+      },
+      "out": 5467.330383162328
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #249",
+      "in": {
+        "a": 3997.467515990138,
+        "b": -248.53316601365805
+      },
+      "out": 4005.1860476144097
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #250",
+      "in": {
+        "a": -5900.903225876391,
+        "b": 4925.953522324562
+      },
+      "out": 7686.72082134249
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #251",
+      "in": {
+        "a": -5253.151944838464,
+        "b": 192.9576164111495
+      },
+      "out": 5256.6945885500345
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #252",
+      "in": {
+        "a": -158.41943118721247,
+        "b": 2182.6945412904024
+      },
+      "out": 2188.4360115746135
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #253",
+      "in": {
+        "a": 661.8899032473564,
+        "b": 1321.3726077228785
+      },
+      "out": 1477.8781453357901
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #254",
+      "in": {
+        "a": 4223.138580098748,
+        "b": 1971.478764899075
+      },
+      "out": 4660.646734860566
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #255",
+      "in": {
+        "a": 5810.622610151768,
+        "b": 5753.633715212345
+      },
+      "out": 8177.2633592440425
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #256",
+      "in": {
+        "a": 5605.48304580152,
+        "b": 3739.8500572890043
+      },
+      "out": 6738.539799375889
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #257",
+      "in": {
+        "a": 5489.13134727627,
+        "b": 3735.089094378054
+      },
+      "out": 6639.386529687277
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #258",
+      "in": {
+        "a": -4088.2516745477915,
+        "b": -4929.029904305935
+      },
+      "out": 6403.837720616052
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #259",
+      "in": {
+        "a": 5915.439714677632,
+        "b": -5582.662031985819
+      },
+      "out": 8133.790160888183
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #260",
+      "in": {
+        "a": -106.14238400012255,
+        "b": 4491.452269256115
+      },
+      "out": 4492.706277143782
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #261",
+      "in": {
+        "a": 2150.246098637581,
+        "b": 3313.0645360797644
+      },
+      "out": 3949.6778229287975
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #262",
+      "in": {
+        "a": -2068.446516059339,
+        "b": 4087.068716995418
+      },
+      "out": 4580.67699005732
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #263",
+      "in": {
+        "a": -554.9069764092565,
+        "b": 5077.191352844238
+      },
+      "out": 5107.425357835782
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #264",
+      "in": {
+        "a": 1868.7147852033377,
+        "b": -2993.582901544869
+      },
+      "out": 3528.970605836687
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #265",
+      "in": {
+        "a": -4126.295333728194,
+        "b": -1506.4601060003042
+      },
+      "out": 4392.691115036148
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #266",
+      "in": {
+        "a": 2695.397609844804,
+        "b": -5395.304108038545
+      },
+      "out": 6031.125491429828
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #267",
+      "in": {
+        "a": -4343.7171690166,
+        "b": -3127.449681982398
+      },
+      "out": 5352.459281278223
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #268",
+      "in": {
+        "a": 1450.6112895905972,
+        "b": -1508.713605813682
+      },
+      "out": 2092.961981942103
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #269",
+      "in": {
+        "a": 1625.121890567243,
+        "b": 5693.519443273544
+      },
+      "out": 5920.910809169037
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #270",
+      "in": {
+        "a": -1085.4313457384706,
+        "b": 3510.627913288772
+      },
+      "out": 3674.5978762136556
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #271",
+      "in": {
+        "a": 2873.737611807883,
+        "b": -5807.589814066887
+      },
+      "out": 6479.696544590089
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #272",
+      "in": {
+        "a": 2209.612224251032,
+        "b": 4503.3806171268225
+      },
+      "out": 5016.255891028004
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #273",
+      "in": {
+        "a": -2947.477910667658,
+        "b": 1109.129841439426
+      },
+      "out": 3149.253092249848
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #274",
+      "in": {
+        "a": 4793.5524098575115,
+        "b": -397.09699898958206
+      },
+      "out": 4809.9720095502935
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #275",
+      "in": {
+        "a": -1423.9691002294421,
+        "b": 4103.447103872895
+      },
+      "out": 4343.496993516987
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #276",
+      "in": {
+        "a": 1574.0930093452334,
+        "b": -2218.70185341686
+      },
+      "out": 2720.3688566856044
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #277",
+      "in": {
+        "a": -424.6749384328723,
+        "b": 352.18889079988
+      },
+      "out": 551.7117165112716
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #278",
+      "in": {
+        "a": 5950.175235047936,
+        "b": -3927.838420495391
+      },
+      "out": 7129.691436892448
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #279",
+      "in": {
+        "a": 1134.6241738647223,
+        "b": -5105.207869783044
+      },
+      "out": 5229.772405144695
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #280",
+      "in": {
+        "a": 1729.1993368417025,
+        "b": 3545.5548064783216
+      },
+      "out": 3944.754647918589
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #281",
+      "in": {
+        "a": -794.7053303942084,
+        "b": 1156.295444816351
+      },
+      "out": 1403.0594135174786
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #282",
+      "in": {
+        "a": 4017.7010810002685,
+        "b": -1297.0538539811969
+      },
+      "out": 4221.8799931308085
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #283",
+      "in": {
+        "a": 1066.0857344046235,
+        "b": -3971.7290326952934
+      },
+      "out": 4112.319333691845
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #284",
+      "in": {
+        "a": 5718.348383903503,
+        "b": -3824.7682554647326
+      },
+      "out": 6879.561065046414
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #285",
+      "in": {
+        "a": 2152.9539339244366,
+        "b": 2498.898315243423
+      },
+      "out": 3298.4395449253157
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #286",
+      "in": {
+        "a": 801.1604966595769,
+        "b": 559.1009231284261
+      },
+      "out": 976.9605844919631
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #287",
+      "in": {
+        "a": 1562.861904501915,
+        "b": 4752.9713194817305
+      },
+      "out": 5003.326263233216
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #288",
+      "in": {
+        "a": 3258.8741909712553,
+        "b": -5998.263828456402
+      },
+      "out": 6826.377512879507
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #289",
+      "in": {
+        "a": -5275.193139910698,
+        "b": -4853.224044665694
+      },
+      "out": 7168.0852597525745
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #290",
+      "in": {
+        "a": 4915.068866685033,
+        "b": -5999.210120178759
+      },
+      "out": 7755.541504647611
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #291",
+      "in": {
+        "a": -5584.001217037439,
+        "b": 287.30914648622274
+      },
+      "out": 5591.387675481843
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #292",
+      "in": {
+        "a": -5310.350401327014,
+        "b": 2941.2093479186296
+      },
+      "out": 6070.464052538151
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #293",
+      "in": {
+        "a": 1608.3898767828941,
+        "b": -5980.2524372935295
+      },
+      "out": 6192.764908301695
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #294",
+      "in": {
+        "a": -1131.436343304813,
+        "b": 3911.9605030864477
+      },
+      "out": 4072.2945837278694
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #295",
+      "in": {
+        "a": -1851.6805283725262,
+        "b": -3620.9969809278846
+      },
+      "out": 4066.9816713433574
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #296",
+      "in": {
+        "a": 2911.237059161067,
+        "b": 1831.9343458861113
+      },
+      "out": 3439.6634518903084
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #297",
+      "in": {
+        "a": -5401.024402119219,
+        "b": 1513.9662036672235
+      },
+      "out": 5609.202996695147
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #298",
+      "in": {
+        "a": 1075.4947755485773,
+        "b": 4212.341168895364
+      },
+      "out": 4347.471349578171
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #299",
+      "in": {
+        "a": 960.4563508182764,
+        "b": -1018.6102772131562
+      },
+      "out": 1400.01546372582
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #300",
+      "in": {
+        "a": 1057.8943910077214,
+        "b": -1065.3891172260046
+      },
+      "out": 1501.3975201888416
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #301",
+      "in": {
+        "a": 1084.6773069351912,
+        "b": -3664.7191224619746
+      },
+      "out": 3821.87010594534
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #302",
+      "in": {
+        "a": -4377.985747531056,
+        "b": 2487.6090986654162
+      },
+      "out": 5035.370714589743
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #303",
+      "in": {
+        "a": 2791.4574751630425,
+        "b": -2616.755750030279
+      },
+      "out": 3826.1789674504457
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #304",
+      "in": {
+        "a": 5079.610305838287,
+        "b": 5319.757981225848
+      },
+      "out": 7355.424245955814
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #305",
+      "in": {
+        "a": -827.7152823284268,
+        "b": 1156.0321412980556
+      },
+      "out": 1421.8026938764024
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #306",
+      "in": {
+        "a": -1941.305324435234,
+        "b": 1994.164315983653
+      },
+      "out": 2783.0482715582098
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #307",
+      "in": {
+        "a": 5746.104542165995,
+        "b": 4694.324783049524
+      },
+      "out": 7419.865401626476
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #308",
+      "in": {
+        "a": 2318.08540597558,
+        "b": -1879.7418801113963
+      },
+      "out": 2984.451287128288
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #309",
+      "in": {
+        "a": 4910.587873309851,
+        "b": 101.74958780407906
+      },
+      "out": 4911.641908783259
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #310",
+      "in": {
+        "a": 5009.793793782592,
+        "b": -3200.405929237604
+      },
+      "out": 5944.798732347613
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #311",
+      "in": {
+        "a": -4190.986113622785,
+        "b": -2161.502259783447
+      },
+      "out": 4715.554752479073
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #312",
+      "in": {
+        "a": 5791.942119598389,
+        "b": 69.17986739426851
+      },
+      "out": 5792.355252471188
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #313",
+      "in": {
+        "a": 5711.455861106515,
+        "b": -5745.016277767718
+      },
+      "out": 8100.983896119285
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #314",
+      "in": {
+        "a": 1821.5267630293965,
+        "b": 1241.8721616268158
+      },
+      "out": 2204.5875383517914
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #315",
+      "in": {
+        "a": 5864.699129015207,
+        "b": -2992.729148827493
+      },
+      "out": 6584.15701757738
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #316",
+      "in": {
+        "a": 5558.095478452742,
+        "b": -3313.4135277941823
+      },
+      "out": 6470.790875446857
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #317",
+      "in": {
+        "a": 5348.679740913212,
+        "b": -2324.8035572469234
+      },
+      "out": 5832.073949346268
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #318",
+      "in": {
+        "a": 149.65164754539728,
+        "b": -1321.9410823658109
+      },
+      "out": 1330.3848468994013
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #319",
+      "in": {
+        "a": -3397.323165088892,
+        "b": -2546.9675213098526
+      },
+      "out": 4246.039124013916
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #320",
+      "in": {
+        "a": 5331.428434699774,
+        "b": 1524.3240986019373
+      },
+      "out": 5545.060244208704
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #321",
+      "in": {
+        "a": -2209.3015797436237,
+        "b": 126.57180335372686
+      },
+      "out": 2212.924285117294
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #322",
+      "in": {
+        "a": -1625.6946455687284,
+        "b": -648.475200869143
+      },
+      "out": 1750.2580286269533
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #323",
+      "in": {
+        "a": -3885.1271979510784,
+        "b": 843.8135208562016
+      },
+      "out": 3975.7055477284703
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #324",
+      "in": {
+        "a": 4797.760200686753,
+        "b": 1909.4023620709777
+      },
+      "out": 5163.750606252787
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #325",
+      "in": {
+        "a": 486.39565240591764,
+        "b": 4662.580051459372
+      },
+      "out": 4687.881554278676
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #326",
+      "in": {
+        "a": 1047.8251604363322,
+        "b": 4250.300972722471
+      },
+      "out": 4377.555930604315
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #327",
+      "in": {
+        "a": -674.9974396079779,
+        "b": 1570.844991132617
+      },
+      "out": 1709.7296656617257
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #328",
+      "in": {
+        "a": -541.7269533500075,
+        "b": 1056.796409189701
+      },
+      "out": 1187.5549429235377
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #329",
+      "in": {
+        "a": 1923.5593099147081,
+        "b": 1507.8677628189325
+      },
+      "out": 2444.124712224833
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #330",
+      "in": {
+        "a": -1094.9104204773903,
+        "b": -3923.1334291398525
+      },
+      "out": 4073.058400232507
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #331",
+      "in": {
+        "a": -5935.044787824154,
+        "b": 2520.8259131759405
+      },
+      "out": 6448.202844050267
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #332",
+      "in": {
+        "a": -1414.3897667527199,
+        "b": -2081.155621446669
+      },
+      "out": 2516.2883644316057
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #333",
+      "in": {
+        "a": -5772.557141259313,
+        "b": -4498.674991540611
+      },
+      "out": 7318.503441866841
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #334",
+      "in": {
+        "a": 1788.5653646662831,
+        "b": -2626.50652974844
+      },
+      "out": 3177.6567804744154
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #335",
+      "in": {
+        "a": -5483.986437320709,
+        "b": -485.9248325228691
+      },
+      "out": 5505.472748781876
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #336",
+      "in": {
+        "a": 2396.63340523839,
+        "b": -4360.8859945088625
+      },
+      "out": 4976.060523768588
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #337",
+      "in": {
+        "a": 2500.5313334986567,
+        "b": -3417.7260864526033
+      },
+      "out": 4234.797344835665
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #338",
+      "in": {
+        "a": -2654.634372331202,
+        "b": 1448.000131174922
+      },
+      "out": 3023.869711254912
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #339",
+      "in": {
+        "a": -1917.5512650981545,
+        "b": -1800.2927480265498
+      },
+      "out": 2630.219921009747
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #340",
+      "in": {
+        "a": 1391.1685589700937,
+        "b": -386.2762777134776
+      },
+      "out": 1443.800305510117
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #341",
+      "in": {
+        "a": 3791.042366065085,
+        "b": -4988.3678164333105
+      },
+      "out": 6265.44616873595
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #342",
+      "in": {
+        "a": -3607.1204552426934,
+        "b": -1851.1334331706166
+      },
+      "out": 4054.3819462443707
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #343",
+      "in": {
+        "a": 4616.201248951256,
+        "b": 4301.933809183538
+      },
+      "out": 6309.987992810725
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #344",
+      "in": {
+        "a": 5434.226858429611,
+        "b": -410.6322918087244
+      },
+      "out": 5449.719298088099
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #345",
+      "in": {
+        "a": -3909.2537267133594,
+        "b": 1936.1994713544846
+      },
+      "out": 4362.468692460231
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #346",
+      "in": {
+        "a": 1344.789451919496,
+        "b": 3024.6234722435474
+      },
+      "out": 3310.1066174430925
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #347",
+      "in": {
+        "a": 5283.938482403755,
+        "b": -1136.82662229985
+      },
+      "out": 5404.847884538193
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #348",
+      "in": {
+        "a": -1487.0290718972683,
+        "b": -4051.4255426824093
+      },
+      "out": 4315.704390776447
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #349",
+      "in": {
+        "a": 4821.348781697452,
+        "b": 879.85401134938
+      },
+      "out": 4900.974102774172
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #350",
+      "in": {
+        "a": -3914.006570354104,
+        "b": -5582.628057338297
+      },
+      "out": 6818.004360467648
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #351",
+      "in": {
+        "a": 4289.386977441609,
+        "b": -4860.032748430967
+      },
+      "out": 6482.187821875198
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #352",
+      "in": {
+        "a": 414.08044192939997,
+        "b": 272.86858577281237
+      },
+      "out": 495.9030928418392
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #353",
+      "in": {
+        "a": 1177.1831000223756,
+        "b": 5713.468476198614
+      },
+      "out": 5833.479414508428
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #354",
+      "in": {
+        "a": 310.39817724376917,
+        "b": 2100.762192159891
+      },
+      "out": 2123.569828483322
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #355",
+      "in": {
+        "a": 292.62213315814734,
+        "b": 4809.509008191526
+      },
+      "out": 4818.402703457802
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #356",
+      "in": {
+        "a": 4611.389832571149,
+        "b": -4944.269525818527
+      },
+      "out": 6760.970147240581
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #357",
+      "in": {
+        "a": -3297.42222558707,
+        "b": 5041.440529748797
+      },
+      "out": 6024.044816299877
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #358",
+      "in": {
+        "a": -1344.092270359397,
+        "b": 2439.2552208155394
+      },
+      "out": 2785.058359086169
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #359",
+      "in": {
+        "a": 434.2697700485587,
+        "b": -712.1872873976827
+      },
+      "out": 834.1468488874712
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #360",
+      "in": {
+        "a": -2106.1801174655557,
+        "b": -1538.062646985054
+      },
+      "out": 2607.993748699926
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #361",
+      "in": {
+        "a": -1967.5593422725797,
+        "b": 1739.17349986732
+      },
+      "out": 2626.0263189855596
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #362",
+      "in": {
+        "a": 4459.009098820388,
+        "b": 4575.381595641375
+      },
+      "out": 6388.808878742329
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #363",
+      "in": {
+        "a": -3140.095302835107,
+        "b": 1077.0050743594766
+      },
+      "out": 3319.659386305041
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #364",
+      "in": {
+        "a": -90.10486118495464,
+        "b": 200.49110613763332
+      },
+      "out": 219.80802908322457
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #365",
+      "in": {
+        "a": 2746.119149029255,
+        "b": 859.9849753081799
+      },
+      "out": 2877.628283573292
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #366",
+      "in": {
+        "a": -1095.994820818305,
+        "b": 5965.069329366088
+      },
+      "out": 6064.920176836999
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #367",
+      "in": {
+        "a": -3339.7320164367557,
+        "b": -851.881043985486
+      },
+      "out": 3446.6666874988823
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #368",
+      "in": {
+        "a": -5492.211361415684,
+        "b": -4145.2898774296045
+      },
+      "out": 6880.974771526478
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #369",
+      "in": {
+        "a": -5419.5175264030695,
+        "b": -4545.495090074837
+      },
+      "out": 7073.37937854916
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #370",
+      "in": {
+        "a": -1932.4067942798138,
+        "b": 3188.6339876800776
+      },
+      "out": 3728.4826305036395
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #371",
+      "in": {
+        "a": 323.99461045861244,
+        "b": -582.9960387200117
+      },
+      "out": 666.9759281784114
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #372",
+      "in": {
+        "a": -1451.1308502405882,
+        "b": 5964.4833924248815
+      },
+      "out": 6138.472357438144
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #373",
+      "in": {
+        "a": 2711.3348906859756,
+        "b": -736.7304665967822
+      },
+      "out": 2809.6456484516057
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #374",
+      "in": {
+        "a": -1817.6290495321155,
+        "b": 2992.4732465296984
+      },
+      "out": 3501.2385655506273
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #375",
+      "in": {
+        "a": -2501.7524706199765,
+        "b": 1010.9905796125531
+      },
+      "out": 2698.3082433848217
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #376",
+      "in": {
+        "a": -2832.521670497954,
+        "b": -4646.599466912448
+      },
+      "out": 5441.880706130149
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #377",
+      "in": {
+        "a": 4133.104872889817,
+        "b": -1465.7776728272438
+      },
+      "out": 4385.323257921176
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #378",
+      "in": {
+        "a": -4584.575856104493,
+        "b": 5379.536032676697
+      },
+      "out": 7068.079209180042
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #379",
+      "in": {
+        "a": -5475.82096606493,
+        "b": 3027.950688265264
+      },
+      "out": 6257.243851965684
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #380",
+      "in": {
+        "a": 901.2590870261192,
+        "b": -5214.668464846909
+      },
+      "out": 5291.978376771392
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #381",
+      "in": {
+        "a": 1435.583065263927,
+        "b": 4512.6666985452175
+      },
+      "out": 4735.51047611887
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #382",
+      "in": {
+        "a": -3723.0334393680096,
+        "b": 4112.869385629892
+      },
+      "out": 5547.672716906071
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #383",
+      "in": {
+        "a": -3365.324053913355,
+        "b": 5664.601801894605
+      },
+      "out": 6588.863298162698
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #384",
+      "in": {
+        "a": -587.7187857404351,
+        "b": -990.395687520504
+      },
+      "out": 1151.6496815314208
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #385",
+      "in": {
+        "a": -5748.682382516563,
+        "b": -1262.0203709229827
+      },
+      "out": 5885.579372643011
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #386",
+      "in": {
+        "a": -5370.182309299707,
+        "b": -1406.141610816121
+      },
+      "out": 5551.224393301364
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #387",
+      "in": {
+        "a": -216.98651555925608,
+        "b": -1193.2519460096955
+      },
+      "out": 1212.82041316531
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #388",
+      "in": {
+        "a": -5803.238147869706,
+        "b": 5547.790361568332
+      },
+      "out": 8028.421444891934
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #389",
+      "in": {
+        "a": 3187.670197337866,
+        "b": -3243.0698247626424
+      },
+      "out": 4547.388610541441
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #390",
+      "in": {
+        "a": -4506.291286088526,
+        "b": -3720.0028700754046
+      },
+      "out": 5843.379373996407
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #391",
+      "in": {
+        "a": 2269.8827432468534,
+        "b": 3514.20240662992
+      },
+      "out": 4183.537524972542
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #392",
+      "in": {
+        "a": 5710.29232442379,
+        "b": 4224.498697556555
+      },
+      "out": 7103.085785490013
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #393",
+      "in": {
+        "a": 4648.3381586149335,
+        "b": -3049.0694660693407
+      },
+      "out": 5559.125133125899
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #394",
+      "in": {
+        "a": 2477.1610982716084,
+        "b": 108.44121873378754
+      },
+      "out": 2479.5335457925694
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #395",
+      "in": {
+        "a": 3873.3338601887226,
+        "b": -3465.1327785104513
+      },
+      "out": 5197.1011501790135
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #396",
+      "in": {
+        "a": -5980.1990780979395,
+        "b": 4098.251321353018
+      },
+      "out": 7249.720332995971
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #397",
+      "in": {
+        "a": 4897.007502615452,
+        "b": 5183.335837908089
+      },
+      "out": 7130.7540196822365
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #398",
+      "in": {
+        "a": -3281.7269694060087,
+        "b": -4374.615783803165
+      },
+      "out": 5468.728842942071
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #399",
+      "in": {
+        "a": -5870.921096764505,
+        "b": 5447.537488304079
+      },
+      "out": 8008.95618735131
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #400",
+      "in": {
+        "a": 2058.8123314082623,
+        "b": 1595.8549473434687
+      },
+      "out": 2604.891788331974
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #401",
+      "in": {
+        "a": -4910.51104478538,
+        "b": 1618.3969751000404
+      },
+      "out": 5170.3314680948815
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #402",
+      "in": {
+        "a": 2256.4951004460454,
+        "b": 3523.7361565232277
+      },
+      "out": 4184.314357111103
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #403",
+      "in": {
+        "a": -5823.162786662579,
+        "b": 4168.951001018286
+      },
+      "out": 7161.6602327158225
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #404",
+      "in": {
+        "a": -3283.8490745052695,
+        "b": 306.67521245777607
+      },
+      "out": 3298.1380247141174
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #405",
+      "in": {
+        "a": -1567.6479544490576,
+        "b": -5066.709729842842
+      },
+      "out": 5303.68434162257
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #406",
+      "in": {
+        "a": -2708.0050511285663,
+        "b": 4802.016992121935
+      },
+      "out": 5512.953704645598
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #407",
+      "in": {
+        "a": 5902.483938261867,
+        "b": 681.3128627836704
+      },
+      "out": 5941.675172746638
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #408",
+      "in": {
+        "a": -3533.3453994244337,
+        "b": -5595.979325473309
+      },
+      "out": 6618.120150220795
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #409",
+      "in": {
+        "a": 3725.5520671606064,
+        "b": -5525.03686118871
+      },
+      "out": 6663.765491268331
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #410",
+      "in": {
+        "a": 5114.0272272750735,
+        "b": -1954.8351326957345
+      },
+      "out": 5474.911403605754
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #411",
+      "in": {
+        "a": 5429.319111630321,
+        "b": 5394.297885708511
+      },
+      "out": 7653.493038846614
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #412",
+      "in": {
+        "a": 3221.388746984303,
+        "b": -4231.497257016599
+      },
+      "out": 5318.168340259276
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #413",
+      "in": {
+        "a": -1676.374434493482,
+        "b": -2612.0813470333815
+      },
+      "out": 3103.739713336649
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #414",
+      "in": {
+        "a": -5172.791386954486,
+        "b": 1655.1802782341838
+      },
+      "out": 5431.150199212493
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #415",
+      "in": {
+        "a": 526.0921167209744,
+        "b": 1203.158525750041
+      },
+      "out": 1313.1501640562544
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #416",
+      "in": {
+        "a": 1896.5605180710554,
+        "b": 1087.4411361292005
+      },
+      "out": 2186.19990468665
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #417",
+      "in": {
+        "a": -5232.44808241725,
+        "b": 4590.1293167844415
+      },
+      "out": 6960.445393794563
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #418",
+      "in": {
+        "a": 2215.6128315255046,
+        "b": 1487.4536823481321
+      },
+      "out": 2668.6061298647055
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #419",
+      "in": {
+        "a": -990.3464019298553,
+        "b": 3697.9381693527102
+      },
+      "out": 3828.2545239535843
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #420",
+      "in": {
+        "a": -3307.5824165716767,
+        "b": -895.6479532644153
+      },
+      "out": 3426.7020148534752
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #421",
+      "in": {
+        "a": -4768.296626396477,
+        "b": 5264.53538518399
+      },
+      "out": 7102.95611271521
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #422",
+      "in": {
+        "a": -3610.730644315481,
+        "b": -3229.0886314585805
+      },
+      "out": 4844.005488809229
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #423",
+      "in": {
+        "a": 1278.0623584985733,
+        "b": 1306.0817001387477
+      },
+      "out": 1827.3731965989477
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #424",
+      "in": {
+        "a": 702.3790245875716,
+        "b": -880.7574296370149
+      },
+      "out": 1126.5300457783583
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #425",
+      "in": {
+        "a": -1136.2779401242733,
+        "b": -1775.0155292451382
+      },
+      "out": 2107.5596518899433
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #426",
+      "in": {
+        "a": -851.6245912760496,
+        "b": 2691.9160299003124
+      },
+      "out": 2823.4157250572152
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #427",
+      "in": {
+        "a": -5032.958096824586,
+        "b": 1469.4939544424415
+      },
+      "out": 5243.098290756625
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #428",
+      "in": {
+        "a": 1794.9613183736801,
+        "b": 1781.8123754113913
+      },
+      "out": 2529.1780237118473
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #429",
+      "in": {
+        "a": 4536.402485333383,
+        "b": 4255.682819522917
+      },
+      "out": 6220.1112344813755
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #430",
+      "in": {
+        "a": -172.94212337583303,
+        "b": 3338.008549064398
+      },
+      "out": 3342.485609791723
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #431",
+      "in": {
+        "a": -4237.71190457046,
+        "b": -492.5116114318371
+      },
+      "out": 4266.236031155962
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #432",
+      "in": {
+        "a": 1837.7890130504966,
+        "b": -1196.2588895112276
+      },
+      "out": 2192.830086263811
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #433",
+      "in": {
+        "a": -3663.9942778274417,
+        "b": 5746.870838105679
+      },
+      "out": 6815.524814555494
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #434",
+      "in": {
+        "a": 5064.833946526051,
+        "b": -809.3470092862844
+      },
+      "out": 5129.092072416258
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #435",
+      "in": {
+        "a": 5087.363644503057,
+        "b": 4868.83435305208
+      },
+      "out": 7041.790738787364
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #436",
+      "in": {
+        "a": -4838.122772052884,
+        "b": -40.85729084908962
+      },
+      "out": 4838.295286118057
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #437",
+      "in": {
+        "a": 4386.563538573682,
+        "b": -2749.2246106266975
+      },
+      "out": 5176.888605873182
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #438",
+      "in": {
+        "a": -82.07426313310862,
+        "b": 3580.2763486281037
+      },
+      "out": 3581.2169603662146
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #439",
+      "in": {
+        "a": -1873.591479845345,
+        "b": 2685.124528594315
+      },
+      "out": 3274.177571147892
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #440",
+      "in": {
+        "a": -1736.1237835139036,
+        "b": 5487.061922438443
+      },
+      "out": 5755.169357400048
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #441",
+      "in": {
+        "a": -5257.714658975601,
+        "b": 5385.187461040914
+      },
+      "out": 7526.208037634836
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #442",
+      "in": {
+        "a": 2889.8167815059423,
+        "b": -480.92884104698896
+      },
+      "out": 2929.5620117731187
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #443",
+      "in": {
+        "a": -2438.9728400856256,
+        "b": -2786.207224242389
+      },
+      "out": 3702.909560210163
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #444",
+      "in": {
+        "a": -1582.3241723701358,
+        "b": -2762.3734222725034
+      },
+      "out": 3183.466147227631
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #445",
+      "in": {
+        "a": -3514.2560452222824,
+        "b": -5644.397855736315
+      },
+      "out": 6649.001632216829
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #446",
+      "in": {
+        "a": 2510.205111466348,
+        "b": -4134.8577439785
+      },
+      "out": 4837.16634658875
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #447",
+      "in": {
+        "a": -2912.36047167331,
+        "b": -5540.689961984754
+      },
+      "out": 6259.479912245409
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #448",
+      "in": {
+        "a": 3570.1066106557846,
+        "b": -4925.611761398613
+      },
+      "out": 6083.363579096394
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #449",
+      "in": {
+        "a": 2800.003197044134,
+        "b": 594.3972375243902
+      },
+      "out": 2862.3986409013683
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #450",
+      "in": {
+        "a": -564.0441253781319,
+        "b": -1976.2326953932643
+      },
+      "out": 2055.1499803456945
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #451",
+      "in": {
+        "a": 1713.2570212706923,
+        "b": 1095.039350911975
+      },
+      "out": 2033.3127651640425
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #452",
+      "in": {
+        "a": -2390.646236948669,
+        "b": 3381.992890499532
+      },
+      "out": 4141.625929707585
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #453",
+      "in": {
+        "a": 4471.536702476442,
+        "b": 2876.51408649981
+      },
+      "out": 5316.857509039125
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #454",
+      "in": {
+        "a": 1992.7571872249246,
+        "b": -222.4888438358903
+      },
+      "out": 2005.1390208332248
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #455",
+      "in": {
+        "a": -1589.717854745686,
+        "b": 1180.369977839291
+      },
+      "out": 1980.019227755517
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #456",
+      "in": {
+        "a": 5783.184760250151,
+        "b": -2415.2443148195744
+      },
+      "out": 6267.266634782493
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #457",
+      "in": {
+        "a": -1067.6846327260137,
+        "b": -1066.1124140024185
+      },
+      "out": 1508.8227709871517
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #458",
+      "in": {
+        "a": -2495.536431670189,
+        "b": 2154.3771559372544
+      },
+      "out": 3296.8231696312546
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #459",
+      "in": {
+        "a": -1747.8379933163524,
+        "b": -3723.7260695546865
+      },
+      "out": 4113.523245584171
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #460",
+      "in": {
+        "a": 1734.3276143074036,
+        "b": 3489.2590697854757
+      },
+      "out": 3896.513971465958
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #461",
+      "in": {
+        "a": 726.1594673618674,
+        "b": 5861.849555745721
+      },
+      "out": 5906.656227192808
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #462",
+      "in": {
+        "a": 4443.413989618421,
+        "b": 4869.516855105758
+      },
+      "out": 6592.1257789347255
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #463",
+      "in": {
+        "a": 1137.862821109593,
+        "b": 100.85718333721161
+      },
+      "out": 1142.3239343961054
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #464",
+      "in": {
+        "a": -1336.9163889437914,
+        "b": 4260.842403396964
+      },
+      "out": 4465.66046824119
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #465",
+      "in": {
+        "a": -2975.6228970363736,
+        "b": -5274.17844068259
+      },
+      "out": 6055.682442923191
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #466",
+      "in": {
+        "a": 1272.1650525927544,
+        "b": -5774.627021513879
+      },
+      "out": 5913.0974250925865
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #467",
+      "in": {
+        "a": -4443.55124887079,
+        "b": 2723.2914101332426
+      },
+      "out": 5211.666125707466
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #468",
+      "in": {
+        "a": -3980.1167780533433,
+        "b": -3142.5951244309545
+      },
+      "out": 5071.216193679671
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #469",
+      "in": {
+        "a": -3927.2834742441773,
+        "b": -1402.9690772294998
+      },
+      "out": 4170.3570253317175
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #470",
+      "in": {
+        "a": 5627.672782167792,
+        "b": -223.60462322831154
+      },
+      "out": 5632.113277507941
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #471",
+      "in": {
+        "a": 2601.669492200017,
+        "b": 4298.2797380536795
+      },
+      "out": 5024.3300899928045
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #472",
+      "in": {
+        "a": 3727.169629186392,
+        "b": -2808.8036868721247
+      },
+      "out": 4667.030275894497
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #473",
+      "in": {
+        "a": 3895.6526275724173,
+        "b": -1619.721301831305
+      },
+      "out": 4218.9579863181825
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #474",
+      "in": {
+        "a": -2931.4748710021377,
+        "b": -5296.81895300746
+      },
+      "out": 6053.910797183589
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #475",
+      "in": {
+        "a": 2674.2027578875422,
+        "b": 3028.877070173621
+      },
+      "out": 4040.47728573208
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #476",
+      "in": {
+        "a": 4691.242103464901,
+        "b": -127.77790892869234
+      },
+      "out": 4692.9819589821545
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #477",
+      "in": {
+        "a": -2969.712615944445,
+        "b": 1395.5900520086288
+      },
+      "out": 3281.290083879365
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #478",
+      "in": {
+        "a": 1627.5455933064222,
+        "b": -2700.8451959118247
+      },
+      "out": 3153.326724361295
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #479",
+      "in": {
+        "a": 4711.1132349818945,
+        "b": 3558.677368797362
+      },
+      "out": 5904.1318183126705
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #480",
+      "in": {
+        "a": 1527.28979755193,
+        "b": 1513.9327207580209
+      },
+      "out": 2150.4898066924193
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #481",
+      "in": {
+        "a": 149.11392610520124,
+        "b": 4954.34903819114
+      },
+      "out": 4956.592514538993
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #482",
+      "in": {
+        "a": -1111.6459127515554,
+        "b": 5498.506715521216
+      },
+      "out": 5609.75335785533
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #483",
+      "in": {
+        "a": 3829.6710457652807,
+        "b": -4966.884557157755
+      },
+      "out": 6271.867546664639
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #484",
+      "in": {
+        "a": 4510.2258659899235,
+        "b": 2623.6346662044525
+      },
+      "out": 5217.815273076874
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #485",
+      "in": {
+        "a": 4021.299848333001,
+        "b": -3086.2648067995906
+      },
+      "out": 5069.110664395948
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #486",
+      "in": {
+        "a": -4575.94901137054,
+        "b": 4068.931038491428
+      },
+      "out": 6123.357669666369
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #487",
+      "in": {
+        "a": -1293.9877398312092,
+        "b": 799.9305836856365
+      },
+      "out": 1521.280121985798
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #488",
+      "in": {
+        "a": 4391.270538792014,
+        "b": -1085.1177284494042
+      },
+      "out": 4523.354665451063
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #489",
+      "in": {
+        "a": -1598.2133327051997,
+        "b": 416.9149920344353
+      },
+      "out": 1651.6972989684689
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #490",
+      "in": {
+        "a": -5467.146126553416,
+        "b": -2546.4923651888967
+      },
+      "out": 6031.111848992137
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #491",
+      "in": {
+        "a": 5596.878804266453,
+        "b": 5526.178336702287
+      },
+      "out": 7865.348012560204
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #492",
+      "in": {
+        "a": 812.7176938578486,
+        "b": 376.47579330950975
+      },
+      "out": 895.6807873665955
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #493",
+      "in": {
+        "a": -3643.5645846650004,
+        "b": -4968.131384812295
+      },
+      "out": 6160.997674028288
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #494",
+      "in": {
+        "a": 4531.815396621823,
+        "b": -2566.260782070458
+      },
+      "out": 5207.978992915726
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #495",
+      "in": {
+        "a": -2547.7908365428448,
+        "b": 5956.441369839013
+      },
+      "out": 6478.4590713456955
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #496",
+      "in": {
+        "a": 1936.8952056393027,
+        "b": -3036.0183203592896
+      },
+      "out": 3601.2456566007486
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #497",
+      "in": {
+        "a": -2345.387144945562,
+        "b": -3510.0737968459725
+      },
+      "out": 4221.546981733189
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #498",
+      "in": {
+        "a": -3296.6974563896656,
+        "b": 4745.508989319205
+      },
+      "out": 5778.241054739364
+    },
+    {
+      "fn": "hypot",
+      "name": "gen hypot rng42 #499",
+      "in": {
+        "a": 5859.084631316364,
+        "b": 1710.1336671039462
+      },
+      "out": 6103.558787813057
+    }
+  ]
+}
