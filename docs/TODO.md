@@ -126,7 +126,7 @@ Sisa dari Task 11 sampai 14 (belum dikerjakan):
 
 ## Rumah tangga
 
-- [ ] Hapus 65 branch lokal yang sudah masuk `feat/phase-4` (`git branch --merged origin/feat/phase-4`), butuh izin Abel di laptop.
+- [x] Hapus 65 branch lokal yang sudah masuk `feat/phase-4` (dihapus Abel 6 Des).
 
 ## Fase 7 (operasi)
 
