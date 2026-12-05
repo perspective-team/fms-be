@@ -57,7 +57,85 @@ expect_cookie: fms_session  # opsional: cookie ini harus di-set di jawaban terak
 
 `{{rand}}` di dalam string body diganti token acak baru tiap kali case dikirim ke satu backend. Key yang salah ketik di file case, `roles.yaml` atau `allow.yaml` membuat load gagal (nama file dan key disebut). File `.yml` ditolak, pakai `.yaml`. Folder case yang kosong juga error.
 
-Field `tables` (cek isi tabel sesudah panggilan) belum didukung. Case yang mengisinya ditolak supaya tidak diam-diam dilewati.
+## Role, steps, dan efek samping (harness v2)
+
+**Role.** `parity/roles.yaml` punya dua jenis. `kind: control` (default) memakai `username` dan `password`, login sekali lewat `POST /api/auth/login` lalu cookie dipakai ulang. `kind: tablet` memakai `unit`, `operator` dan `pin` (dari `data/master/units.json` dan `operators.json` repo lama, `pin_demo`). Role tablet login lewat `POST /api/tablet/login` di awal setiap case dengan cookie jar baru, jadi tiap case mulai dari sesi tablet yang segar. Satu role tablet per kelompok case (`tablet-a` sampai `tablet-d`, tiap role unit dan operatornya sendiri); tambah kalau perlu. Role `none` tetap tanpa sesi, tapi langkah-langkah dalam satu case berbagi satu cookie jar sementara.
+
+**Satu request, banyak langkah, atau SSE.** Satu case berisi tepat salah satu dari: `method` + `path` (bentuk lama, boleh `repeat`), `steps`, atau `sse`.
+
+```yaml
+name: p2h-twice
+role: tablet-a
+steps:                      # satu sesi (cookie) untuk semua langkah, status tiap langkah wajib
+  - method: POST
+    path: /api/tablet/p2h
+    body: { items: {}, hm: 15800 }
+    expect_status: 200
+  - method: POST
+    path: /api/tablet/p2h
+    headers: { X-FMS-Client: android }   # opsional
+    body: { items: {}, hm: 15800 }
+    expect_status: 409
+tables: [p2h_report]        # isi tabel dibandingkan setelah case (lihat bawah)
+setup_sql:                  # jalan di kedua database sebelum case (juga sebelum login role tablet)
+  - "DELETE FROM p2h_report"
+redis_setup:                # jalan di kedua Redis sebelum case; parity-reset berikutnya mengembalikan jam
+  - [HSET, "sim:clock", simTime, "2026-11-05T22:30:00.000Z"]
+redis_keys: ["tablet:seen:*"]   # nilai key yang cocok dibandingkan
+```
+
+**Efek samping.** Kalau `--old-db/--new-db` dan `--old-redis/--new-redis` diberikan (lihat Cara jalan), tiap case juga membandingkan apa yang diubahnya, mulai dari sesudah login role:
+
+- `evt:ops`: entri baru sesudah id terakhir sebelum case, dibandingkan sebagai JSON dari field `d` (nama field `StreamDataField` di `internal/realtime/channels.go`; di brief tertulis `data`, itu salah).
+- Pesan di `ui:events`, `ui:unit:*` dan `cmd:sim`: satu PSUBSCRIBE per sisi, dibuka sebelum case pertama, dibandingkan per channel sesuai urutan sebagai JSON.
+- Nilai key di `redis_keys` (string, hash, list, set; TTL tidak dibandingkan).
+- `tables: [nama]`: isi tabel (semua kolom kecuali yang tertulis untuk tabel itu di `parity/tables.yaml` beserta alasannya, urut primary key, waktu dalam UTC) dibandingkan lama lawan baru. Tabel yang tidak ada adalah error, bukan "kosong sama kosong".
+- Bagian yang kosong di kedua sisi tidak dibandingkan.
+
+Hanya host lokal dan bukan port dev (5433, 6380, 6390) yang diterima untuk flag database dan Redis, karena `setup_sql` dan `redis_setup` menjalankan perintah apa adanya. Case yang memakai `setup_sql`, `tables`, `redis_setup`, `redis_keys` atau `sse.publish` ditolak sebelum request pertama kalau flag-nya tidak ada, dan `record` menolaknya (record hanya kirim request).
+
+**SSE.**
+
+```yaml
+name: stream-clock
+role: dispatcher
+expect_status: 200          # status respons stream (401 kalau tanpa sesi: dibandingkan seperti biasa)
+sse:
+  path: /api/stream
+  read_events: 3            # berapa event data yang dibaca (wajib, minimal 1)
+  timeout_ms: 5000          # default 5000, maksimal 15000; kurang dari read_events dalam waktu itu adalah error
+  read_events_before_publish: 1   # setelah event ke-N, pesan di `publish` dikirim ke Redis kedua sisi (pakai 1 atau lebih)
+  publish:
+    - channel: ui:events
+      message: '{"type":"clock","data":{"simTime":"2026-11-05T01:00:00.000Z","speed":1,"paused":true}}'
+```
+
+Stream dibuka di kedua sisi, lalu baris-barisnya dibandingkan: baris `retry:` dan komentar selain `: ping` apa adanya, isi `data:` sebagai JSON. `: ping` dibuang karena jumlahnya bergantung waktu. Hasilnya satu array (`$[0]` retry, dst.) yang bisa diberi allow seperti body.
+
+**Handler dan gate.** `parity/handlers.yaml` adalah daftar 150 handler repo lama (`METHOD /api/path/{param}`) dengan tanda `session` (butuh login), `body` dan `query` (baca body atau punya query wajib). File ini dibuat, bukan ditulis tangan:
+
+```bash
+tools/parity/handlers.sh ../perspective-fms > parity/handlers.yaml
+```
+
+Skrip membaca route `apps/web/src/app/api` di ref `dev` lewat `git archive` (butuh Node 24) dan menebak tanda dari kode route dan controller (dua tingkat). Tebakan untuk daftar gate Phase 4 sudah dicek; untuk handler lain, cek dulu sebelum jadi syarat. Tiap request dalam setiap case harus cocok tepat satu handler (segmen literal menang atas `{param}`), kalau tidak load gagal.
+
+`--gate '<glob>[,<glob>]'` (`*` cocok apa saja termasuk `/`, mis. `* /api/tablet/*,POST /api/auth/*`): exit 1 kecuali setiap handler yang cocok punya case lulus berstatus 2xx; case 401 yang lulus kalau butuh sesi; case 400 yang lulus kalau baca body atau punya query wajib; dan tidak ada case handler itu yang beda atau error. `--gate` ditolak kalau `--old-db`/`--new-db` atau `--old-redis`/`--new-redis` tidak diberikan, karena gate tanpa efek samping lulus tanpa memeriksa tabel, `evt:ops` dan pub/sub; tanpa flag itu `report.md` menulis "Efek samping: tidak dibandingkan". Efek yang masuk di antara dua case atau sesudah case terakhir dilaporkan sebagai beda ("arrived after case N finished"; case terakhir: hasil `after-last-case`). Glob yang tidak cocok handler apa pun juga gagal. `report.md` punya tabel per handler (jumlah case, status yang tercakup oleh case lulus, lulus, gagal, atau belum tercakup) dan alasan gate gagal.
+
+## Menjalankan dengan efek samping
+
+```bash
+go run ./cmd/parity compare \
+  --old http://localhost:3291 --new http://localhost:3292 \
+  --old-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_old?sslmode=disable" \
+  --new-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_new?sslmode=disable" \
+  --old-redis redis://127.0.0.1:6393/0 --new-redis redis://127.0.0.1:6394/0 \
+  --gate '* /api/tablet/*,POST /api/auth/*,GET /api/auth/me,GET /api/stream'
+```
+
+Flag lain: `--handlers` dan `--tables` (default `parity/handlers.yaml` dan `parity/tables.yaml`). Pasangan `--old-db`/`--new-db` dan `--old-redis`/`--new-redis` harus lengkap berdua. `make parity` sudah memakai keempat flag itu (database dan Redis stack parity).
+
+Case di `parity/cases/tablet/` membuat sesi tablet (login DT-101): jalankan hanya di stack parity dengan jam yang di-pin, bukan di demo. Status yang diharapkan (login 200 lewat operator OPR-1001 di crew A) bergantung pada jam itu, jadi cek dulu di stack.
 
 ## Allow list
 
@@ -76,6 +154,8 @@ Beda yang memang wajar (waktu server, id acak) ditulis di `parity/allow.yaml`, s
 | `iso-time` | kedua nilai harus string waktu ISO 8601 yang sah dengan bentuk sama (angka boleh beda, tapi `.683Z` lawan `Z` gagal, dan zona `+08:00` lawan `+07:00` juga gagal) |
 | `uuid` | kedua nilai harus UUID yang sah dengan huruf besar atau kecil yang sama |
 | `prefix-until-colon` | teks sebelum `:` pertama harus sama (untuk pesan `VALIDATION`: `Data yang dikirim tidak valid (name): ...`) |
+
+Entri punya field `source` (`body` default, `redis` untuk `evt:ops`, pesan pub/sub dan key, `table` untuk isi tabel) dan `channel` (wajib kalau source `redis` atau `table`, supaya satu entri tidak diam-diam berlaku untuk semuanya; untuk `redis`: nama stream, channel, atau key, mis. `evt:ops`, `ui:events`; untuk `table`: nama tabel). Path `redis` dan `table` dihitung dari array: `$[0].n` untuk pesan pertama, `$[*].ts` untuk kolom `ts` semua baris. Item SSE ikut `body`.
 
 Path tanpa `[*]` yang tidak ada di kedua sisi dihitung beda, supaya aturan basi tidak lolos diam-diam. Key yang mengandung titik belum didukung di `json_path`. Kalau ada entri yang `case_glob`-nya tidak cocok dengan case mana pun di run itu, harness menulis peringatan.
 

@@ -1,0 +1,5 @@
+name: tablet-state-no-session
+role: none
+method: GET
+path: /api/tablet/state
+expect_status: 401

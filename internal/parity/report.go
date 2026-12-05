@@ -85,6 +85,27 @@ func WriteReport(w io.Writer, oldBase, newBase string, results []Result, now tim
 	return err
 }
 
+// WriteHandlerReport appends the per-handler table (which handlers have cases, with which statuses, passing
+// or not) and, when a gate ran, the reasons it failed.
+func WriteHandlerReport(w io.Writer, rows []HandlerRow, gate []string, gated bool) error {
+	var sb strings.Builder
+	sb.WriteString("\n## Handler\n\n| Handler | Case | Status | Hasil |\n| --- | --- | --- | --- |\n")
+	for _, r := range rows {
+		fmt.Fprintf(&sb, "| `%s` | %d | %s | %s |\n", r.Handler, r.Cases, statusList(r.Statuses), r.State)
+	}
+	if gated {
+		sb.WriteString("\n## Gate\n\n")
+		if len(gate) == 0 {
+			sb.WriteString("Lulus.\n")
+		}
+		for _, f := range gate {
+			fmt.Fprintf(&sb, "- %s\n", cell(f))
+		}
+	}
+	_, err := io.WriteString(w, sb.String())
+	return err
+}
+
 func summary(r Result) string {
 	switch {
 	case r.Err != nil:

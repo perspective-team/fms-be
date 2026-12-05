@@ -95,7 +95,10 @@ parity-down: ## Stop the api and remove old-web and the two parity Redis servers
 	tools/parity/stack.sh down
 
 parity: parity-reset ## Reset the parity stack, then compare old and new over parity/cases (stack must be up)
-	go run ./cmd/parity compare --old http://127.0.0.1:3291 --new http://127.0.0.1:3292
+	go run ./cmd/parity compare --old http://127.0.0.1:3291 --new http://127.0.0.1:3292 \
+		--old-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_old?sslmode=disable" \
+		--new-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_new?sslmode=disable" \
+		--old-redis redis://127.0.0.1:6393/0 --new-redis redis://127.0.0.1:6394/0
 
 down: ## Stop the containers (data stays in the volumes)
 	docker compose down

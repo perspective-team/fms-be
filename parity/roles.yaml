@@ -15,3 +15,27 @@ maintenance:
 admin:
   username: admin
   password: demo1234
+# Tablet roles: unit with a tablet and its crew A operator, from data/master/units.json and operators.json
+# (pin_demo) of perspective-fms. A tablet role logs in through POST /api/tablet/login at the start of every case
+# that uses it (fresh cookie jar), so each case starts from a fresh tablet session. One unit per case group so
+# groups do not share an operator session.
+tablet-a:
+  kind: tablet
+  unit: DT-101
+  operator: OPR-1001
+  pin: "1234"
+tablet-b:
+  kind: tablet
+  unit: DT-102
+  operator: OPR-1002
+  pin: "1234"
+tablet-c:
+  kind: tablet
+  unit: DT-103
+  operator: OPR-1003
+  pin: "1234"
+tablet-d:
+  kind: tablet
+  unit: DT-104
+  operator: OPR-1004
+  pin: "1234"
