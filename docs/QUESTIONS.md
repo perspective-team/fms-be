@@ -97,8 +97,15 @@ Disalin apa adanya (parity dulu), tidak diperbaiki sebelum lu putuskan. "Kalau s
 - `context.ts` lama memilih material bawaan dengan `localeCompare`, bukan urutan kode. Go meniru dengan perbandingan ICU untuk ASCII.
 - `/api/stream`: `toErrorResponse` jalan di luar `handle()` dan `runWithLocale`, jadi pesan 401 selalu Bahasa Indonesia, walau `fms_lang=en`. Go meniru (`internal/live/stream.go`).
 
+## Bug backend lama yang disalin di Tahap 4
+
+- Login tablet dengan operator yang tidak ada: tidak ada bcrypt palsu, jadi jawabannya lebih cepat daripada operator yang ada dengan PIN salah (lama sama, bisa dipakai menebak id operator lewat waktu jawab). Go meniru. Kalau salah: bandingkan dengan hash palsu seperti login control room.
+
 ## Beda yang disengaja dengan backend lama
 
 - B-1 (3 Des, Task 7): path `/api/...` yang tidak ada dan metode yang salah. Backend lama: path yang butuh login dijawab 401 JSON `UNAUTHORIZED` kalau belum login (middleware jalan sebelum routing), 404 halaman HTML Next.js kalau sudah login atau path publik; metode salah dijawab 405 tanpa body. fms-be: 404 JSON `NOT_FOUND` (pesan "Alamat tidak ditemukan. Periksa URL yang dipanggil.") dan 405 JSON dengan header `Allow` (kode `BAD_REQUEST`, karena tujuh kode error tetap). Status sama, body JSON karena Android butuh JSON. Setelah auth dibuat (Tahap 2), path yang tidak ada di luar prefix publik harus dijawab 401 dulu bagi yang belum login, supaya sama dengan lama. Perlu dicatat di harness parity sebagai beda yang diizinkan (hanya body).
 - B-2 (3 Des, Tahap 3): penulis database worker mencoba ulang error 25006 dan 57014 (lihat keputusan Tahap 3). Hanya terlihat saat database bermasalah; tidak masuk body API.
 - B-3 (5 Des, Task 6): batas login memakai satu `MULTI` `INCR` plus `EXPIRE NX` (Redis 7.0 ke atas), bukan `INCR` lalu `EXPIRE` saat `n == 1` seperti lama. Kunci tidak pernah tersisa tanpa TTL (kunci lama yang hilang TTL-nya sembuh di percobaan berikutnya). Hasil yang terlihat klien sama.
+- B-4 (5 Des, Task 8): PIN: baca counter (GET) yang lebih lama dari 300 ms atau gagal membuat percobaan itu tanpa jeda dan tanpa INCR (tidak ada hitungan sama sekali). Kode lama menunggu Redis. Terlihat klien hanya kalau Redis lambat atau mati; operator tidak terkunci. Kalau salah: tunggu Redis tanpa batas (login ikut macet saat Redis mati).
+- B-5 (5 Des, Task 8): Kalau dua key body login salah, dan key yang belakangan salah tipe JSON (misal pin angka bukan string), pesan 400 memakai error tipe Huma, bukan isu zod yang lebih awal. Status dan kode sama (VALIDATION 400), detail setelah titik dua bisa beda; masuk allowlist parity. Terkait TODO urutan validasi.
+- B-6 (5 Des, Task 8): Header `X-FMS-Client` dicocokkan tanpa membedakan huruf besar kecil ("Android", "ANDROID" juga dapat token di body). Header ini tambahan baru (D-P4-3), tidak ada di backend lama. Kalau salah: cocokkan persis "android".
