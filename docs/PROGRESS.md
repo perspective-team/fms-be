@@ -43,9 +43,19 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 - `github.com/riverqueue/river` dan `river/riverdriver/riverpgxv5` (v0.51.2, **MPL-2.0**, bukan MIT seperti tertulis di rencana): antrean job di Postgres, sesuai DESIGN bagian 8. MPL-2.0 copyleft per file: aman dipakai sebagai dependensi tanpa diubah, hanya file River yang kita ubah yang harus dibuka. River masih v0.x (belum 1.0), jadi versinya dikunci persis. Ikut masuk sebagai indirect: `river/riverdriver`, `river/rivershared`, `river/rivertype` (semua v0.51.2, repo dan lisensi sama). Dipakai di `internal/migrate` (tabel River dibuat oleh `migrate up`). Worker job menyusul di Fase 3 (Task 2 Fase 2).
 - `github.com/jackc/puddle/v2` (v2.2.3, MIT, Fase 3): sudah ikut sebagai indirect lewat pgx, sekarang direct karena `dbwriter.IsTransient` memeriksa `puddle.ErrClosedPool`. Tidak ada modul baru.
 - `golang.org/x/crypto` (v0.59.0, BSD-3): `bcrypt` untuk akun developer di `fmsctl seed` (cost sama dengan `bcryptjs` lama). Auth di Fase 4 juga akan memakainya (Task 5 Fase 2).
+- `golang.org/x/sync` (v0.25.0, BSD-3): `singleflight` di `internal/sitestate`, supaya banyak request yang bersamaan memicu satu pemuatan jadwal shift. Sudah ada sebagai indirect, sekarang direct (Fase 4 Task 3).
 - Tidak ada library untuk turf, point-in-polygon, robust-predicates, atau graf: semuanya ditulis tangan sebagai port (turf 7.4, point-in-polygon-hao 1.2.4, robust-predicates 3.0.3) karena tiap port di bawah beberapa ratus baris dan harus sama sampai bit dengan versi JS yang dikunci. Alat bantu baru di luar `go.mod`: sqlc v1.31.1 (`tools/go.mod`), Node v24.22.1 dan `tsx` dari repo lama (hanya untuk dua script `tools/seeddump` dan `tools/vectors`).
 
 ## Catatan sesi
+
+- 5 Des 2026: **Fase 4 berjalan** (cabang `feat/phase-4`). Task 1, 2, 2P, 3 dan 5 sudah digabung ke `feat/phase-4`:
+  - Task 1, stack parity: web lama :3291, api baru :3292, Redis :6393 dan :6394, dua database parity, slot tes (`make test-env N=<n>`).
+  - Task 2, harness v2: format case `steps`, `sse`, `setup_sql`, `redis_setup`, `redis_keys`, `tables`, role tablet; allow `source` dan `channel`; tangkap efek samping dan efek yang masuk terlambat; laporan per handler dan `--gate`; `make parity` memakai empat flag db dan Redis; `parity/handlers.yaml` (150 handler) dari `tools/parity/handlers.sh`.
+  - Task 2P, port murni dengan vektor: `internal/access`, plus `assignment_kind`, `p2h` dan `fit` di `internal/mining`.
+  - Task 3, lapisan request: `internal/sitestate`, `internal/siteclock`, `redisx.Race`, kode error custom di `apperr`, `realtime.PublishOps`, jadwal shift pindah ke `sitectx.ShiftSchedule`, aturan urutan di `cmd/api/routes.go`, `make seed-if-empty`. D-P4-5 mengembalikan `Accept-Language`, hanya untuk request Bearer (cookie `fms_lang` tetap menang).
+  - Task 5, hub SSE: `internal/sse` (`Hub`, `Serve`, `Stream`, `NewTabletUnits`), belum dipasang di `cmd/api`.
+  - Tes: tiap task dites oleh implementernya, gate penuh di Task 13b.
+  - Docs: `CLAUDE.md`, `README.md`, `docs/DESIGN.md`, `docs/PLAN.md`, `docs/TODO.md`, `parity/README.md`, `tools/parity/README.md` dan rencana Fase 4 disesuaikan dengan Task 1 sampai 5.
 
 - 4 Des 2026: **perbaikan review akhir Fase 3** (cabang `fix/p3-final` dari `feat/phase-3`). Harness replay tidak lagi menghapus Redis dev saat seed (`REDIS_URL` kosong untuk `fmsctl`) dan mengunci setelan worker sisi baru ke bawaan; query `sitectx` di bawah batas waktu 10 detik; `make replay-golden` menolak `GOLDEN` di luar `testdata/replay/golden/`; ganti profil site yang terputus SIGTERM ditulis `error` (bukan `running`) dan tidak seed kalau kunci hilang; `LoaderRef` tanpa escape HTML; payload `-0` jadi `0` di `worker:state`. Rollup dan retensi dipindah ke goroutine sendiri di jam dinding, diukur dulu di database dev (fixture bka 30 hari plus 2.764.800 baris telemetri sintetis, 40 unit tiap 5 detik, 4 hari):
 

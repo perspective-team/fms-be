@@ -17,7 +17,7 @@ Perintah di bawah dijalankan di MacBook, di folder repo ini. Daftar lengkap targ
 make setup
 ```
 
-Cukup sekali setelah clone. Langkahnya: cek Go dan Docker, buat `.env` dari `.env.example` (kalau sudah ada tidak ditimpa), unduh library, siapkan alat bantu, pasang git hook, nyalakan Postgres dan Redis, migrasi database, lalu isi data awal profil `bka` kalau database masih kosong (`fmsctl seed --if-empty`). Aman diulang: database yang sudah berisi tidak disentuh. Kalau Docker belum jalan, setup berhenti dengan pesan `Docker belum jalan`: buka Docker Desktop, tunggu sampai siap, ulangi.
+Cukup sekali setelah clone. Langkahnya: cek Go dan Docker, buat `.env` dari `.env.example` (kalau sudah ada tidak ditimpa), unduh library, siapkan alat bantu, pasang git hook, nyalakan Postgres dan Redis, migrasi database, lalu isi data awal profil `bka` kalau database masih kosong (`make seed-if-empty`). Aman diulang: database yang sudah berisi tidak disentuh. Kalau Docker belum jalan, setup berhenti dengan pesan `Docker belum jalan`: buka Docker Desktop, tunggu sampai siap, ulangi.
 
 ```bash
 make dev
@@ -48,7 +48,7 @@ make seed
 make seed PROFILE=wbn
 ```
 
-Isi database dari fixture (`db/fixtures/bka.sql.gz` atau `wbn.sql.gz`, data site tambang dan histori 30 hari). **Data lama di semua tabel itu hilang** (termasuk `telemetry`). Tanpa `PROFILE` dipakai profil yang tersimpan di database, kalau belum ada `bka`. Semua tanggal digeser kelipatan hari penuh supaya data terbaru jatuh di hari ini. Isi `DEVELOPER_PASSWORD` di `.env` (minimal 12 karakter) kalau mau akun `developer` ikut dibuat; kalau kosong dilewati dengan pesan. Yang tidak boleh: `make seed` ke database yang sedang dipakai api, karena `TRUNCATE` menahan semua query sampai selesai. Hanya mengisi kalau kosong: `go run ./cmd/fmsctl seed --if-empty` (itu yang dipakai `make setup`). Seed menolak database di komputer lain (host selain `127.0.0.1`, `localhost`, `::1`, `db`) kecuali ditambah `--yes`, dan menolak fixture yang profil di headernya beda dengan yang diminta.
+Isi database dari fixture (`db/fixtures/bka.sql.gz` atau `wbn.sql.gz`, data site tambang dan histori 30 hari). **Data lama di semua tabel itu hilang** (termasuk `telemetry`). Tanpa `PROFILE` dipakai profil yang tersimpan di database, kalau belum ada `bka`. Semua tanggal digeser kelipatan hari penuh supaya data terbaru jatuh di hari ini. Isi `DEVELOPER_PASSWORD` di `.env` (minimal 12 karakter) kalau mau akun `developer` ikut dibuat; kalau kosong dilewati dengan pesan. Yang tidak boleh: `make seed` ke database yang sedang dipakai api, karena `TRUNCATE` menahan semua query sampai selesai. Hanya mengisi kalau kosong: `go run ./cmd/fmsctl seed --if-empty` atau `make seed-if-empty` (itu yang dipakai `make setup`). Seed menolak database di komputer lain (host selain `127.0.0.1`, `localhost`, `::1`, `db`) kecuali ditambah `--yes`, dan menolak fixture yang profil di headernya beda dengan yang diminta.
 
 ```bash
 make reset
@@ -163,7 +163,7 @@ make parity-down
 - `make infra`: nyalakan Postgres dan Redis dev kalau belum jalan.
 - `make parity-build-old`: bangun image web lama dari `git archive dev`. Lama (beberapa menit), dilewati kalau commit itu sudah pernah dibangun.
 - `make parity-up`: buat dua database, migrasi, nyalakan web lama dan api baru.
-- `make parity`: isi ulang kedua database dengan data yang sama (data di dua database parity diganti), lalu bandingkan. Keluar dengan kode 1 kalau ada beda.
+- `make parity`: isi ulang kedua database dengan data yang sama (data di dua database parity diganti), lalu bandingkan jawaban dan juga efek sampingnya (isi tabel, `evt:ops`, pesan pub/sub, key Redis). Keluar dengan kode 1 kalau ada beda.
 - `make parity-down`: matikan api dan hapus kontainer parity. Database tetap ada.
 
 ## Catatan `.env`
@@ -204,4 +204,4 @@ CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): cek fo
 
 ## Aturan kerja
 
-Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai, review akhir bersih; buktinya di `docs/PROGRESS.md`. Fase 3 (worker dan detektor) sudah selesai ditulis dan dites; gerbang terakhirnya (replay shift penuh, CI) dicatat di `docs/PROGRESS.md`. Berikutnya Fase 4 (auth, SSE, tablet).
+Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai, review akhir bersih; buktinya di `docs/PROGRESS.md`. Fase 3 (worker dan detektor) sudah selesai ditulis dan dites; gerbang terakhirnya (replay shift penuh, CI) dicatat di `docs/PROGRESS.md`. Fase 4 (auth, SSE, tablet) sedang dikerjakan di cabang `feat/phase-4`.
