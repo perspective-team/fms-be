@@ -23,15 +23,15 @@ type stateOut struct {
 	}
 }
 
-// httpx.WithSiteState lives in platform, which may not import migratetest, so its test lives here.
-func TestWithSiteStateStoresStateInContext(t *testing.T) {
+// Middleware stores the loaded State for From.
+func TestMiddlewareStoresStateInContext(t *testing.T) {
 	pool := migratetest.Migrated(t)
 	rdb := redis.NewClient(&redis.Options{Addr: "127.0.0.1:1"})
 	_ = rdb.Close() // Redis down: the state still loads from the DB
 
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
-	api.UseMiddleware(httpx.WithSiteState(sitestate.NewProvider(pool, rdb)))
+	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(pool, rdb)))
 	huma.Get(api, "/state", func(ctx context.Context, _ *struct{}) (*stateOut, error) {
 		s := sitestate.From(ctx)
 		out := &stateOut{}

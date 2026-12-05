@@ -1,6 +1,6 @@
 // Package sitestate keeps the per-request site state of the api: shift calendar, site profile and display time zone.
 // It ports the process caches of A:server/shift-schedule.ts (syncShiftSchedule) and A:server/display-tz.ts
-// (syncDisplayTimeZone) that the old handle() ran before every handler; httpx.WithSiteState stores the result in
+// (syncDisplayTimeZone) that the old handle() ran before every handler; Middleware stores the result in
 // the request context, so handlers never read a global.
 package sitestate
 
@@ -58,7 +58,7 @@ func WithState(ctx context.Context, s State) context.Context {
 	return context.WithValue(ctx, stateKey{}, s)
 }
 
-// From returns the State stored by httpx.WithSiteState, the zero State outside such a request.
+// From returns the State stored by Middleware, the zero State outside such a request.
 func From(ctx context.Context) State {
 	s, _ := ctx.Value(stateKey{}).(State)
 	return s

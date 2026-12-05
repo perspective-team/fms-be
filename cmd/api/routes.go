@@ -10,7 +10,6 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/health"
 	"github.com/perspective-team/fms-be/internal/platform/config"
-	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
@@ -25,11 +24,11 @@ type deps struct {
 }
 
 // registerRoutes registers every API route. Huma binds the API middlewares when an operation is registered, so
-// the order is the contract: routes above WithSiteState get no site state (the old code served them without
+// the order is the contract: routes above sitestate.Middleware get no site state (the old code served them without
 // handle()), routes below get it in the context (sitestate.From). One line per domain.
 func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	_ = mux // plain handlers (SSE) register here
 	health.RegisterRoutes(api, health.NewHandler(d.pool.Ping, func(ctx context.Context) error { return d.rdb.Ping(ctx).Err() }))
 
-	api.UseMiddleware(httpx.WithSiteState(d.site))
+	api.UseMiddleware(sitestate.Middleware(d.site))
 }

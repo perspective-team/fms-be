@@ -2,6 +2,7 @@ package sitestate
 
 import (
 	"context"
+	"net"
 	"sync"
 	"testing"
 	"time"
@@ -119,19 +120,45 @@ func TestSiteStateFallbackAfter30s(t *testing.T) {
 
 func TestSiteStateVersionReadGivesUpAfter300ms(t *testing.T) {
 	pool := migratetest.Migrated(t)
-	rdb := testenv.Redis(t)
-	// a Redis that holds the GET: CLIENT PAUSE on the slot server; wait it out so later tests get a live Redis
-	const pause = 1500 * time.Millisecond
-	start := time.Now()
-	if err := rdb.Do(t.Context(), "CLIENT", "PAUSE", pause.Milliseconds(), "ALL").Err(); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { time.Sleep(time.Until(start.Add(pause))) })
+	rdb := redis.NewClient(&redis.Options{Addr: stalledServer(t)})
+	t.Cleanup(func() { _ = rdb.Close() })
 	p, _ := newTestProvider(pool, rdb)
+	start := time.Now()
 	current(t, p)
 	if d := time.Since(start); d > time.Second {
-		t.Fatalf("Current took %v with a paused Redis, want the 300 ms give-up", d)
+		t.Fatalf("Current took %v with a stalled Redis, want the 300 ms give-up", d)
 	}
+}
+
+// stalledServer accepts connections and never replies: a Redis that hangs, without touching a shared server.
+func stalledServer(t *testing.T) string {
+	t.Helper()
+	ln, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mu sync.Mutex
+	var conns []net.Conn
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			mu.Lock()
+			conns = append(conns, c)
+			mu.Unlock()
+		}
+	}()
+	t.Cleanup(func() {
+		_ = ln.Close()
+		mu.Lock()
+		defer mu.Unlock()
+		for _, c := range conns {
+			_ = c.Close()
+		}
+	})
+	return ln.Addr().String()
 }
 
 func TestDisplayTimeZoneTTL(t *testing.T) {
