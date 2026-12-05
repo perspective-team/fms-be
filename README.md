@@ -141,7 +141,7 @@ Perintah ini membuat database `fms_test_s1` dan Redis `fms-be-test-redis-1` di `
 
 ## Parity ke backend lama
 
-Stack terpisah untuk membandingkan backend lama (Next.js) dan backend baru (Go) dalam kondisi data yang sama. Tidak ada worker dan simulator. Stack ini tidak pernah menyentuh demo lama (Postgres 5433, Redis 6380, web 3200) dan tidak menyentuh Redis dev fms-be (6390). Detail ada di `tools/parity/README.md`.
+Stack terpisah untuk membandingkan backend lama (Next.js) dan backend baru (Go) dalam kondisi data yang sama. Tidak ada worker dan simulator. Stack ini tidak pernah menyentuh demo lama (Postgres 5433, Redis 6380, web 3200) dan tidak menyentuh Redis dev fms-be (6390). Case yang menulis tidak boleh divalidasi dengan web lama lawan dirinya sendiri di database yang sama (terhitung dua kali); lihat `tools/parity/README.md`. Detail ada di situ juga.
 
 | Bagian | Alamat |
 | --- | --- |
@@ -163,7 +163,7 @@ make parity-down
 - `make infra`: nyalakan Postgres dan Redis dev kalau belum jalan.
 - `make parity-build-old`: bangun image web lama dari `git archive dev`. Lama (beberapa menit), dilewati kalau commit itu sudah pernah dibangun.
 - `make parity-up`: buat dua database, migrasi, nyalakan web lama dan api baru.
-- `make parity`: isi ulang kedua database dengan data yang sama (data di dua database parity diganti), lalu bandingkan jawaban dan juga efek sampingnya (isi tabel, `evt:ops`, pesan pub/sub, key Redis). Keluar dengan kode 1 kalau ada beda.
+- `make parity`: isi ulang kedua database dengan data yang sama (data di dua database parity diganti), lalu bandingkan jawaban dan juga efek sampingnya (isi tabel, `evt:ops`, pesan pub/sub, key Redis). Keluar dengan kode 1 kalau ada beda. Satu run penuh (226 case auth, tablet dan stream) sekitar 5 sampai 7 menit.
 - `make parity-down`: matikan api dan hapus kontainer parity. Database tetap ada.
 
 ## Catatan `.env`
