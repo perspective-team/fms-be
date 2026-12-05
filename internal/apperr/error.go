@@ -1,6 +1,7 @@
 package apperr
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 
@@ -37,11 +38,21 @@ type body struct {
 	Message string `json:"message"`
 }
 
-// MarshalJSON produces the error contract {"error":{"code","message"}}.
+// MarshalJSON produces the error contract {"error":{"code","message"}}. No HTML escaping: JSON.stringify writes
+// "<=" as is (zod's "Terlalu besar: ... <=64 karakter").
+// Writers must call MarshalJSON directly: json.Marshal(e) would compact the result with HTML escaping again.
 func (e *Error) MarshalJSON() ([]byte, error) {
-	return json.Marshal(struct {
+	// encoding/json directly: depguard keeps apperr a leaf (i18n only), so not jsjson. shortcut: U+2028/U+2029
+	// stay escaped (JSON.stringify writes them raw); no message has them.
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(struct {
 		Error body `json:"error"`
-	}{body{e.Code, e.Message}})
+	}{body{e.Code, e.Message}}); err != nil {
+		return nil, err
+	}
+	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil
 }
 
 // Schema describes the wire format in OpenAPI (Huma reads it instead of the Go struct).

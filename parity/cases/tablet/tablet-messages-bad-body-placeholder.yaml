@@ -1,0 +1,6 @@
+name: tablet-messages-bad-body-placeholder
+role: tablet-c
+method: POST
+path: /api/tablet/messages
+body: { body: "Menuju {loader} sekarang" }
+expect_status: 400

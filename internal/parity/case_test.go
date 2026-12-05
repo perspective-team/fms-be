@@ -18,7 +18,11 @@ func TestCommittedFilesAreValid(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cases, err := LoadCases("../../parity/cases", roles)
+	handlers, err := LoadHandlers("../../parity/handlers.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases, err := LoadCases("../../parity/cases", roles, handlers)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,7 +110,6 @@ func TestCaseValidate(t *testing.T) {
 		"name with space":              func(c *Case) { c.Name = "a b" },
 		"no status":                    func(c *Case) { c.ExpectStatus = 0 },
 		"unknown role":                 func(c *Case) { c.Role = "zzz" },
-		"tables":                       func(c *Case) { c.Tables = []string{"unit"} },
 		"relative path":                func(c *Case) { c.Path = "x" },
 		"expect_before without repeat": func(c *Case) { c.ExpectBefore = 401 },
 	} {
@@ -133,18 +136,18 @@ const goodCase = "name: n\nrole: none\nmethod: GET\npath: /x\nexpect_status: 200
 func TestLoadCasesStrictAndStrict(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, dir, "a.yaml", goodCase+"expect_statuss: 200\n")
-	if _, err := LoadCases(dir, Roles{}); err == nil || !strings.Contains(err.Error(), "expect_statuss") || !strings.Contains(err.Error(), "a.yaml") {
+	if _, err := LoadCases(dir, Roles{}, nil); err == nil || !strings.Contains(err.Error(), "expect_statuss") || !strings.Contains(err.Error(), "a.yaml") {
 		t.Fatalf("misspelled key must fail naming file and key, got %v", err)
 	}
 }
 
 func TestLoadCasesRefusesYmlAndEmpty(t *testing.T) {
 	dir := t.TempDir()
-	if _, err := LoadCases(dir, Roles{}); err == nil {
+	if _, err := LoadCases(dir, Roles{}, nil); err == nil {
 		t.Fatal("zero cases must be an error")
 	}
 	writeFile(t, dir, "a.yml", goodCase)
-	if _, err := LoadCases(dir, Roles{}); err == nil || !strings.Contains(err.Error(), ".yml") {
+	if _, err := LoadCases(dir, Roles{}, nil); err == nil || !strings.Contains(err.Error(), ".yml") {
 		t.Fatalf(".yml must not be skipped silently, got %v", err)
 	}
 }

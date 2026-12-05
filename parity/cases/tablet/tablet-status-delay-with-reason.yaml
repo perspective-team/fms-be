@@ -1,0 +1,6 @@
+name: tablet-status-delay-with-reason
+role: tablet-c
+method: POST
+path: /api/tablet/status
+body: { status: delay, reasonCode: D01 }
+expect_status: 200

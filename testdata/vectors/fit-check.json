@@ -1,0 +1,1411 @@
+{
+  "meta": {
+    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "node": "v24.22.1",
+    "icu": "78.3"
+  },
+  "fixtures": {},
+  "cases": [
+    {
+      "fn": "constants",
+      "name": "constants: gen",
+      "in": {},
+      "out": {
+        "FIT_QUESTIONS": [
+          {
+            "key": "slept6h",
+            "riskyWhen": false,
+            "risk": "tidur kurang dari 6 jam"
+          },
+          {
+            "key": "medication",
+            "riskyWhen": true,
+            "risk": "sedang minum obat"
+          },
+          {
+            "key": "problem",
+            "riskyWhen": true,
+            "risk": "sedang ada masalah"
+          },
+          {
+            "key": "ready",
+            "riskyWhen": false,
+            "risk": "belum siap bekerja"
+          }
+        ]
+      }
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: test jawaban aman",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false,
+          "problem": false,
+          "ready": true
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: test slept6h",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": false,
+          "problem": false,
+          "ready": true
+        }
+      },
+      "out": [
+        "slept6h"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: test medication",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": true,
+          "problem": false,
+          "ready": true
+        }
+      },
+      "out": [
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: test problem",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false,
+          "problem": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: test ready",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false,
+          "problem": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: test semua berisiko",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": true,
+          "problem": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "slept6h",
+        "medication",
+        "problem",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TTTT",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": true,
+          "problem": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "medication",
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TTTF",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": true,
+          "problem": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "medication",
+        "problem",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TTT-",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": true,
+          "problem": true
+        }
+      },
+      "out": [
+        "medication",
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TTFT",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": true,
+          "problem": false,
+          "ready": true
+        }
+      },
+      "out": [
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TTFF",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": true,
+          "problem": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "medication",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TTF-",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": true,
+          "problem": false
+        }
+      },
+      "out": [
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TT-T",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TT-F",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "medication",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TT--",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": true
+        }
+      },
+      "out": [
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TFTT",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false,
+          "problem": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TFTF",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false,
+          "problem": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "problem",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TFT-",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false,
+          "problem": true
+        }
+      },
+      "out": [
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TFFT",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false,
+          "problem": false,
+          "ready": true
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TFFF",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false,
+          "problem": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TFF-",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false,
+          "problem": false
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TF-T",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false,
+          "ready": true
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TF-F",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen TF--",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen T-TT",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "problem": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen T-TF",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "problem": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "problem",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen T-T-",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "problem": true
+        }
+      },
+      "out": [
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen T-FT",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "problem": false,
+          "ready": true
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen T-FF",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "problem": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen T-F-",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "problem": false
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen T--T",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "ready": true
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen T--F",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen T---",
+      "in": {
+        "answers": {
+          "slept6h": true
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FTTT",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": true,
+          "problem": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "slept6h",
+        "medication",
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FTTF",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": true,
+          "problem": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "slept6h",
+        "medication",
+        "problem",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FTT-",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": true,
+          "problem": true
+        }
+      },
+      "out": [
+        "slept6h",
+        "medication",
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FTFT",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": true,
+          "problem": false,
+          "ready": true
+        }
+      },
+      "out": [
+        "slept6h",
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FTFF",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": true,
+          "problem": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "slept6h",
+        "medication",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FTF-",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": true,
+          "problem": false
+        }
+      },
+      "out": [
+        "slept6h",
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FT-T",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "slept6h",
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FT-F",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "slept6h",
+        "medication",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FT--",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": true
+        }
+      },
+      "out": [
+        "slept6h",
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FFTT",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": false,
+          "problem": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "slept6h",
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FFTF",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": false,
+          "problem": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "slept6h",
+        "problem",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FFT-",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": false,
+          "problem": true
+        }
+      },
+      "out": [
+        "slept6h",
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FFFT",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": false,
+          "problem": false,
+          "ready": true
+        }
+      },
+      "out": [
+        "slept6h"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FFFF",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": false,
+          "problem": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "slept6h",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FFF-",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": false,
+          "problem": false
+        }
+      },
+      "out": [
+        "slept6h"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FF-T",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": false,
+          "ready": true
+        }
+      },
+      "out": [
+        "slept6h"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FF-F",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "slept6h",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen FF--",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "medication": false
+        }
+      },
+      "out": [
+        "slept6h"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen F-TT",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "problem": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "slept6h",
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen F-TF",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "problem": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "slept6h",
+        "problem",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen F-T-",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "problem": true
+        }
+      },
+      "out": [
+        "slept6h",
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen F-FT",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "problem": false,
+          "ready": true
+        }
+      },
+      "out": [
+        "slept6h"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen F-FF",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "problem": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "slept6h",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen F-F-",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "problem": false
+        }
+      },
+      "out": [
+        "slept6h"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen F--T",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "ready": true
+        }
+      },
+      "out": [
+        "slept6h"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen F--F",
+      "in": {
+        "answers": {
+          "slept6h": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "slept6h",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen F---",
+      "in": {
+        "answers": {
+          "slept6h": false
+        }
+      },
+      "out": [
+        "slept6h"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -TTT",
+      "in": {
+        "answers": {
+          "medication": true,
+          "problem": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "medication",
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -TTF",
+      "in": {
+        "answers": {
+          "medication": true,
+          "problem": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "medication",
+        "problem",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -TT-",
+      "in": {
+        "answers": {
+          "medication": true,
+          "problem": true
+        }
+      },
+      "out": [
+        "medication",
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -TFT",
+      "in": {
+        "answers": {
+          "medication": true,
+          "problem": false,
+          "ready": true
+        }
+      },
+      "out": [
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -TFF",
+      "in": {
+        "answers": {
+          "medication": true,
+          "problem": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "medication",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -TF-",
+      "in": {
+        "answers": {
+          "medication": true,
+          "problem": false
+        }
+      },
+      "out": [
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -T-T",
+      "in": {
+        "answers": {
+          "medication": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -T-F",
+      "in": {
+        "answers": {
+          "medication": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "medication",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -T--",
+      "in": {
+        "answers": {
+          "medication": true
+        }
+      },
+      "out": [
+        "medication"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -FTT",
+      "in": {
+        "answers": {
+          "medication": false,
+          "problem": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -FTF",
+      "in": {
+        "answers": {
+          "medication": false,
+          "problem": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "problem",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -FT-",
+      "in": {
+        "answers": {
+          "medication": false,
+          "problem": true
+        }
+      },
+      "out": [
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -FFT",
+      "in": {
+        "answers": {
+          "medication": false,
+          "problem": false,
+          "ready": true
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -FFF",
+      "in": {
+        "answers": {
+          "medication": false,
+          "problem": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -FF-",
+      "in": {
+        "answers": {
+          "medication": false,
+          "problem": false
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -F-T",
+      "in": {
+        "answers": {
+          "medication": false,
+          "ready": true
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -F-F",
+      "in": {
+        "answers": {
+          "medication": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen -F--",
+      "in": {
+        "answers": {
+          "medication": false
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen --TT",
+      "in": {
+        "answers": {
+          "problem": true,
+          "ready": true
+        }
+      },
+      "out": [
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen --TF",
+      "in": {
+        "answers": {
+          "problem": true,
+          "ready": false
+        }
+      },
+      "out": [
+        "problem",
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen --T-",
+      "in": {
+        "answers": {
+          "problem": true
+        }
+      },
+      "out": [
+        "problem"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen --FT",
+      "in": {
+        "answers": {
+          "problem": false,
+          "ready": true
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen --FF",
+      "in": {
+        "answers": {
+          "problem": false,
+          "ready": false
+        }
+      },
+      "out": [
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen --F-",
+      "in": {
+        "answers": {
+          "problem": false
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen ---T",
+      "in": {
+        "answers": {
+          "ready": true
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen ---F",
+      "in": {
+        "answers": {
+          "ready": false
+        }
+      },
+      "out": [
+        "ready"
+      ]
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen ----",
+      "in": {
+        "answers": {}
+      },
+      "out": []
+    },
+    {
+      "fn": "fitRisks",
+      "name": "fitRisks: gen kunci asing diabaikan",
+      "in": {
+        "answers": {
+          "slept6h": true,
+          "medication": false,
+          "problem": false,
+          "ready": true,
+          "extra": false
+        }
+      },
+      "out": []
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: test satu risiko",
+      "in": {
+        "unitId": "DT-103",
+        "risks": [
+          "slept6h"
+        ]
+      },
+      "out": "DT-103: operator belum fit (tidur kurang dari 6 jam)"
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: test dua risiko",
+      "in": {
+        "unitId": "DT-103",
+        "risks": [
+          "medication",
+          "ready"
+        ]
+      },
+      "out": "DT-103: operator belum fit (sedang minum obat, belum siap bekerja)"
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: gen slept6h",
+      "in": {
+        "unitId": "DT-103",
+        "risks": [
+          "slept6h"
+        ]
+      },
+      "out": "DT-103: operator belum fit (tidur kurang dari 6 jam)"
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: gen medication",
+      "in": {
+        "unitId": "DT-103",
+        "risks": [
+          "medication"
+        ]
+      },
+      "out": "DT-103: operator belum fit (sedang minum obat)"
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: gen problem",
+      "in": {
+        "unitId": "DT-103",
+        "risks": [
+          "problem"
+        ]
+      },
+      "out": "DT-103: operator belum fit (sedang ada masalah)"
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: gen ready",
+      "in": {
+        "unitId": "DT-103",
+        "risks": [
+          "ready"
+        ]
+      },
+      "out": "DT-103: operator belum fit (belum siap bekerja)"
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: gen semua urut form",
+      "in": {
+        "unitId": "DT-103",
+        "risks": [
+          "slept6h",
+          "medication",
+          "problem",
+          "ready"
+        ]
+      },
+      "out": "DT-103: operator belum fit (tidur kurang dari 6 jam, sedang minum obat, sedang ada masalah, belum siap bekerja)"
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: gen urutan input dipertahankan",
+      "in": {
+        "unitId": "DT-103",
+        "risks": [
+          "ready",
+          "problem",
+          "medication",
+          "slept6h"
+        ]
+      },
+      "out": "DT-103: operator belum fit (belum siap bekerja, sedang ada masalah, sedang minum obat, tidur kurang dari 6 jam)"
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: gen kunci tidak dikenal dipakai apa adanya",
+      "in": {
+        "unitId": "DT-103",
+        "risks": [
+          "slept6h",
+          "foo"
+        ]
+      },
+      "out": "DT-103: operator belum fit (tidur kurang dari 6 jam, foo)"
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: gen tanpa risiko",
+      "in": {
+        "unitId": "DT-103",
+        "risks": []
+      },
+      "out": "DT-103: operator belum fit ()"
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: gen ganda",
+      "in": {
+        "unitId": "DT-103",
+        "risks": [
+          "ready",
+          "ready"
+        ]
+      },
+      "out": "DT-103: operator belum fit (belum siap bekerja, belum siap bekerja)"
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: gen unit kosong",
+      "in": {
+        "unitId": "",
+        "risks": [
+          "problem"
+        ]
+      },
+      "out": ": operator belum fit (sedang ada masalah)"
+    },
+    {
+      "fn": "fitAlertTitle",
+      "name": "fitAlertTitle: gen unit dengan titik dua",
+      "in": {
+        "unitId": "A: B",
+        "risks": [
+          "problem"
+        ]
+      },
+      "out": "A: B: operator belum fit (sedang ada masalah)"
+    }
+  ]
+}

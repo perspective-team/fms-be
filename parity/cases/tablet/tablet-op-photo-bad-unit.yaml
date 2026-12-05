@@ -1,0 +1,7 @@
+name: tablet-op-photo-bad-unit
+role: none
+method: GET
+path: /api/tablet/operators/OPR-1030/photo
+query:
+  unit: nope
+expect_status: 400

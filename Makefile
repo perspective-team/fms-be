@@ -9,7 +9,7 @@ LINT_VERSIONED := $(LINT)-$(GOLANGCI_LINT_VERSION)
 export
 
 .DEFAULT_GOAL := help
-.PHONY: help setup dev worker doctor infra replay-up replay replay-data replay-golden down migrate migrate-new seed seed-if-empty reset fmt fmt-check lint fma-check test vuln check gen gen-check
+.PHONY: help setup dev worker doctor infra openapi openapi-check replay-up replay replay-data replay-golden down migrate migrate-new seed seed-if-empty reset fmt fmt-check lint fma-check test vuln check gen gen-check test-env parity-build-old parity-up parity-reset parity-down parity
 
 # Replay recordings over 25 MB live in this GitHub release (checked against the committed .sha256 files).
 REPLAY_RELEASE := replay-2026-12-03
@@ -20,6 +20,11 @@ REPLAY_OUT ?= parity/out/replay
 GOLDEN_RECORDING := testdata/replay/bka-2026-11-05-DS.stream.ndjson.gz
 GOLDEN := testdata/replay/golden/bka-2026-11-05-DS
 GOLDEN_UNTIL := 2026-11-05T00:00:00Z
+
+# Parity stack (tools/parity/README.md). PARITY_NOW is the pinned clock of both sides: the day shift of the bka fixture
+# anchor. The committed parity/live-fixture.json is generated for this value (tools/parity/live-fixture.sh --check).
+PARITY_NOW ?= 2026-12-03T02:00:00Z
+OLD_REPO ?= ../perspective-fms
 
 help: ## Show this list
 	@grep -E '^[a-zA-Z_./-]+:.*## ' $(firstword $(MAKEFILE_LIST)) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -74,6 +79,27 @@ replay-golden: replay-up ## Old worker on the first 2 h of bka into the CI golde
 	@big=$$(find $(GOLDEN) -type f -size +25M); test -z "$$big" || { echo "Lebih dari 25 MB, tidak boleh di-commit: $$big"; exit 1; }
 	du -sh $(GOLDEN)
 
+test-env: ## Test slot N=1..9: database fms_test_sN and Redis fms-be-test-redis-N on 64N0 (idempotent), prints the two exports
+	@scripts/test-env.sh "$(N)"
+
+parity-build-old: ## Build the old web image from `git archive dev` of OLD_REPO (skipped when that commit is already built)
+	tools/parity/build-old.sh $(OLD_REPO)
+
+parity-up: ## Start the parity stack: old web :3291, new api :3292, Redis :6393 and :6394 (needs make infra and parity-build-old)
+	tools/parity/stack.sh up
+
+parity-reset: ## Re-migrate and seed fms_parity_old and fms_parity_new (PARITY_NOW), flush both Redis, pin sim:clock, load the live fixture
+	PARITY_NOW=$(PARITY_NOW) tools/parity/stack.sh reset
+
+parity-down: ## Stop the api and remove old-web and the two parity Redis servers (databases stay)
+	tools/parity/stack.sh down
+
+parity: parity-reset ## Reset the parity stack, then compare old and new over parity/cases (stack must be up; PARITY_GATE='METHOD /path,...' gates those handlers)
+	go run ./cmd/parity compare --old http://127.0.0.1:3291 --new http://127.0.0.1:3292 \
+		--old-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_old?sslmode=disable" \
+		--new-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_new?sslmode=disable" \
+		--old-redis redis://127.0.0.1:6393/0 --new-redis redis://127.0.0.1:6394/0 $(if $(PARITY_GATE),--gate "$(PARITY_GATE)")
+
 down: ## Stop the containers (data stays in the volumes)
 	docker compose down
 
@@ -115,12 +141,20 @@ seed-if-empty: ## Seed only when the database is empty (setup uses this; never w
 
 test: ## Run tests with the race detector (needs make infra and .env)
 	@test -n "$$TEST_DATABASE_URL" && test -n "$$TEST_REDIS_URL" || { echo "isi TEST_DATABASE_URL dan TEST_REDIS_URL di .env, lalu jalankan make infra"; exit 1; }
-	go test -race ./...
+	@# -p 1: packages share one test Redis db, so parallel packages see each other's PUBLISH/XADD
+	go test -race -p 1 ./...
 
 vuln: ## Scan dependencies and stdlib with govulncheck
 	$(TOOL) govulncheck ./...
 
-check: gen-check fmt-check lint fma-check test vuln ## Generated code, format check, lint, FMA check, tests, govulncheck (green before every commit)
+check: gen-check openapi-check fmt-check lint fma-check test vuln ## Generated code, OpenAPI, format check, lint, FMA check, tests, govulncheck (green before every commit)
+
+openapi: ## Write docs/api/openapi.json from the registered routes (no DB or Redis needed)
+	go run ./cmd/api openapi > docs/api/openapi.json.tmp || { rm -f docs/api/openapi.json.tmp; exit 1; }
+	mv docs/api/openapi.json.tmp docs/api/openapi.json
+
+openapi-check: ## Fail if docs/api/openapi.json is out of date with the routes
+	@go run ./cmd/api openapi | diff -u docs/api/openapi.json - || { echo "docs/api/openapi.json belum diperbarui. Jalankan: make openapi"; exit 1; }
 
 fma-check: ## Fail if the arm64 build of our code has a fused multiply-add (JS parity, see CLAUDE.md)
 	scripts/fma-check.sh

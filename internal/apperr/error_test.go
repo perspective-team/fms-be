@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
@@ -45,11 +46,23 @@ func TestCodeValues(t *testing.T) {
 
 func marshal(t *testing.T, err *apperr.Error) string {
 	t.Helper()
-	b, mErr := json.Marshal(err)
+	b, mErr := err.MarshalJSON()
 	if mErr != nil {
 		t.Fatal(mErr)
 	}
 	return string(b)
+}
+
+// JSON.stringify does not escape < > &; neither does the error body.
+func TestMarshalNoHTMLEscape(t *testing.T) {
+	e := apperr.BadRequest("Terlalu besar: <=64 & >0")
+	if got, want := marshal(t, e), `{"error":{"code":"BAD_REQUEST","message":"Terlalu besar: <=64 & >0"}}`; got != want {
+		t.Errorf("got %s\nwant %s", got, want)
+	}
+	// json.Marshal(e) re-escapes: writers must not use it (kept as a guard for that rule)
+	if b, _ := json.Marshal(e); strings.Contains(string(b), "<") {
+		t.Errorf("json.Marshal no longer escapes, the writer rule can be relaxed: %s", b)
+	}
 }
 
 func TestMarshalIndonesian(t *testing.T) {
@@ -100,5 +113,39 @@ func TestErrorChain(t *testing.T) {
 	var target *apperr.Error
 	if !errors.As(fmt.Errorf("wrap: %w", e), &target) || target.Code != apperr.CodeInternal {
 		t.Error("errors.As should find *Error through wrapping")
+	}
+}
+
+// The old custom codes carry their own status (A:server/modules/auth/auth.service.ts, tablet/tablet.service.ts).
+func TestCustomCodeStatus(t *testing.T) {
+	cases := []struct {
+		code   apperr.Code
+		wire   string
+		status int
+	}{
+		{apperr.CodeInvalidCredentials, "INVALID_CREDENTIALS", http.StatusUnauthorized},
+		{apperr.CodeTooManyAttempts, "TOO_MANY_ATTEMPTS", http.StatusTooManyRequests},
+		{apperr.CodeTabletLoginRequired, "TABLET_LOGIN_REQUIRED", http.StatusUnauthorized},
+		{apperr.CodeInvalidPin, "INVALID_PIN", http.StatusUnauthorized},
+		{apperr.CodePinCooldown, "PIN_COOLDOWN", http.StatusTooManyRequests},
+		{apperr.CodeHMBelowStart, "HM_BELOW_START", http.StatusBadRequest},
+		{apperr.CodeHMLargeGap, "HM_LARGE_GAP", http.StatusBadRequest},
+		{apperr.CodeP2HRequired, "P2H_REQUIRED", http.StatusConflict},
+		{apperr.CodeFitCheckDone, "FIT_CHECK_DONE", http.StatusConflict},
+		{apperr.CodeUnitBreakdown, "UNIT_BREAKDOWN", http.StatusConflict},
+		{apperr.CodeAlreadyOperating, "ALREADY_OPERATING", http.StatusConflict},
+		{apperr.CodeNoAssignment, "NO_ASSIGNMENT", http.StatusConflict},
+		{apperr.CodeNoteRequired, "NOTE_REQUIRED", http.StatusBadRequest},
+	}
+	for _, c := range cases {
+		if string(c.code) != c.wire {
+			t.Errorf("code %q != %q", c.code, c.wire)
+		}
+		if got := apperr.Status(c.code); got != c.status {
+			t.Errorf("Status(%s) = %d, want %d", c.code, got, c.status)
+		}
+		if got := apperr.New(c.code, "x", nil).GetStatus(); got != c.status {
+			t.Errorf("GetStatus(%s) = %d, want %d", c.code, got, c.status)
+		}
 	}
 }

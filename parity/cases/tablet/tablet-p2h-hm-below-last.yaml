@@ -1,0 +1,13 @@
+name: tablet-p2h-hm-below-last
+role: tablet-k
+# an earlier tablet session of DT-203 ended at HM 15010: a start HM below it is refused
+setup_sql:
+  - "DELETE FROM operator_session WHERE unit_id = 'DT-203' AND source = 'tablet' AND hm_login = 15000"
+  - "INSERT INTO operator_session (unit_id, operator_id, shift_date, shift_code, login_at, logout_at, hm_login, hm_logout, end_reason, hm_logout_source, source) VALUES ('DT-203', 'OPR-1010', '2026-12-02', 'DS', '2026-12-02T00:00:00Z', '2026-12-02T10:00:00Z', 15000, 15010, 'shift_end', 'operator', 'tablet')"
+method: POST
+path: /api/tablet/p2h
+body:
+  items: {a01: true, a02: true, a03: true, a04: true, a05: true, a06: true, a07: true, a08: true, a09: true, a10: true, a11: true, a12: true, a13: true, a14: true, a15: true, a16: true, a17: true, a18: true, a19: true, a20: true, a21: true, a22: true, a23: true, a24: true, b01: true, b02: true, b03: true, b04: true, b05: true, b06: true, b07: true, b08: true, b09: true, b10: true, b11: true, b12: true, b13: true, b14: true, b15: true}
+  hm: 14000
+expect_status: 400
+tables: [operator_session]

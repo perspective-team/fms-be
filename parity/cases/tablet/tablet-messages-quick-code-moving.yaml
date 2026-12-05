@@ -1,0 +1,13 @@
+name: tablet-messages-quick-code-moving
+role: tablet-b
+# DT-102 moves at 31 km/h in the live snapshot: a quick message goes through, free text is a 409
+steps:
+  - method: POST
+    path: /api/tablet/messages
+    body: { body: "Butuh bantuan mekanik", quickCode: Q01 }
+    expect_status: 201
+  - method: POST
+    path: /api/tablet/messages
+    body: { body: "Ketik bebas saat jalan" }
+    expect_status: 409
+tables: [message]

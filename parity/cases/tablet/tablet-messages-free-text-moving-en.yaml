@@ -1,0 +1,8 @@
+name: tablet-messages-free-text-moving-en
+role: tablet-b
+method: POST
+path: /api/tablet/messages
+headers:
+  Cookie: fms_lang=en
+body: { body: "Ketik bebas saat jalan" }
+expect_status: 409

@@ -1,0 +1,11 @@
+name: tablet-login-pin-wrong-en
+role: none
+method: POST
+path: /api/tablet/login
+headers:
+  Cookie: fms_lang=en
+body:
+  unitId: DT-101
+  operatorId: OPR-1013
+  pin: "9999"
+expect_status: 401

@@ -1,0 +1,5 @@
+name: tablet-geofences-no-session
+role: none
+method: GET
+path: /api/tablet/geofences
+expect_status: 401

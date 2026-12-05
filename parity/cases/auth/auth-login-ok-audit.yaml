@@ -1,0 +1,12 @@
+name: auth-login-ok-audit
+role: none
+method: POST
+path: /api/auth/login
+body:
+  username: dispatcher
+  password: demo1234
+expect_status: 200
+expect_cookie: fms_session
+setup_sql:
+  - "TRUNCATE audit_log RESTART IDENTITY"
+tables: [audit_log]

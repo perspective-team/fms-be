@@ -1,0 +1,7 @@
+name: tablet-shift-end-bad-hm-negative
+role: tablet-d
+method: POST
+path: /api/tablet/shift-end
+body:
+  hm: -5
+expect_status: 400

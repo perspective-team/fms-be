@@ -1,0 +1,5 @@
+name: tablet-shift-summary-ok
+role: tablet-a
+method: GET
+path: /api/tablet/shift-summary
+expect_status: 200

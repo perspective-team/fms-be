@@ -1,0 +1,12 @@
+name: tablet-messages-ok
+role: tablet-c
+# DT-103 stands still in the live snapshot (0 km/h): free text is allowed
+steps:
+  - method: POST
+    path: /api/tablet/messages
+    body: { body: "  Jalan depan licin, mohon dicek  " }
+    expect_status: 201
+  - method: GET
+    path: /api/tablet/state
+    expect_status: 200
+tables: [message]

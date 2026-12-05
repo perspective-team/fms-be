@@ -300,6 +300,55 @@ func (q *Queries) CtxSettings(ctx context.Context) ([]CtxSettingsRow, error) {
 	return items, nil
 }
 
+const ctxShiftSchedule = `-- name: CtxShiftSchedule :many
+SELECT CASE WHEN isfinite(effective_from) THEN effective_from END AS effective_from,
+       transition_start,
+       to_char(ds_start, 'HH24:MI')::text AS ds_start,
+       to_char(ns_start, 'HH24:MI')::text AS ns_start,
+       to_char(ds_ishoma_start, 'HH24:MI')::text AS ds_ishoma_start,
+       to_char(ns_ishoma_start, 'HH24:MI')::text AS ns_ishoma_start
+FROM shift_schedule
+WHERE cancelled_at IS NULL
+ORDER BY shift_schedule.effective_from
+`
+
+type CtxShiftScheduleRow struct {
+	EffectiveFrom   interface{}
+	TransitionStart *time.Time
+	DsStart         string
+	NsStart         string
+	DsIshomaStart   string
+	NsIshomaStart   string
+}
+
+// packages/db/src/repo/shift-schedule.ts loadShiftSchedule (-infinity comes back as NULL); worker and api both load it.
+func (q *Queries) CtxShiftSchedule(ctx context.Context) ([]CtxShiftScheduleRow, error) {
+	rows, err := q.db.Query(ctx, ctxShiftSchedule)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CtxShiftScheduleRow
+	for rows.Next() {
+		var i CtxShiftScheduleRow
+		if err := rows.Scan(
+			&i.EffectiveFrom,
+			&i.TransitionStart,
+			&i.DsStart,
+			&i.NsStart,
+			&i.DsIshomaStart,
+			&i.NsIshomaStart,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const ctxSpeedSigns = `-- name: CtxSpeedSigns :many
 SELECT p.id, p.segment_id, p.offset_m, p.direction, p.speed_limit_kmh
 FROM road_point p JOIN road_segment s ON s.id = p.segment_id

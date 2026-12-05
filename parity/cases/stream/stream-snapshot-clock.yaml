@@ -1,0 +1,7 @@
+name: stream-snapshot-clock
+role: dispatcher
+# the first two events: the snapshot of live units and KPI, then the clock (retry line comes first)
+expect_status: 200
+sse:
+  path: /api/stream
+  read_events: 2

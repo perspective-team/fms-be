@@ -1,0 +1,5 @@
+name: tablet-start-work-p2h-required
+role: tablet-c
+method: POST
+path: /api/tablet/start-work
+expect_status: 409

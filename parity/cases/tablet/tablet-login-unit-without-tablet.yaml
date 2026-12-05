@@ -1,0 +1,9 @@
+name: tablet-login-unit-without-tablet
+role: none
+method: POST
+path: /api/tablet/login
+body:
+  unitId: LV-01
+  operatorId: OPR-1001
+  pin: "1234"
+expect_status: 404

@@ -16,11 +16,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/perspective-team/fms-be/internal/health"
+	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/database"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/redisx"
+	"github.com/perspective-team/fms-be/internal/road"
+	"github.com/perspective-team/fms-be/internal/sitestate"
+	"github.com/perspective-team/fms-be/internal/sse"
 	"github.com/perspective-team/fms-be/internal/version"
 )
 
@@ -36,6 +39,13 @@ const (
 func main() { os.Exit(execute()) }
 
 func execute() int {
+	if len(os.Args) > 1 && os.Args[1] == "openapi" { // `api openapi`: print the spec, no config, DB or Redis
+		if err := writeOpenAPI(os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		return 0
+	}
 	var level slog.LevelVar
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: &level}))
 	slog.SetDefault(logger)
@@ -72,13 +82,21 @@ func run(ctx context.Context, cfg config.Config, ready func(net.Addr)) error {
 
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
-	health.RegisterRoutes(api, health.NewHandler(pool.Ping, func(ctx context.Context) error { return rdb.Ping(ctx).Err() }))
+	hub := sse.NewHub(rdb, slog.Default())
+	defer hub.Close()              // also when Serve fails; safe after the shutdown hook ran
+	registerRoutes(api, mux, deps{ //nolint:contextcheck // middleware uses the request context
+		pool: pool, rdb: rdb, cfg: cfg, site: sitestate.NewProvider(pool, rdb),
+		store: auth.NewStore(pool, rdb, cfg), hub: hub, roads: road.NewGraphCache(pool),
+	})
 
 	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", cfg.HTTPAddr)
 	if err != nil {
 		return fmt.Errorf("listen on %s: %w", cfg.HTTPAddr, err)
 	}
 	srv := &http.Server{Handler: httpx.Wrap(httpx.JSONFallback(mux)), ReadHeaderTimeout: readHeaderTimeout, IdleTimeout: idleTimeout}
+	// Shutdown does not wait for hijacked or streaming responses to end on their own: closing the hub ends every
+	// stream bound with hub.Bind, so the drain finishes promptly.
+	srv.RegisterOnShutdown(hub.Close)
 	if ready != nil {
 		ready(ln.Addr())
 	}

@@ -1,0 +1,7 @@
+name: tablet-order-ack-not-found-en
+role: tablet-a
+method: POST
+path: /api/tablet/orders/99999/ack
+headers:
+  Cookie: fms_lang=en
+expect_status: 404

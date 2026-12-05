@@ -1,0 +1,8 @@
+name: tablet-fit-check-bad-honest-false
+role: tablet-i
+method: POST
+path: /api/tablet/fit-check
+body:
+  answers: {slept6h: true, medication: false, problem: false, ready: true}
+  honest: false
+expect_status: 400

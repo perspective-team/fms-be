@@ -6,12 +6,15 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"reflect"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
+	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/version"
 )
 
@@ -36,7 +39,37 @@ func NewAPI(mux *http.ServeMux) huma.API {
 	// The old backend returns bare bodies: drop Huma's "$schema" body property and Link header.
 	cfg.CreateHooks = nil
 	cfg.Transformers = append(cfg.Transformers, logServerError)
-	return humago.New(mux, cfg)
+	// Response DTOs carry jsjson types; document them as what they encode to.
+	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Time](), reflect.TypeFor[time.Time]())
+	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Num](), reflect.TypeFor[float64]())
+	// Ordered maps encode as JSON objects. Without the alias Huma names Object[string] and Object[*string] both
+	// "ObjectString" and panics; add a line per new value type used in a response (cmd/api TestOpenAPITypes fails
+	// on one that is missing).
+	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Object[string]](), reflect.TypeFor[map[string]string]())
+	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Object[*string]](), reflect.TypeFor[map[string]*string]())
+	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Object[int32]](), reflect.TypeFor[map[string]int32]())
+	api := humago.New(mux, cfg)
+	// Registered first, so it wraps every operation and every later middleware (auth, site state).
+	api.UseMiddleware(detachWrites)
+	return api
+}
+
+// detachedTimeout bounds a non-GET operation once it no longer follows the client: room for bcrypt, the login lock
+// wait, the transaction and the publishes, while a stuck step still frees its pool connection.
+const detachedTimeout = 30 * time.Second
+
+// detachWrites runs every operation except GET and HEAD on a context the client cannot cancel, bounded by
+// detachedTimeout. The old Next.js handlers ran to the end after the client left; with the request context a dropped
+// connection stopped pgx and go-redis halfway (row committed, publishes lost). Context values (locale, request id,
+// site state, session) are kept.
+func detachWrites(ctx huma.Context, next func(huma.Context)) {
+	if m := ctx.Method(); m == http.MethodGet || m == http.MethodHead {
+		next(ctx)
+		return
+	}
+	c, cancel := context.WithTimeout(context.WithoutCancel(ctx.Context()), detachedTimeout)
+	defer cancel()
+	next(huma.WithContext(ctx, c))
 }
 
 // logServerError is the one place a 5xx error is logged, whichever path built it (handler return,

@@ -1,0 +1,211 @@
+#!/usr/bin/env bash
+# The parity stack: old web (Docker image from build-old.sh) on 127.0.0.1:3291, the new api on 127.0.0.1:3292, a
+# Redis for each (6393 old, 6394 new) and the databases fms_parity_old and fms_parity_new on the compose Postgres.
+# No worker and no simulator (decision D-P4-6): both sides start from the same fixture, the same --now and a paused
+# sim:clock, so their answers can be compared. Only one agent at a time uses this stack.
+#
+# Usage: tools/parity/stack.sh up | reset | down      (run from the repo root through make parity-up, parity-reset, parity-down)
+#   up     check the guards, create the two databases, migrate them, start the Redis servers and old-web (named, with
+#          --no-deps: a bare `--profile parity up` would also recreate db and redis from a worktree), build and start
+#          the api in the background (pid file tmp/parity/api.pid, log tmp/parity/api.log)
+#   reset  needs PARITY_NOW (RFC 3339). Migrate both databases and seed them (`fmsctl seed --profile bka --now`),
+#          empty auth_session of the new database, flush both Redis servers, HSET sim:clock (paused), load parity/live-fixture.json, then restart old-web and
+#          the api so no cache outlives the data. Data in the two parity databases is replaced.
+#   down   stop the api and remove old-web and the two Redis servers (the databases stay)
+#
+# Guards: refuses a host that is not this laptop, the ports 5433, 6380, 3200 (old demo stack) and 6390 (fms-be dev
+# Redis), and a database other than fms_parity_old or fms_parity_new, in every URL it is about to use.
+set -euo pipefail
+
+cd "$(dirname "$0")/../.."
+state=tmp/parity
+api_bin=$state/api
+api_pid=$state/api.pid
+api_log=$state/api.log
+secret_file=$state/.env
+
+db_port=${DB_PORT:-5442}
+old_redis_port=${PARITY_OLD_REDIS_PORT:-6393}
+new_redis_port=${PARITY_NEW_REDIS_PORT:-6394}
+old_web_port=${PARITY_OLD_WEB_PORT:-3291}
+new_api_port=${PARITY_NEW_API_PORT:-3292}
+old_db=fms_parity_old
+new_db=fms_parity_new
+old_db_url="postgres://fms:fms_dev_pw@127.0.0.1:$db_port/$old_db?sslmode=disable"
+new_db_url="postgres://fms:fms_dev_pw@127.0.0.1:$db_port/$new_db?sslmode=disable"
+old_redis_url=redis://127.0.0.1:$old_redis_port/0
+new_redis_url=redis://127.0.0.1:$new_redis_port/0
+old_web_url=http://127.0.0.1:$old_web_port
+new_api_url=http://127.0.0.1:$new_api_port
+
+fail() {
+	echo "refusing: $*" >&2
+	exit 1
+}
+
+# guard_url <label> <url> [required database name]: local host, no forbidden port, and the right database.
+guard_url() {
+	local label=$1 url=$2 want_db=${3:-} rest hostport host port name
+	rest=${url#*://}
+	rest=${rest#*@}
+	hostport=${rest%%[/?]*}
+	host=${hostport%%:*}
+	port=${hostport##*:}
+	[ "$host" = 127.0.0.1 ] || [ "$host" = localhost ] || fail "$label host '$host' bukan komputer ini"
+	case "$port" in
+	5433 | 6380 | 6390 | 3200) fail "$label memakai port $port (demo lama atau Redis dev fms-be)" ;;
+	esac
+	if [ -n "$want_db" ]; then
+		name=${rest#*/}
+		name=${name%%\?*}
+		[ "$name" = "$want_db" ] || fail "$label database '$name', harus $want_db"
+	fi
+}
+guard_url "database lama" "$old_db_url" fms_parity_old
+guard_url "database baru" "$new_db_url" fms_parity_new
+guard_url "redis lama" "$old_redis_url"
+guard_url "redis baru" "$new_redis_url"
+guard_url "web lama" "$old_web_url"
+guard_url "api baru" "$new_api_url"
+
+# compose substitutes these into the parity services (compose.yml)
+export PARITY_OLD_REDIS_PORT=$old_redis_port PARITY_NEW_REDIS_PORT=$new_redis_port PARITY_OLD_WEB_PORT=$old_web_port
+compose() { docker compose --profile parity "$@"; }
+parity_services=(redis-parity-old redis-parity-new old-web)
+
+load_secret() {
+	if [ -z "${PARITY_SESSION_SECRET:-}" ]; then
+		mkdir -p "$state"
+		[ -f "$secret_file" ] || echo "PARITY_SESSION_SECRET=$(openssl rand -hex 32)" >"$secret_file"
+		set -a
+		# shellcheck disable=SC1090 # written by this script above
+		. "$secret_file"
+		set +a
+	fi
+	[ ${#PARITY_SESSION_SECRET} -ge 32 ] || fail "PARITY_SESSION_SECRET harus minimal 32 karakter"
+	export PARITY_SESSION_SECRET
+}
+
+require_db() {
+	docker compose exec -T db pg_isready -U fms -d postgres >/dev/null 2>&1 || fail "Postgres belum jalan. Jalankan: make infra"
+}
+
+create_dbs() {
+	local name
+	for name in "$old_db" "$new_db"; do
+		if [ "$(docker compose exec -T db psql -U fms -d postgres -At -c "SELECT 1 FROM pg_database WHERE datname = '$name'")" != 1 ]; then
+			echo "Membuat database $name"
+			docker compose exec -T db psql -U fms -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"$name\" OWNER fms" >/dev/null
+		fi
+	done
+}
+
+# fmsctl <database url> <redis url> <args...>: a clean environment, so DATABASE_URL and the like from .env never leak in.
+fmsctl() {
+	local db=$1 redis=$2
+	shift 2
+	env -i PATH="$PATH" HOME="$HOME" DATABASE_URL="$db" REDIS_URL="$redis" DEVELOPER_PASSWORD= go run ./cmd/fmsctl "$@"
+}
+
+redis_cli() { local svc=$1; shift; compose exec -T "$svc" redis-cli "$@"; }
+
+stop_api() {
+	local pid
+	[ -f "$api_pid" ] || return 0
+	pid=$(cat "$api_pid")
+	# only a process that is our binary: a stale pid file must never kill an unrelated process that reused the number
+	if kill -0 "$pid" 2>/dev/null && ps -p "$pid" -o command= | grep -q "$api_bin"; then
+		kill -TERM "$pid"
+		for _ in $(seq 1 30); do
+			kill -0 "$pid" 2>/dev/null || break
+			sleep 0.5
+		done
+		kill -0 "$pid" 2>/dev/null && kill -KILL "$pid"
+	fi
+	rm -f "$api_pid"
+}
+
+start_api() {
+	stop_api
+	mkdir -p "$state"
+	go build -o "$api_bin" ./cmd/api
+	# nohup + a clean env: the api reads only what is listed here (no .env, no dev DATABASE_URL)
+	env -i PATH="$PATH" HOME="$HOME" HTTP_ADDR="127.0.0.1:$new_api_port" DATABASE_URL="$new_db_url" REDIS_URL="$new_redis_url" \
+		LOG_LEVEL=info COOKIE_SECURE=false TRUST_PROXY=false DEMO_PANEL_ENABLED=true \
+		nohup "$PWD/$api_bin" >"$api_log" 2>&1 &
+	echo $! >"$api_pid"
+}
+
+wait_health() {
+	local url=$1 label=$2
+	for _ in $(seq 1 60); do
+		if curl -fsS -o /dev/null "$url/api/health"; then
+			echo "$label sehat: $url/api/health"
+			return 0
+		fi
+		sleep 1
+	done
+	echo "$label tidak sehat di $url/api/health (log api: $api_log)" >&2
+	exit 1
+}
+
+cmd_up() {
+	require_db
+	load_secret
+	docker image inspect fms-parity-old-web:current >/dev/null 2>&1 || fail "image fms-parity-old-web:current belum ada. Jalankan: make parity-build-old"
+	create_dbs
+	fmsctl "$old_db_url" "$old_redis_url" migrate up
+	fmsctl "$new_db_url" "$new_redis_url" migrate up
+	compose up -d --wait --no-deps "${parity_services[@]}"
+	start_api
+	wait_health "$old_web_url" "web lama"
+	wait_health "$new_api_url" "api baru"
+}
+
+cmd_reset() {
+	: "${PARITY_NOW:?PARITY_NOW belum diisi (make parity-reset mengisinya)}"
+	case "$PARITY_NOW" in
+	[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z) ;;
+	*) fail "PARITY_NOW '$PARITY_NOW' harus RFC 3339 UTC, contoh 2026-12-03T02:00:00Z" ;;
+	esac
+	require_db
+	load_secret
+	tools/parity/live-fixture.sh --check
+	create_dbs
+	fmsctl "$old_db_url" "$old_redis_url" migrate up
+	fmsctl "$new_db_url" "$new_redis_url" migrate up
+	fmsctl "$old_db_url" "$old_redis_url" seed --profile bka --now "$PARITY_NOW" --yes
+	fmsctl "$new_db_url" "$new_redis_url" seed --profile bka --now "$PARITY_NOW" --yes
+	# auth_session (fms-be only) is not in the fixture: tokens of an earlier run must not outlive a reset
+	docker compose exec -T db psql -U fms -d "$new_db" -v ON_ERROR_STOP=1 -c "TRUNCATE auth_session" >/dev/null
+	compose up -d --wait --no-deps redis-parity-old redis-parity-new
+	local svc
+	for svc in redis-parity-old redis-parity-new; do
+		redis_cli "$svc" FLUSHALL >/dev/null
+		redis_cli "$svc" HSET sim:clock simTime "$PARITY_NOW" speed 1 paused 1 >/dev/null
+		# one SET per key in RESP, so any value (quotes, unicode) goes through byte for byte
+		jq -j 'to_entries[] | "*3\r\n$3\r\nSET\r\n$\(.key | utf8bytelength)\r\n\(.key)\r\n$\(.value | utf8bytelength)\r\n\(.value)\r\n"' \
+			parity/live-fixture.json | redis_cli "$svc" --pipe >/dev/null
+		echo "$svc: sim:clock $PARITY_NOW (paused), $(redis_cli "$svc" DBSIZE) key"
+	done
+	# the old app and the api cache site data and the access list: restart them so they read the fresh database
+	compose up -d --wait --no-deps --force-recreate old-web
+	start_api
+	wait_health "$old_web_url" "web lama"
+	wait_health "$new_api_url" "api baru"
+}
+
+cmd_down() {
+	stop_api
+	compose rm -s -f "${parity_services[@]}"
+}
+
+case "${1:-}" in
+up) cmd_up ;;
+reset) cmd_reset ;;
+down) cmd_down ;;
+*)
+	echo "Pakai: $0 up|reset|down" >&2
+	exit 1
+	;;
+esac

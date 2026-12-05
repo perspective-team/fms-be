@@ -1,0 +1,9 @@
+name: tablet-login-bad-pin-format
+role: none
+method: POST
+path: /api/tablet/login
+body:
+  unitId: DT-101
+  operatorId: OPR-1001
+  pin: "12a4"
+expect_status: 400

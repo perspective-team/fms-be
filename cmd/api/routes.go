@@ -1,0 +1,57 @@
+package main
+
+import (
+	"context"
+	"net/http"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
+
+	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/breakdown"
+	"github.com/perspective-team/fms-be/internal/geofence"
+	"github.com/perspective-team/fms-be/internal/health"
+	"github.com/perspective-team/fms-be/internal/live"
+	"github.com/perspective-team/fms-be/internal/operator"
+	"github.com/perspective-team/fms-be/internal/platform/config"
+	"github.com/perspective-team/fms-be/internal/road"
+	"github.com/perspective-team/fms-be/internal/sitestate"
+	"github.com/perspective-team/fms-be/internal/sse"
+	"github.com/perspective-team/fms-be/internal/tablet"
+)
+
+// deps is what the route registrations need. Each domain takes the fields it uses.
+type deps struct {
+	pool  *pgxpool.Pool
+	rdb   *redis.Client
+	cfg   config.Config
+	site  *sitestate.Provider
+	store *auth.Store      // the one session store (and role access cache) of the process
+	hub   *sse.Hub         // the one Redis subscriber of the SSE streams; closed by srv.Shutdown
+	roads *road.GraphCache // the one road graph cache of the process
+}
+
+// registerRoutes registers every API route. Huma binds the API middlewares when an operation is registered, so
+// the order is the contract: routes above sitestate.Middleware get no site state (the old code served them without
+// handle()), routes below get it in the context (sitestate.From). One line per domain.
+func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
+	health.RegisterRoutes(api, health.NewHandler(d.pool.Ping, func(ctx context.Context) error { return d.rdb.Ping(ctx).Err() }))
+	live.RegisterRoutes(mux, live.NewHandler(d.store, d.hub, d.rdb)) // plain SSE handler, outside handle() like the old route
+	tablet.RegisterStream(mux, tablet.NewStreamHandler(d.pool, d.rdb, d.store, d.hub))
+
+	api.UseMiddleware(sitestate.Middleware(d.site))
+	auth.RegisterRoutes(api, auth.NewHandler(auth.NewService(d.pool, d.rdb), d.store, d.cfg.TrustProxy))
+
+	// Shared services for every domain.
+	requireTablet := auth.RequireTablet(d.store)
+	breakdowns := breakdown.NewService(d.pool, d.rdb)
+	photos := operator.NewService(d.pool)
+
+	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), requireTablet)
+	geofence.RegisterRoutes(api, geofence.NewHandler(d.pool), requireTablet)
+	tablet.RegisterRoutes(api, tablet.NewHandler(tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads), d.store), requireTablet)
+
+	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
+	documentAPI(api.OpenAPI())
+}

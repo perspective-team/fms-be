@@ -1,0 +1,6 @@
+name: stream-tablet-no-session
+role: none
+expect_status: 401
+sse:
+  path: /api/tablet/stream
+  read_events: 1

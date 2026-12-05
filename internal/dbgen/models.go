@@ -62,6 +62,18 @@ type AuditLog struct {
 	Data     json.RawMessage
 }
 
+type AuthSession struct {
+	TokenHash         []byte
+	Kind              string
+	UserID            *string
+	UnitID            *string
+	OperatorID        *string
+	OperatorSessionID *int64
+	CreatedAt         time.Time
+	ExpiresAt         time.Time
+	RevokedAt         *time.Time
+}
+
 type Breakdown struct {
 	ID                   int64
 	UnitID               string

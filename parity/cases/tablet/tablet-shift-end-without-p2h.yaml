@@ -1,0 +1,9 @@
+name: tablet-shift-end-without-p2h
+role: tablet-m
+# no P2H, so no start HM and no earlier tablet session of GR-01: any HM is accepted
+steps:
+  - method: POST
+    path: /api/tablet/shift-end
+    body: { hm: 100 }
+    expect_status: 200
+tables: [operator_session]

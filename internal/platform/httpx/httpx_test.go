@@ -325,6 +325,59 @@ func TestLocalePrecedence(t *testing.T) {
 	}
 }
 
+// D-P4-5: on Bearer requests without the cookie the primary Accept-Language tag decides; the cookie still wins.
+func TestLocaleBearerAcceptLanguage(t *testing.T) {
+	h := newHandler()
+	const enNotFound = `{"error":{"code":"NOT_FOUND","message":"Unit not found. Reload the page, then try again."}}`
+	const idNotFound = `{"error":{"code":"NOT_FOUND","message":"Unit tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`
+	const bearer = "Bearer abc"
+	cases := []struct {
+		name string
+		hdr  map[string]string
+		want string
+	}{
+		{"bearer en-US", map[string]string{"Authorization": bearer, "Accept-Language": "en-US,id;q=0.9"}, enNotFound},
+		{"bearer EN upper case", map[string]string{"Authorization": bearer, "Accept-Language": "EN"}, enNotFound},
+		{"bearer en with weight", map[string]string{"Authorization": bearer, "Accept-Language": " en;q=0.8"}, enNotFound},
+		{"bearer id first", map[string]string{"Authorization": bearer, "Accept-Language": "id-ID,en;q=0.9"}, idNotFound},
+		{"bearer other language", map[string]string{"Authorization": bearer, "Accept-Language": "fr"}, idNotFound},
+		{"bearer no header", map[string]string{"Authorization": bearer}, idNotFound},
+		{"bearer cookie id wins", map[string]string{"Authorization": bearer, "Accept-Language": "en", "Cookie": i18n.LocaleCookie + "=id"}, idNotFound},
+		{"bearer cookie en wins", map[string]string{"Authorization": bearer, "Accept-Language": "id", "Cookie": i18n.LocaleCookie + "=en"}, enNotFound},
+		{"basic auth ignores header", map[string]string{"Authorization": "Basic abc", "Accept-Language": "en"}, idNotFound},
+		{"lower-case scheme is bearer (RFC 9110)", map[string]string{"Authorization": "bearer abc", "Accept-Language": "en"}, enNotFound},
+		{"upper-case scheme is bearer", map[string]string{"Authorization": "BEARER abc", "Accept-Language": "en"}, enNotFound},
+		{"bearerx is not bearer", map[string]string{"Authorization": "Bearerx abc", "Accept-Language": "en"}, idNotFound},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			assertJSON(t, do(t, h, "GET", "/missing", "", c.hdr), 404, c.want)
+		})
+	}
+}
+
+// BearerToken is shared by Locale and internal/auth so both agree on what a Bearer request is.
+func TestBearerToken(t *testing.T) {
+	cases := []struct {
+		h, token string
+		ok       bool
+	}{
+		{"Bearer abc", "abc", true},
+		{"bearer abc", "abc", true},
+		{"BEARER  abc ", "abc", true},
+		{"Bearer", "", true},
+		{"Bearer ", "", true},
+		{"Basic abc", "", false},
+		{"Bearerx abc", "", false},
+		{"", "", false},
+	}
+	for _, c := range cases {
+		if token, ok := httpx.BearerToken(c.h); token != c.token || ok != c.ok {
+			t.Errorf("BearerToken(%q) = %q, %v, want %q, %v", c.h, token, ok, c.token, c.ok)
+		}
+	}
+}
+
 func TestEnglishValidationMessage(t *testing.T) {
 	rec := do(t, newHandler(), "GET", "/units/abc", "", map[string]string{"Cookie": i18n.LocaleCookie + "=en"})
 	if !strings.Contains(rec.Body.String(), "The submitted data is not valid (id): ") {

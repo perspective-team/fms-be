@@ -1,0 +1,8 @@
+name: tablet-shift-end-bad-confirm-type
+role: tablet-d
+method: POST
+path: /api/tablet/shift-end
+body:
+  hm: 20000
+  confirmLargeGap: "ya"
+expect_status: 400

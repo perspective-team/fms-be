@@ -1,0 +1,6 @@
+name: tablet-status-bad-reason-missing
+role: tablet-c
+method: POST
+path: /api/tablet/status
+body: { status: standby }
+expect_status: 400

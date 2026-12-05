@@ -1,0 +1,7 @@
+name: tablet-status-standby-with-reason
+role: tablet-c
+method: POST
+path: /api/tablet/status
+body: { status: standby, reasonCode: S03 }
+expect_status: 200
+tables: [operator_session]

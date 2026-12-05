@@ -56,6 +56,8 @@ linters:
             - github.com/perspective-team/fms-be/internal/version
             - github.com/perspective-team/fms-be/internal/apperr
             - github.com/perspective-team/fms-be/internal/i18n
+            # httpx: Huma type aliases for jsjson response types
+            - github.com/perspective-team/fms-be/internal/jsjson
           deny:
             - pkg: github.com/perspective-team/fms-be/internal
               desc: platform must not import domain packages
@@ -80,12 +82,14 @@ linters:
               desc: i18n must not import other internal packages
         domain-pure:
           files:
+            - "**/internal/access/**"
             - "**/internal/jsmath/**"
             - "**/internal/format/**"
             - "**/internal/mining/**"
             - "**/internal/shift/**"
             - "**/internal/geo/**"
             - "**/internal/jsjson/**"
+            - "**/internal/jsstr/**"
             - "**/internal/detect/**"
             - "**/internal/interp/**"
             - "**/internal/siteconfig/**"
@@ -105,12 +109,12 @@ linters:
               desc: pure domain code does no database IO
         dbgen-only-repository:
           files:
-            - "!**/repository.go"
+            - "!**/*repository.go"
             - "!**/internal/dbgen/**"
             - "!**/*_test.go"
           deny:
             - pkg: github.com/perspective-team/fms-be/internal/dbgen
-              desc: only repository.go files may import dbgen
+              desc: only *repository.go files may import dbgen
   exclusions:
     presets:
       - comments

@@ -1,0 +1,7 @@
+name: tablet-op-photo-no-photo
+role: none
+method: GET
+path: /api/tablet/operators/OPR-1031/photo
+query:
+  unit: DT-101
+expect_status: 404

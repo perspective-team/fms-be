@@ -1,0 +1,6 @@
+name: tablet-logout-no-session
+role: none
+method: POST
+path: /api/tablet/logout
+expect_status: 200
+tables: [operator_session]

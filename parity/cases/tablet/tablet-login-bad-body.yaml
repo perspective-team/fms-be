@@ -1,0 +1,7 @@
+name: tablet-login-bad-body
+role: none
+method: POST
+path: /api/tablet/login
+body:
+  unitId: DT-101
+expect_status: 400

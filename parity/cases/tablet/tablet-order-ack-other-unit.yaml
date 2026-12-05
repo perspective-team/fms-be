@@ -1,0 +1,10 @@
+name: tablet-order-ack-other-unit
+role: tablet-a
+# order 9002 belongs to DT-102: DT-101 cannot acknowledge it
+setup_sql:
+  - "DELETE FROM dispatch_order WHERE id = 9002"
+  - "INSERT INTO dispatch_order (id, unit_id, kind, target, status, created_by, created_at) OVERRIDING SYSTEM VALUE VALUES (9002, 'DT-102', 'standby', '{\"reasonCode\":\"S05\"}', 'sent', 'dispatcher', '2026-12-03T01:55:00Z')"
+method: POST
+path: /api/tablet/orders/9002/ack
+expect_status: 404
+tables: [dispatch_order]

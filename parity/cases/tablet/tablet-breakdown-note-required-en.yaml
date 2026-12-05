@@ -1,0 +1,8 @@
+name: tablet-breakdown-note-required-en
+role: tablet-g
+method: POST
+path: /api/tablet/breakdown
+headers:
+  Cookie: fms_lang=en
+body: { categoryCode: B09 }
+expect_status: 400

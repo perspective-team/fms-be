@@ -1,0 +1,7 @@
+name: tablet-roster-no-unit-en
+role: none
+method: GET
+path: /api/tablet/roster
+headers:
+  Cookie: fms_lang=en
+expect_status: 400

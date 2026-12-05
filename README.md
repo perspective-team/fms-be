@@ -17,7 +17,7 @@ Perintah di bawah dijalankan di MacBook, di folder repo ini. Daftar lengkap targ
 make setup
 ```
 
-Cukup sekali setelah clone. Langkahnya: cek Go dan Docker, buat `.env` dari `.env.example` (kalau sudah ada tidak ditimpa), unduh library, siapkan alat bantu, pasang git hook, nyalakan Postgres dan Redis, migrasi database, lalu isi data awal profil `bka` kalau database masih kosong (`fmsctl seed --if-empty`). Aman diulang: database yang sudah berisi tidak disentuh. Kalau Docker belum jalan, setup berhenti dengan pesan `Docker belum jalan`: buka Docker Desktop, tunggu sampai siap, ulangi.
+Cukup sekali setelah clone. Langkahnya: cek Go dan Docker, buat `.env` dari `.env.example` (kalau sudah ada tidak ditimpa), unduh library, siapkan alat bantu, pasang git hook, nyalakan Postgres dan Redis, migrasi database, lalu isi data awal profil `bka` kalau database masih kosong (`make seed-if-empty`). Aman diulang: database yang sudah berisi tidak disentuh. Kalau Docker belum jalan, setup berhenti dengan pesan `Docker belum jalan`: buka Docker Desktop, tunggu sampai siap, ulangi.
 
 ```bash
 make dev
@@ -48,7 +48,7 @@ make seed
 make seed PROFILE=wbn
 ```
 
-Isi database dari fixture (`db/fixtures/bka.sql.gz` atau `wbn.sql.gz`, data site tambang dan histori 30 hari). **Data lama di semua tabel itu hilang** (termasuk `telemetry`). Tanpa `PROFILE` dipakai profil yang tersimpan di database, kalau belum ada `bka`. Semua tanggal digeser kelipatan hari penuh supaya data terbaru jatuh di hari ini. Isi `DEVELOPER_PASSWORD` di `.env` (minimal 12 karakter) kalau mau akun `developer` ikut dibuat; kalau kosong dilewati dengan pesan. Yang tidak boleh: `make seed` ke database yang sedang dipakai api, karena `TRUNCATE` menahan semua query sampai selesai. Hanya mengisi kalau kosong: `go run ./cmd/fmsctl seed --if-empty` (itu yang dipakai `make setup`). Seed menolak database di komputer lain (host selain `127.0.0.1`, `localhost`, `::1`, `db`) kecuali ditambah `--yes`, dan menolak fixture yang profil di headernya beda dengan yang diminta.
+Isi database dari fixture (`db/fixtures/bka.sql.gz` atau `wbn.sql.gz`, data site tambang dan histori 30 hari). **Data lama di semua tabel itu hilang** (termasuk `telemetry`), dan semua sesi login (`auth_session`) dihapus, jadi tablet dan control room harus login lagi. Tanpa `PROFILE` dipakai profil yang tersimpan di database, kalau belum ada `bka`. Semua tanggal digeser kelipatan hari penuh supaya data terbaru jatuh di hari ini. Isi `DEVELOPER_PASSWORD` di `.env` (minimal 12 karakter) kalau mau akun `developer` ikut dibuat; kalau kosong dilewati dengan pesan. Yang tidak boleh: `make seed` ke database yang sedang dipakai api, karena `TRUNCATE` menahan semua query sampai selesai. Hanya mengisi kalau kosong: `go run ./cmd/fmsctl seed --if-empty` atau `make seed-if-empty` (itu yang dipakai `make setup`). Seed menolak database di komputer lain (host selain `127.0.0.1`, `localhost`, `::1`, `db`) kecuali ditambah `--yes`, dan menolak fixture yang profil di headernya beda dengan yang diminta.
 
 ```bash
 make reset
@@ -67,7 +67,18 @@ make gen-check
 make check
 ```
 
-Cek format, lint, tes, dan celah keamanan. Harus hijau sebelum commit. Git hook yang dipasang `make setup` menjalankan cek format dan lint otomatis sebelum commit, dan menolak pesan commit yang bukan bentuk `tipe(scope): pesan` (pesan `Merge ...`, `Revert "...`, `fixup!` dan `squash!` tetap boleh) atau yang memuat atribusi Claude.
+Cek kode yang di-generate (`gen-check`), `openapi.json` (`openapi-check`), format, lint, instruksi FMA (`fma-check`), tes, dan celah keamanan. Harus hijau sebelum commit. `make test` menjalankan paket satu per satu (`-p 1`) karena semua paket memakai Redis tes yang sama. Git hook yang dipasang `make setup` menjalankan cek format dan lint otomatis sebelum commit, dan menolak pesan commit yang bukan bentuk `tipe(scope): pesan` (pesan `Merge ...`, `Revert "...`, `fixup!` dan `squash!` tetap boleh) atau yang memuat atribusi Claude.
+
+## Kontrak API untuk Android
+
+`docs/api/openapi.json` adalah daftar lengkap endpoint (buka di Swagger Editor atau impor ke Postman). `docs/api/tablet-android.md` adalah panduan untuk Bang Kholil: login dengan header `X-FMS-Client: android`, token Bearer, bahasa pesan error, event live (SSE), cara menyambung ulang, dan kode error.
+
+```bash
+make openapi
+make openapi-check
+```
+
+`make openapi` menulis ulang `docs/api/openapi.json` dari route yang terdaftar (tanpa database dan Redis). Jalankan setiap kali route, isi body, atau kode error berubah, lalu commit hasilnya. `make openapi-check` gagal kalau berkas itu sudah usang; sudah ikut `make check` dan CI.
 
 ## Fixture seed dan test vector (jarang dipakai)
 
@@ -84,14 +95,14 @@ Membuat ulang `db/fixtures/<profil>.sql.gz` dengan menjalankan seed TypeScript l
 tools/vectors/run.sh /path/ke/perspective-fms mining
 ```
 
-Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada: `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`, `channels`, `detectors`, `jsjson`, `interpreter`, `dispatch`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
+Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada (21): `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`, `channels`, `detectors`, `jsjson`, `interpreter`, `dispatch`, `access`, `assignment`, `fit-check`, `live-filter`, `p2h`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
 
 ```bash
 tools/sitedata/sync.sh /path/ke/perspective-fms
 tools/sitedata/sync.sh /path/ke/perspective-fms --check
 ```
 
-Menyalin `site.json` dan `units.json` untuk master (bka) dan `profiles/wbn` dari repo lama ke `internal/siteconfig/data`, lewat `git show <ref>:<path>` (bawaan `dev`). Dengan `--check` tidak ada yang disalin; script keluar dengan kode 1 kalau ada file yang beda. Jalankan kalau data site di repo lama berubah, sebelum membuat ulang vector `siteconfig`.
+Menyalin `site.json` dan `units.json` untuk master (bka) dan `profiles/wbn` dari repo lama ke `internal/siteconfig/data`, dan `data/master/breakdown-categories.json` ke `internal/master/data` (dipakai api untuk daftar kategori breakdown di tablet), lewat `git show <ref>:<path>` (bawaan `dev`). Dengan `--check` tidak ada yang disalin; script keluar dengan kode 1 kalau ada file yang beda. Jalankan kalau data site di repo lama berubah, sebelum membuat ulang vector `siteconfig`.
 
 ```bash
 tools/replay/record.sh /path/ke/perspective-fms bka
@@ -121,13 +132,63 @@ Jalankan sisi lama, sisi Go, lalu bandingkan; laporan di `parity/out/replay/repo
 make replay-golden
 ```
 
-Hasil worker lama untuk 2 jam pertama bka, di-gzip ke `testdata/replay/golden/`, supaya CI (job `worker-replay`) cukup menjalankan worker Go tanpa Node. Dibuat ulang kalau rekaman atau data awal bka berubah.
+Hasil worker lama untuk 2 jam pertama bka, di-gzip ke `testdata/replay/golden/`, supaya CI (job `worker-replay`) cukup menjalankan worker Go tanpa Node. Dibuat ulang kalau rekaman atau data awal bka berubah. Sesudah itu buat ulang juga `parity/live-fixture.json` (data live untuk stack parity di bawah), lalu commit:
+
+```bash
+PARITY_NOW=2026-12-03T02:00:00Z tools/parity/live-fixture.sh
+```
 
 Beda yang diizinkan ada di `parity/worker-allow.yaml`. Tiap baris wajib punya alasan dan persetujuan Abel. Sekarang isinya dua kolom yang diisi `now()` oleh database (`audit_log.ts`, `dispatch_order.created_at`). Tes crash: tambahkan `--crash-after-flush 100` ke `go run ./cmd/replay run --side new ...`; worker Go dimatikan sesudah menulis batch ke-100 dan sebelum konfirmasi, dinyalakan lagi, lalu hasilnya dibandingkan dengan jalan biasa. Beda yang wajar dicatat di `docs/PROGRESS.md`.
+
+## Slot tes
+
+Pub/sub Redis berlaku untuk seluruh server, bukan per nomor database. Jadi dua tes yang jalan bersamaan di Redis yang sama bisa saling ganggu. Solusinya slot: satu slot berisi satu database Postgres dan satu Redis sendiri. Ada 9 slot (1 sampai 9). Satu agen atau satu terminal pakai satu slot.
+
+```bash
+make test-env N=1
+```
+
+Perintah ini membuat database `fms_test_s1` dan Redis `fms-be-test-redis-1` di `127.0.0.1:6410` (slot 2 di 6420, dan seterusnya). Aman diulang. Butuh `make infra` sudah jalan. Hasilnya dua baris `export`. Berikan nilainya ke make sebagai argumen, jangan lewat `export` atau `env`:
+
+```bash
+make check TEST_DATABASE_URL='postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_test_s1?sslmode=disable' TEST_REDIS_URL='redis://127.0.0.1:6410/15'
+```
+
+Alasannya: Makefile membaca `.env` dan nilai di `.env` menang atas variabel environment, tetapi argumen make menang atas `.env`. `.env` bawaan (dari `.env.example`) mengarahkan `TEST_REDIS_URL` ke Redis dev `127.0.0.1:6390`; tes parity di `internal/parity` menolak port itu, jadi `make check` dengan `.env` bawaan gagal di sana. Tes itu juga butuh slot kedua (`TEST_DATABASE_URL_B` dan `TEST_REDIS_URL_B`) dan dilewati kalau itu kosong. Kalau menjalankan `go test` sendiri, tambahkan `-p 1`: paket yang jalan bersamaan di Redis yang sama saling melihat `PUBLISH` dan `XADD`.
+
+## Parity ke backend lama
+
+Stack terpisah untuk membandingkan backend lama (Next.js) dan backend baru (Go) dalam kondisi data yang sama. Tidak ada worker dan simulator. Stack ini tidak pernah menyentuh demo lama (Postgres 5433, Redis 6380, web 3200) dan tidak menyentuh Redis dev fms-be (6390). Case yang menulis tidak boleh divalidasi dengan web lama lawan dirinya sendiri di database yang sama (terhitung dua kali); lihat `tools/parity/README.md`. Detail ada di situ juga.
+
+| Bagian | Alamat |
+| --- | --- |
+| web lama | `127.0.0.1:3291` |
+| api baru | `127.0.0.1:3292` |
+| Redis lama dan baru | `127.0.0.1:6393` dan `127.0.0.1:6394` |
+| database | `fms_parity_old` dan `fms_parity_new` di Postgres compose (5442) |
+
+Butuh repo lama di `../perspective-fms`, Docker, dan `jq` (dipakai `tools/parity/stack.sh`). Jalankan di MacBook, di folder repo ini, satu agen saja dalam satu waktu:
+
+```bash
+make infra
+make parity-build-old
+make parity-up
+make parity
+make parity-down
+```
+
+- `make infra`: nyalakan Postgres dan Redis dev kalau belum jalan.
+- `make parity-build-old`: bangun image web lama dari `git archive dev`. Lama (beberapa menit), dilewati kalau commit itu sudah pernah dibangun.
+- `make parity-up`: buat dua database, migrasi, nyalakan web lama dan api baru.
+- `make parity`: isi ulang kedua database dengan data yang sama (data di dua database parity diganti), lalu bandingkan jawaban dan juga efek sampingnya (isi tabel, `evt:ops`, pesan pub/sub, key Redis). Keluar dengan kode 1 kalau ada beda. Satu run penuh (226 case auth, tablet dan stream) sekitar 5 sampai 7 menit.
+- Gerbang Fase 4: `make parity PARITY_GATE='POST /api/auth/*,GET /api/auth/*,GET /api/stream,* /api/tablet/*'`. Hasil terakhir: 226 case, 24 dari 24 handler lulus, bagian "Gate" di `parity/out/report.md` tertulis "Lulus". Perintah tetap keluar dengan kode 1 selama 8 case contoh handler yang belum diport (units, alerts, materials, master, access) masih beda; itu hilang di Fase 5.
+- `make parity-down`: matikan api dan hapus kontainer parity. Database tetap ada.
 
 ## Catatan `.env`
 
 - Makefile membaca `.env` sebagai sintaks Make. Tulis `KEY=VALUE` saja: tanpa tanda kutip, tanpa `$` atau `#` di dalam nilai.
+- `COOKIE_SECURE`: isi `true` di server yang pakai HTTPS, supaya cookie login hanya dikirim lewat HTTPS. Di laptop biarkan `false` (kosong juga dianggap `false`). Hanya boleh `true` atau `false` persis. Nilai lain seperti `1`, `TRUE` atau `yes` membuat api tidak mau menyala dan menampilkan pesan config.
+- `TRUST_PROXY`: isi `true` hanya kalau api ada di belakang proxy kita sendiri (nginx, Caddy, Traefik). Batas percobaan login lalu membaca IP klien dari entri paling kanan `X-Forwarded-For`. Kalau `false` (bawaan, kosong juga `false`), semua klien dihitung satu IP `direct`, jadi batas per IP berlaku untuk semua orang sekaligus. Jangan `true` kalau api bisa diakses langsung tanpa proxy: IP bisa dipalsukan lewat header. Hanya boleh `true` atau `false` persis; nilai lain membuat api tidak mau menyala.
 - `make test` dan `make check` berhenti dengan pesan kalau `TEST_DATABASE_URL` atau `TEST_REDIS_URL` kosong, supaya tes database tidak diam-diam dilewati. Nyalakan infra dulu dengan `make infra`.
 - Database `fms_test` hanya dibuat otomatis pada volume Docker yang baru (pertama kali `make infra`). Kalau volume sudah ada dari sebelumnya dan tes bilang database `fms_test` tidak ada, buat sendiri:
 
@@ -158,9 +219,10 @@ Catatan deploy worker:
 
 - `DATABASE_URL` worker harus sambungan langsung ke Postgres atau lewat PgBouncer mode session. Worker memegang kunci advisory per sesi (supaya cuma satu worker yang jalan); di PgBouncer mode transaction kunci itu bisa pindah sambungan dan lepas diam-diam.
 - Setelah ganti profil site, worker keluar dengan kode 0 dan mengandalkan Docker untuk menyalakannya lagi. Pakai `restart: unless-stopped` atau `always`, jangan `on-failure` (kode 0 tidak dianggap gagal, worker tidak nyala lagi).
+- Batas login memakai perintah Redis `EXPIRE ... NX`, jadi Redis server harus versi 7.0 atau lebih baru (compose dan CI memakai 8.4). Di Redis 6 login tetap jalan, tetapi batasnya dilewati dengan peringatan di log.
 
-CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): cek format dan lint, tes dengan `-race`, govulncheck, uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
+CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): `make gen-check`, `make openapi-check`, cek format dan lint, `make fma-check`, tes dengan `-race`, govulncheck, job `worker-replay` (worker Go lawan golden), uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Gerbang parity tidak ada di CI (Task 12 tidak menambahkannya; butuh repo lama dan Docker). Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
 
 ## Aturan kerja
 
-Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai, review akhir bersih; buktinya di `docs/PROGRESS.md`. Fase 3 (worker dan detektor) sudah selesai ditulis dan dites; gerbang terakhirnya (replay shift penuh, CI) dicatat di `docs/PROGRESS.md`. Berikutnya Fase 4 (auth, SSE, tablet).
+Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai, review akhir bersih; buktinya di `docs/PROGRESS.md`. Fase 3 (worker dan detektor) sudah selesai ditulis dan dites; gerbang terakhirnya (replay shift penuh, CI) dicatat di `docs/PROGRESS.md`. Fase 4 (auth, SSE, tablet) kodenya selesai di cabang `feat/phase-4` (belum di-push): login control room, `/api/stream`, login, logout, daftar unit, daftar operator, foto, state layar (`/api/tablet/state`), stream tablet (`/api/tablet/stream`) dan alur kerja operator (P2H, fit check, mulai kerja, status, breakdown, pesan, ack order, akhir shift, ringkasan shift). Yang tersisa: review akhir seluruh cabang dan keputusan Abel di `docs/QUESTIONS.md`. Gerbang parity Fase 4 lulus (226 case, 24 dari 24 handler); kontrak API ada di `docs/api/openapi.json` dan panduan Android di `docs/api/tablet-android.md`.

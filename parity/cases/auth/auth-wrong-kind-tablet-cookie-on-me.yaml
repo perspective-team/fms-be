@@ -1,0 +1,6 @@
+name: auth-wrong-kind-tablet-cookie-on-me
+role: tablet-a
+# a valid tablet cookie (fms_tablet) is not a control session: the proxy answers 401 UNAUTHORIZED
+method: GET
+path: /api/auth/me
+expect_status: 401

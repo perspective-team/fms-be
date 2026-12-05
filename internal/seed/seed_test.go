@@ -92,10 +92,18 @@ func TestLoadBkaCounts(t *testing.T) {
 				VALUES ('DT-101', now(), ST_SetSRID(ST_MakePoint(117, -1), 4326), 0)`); err != nil {
 				t.Fatal(err)
 			}
+			// a reseed logs every token out (B-14: ids restart, a token must not name a new session)
+			if _, err := pool.Exec(t.Context(), `INSERT INTO auth_session (token_hash, kind, unit_id, operator_id, operator_session_id, expires_at)
+				VALUES ('\x01', 'tablet', 'DT-101', 'OPR-1001', 1, now() + interval '1 hour')`); err != nil {
+				t.Fatal(err)
+			}
 		}
 		h := loadFixture(t, pool, "bka", anchor)
 		if n := count(t, pool, "telemetry"); n != 0 {
 			t.Fatalf("telemetry = %d, want 0", n)
+		}
+		if n := count(t, pool, "auth_session"); n != 0 {
+			t.Fatalf("auth_session = %d, want 0", n)
 		}
 		if h.Profile != "bka" || len(h.Tables) != 47 {
 			t.Fatalf("header = %+v", h)
@@ -235,6 +243,7 @@ func TestLoadRejectsForbiddenTables(t *testing.T) {
 		"spatial_ref_sys":   fixture("public.role,public.spatial_ref_sys", "public.role:1,public.spatial_ref_sys:0", roleBlock),
 		"schema_migrations": fixture("public.role,public.schema_migrations", "public.role:1,public.schema_migrations:0", roleBlock),
 		"telemetry":         fixture("public.role,public.telemetry", "public.role:1,public.telemetry:0", roleBlock),
+		"auth_session":      fixture("public.role,public.auth_session", "public.role:1,public.auth_session:0", roleBlock),
 		"river":             fixture("public.role,public.river_job", "public.role:1,public.river_job:0", roleBlock),
 		"other schema":      fixture("public.role,private.x", "public.role:1,private.x:0", roleBlock),
 		"bad version":       strings.Replace(fixture("public.role", "public.role:1", roleBlock), "=v1", "=v2", 1),

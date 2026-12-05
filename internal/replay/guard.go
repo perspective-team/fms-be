@@ -93,3 +93,7 @@ func checkHost(flag, host, port string) error {
 	}
 	return nil
 }
+
+// CheckLocalAddr refuses a host that is not this computer and the ports of the dev Redis and the old demo stack.
+// The parity harness uses it for the databases and Redis servers it runs cases against.
+func CheckLocalAddr(flag, host, port string) error { return checkHost(flag, host, port) }

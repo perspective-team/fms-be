@@ -1,0 +1,9 @@
+name: tablet-roster-unknown-unit-en
+role: none
+method: GET
+path: /api/tablet/roster
+query:
+  unit: ZZ-999
+headers:
+  Cookie: fms_lang=en
+expect_status: 404

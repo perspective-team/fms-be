@@ -1,0 +1,10 @@
+name: tablet-order-ack-resume
+role: tablet-b
+# "Lanjut kerja" order: acknowledging it also records the fleet assignment as received
+setup_sql:
+  - "DELETE FROM dispatch_order WHERE id = 9004"
+  - "INSERT INTO dispatch_order (id, unit_id, kind, target, status, created_by, created_at) OVERRIDING SYSTEM VALUE VALUES (9004, 'DT-102', 'resume', '{}', 'sent', 'dispatcher', '2026-12-03T01:52:00Z')"
+method: POST
+path: /api/tablet/orders/9004/ack
+expect_status: 200
+tables: [dispatch_order, fleet_assignment]

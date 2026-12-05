@@ -1,0 +1,13 @@
+name: tablet-login-operator-moves-unit
+role: none
+# The operator logs in at the next unit: the first session is closed "replaced" and the first unit is held.
+steps:
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-205, operatorId: OPR-1017, pin: "1234" }
+    expect_status: 200
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-206, operatorId: OPR-1017, pin: "1234" }
+    expect_status: 200
+tables: [operator_session]

@@ -29,7 +29,7 @@ Selesai di Fase 3 (dihapus dari daftar): bersihkan Redis sesudah seed (`seed.Cle
 
 Sebelum PoC:
 
-- [ ] Publikasikan 3 rekaman replay di atas 25 MB sebagai aset GitHub release `replay-2026-12-03` (repo belum di-push, release belum ada). Salinannya ada di `testdata/replay/` checkout utama di laptop Abel; cek lewat `.sha256`.
+- [ ] Publikasikan 3 rekaman replay di atas 25 MB sebagai aset GitHub release `replay-2026-12-03` (repo sudah di-push, release belum ada). Salinannya ada di `testdata/replay/` checkout utama di laptop Abel; cek lewat `.sha256`.
 - [ ] Rekam satu shift penuh wbn (sekarang hanya 2 jam, `wbn-2026-11-05-DS-2h`, karena ukuran) lalu jalankan replay penuhnya (Q-P3-5).
 - [ ] Ditunda dengan sengaja: rekaman replay di-gitignore, jadi di CI tes replay interpreter selalu dilewati (`replay_test.go:155`). Tambah variabel `FMS_REPLAY_REQUIRED=1` yang membuat rekaman hilang jadi gagal, bukan dilewati, lalu langkah CI `make replay-data` dan `FMS_REPLAY_REQUIRED=1 go test -count=1 -timeout 20m ./internal/interp/`. Sekarang `make check` memakai `-race` dan hanya menjalankan 150.000 sampel pertama bka; `TestReplayWbn` dan `TestSimCheck` hanya jalan di perintah polos.
 - [ ] Parity diff dari crash replay terbaca sebagai 26.844 baris posisi. Tambah mode yang membandingkan tabel tanpa kolom `id` dan event sebagai himpunan per jenis.
@@ -74,24 +74,59 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 - [ ] Lapisan respons: tag `json` pada tipe domain (`geo`, `shift`, `mining`) hanya ada untuk membaca vector tes. Respons API dan UI dibentuk lewat DTO handler dan encoder respons yang cocok dengan JS, bukan dengan meng-encode tipe domain langsung.
 - [ ] Lapisan respons: waktu dikirim UTC dengan tepat 3 digit milidetik dan `Z`, seperti `toISOString` JS (`t.UTC().Format("2006-01-02T15:04:05.000Z")`). pgx mengembalikan `timestamptz` di zona lokal proses, dan `time.Time` Go menulis `RFC3339Nano` (`...T10:00:00Z`, tanpa `.000`). `shift.Info` sudah punya `MarshalJSON` yang melakukannya (dites); `shift.VersionWire` sudah berupa string; tipe lain pakai encoder respons.
 - [ ] Lapisan respons: normalisasi float `-0` jadi `0` dan `NaN`/`Infinity` jadi `null` di mana-mana (Go menulis `-0` dan gagal meng-encode NaN, JS menulis `0` dan `null`). `pgnum.Real` (kolom `float4`) sudah melakukannya; kolom `numeric` dipetakan ke `float64` biasa oleh sqlc, jadi `numeric` NaN/Infinity harus di-encode sebagai `null` di sini. Float di struct domain (`mining`, `geo`) belum.
-- [ ] Lapisan respons: `shift.Plan.Field` kosong (`""`) harus jadi JSON `null`, bukan string kosong.
+- [ ] Lapisan respons: `shift.Plan.Field` kosong (`""`) harus jadi JSON `null`, bukan string kosong. Belum dipakai route api mana pun (tidak ada pembaca `.Field` di `internal/tablet`, `internal/opsession`, `cmd/api`); dikerjakan di Fase 5.
 - [ ] Lapisan respons: `-infinity` dari Postgres (misal `shift_schedule.effective_from`) dipetakan ke nilai yang dikirim endpoint lama (kemungkinan `null`; cek di backend lama). `pgnum.Date` menolak tanggal tak hingga, jadi jangan lewat `pgnum.Date`.
-- [ ] Loader jadwal shift (repository): potong waktu versi (`effective_from`, `transition_start`) ke milidetik sebelum membangun `shift.Version` (Postgres punya mikrodetik, `Date` JS hanya milidetik), dan petakan `-infinity` pgx ke `shift.Origin`.
+- [x] Loader jadwal shift (repository): potong waktu versi (`effective_from`, `transition_start`) ke milidetik sebelum membangun `shift.Version` (Postgres punya mikrodetik, `Date` JS hanya milidetik), dan petakan `-infinity` pgx ke `shift.Origin`. Selesai di Fase 4 Task 3: `sitectx.ShiftSchedule` memotong ke milidetik dan memetakan `-infinity` ke `shift.Origin`; worker dan api memakainya bersama.
 - [ ] Data tanggal di dalam JSON (misal `operator_session.p2h.at`) tidak digeser oleh `fmsctl seed`: hanya kolom `timestamp`, `timestamptz`, dan `date` yang geser. Tidak ada pembaca yang memakainya sekarang; cek lagi kalau endpoint P2H mulai membaca `p2h.at`.
 - [ ] Sesudah seed, data terbaru bisa berumur sampai 24 jam (hanya kelipatan hari penuh yang digeser supaya baris tetap di shift yang sama). Kalau layar "hari ini" butuh data jam ini, putuskan: seed ulang tiap hari atau geser per jam.
 - [ ] Profil `wbn` memakai tanggal asli, tapi sekarang tanggalnya digeser juga (ruling Q-P2-2); kalau parity membandingkan dengan database lama yang di-seed hari lain, pakai `--now` yang sama di dua sisi.
 
 - Harness parity membandingkan header `Location` apa adanya. Kalau ada case yang kena redirect absolut, buang hanya origin yang sama dengan `--base` target itu dan pertahankan path + query (`internal/parity/compare.go`).
 
-- [ ] `cmd/api/main.go:97` (shutdown): tutup hub SSE lewat `srv.RegisterOnShutdown`, karena `Shutdown` menunggu koneksi SSE yang tidak pernah selesai sampai batas waktu habis.
-- [ ] Urutan error validasi: Huma mengurutkan field menurut abjad, Zod lama menurut urutan deklarasi, jadi pesan "field pertama yang salah" bisa beda kalau ada lebih dari satu field salah. Putuskan: ikuti urutan Zod atau izinkan beda lewat allow-list.
-- [ ] `internal/platform/httpx/validation.go:178` (`describe`) dan `huma.go:89`: sisa celah teks validasi: jenis error yang belum diterjemahkan, "diterima undefined" untuk field wajib yang hilang, pesan khusus Zod (`.refine` dan sejenisnya), dan hanya error pertama yang dilaporkan.
-- [ ] `internal/parity/case.go:49` (`tables`): bandingkan isi tabel sesudah request yang mengubah data, dibutuhkan begitu endpoint tulis diport.
-- [ ] `internal/parity/report.go:62` (`WriteReport`): laporan per handler, bukan per case, supaya gerbang "150 dari 150 handler" bisa dihitung langsung.
+- [x] `cmd/api/main.go:97` (shutdown): tutup hub SSE lewat `srv.RegisterOnShutdown`, karena `Shutdown` menunggu koneksi SSE yang tidak pernah selesai sampai batas waktu habis. Selesai di Fase 4 Task 6: `main.go` memanggil `srv.RegisterOnShutdown(hub.Close)` dan `defer hub.Close()`.
+- [ ] Urutan error validasi: Huma mengurutkan field menurut abjad, Zod lama menurut urutan deklarasi, jadi pesan "field pertama yang salah" bisa beda kalau ada lebih dari satu field salah (juga body Task 9: p2h, fit-check, status, dst., lihat B-7). Key P2H (`items`, `reasons`) diperiksa urut abjad, Zod urut JSON. Putuskan: ikuti urutan Zod atau izinkan beda lewat allow-list.
+- [ ] Task 8: login tablet. Kalau key yang lebih akhir salah tipe JSON (misal `pin` angka), error tipe dari Huma menang atas isu zod yang lebih awal (lama: isu zod pertama). Lihat B-5 di `docs/QUESTIONS.md`.
+- [ ] `internal/platform/httpx/validation.go:178` (`describe`) dan `huma.go:89`: sisa celah teks validasi: jenis error yang belum diterjemahkan, pesan khusus Zod (`.refine` dan sejenisnya), hanya error pertama yang dilaporkan, `"items": null` berkata "diterima undefined", `honest` salah tipe memakai teks bawaan Zod. Sudah beres di Task 13b: teks Inggris Zod dan field wajib yang hilang di body tablet.
+- [x] `tables`: bandingkan isi tabel sesudah request yang mengubah data, dibutuhkan begitu endpoint tulis diport. Selesai di Fase 4 Task 2 (`internal/parity/sidefx.go`).
+- [x] Laporan per handler, bukan per case, supaya gerbang "150 dari 150 handler" bisa dihitung langsung. Selesai di Fase 4 Task 2 (`WriteHandlerReport` dan `Gate`).
 - [ ] `parity/allow.yaml` dan `internal/parity/compare.go`: aturan allow di level body untuk B-1 (backend lama menjawab 404 HTML, `fms-be` menjawab JSON), karena sekarang aturan hanya bisa menunjuk field JSON.
-- [ ] `internal/platform/httpx/middleware.go:39` (`Locale`): pilih cara Android memilih bahasa lewat request Bearer (header `Accept-Language` atau setelan akun); backend lama hanya membaca cookie `fms_lang`.
-- [ ] `internal/platform/httpx/fallback.go:42`: jawaban 405 memakai kode `BAD_REQUEST` karena hanya ada 7 kode; Android harus membaca status HTTP, bukan kodenya.
-- [ ] Urutan validasi: auth dan cek role sudah ditulis di aturan sebagai middleware operasi Huma (sebelum input dibaca). Pastikan itu benar-benar dipasang di handler pertama yang butuh login.
+- [x] `Locale`: Android memilih bahasa lewat `Accept-Language` pada request Bearer kalau cookie `fms_lang` tidak ada (D-P4-5, `httpx.Locale`). Kalau nanti mau setelan per akun, itu Q-P4-2.
+- [ ] `internal/platform/httpx/fallback.go:42`: jawaban 405 memakai kode `BAD_REQUEST` karena backend lama tidak punya kode khusus untuk metode salah dan fms-be tidak menambah kode baru di luar kontrak; Android harus membaca status HTTP, bukan kodenya.
+- [x] Urutan validasi: auth dan cek role sebagai middleware operasi Huma (sebelum input dibaca). Selesai di Fase 4: `RequireUser` terpasang di `/api/auth/me`, `RequireTablet` di semua route tablet, dan logout memeriksa sesi di handler. `RequireAccess` belum punya pemanggil selain tes; dipakai pertama kali di Fase 5.
+- [ ] `getBreakdown` (`internal/breakdown/api_repository.go`) ditulis pgx tangan. Kalau sqlc nanti bisa mengetik kolomnya (PostGIS, range, nullability sub-select), pindahkan ke `db/queries/breakdown_api.sql`.
+- [x] `unitops.HoldUnit` menerima pengecekan breakdown terbuka sebagai fungsi. Pasang `breakdown.OpenForUnit` ke `HoldUnit` di `cmd/api` saat handler tablet masuk (Task 8). Selesai di Fase 4 Task 8: `tablet.Service` memberi `breakdown.OpenForUnit` ke `unitops.HoldUnit` (login yang melepas unit lama, logout).
+- [x] `db/queries/road.sql` `RoadSigns`: bentuk SQL beda dari `listSigns` lama (tanpa cast `int` pada `speed_limit_kmh`, `lon` dan `lat` di-cast `float8`, bearing NULL lewat `no_bearing`). Tidak ada nilai yang berubah; parity `tablet-roads-ok` lulus. Diputuskan di Task 14: biarkan bentuk SQL sekarang. Kalau sqlc nanti bisa mengetik CASE dengan NULL, boleh dikembalikan ke bentuk lama.
+- [x] `internal/operator`: `GET /api/tablet/operators/{id}/photo` belum terpasang di `cmd/api/routes.go`; dipasang Task 8 (`internal/tablet`). Sampai itu, case `tablet-op-photo-*` hanya jalan di sisi lama. Selesai di Fase 4 Task 8: route dipasang oleh `internal/tablet` (`GET /api/tablet/operators/{id}/photo`, tanpa sesi, hanya operator di daftar login unit).
+- [x] Gerbang penuh. Selesai di Task 13b: 226 case, gate `Lulus` dua kali dari `parity-reset` yang segar (24 dari 24 handler). 8 case beda di luar Fase 4 (handler belum diport, Go menjawab 404): `access-list-forbidden`, `alerts-list`, `master-delay-codes-list`, `master-quick-messages-list`, `materials-list`, `units-list`, `unit-detail-found`, `unit-detail-not-found`. Hilang sendiri di Fase 5.
+- [ ] `apperr.MarshalJSON`: U+2028 dan U+2029 tetap di-escape (`JSON.stringify` menulisnya mentah). Tidak ada pesan yang memuatnya; kalau suatu hari ada, ganti encoder.
+- [ ] `auth.Service.Login`: `strings.ToLower` beda dari `toLowerCase` JS untuk sedikit huruf non-ASCII (misalnya `İ`); username diasumsikan ASCII.
+- [x] db/queries: `tablet.sql`, `tablet_flow.sql` (`internal/tablet`) dan `road_graph.sql` (`internal/road`) terpisah (`tablet_state.sql` dibuang saat merge). Diputuskan di Task 14: biarkan terpisah.
+- [ ] `internal/tablet`: `siteconfig.Load` dibaca di tiap request pesan dan state; cache kalau profiling menunjukkan perlu.
+- [ ] `internal/tablet` state: nilai jsonb mentah lewat `rawJSON` dipadatkan. Angka tidak kanonik (`1.50`, `0.0000001`) dan key objek mirip bilangan bulat (JS mengurutkan ulang) bisa beda dari `JSON.parse`/`JSON.stringify`. Sama dengan `dispatch.OrderTarget`.
+- [ ] `road.GraphCache`: mutex ditahan selama muat dari DB (sama dengan promise bersama lama). Site Editor wajib memanggil `deps.roads.Reset()`.
+- [ ] Sisa `"bka"` yang di-hardcode di `internal/siteconfig` dan `cmd/fmsctl` (`sitestate.DefaultProfile` sudah ada); satukan di review akhir.
+
+Sisa dari Task 11 sampai 14 (belum dikerjakan):
+
+- [ ] `make parity` keluar dengan kode 1 selama 8 case contoh handler belum diport; putuskan: kode keluar mengikuti `--gate` (Q-P4-5). Hilang sendiri di Fase 5.
+- [x] `fmsctl seed` mengosongkan `auth_session` (6 Des, B-14; tidak boleh ada di fixture).
+- [ ] Baris `auth_session` yang kedaluwarsa tidak pernah dihapus: tambah pembersihan (retensi) di timer worker atau saat login.
+- [x] `auth.Store.TouchTablet` dengan Redis mati menjawab 500. Dicek di kode lama: `requireTablet` lama menunggu `touchTablet` tanpa `catch`, jadi error Redis juga jadi 500 di sana. Perilaku sama, tidak ada yang perlu diputuskan (dicatat di `docs/QUESTIONS.md`).
+- [ ] `cmd/api/apidoc.go`: tabel kode error per endpoint ditulis tangan; tes hanya memeriksa ada entri. Pertimbangkan tes yang membandingkan dengan kode yang bisa dikembalikan service.
+- [ ] `internal/i18n/en.go`: baris "Isi horse meter awal dulu" dan "Isi horse meter akhir dulu" kemungkinan tidak terpakai lagi sejak 13b (teks Inggris lewat `httpx`); cek lalu hapus.
+- [ ] `internal/tablet/schema.go`, pintasan: `"items": null` berkata "diterima undefined" (zod: null); `honest` salah tipe JSON mendapat teks bawaan zod; key `items` dan `reasons` diperiksa urut abjad, bukan urut JSON. Naikkan ke `json.RawMessage` atau bidang `any` seperti `hm` kalau ada klien yang mengirim bentuk itu.
+- [ ] `internal/sse`: `Serve` bisa kembali sebelum cleanup `Once` selesai; `SetWriteDeadline` bisa terlambat setelah `Serve` selesai; `Hub.ensure` menghubungi Redis sambil memegang `h.mu`; `dispatch {"type":5}` memberi `Type ""` (tidak terjangkau).
+- [ ] `internal/auth`, kecil: `TabletSession.Token` perlu `slog.LogValue`; `writeErr` (`middleware.go`) duplikat penulis error `httpx`; base64 tidak Strict; sesi `IssueControl` yang dibuat sebelum `Access().Get` meninggalkan baris yatim kalau DB error; Bearer tanpa token ("Bearer" saja) ikut membalik `Locale`; jalur Redis timeout belum ada tes.
+- [ ] `realtime.PublishOps`: event tidak valid memberi error biasa (500), bukan 400 VALIDATION; `unitops.PublishOps` sudah menerjemahkannya ke 400 (B-13), jadi hanya pemanggil langsung `realtime.PublishOps` yang kena.
+- [ ] Seragamkan sisa kecil tablet dan tes: tes bersamaan ganda untuk kirim pesan, `BeginFunc` tanpa timeout, cabang `closed=false` belum dites, `StaPoints` dihitung lalu dibuang tiap request (`internal/road/service.go`, sama dengan controller lama).
+- [ ] Task 1 (stack): `tools/parity/stack.sh` memuat `redis-cli --pipe` tanpa verifikasi hasil; `PARITY_SESSION_SECRET` bisa kosong kalau `openssl` gagal; `jq` wajib (`stack.sh` baris 187) tapi tidak dijaga dan belum ada di daftar yang harus ada di README.
+- [ ] Task 13a: `parity-reset` tidak membuang fungsi trigger `setup_sql` (tidak berbahaya); `app_user.created_at` diabaikan untuk semua baris.
+- [ ] `.github/workflows/ci.yml` job `check`: `make test` berurutan (`-p 1`) melewati batas 15 menit di PR #2 (dibatalkan di 15m20s, baru sampai `internal/format`). Batas dinaikkan ke 35 menit. Perbaikan sebenarnya: tiap paket pakai db Redis tes sendiri supaya `-p 1` bisa dibuang.
+- [ ] `.env.example` mengisi `TEST_REDIS_URL` dengan Redis dev `127.0.0.1:6390` (db 15), padahal tes parity di `internal/parity` menolak port itu (`replay.CheckLocalAddr`): `make check` dengan `.env` bawaan gagal di sana. Lebih buruk, `redisSide` di `sidefx_test.go` memanggil `Del evt:ops` dan dua key `parity:t:*` di Redis itu sebelum tes gagal, jadi `evt:ops` di Redis dev ikut terhapus. Pilih satu: arahkan bawaan `.env.example` ke Redis khusus tes (misal slot `make test-env N=1`, 6410), atau buat tes parity `Skip` (dan jangan menyentuh Redis) kalau alamatnya port terlarang.
+
+## Rumah tangga
+
+- [x] Hapus 65 branch lokal yang sudah masuk `feat/phase-4` (dihapus Abel 6 Des).
 
 ## Fase 7 (operasi)
 

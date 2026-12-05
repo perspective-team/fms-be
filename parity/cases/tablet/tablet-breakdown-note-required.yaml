@@ -1,0 +1,13 @@
+name: tablet-breakdown-note-required
+role: tablet-g
+# category B09 (Lainnya) needs a note of 3 letters or more
+steps:
+  - method: POST
+    path: /api/tablet/breakdown
+    body: { categoryCode: B09 }
+    expect_status: 400
+  - method: POST
+    path: /api/tablet/breakdown
+    body: { categoryCode: B09, note: "ab" }
+    expect_status: 400
+tables: [breakdown]

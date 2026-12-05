@@ -1,0 +1,9 @@
+name: tablet-login-unknown-operator
+role: none
+method: POST
+path: /api/tablet/login
+body:
+  unitId: DT-101
+  operatorId: OPR-9998
+  pin: "1234"
+expect_status: 401

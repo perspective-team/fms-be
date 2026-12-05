@@ -15,7 +15,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # shortcut: make test runs packages one at a time (-p 1, shared test Redis db), so 15 min was too short; per-package Redis db would bring it back down
+    timeout-minutes: 35
     # Same pinned images as compose.yml. The compose init script does not run for service containers, so fms_test is created in a step.
     services:
       db:
@@ -59,6 +60,8 @@ jobs:
           PGPASSWORD: fms_dev_pw
       - name: Generated code is up to date
         run: make gen-check
+      - name: OpenAPI spec is up to date
+        run: make openapi-check
       - name: Format
         run: make fmt-check
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0

@@ -1,0 +1,16 @@
+name: tablet-order-ack-route
+role: tablet-a
+# The cmd:sim "order" payload of an ack carries the order target: for a route order the route's fromNode and edges
+# (read from route R-DP_B1-FS), for a go_to order nodeId, lon and lat. Both orders are compared through cmd:sim.
+setup_sql:
+  - "DELETE FROM dispatch_order WHERE id IN (9006, 9007)"
+  - "INSERT INTO dispatch_order (id, unit_id, kind, route_id, target, status, created_by, created_at) OVERRIDING SYSTEM VALUE VALUES (9006, 'DT-101', 'follow_route', 'R-DP_B1-FS', '{\"routeId\":\"R-DP_B1-FS\",\"label\":\"Dumping Barat 1 ke Fuel Station\",\"nodeId\":\"FS\"}', 'sent', 'dispatcher', '2026-12-03T01:54:00Z')"
+  - "INSERT INTO dispatch_order (id, unit_id, kind, target, status, created_by, created_at) OVERRIDING SYSTEM VALUE VALUES (9007, 'DT-101', 'go_to', '{\"nodeId\":\"WS\",\"lon\":116.8412,\"lat\":-0.6101,\"label\":\"Workshop\"}', 'sent', 'dispatcher', '2026-12-03T01:55:00Z')"
+steps:
+  - method: POST
+    path: /api/tablet/orders/9006/ack
+    expect_status: 200
+  - method: POST
+    path: /api/tablet/orders/9007/ack
+    expect_status: 200
+tables: [dispatch_order]

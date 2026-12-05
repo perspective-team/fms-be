@@ -185,17 +185,6 @@ func shiftRitase(ctx context.Context, db dbgen.DBTX, shiftDate, shiftCode string
 // dbtx lets the files outside repository.go take a connection without importing dbgen.
 type dbtx = dbgen.DBTX
 
-// shiftScheduleRows are the schedule versions not cancelled, in order (W:shift-schedule.ts).
-func shiftScheduleRows(ctx context.Context, db dbgen.DBTX) ([]dbgen.WorkerShiftScheduleRow, error) {
-	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
-	defer cancel()
-	rows, err := dbgen.New(db).WorkerShiftSchedule(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("worker: jadwal shift: %w", err)
-	}
-	return rows, nil
-}
-
 // auditSiteProfile writes the audit_log row of a site profile switch.
 func auditSiteProfile(ctx context.Context, db dbgen.DBTX, actor, profile string, data []byte) error {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)

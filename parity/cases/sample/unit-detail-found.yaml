@@ -1,5 +1,5 @@
 name: unit-detail-found
 role: dispatcher
 method: GET
-path: /api/units/ADT 108
+path: /api/units/DT-101
 expect_status: 200

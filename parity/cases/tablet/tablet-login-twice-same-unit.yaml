@@ -1,0 +1,15 @@
+name: tablet-login-twice-same-unit
+role: none
+steps:
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-104, operatorId: OPR-1004, pin: "1234" }
+    expect_status: 200
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-104, operatorId: OPR-1004, pin: "1234" }
+    expect_status: 200
+  - method: GET
+    path: /api/tablet/state
+    expect_status: 200
+tables: [operator_session]

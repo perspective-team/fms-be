@@ -1,0 +1,7 @@
+name: tablet-order-ack-bad-id-decimal-en
+role: tablet-a
+method: POST
+path: /api/tablet/orders/1.5/ack
+headers:
+  Cookie: fms_lang=en
+expect_status: 400
