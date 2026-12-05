@@ -80,6 +80,7 @@ linters:
               desc: i18n must not import other internal packages
         domain-pure:
           files:
+            - "**/internal/access/**"
             - "**/internal/jsmath/**"
             - "**/internal/format/**"
             - "**/internal/mining/**"
