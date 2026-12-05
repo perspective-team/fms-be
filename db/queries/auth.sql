@@ -36,3 +36,12 @@ SELECT id, full_access, home_key FROM role;
 -- name: AuthRoleAccess :many
 -- loadAccessMap (DB:repo/access.ts:13).
 SELECT role_id, access_key FROM role_access;
+
+-- name: AuthFindUser :one
+-- findUserById (A:server/modules/auth/auth.repository.ts:14).
+SELECT id, full_name, role, title, password_hash, is_active FROM app_user WHERE id = $1;
+
+-- name: AuthInsertAudit :exec
+-- insertAudit (A:server/modules/auth/auth.repository.ts:21): entity_id is the actor.
+INSERT INTO audit_log (actor, action, entity, entity_id, data)
+VALUES (sqlc.narg(actor), sqlc.arg(action), 'app_user', sqlc.narg(actor), sqlc.arg(data));

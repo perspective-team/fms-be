@@ -48,5 +48,13 @@ func KeyLiveUnit(unitID string) string { return "live:unit:" + unitID }
 // KeyTabletSeen is the last activity of a tablet session.
 func KeyTabletSeen(sessionID int64) string { return "tablet:seen:" + strconv.FormatInt(sessionID, 10) }
 
+// KeyLoginRateLimit counts control room login attempts of one username (built inline in the TS, not in KEYS:
+// `rl:login:${username}`, A:server/modules/auth/auth.service.ts:72).
+func KeyLoginRateLimit(username string) string { return "rl:login:" + username }
+
+// KeyLoginRateLimitIP counts login attempts of one username from one client IP (`rl:login:${username}:${ip}`,
+// auth.service.ts:71).
+func KeyLoginRateLimitIP(username, ip string) string { return "rl:login:" + username + ":" + ip }
+
 // KeyTabletPinFails counts wrong tablet PINs of one operator.
 func KeyTabletPinFails(operatorID string) string { return "tablet:pin_fail:" + operatorID }

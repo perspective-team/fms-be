@@ -16,11 +16,13 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/database"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/redisx"
 	"github.com/perspective-team/fms-be/internal/sitestate"
+	"github.com/perspective-team/fms-be/internal/sse"
 	"github.com/perspective-team/fms-be/internal/version"
 )
 
@@ -72,13 +74,21 @@ func run(ctx context.Context, cfg config.Config, ready func(net.Addr)) error {
 
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
-	registerRoutes(api, mux, deps{pool: pool, rdb: rdb, cfg: cfg, site: sitestate.NewProvider(pool, rdb)}) //nolint:contextcheck // middleware uses the request context
+	hub := sse.NewHub(rdb, slog.Default())
+	defer hub.Close()              // also when Serve fails; safe after the shutdown hook ran
+	registerRoutes(api, mux, deps{ //nolint:contextcheck // middleware uses the request context
+		pool: pool, rdb: rdb, cfg: cfg, site: sitestate.NewProvider(pool, rdb),
+		store: auth.NewStore(pool, rdb, cfg), hub: hub,
+	})
 
 	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", cfg.HTTPAddr)
 	if err != nil {
 		return fmt.Errorf("listen on %s: %w", cfg.HTTPAddr, err)
 	}
 	srv := &http.Server{Handler: httpx.Wrap(httpx.JSONFallback(mux)), ReadHeaderTimeout: readHeaderTimeout, IdleTimeout: idleTimeout}
+	// Shutdown does not wait for hijacked or streaming responses to end on their own: closing the hub ends every
+	// stream bound with hub.Bind, so the drain finishes promptly.
+	srv.RegisterOnShutdown(hub.Close)
 	if ready != nil {
 		ready(ln.Addr())
 	}
