@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -172,7 +173,7 @@ func compare(args []string) error {
 	if *oldURL == "" || *newURL == "" {
 		return errors.New("--old and --new are required")
 	}
-	if err := errors.Join(pairCheck(*oldDB, *newDB, "--old-db", "--new-db"), pairCheck(*oldRedis, *newRedis, "--old-redis", "--new-redis")); err != nil {
+	if err := errors.Join(pairCheck(*oldDB, *newDB, "--old-db", "--new-db"), pairCheck(*oldRedis, *newRedis, "--old-redis", "--new-redis"), gateCheck(*gate, *oldDB, *oldRedis)); err != nil {
 		return err
 	}
 	l, err := load(c)
@@ -198,12 +199,32 @@ func compare(args []string) error {
 		results = append(results, r)
 		fmt.Printf("%-32s %s\n", cs.Name, outcome(r))
 	}
+	final, err := parity.FinalCheck(ctx, oldT, newT)
+	if err != nil {
+		return fmt.Errorf("after the last case: %w", err)
+	}
+	if final != nil {
+		fmt.Printf("%-32s %s\n", final.Case, outcome(*final))
+	}
 	for _, fx := range []*parity.Effects{oldFx, newFx} {
 		if fx != nil {
 			_ = fx.Close(ctx)
 		}
 	}
-	return finish(l, results, *oldURL, *newURL, *report, *gate)
+	return finish(l, results, final, *oldURL, *newURL, *report, *gate, sideEffectsNote(*oldDB != "", *oldRedis != ""))
+}
+
+// sideEffectsNote is the line of the report that says what was compared besides the responses.
+func sideEffectsNote(haveDB, haveRedis bool) string {
+	switch {
+	case haveDB && haveRedis:
+		return "Efek samping: dibandingkan (evt:ops, pub/sub, key Redis, tabel)"
+	case haveRedis:
+		return "Efek samping: hanya Redis dibandingkan, tabel tidak dibandingkan"
+	case haveDB:
+		return "Efek samping: hanya tabel yang ada di case dibandingkan, Redis tidak dibandingkan"
+	}
+	return "Efek samping: tidak dibandingkan (tanpa --old-db/--new-db dan --old-redis/--new-redis)"
 }
 
 // checkNeeds fails before any request when a case needs a database or Redis that no flag provides.
@@ -220,7 +241,7 @@ func checkNeeds(cases []parity.Case, haveDB, haveRedis bool) error {
 	return nil
 }
 
-func finish(l loaded, results []parity.Result, oldURL, newURL, report, gate string) error {
+func finish(l loaded, results []parity.Result, final *parity.Result, oldURL, newURL, report, gate, sideNote string) error {
 	if err := os.MkdirAll(filepath.Dir(report), dirPerm); err != nil {
 		return err
 	}
@@ -229,7 +250,14 @@ func finish(l loaded, results []parity.Result, oldURL, newURL, report, gate stri
 		return err
 	}
 	defer func() { _ = f.Close() }()
-	if err := parity.WriteReport(f, oldURL, newURL, results, time.Now()); err != nil {
+	reported := results // the table and the failure count also hold the after-last-case result
+	if final != nil {
+		reported = append(slices.Clone(results), *final)
+	}
+	if err := parity.WriteReport(f, oldURL, newURL, reported, time.Now()); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintf(f, "\n%s\n", sideNote); err != nil {
 		return err
 	}
 	var gateFails []string
@@ -239,8 +267,8 @@ func finish(l loaded, results []parity.Result, oldURL, newURL, report, gate stri
 	if err := parity.WriteHandlerReport(f, parity.HandlerReport(l.handlers, l.cases, results), gateFails, gate != ""); err != nil {
 		return err
 	}
-	failed := parity.FailedCases(results)
-	fmt.Printf("%d case(s), %d with diffs, report: %s\n", len(results), failed, report)
+	failed := parity.FailedCases(reported)
+	fmt.Printf("%d case(s), %d with diffs, report: %s\n", len(reported), failed, report)
 	for _, g := range gateFails {
 		fmt.Println("gate:", g)
 	}
@@ -261,4 +289,13 @@ func outcome(r parity.Result) string {
 		return fmt.Sprintf("%d diff(s)", len(r.Diffs))
 	}
 	return "same"
+}
+
+// gateCheck refuses a gate without the side effects compared: it would pass without looking at tables, evt:ops
+// or pub/sub. (pairCheck already makes each pair complete, so one URL per pair is enough here.)
+func gateCheck(gate, db, rd string) error {
+	if gate != "" && (db == "" || rd == "") {
+		return errors.New("--gate needs the side effects compared: give --old-db/--new-db and --old-redis/--new-redis (a gate over responses only would pass without checking tables, evt:ops or pub/sub)")
+	}
+	return nil
 }

@@ -71,7 +71,7 @@ type AllowEntry struct {
 	Reason   string `yaml:"reason"`
 	// Source is body (default: the response body, also the framed events of an SSE case), redis (a stream, pub/sub
 	// channel or key) or table (the rows of a table). Channel narrows redis to one stream, channel or key name
-	// (`evt:ops`, `ui:events`, `live:snapshot`) and table to one table name; empty means all of that source.
+	// (`evt:ops`, `ui:events`, `live:snapshot`) and table to one table name; required for redis and table.
 	Source  string `yaml:"source"`
 	Channel string `yaml:"channel"`
 }
@@ -106,6 +106,9 @@ func ParseAllow(data []byte) (AllowList, error) {
 				return nil, fmt.Errorf("allow.yaml entry %d: channel only goes with source redis or table", i+1)
 			}
 		case SourceRedis, SourceTable:
+			if e.Channel == "" {
+				return nil, fmt.Errorf("allow.yaml entry %d: source %s needs a channel (stream, channel or key name; table name), an entry without one would match everything", i+1, e.Source)
+			}
 		default:
 			return nil, fmt.Errorf("allow.yaml entry %d: unknown source %q (body, redis or table)", i+1, e.Source)
 		}

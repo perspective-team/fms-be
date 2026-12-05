@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -56,9 +57,18 @@ func TestCompareGate(t *testing.T) {
 	defer srv.Close()
 	args := fixture(t, map[string]string{"open-ok": openOK, "me-401": me401})
 	base := append([]string{"--old", srv.URL, "--new", srv.URL}, args...)
+	// The gate needs the side effects compared: slot A and slot B of the test environment (skips when unset).
+	effects := []string{
+		"--old-db", slotEnv(t, "TEST_DATABASE_URL"), "--new-db", slotEnv(t, "TEST_DATABASE_URL_B"),
+		"--old-redis", slotEnv(t, "TEST_REDIS_URL"), "--new-redis", slotEnv(t, "TEST_REDIS_URL_B"),
+	}
+	gated := append(slices.Clone(effects), base...)
 
 	if err := compare(base); err != nil {
 		t.Fatalf("no gate, same backend: %v", err)
+	}
+	if b, _ := os.ReadFile(args[len(args)-1]); !strings.Contains(string(b), "Efek samping: tidak dibandingkan") {
+		t.Fatalf("without side effect flags the report must say so:\n%s", b)
 	}
 	report := args[len(args)-1]
 	b, err := os.ReadFile(report)
@@ -66,14 +76,14 @@ func TestCompareGate(t *testing.T) {
 		t.Fatalf("report must hold the per-handler table: %v\n%s", err, b)
 	}
 	// /api/me has a 401 case but no 2xx case: the gate fails on it, and /api/open (200 only, no session) passes.
-	err = compare(append([]string{"--gate", "GET /api/*"}, base...))
+	err = compare(append([]string{"--gate", "GET /api/*"}, gated...))
 	if err == nil || !strings.Contains(err.Error(), "gate failed: 1 handler") {
 		t.Fatalf("got %v", err)
 	}
 	if b, _ := os.ReadFile(report); !strings.Contains(string(b), "GET /api/me: no 2xx case") {
 		t.Fatalf("the gate reasons go to the report:\n%s", b)
 	}
-	if err := compare(append([]string{"--gate", "GET /api/open"}, base...)); err != nil {
+	if err := compare(append([]string{"--gate", "GET /api/open"}, gated...)); err != nil {
 		t.Fatalf("a fully covered handler passes the gate: %v", err)
 	}
 }
@@ -93,5 +103,34 @@ func TestCompareRefusals(t *testing.T) {
 	args = fixture(t, map[string]string{"db": needsDB})
 	if err := compare(append([]string{"--old", srv.URL, "--new", srv.URL}, args...)); err == nil || !strings.Contains(err.Error(), "--old-db and --new-db") {
 		t.Fatalf("a case with tables and no database flags must fail before any request: %v", err)
+	}
+}
+
+// slotEnv reads a test slot variable and skips the test when it is not set.
+func slotEnv(t *testing.T, name string) string {
+	t.Helper()
+	v := os.Getenv(name)
+	if v == "" {
+		t.Skipf("%s is not set: the gate needs slot A and slot B (see CLAUDE.md, test isolation)", name)
+	}
+	return v
+}
+
+func TestGateRefusedWithoutSideEffects(t *testing.T) {
+	srv := backend()
+	defer srv.Close()
+	args := fixture(t, map[string]string{"open-ok": openOK})
+	base := append([]string{"--gate", "GET /api/open", "--old", srv.URL, "--new", srv.URL}, args...)
+	err := compare(base)
+	if err == nil || !strings.Contains(err.Error(), "--gate needs the side effects") {
+		t.Fatalf("a gate without database and Redis flags must be refused: %v", err)
+	}
+	// One of the two pairs is not enough either.
+	err = compare(append([]string{"--old-redis", "redis://127.0.0.1:1/0", "--new-redis", "redis://127.0.0.1:1/0"}, base...))
+	if err == nil || !strings.Contains(err.Error(), "--gate needs the side effects") {
+		t.Fatalf("a gate with only Redis flags must be refused: %v", err)
+	}
+	if _, statErr := os.Stat(args[len(args)-1]); statErr == nil {
+		t.Fatal("a refused gate must not write a report that looks like a pass")
 	}
 }

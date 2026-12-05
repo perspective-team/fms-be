@@ -82,6 +82,45 @@ type Effects struct {
 	rdb    *redis.Client
 	sub    *subLog
 	tables Tables
+	// last is where the previous case's Collect stopped reading Redis; nil before the first case and after a
+	// Late call has reported what came after it.
+	last *collectPoint
+}
+
+// collectPoint is where a Collect stopped: the last evt:ops id and the pub/sub message count it saw.
+type collectPoint struct {
+	caseName string
+	opsID    string
+	msgs     int
+}
+
+// Late is what reached Redis after a case's Collect and before the next thing started (the next case, or the
+// end of the run). The next Mark resets to the tail, so without this such effects would be lost.
+type Late struct {
+	AfterCase string
+	Ops       []any
+	Pub       map[string][]any
+}
+
+func (l *Late) empty() bool { return l == nil || len(l.Ops) == 0 && len(l.Pub) == 0 }
+
+// Late reports what arrived on Redis since the last Collect and forgets that point. It returns nil when there
+// is nothing (or no earlier case).
+func (e *Effects) Late(ctx context.Context) (*Late, error) {
+	if e.rdb == nil || e.last == nil {
+		return nil, nil //nolint:nilnil // nil means nothing arrived late
+	}
+	last := *e.last
+	e.last = nil
+	ops, pub, _, err := e.redisSince(ctx, last.opsID, last.msgs)
+	if err != nil {
+		return nil, err
+	}
+	l := &Late{AfterCase: last.caseName, Ops: ops, Pub: pub}
+	if l.empty() {
+		return nil, nil //nolint:nilnil // nil means nothing arrived late
+	}
+	return l, nil
 }
 
 // Mark is the state of a side before a case: where evt:ops was, how many pub/sub messages were seen.
@@ -227,26 +266,42 @@ func (e *Effects) Collect(ctx context.Context, m Mark, c Case) (*Captured, error
 	return cp, nil
 }
 
-func (e *Effects) collectRedis(ctx context.Context, m Mark, c Case, cp *Captured) error {
+// redisSince reads the evt:ops entries after opsID and the pub/sub messages after the first `msgs`, as parsed
+// JSON. It also returns the last evt:ops id it saw (opsID itself when none) and the message count it synced to.
+func (e *Effects) redisSince(ctx context.Context, opsID string, msgs int) (ops []any, pub map[string][]any, point collectPoint, err error) {
 	n, err := e.sub.sync(ctx)
 	if err != nil {
-		return err
+		return nil, nil, point, err
 	}
-	for _, msg := range e.sub.since(m.msgs, n) {
-		cp.Pub[msg.Channel] = append(cp.Pub[msg.Channel], decodeText(msg.Payload))
+	pub = map[string][]any{}
+	for _, msg := range e.sub.since(msgs, n) {
+		pub[msg.Channel] = append(pub[msg.Channel], decodeText(msg.Payload))
 	}
 	start := "-"
-	if m.opsID != "" {
-		start = "(" + m.opsID // exclusive: needs Redis 6.2
+	if opsID != "" {
+		start = "(" + opsID // exclusive: needs Redis 6.2
 	}
 	entries, err := e.rdb.XRange(ctx, realtime.StreamOps, start, "+").Result()
 	if err != nil {
-		return fmt.Errorf("XRANGE %s: %w", realtime.StreamOps, err)
+		return nil, nil, point, fmt.Errorf("XRANGE %s: %w", realtime.StreamOps, err)
 	}
+	point = collectPoint{opsID: opsID, msgs: n}
 	for _, en := range entries {
 		raw, _ := en.Values[realtime.StreamDataField].(string)
-		cp.Ops = append(cp.Ops, decodeText(raw))
+		ops = append(ops, decodeText(raw))
+		point.opsID = en.ID
 	}
+	return ops, pub, point, nil
+}
+
+func (e *Effects) collectRedis(ctx context.Context, m Mark, c Case, cp *Captured) error {
+	ops, pub, point, err := e.redisSince(ctx, m.opsID, m.msgs)
+	if err != nil {
+		return err
+	}
+	cp.Ops, cp.Pub = ops, pub
+	point.caseName = c.Name
+	e.last = &point
 	for _, pat := range c.RedisKeys {
 		if err := e.collectKeys(ctx, pat, cp.Keys); err != nil {
 			return err

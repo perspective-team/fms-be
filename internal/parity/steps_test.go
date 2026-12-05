@@ -228,6 +228,8 @@ func TestAllowSourceAndChannel(t *testing.T) {
 		t.Fatal("redis entries are per channel")
 	}
 	for _, bad := range []string{
+		`- {case_glob: a, json_path: "$.x", rule: uuid, reason: r, source: redis}`,
+		`- {case_glob: a, json_path: "$.x", rule: uuid, reason: r, source: table}`,
 		`- {case_glob: a, json_path: "$.x", rule: uuid, reason: r, source: nowhere}`,
 		`- {case_glob: a, json_path: "$.x", rule: uuid, reason: r, channel: c}`,
 	} {

@@ -243,3 +243,53 @@ func checkChannelAllow(t *testing.T, c Case, oldT, newT *Target) {
 		t.Fatal("an allow entry for cmd:sim must not clear a ui:events diff")
 	}
 }
+
+func TestLateEffectsAreReported(t *testing.T) {
+	rdbA, fxA := redisSide(t, slotEnv(t, "TEST_REDIS_URL"))
+	rdbB, fxB := redisSide(t, slotEnv(t, "TEST_REDIS_URL_B"))
+	srvA, srvB := actingBackend(rdbA, "1"), actingBackend(rdbB, "1")
+	defer srvA.Close()
+	defer srvB.Close()
+	c := Case{Name: "first", Role: RoleNone, Method: "GET", Path: "/api/act", ExpectStatus: 200}
+	oldT, newT := NewTarget(srvA.URL, Roles{}).WithEffects(fxA), NewTarget(srvB.URL, Roles{}).WithEffects(fxB)
+
+	if r := Check(t.Context(), c, oldT, newT, nil); len(r.Diffs) != 0 {
+		t.Fatalf("a clean first case: %+v", r.Diffs)
+	}
+	if r, err := FinalCheck(t.Context(), oldT, newT); err != nil || r != nil {
+		t.Fatalf("nothing arrived after the case: %+v %v", r, err)
+	}
+
+	// something reaches the old side after case "first" ended and before the next case starts
+	c.Name = "second"
+	if r := Check(t.Context(), c, oldT, newT, nil); len(r.Diffs) != 0 {
+		t.Fatalf("second case: %+v", r.Diffs)
+	}
+	rdbA.XAdd(t.Context(), &redis.XAddArgs{Stream: "evt:ops", Values: map[string]any{"d": `{"type":"late"}`}})
+	rdbA.Publish(t.Context(), "ui:events", `{"type":"late"}`)
+	c.Name = "third"
+	r := Check(t.Context(), c, oldT, newT, nil)
+	if len(r.Diffs) != 2 {
+		t.Fatalf("want one diff for evt:ops and one for ui:events, got %+v", r.Diffs)
+	}
+	for _, d := range r.Diffs {
+		if !strings.HasPrefix(d.Path, "late old redis:") || !strings.Contains(d.Reason, "arrived after case second finished") {
+			t.Fatalf("diff names the side and the case it came after: %+v", d)
+		}
+	}
+
+	// ... and after the last case: the final check reports it once
+	rdbB.Publish(t.Context(), "cmd:sim", `{"cmd":"late"}`)
+	checkFinalLate(t, oldT, newT)
+}
+
+func checkFinalLate(t *testing.T, oldT, newT *Target) {
+	t.Helper()
+	fin, err := FinalCheck(t.Context(), oldT, newT)
+	if err != nil || fin == nil || fin.Case != FinalCase || len(fin.Diffs) != 1 || fin.Diffs[0].Path != "late new redis:pubsub cmd:sim" {
+		t.Fatalf("got %+v %v", fin, err)
+	}
+	if fin, err := FinalCheck(t.Context(), oldT, newT); err != nil || fin != nil {
+		t.Fatalf("a reported point is forgotten: %+v %v", fin, err)
+	}
+}

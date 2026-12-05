@@ -90,6 +90,64 @@ func (t *Target) login(ctx context.Context, role string, cred Credential) (*http
 type Outcome struct {
 	Responses []Response
 	Effects   *Captured // nil when the target has no database or Redis connected
+	Late      *Late     // effects that arrived between the previous case and this one; nil when none
+}
+
+// FinalCheck reports what reached Redis after the last case finished (the next Execute would have reported it).
+// It is a result of its own, named after-last-case, with one diff per side that had late effects; nil when none.
+func FinalCheck(ctx context.Context, oldT, newT *Target) (*Result, error) {
+	r := &Result{Case: FinalCase}
+	for _, s := range []struct {
+		side string
+		t    *Target
+	}{{sideOld, oldT}, {sideNew, newT}} {
+		if s.t.fx == nil {
+			continue
+		}
+		l, err := s.t.fx.Late(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", s.side, err)
+		}
+		r.Diffs = append(r.Diffs, lateDiffs(s.side, l)...)
+	}
+	if len(r.Diffs) == 0 {
+		return nil, nil //nolint:nilnil // nil means nothing arrived late
+	}
+	return r, nil
+}
+
+// FinalCase is the name of the result that FinalCheck makes.
+const FinalCase = "after-last-case"
+
+// The two sides, as named in diffs.
+const (
+	sideOld = "old"
+	sideNew = "new"
+)
+
+// lateDiffs makes one diff per kind of late effect: the items sit in the column of their side.
+func lateDiffs(side string, l *Late) []Diff {
+	if l.empty() {
+		return nil
+	}
+	reason := fmt.Sprintf("arrived after case %s finished (%s backend); effects between cases are not part of any case", l.AfterCase, side)
+	mk := func(label string, items []any) Diff {
+		d := Diff{Path: "late " + side + " " + label, Old: missing, New: missing, Reason: reason}
+		if side == sideOld {
+			d.Old = show(items)
+		} else {
+			d.New = show(items)
+		}
+		return d
+	}
+	var out []Diff
+	if len(l.Ops) > 0 {
+		out = append(out, mk("redis:"+opsKeyLabel, l.Ops))
+	}
+	for _, ch := range unionKeys(l.Pub, nil) {
+		out = append(out, mk("redis:"+pubsubPrefix+ch, l.Pub[ch]))
+	}
+	return out
 }
 
 // Do sends the case and returns every response in order. "{{rand}}" in body strings becomes a fresh random
@@ -107,6 +165,11 @@ func (t *Target) Execute(ctx context.Context, c Case) (Outcome, error) {
 		return out, errors.New("the case uses setup_sql or tables (needs --old-db/--new-db) or redis_setup, redis_keys or sse.publish (needs --old-redis/--new-redis)")
 	}
 	if t.fx != nil {
+		// First thing: what arrived since the last case ended, before setup and login add their own effects.
+		var err error
+		if out.Late, err = t.fx.Late(ctx); err != nil {
+			return out, err
+		}
 		if err := t.fx.Setup(ctx, c); err != nil {
 			return out, err
 		}
@@ -276,6 +339,8 @@ func Check(ctx context.Context, c Case, oldT, newT *Target, allow AllowList) Res
 		return r
 	}
 	r.Old, r.New = oo.Responses, no.Responses
+	r.Diffs = append(r.Diffs, lateDiffs(sideOld, oo.Late)...)
+	r.Diffs = append(r.Diffs, lateDiffs(sideNew, no.Late)...)
 	al := allow.ForCase(c.Name)
 	body := al.For(SourceBody, "")
 	for i := range r.Old {
@@ -289,7 +354,7 @@ func Check(ctx context.Context, c Case, oldT, newT *Target, allow AllowList) Res
 	for _, s := range []struct {
 		side string
 		rs   []Response
-	}{{"old", r.Old}, {"new", r.New}} {
+	}{{sideOld, r.Old}, {sideNew, r.New}} {
 		r.Diffs = append(r.Diffs, c.Expectations(s.side, s.rs)...)
 	}
 	r.Diffs = append(r.Diffs, CompareEffects(oo.Effects, no.Effects, al)...)
