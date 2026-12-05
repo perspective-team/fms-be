@@ -22,4 +22,7 @@ var en = map[string]string{
 	"Pesan masih kosong":                                           "The message is empty",
 	"Pesan terlalu panjang, maksimal 500 karakter":                 "Message too long, maximum 500 characters",
 	"Masih ada isian template yang belum diganti, contoh {loader}": "Some template fields are not filled in yet, for example {loader}",
+
+	// operator photo (Task 7c)
+	"Foto operator {0}": "Photo of operator {0}",
 }

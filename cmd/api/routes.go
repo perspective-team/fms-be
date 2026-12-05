@@ -8,8 +8,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/geofence"
 	"github.com/perspective-team/fms-be/internal/health"
 	"github.com/perspective-team/fms-be/internal/platform/config"
+	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
@@ -31,4 +34,8 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	health.RegisterRoutes(api, health.NewHandler(d.pool.Ping, func(ctx context.Context) error { return d.rdb.Ping(ctx).Err() }))
 
 	api.UseMiddleware(sitestate.Middleware(d.site))
+
+	tablet := auth.RequireTablet(auth.NewStore(d.pool, d.rdb, d.cfg))
+	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), tablet)
+	geofence.RegisterRoutes(api, geofence.NewHandler(d.pool), tablet)
 }
