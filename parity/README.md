@@ -86,7 +86,7 @@ redis_keys: ["tablet:seen:*"]   # nilai key yang cocok dibandingkan
 
 **Efek samping.** Kalau `--old-db/--new-db` dan `--old-redis/--new-redis` diberikan (lihat Cara jalan), tiap case juga membandingkan apa yang diubahnya, mulai dari sesudah login role:
 
-- `evt:ops`: entri baru sesudah id terakhir sebelum case, dibandingkan sebagai JSON dari field `d` (nama field `StreamDataField` di `internal/realtime/channels.go`; di brief tertulis `data`, itu salah).
+- `evt:ops`: entri baru sesudah id terakhir sebelum case, dibandingkan sebagai JSON dari field `d` (field `d`, konstanta `StreamDataField` di `internal/realtime/channels.go`).
 - Pesan di `ui:events`, `ui:unit:*` dan `cmd:sim`: satu PSUBSCRIBE per sisi, dibuka sebelum case pertama, dibandingkan per channel sesuai urutan sebagai JSON.
 - Nilai key di `redis_keys` (string, hash, list, set; TTL tidak dibandingkan).
 - `tables: [nama]`: isi tabel (semua kolom kecuali yang tertulis untuk tabel itu di `parity/tables.yaml` beserta alasannya, urut primary key, waktu dalam UTC) dibandingkan lama lawan baru. Tabel yang tidak ada adalah error, bukan "kosong sama kosong".
@@ -104,7 +104,7 @@ sse:
   path: /api/stream
   read_events: 3            # berapa event data yang dibaca (wajib, minimal 1)
   timeout_ms: 5000          # default 5000, maksimal 15000; kurang dari read_events dalam waktu itu adalah error
-  read_events_before_publish: 1   # setelah event ke-N, pesan di `publish` dikirim ke Redis kedua sisi (pakai 1 atau lebih)
+  read_events_before_publish: 1   # 0 (default): publish 100 ms setelah stream terbuka; N: sesudah event data ke-N (maksimal read_events)
   publish:
     - channel: ui:events
       message: '{"type":"clock","data":{"simTime":"2026-11-05T01:00:00.000Z","speed":1,"paused":true}}'
@@ -120,7 +120,7 @@ tools/parity/handlers.sh ../perspective-fms > parity/handlers.yaml
 
 Skrip membaca route `apps/web/src/app/api` di ref `dev` lewat `git archive` (butuh Node 24) dan menebak tanda dari kode route dan controller (dua tingkat). Tebakan untuk daftar gate Phase 4 sudah dicek; untuk handler lain, cek dulu sebelum jadi syarat. Tiap request dalam setiap case harus cocok tepat satu handler (segmen literal menang atas `{param}`), kalau tidak load gagal.
 
-`--gate '<glob>[,<glob>]'` (`*` cocok apa saja termasuk `/`, mis. `* /api/tablet/*,POST /api/auth/*`): exit 1 kecuali setiap handler yang cocok punya case lulus berstatus 2xx; case 401 yang lulus kalau butuh sesi; case 400 yang lulus kalau baca body atau punya query wajib; dan tidak ada case handler itu yang beda atau error. `--gate` ditolak kalau `--old-db`/`--new-db` atau `--old-redis`/`--new-redis` tidak diberikan, karena gate tanpa efek samping lulus tanpa memeriksa tabel, `evt:ops` dan pub/sub; tanpa flag itu `report.md` menulis "Efek samping: tidak dibandingkan". Efek yang masuk di antara dua case atau sesudah case terakhir dilaporkan sebagai beda ("arrived after case N finished"; case terakhir: hasil `after-last-case`). Glob yang tidak cocok handler apa pun juga gagal. `report.md` punya tabel per handler (jumlah case, status yang tercakup oleh case lulus, lulus, gagal, atau belum tercakup) dan alasan gate gagal.
+`--gate '<glob>[,<glob>]'` (`*` cocok apa saja termasuk `/`, mis. `* /api/tablet/*,POST /api/auth/*`): exit 1 kecuali setiap handler yang cocok punya case lulus berstatus 2xx; case 401 yang lulus kalau butuh sesi; case 400 yang lulus kalau baca body atau punya query wajib; dan tidak ada case handler itu yang beda atau error. `--gate` ditolak kalau `--old-db`/`--new-db` atau `--old-redis`/`--new-redis` tidak diberikan, karena gate tanpa efek samping lulus tanpa memeriksa tabel, `evt:ops` dan pub/sub; tanpa flag itu `report.md` menulis "Efek samping: tidak dibandingkan". Efek yang masuk di antara dua case atau sesudah case terakhir dilaporkan sebagai beda ("arrived after case `<nama case>` finished"; case terakhir: hasil `after-last-case`). Glob yang tidak cocok handler apa pun juga gagal. `report.md` punya tabel per handler (jumlah case, status yang tercakup oleh case lulus, lulus, gagal, atau belum tercakup) dan alasan gate gagal.
 
 ## Menjalankan dengan efek samping
 
@@ -133,7 +133,7 @@ go run ./cmd/parity compare \
   --gate '* /api/tablet/*,POST /api/auth/*,GET /api/auth/me,GET /api/stream'
 ```
 
-Flag lain: `--handlers` dan `--tables` (default `parity/handlers.yaml` dan `parity/tables.yaml`). Pasangan `--old-db`/`--new-db` dan `--old-redis`/`--new-redis` harus lengkap berdua. `make parity` sudah memakai keempat flag itu (database dan Redis stack parity).
+Flag lain: `--handlers` dan `--tables` (default `parity/handlers.yaml` dan `parity/tables.yaml`). Pasangan `--old-db`/`--new-db` dan `--old-redis`/`--new-redis` harus lengkap berdua. Satu pasangan saja boleh (tanpa `--gate`); `report.md` lalu menulis bagian mana yang tidak dibandingkan. `make parity` sudah memakai keempat flag itu (database dan Redis stack parity).
 
 Case di `parity/cases/tablet/` membuat sesi tablet (login DT-101): jalankan hanya di stack parity dengan jam yang di-pin, bukan di demo. Status yang diharapkan (login 200 lewat operator OPR-1001 di crew A) bergantung pada jam itu, jadi cek dulu di stack.
 
@@ -155,7 +155,7 @@ Beda yang memang wajar (waktu server, id acak) ditulis di `parity/allow.yaml`, s
 | `uuid` | kedua nilai harus UUID yang sah dengan huruf besar atau kecil yang sama |
 | `prefix-until-colon` | teks sebelum `:` pertama harus sama (untuk pesan `VALIDATION`: `Data yang dikirim tidak valid (name): ...`) |
 
-Entri punya field `source` (`body` default, `redis` untuk `evt:ops`, pesan pub/sub dan key, `table` untuk isi tabel) dan `channel` (wajib kalau source `redis` atau `table`, supaya satu entri tidak diam-diam berlaku untuk semuanya; untuk `redis`: nama stream, channel, atau key, mis. `evt:ops`, `ui:events`; untuk `table`: nama tabel). Path `redis` dan `table` dihitung dari array: `$[0].n` untuk pesan pertama, `$[*].ts` untuk kolom `ts` semua baris. Item SSE ikut `body`.
+Entri punya field `source` (`body` default, `redis` untuk `evt:ops`, pesan pub/sub dan key, `table` untuk isi tabel) dan `channel` (wajib kalau source `redis` atau `table`, supaya satu entri tidak diam-diam berlaku untuk semuanya; untuk `redis`: nama stream, channel, atau key, mis. `evt:ops`, `ui:events`; untuk `table`: nama tabel). Path `redis` dan `table` dihitung dari array untuk `evt:ops`, pesan pub/sub dan tabel: `$[0].n` untuk pesan pertama, `$[*].ts` untuk kolom `ts` semua baris. Untuk key dari `redis_keys`, `channel` adalah nama key dan path dihitung dari nilai key itu sendiri (hash: `$.field`, list: `$[0]`). Item SSE ikut `body`.
 
 Path tanpa `[*]` yang tidak ada di kedua sisi dihitung beda, supaya aturan basi tidak lolos diam-diam. Key yang mengandung titik belum didukung di `json_path`. Kalau ada entri yang `case_glob`-nya tidak cocok dengan case mana pun di run itu, harness menulis peringatan.
 
