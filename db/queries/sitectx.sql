@@ -42,6 +42,18 @@ FROM geofence ORDER BY id;
 -- name: CtxSettings :many
 SELECT key, value FROM site_setting;
 
+-- name: CtxShiftSchedule :many
+-- packages/db/src/repo/shift-schedule.ts loadShiftSchedule (-infinity comes back as NULL); worker and api both load it.
+SELECT CASE WHEN isfinite(effective_from) THEN effective_from END AS effective_from,
+       transition_start,
+       to_char(ds_start, 'HH24:MI')::text AS ds_start,
+       to_char(ns_start, 'HH24:MI')::text AS ns_start,
+       to_char(ds_ishoma_start, 'HH24:MI')::text AS ds_ishoma_start,
+       to_char(ns_ishoma_start, 'HH24:MI')::text AS ns_ishoma_start
+FROM shift_schedule
+WHERE cancelled_at IS NULL
+ORDER BY shift_schedule.effective_from;
+
 -- Old text: apps/worker/src/context.ts (loadUnits, fleet select) and packages/db/src/repo/{site-geo,materials,settings}.ts.
 -- (File note at the end: sqlc would turn a header comment into the doc of the first query.)
 -- The two scalar sub-selects of loadUnits (open fleet assignment, roster A and B) are LEFT JOINs here: at most one

@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"runtime/debug"
+	"strings"
 	"time"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
@@ -34,16 +35,27 @@ func RequestID(next http.Handler) http.Handler {
 	})
 }
 
-// Locale stores the display language in the request context. Only the old backend's cookie decides;
-// a missing or unknown value means Indonesian. Android gets its own way to choose in Phase 4 (see docs/TODO.md).
+// Locale stores the display language in the request context. The old backend's cookie decides first
+// (a missing or unknown value means Indonesian). D-P4-5: without the cookie, a request with
+// `Authorization: Bearer` (Android) uses the primary Accept-Language tag, `en` is English.
 func Locale(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		loc := i18n.LocaleID
 		if c, err := r.Cookie(i18n.LocaleCookie); err == nil {
 			loc = i18n.ParseLocale(c.Value)
+		} else if strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
+			loc = i18n.ParseLocale(primaryLanguage(r.Header.Get("Accept-Language")))
 		}
 		next.ServeHTTP(w, r.WithContext(i18n.WithLocale(r.Context(), loc)))
 	})
+}
+
+// primaryLanguage is the primary subtag of the first Accept-Language entry, lower case ("en-US;q=0.9" gives "en").
+func primaryLanguage(h string) string {
+	first, _, _ := strings.Cut(h, ",")
+	first, _, _ = strings.Cut(first, ";")
+	first, _, _ = strings.Cut(first, "-")
+	return strings.ToLower(strings.TrimSpace(first))
 }
 
 // SecurityHeaders sends the same four headers as the old Next.js config on every response.

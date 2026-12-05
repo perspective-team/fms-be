@@ -325,6 +325,34 @@ func TestLocalePrecedence(t *testing.T) {
 	}
 }
 
+// D-P4-5: on Bearer requests without the cookie the primary Accept-Language tag decides; the cookie still wins.
+func TestLocaleBearerAcceptLanguage(t *testing.T) {
+	h := newHandler()
+	const enNotFound = `{"error":{"code":"NOT_FOUND","message":"Unit not found. Reload the page, then try again."}}`
+	const idNotFound = `{"error":{"code":"NOT_FOUND","message":"Unit tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`
+	const bearer = "Bearer abc"
+	cases := []struct {
+		name string
+		hdr  map[string]string
+		want string
+	}{
+		{"bearer en-US", map[string]string{"Authorization": bearer, "Accept-Language": "en-US,id;q=0.9"}, enNotFound},
+		{"bearer EN upper case", map[string]string{"Authorization": bearer, "Accept-Language": "EN"}, enNotFound},
+		{"bearer en with weight", map[string]string{"Authorization": bearer, "Accept-Language": " en;q=0.8"}, enNotFound},
+		{"bearer id first", map[string]string{"Authorization": bearer, "Accept-Language": "id-ID,en;q=0.9"}, idNotFound},
+		{"bearer other language", map[string]string{"Authorization": bearer, "Accept-Language": "fr"}, idNotFound},
+		{"bearer no header", map[string]string{"Authorization": bearer}, idNotFound},
+		{"bearer cookie id wins", map[string]string{"Authorization": bearer, "Accept-Language": "en", "Cookie": i18n.LocaleCookie + "=id"}, idNotFound},
+		{"bearer cookie en wins", map[string]string{"Authorization": bearer, "Accept-Language": "id", "Cookie": i18n.LocaleCookie + "=en"}, enNotFound},
+		{"basic auth ignores header", map[string]string{"Authorization": "Basic abc", "Accept-Language": "en"}, idNotFound},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			assertJSON(t, do(t, h, "GET", "/missing", "", c.hdr), 404, c.want)
+		})
+	}
+}
+
 func TestEnglishValidationMessage(t *testing.T) {
 	rec := do(t, newHandler(), "GET", "/units/abc", "", map[string]string{"Cookie": i18n.LocaleCookie + "=en"})
 	if !strings.Contains(rec.Body.String(), "The submitted data is not valid (id): ") {

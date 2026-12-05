@@ -6,12 +6,15 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"reflect"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
+	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/version"
 )
 
@@ -36,6 +39,9 @@ func NewAPI(mux *http.ServeMux) huma.API {
 	// The old backend returns bare bodies: drop Huma's "$schema" body property and Link header.
 	cfg.CreateHooks = nil
 	cfg.Transformers = append(cfg.Transformers, logServerError)
+	// Response DTOs carry jsjson types; document them as what they encode to.
+	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Time](), reflect.TypeFor[time.Time]())
+	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Num](), reflect.TypeFor[float64]())
 	return humago.New(mux, cfg)
 }
 
