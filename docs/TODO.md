@@ -94,6 +94,9 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 - [ ] Urutan validasi: auth dan cek role sudah ditulis di aturan sebagai middleware operasi Huma (sebelum input dibaca). Pastikan itu benar-benar dipasang di handler pertama yang butuh login.
 - [ ] `getBreakdown` (`internal/breakdown/api_repository.go`) ditulis pgx tangan. Kalau sqlc nanti bisa mengetik kolomnya (PostGIS, range, nullability sub-select), pindahkan ke `db/queries/breakdown_api.sql`.
 - [ ] `unitops.HoldUnit` menerima pengecekan breakdown terbuka sebagai fungsi. Pasang `breakdown.OpenForUnit` ke `HoldUnit` di `cmd/api` saat handler tablet masuk (Task 8).
+- [ ] `db/queries/road.sql` `RoadSigns`: bentuk SQL beda dari `listSigns` lama (tanpa cast `int` pada `speed_limit_kmh`, `lon` dan `lat` di-cast `float8`, bearing NULL lewat `no_bearing`). Tidak ada nilai yang berubah; parity `tablet-roads-ok` yang membuktikannya. Kalau sqlc nanti bisa mengetik CASE dengan NULL, kembalikan ke bentuk lama.
+- [ ] `internal/operator`: `GET /api/tablet/operators/{id}/photo` belum terpasang di `cmd/api/routes.go`; dipasang Task 8 (`internal/tablet`). Sampai itu, case `tablet-op-photo-*` hanya jalan di sisi lama.
+- [ ] Gerbang penuh (Task 13b) belum dijalankan: 226 case baru divalidasi lama lawan web lama kedua. Run penuh sekitar 5 sampai 7 menit.
 
 ## Fase 7 (operasi)
 

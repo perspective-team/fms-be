@@ -26,11 +26,25 @@ make parity-down        # matikan api dan hapus kontainer parity (database tetap
 
 `PARITY_NOW` (default `2026-12-03T02:00:00Z`, shift siang fixture bka) dan `OLD_REPO` (default `../perspective-fms`) hanya ada di Makefile.
 
-Cek alat sendiri: lama lawan dirinya sendiri harus 0 beda.
+Cek alat sendiri tanpa efek samping: lama lawan dirinya sendiri harus 0 beda.
 
 ```bash
 go run ./cmd/parity compare --old http://127.0.0.1:3291 --new http://127.0.0.1:3291
 ```
+
+Jangan pakai cara ini untuk case yang menulis (flag `--old-db`/`--new-db`, `--old-redis`/`--new-redis`): dua sisi memakai satu database dan satu Redis, jadi tiap case terhitung dua kali dan muncul beda palsu (di Task 13a: 160 dari 217 case). Untuk memvalidasi case baru (0 beda) pakai web lama kedua dengan database dan Redis sendiri:
+
+1. `make parity-reset`, lalu matikan api Go yang dinyalakannya (`kill` pid di `tmp/parity/api.pid`), karena port 3292 dipakai kontainer kedua.
+2. Nyalakan web lama kedua dari image yang sama, ke database baru dan Redis baru (ganti `<rahasia sesi>` dengan isi `PARITY_SESSION_SECRET` di `tmp/parity/.env`, dan `<jaringan compose>` dengan jaringan compose repo ini, di repo utama `fms-be_default`):
+
+```bash
+docker run -d --name fms-parity-old2 --network <jaringan compose> -p 127.0.0.1:3292:3200 -e DATABASE_URL="postgres://fms:fms_dev_pw@db:5432/fms_parity_new?sslmode=disable" -e REDIS_URL=redis://redis-parity-new:6379 -e SESSION_SECRET=<rahasia sesi> -e COOKIE_SECURE=false -e TRUST_PROXY=false -e DEMO_PANEL_ENABLED=true -e TZ=UTC --pull never fms-parity-old-web:current
+```
+
+3. Bandingkan lama `:3291` (database lama, Redis 6393) lawan kontainer kedua `:3292` (database baru, Redis 6394), memakai perintah di `parity/README.md` bagian "Menjalankan dengan efek samping" (empat flag db dan Redis plus `--gate`).
+4. Selesai: `docker rm -f fms-parity-old2`. Jalankan `make parity-reset` lagi sebelum run berikutnya, karena case meninggalkan data.
+
+Hasil Task 13a dengan cara ini: 226 case, 0 beda, gate lulus untuk 24 handler, dua kali jalan dari `parity-reset` yang segar.
 
 ## Skrip
 
@@ -39,7 +53,7 @@ go run ./cmd/parity compare --old http://127.0.0.1:3291 --new http://127.0.0.1:3
 | `build-old.sh <repo lama> [ref=dev]` | `git archive <ref>` lalu `docker build`, tag `fms-parity-old-web:<sha>` dan `:current`. Menolak kalau bukan repo git. Tidak menulis apa pun di repo lama |
 | `stack.sh up\|reset\|down` | semua langkah di atas. Menolak host selain laptop, port 5433, 6380, 3200, 6390, dan database selain `fms_parity_old` atau `fms_parity_new` |
 | `live-fixture.sh [--check]` | membuat `parity/live-fixture.json` dari snapshot Redis golden replay (`testdata/replay/golden/bka-2026-11-05-DS`), tanggalnya digeser kelipatan hari ke shift yang memuat `PARITY_NOW`. Jangan diedit tangan. `--check` gagal kalau file tidak cocok dengan `PARITY_NOW` (dipakai `parity-reset`) |
-| `handlers.sh <repo lama> [ref=dev]` | menulis ke stdout daftar handler repo lama (`METHOD /api/path/{param}` dengan tanda `session`, `body`, `query`); jalankan dengan `> parity/handlers.yaml`. Membaca `apps/web/src/app/api` lewat `git archive`, repo lama tidak diubah, butuh Node 24. `handlers.mjs` yang mem-parse. Isinya dipakai `cmd/parity` untuk syarat tiap request cocok satu handler dan untuk `--gate`; jangan diedit tangan |
+| `handlers.sh <repo lama> [ref=dev]` | menulis ke stdout daftar handler repo lama (`METHOD /api/path/{param}` dengan tanda `session`, `body`, `query`); jalankan dengan `> parity/handlers.yaml`. Membaca `apps/web/src/app/api` lewat `git archive`, repo lama tidak diubah, butuh Node 24. `handlers.mjs` yang mem-parse; tanda `session` true kalau kode memanggil cek sesi atau kalau path di luar daftar publik `proxy.ts` lama (`PROXY_PUBLIC` di `handlers.mjs`). Isinya dipakai `cmd/parity` untuk syarat tiap request cocok satu handler dan untuk `--gate`; jangan diedit tangan |
 
 Rahasia sesi web lama dibuat sekali ke `tmp/parity/.env` (git-ignored). Log api baru: `tmp/parity/api.log`, pid: `tmp/parity/api.pid`.
 
