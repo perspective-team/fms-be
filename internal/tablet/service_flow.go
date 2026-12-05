@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"slices"
 	"strconv"
 	"strings"
@@ -59,11 +60,7 @@ const (
 	uiAlert         = "alert"
 	uiShiftEnded    = "shift_ended"
 	opsHmFilled     = "session_hm_filled"
-	defaultProfile  = "bka"
 )
-
-// fitAlertRoles are the roles the fit-to-work alert goes to.
-var fitAlertRoles = []string{"dispatcher", "safety"}
 
 // flowDeps are the sibling services the work flow calls (old imports of chat, dispatch and materials). They are built
 // from the pool and Redis, so NewService keeps its signature.
@@ -390,7 +387,7 @@ func (s *Service) fitAlert(ctx context.Context, t auth.TabletSession, risks []st
 	unitID, ref, refID := t.UnitID, refTableSession, t.SessionID
 	a := alert.New{
 		Type: alertFitToWork, Severity: alertWarning, UnitID: &unitID, RefTable: &ref, RefID: &refID,
-		Title: mining.FitAlertTitle(t.UnitID, risks), Message: &name, TargetRoles: fitAlertRoles, CreatedAt: at,
+		Title: mining.FitAlertTitle(t.UnitID, risks), Message: &name, TargetRoles: []string{"dispatcher", "safety"}, CreatedAt: at,
 		Payload: payload, Actor: t.OperatorID,
 	}
 	if u != nil {
@@ -514,11 +511,24 @@ func (s *Service) ShiftEnd(ctx context.Context, t auth.TabletSession, hm float64
 	if err := unitops.HoldUnit(ctx, s.rdb, s.openBreakdown, unitops.HoldParams{UnitID: row.UnitID, Actor: t.OperatorID, At: at}); err != nil {
 		return opsession.Summary{}, err
 	}
-	op, err := operatorForLogin(ctx, s.pool, row.OperatorID)
-	if err != nil {
+	if err := s.publishShiftEnded(ctx, row.UnitID, row.OperatorID, at); err != nil {
 		return opsession.Summary{}, err
 	}
-	name := row.OperatorID
+	// old session.destroy(). The shift is already closed and the token no longer resolves (operator_session closed), so
+	// a failed revoke only loses the revoked_at mark: log it and still answer and clear the cookie.
+	if err := s.store.Revoke(ctx, t.Token); err != nil {
+		slog.ErrorContext(ctx, "tablet shift end: revoke session failed", "unit_id", t.UnitID, "session_id", t.SessionID, "err", err)
+	}
+	return sum, nil
+}
+
+// publishShiftEnded tells the control room `{unitId, operatorName, at}` (the operator id when the name is unknown).
+func (s *Service) publishShiftEnded(ctx context.Context, unitID, operatorID string, at time.Time) error {
+	op, err := operatorForLogin(ctx, s.pool, operatorID)
+	if err != nil {
+		return err
+	}
+	name := operatorID
 	if op != nil {
 		name = op.Name
 	}
@@ -526,11 +536,8 @@ func (s *Service) ShiftEnd(ctx context.Context, t auth.TabletSession, hm float64
 		UnitID       string `json:"unitId"`
 		OperatorName string `json:"operatorName"`
 		At           string `json:"at"`
-	}{row.UnitID, name, jsjson.ISO(at)}
-	if err := s.publishUI(ctx, uiShiftEnded, ended, ""); err != nil {
-		return opsession.Summary{}, err
-	}
-	return sum, s.store.Revoke(ctx, t.Token) // old session.destroy()
+	}{unitID, name, jsjson.ISO(at)}
+	return s.publishUI(ctx, uiShiftEnded, ended, "")
 }
 
 // ---- status and Mulai kerja ----
@@ -673,7 +680,7 @@ func (s *Service) SendMessage(ctx context.Context, t auth.TabletSession, in chat
 	}
 	profile := sitestate.From(ctx).Profile
 	if profile == "" {
-		profile = defaultProfile
+		profile = sitestate.DefaultProfile
 	}
 	cfg, err := siteconfig.Load(profile)
 	if err != nil {

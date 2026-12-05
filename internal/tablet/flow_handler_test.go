@@ -1,10 +1,13 @@
 package tablet
 
 import (
+	"fmt"
 	"net/http"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/i18n"
@@ -78,6 +81,9 @@ func TestFlowValidationOverHTTP(t *testing.T) {
 		{"orders/abc/ack", ``, id, bad + `: Input tidak valid: diharapkan number, diterima NaN."}}`},
 		{"orders/0/ack", ``, id, bad + `: Terlalu kecil: diharapkan number menjadi >0."}}`},
 		{"orders/1.5/ack", ``, id, bad + `: Input tidak valid: diharapkan int, diterima number."}}`},
+		{"orders/99999999999999999999/ack", ``, id, bad + `: Terlalu besar: diharapkan number menjadi <=9007199254740991."}}`},
+		{"orders/99999999999999999999/ack", ``, en, badEN + `: Too big: expected number to be <=9007199254740991."}}`},
+		{"orders/-99999999999999999999/ack", ``, id, bad + `: Terlalu kecil: diharapkan number menjadi >=-9007199254740991."}}`},
 	} {
 		rec := do(t, h, call{method: http.MethodPost, path: "/api/tablet/" + c.path, body: c.body, header: c.header})
 		if rec.Code != http.StatusBadRequest || body(rec) != c.want {
@@ -175,6 +181,50 @@ func TestFlowAnswersOverHTTP(t *testing.T) {
 		`"loginAt":"2020-03-02T10:00:00.000Z","endsAt":"2020-03-02T22:00:00.000Z","shiftCode":"NS","shiftName":"Shift Malam","shiftDate":"2020-03-02",` +
 		`"hmStart":120.5,"prevHm":null,"liveHm":null,"materialNames":{"OB":"Overburden"}}}`
 	check(t, rec, http.StatusOK, want)
+}
+
+// Success paths of messages/read and orders/{id}/ack over HTTP: the DB changes and the old publishes.
+func TestReadAndAckOverHTTP(t *testing.T) {
+	e := flowEnv(t)
+	h := e.server()
+	c := e.tabletCookie(t, h)
+	now := iso(at("10:00"))
+
+	var msgID int64
+	if err := e.pool.QueryRow(t.Context(), `INSERT INTO message (conversation_id, sender_kind, body, created_at)
+		VALUES ('unit:DT-101', 'dispatcher', 'Merapat', '2020-03-02T09:00:00Z') RETURNING id`).Scan(&msgID); err != nil {
+		t.Fatal(err)
+	}
+	check(t, do(t, h, call{method: http.MethodPost, path: "/api/tablet/messages/read", header: c}), http.StatusOK, `{"data":{"read":1}}`)
+	var readAt *time.Time
+	if err := e.pool.QueryRow(t.Context(), `SELECT read_at FROM message WHERE id = $1`, msgID).Scan(&readAt); err != nil || readAt == nil || !readAt.Equal(at("10:00")) {
+		t.Errorf("read_at %v %v", readAt, err)
+	}
+	read := fmt.Sprintf(`{"type":"message","data":{"kind":"read","conversationId":"unit:DT-101","ids":[%d],"readAt":%q,"reader":"operator"}}`, msgID, now)
+	if got, want := e.rec.Lines(), []string{"PUBLISH ui:events " + read, "PUBLISH ui:unit:DT-101 " + read}; !slices.Equal(got, want) {
+		t.Errorf("read published\n got  %q\n want %q", got, want)
+	}
+
+	e.rec.Reset()
+	var orderID int64
+	if err := e.pool.QueryRow(t.Context(), `INSERT INTO dispatch_order (unit_id, kind, target, status, created_at)
+		VALUES ('DT-101', 'refuel', '{}', 'sent', '2020-03-02T09:00:00Z') RETURNING id`).Scan(&orderID); err != nil {
+		t.Fatal(err)
+	}
+	check(t, do(t, h, call{method: http.MethodPost, path: fmt.Sprintf("/api/tablet/orders/%d/ack", orderID), header: c}), http.StatusOK,
+		fmt.Sprintf(`{"data":{"id":%d,"status":"acknowledged"}}`, orderID))
+	want := []string{
+		fmt.Sprintf(`XADD evt:ops {"ts":%q,"actor":"OPR-1001","type":"order_acked","unitId":"DT-101","orderId":%d}`, now, orderID),
+		fmt.Sprintf(`PUBLISH cmd:sim {"cmd":"order","unitId":"DT-101","kind":"refuel","orderId":%d,"fleetId":null,"reasonCode":null,"execute":true}`, orderID),
+	}
+	if got := e.rec.Lines(); !slices.Equal(got, want) {
+		t.Errorf("ack published\n got  %q\n want %q", got, want)
+	}
+	// the dispatch worker sets status and acknowledged_at from order_acked; the route itself only publishes
+	var status string
+	if err := e.pool.QueryRow(t.Context(), `SELECT status FROM dispatch_order WHERE id = $1`, orderID).Scan(&status); err != nil || status != "sent" {
+		t.Errorf("order status %q %v (the worker acks it, not the route)", status, err)
+	}
 }
 
 func TestFlowResponseTypesEncodeLikeJS(t *testing.T) {

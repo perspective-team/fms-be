@@ -135,6 +135,7 @@ var p2hKeyRe = regexp.MustCompile(`^[a-z0-9_]{1,16}$`)
 
 // Zod texts of the work flow bodies (Indonesian; en.go has zod's English for the default ones).
 const (
+	maxSafeInt     = 1<<53 - 1 // Number.MAX_SAFE_INTEGER
 	msgHMStart     = "Isi horse meter awal dulu"
 	msgHMEnd       = "Isi horse meter akhir dulu"
 	msgHonest      = `Centang "Saya menjawab dengan jujur" dulu`
@@ -323,6 +324,10 @@ func (in *OrderAckInput) Resolve(_ huma.Context) []error {
 	switch {
 	case n != math.Trunc(n):
 		return []error{&huma.ErrorDetail{Message: "invalid integer", Value: s}}
+	case n > maxSafeInt: // zod .int() is a safe-integer check, before .positive()
+		return []error{&huma.ErrorDetail{Message: "expected number <= 9007199254740991"}}
+	case n < -maxSafeInt:
+		return []error{&huma.ErrorDetail{Message: "expected number >= -9007199254740991"}}
 	case n <= 0:
 		return []error{&huma.ErrorDetail{Message: "expected number > 0"}}
 	}

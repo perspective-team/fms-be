@@ -29,9 +29,10 @@ const (
 	versionTimeout = 300 * time.Millisecond
 	// displayTTL is the display time zone cache (display-tz.ts TTL_MS).
 	displayTTL = 10 * time.Second
-	// defaultProfile is DEFAULT_SITE_PROFILE, the profile before any load succeeded.
-	defaultProfile = "bka"
 )
+
+// DefaultProfile is DEFAULT_SITE_PROFILE, the profile before any load succeeded.
+const DefaultProfile = "bka"
 
 // State is the site state of one request.
 type State struct {
@@ -171,7 +172,7 @@ func (p *Provider) loadSchedule(ctx context.Context, v version, available bool, 
 			return prev.base, nil
 		}
 		// old currentShiftSchedule() before any load: the initial schedule in the default profile's zone
-		return makeBase(shift.InitialSchedule, defaultProfile)
+		return makeBase(shift.InitialSchedule, DefaultProfile)
 	}
 	if !available {
 		v = version{}
