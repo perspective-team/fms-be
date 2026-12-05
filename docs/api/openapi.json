@@ -836,18 +836,10 @@
         "additionalProperties": true,
         "properties": {
           "hm": {
-            "description": "Required. HM start read from the unit's HM meter (hours).",
-            "format": "double",
-            "maximum": 999999.9,
-            "minimum": 0,
-            "type": "number"
+            "description": "Required. Number 0 to 999999.9: HM start read from the unit's HM meter (hours)."
           },
           "items": {
-            "additionalProperties": {
-              "type": "boolean"
-            },
-            "description": "Required. Every item of the unit's P2H form, true = safe, false = X. Keys ^[a-z0-9_]{1,16}$.",
-            "type": "object"
+            "description": "Required. Object: every item of the unit's P2H form, true = safe, false = X. Keys ^[a-z0-9_]{1,16}$."
           },
           "note": {
             "description": "Optional note, trimmed, at most 300 characters.",
@@ -1265,7 +1257,7 @@
         "additionalProperties": true,
         "properties": {
           "body": {
-            "description": "Message text. Trimmed; 1 to 500 characters; no { or }.",
+            "description": "Required. Message text. Trimmed; 1 to 500 characters; no { or }.",
             "type": "string"
           },
           "clientId": {
@@ -1282,9 +1274,6 @@
             ]
           }
         },
-        "required": [
-          "body"
-        ],
         "type": "object"
       },
       "ShiftEndBody": {
@@ -1295,11 +1284,7 @@
             "type": "boolean"
           },
           "hm": {
-            "description": "Required. HM end read from the unit's HM meter (hours).",
-            "format": "double",
-            "maximum": 999999.9,
-            "minimum": 0,
-            "type": "number"
+            "description": "Required. Number 0 to 999999.9: HM end read from the unit's HM meter (hours)."
           }
         },
         "type": "object"

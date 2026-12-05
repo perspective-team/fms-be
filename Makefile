@@ -141,7 +141,8 @@ seed-if-empty: ## Seed only when the database is empty (setup uses this; never w
 
 test: ## Run tests with the race detector (needs make infra and .env)
 	@test -n "$$TEST_DATABASE_URL" && test -n "$$TEST_REDIS_URL" || { echo "isi TEST_DATABASE_URL dan TEST_REDIS_URL di .env, lalu jalankan make infra"; exit 1; }
-	go test -race ./...
+	@# -p 1: packages share one test Redis db, so parallel packages see each other's PUBLISH/XADD
+	go test -race -p 1 ./...
 
 vuln: ## Scan dependencies and stdlib with govulncheck
 	$(TOOL) govulncheck ./...
