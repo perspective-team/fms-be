@@ -22,4 +22,15 @@ var en = map[string]string{
 	"Pesan masih kosong":                                           "The message is empty",
 	"Pesan terlalu panjang, maksimal 500 karakter":                 "Message too long, maximum 500 characters",
 	"Masih ada isian template yang belum diganti, contoh {loader}": "Some template fields are not filled in yet, for example {loader}",
+
+	// control room login (Task 6)
+	"Username wajib diisi": "Username is required",
+	"Password wajib diisi": "Password is required",
+	"Terlalu banyak percobaan masuk. Tunggu 5 menit lalu coba lagi.": "Too many login attempts. Wait 5 minutes, then try again.",
+	"Username atau password salah. Cek lagi lalu coba masuk.":        "Wrong username or password. Check them, then try again.",
+	// zod's own English text for the loginSchema issues Resolve reports (the old zodMessage fell back to it)
+	"Input tidak valid: diharapkan string, diterima undefined": "Invalid input: expected string, received undefined",
+	"Input tidak valid: diharapkan string, diterima null":      "Invalid input: expected string, received null",
+	"Terlalu besar: diharapkan string memiliki <=64 karakter":  "Too big: expected string to have <=64 characters",
+	"Terlalu besar: diharapkan string memiliki <=128 karakter": "Too big: expected string to have <=128 characters",
 }

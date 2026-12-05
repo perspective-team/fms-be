@@ -65,6 +65,13 @@ func TestServesHealthThenShutsDownOnCancel(t *testing.T) {
 		t.Fatalf("unknown path = %d %s", code, body)
 	}
 
+	// the auth routes and the stream are wired (without a session both answer the 401 JSON)
+	for _, p := range []string{"/api/stream", "/api/auth/me"} {
+		if code, body := get(t, base, p); code != http.StatusUnauthorized || !strings.Contains(body, `"code":"UNAUTHORIZED"`) {
+			t.Fatalf("%s = %d %s", p, code, body)
+		}
+	}
+
 	cancel()
 	select {
 	case err := <-done:

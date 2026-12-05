@@ -89,6 +89,30 @@ func tabletSession(ctx context.Context, db dbgen.DBTX, hash []byte) (*dbgen.Auth
 	return &r, nil
 }
 
+// findUser is findUserById, nil when there is no such user.
+func findUser(ctx context.Context, db dbgen.DBTX, id string) (*dbgen.AuthFindUserRow, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	r, err := dbgen.New(db).AuthFindUser(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("auth: baca user: %w", err)
+	}
+	return &r, nil
+}
+
+// insertAudit is insertAudit: one audit_log row on app_user; actor nil for an unknown user.
+func insertAudit(ctx context.Context, db dbgen.DBTX, actor *string, action string, data []byte) error {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	if err := dbgen.New(db).AuthInsertAudit(ctx, dbgen.AuthInsertAuditParams{Actor: actor, Action: action, Data: data}); err != nil {
+		return fmt.Errorf("auth: tulis audit %s: %w", action, err)
+	}
+	return nil
+}
+
 // loadAccessMap is DB:repo/access.ts loadAccessMap: every role of ROLES; keys outside the catalog are dropped and
 // the rest kept in catalog order; a role without a row has no access and home 'live'; an unknown home key is 'live'.
 func loadAccessMap(ctx context.Context, db dbgen.DBTX) (access.Map, error) {

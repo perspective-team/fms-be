@@ -79,10 +79,11 @@ func TestValidationReasonsInBothLocales(t *testing.T) {
 
 func jsonString(t *testing.T, s string) string {
 	t.Helper()
-	b, err := json.Marshal(s)
-	if err != nil {
+	var buf strings.Builder
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false) // like JSON.stringify (and the response): "<=" stays as is
+	if err := enc.Encode(s); err != nil {
 		t.Fatal(err)
 	}
-	// encoding/json escapes < > & the same way the response does, so the comparison stays exact.
-	return strings.TrimSpace(string(b))
+	return strings.TrimSpace(buf.String())
 }

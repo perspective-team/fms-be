@@ -32,6 +32,9 @@ type Config struct {
 	// CookieSecure adds Secure to the session cookies (COOKIE_SECURE, only "true" or "false", default false, like
 	// A:server/env.ts:18). Read by Load, not by the env tags, because strconv.ParseBool would also take "1" and "TRUE".
 	CookieSecure bool `env:"-"`
+	// TrustProxy makes the login rate limit read the client IP from the right-most X-Forwarded-For entry
+	// (TRUST_PROXY, same rules as COOKIE_SECURE, A:server/env.ts:22). Off: every client counts as "direct".
+	TrustProxy bool `env:"-"`
 }
 
 const (
@@ -63,12 +66,23 @@ func Load() (Config, error) {
 	if cfg.WorkerLockRetry <= 0 {
 		return Config{}, fmt.Errorf("config: WORKER_LOCK_RETRY %v must be greater than zero", cfg.WorkerLockRetry)
 	}
-	switch v := os.Getenv("COOKIE_SECURE"); v {
-	case "", "false":
-	case "true":
-		cfg.CookieSecure = true
-	default:
-		return Config{}, fmt.Errorf("config: COOKIE_SECURE %q must be true or false", v)
+	if cfg.CookieSecure, err = boolEnv("COOKIE_SECURE"); err != nil {
+		return Config{}, err
+	}
+	if cfg.TrustProxy, err = boolEnv("TRUST_PROXY"); err != nil {
+		return Config{}, err
 	}
 	return cfg, nil
+}
+
+// boolEnv is the old z.enum(['true','false']).default('false'): only those two words, empty is false.
+func boolEnv(key string) (bool, error) {
+	switch v := os.Getenv(key); v {
+	case "", "false":
+		return false, nil
+	case "true":
+		return true, nil
+	default:
+		return false, fmt.Errorf("config: %s %q must be true or false", key, v)
+	}
 }

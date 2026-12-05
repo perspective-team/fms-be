@@ -7,6 +7,7 @@ package dbgen
 
 import (
 	"context"
+	"encoding/json"
 )
 
 const authControlUser = `-- name: AuthControlUser :one
@@ -35,6 +36,51 @@ func (q *Queries) AuthControlUser(ctx context.Context, tokenHash []byte) (AuthCo
 		&i.IsActive,
 	)
 	return i, err
+}
+
+const authFindUser = `-- name: AuthFindUser :one
+SELECT id, full_name, role, title, password_hash, is_active FROM app_user WHERE id = $1
+`
+
+type AuthFindUserRow struct {
+	ID           string
+	FullName     string
+	Role         string
+	Title        *string
+	PasswordHash string
+	IsActive     bool
+}
+
+// findUserById (A:server/modules/auth/auth.repository.ts:14).
+func (q *Queries) AuthFindUser(ctx context.Context, id string) (AuthFindUserRow, error) {
+	row := q.db.QueryRow(ctx, authFindUser, id)
+	var i AuthFindUserRow
+	err := row.Scan(
+		&i.ID,
+		&i.FullName,
+		&i.Role,
+		&i.Title,
+		&i.PasswordHash,
+		&i.IsActive,
+	)
+	return i, err
+}
+
+const authInsertAudit = `-- name: AuthInsertAudit :exec
+INSERT INTO audit_log (actor, action, entity, entity_id, data)
+VALUES ($1, $2, 'app_user', $1, $3)
+`
+
+type AuthInsertAuditParams struct {
+	Actor  *string
+	Action string
+	Data   json.RawMessage
+}
+
+// insertAudit (A:server/modules/auth/auth.repository.ts:21): entity_id is the actor.
+func (q *Queries) AuthInsertAudit(ctx context.Context, arg AuthInsertAuditParams) error {
+	_, err := q.db.Exec(ctx, authInsertAudit, arg.Actor, arg.Action, arg.Data)
+	return err
 }
 
 const authInsertSession = `-- name: AuthInsertSession :exec

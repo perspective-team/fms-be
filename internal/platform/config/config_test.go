@@ -22,7 +22,7 @@ func TestLoadDefaults(t *testing.T) {
 	// An empty value falls back to envDefault, so a dev shell cannot leak into this test.
 	for _, k := range []string{
 		"HTTP_ADDR", "SITE_TZ", "LOG_LEVEL", "SHUTDOWN_TIMEOUT", "TELEMETRY_RETENTION_DAYS",
-		"TELEMETRY_SAVE_INTERVAL_S", "WORKER_CONSUMER", "WORKER_LOCK_RETRY", "COOKIE_SECURE",
+		"TELEMETRY_SAVE_INTERVAL_S", "WORKER_CONSUMER", "WORKER_LOCK_RETRY", "COOKIE_SECURE", "TRUST_PROXY",
 	} {
 		t.Setenv(k, "")
 	}
@@ -44,24 +44,32 @@ func TestLoadDefaults(t *testing.T) {
 		WorkerConsumer:         "worker-1",
 		WorkerLockRetry:        5 * time.Second,
 		CookieSecure:           false,
+		TrustProxy:             false,
 	}
 	if got != want {
 		t.Errorf("Load() = %+v, want %+v", got, want)
 	}
 }
 
-// COOKIE_SECURE takes only true or false, like the old z.enum(['true','false']) (A:server/env.ts:18).
-func TestLoadCookieSecure(t *testing.T) {
-	setRequired(t)
-	t.Setenv("COOKIE_SECURE", "true")
-	if got, err := Load(); err != nil || !got.CookieSecure {
-		t.Fatalf("COOKIE_SECURE=true: %+v, %v", got.CookieSecure, err)
-	}
-	for _, bad := range []string{"1", "yes", "TRUE"} {
-		t.Setenv("COOKIE_SECURE", bad)
-		if _, err := Load(); err == nil || !strings.Contains(err.Error(), "COOKIE_SECURE") {
-			t.Errorf("COOKIE_SECURE=%s: error = %v, want an error naming COOKIE_SECURE", bad, err)
-		}
+// COOKIE_SECURE and TRUST_PROXY take only true or false, like the old z.enum(['true','false']) (A:server/env.ts:18-25).
+func TestLoadBoolFlags(t *testing.T) {
+	for key, get := range map[string]func(Config) bool{
+		"COOKIE_SECURE": func(c Config) bool { return c.CookieSecure },
+		"TRUST_PROXY":   func(c Config) bool { return c.TrustProxy },
+	} {
+		t.Run(key, func(t *testing.T) {
+			setRequired(t)
+			t.Setenv(key, "true")
+			if got, err := Load(); err != nil || !get(got) {
+				t.Fatalf("%s=true: %+v, %v", key, get(got), err)
+			}
+			for _, bad := range []string{"1", "yes", "TRUE"} {
+				t.Setenv(key, bad)
+				if _, err := Load(); err == nil || !strings.Contains(err.Error(), key) {
+					t.Errorf("%s=%s: error = %v, want an error naming %s", key, bad, err, key)
+				}
+			}
+		})
 	}
 }
 

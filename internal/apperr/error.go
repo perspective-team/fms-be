@@ -1,6 +1,7 @@
 package apperr
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 
@@ -37,11 +38,18 @@ type body struct {
 	Message string `json:"message"`
 }
 
-// MarshalJSON produces the error contract {"error":{"code","message"}}.
+// MarshalJSON produces the error contract {"error":{"code","message"}}. No HTML escaping: JSON.stringify writes
+// "<=" as is (zod's "Terlalu besar: ... <=64 karakter").
 func (e *Error) MarshalJSON() ([]byte, error) {
-	return json.Marshal(struct {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(struct {
 		Error body `json:"error"`
-	}{body{e.Code, e.Message}})
+	}{body{e.Code, e.Message}}); err != nil {
+		return nil, err
+	}
+	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil
 }
 
 // Schema describes the wire format in OpenAPI (Huma reads it instead of the Go struct).
