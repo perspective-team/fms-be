@@ -1,0 +1,5 @@
+name: tablet-start-work-no-session
+role: none
+method: POST
+path: /api/tablet/start-work
+expect_status: 401

@@ -1,0 +1,8 @@
+name: tablet-p2h-bad-item-value
+role: tablet-j
+method: POST
+path: /api/tablet/p2h
+body:
+  items: {a01: "ya"}
+  hm: 20000
+expect_status: 400

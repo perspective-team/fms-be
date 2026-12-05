@@ -1,0 +1,7 @@
+name: tablet-state-bad-cookie
+role: none
+method: GET
+path: /api/tablet/state
+headers:
+  Cookie: fms_tablet=Fe26.2**tidak-valid
+expect_status: 401

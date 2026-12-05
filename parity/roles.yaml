@@ -39,3 +39,57 @@ tablet-d:
   unit: DT-104
   operator: OPR-1004
   pin: "1234"
+# Phase 4 groups: one unit and one operator per group of cases, so a breakdown, a P2H or a fit check of one group
+# does not decide the answer of another. OPR-1011 to OPR-1014 are left to the PIN cases, OPR-1020 to the trigger
+# case (tablet-closed), OPR-1030 and OPR-1031 to the photo cases; no role uses them.
+tablet-e:
+  kind: tablet
+  unit: DT-105
+  operator: OPR-1005
+  pin: "1234"
+tablet-f:
+  kind: tablet
+  unit: DT-106
+  operator: OPR-1006
+  pin: "1234"
+tablet-g:
+  kind: tablet
+  unit: DT-107
+  operator: OPR-1007
+  pin: "1234"
+tablet-h:
+  kind: tablet
+  unit: DT-305
+  operator: OPR-1025
+  pin: "1234"
+tablet-i:
+  kind: tablet
+  unit: DT-201
+  operator: OPR-1008
+  pin: "1234"
+tablet-j:
+  kind: tablet
+  unit: DT-202
+  operator: OPR-1009
+  pin: "1234"
+tablet-k:
+  kind: tablet
+  unit: DT-203
+  operator: OPR-1010
+  pin: "1234"
+tablet-l:
+  kind: tablet
+  unit: EX-01
+  operator: OPR-1027
+  pin: "1234"
+tablet-m:
+  kind: tablet
+  unit: GR-01
+  operator: OPR-1034
+  pin: "1234"
+# A case with this role makes a trigger (setup_sql) that closes the session at once, for the closed-session 401.
+tablet-closed:
+  kind: tablet
+  unit: DT-108
+  operator: OPR-1020
+  pin: "1234"

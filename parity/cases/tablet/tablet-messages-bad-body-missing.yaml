@@ -1,0 +1,6 @@
+name: tablet-messages-bad-body-missing
+role: tablet-c
+method: POST
+path: /api/tablet/messages
+body: { quickCode: Q01 }
+expect_status: 400

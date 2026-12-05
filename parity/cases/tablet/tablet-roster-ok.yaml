@@ -1,0 +1,7 @@
+name: tablet-roster-ok
+role: none
+method: GET
+path: /api/tablet/roster
+query:
+  unit: DT-101
+expect_status: 200

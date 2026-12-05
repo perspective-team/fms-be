@@ -1,0 +1,5 @@
+name: tablet-messages-read-no-session
+role: none
+method: POST
+path: /api/tablet/messages/read
+expect_status: 401

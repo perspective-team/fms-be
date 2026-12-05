@@ -1,0 +1,6 @@
+name: tablet-breakdown-no-session
+role: none
+method: POST
+path: /api/tablet/breakdown
+body: { categoryCode: B01 }
+expect_status: 401

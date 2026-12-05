@@ -1,0 +1,12 @@
+name: tablet-order-ack-open-breakdown
+role: tablet-e
+# the unit is breakdown: the order is accepted for the worker and the simulator, the status is not changed
+setup_sql:
+  - "DELETE FROM breakdown WHERE unit_id = 'DT-105' AND status <> 'resolved'"
+  - "INSERT INTO breakdown (unit_id, category_code, description, source, status, reported_at) VALUES ('DT-105', 'B02', 'Ban kempis', 'dispatcher', 'reported', '2026-12-03T01:00:00Z')"
+  - "DELETE FROM dispatch_order WHERE id = 9005"
+  - "INSERT INTO dispatch_order (id, unit_id, kind, target, status, created_by, created_at) OVERRIDING SYSTEM VALUE VALUES (9005, 'DT-105', 'standby', '{\"reasonCode\":\"S05\"}', 'sent', 'dispatcher', '2026-12-03T01:53:00Z')"
+method: POST
+path: /api/tablet/orders/9005/ack
+expect_status: 200
+tables: [dispatch_order, breakdown]

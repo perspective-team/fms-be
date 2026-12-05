@@ -1,0 +1,5 @@
+name: tablet-photo-no-session
+role: none
+method: GET
+path: /api/tablet/photo
+expect_status: 401

@@ -1,0 +1,6 @@
+name: auth-login-body-not-object
+role: none
+method: POST
+path: /api/auth/login
+body: "dispatcher"
+expect_status: 400

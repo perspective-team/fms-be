@@ -1,0 +1,10 @@
+name: tablet-op-photo-ok
+role: none
+method: GET
+path: /api/tablet/operators/OPR-1030/photo
+query:
+  unit: DT-101
+expect_status: 200
+# 1x1 PNG. OPR-1030 is crew A on another unit: shown in "Operator lain crew ini", so its photo is allowed.
+setup_sql:
+  - "UPDATE operator SET photo = decode('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da6364f8cfc0f01f0005000201a5f645400000000049454e44ae426082', 'hex'), photo_mime = 'image/png', photo_updated_at = '2026-12-01T00:00:00Z' WHERE id = 'OPR-1030'"

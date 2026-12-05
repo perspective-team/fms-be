@@ -1,0 +1,6 @@
+name: tablet-messages-bad-body-blank
+role: tablet-c
+method: POST
+path: /api/tablet/messages
+body: { body: "   " }
+expect_status: 400

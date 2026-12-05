@@ -1,0 +1,8 @@
+name: tablet-fit-check-no-session
+role: none
+method: POST
+path: /api/tablet/fit-check
+body:
+  answers: {slept6h: true, medication: false, problem: false, ready: true}
+  honest: true
+expect_status: 401

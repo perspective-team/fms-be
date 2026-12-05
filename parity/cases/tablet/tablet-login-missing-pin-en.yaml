@@ -1,0 +1,10 @@
+name: tablet-login-missing-pin-en
+role: none
+method: POST
+path: /api/tablet/login
+headers:
+  Cookie: fms_lang=en
+body:
+  unitId: DT-101
+  operatorId: OPR-1001
+expect_status: 400

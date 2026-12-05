@@ -1,0 +1,6 @@
+name: tablet-messages-bad-quick-code
+role: tablet-c
+method: POST
+path: /api/tablet/messages
+body: { body: "Siap", quickCode: q01 }
+expect_status: 400

@@ -1,0 +1,6 @@
+name: tablet-messages-read-none-unread
+role: tablet-k
+method: POST
+path: /api/tablet/messages/read
+expect_status: 200
+tables: [message]

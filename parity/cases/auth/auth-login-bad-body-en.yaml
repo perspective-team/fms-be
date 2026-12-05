@@ -1,0 +1,10 @@
+name: auth-login-bad-body-en
+role: none
+method: POST
+path: /api/auth/login
+headers:
+  Cookie: fms_lang=en
+body:
+  username: ""
+  password: demo1234
+expect_status: 400

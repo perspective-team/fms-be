@@ -1,0 +1,10 @@
+name: auth-logout-no-session
+role: none
+# the old proxy (apps/web/src/proxy.ts) answers 401 for every /api path outside its public list, logout included,
+# before the controller runs (handlers.yaml says session: false for logout, that is the controller only)
+method: POST
+path: /api/auth/logout
+expect_status: 401
+setup_sql:
+  - "TRUNCATE audit_log RESTART IDENTITY"
+tables: [audit_log]

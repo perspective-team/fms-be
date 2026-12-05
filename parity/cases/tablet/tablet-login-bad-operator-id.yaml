@@ -1,0 +1,9 @@
+name: tablet-login-bad-operator-id
+role: none
+method: POST
+path: /api/tablet/login
+body:
+  unitId: DT-101
+  operatorId: "1001"
+  pin: "1234"
+expect_status: 400

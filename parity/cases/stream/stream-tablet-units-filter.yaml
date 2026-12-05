@@ -1,0 +1,20 @@
+name: stream-tablet-units-filter
+role: tablet-a
+# `units` events: the first goes out with everything pending (own unit and a far one); the next ones only carry
+# units within 500 m of DT-101 (live position -0.613587, 116.845172), the far one waits for the 5th event.
+# Published: 1 (DT-101 near, DT-203 far) sent, 2 (DT-204 far) held, 3 (DT-102 near) sent with only the near one.
+# Read: snapshot, clock, units, units, clock.
+expect_status: 200
+sse:
+  path: /api/tablet/stream
+  read_events: 5
+  read_events_before_publish: 2
+  publish:
+    - channel: ui:events
+      message: '{"type":"units","data":[{"id":"DT-101","lat":-0.613600,"lon":116.845200,"spd":15,"hdg":90,"st":"operating"},{"id":"DT-203","lat":-0.60,"lon":116.80,"spd":20,"hdg":10,"st":"operating"}]}'
+    - channel: ui:events
+      message: '{"type":"units","data":[{"id":"DT-204","lat":-0.59,"lon":116.79,"spd":18,"hdg":20,"st":"operating"}]}'
+    - channel: ui:events
+      message: '{"type":"units","data":[{"id":"DT-102","lat":-0.613700,"lon":116.845300,"spd":25,"hdg":80,"st":"operating"}]}'
+    - channel: ui:events
+      message: '{"type":"clock","data":{"simTime":"2026-12-03T02:00:01.000Z","speed":1,"paused":true}}'

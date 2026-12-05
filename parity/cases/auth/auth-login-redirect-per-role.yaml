@@ -1,0 +1,25 @@
+name: auth-login-redirect-per-role
+role: none
+steps:
+  - method: POST
+    path: /api/auth/login
+    body: { username: manager, password: demo1234 }
+    expect_status: 200
+  - method: POST
+    path: /api/auth/login
+    body: { username: maintenance, password: demo1234 }
+    expect_status: 200
+  - method: POST
+    path: /api/auth/login
+    body: { username: safety, password: demo1234 }
+    expect_status: 200
+  - method: POST
+    path: /api/auth/login
+    body: { username: admin, password: demo1234 }
+    expect_status: 200
+  - method: GET
+    path: /api/auth/me
+    expect_status: 200
+setup_sql:
+  - "TRUNCATE audit_log RESTART IDENTITY"
+tables: [audit_log]

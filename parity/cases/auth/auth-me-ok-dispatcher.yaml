@@ -1,0 +1,5 @@
+name: auth-me-ok-dispatcher
+role: dispatcher
+method: GET
+path: /api/auth/me
+expect_status: 200

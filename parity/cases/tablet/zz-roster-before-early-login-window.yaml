@@ -1,0 +1,10 @@
+name: zz-roster-before-early-login-window
+role: none
+# 70 minutes before the night shift: still only crew A
+redis_setup:
+  - [HSET, "sim:clock", simTime, "2026-12-03T08:50:00.000Z"]
+method: GET
+path: /api/tablet/roster
+query:
+  unit: DT-101
+expect_status: 200

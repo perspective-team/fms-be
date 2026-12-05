@@ -1,0 +1,11 @@
+name: tablet-login-pin-wrong
+role: none
+method: POST
+path: /api/tablet/login
+body:
+  unitId: DT-101
+  operatorId: OPR-1011
+  pin: "9999"
+expect_status: 401
+redis_keys: ["tablet:pin_fail:OPR-1011"]
+tables: [operator_session]

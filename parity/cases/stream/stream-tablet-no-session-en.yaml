@@ -1,0 +1,8 @@
+name: stream-tablet-no-session-en
+role: none
+expect_status: 401
+sse:
+  path: /api/tablet/stream
+  headers:
+    Cookie: fms_lang=en
+  read_events: 1

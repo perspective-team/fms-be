@@ -1,0 +1,6 @@
+name: tablet-status-reason-mismatch
+role: tablet-c
+method: POST
+path: /api/tablet/status
+body: { status: delay, reasonCode: S01 }
+expect_status: 400

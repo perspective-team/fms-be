@@ -1,0 +1,8 @@
+name: tablet-p2h-no-session
+role: none
+method: POST
+path: /api/tablet/p2h
+body:
+  items: {a01: true}
+  hm: 20000
+expect_status: 401

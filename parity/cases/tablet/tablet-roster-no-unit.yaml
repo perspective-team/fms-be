@@ -1,0 +1,5 @@
+name: tablet-roster-no-unit
+role: none
+method: GET
+path: /api/tablet/roster
+expect_status: 400

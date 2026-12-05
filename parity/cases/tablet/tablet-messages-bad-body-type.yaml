@@ -1,0 +1,6 @@
+name: tablet-messages-bad-body-type
+role: tablet-c
+method: POST
+path: /api/tablet/messages
+body: { body: 12 }
+expect_status: 400

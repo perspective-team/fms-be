@@ -1,0 +1,6 @@
+name: tablet-breakdown-bad-category-format
+role: tablet-g
+method: POST
+path: /api/tablet/breakdown
+body: { categoryCode: b01 }
+expect_status: 400

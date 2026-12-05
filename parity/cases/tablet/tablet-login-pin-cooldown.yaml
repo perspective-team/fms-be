@@ -1,0 +1,29 @@
+name: tablet-login-pin-cooldown
+role: none
+# OPR-1012 is used by no other case: the counter tablet:pin_fail:OPR-1012 stays in Redis after this case.
+steps:
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-101, operatorId: OPR-1012, pin: "9999" }
+    expect_status: 401
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-101, operatorId: OPR-1012, pin: "9999" }
+    expect_status: 401
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-101, operatorId: OPR-1012, pin: "9999" }
+    expect_status: 401
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-101, operatorId: OPR-1012, pin: "9999" }
+    expect_status: 401
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-101, operatorId: OPR-1012, pin: "9999" }
+    expect_status: 429
+  - method: POST
+    path: /api/tablet/login
+    body: { unitId: DT-101, operatorId: OPR-1012, pin: "1234" }
+    expect_status: 429
+redis_keys: ["tablet:pin_fail:OPR-1012"]

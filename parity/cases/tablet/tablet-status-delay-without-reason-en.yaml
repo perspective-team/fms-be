@@ -1,0 +1,8 @@
+name: tablet-status-delay-without-reason-en
+role: tablet-c
+method: POST
+path: /api/tablet/status
+headers:
+  Cookie: fms_lang=en
+body: { status: delay, reasonCode: null }
+expect_status: 400

@@ -1,0 +1,7 @@
+name: tablet-p2h-no-session-bad-body
+role: none
+# the session check runs before the body is read: 401, not 400
+method: POST
+path: /api/tablet/p2h
+body: {}
+expect_status: 401

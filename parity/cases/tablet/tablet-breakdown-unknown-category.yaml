@@ -1,0 +1,7 @@
+name: tablet-breakdown-unknown-category
+role: tablet-g
+method: POST
+path: /api/tablet/breakdown
+body: { categoryCode: B99 }
+expect_status: 400
+tables: [breakdown]

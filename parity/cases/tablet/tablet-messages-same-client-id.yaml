@@ -1,0 +1,17 @@
+name: tablet-messages-same-client-id
+role: tablet-c
+# a repeated request with the same clientId (double tap, lost response) returns the first message and publishes nothing
+steps:
+  - method: POST
+    path: /api/tablet/messages
+    body: { body: "Posisi saya sudah di front", clientId: "p4-same-client-1" }
+    expect_status: 201
+  - method: POST
+    path: /api/tablet/messages
+    body: { body: "Posisi saya sudah di front", clientId: "p4-same-client-1" }
+    expect_status: 201
+  - method: POST
+    path: /api/tablet/messages
+    body: { body: "Isi lain, id sama", clientId: "p4-same-client-1" }
+    expect_status: 201
+tables: [message]

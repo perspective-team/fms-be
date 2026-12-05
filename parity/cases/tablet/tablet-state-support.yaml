@@ -1,0 +1,5 @@
+name: tablet-state-support
+role: tablet-m
+method: GET
+path: /api/tablet/state
+expect_status: 200

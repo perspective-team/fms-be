@@ -1,0 +1,17 @@
+name: tablet-breakdown-twice-en
+role: tablet-g
+setup_sql:
+  - "DELETE FROM breakdown WHERE unit_id = 'DT-107' AND status <> 'resolved'"
+steps:
+  - method: POST
+    path: /api/tablet/breakdown
+    headers:
+      Cookie: fms_lang=en
+    body: { categoryCode: B03 }
+    expect_status: 201
+  - method: POST
+    path: /api/tablet/breakdown
+    headers:
+      Cookie: fms_lang=en
+    body: { categoryCode: B03 }
+    expect_status: 409

@@ -1,0 +1,9 @@
+name: tablet-op-photo-unknown-operator-en
+role: none
+method: GET
+path: /api/tablet/operators/OPR-9999/photo
+query:
+  unit: DT-101
+headers:
+  Cookie: fms_lang=en
+expect_status: 404

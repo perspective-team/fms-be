@@ -1,0 +1,7 @@
+name: auth-me-bad-cookie
+role: none
+method: GET
+path: /api/auth/me
+headers:
+  Cookie: fms_session=Fe26.2**tidak-valid
+expect_status: 401

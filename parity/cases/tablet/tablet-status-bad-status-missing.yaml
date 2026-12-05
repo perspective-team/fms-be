@@ -1,0 +1,6 @@
+name: tablet-status-bad-status-missing
+role: tablet-c
+method: POST
+path: /api/tablet/status
+body: { reasonCode: S06 }
+expect_status: 400

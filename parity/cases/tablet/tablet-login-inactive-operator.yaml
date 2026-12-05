@@ -1,0 +1,12 @@
+name: tablet-login-inactive-operator
+role: none
+method: POST
+path: /api/tablet/login
+body:
+  unitId: DT-101
+  operatorId: OPR-1014
+  pin: "1234"
+expect_status: 401
+setup_sql:
+  - "UPDATE operator SET is_active = false WHERE id = 'OPR-1014'"
+tables: [operator_session]

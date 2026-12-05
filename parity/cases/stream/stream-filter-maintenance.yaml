@@ -1,0 +1,27 @@
+name: stream-filter-maintenance
+role: maintenance
+# maintenance has no chat and no dispatch key: message, order_updated and the alerts for other roles are dropped;
+# operator_changed and shift_ended pass (key live); an alert for maintenance passes.
+# Read: snapshot, clock, operator_changed, shift_ended, alert, clock.
+expect_status: 200
+sse:
+  path: /api/stream
+  read_events: 6
+  read_events_before_publish: 2
+  publish:
+    - channel: ui:events
+      message: '{"type":"alert","data":{"id":9201,"type":"breakdown","severity":"critical","unitId":"DT-102","title":"DT-102 breakdown","message":null,"locationLabel":null,"status":"open","createdAt":"2026-12-03T02:00:00.000Z","targetRoles":["dispatcher"],"lat":-0.61,"lon":116.84}}'
+    - channel: ui:events
+      message: '{"type":"message","data":{"id":9202,"conversationId":"unit:DT-102","senderKind":"operator","body":"Halo"}}'
+    - channel: ui:events
+      message: '{"type":"order_updated","data":{"kind":"assignment","unitId":"DT-102"}}'
+    - channel: ui:events
+      message: '{"type":"operator_changed","data":{"unitId":"DT-102","operatorId":"OPR-1002","operatorName":"Rahmat Hidayat","sessionId":1,"at":"2026-12-03T02:00:00.000Z"}}'
+    - channel: ui:events
+      message: '{"type":"shift_ended","data":{"unitId":"DT-102","operatorName":"Rahmat Hidayat","at":"2026-12-03T02:00:00.000Z"}}'
+    - channel: ui:events
+      message: '{"type":"alert","data":{"id":9203,"type":"breakdown","severity":"critical","unitId":"DT-102","title":"DT-102 breakdown","message":null,"locationLabel":null,"status":"open","createdAt":"2026-12-03T02:00:00.000Z","targetRoles":["dispatcher","maintenance"],"lat":-0.61,"lon":116.84}}'
+    - channel: ui:events
+      message: '{"type":"alert_updated","data":{"id":9201,"type":"breakdown","severity":"critical","unitId":"DT-102","title":"DT-102 breakdown","message":null,"locationLabel":null,"status":"acknowledged","createdAt":"2026-12-03T02:00:00.000Z","targetRoles":["safety"],"lat":-0.61,"lon":116.84}}'
+    - channel: ui:events
+      message: '{"type":"clock","data":{"simTime":"2026-12-03T02:00:01.000Z","speed":1,"paused":true}}'

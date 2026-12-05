@@ -1,0 +1,8 @@
+name: tablet-status-bad-status-breakdown-en
+role: tablet-c
+method: POST
+path: /api/tablet/status
+headers:
+  Cookie: fms_lang=en
+body: { status: breakdown, reasonCode: null }
+expect_status: 400

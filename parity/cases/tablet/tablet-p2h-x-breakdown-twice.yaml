@@ -1,0 +1,21 @@
+name: tablet-p2h-x-breakdown-twice
+role: tablet-g
+# double submit of a failed P2H: the second answer replays the first and returns the same open breakdown id
+setup_sql:
+  - "DELETE FROM breakdown WHERE unit_id = 'DT-107' AND status <> 'resolved'"
+steps:
+  - method: POST
+    path: /api/tablet/p2h
+    body:
+      items: &x {a01: true, a02: true, a03: true, a04: true, a05: true, a06: true, a07: true, a08: true, a09: true, a10: true, a11: true, a12: true, a13: false, a14: true, a15: true, a16: true, a17: true, a18: true, a19: true, a20: true, a21: true, a22: true, a23: true, a24: true, b01: true, b02: true, b03: true, b04: true, b05: true, b06: true, b07: true, b08: true, b09: true, b10: true, b11: true, b12: true, b13: true, b14: true, b15: true}
+      reasons: &why {a13: "Steering berat"}
+      hm: 20000
+    expect_status: 200
+  - method: POST
+    path: /api/tablet/p2h
+    body:
+      items: *x
+      reasons: *why
+      hm: 20000
+    expect_status: 200
+tables: [operator_session, breakdown]

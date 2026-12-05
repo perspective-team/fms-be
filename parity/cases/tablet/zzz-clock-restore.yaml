@@ -1,0 +1,9 @@
+name: zzz-clock-restore
+role: none
+# puts sim:clock back to PARITY_NOW (see the Makefile) for whoever runs next without a parity-reset; the request itself
+# is the plain no-session answer
+redis_setup:
+  - [HSET, "sim:clock", simTime, "2026-12-03T02:00:00.000Z"]
+method: GET
+path: /api/auth/me
+expect_status: 401

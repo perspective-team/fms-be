@@ -1,0 +1,8 @@
+name: tablet-p2h-bad-hm-negative
+role: tablet-j
+method: POST
+path: /api/tablet/p2h
+body:
+  items: {a01: true}
+  hm: -1
+expect_status: 400

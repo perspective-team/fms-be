@@ -1,0 +1,5 @@
+name: tablet-photo-none
+role: tablet-c
+method: GET
+path: /api/tablet/photo
+expect_status: 404
