@@ -29,7 +29,7 @@ Selesai di Fase 3 (dihapus dari daftar): bersihkan Redis sesudah seed (`seed.Cle
 
 Sebelum PoC:
 
-- [ ] Publikasikan 3 rekaman replay di atas 25 MB sebagai aset GitHub release `replay-2026-12-03` (repo belum di-push, release belum ada). Salinannya ada di `testdata/replay/` checkout utama di laptop Abel; cek lewat `.sha256`.
+- [ ] Publikasikan 3 rekaman replay di atas 25 MB sebagai aset GitHub release `replay-2026-12-03` (repo sudah di-push, release belum ada). Salinannya ada di `testdata/replay/` checkout utama di laptop Abel; cek lewat `.sha256`.
 - [ ] Rekam satu shift penuh wbn (sekarang hanya 2 jam, `wbn-2026-11-05-DS-2h`, karena ukuran) lalu jalankan replay penuhnya (Q-P3-5).
 - [ ] Ditunda dengan sengaja: rekaman replay di-gitignore, jadi di CI tes replay interpreter selalu dilewati (`replay_test.go:155`). Tambah variabel `FMS_REPLAY_REQUIRED=1` yang membuat rekaman hilang jadi gagal, bukan dilewati, lalu langkah CI `make replay-data` dan `FMS_REPLAY_REQUIRED=1 go test -count=1 -timeout 20m ./internal/interp/`. Sekarang `make check` memakai `-race` dan hanya menjalankan 150.000 sampel pertama bka; `TestReplayWbn` dan `TestSimCheck` hanya jalan di perintah polos.
 - [ ] Parity diff dari crash replay terbaca sebagai 26.844 baris posisi. Tambah mode yang membandingkan tabel tanpa kolom `id` dan event sebagai himpunan per jenis.
@@ -123,6 +123,10 @@ Sisa dari Task 11 sampai 14 (belum dikerjakan):
 - [ ] Task 13a: `parity-reset` tidak membuang fungsi trigger `setup_sql` (tidak berbahaya); `app_user.created_at` diabaikan untuk semua baris.
 - [ ] `.github/workflows/ci.yml` job `check`: `make test` sekarang berurutan (`-p 1`), tes `internal/tablet` sendiri sekitar 200 detik di bawah `-race` (laporan Task 11), jadi periksa batas `timeout-minutes: 15`. Belum diukur.
 - [ ] `.env.example` mengisi `TEST_REDIS_URL` dengan Redis dev `127.0.0.1:6390` (db 15), padahal tes parity di `internal/parity` menolak port itu (`replay.CheckLocalAddr`): `make check` dengan `.env` bawaan gagal di sana. Lebih buruk, `redisSide` di `sidefx_test.go` memanggil `Del evt:ops` dan dua key `parity:t:*` di Redis itu sebelum tes gagal, jadi `evt:ops` di Redis dev ikut terhapus. Pilih satu: arahkan bawaan `.env.example` ke Redis khusus tes (misal slot `make test-env N=1`, 6410), atau buat tes parity `Skip` (dan jangan menyentuh Redis) kalau alamatnya port terlarang.
+
+## Rumah tangga
+
+- [ ] Hapus 65 branch lokal yang sudah masuk `feat/phase-4` (`git branch --merged origin/feat/phase-4`), butuh izin Abel di laptop.
 
 ## Fase 7 (operasi)
 

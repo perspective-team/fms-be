@@ -48,6 +48,8 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 ## Catatan sesi
 
+- 6 Des 2026: **Fase 4: push dan PR.** PR #1 (Fase 0 sampai 3, CI hijau) di-merge ke `main` (merge commit). `feat/phase-4` di-push, PR #2 ke `main`. Sebelum push: `make check` di slot 2 keluar 0, tidak ada baris atribusi Claude di commit. Docker laptop dibersihkan: build cache 15,9 GB, image `fms-gdal-spike` (551 MB) dan volume anonim tak terpakai (383 MB). Volume bernama proyek lain dan image `fms-mapconv-test` (dipakai Makefile map-import) dibiarkan. Branch lokal `feat/p2-*` sampai `feat/p4-*` yang sudah masuk `feat/phase-4` belum dihapus (izin ditolak), lihat TODO.
+
 - 6 Des 2026: **Fase 4: perbaikan temuan review akhir** (cabang `feat/p4-final` dari `feat/phase-4`, lokal, belum di-push).
   - C1 (`6fe2d7a`, kritis, mengembalikan perilaku lama): request selain GET dan HEAD jalan sampai selesai walau klien putus. `httpx.detachWrites` (dipasang pertama di `NewAPI`) memakai `context.WithoutCancel` dengan batas 30 detik; nilai context (bahasa, request id, site state, sesi) tetap. Ini juga menutup transaksi login (`replaceSessions`). Tes: `TestNonGetIgnoresClientCancel` (httpx) dan `TestWritesFinishAfterClientLeft` (login, P2H dengan temuan stop, akhir shift, semuanya dengan context yang sudah dibatalkan). Uji mutasi: middleware dilepas, kedua tes gagal (login 500 `context canceled`; POST, PUT, DELETE melihat context batal).
   - A1 (`86ef1b5`, `4c28818`, B-14): token tablet harus cocok unit dan operator sesi; seed mengosongkan `auth_session`. Tes `TestTabletTokenReusedSessionID`, `TestLoadBkaCounts` dan kasus fixture `auth_session`.
