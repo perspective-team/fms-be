@@ -102,3 +102,8 @@ tablet-closed:
   unit: DT-108
   operator: OPR-1020
   pin: "1234"
+# Developer for the site profile cases (Task 10): the parity stack has no developer account (DEVELOPER_PASSWORD is empty),
+# so each case that uses this role makes it in setup_sql (password hash copied from the dispatcher, like role-changed).
+developer-p:
+  username: parity-dev
+  password: demo1234

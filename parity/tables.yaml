@@ -13,3 +13,6 @@ app_user:
 dispatch_order:
   - column: created_at
     reason: filled by now(), the database wall clock at the moment of the call
+site_setting:
+  - column: updated_at
+    reason: filled by now(), the database wall clock at the moment of the save

@@ -4,3 +4,17 @@
   json_path: $.data.ts
   rule: iso-time
   reason: server clock at the moment of the call, never equal between two calls
+- case_glob: settings-*
+  json_path: $.data.updatedAt
+  rule: ignore-value
+  reason: the time of the newest site_setting row (the seed writes some, a save moves it); the database clock differs between two calls, only the type is compared
+- case_glob: site-profile-switch*
+  json_path: $.data.job.requestedAt
+  rule: iso-time
+  reason: Date.now() of the old backend and time.Now of the new one when the job is queued
+- case_glob: site-profile-switch*
+  source: redis
+  channel: site_profile:job
+  json_path: $.requestedAt
+  rule: iso-time
+  reason: same time, read back from the Redis key

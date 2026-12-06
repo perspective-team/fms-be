@@ -1,0 +1,8 @@
+name: settings-save-forbidden
+# the role check runs before the body is read: 403 also for a body that is not valid
+role: dispatcher
+method: PUT
+path: /api/settings
+body: { rules: 1 }
+expect_status: 403
+tables: [site_setting]

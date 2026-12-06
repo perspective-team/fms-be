@@ -48,6 +48,7 @@ func NewAPI(mux *http.ServeMux) huma.API {
 	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Object[string]](), reflect.TypeFor[map[string]string]())
 	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Object[*string]](), reflect.TypeFor[map[string]*string]())
 	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Object[int32]](), reflect.TypeFor[map[string]int32]())
+	cfg.Components.Schemas.RegisterTypeAlias(reflect.TypeFor[jsjson.Object[float64]](), reflect.TypeFor[map[string]float64]())
 	api := humago.New(mux, cfg)
 	// Registered first, so it wraps every operation and every later middleware (auth, site state).
 	api.UseMiddleware(detachWrites)

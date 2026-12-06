@@ -1,0 +1,6 @@
+name: settings-save-missing-targets
+role: admin
+method: PUT
+path: /api/settings
+body: { rules: {} }
+expect_status: 400

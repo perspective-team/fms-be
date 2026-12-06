@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
+	"github.com/perspective-team/fms-be/internal/platform/testenv"
 )
 
 var day = time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
@@ -44,7 +45,7 @@ func seed(t *testing.T) *Service {
 	  ('DT-1', 'standby', $1, $2, '2026-12-01', 'DS'),
 	  ('DT-2', 'standby', $3, $4, '2026-12-01', 'DS'),
 	  ('DT-2', 'standby', $5, NULL, '2026-12-01', 'DS')`, hm(9, 0), hm(11, 0), hm(10, 10), hm(10, 20), hm(11, 45))
-	return NewService(pool)
+	return NewService(pool, testenv.Redis(t))
 }
 
 func TestSpansOverlap(t *testing.T) {

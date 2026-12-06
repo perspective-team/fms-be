@@ -1,0 +1,7 @@
+name: settings-save-unknown-material
+role: admin
+method: PUT
+path: /api/settings
+body: { rules: {}, targets: { GONE: 10 } }
+expect_status: 400
+tables: [site_setting, shift_target]

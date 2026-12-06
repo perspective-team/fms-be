@@ -233,6 +233,14 @@ func makeBase(s shift.Schedule, profile string) (base, error) {
 	return base{cal: cal, profile: profile}, nil
 }
 
+// InvalidateDisplay is invalidateDisplayTimeZone: the cache is dropped, so the next request reads the display zone
+// from the DB (the Pengaturan save calls it). Like the old one, a failed read then gives no zone.
+func (p *Provider) InvalidateDisplay() {
+	p.displayMu.Lock()
+	p.display = nil
+	p.displayMu.Unlock()
+}
+
 // syncDisplay is syncDisplayTimeZone: cached 10 s; a DB error keeps the last value and waits another 10 s.
 func (p *Provider) syncDisplay(ctx context.Context) string {
 	p.displayMu.Lock()

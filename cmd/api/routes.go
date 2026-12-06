@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/geofence"
@@ -16,9 +17,12 @@ import (
 	"github.com/perspective-team/fms-be/internal/operator"
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/road"
+	"github.com/perspective-team/fms-be/internal/settings"
+	"github.com/perspective-team/fms-be/internal/siteprofile"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/sse"
 	"github.com/perspective-team/fms-be/internal/tablet"
+	"github.com/perspective-team/fms-be/internal/weather"
 )
 
 // deps is what the route registrations need. Each domain takes the fields it uses.
@@ -51,6 +55,14 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), requireTablet)
 	geofence.RegisterRoutes(api, geofence.NewHandler(d.pool), requireTablet)
 	tablet.RegisterRoutes(api, tablet.NewHandler(tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads), d.store), requireTablet)
+
+	// Control room: Pengaturan, site profile (developer only), the map layer (open) and weather.
+	settingsSvc := settings.NewService(d.pool, d.rdb, d.site) // the one effective config cache, shared with the reports
+	weatherSvc := weather.NewService(d.pool, d.rdb)           // shared with the reports and the demo
+	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc), auth.RequireAccess(d.store, access.KeySettings))
+	siteprofile.RegisterRoutes(api, siteprofile.NewHandler(siteprofile.NewService(d.pool, d.rdb)),
+		auth.RequireRole(d.store, access.RoleDeveloper))
+	weather.RegisterRoutes(api, weather.NewHandler(weatherSvc), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

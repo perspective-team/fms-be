@@ -1,0 +1,5 @@
+name: weather-get
+role: manager
+method: GET
+path: /api/weather
+expect_status: 200

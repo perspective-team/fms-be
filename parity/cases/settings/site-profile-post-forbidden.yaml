@@ -1,0 +1,7 @@
+name: site-profile-post-forbidden
+role: admin
+method: POST
+path: /api/settings/site-profile
+body: { profile: wbn }
+expect_status: 403
+redis_keys: ["site_profile:job"]

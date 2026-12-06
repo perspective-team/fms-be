@@ -28,20 +28,55 @@ var profileDirs = map[string]string{"bka": "master", "wbn": "profiles/wbn"}
 // ErrUnknownProfile is returned for a profile id other than bka and wbn.
 var ErrUnknownProfile = errors.New("profil site tidak dikenal")
 
+// siteDirs is SITE_PROFILE_DIRS[id].site, the map files of a profile, relative to the old repo's data/ folder.
+var siteDirs = map[string]string{"bka": "site", "wbn": "profiles/wbn/site"}
+
 // profileFile reads `name` of the profile folder; a profile without that file uses the bka one (S:config.ts:67 profilePath).
 func profileFile(profile, name string) ([]byte, error) {
-	dir, ok := profileDirs[profile]
+	return readProfileFile(profileDirs, profile, name)
+}
+
+// readProfileFile is profilePath over one kind of folder (master or site).
+func readProfileFile(dirs map[string]string, profile, name string) ([]byte, error) {
+	dir, ok := dirs[profile]
 	if !ok {
 		return nil, fmt.Errorf("%w: %s", ErrUnknownProfile, profile)
 	}
 	b, err := dataFS.ReadFile(path.Join("data", dir, name))
 	if errors.Is(err, fs.ErrNotExist) && profile != defaultProfile {
-		b, err = dataFS.ReadFile(path.Join("data", profileDirs[defaultProfile], name))
+		b, err = dataFS.ReadFile(path.Join("data", dirs[defaultProfile], name))
 	}
 	return b, err
 }
 
-// Site is `site` of site.json, the part the worker reads.
+// Layout is the raw site-layout.geojson of the profile (siteFiles.layout() before its zod parse).
+func Layout(profile string) ([]byte, error) {
+	return readProfileFile(siteDirs, profile, "site-layout.geojson")
+}
+
+// CommodityLabel is `commodities[cfg.commodity_profile]?.label ?? cfg.commodity_profile` of the site profile list.
+func CommodityLabel(profile string) (string, error) {
+	cfg, err := Load(profile)
+	if err != nil {
+		return "", err
+	}
+	b, err := profileFile(profile, "commodity-profiles.json")
+	if err != nil {
+		return "", err
+	}
+	var all map[string]struct {
+		Label *string `json:"label"`
+	}
+	if err := json.Unmarshal(b, &all); err != nil {
+		return "", fmt.Errorf("siteconfig: %s commodity-profiles.json: %w", profile, err)
+	}
+	if l := all[cfg.CommodityProfile].Label; l != nil {
+		return *l, nil
+	}
+	return cfg.CommodityProfile, nil
+}
+
+// Site is `site` of site.json, the part the worker and the api read.
 type Site struct {
 	Name     string `json:"name"`
 	Timezone string `json:"timezone"`
@@ -64,6 +99,9 @@ type Config struct {
 	Shifts  []Shift `json:"shifts"`
 	Rules   Rules   `json:"rules"`
 	Targets Targets `json:"targets"`
+
+	// Region is `site.region` and CommodityProfile `commodity_profile`, for the profile list of Pengaturan.
+	Region, CommodityProfile string
 }
 
 // Load reads site.json of the profile. Every call returns a fresh value, so the caller may keep it.
@@ -73,10 +111,14 @@ func Load(profile string) (Config, error) {
 		return Config{}, err
 	}
 	var f struct {
-		Site    Site    `json:"site"`
-		Shifts  []Shift `json:"shifts"`
-		Rules   Rules   `json:"rules"`
-		Targets struct {
+		Site struct {
+			Site
+			Region string `json:"region"`
+		} `json:"site"`
+		CommodityProfile string  `json:"commodity_profile"`
+		Shifts           []Shift `json:"shifts"`
+		Rules            Rules   `json:"rules"`
+		Targets          struct {
 			PerShift json.RawMessage `json:"per_shift"`
 		} `json:"targets"`
 	}
@@ -87,7 +129,7 @@ func Load(profile string) (Config, error) {
 	if err != nil {
 		return Config{}, fmt.Errorf("siteconfig: %s %s targets.per_shift: %w", profile, siteFile, err)
 	}
-	return Config{Site: f.Site, Shifts: f.Shifts, Rules: f.Rules, Targets: Targets{PerShift: perShift}}, nil
+	return Config{Site: f.Site.Site, Region: f.Site.Region, CommodityProfile: f.CommodityProfile, Shifts: f.Shifts, Rules: f.Rules, Targets: Targets{PerShift: perShift}}, nil
 }
 
 // UnitInitial is `initial` of a unit in units.json (status and reason code before any history).

@@ -1,0 +1,6 @@
+name: weather-set-bad
+role: dispatcher
+method: POST
+path: /api/weather
+body: { condition: badai }
+expect_status: 400

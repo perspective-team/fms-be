@@ -5,7 +5,8 @@
 #   --check  copy nothing; exit 1 when a copy differs from <ref> (same idea as scripts/check-migrations.sh).
 #
 # Files: exactly what loadSiteConfig (shared/config.ts) and masterFiles.units() (shared/master.ts) read, per
-# profile dir of SITE_PROFILE_DIRS (shared/site-profile.ts): site.json and units.json. Profiles: bka, wbn only.
+# profile dir of SITE_PROFILE_DIRS (shared/site-profile.ts): site.json and units.json (plus commodity-profiles.json for
+# the API's profile list). Profiles: bka, wbn only.
 # Plus data/master/breakdown-categories.json for the API (internal/master/data).
 # A profile file missing in <ref> is not copied (the old loader then falls back to the bka file; siteconfig.Load does too).
 # Destination: the old path without its leading "data/" (data/master/site.json -> internal/siteconfig/data/master/site.json).
@@ -33,7 +34,7 @@ done
 root=$(cd "$(dirname "$0")/../.." && pwd)
 dest=$root/internal/siteconfig/data
 dirs=(data/master data/profiles/wbn) # bka, wbn
-names=(site.json units.json)
+names=(site.json units.json commodity-profiles.json) # commodity-profiles.json: the label of the site profile list
 
 fail=0
 count=0
@@ -68,6 +69,11 @@ for d in "${dirs[@]}"; do
 		sync_one "$d/$n" "$dest/${d#data/}/$n"
 	done
 done
+
+# Read by the API (GET /api/map/layout): the map layer file of each profile (siteFiles.layout()). The wbn profile has
+# its own; a profile without one uses the bka file.
+sync_one data/site/site-layout.geojson "$dest/site/site-layout.geojson"
+sync_one data/profiles/wbn/site/site-layout.geojson "$dest/profiles/wbn/site/site-layout.geojson"
 
 # Read by the API, not by the worker: the tablet's breakdown categories (masterFiles.breakdownCategories(); the wbn
 # profile has no copy, so both profiles use this one). Destination is inside the package that embeds it.

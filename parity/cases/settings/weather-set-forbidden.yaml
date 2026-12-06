@@ -1,0 +1,6 @@
+name: weather-set-forbidden
+role: manager
+method: POST
+path: /api/weather
+body: { condition: hujan_lebat }
+expect_status: 403

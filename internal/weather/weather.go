@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/mining"
 )
@@ -28,11 +29,17 @@ type RainTime struct {
 	Standby []StandbyRow
 }
 
-// Service reads weather. Safe for concurrent use.
-type Service struct{ pool *pgxpool.Pool }
+// Service reads weather and records it (SetWeather, which tells the worker and the simulator through rdb). Safe for
+// concurrent use.
+type Service struct {
+	pool *pgxpool.Pool
+	rdb  redis.Cmdable
+}
 
-// NewService returns a Service on the pool.
-func NewService(pool *pgxpool.Pool) *Service { return &Service{pool: pool} }
+// NewService returns a Service on the pool and the Redis client.
+func NewService(pool *pgxpool.Pool, rdb redis.Cmdable) *Service {
+	return &Service{pool: pool, rdb: rdb}
+}
 
 // Spans is weatherSpans: the weather_log rows that touch [from, to), still running ones included, in time order.
 func (s *Service) Spans(ctx context.Context, from, to time.Time) ([]Span, error) {
