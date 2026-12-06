@@ -8,9 +8,12 @@ package master
 // testdata/zod-oracle.mjs from the old schemas run with zod 4.6.7) checks every rule below.
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"math"
 	"regexp"
 	"slices"
@@ -108,17 +111,38 @@ func badJSON(ctx context.Context) error {
 	return apperr.BadRequest(i18n.Tr(ctx, "Body permintaan bukan JSON yang valid."))
 }
 
-// object reads the body as a JSON object (z.object: anything else is invalid_type).
+// object reads the body as a JSON object (z.object: anything else is invalid_type). Numbers are read like JSON.parse:
+// one past the float64 range is +Infinity or -Infinity (the rules then refuse it), not a body that is not JSON.
 func (z zod) object(raw []byte) (map[string]any, []error) {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
 	var v any
-	if err := json.Unmarshal(raw, &v); err != nil {
+	if err := dec.Decode(&v); err != nil {
 		return nil, []error{badJSON(z.ctx)}
 	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) { // text after the value
+		return nil, []error{badJSON(z.ctx)}
+	}
+	v = jsNumber(v)
 	m, ok := v.(map[string]any)
 	if !ok {
 		return nil, []error{z.invalidType("", typeObject, v, true)}
 	}
+	for k, f := range m {
+		m[k] = jsNumber(f)
+	}
 	return m, nil
+}
+
+// jsNumber turns a json.Number into the float64 JS would hold (ParseFloat gives +-Inf with a range error); other
+// values pass through.
+func jsNumber(v any) any {
+	n, ok := v.(json.Number)
+	if !ok {
+		return v
+	}
+	f, _ := strconv.ParseFloat(string(n), 64) //nolint:errcheck // a range error still returns +-Inf, like JS
+	return f
 }
 
 // keyParam is masterKeyParam.parse(raw).toUpperCase(): the regex, then 2 to 20 characters, parsed on its own, so the old

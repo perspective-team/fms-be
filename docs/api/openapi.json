@@ -329,18 +329,6 @@
         ],
         "type": "object"
       },
-      "CodeOutputBody": {
-        "additionalProperties": true,
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/MasterCodeDTO"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
       "Data": {
         "additionalProperties": true,
         "properties": {
@@ -399,24 +387,6 @@
           "code",
           "category",
           "name"
-        ],
-        "type": "object"
-      },
-      "DelayCodesOutputBody": {
-        "additionalProperties": true,
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/DelayCode"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "data"
         ],
         "type": "object"
       },
@@ -623,18 +593,6 @@
         ],
         "type": "object"
       },
-      "IDOutputBody": {
-        "additionalProperties": true,
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/MasterIDDTO"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
       "LoginDTO": {
         "additionalProperties": true,
         "properties": {
@@ -713,6 +671,18 @@
         ],
         "type": "object"
       },
+      "MasterCodeOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MasterCodeDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "MasterDelayCodeDTO": {
         "additionalProperties": true,
         "properties": {
@@ -738,6 +708,24 @@
           "name",
           "pinned",
           "isActive"
+        ],
+        "type": "object"
+      },
+      "MasterDelayCodesOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/DelayCode"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
         ],
         "type": "object"
       },
@@ -803,6 +791,18 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      },
+      "MasterIDOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MasterIDDTO"
+          }
+        },
+        "required": [
+          "data"
         ],
         "type": "object"
       },
@@ -879,6 +879,24 @@
           "simper",
           "isActive",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "MasterOperatorsOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OperatorRow"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
         ],
         "type": "object"
       },
@@ -960,6 +978,18 @@
         ],
         "type": "object"
       },
+      "MasterOverviewOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MasterOverviewDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "MasterQuickMessageDTO": {
         "additionalProperties": true,
         "properties": {
@@ -988,6 +1018,18 @@
           "text",
           "sort",
           "isActive"
+        ],
+        "type": "object"
+      },
+      "MasterQuickMessagesOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "description": "Object per direction (operator_to_dispatcher, dispatcher_to_operator, broadcast) with the active messages { code, text }, ordered by sort and code; a direction without an active message is left out."
+          }
+        },
+        "required": [
+          "data"
         ],
         "type": "object"
       },
@@ -1243,24 +1285,6 @@
         ],
         "type": "object"
       },
-      "OperatorsOutputBody": {
-        "additionalProperties": true,
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/OperatorRow"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
       "OrderDTO": {
         "additionalProperties": true,
         "properties": {
@@ -1343,18 +1367,6 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Data"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
-      "OverviewOutputBody": {
-        "additionalProperties": true,
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/MasterOverviewDTO"
           }
         },
         "required": [
@@ -1471,18 +1483,6 @@
         "required": [
           "code",
           "text"
-        ],
-        "type": "object"
-      },
-      "QuickMessagesOutputBody": {
-        "additionalProperties": true,
-        "properties": {
-          "data": {
-            "description": "Object per direction (operator_to_dispatcher, dispatcher_to_operator, broadcast) with the active messages { code, text }, ordered by sort and code; a direction without an active message is left out."
-          }
-        },
-        "required": [
-          "data"
         ],
         "type": "object"
       },
@@ -3362,7 +3362,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DelayCodesOutputBody"
+                  "$ref": "#/components/schemas/MasterDelayCodesOutputBody"
                 }
               }
             },
@@ -3424,7 +3424,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CodeOutputBody"
+                  "$ref": "#/components/schemas/MasterCodeOutputBody"
                 }
               }
             },
@@ -3488,7 +3488,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CodeOutputBody"
+                  "$ref": "#/components/schemas/MasterCodeOutputBody"
                 }
               }
             },
@@ -3562,7 +3562,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CodeOutputBody"
+                  "$ref": "#/components/schemas/MasterCodeOutputBody"
                 }
               }
             },
@@ -3613,7 +3613,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperatorsOutputBody"
+                  "$ref": "#/components/schemas/MasterOperatorsOutputBody"
                 }
               }
             },
@@ -3675,7 +3675,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/IDOutputBody"
+                  "$ref": "#/components/schemas/MasterIDOutputBody"
                 }
               }
             },
@@ -3739,7 +3739,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/IDOutputBody"
+                  "$ref": "#/components/schemas/MasterIDOutputBody"
                 }
               }
             },
@@ -3813,7 +3813,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/IDOutputBody"
+                  "$ref": "#/components/schemas/MasterIDOutputBody"
                 }
               }
             },
@@ -3864,7 +3864,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OverviewOutputBody"
+                  "$ref": "#/components/schemas/MasterOverviewOutputBody"
                 }
               }
             },
@@ -3915,7 +3915,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/QuickMessagesOutputBody"
+                  "$ref": "#/components/schemas/MasterQuickMessagesOutputBody"
                 }
               }
             },
@@ -3977,7 +3977,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CodeOutputBody"
+                  "$ref": "#/components/schemas/MasterCodeOutputBody"
                 }
               }
             },
@@ -4041,7 +4041,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CodeOutputBody"
+                  "$ref": "#/components/schemas/MasterCodeOutputBody"
                 }
               }
             },
@@ -4115,7 +4115,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CodeOutputBody"
+                  "$ref": "#/components/schemas/MasterCodeOutputBody"
                 }
               }
             },
@@ -4179,7 +4179,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/IDOutputBody"
+                  "$ref": "#/components/schemas/MasterIDOutputBody"
                 }
               }
             },
@@ -4243,7 +4243,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/IDOutputBody"
+                  "$ref": "#/components/schemas/MasterIDOutputBody"
                 }
               }
             },
@@ -4317,7 +4317,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/IDOutputBody"
+                  "$ref": "#/components/schemas/MasterIDOutputBody"
                 }
               }
             },

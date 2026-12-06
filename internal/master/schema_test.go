@@ -178,3 +178,23 @@ func TestDevicesOf(t *testing.T) {
 		t.Errorf("devices = %s, %v", b, err)
 	}
 }
+
+// JSON.parse reads 1e999 as Infinity, so the old rules answer their own message (400 VALIDATION), not "not JSON".
+func TestNumberOutOfRange(t *testing.T) {
+	z := newZod(i18n.WithLocale(t.Context(), i18n.LocaleID))
+	const unit = `{"id":"DT-1","modelId":"HD785-7","year":2024,"hmStart":10,"gpsImei":null,"fuelFlowMeter":null,"dashcam":null,"tablet":null,"isActive":true}`
+	for _, c := range []struct{ field, from, to, want string }{
+		{"hmStart", `"hmStart":10`, `"hmStart":1e999`, "HM antara 0 dan 999.999."},
+		{"hmStart", `"hmStart":10`, `"hmStart":-1e999`, "HM antara 0 dan 999.999."},
+		{"year", `"year":2024`, `"year":1e999`, "Tahun antara 1990 dan 2100."},
+	} {
+		_, errs := z.unit([]byte(strings.Replace(unit, c.from, c.to, 1)), true)
+		if d := detail(t, errs); d.Message != c.want || where(d) != " ("+c.field+")" {
+			t.Errorf("%s: %q %q, want %q", c.to, where(d), d.Message, c.want)
+		}
+	}
+	_, errs := z.quickMessage([]byte(`{"code":"Q10","kind":"broadcast","text":"Tes","sort":1e999,"isActive":true}`), true)
+	if d := detail(t, errs); d.Message != "Urutan 0 sampai 999." {
+		t.Errorf("sort 1e999: %q", d.Message)
+	}
+}

@@ -13,6 +13,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
+	"golang.org/x/crypto/bcrypt"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
@@ -114,6 +115,16 @@ func (e *env) auditData(t *testing.T, action string) string {
 		t.Fatal(err)
 	}
 	return data
+}
+
+// rowText is the whole row of a unit or operator as text (updated_at included), to see that a write left it alone.
+func (e *env) rowText(t *testing.T, table, id string) string {
+	t.Helper()
+	var s string
+	if err := e.pool.QueryRow(t.Context(), `SELECT t::text FROM `+table+` t WHERE id = $1`, id).Scan(&s); err != nil {
+		t.Fatal(err)
+	}
+	return s
 }
 
 func (e *env) lines(t *testing.T, want ...string) {
@@ -231,31 +242,54 @@ func TestUpdateStaleMaster(t *testing.T) {
 		`SELECT to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') FROM unit WHERE id = 'DT-101'`).Scan(&cur); err != nil {
 		t.Fatal(err)
 	}
+	before := e.rowText(t, "unit", "DT-101")
 	up := unitIn("")
-	up.Tablet = nil
+	up.Tablet, up.Year = nil, year(2031)
 	up.ExpectUpdatedAt = str("2020-01-01T00:00:00.000Z")
 	_, err := e.svc.UpdateUnit(ctx, "DT-101", up, admin)
 	fail(t, err, apperr.CodeMasterStale)
 	up.ExpectUpdatedAt = str("not a date at all") // Invalid Date never equals the version
 	_, err = e.svc.UpdateUnit(ctx, "DT-101", up, admin)
 	fail(t, err, apperr.CodeMasterStale)
+	// a stale write changes nothing: the row, the audit log and the worker stay as they were
+	if after := e.rowText(t, "unit", "DT-101"); after != before {
+		t.Errorf("stale update changed the row\n before %s\n after  %s", before, after)
+	}
+	if n := e.count(t, `SELECT count(*)::int FROM audit_log`); n != 0 {
+		t.Errorf("audit rows after stale updates = %d", n)
+	}
+	e.lines(t)
+
 	up.ExpectUpdatedAt = &cur
 	if _, err := e.svc.UpdateUnit(ctx, "DT-101", up, admin); err != nil {
 		t.Fatal(err)
+	}
+	if after := e.rowText(t, "unit", "DT-101"); after == before {
+		t.Error("the update with the right version left the row (and its updated_at) as it was")
 	}
 	up.ExpectUpdatedAt = nil
 	if _, err := e.svc.UpdateUnit(ctx, "DT-101", up, admin); err != nil {
 		t.Fatal(err)
 	}
 
+	opBefore := e.rowText(t, "operator", "OPR-1001")
 	op := operatorIn("")
 	op.PIN = nil
 	op.ExpectUpdatedAt = str("2020-01-01T00:00:00.000Z")
 	_, err = e.svc.UpdateOperator(ctx, "OPR-1001", op, admin)
 	fail(t, err, apperr.CodeMasterStale)
+	if after := e.rowText(t, "operator", "OPR-1001"); after != opBefore {
+		t.Errorf("stale operator update changed the row\n before %s\n after  %s", opBefore, after)
+	}
+	if got := e.audits(t, "operator", "OPR-1001"); len(got) != 0 {
+		t.Errorf("operator audit rows after a stale update = %v", got)
+	}
 	op.ExpectUpdatedAt = nil
 	if _, err := e.svc.UpdateOperator(ctx, "OPR-1001", op, admin); err != nil {
 		t.Fatal(err)
+	}
+	if after := e.rowText(t, "operator", "OPR-1001"); after == opBefore {
+		t.Error("the operator update left the row (and its updated_at) as it was")
 	}
 }
 
@@ -294,6 +328,7 @@ func TestDeleteBuiltIn(t *testing.T) {
 	if n := e.count(t, `SELECT count(*)::int FROM audit_log`); n != 0 {
 		t.Errorf("audit rows = %d", n)
 	}
+	e.lines(t) // a refused delete announces nothing
 }
 
 // A record with history cannot be deleted: 409 MASTER_IN_USE (a foreign key), not a 500, and nothing is lost.
@@ -417,13 +452,26 @@ func TestOperatorPIN(t *testing.T) {
 	if after != hash || name != "Tes C2b ubah" {
 		t.Errorf("pin hash changed or name %q", name)
 	}
+	pinIs := func(h, pin string) bool { return bcrypt.CompareHashAndPassword([]byte(h), []byte(pin)) == nil }
+	if !pinIs(hash, "4321") || !pinIs(after, "4321") {
+		t.Error("the PIN given at create is not the one the hash checks (a null PIN must keep it)")
+	}
 	up.PIN = str("9999")
 	if _, err := e.svc.UpdateOperator(ctx, "OPR-9901", up, admin); err != nil {
 		t.Fatal(err)
 	}
-	if err := e.pool.QueryRow(ctx, `SELECT pin_hash FROM operator WHERE id = 'OPR-9901'`).Scan(&after); err != nil || after == hash {
-		t.Errorf("pin hash not changed: %v", err)
+	if err := e.pool.QueryRow(ctx, `SELECT pin_hash FROM operator WHERE id = 'OPR-9901'`).Scan(&after); err != nil {
+		t.Fatal(err)
 	}
+	if after == hash || !pinIs(after, "9999") || pinIs(after, "4321") {
+		t.Error("the new PIN is not what the hash checks after the update")
+	}
+	e.checkPINAudits(t)
+}
+
+// checkPINAudits: the audit rows of OPR-9901 never hold a PIN, the update says it changed.
+func (e *env) checkPINAudits(t *testing.T) {
+	t.Helper()
 	if created := e.auditData(t, "operator_create"); strings.Contains(created, "pin") {
 		t.Errorf("create audit has the PIN: %s", created)
 	}
