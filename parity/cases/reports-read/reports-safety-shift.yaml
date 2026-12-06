@@ -1,0 +1,6 @@
+name: reports-safety-shift
+role: safety
+method: GET
+path: /api/safety
+query: { period: shift }
+expect_status: 200

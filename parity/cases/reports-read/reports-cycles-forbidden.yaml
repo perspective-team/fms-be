@@ -1,0 +1,9 @@
+name: reports-cycles-forbidden
+role: no-access
+setup_sql:
+  - "INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('parity-noacc', 'Parity tanpa akses', 99, false, 'live') ON CONFLICT (id) DO NOTHING"
+  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-noacc', 'Parity Tanpa Akses', 'parity-noacc', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
+method: GET
+path: /api/production/cycles
+query: { unit: dt-101 }
+expect_status: 403

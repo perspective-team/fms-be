@@ -1,0 +1,8 @@
+name: reports-overspeed-patch-bad-json
+role: safety
+method: PATCH
+path: /api/safety/overspeed/9101
+headers:
+  Content-Type: application/json
+body_file: reports-not-json.txt
+expect_status: 400

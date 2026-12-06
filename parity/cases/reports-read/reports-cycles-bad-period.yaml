@@ -1,0 +1,6 @@
+name: reports-cycles-bad-period
+role: dispatcher
+method: GET
+path: /api/production/cycles
+query: { unit: DT-101, period: custom, from: "2026-01-01", to: "2026-06-01" }
+expect_status: 400

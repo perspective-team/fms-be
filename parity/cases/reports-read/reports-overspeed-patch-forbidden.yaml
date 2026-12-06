@@ -1,0 +1,7 @@
+name: reports-overspeed-patch-forbidden
+role: maintenance
+# maintenance has no `safety` key: 403 even though the id and the body are wrong
+method: PATCH
+path: /api/safety/overspeed/abc
+body: { status: bogus }
+expect_status: 403

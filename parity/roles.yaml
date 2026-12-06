@@ -102,3 +102,8 @@ tablet-closed:
   unit: DT-108
   operator: OPR-1020
   pin: "1234"
+# Task 6 report cases: a control user made by the setup_sql of each 403 case. Its role is outside the six built-in ones,
+# so the access map has no keys for it and every access check answers 403 (parity-reset reseeds app_user and drops it).
+no-access:
+  username: parity-noacc
+  password: demo1234

@@ -1,0 +1,5 @@
+name: reports-fuel-hourly-no-session
+role: none
+method: GET
+path: /api/fuel/units/DT-101/hourly
+expect_status: 401

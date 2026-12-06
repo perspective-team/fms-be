@@ -1,0 +1,7 @@
+name: reports-fuel-hourly-unknown-unit
+role: dispatcher
+# a well-formed code of a unit that does not exist is an empty list, not a 404
+method: GET
+path: /api/fuel/units/XX-999/hourly
+query: { period: 7d }
+expect_status: 200

@@ -1,0 +1,5 @@
+name: reports-safety-no-session
+role: none
+method: GET
+path: /api/safety
+expect_status: 401

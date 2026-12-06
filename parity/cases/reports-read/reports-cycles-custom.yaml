@@ -1,0 +1,6 @@
+name: reports-cycles-custom
+role: dispatcher
+method: GET
+path: /api/production/cycles
+query: { unit: DT-101, period: custom, from: "2026-11-25", to: "2026-11-26" }
+expect_status: 200

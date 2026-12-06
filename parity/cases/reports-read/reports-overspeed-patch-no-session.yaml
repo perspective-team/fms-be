@@ -1,0 +1,6 @@
+name: reports-overspeed-patch-no-session
+role: none
+method: PATCH
+path: /api/safety/overspeed/9101
+body: { status: closed }
+expect_status: 401

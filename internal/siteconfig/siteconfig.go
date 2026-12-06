@@ -47,9 +47,21 @@ type Site struct {
 	Timezone string `json:"timezone"`
 }
 
-// Targets is `targets` of site.json, the part the worker reads. PerShift keeps the key order of the file.
+// Availability is `targets.availability_pct`: the PA, MA, UA and EU targets in percent.
+type Availability struct {
+	PA float64 `json:"PA"`
+	MA float64 `json:"MA"`
+	UA float64 `json:"UA"`
+	EU float64 `json:"EU"`
+}
+
+// Targets is `targets` of site.json, the part the worker and the reports read. PerShift and FuelRatio keep the key
+// order of the file. StripRatioPlan, AvailabilityPct and FuelRatio are never overridden by Pengaturan.
 type Targets struct {
-	PerShift []Target `json:"per_shift"`
+	PerShift        []Target     `json:"per_shift"`
+	StripRatioPlan  float64      `json:"strip_ratio_plan"`
+	AvailabilityPct Availability `json:"availability_pct"`
+	FuelRatio       []Target     `json:"fuel_ratio"`
 }
 
 // Shift is one entry of `shifts`, the part the tablet state reads. TabletTheme is nil when the entry has none.
@@ -77,7 +89,10 @@ func Load(profile string) (Config, error) {
 		Shifts  []Shift `json:"shifts"`
 		Rules   Rules   `json:"rules"`
 		Targets struct {
-			PerShift json.RawMessage `json:"per_shift"`
+			PerShift        json.RawMessage `json:"per_shift"`
+			StripRatioPlan  float64         `json:"strip_ratio_plan"`
+			AvailabilityPct Availability    `json:"availability_pct"`
+			FuelRatio       json.RawMessage `json:"fuel_ratio"`
 		} `json:"targets"`
 	}
 	if err := json.Unmarshal(b, &f); err != nil {
@@ -87,7 +102,12 @@ func Load(profile string) (Config, error) {
 	if err != nil {
 		return Config{}, fmt.Errorf("siteconfig: %s %s targets.per_shift: %w", profile, siteFile, err)
 	}
-	return Config{Site: f.Site, Shifts: f.Shifts, Rules: f.Rules, Targets: Targets{PerShift: perShift}}, nil
+	fuelRatio, err := decodeOrdered(f.Targets.FuelRatio)
+	if err != nil {
+		return Config{}, fmt.Errorf("siteconfig: %s %s targets.fuel_ratio: %w", profile, siteFile, err)
+	}
+	t := Targets{PerShift: perShift, StripRatioPlan: f.Targets.StripRatioPlan, AvailabilityPct: f.Targets.AvailabilityPct, FuelRatio: fuelRatio}
+	return Config{Site: f.Site, Shifts: f.Shifts, Rules: f.Rules, Targets: t}, nil
 }
 
 // UnitInitial is `initial` of a unit in units.json (status and reason code before any history).
