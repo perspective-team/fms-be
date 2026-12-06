@@ -15,10 +15,13 @@ import (
 	"github.com/perspective-team/fms-be/internal/live"
 	"github.com/perspective-team/fms-be/internal/operator"
 	"github.com/perspective-team/fms-be/internal/platform/config"
+	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/road"
+	"github.com/perspective-team/fms-be/internal/settings"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/sse"
 	"github.com/perspective-team/fms-be/internal/tablet"
+	"github.com/perspective-team/fms-be/internal/weather"
 )
 
 // deps is what the route registrations need. Each domain takes the fields it uses.
@@ -47,10 +50,13 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	requireTablet := auth.RequireTablet(d.store)
 	breakdowns := breakdown.NewService(d.pool, d.rdb)
 	photos := operator.NewService(d.pool)
+	settingsSvc := settings.NewService(d.pool, d.rdb) // one per process: the effective config is cached 10 s
+	reports := report.NewService(report.NewRepository(d.pool), settingsSvc, weather.NewService(d.pool), d.rdb)
 
 	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), requireTablet)
 	geofence.RegisterRoutes(api, geofence.NewHandler(d.pool), requireTablet)
 	tablet.RegisterRoutes(api, tablet.NewHandler(tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads), d.store), requireTablet)
+	report.RegisterRoutes(api, report.NewHandler(reports, d.rdb), d.store)
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

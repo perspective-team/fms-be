@@ -1,0 +1,8 @@
+name: reports-cycles-bad-unit-en
+role: dispatcher
+method: GET
+path: /api/production/cycles
+query: { unit: "DT 101 X" }
+headers:
+  Cookie: fms_lang=en
+expect_status: 400

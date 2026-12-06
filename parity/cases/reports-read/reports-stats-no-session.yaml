@@ -1,0 +1,5 @@
+name: reports-stats-no-session
+role: none
+method: GET
+path: /api/breakdowns/stats
+expect_status: 401

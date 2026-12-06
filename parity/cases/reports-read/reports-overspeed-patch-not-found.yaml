@@ -1,0 +1,7 @@
+name: reports-overspeed-patch-not-found
+role: safety
+method: PATCH
+path: /api/safety/overspeed/987654
+body: { status: closed }
+expect_status: 404
+tables: [overspeed_event, alert, alert_activity]

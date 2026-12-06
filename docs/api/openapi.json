@@ -309,6 +309,59 @@
         ],
         "type": "object"
       },
+      "BreakdownStatsDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/ReportBreakdownCategoryDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "mtbfH": {
+            "format": "double",
+            "type": "number"
+          },
+          "perUnit": {
+            "items": {
+              "$ref": "#/components/schemas/ReportBreakdownUnitDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/ReportPeriodDTO"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ReportBreakdownSummaryDTO"
+          }
+        },
+        "required": [
+          "period",
+          "categories",
+          "summary",
+          "mtbfH",
+          "perUnit"
+        ],
+        "type": "object"
+      },
+      "BreakdownStatsOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BreakdownStatsDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Category": {
         "additionalProperties": true,
         "properties": {
@@ -428,6 +481,83 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/FitCheckDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "FuelDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fleets": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFuelFleetDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/ReportPeriodDTO"
+          },
+          "refuels": {
+            "items": {
+              "$ref": "#/components/schemas/ReportRefuelDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "threshold": {
+            "format": "double",
+            "type": "number"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFuelUnitDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "threshold",
+          "units",
+          "fleets",
+          "refuels"
+        ],
+        "type": "object"
+      },
+      "FuelHourlyOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFuelHourDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "FuelOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FuelDTO"
           }
         },
         "required": [
@@ -832,6 +962,54 @@
         ],
         "type": "object"
       },
+      "OverspeedPatchBody": {
+        "additionalProperties": true,
+        "properties": {
+          "notes": {
+            "description": "Optional note, trimmed, at most 500 characters.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Required. New status of the event.",
+            "enum": [
+              "acknowledged",
+              "coached",
+              "closed"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OverspeedPatchDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "type": "object"
+      },
+      "OverspeedPatchOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OverspeedPatchDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "P2HBody": {
         "additionalProperties": true,
         "properties": {
@@ -928,6 +1106,80 @@
         ],
         "type": "object"
       },
+      "ProductionDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/ReportDailyDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "excavators": {
+            "items": {
+              "$ref": "#/components/schemas/ReportExcavatorDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "fleets": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFleetCycleDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/ReportPeriodDTO"
+          },
+          "suspects": {
+            "items": {
+              "$ref": "#/components/schemas/ReportSuspectDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/ReportUnitCycleDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "units",
+          "fleets",
+          "daily",
+          "excavators",
+          "suspects"
+        ],
+        "type": "object"
+      },
+      "ProductionOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProductionDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "QuickMessage": {
         "additionalProperties": true,
         "properties": {
@@ -970,6 +1222,913 @@
         },
         "required": [
           "read"
+        ],
+        "type": "object"
+      },
+      "ReportBreakdownCategoryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "count": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "hours": {
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "count",
+          "hours"
+        ],
+        "type": "object"
+      },
+      "ReportBreakdownSummaryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "count": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "mttrMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "responseMin": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "count",
+          "mttrMin",
+          "responseMin"
+        ],
+        "type": "object"
+      },
+      "ReportBreakdownUnitDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "breakdownH": {
+            "format": "double",
+            "type": "number"
+          },
+          "cls": {
+            "type": "string"
+          },
+          "ma": {
+            "format": "double",
+            "type": "number"
+          },
+          "pa": {
+            "format": "double",
+            "type": "number"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unitId",
+          "cls",
+          "pa",
+          "ma",
+          "breakdownH"
+        ],
+        "type": "object"
+      },
+      "ReportDailyDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "ritase": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "target": {
+            "format": "double",
+            "type": "number"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "materialCode",
+          "volume",
+          "ritase",
+          "target"
+        ],
+        "type": "object"
+      },
+      "ReportExcavatorDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "loaderUnitId": {
+            "type": "string"
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "perHour": {
+            "format": "double",
+            "type": "number"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          },
+          "workH": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "loaderUnitId",
+          "volume",
+          "materialCode",
+          "workH",
+          "perHour"
+        ],
+        "type": "object"
+      },
+      "ReportFatigueDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "locationLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operatorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "operatorName",
+          "severity",
+          "locationLabel",
+          "createdAt",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ReportFleetCycleDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "dumpS": {
+            "format": "double",
+            "type": "number"
+          },
+          "fleetId": {
+            "type": "string"
+          },
+          "haulS": {
+            "format": "double",
+            "type": "number"
+          },
+          "loadS": {
+            "format": "double",
+            "type": "number"
+          },
+          "loaderUnitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "queueDumpS": {
+            "format": "double",
+            "type": "number"
+          },
+          "queueHours": {
+            "format": "double",
+            "type": "number"
+          },
+          "queueLoadS": {
+            "format": "double",
+            "type": "number"
+          },
+          "returnS": {
+            "format": "double",
+            "type": "number"
+          },
+          "ritase": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalS": {
+            "format": "double",
+            "type": "number"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "fleetId",
+          "loaderUnitId",
+          "materialCode",
+          "ritase",
+          "volume",
+          "queueLoadS",
+          "loadS",
+          "haulS",
+          "queueDumpS",
+          "dumpS",
+          "returnS",
+          "totalS",
+          "queueHours"
+        ],
+        "type": "object"
+      },
+      "ReportFuelFleetDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fleetId": {
+            "type": "string"
+          },
+          "liter": {
+            "format": "double",
+            "type": "number"
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "materialName": {
+            "type": "string"
+          },
+          "materialUnit": {
+            "type": "string"
+          },
+          "ratio": {
+            "format": "double",
+            "type": "number"
+          },
+          "target": {
+            "format": "double",
+            "type": "number"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "fleetId",
+          "materialCode",
+          "volume",
+          "liter",
+          "materialName",
+          "materialUnit",
+          "ratio",
+          "target"
+        ],
+        "type": "object"
+      },
+      "ReportFuelHourDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "hour": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "idleFuelL": {
+            "format": "double",
+            "type": "number"
+          },
+          "rateLph": {
+            "format": "double",
+            "type": "number"
+          },
+          "usedL": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "hour",
+          "usedL",
+          "rateLph",
+          "idleFuelL"
+        ],
+        "type": "object"
+      },
+      "ReportFuelUnitDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "cls": {
+            "type": "string"
+          },
+          "deviationPct": {
+            "format": "double",
+            "type": "number"
+          },
+          "engineH": {
+            "format": "double",
+            "type": "number"
+          },
+          "idleFuelL": {
+            "format": "double",
+            "type": "number"
+          },
+          "idleH": {
+            "format": "double",
+            "type": "number"
+          },
+          "inL": {
+            "format": "double",
+            "type": "number"
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "outL": {
+            "format": "double",
+            "type": "number"
+          },
+          "rateLph": {
+            "format": "double",
+            "type": "number"
+          },
+          "standardLph": {
+            "format": "double",
+            "type": "number"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "usedL": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "unitId",
+          "cls",
+          "modelId",
+          "inL",
+          "outL",
+          "usedL",
+          "engineH",
+          "idleH",
+          "idleFuelL",
+          "standardLph",
+          "rateLph",
+          "deviationPct"
+        ],
+        "type": "object"
+      },
+      "ReportOperatorSafetyDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "crew": {
+            "type": "string"
+          },
+          "critical": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "major": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "minor": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "operatorId": {
+            "type": "string"
+          },
+          "per100h": {
+            "format": "double",
+            "type": "number"
+          },
+          "score": {
+            "format": "double",
+            "type": "number"
+          },
+          "workH": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "operatorId",
+          "name",
+          "crew",
+          "minor",
+          "major",
+          "critical",
+          "workH",
+          "score",
+          "per100h"
+        ],
+        "type": "object"
+      },
+      "ReportOverspeedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "durationS": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "handledBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "locationLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxSpeedKmh": {
+            "format": "double",
+            "type": "number"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operatorId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operatorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "type": "string"
+          },
+          "speedLimitKmh": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": "integer"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "operatorId",
+          "operatorName",
+          "startedAt",
+          "durationS",
+          "maxSpeedKmh",
+          "speedLimitKmh",
+          "severity",
+          "locationLabel",
+          "lon",
+          "lat",
+          "status",
+          "notes",
+          "handledBy"
+        ],
+        "type": "object"
+      },
+      "ReportPeriodDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "preset": {
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "from",
+          "to",
+          "preset"
+        ],
+        "type": "object"
+      },
+      "ReportRefuelDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "consumedSincePrevL": {
+            "format": "double",
+            "type": "number"
+          },
+          "deviationPct": {
+            "format": "double",
+            "type": "number"
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "fuelman": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hm": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "liters": {
+            "format": "double",
+            "type": "number"
+          },
+          "source": {
+            "type": "string"
+          },
+          "ts": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "ts",
+          "liters",
+          "hm",
+          "consumedSincePrevL",
+          "deviationPct",
+          "source",
+          "fuelman",
+          "flagged"
+        ],
+        "type": "object"
+      },
+      "ReportSeverityCountsDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "critical": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "major": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "minor": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minor",
+          "major",
+          "critical"
+        ],
+        "type": "object"
+      },
+      "ReportSuspectDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "dumpEndAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "payload": {
+            "format": "double",
+            "type": "number"
+          },
+          "suspectReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "dumpEndAt",
+          "suspectReason",
+          "fleetId",
+          "payload"
+        ],
+        "type": "object"
+      },
+      "ReportUnitCycleDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "avgCycleS": {
+            "format": "double",
+            "type": "number"
+          },
+          "avgPayload": {
+            "format": "double",
+            "type": "number"
+          },
+          "avgQueueS": {
+            "format": "double",
+            "type": "number"
+          },
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loaderUnitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "operatorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ritPerHour": {
+            "format": "double",
+            "type": "number"
+          },
+          "ritase": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          },
+          "workH": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "unitId",
+          "operatorName",
+          "fleetId",
+          "loaderUnitId",
+          "materialCode",
+          "ritase",
+          "volume",
+          "avgPayload",
+          "avgCycleS",
+          "avgQueueS",
+          "workH",
+          "ritPerHour"
+        ],
+        "type": "object"
+      },
+      "ReportUnitCycleItemDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "dumpEndAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "dumpS": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "haulS": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "loadS": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "loaderUnitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payload": {
+            "format": "double",
+            "type": "number"
+          },
+          "payloadSource": {
+            "type": "string"
+          },
+          "queueLoadS": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "returnS": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "suspectReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "totalS": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "dumpEndAt",
+          "fleetId",
+          "loaderUnitId",
+          "payload",
+          "payloadSource",
+          "queueLoadS",
+          "loadS",
+          "haulS",
+          "dumpS",
+          "returnS",
+          "totalS",
+          "status",
+          "suspectReason",
+          "source"
+        ],
+        "type": "object"
+      },
+      "ReportZoneViolationDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "locationLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "title",
+          "locationLabel",
+          "createdAt",
+          "status"
         ],
         "type": "object"
       },
@@ -1090,6 +2249,74 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/RosterDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "SafetyDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/ReportSeverityCountsDTO"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ReportOverspeedDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "fatigue": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFatigueDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "operators": {
+            "items": {
+              "$ref": "#/components/schemas/ReportOperatorSafetyDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/ReportPeriodDTO"
+          },
+          "violations": {
+            "items": {
+              "$ref": "#/components/schemas/ReportZoneViolationDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "events",
+          "operators",
+          "violations",
+          "fatigue",
+          "counts"
+        ],
+        "type": "object"
+      },
+      "SafetyOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SafetyDTO"
           }
         },
         "required": [
@@ -2440,6 +3667,24 @@
         ],
         "type": "object"
       },
+      "UnitCyclesOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ReportUnitCycleItemDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "UnitsOutputBody": {
         "additionalProperties": true,
         "properties": {
@@ -2750,6 +3995,265 @@
         ]
       }
     },
+    "/api/breakdowns/stats": {
+      "get": {
+        "operationId": "report-breakdown-stats",
+        "parameters": [
+          {
+            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreakdownStatsOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Breakdowns per category, MTTR, MTBF and PA per unit of a period",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/fuel": {
+      "get": {
+        "operationId": "report-fuel",
+        "parameters": [
+          {
+            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuelOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Fuel per unit, per fleet and the refuel events of a period",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/fuel/units/{id}/hourly": {
+      "get": {
+        "operationId": "report-fuel-unit-hourly",
+        "parameters": [
+          {
+            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unit code, for example DT-101.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Unit code, for example DT-101.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuelHourlyOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Fuel per hour of one unit in a period",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "health",
@@ -2805,6 +4309,338 @@
         "summary": "Health check for Docker and monitoring",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/production": {
+      "get": {
+        "operationId": "report-production",
+        "parameters": [
+          {
+            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Production per unit, fleet, day, excavator and the suspect cycles of a period",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/production/cycles": {
+      "get": {
+        "operationId": "report-unit-cycles",
+        "parameters": [
+          {
+            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unit code (required), for example DT-101.",
+            "explode": false,
+            "in": "query",
+            "name": "unit",
+            "schema": {
+              "description": "Unit code (required), for example DT-101.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitCyclesOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "The latest cycles of one unit in a period",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/safety": {
+      "get": {
+        "operationId": "report-safety",
+        "parameters": [
+          {
+            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Overspeed events, operator safety scores, zone violations and fatigue of a period",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/safety/overspeed/{id}": {
+      "patch": {
+        "operationId": "report-overspeed-patch",
+        "parameters": [
+          {
+            "description": "Overspeed event id (a positive integer).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Overspeed event id (a positive integer).",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverspeedPatchBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverspeedPatchOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Mark an overspeed event as acknowledged, coached or closed",
+        "tags": [
+          "reports"
         ]
       }
     },

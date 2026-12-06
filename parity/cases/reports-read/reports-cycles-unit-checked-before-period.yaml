@@ -1,0 +1,7 @@
+name: reports-cycles-unit-checked-before-period
+role: dispatcher
+# both are wrong: the unit message wins (unitCyclesController parses the unit before the period)
+method: GET
+path: /api/production/cycles
+query: { unit: dt-101, period: bogus }
+expect_status: 400

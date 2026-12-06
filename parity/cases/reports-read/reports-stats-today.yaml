@@ -1,0 +1,6 @@
+name: reports-stats-today
+role: dispatcher
+method: GET
+path: /api/breakdowns/stats
+query: { period: today }
+expect_status: 200

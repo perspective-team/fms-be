@@ -1,0 +1,6 @@
+name: reports-cycles-shift
+role: dispatcher
+method: GET
+path: /api/production/cycles
+query: { unit: DT-102, period: shift }
+expect_status: 200

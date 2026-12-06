@@ -1,0 +1,5 @@
+name: reports-fuel-no-session
+role: none
+method: GET
+path: /api/fuel
+expect_status: 401

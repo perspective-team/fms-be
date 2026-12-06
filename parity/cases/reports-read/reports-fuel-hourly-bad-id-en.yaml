@@ -1,0 +1,7 @@
+name: reports-fuel-hourly-bad-id-en
+role: dispatcher
+method: GET
+path: /api/fuel/units/DT101/hourly
+headers:
+  Cookie: fms_lang=en
+expect_status: 400
