@@ -1,0 +1,13 @@
+name: dispatch-fleet-activate-skipped
+role: dispatcher
+# a truck the order is refused for is skipped with its reason and the fleet is switched on anyway: DT-999 is not live
+# (404), EX-01 is a loader (400)
+steps:
+  - method: POST
+    path: /api/fleets/F5/activate
+    body: { unitIds: [DT-999, EX-01] }
+    expect_status: 200
+  - method: POST
+    path: /api/fleets/F5/deactivate
+    expect_status: 200
+tables: [fleet, dispatch_order]

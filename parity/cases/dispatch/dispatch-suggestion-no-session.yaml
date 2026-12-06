@@ -1,0 +1,5 @@
+name: dispatch-suggestion-no-session
+role: none
+method: POST
+path: /api/dispatch/suggestions/9101/approve
+expect_status: 401

@@ -1,0 +1,5 @@
+name: dispatch-fleet-action-fleet-unknown
+role: dispatcher
+method: POST
+path: /api/fleets/F9/activate
+expect_status: 404

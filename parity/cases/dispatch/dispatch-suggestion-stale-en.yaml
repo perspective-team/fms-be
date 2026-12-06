@@ -1,0 +1,20 @@
+name: dispatch-suggestion-stale-en
+role: dispatcher
+# 9103 was approved already, 9104 is expired: both are not open, so approve and reject say 409
+setup_sql:
+  - "DELETE FROM dispatch_suggestion WHERE id IN (9103, 9104)"
+  - "INSERT INTO dispatch_suggestion (id, created_at, from_fleet_id, to_fleet_id, unit_ids, reason, expected, status) OVERRIDING SYSTEM VALUE VALUES (9103, '2026-12-03T01:32:00Z', 'F2', 'F4', '{DT-214}', 'Uji parity', '{}', 'approved'), (9104, '2026-12-03T01:33:00Z', 'F2', 'F4', '{DT-214}', 'Uji parity', '{}', 'expired')"
+steps:
+  - method: POST
+    path: /api/dispatch/suggestions/9103/approve
+    headers: { Cookie: fms_lang=en }
+    expect_status: 409
+  - method: POST
+    path: /api/dispatch/suggestions/9104/reject
+    headers: { Cookie: fms_lang=en }
+    expect_status: 409
+  - method: POST
+    path: /api/dispatch/suggestions/987654/approve
+    headers: { Cookie: fms_lang=en }
+    expect_status: 409
+tables: [dispatch_suggestion, dispatch_order]

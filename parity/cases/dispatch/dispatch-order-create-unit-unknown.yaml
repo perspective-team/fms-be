@@ -1,0 +1,7 @@
+name: dispatch-order-create-unit-unknown
+role: dispatcher
+# valid code, not in the live snapshot
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-999, kind: standby }
+expect_status: 404

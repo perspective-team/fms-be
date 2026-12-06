@@ -1,0 +1,8 @@
+name: dispatch-order-create-bad-fleet-missing-en
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+headers:
+  Cookie: fms_lang=en
+body: { unitId: DT-214, kind: assign_fleet }
+expect_status: 400

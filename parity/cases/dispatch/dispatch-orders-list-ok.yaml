@@ -1,0 +1,6 @@
+name: dispatch-orders-list-ok
+role: dispatcher
+# the old route file gives GET /api/dispatch/orders the board controller: same body as the board
+method: GET
+path: /api/dispatch/orders
+expect_status: 200

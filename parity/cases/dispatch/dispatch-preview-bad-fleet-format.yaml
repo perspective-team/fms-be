@@ -1,0 +1,8 @@
+name: dispatch-preview-bad-fleet-format
+role: dispatcher
+method: GET
+path: /api/dispatch/preview
+query:
+  unit: DT-101
+  fleet: X1
+expect_status: 400

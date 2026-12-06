@@ -1,0 +1,7 @@
+name: dispatch-fleet-action-bad-fleet-id-en
+role: dispatcher
+method: POST
+path: /api/fleets/F1234/deactivate
+headers:
+  Cookie: fms_lang=en
+expect_status: 400

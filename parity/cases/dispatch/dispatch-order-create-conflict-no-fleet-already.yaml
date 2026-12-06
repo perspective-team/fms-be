@@ -1,0 +1,8 @@
+name: dispatch-order-create-conflict-no-fleet-already
+role: dispatcher
+# `fleetId: null` takes a truck out of its fleet; DT-306 has none, so the old `same` check says it is already there
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-306, kind: assign_fleet, fleetId: null }
+expect_status: 409
+tables: [dispatch_order]

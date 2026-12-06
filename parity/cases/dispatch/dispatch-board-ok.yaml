@@ -1,0 +1,6 @@
+name: dispatch-board-ok
+role: dispatcher
+# runs before every case that creates orders or suggestions, so the board shows the seeded state
+method: GET
+path: /api/dispatch/board
+expect_status: 200

@@ -1,0 +1,13 @@
+name: dispatch-order-create-standby-ok
+role: dispatcher
+# DT-214 is parked without a fleet and no other case directory reads its orders. The worker is not running, so the order
+# stays "sent" and the board lists it.
+steps:
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-214, kind: standby, reasonCode: S06, note: "  Parkir dulu  " }
+    expect_status: 201
+  - method: GET
+    path: /api/dispatch/board
+    expect_status: 200
+tables: [dispatch_order]

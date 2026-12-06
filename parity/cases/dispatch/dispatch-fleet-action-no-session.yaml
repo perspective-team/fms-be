@@ -1,0 +1,5 @@
+name: dispatch-fleet-action-no-session
+role: none
+method: POST
+path: /api/fleets/F5/activate
+expect_status: 401

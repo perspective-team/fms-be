@@ -1,0 +1,7 @@
+name: dispatch-order-create-route-unknown
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-214, kind: follow_route, routeId: R-X-99 }
+expect_status: 404
+tables: [dispatch_order]
