@@ -118,12 +118,12 @@
         },
         "type": "object"
       },
-      "BoardDTO": {
+      "BreakdownBoardDTO": {
         "additionalProperties": true,
         "properties": {
           "categories": {
             "items": {
-              "$ref": "#/components/schemas/CategoryDTO"
+              "$ref": "#/components/schemas/BreakdownCategoryDTO"
             },
             "type": [
               "array",
@@ -151,11 +151,46 @@
         ],
         "type": "object"
       },
-      "BoardOutputBody": {
+      "BreakdownBoardOutputBody": {
         "additionalProperties": true,
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/BoardDTO"
+            "$ref": "#/components/schemas/BreakdownBoardDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "BreakdownCategoryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "icon"
+        ],
+        "type": "object"
+      },
+      "BreakdownCreateOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BreakdownDTO"
           }
         },
         "required": [
@@ -354,6 +389,85 @@
         ],
         "type": "object"
       },
+      "BreakdownSuggestionDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "assignee": {
+            "type": "string"
+          },
+          "distanceM": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "assignee",
+          "distanceM"
+        ],
+        "type": "object"
+      },
+      "BreakdownSuggestionOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BreakdownSuggestionDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "BreakdownUpdateOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BreakdownUpdateResultDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "BreakdownUpdateResultDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "categoryCode": {
+            "type": "string"
+          },
+          "hmAtReport": {
+            "format": "double",
+            "type": "number"
+          },
+          "hmAtResolve": {
+            "format": "double",
+            "type": "number"
+          },
+          "hmSource": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "readyEtaAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "hmAtReport",
+          "hmAtResolve",
+          "hmSource"
+        ],
+        "type": "object"
+      },
       "Category": {
         "additionalProperties": true,
         "properties": {
@@ -371,41 +485,6 @@
           "code",
           "name",
           "icon"
-        ],
-        "type": "object"
-      },
-      "CategoryDTO": {
-        "additionalProperties": true,
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "icon": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "name",
-          "icon"
-        ],
-        "type": "object"
-      },
-      "CreateOutputBody": {
-        "additionalProperties": true,
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/BreakdownDTO"
-          }
-        },
-        "required": [
-          "data"
         ],
         "type": "object"
       },
@@ -2245,35 +2324,6 @@
         ],
         "type": "object"
       },
-      "SuggestionDTO": {
-        "additionalProperties": true,
-        "properties": {
-          "assignee": {
-            "type": "string"
-          },
-          "distanceM": {
-            "format": "double",
-            "type": "number"
-          }
-        },
-        "required": [
-          "assignee",
-          "distanceM"
-        ],
-        "type": "object"
-      },
-      "SuggestionOutputBody": {
-        "additionalProperties": true,
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/SuggestionDTO"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
       "Summary": {
         "additionalProperties": true,
         "properties": {
@@ -2564,56 +2614,6 @@
         },
         "required": [
           "data"
-        ],
-        "type": "object"
-      },
-      "UpdateOutputBody": {
-        "additionalProperties": true,
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/UpdateResult"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
-      "UpdateResult": {
-        "additionalProperties": true,
-        "properties": {
-          "categoryCode": {
-            "type": "string"
-          },
-          "hmAtReport": {
-            "format": "double",
-            "type": "number"
-          },
-          "hmAtResolve": {
-            "format": "double",
-            "type": "number"
-          },
-          "hmSource": {
-            "type": "string"
-          },
-          "id": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "readyEtaAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "status",
-          "hmAtReport",
-          "hmAtResolve",
-          "hmSource"
         ],
         "type": "object"
       },
@@ -2917,7 +2917,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BoardOutputBody"
+                  "$ref": "#/components/schemas/BreakdownBoardOutputBody"
                 }
               }
             },
@@ -2978,7 +2978,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateOutputBody"
+                  "$ref": "#/components/schemas/BreakdownCreateOutputBody"
                 }
               }
             },
@@ -3052,7 +3052,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UpdateOutputBody"
+                  "$ref": "#/components/schemas/BreakdownUpdateOutputBody"
                 }
               }
             },
@@ -3115,7 +3115,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuggestionOutputBody"
+                  "$ref": "#/components/schemas/BreakdownSuggestionOutputBody"
                 }
               }
             },

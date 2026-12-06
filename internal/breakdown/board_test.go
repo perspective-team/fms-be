@@ -139,7 +139,7 @@ func (e *boardEnv) alertFor(t *testing.T, unit string, id int64) int64 {
 	return alertID
 }
 
-func (e *boardEnv) must(t *testing.T, id int64, in UpdateInput, actor string) UpdateResult {
+func (e *boardEnv) must(t *testing.T, id int64, in UpdateInput, actor string) BreakdownUpdateResultDTO {
 	t.Helper()
 	r, err := e.svc.Update(t.Context(), id, in, actor)
 	if err != nil {
@@ -365,6 +365,16 @@ func TestSetHMCorrection(t *testing.T) {
 func TestStageRace(t *testing.T) {
 	e := newBoardEnv(t)
 	id := e.seed(t, unitD, "B01", "acknowledged", "geom=ST_SetSRID(ST_MakePoint(117.1, -0.5), 4326)")
+	// Hold the row lock until both updates have read the row and wait on their write: without this one update could finish
+	// before the other reads, and both would be allowed (a replacement).
+	lock, err := e.pool.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = lock.Rollback(context.WithoutCancel(t.Context())) }()
+	if _, err := lock.Exec(t.Context(), `SELECT id FROM breakdown WHERE id = $1 FOR UPDATE`, id); err != nil {
+		t.Fatal(err)
+	}
 	var wg sync.WaitGroup
 	errs := make([]error, 2)
 	for i, who := range []struct{ assignee, actor string }{{"LV-01", actorMaint}, {"LV-02", actorDisp}} {
@@ -373,6 +383,23 @@ func TestStageRace(t *testing.T) {
 			defer wg.Done()
 			_, errs[i] = e.svc.Update(t.Context(), id, UpdateInput{Action: ActionDispatch, Assignee: who.assignee}, who.actor)
 		}()
+	}
+	waiting := func() int {
+		var n int
+		err := e.pool.QueryRow(t.Context(), `SELECT count(*) FROM pg_stat_activity
+		  WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%UPDATE breakdown SET%'`).Scan(&n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	for deadline := time.Now().Add(10 * time.Second); waiting() < 2; time.Sleep(20 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the two updates never waited on the row lock")
+		}
+	}
+	if err := lock.Commit(t.Context()); err != nil {
+		t.Fatal(err)
 	}
 	wg.Wait()
 	var lost error
@@ -693,7 +720,7 @@ func TestBoard(t *testing.T) {
 
 func TestBoardTypesCheck(t *testing.T) {
 	for _, v := range []any{
-		BoardDTO{}, UpdateResult{}, SuggestionDTO{}, uiStage{}, uiKind{}, simGoToNode{}, simGoToPoint{}, simRepairCmd{}, etaAudit{}, hmAudit{},
+		BreakdownBoardDTO{}, BreakdownUpdateResultDTO{}, BreakdownSuggestionDTO{}, uiStage{}, uiKind{}, simGoToNode{}, simGoToPoint{}, simRepairCmd{}, etaAudit{}, hmAudit{},
 	} {
 		jsjson.CheckType(t, reflect.TypeOf(v))
 	}

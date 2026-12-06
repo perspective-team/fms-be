@@ -79,25 +79,25 @@ func (s *Service) List(ctx context.Context, f ListFilter) ([]BreakdownDTO, error
 	return listBoard(ctx, s.pool, f.Since)
 }
 
-// BoardDTO is `board()`: `{ items, categories, now }`.
-type BoardDTO struct {
-	Items      []BreakdownDTO `json:"items"`
-	Categories []CategoryDTO  `json:"categories"`
-	Now        jsjson.Time    `json:"now"`
+// BreakdownBoardDTO is `board()`: `{ items, categories, now }`.
+type BreakdownBoardDTO struct {
+	Items      []BreakdownDTO         `json:"items"`
+	Categories []BreakdownCategoryDTO `json:"categories"`
+	Now        jsjson.Time            `json:"now"`
 }
 
 // Board is board(): the breakdowns of the last 24 hours with the category list and the site's now.
-func (s *Service) Board(ctx context.Context) (BoardDTO, error) {
+func (s *Service) Board(ctx context.Context) (BreakdownBoardDTO, error) {
 	now := siteclock.Now(ctx, s.rdb)
 	items, err := s.List(ctx, ListFilter{Since: now.Add(-boardWindow)})
 	if err != nil {
-		return BoardDTO{}, err
+		return BreakdownBoardDTO{}, err
 	}
 	cats, err := categories(ctx, s.pool)
 	if err != nil {
-		return BoardDTO{}, err
+		return BreakdownBoardDTO{}, err
 	}
-	return BoardDTO{Items: items, Categories: cats, Now: jsjson.Time(now)}, nil
+	return BreakdownBoardDTO{Items: items, Categories: cats, Now: jsjson.Time(now)}, nil
 }
 
 // OptNum is a JSON number that can be missing, null or set: the old `number | null | undefined` of hmAtResolve.
@@ -118,21 +118,21 @@ type UpdateInput struct {
 	HMAtResolve  OptNum
 }
 
-// HMResult is what set_hm adds to the result: the values as sent (not rounded to the column).
-type HMResult struct {
+// BreakdownHMResult is what set_hm adds to the result: the values as sent (not rounded to the column).
+type BreakdownHMResult struct {
 	HMAtReport  *jsjson.Num `json:"hmAtReport"`
 	HMAtResolve *jsjson.Num `json:"hmAtResolve"`
 	HMSource    string      `json:"hmSource"`
 }
 
-// UpdateResult is what update returns: `{ id, status }`, plus categoryCode (set_category), readyEtaAt (set_eta) or the
+// BreakdownUpdateResultDTO is what update returns: `{ id, status }`, plus categoryCode (set_category), readyEtaAt (set_eta) or the
 // HM values (set_hm). The fields are in the order of the old objects.
-type UpdateResult struct {
+type BreakdownUpdateResultDTO struct {
 	ID           int64        `json:"id"`
 	Status       string       `json:"status"`
 	CategoryCode *string      `json:"categoryCode,omitempty"`
 	ReadyEtaAt   *jsjson.Time `json:"readyEtaAt,omitempty"`
-	*HMResult
+	*BreakdownHMResult
 }
 
 // uiStage is the data of the breakdown_updated event of a stage change; uiKind the one of an edit that keeps the stage
@@ -171,13 +171,13 @@ type (
 
 // Update is update(id, input, actor): the dispatcher or mechanic moves a breakdown along its stages, sets the ready
 // estimate, the category or the HM. ErrNotFound becomes the 404, a stage that is wrong or already taken the 409.
-func (s *Service) Update(ctx context.Context, id int64, in UpdateInput, actor string) (UpdateResult, error) {
+func (s *Service) Update(ctx context.Context, id int64, in UpdateInput, actor string) (BreakdownUpdateResultDTO, error) {
 	b, err := get(ctx, s.pool, id)
 	if errors.Is(err, ErrNotFound) {
-		return UpdateResult{}, apperr.NotFound(ctx, "Breakdown")
+		return BreakdownUpdateResultDTO{}, apperr.NotFound(ctx, "Breakdown")
 	}
 	if err != nil {
-		return UpdateResult{}, err
+		return BreakdownUpdateResultDTO{}, err
 	}
 	switch in.Action {
 	case ActionSetCategory:
@@ -186,7 +186,7 @@ func (s *Service) Update(ctx context.Context, id int64, in UpdateInput, actor st
 		return s.setHM(ctx, b, in, actor)
 	}
 	if b.Status == statusResolved {
-		return UpdateResult{}, apperr.Conflict(i18n.Tr(ctx, "Breakdown ini sudah selesai."))
+		return BreakdownUpdateResultDTO{}, apperr.Conflict(i18n.Tr(ctx, "Breakdown ini sudah selesai."))
 	}
 	at := siteclock.Now(ctx, s.rdb)
 	if in.Action == ActionSetETA {
@@ -195,15 +195,15 @@ func (s *Service) Update(ctx context.Context, id int64, in UpdateInput, actor st
 	next := nextStage(in.Action)
 	reassignFrom, err := checkStage(ctx, b, in, next)
 	if err != nil {
-		return UpdateResult{}, err
+		return BreakdownUpdateResultDTO{}, err
 	}
 	if next == statusResolved {
 		return s.resolve(ctx, b, at, actor)
 	}
 	if err := s.advance(ctx, b, in, next, reassignFrom, at, actor); err != nil {
-		return UpdateResult{}, err
+		return BreakdownUpdateResultDTO{}, err
 	}
-	return UpdateResult{ID: id, Status: next}, nil
+	return BreakdownUpdateResultDTO{ID: id, Status: next}, nil
 }
 
 // checkStage refuses a move the breakdown cannot make (409): no replacement during the repair, no step back, not the
@@ -249,12 +249,12 @@ func nextStage(action string) string {
 // resolve ends the unit's tablet sessions first (the operator logs in again with a P2H after the repair; it must happen
 // before the event, the worker reads the session status), then tells the worker, which closes the breakdown and its
 // alert, and the simulator, which moves the unit again. The row itself is closed by the worker, not here.
-func (s *Service) resolve(ctx context.Context, b BreakdownDTO, at time.Time, actor string) (UpdateResult, error) {
+func (s *Service) resolve(ctx context.Context, b BreakdownDTO, at time.Time, actor string) (BreakdownUpdateResultDTO, error) {
 	if s.endSessions == nil {
-		return UpdateResult{}, errors.New("breakdown: resolve needs WithEndSessions")
+		return BreakdownUpdateResultDTO{}, errors.New("breakdown: resolve needs WithEndSessions")
 	}
 	if _, err := s.endSessions(ctx, b.UnitID, at, actor); err != nil {
-		return UpdateResult{}, fmt.Errorf("breakdown: end sessions of %s: %w", b.UnitID, err)
+		return BreakdownUpdateResultDTO{}, fmt.Errorf("breakdown: end sessions of %s: %w", b.UnitID, err)
 	}
 	id := b.ID
 	ev := realtime.OpsBreakdownUpdated{
@@ -262,17 +262,17 @@ func (s *Service) resolve(ctx context.Context, b BreakdownDTO, at time.Time, act
 		UnitID:  b.UnitID, BreakdownID: &id, Status: statusResolved,
 	}
 	if err := s.ops(ctx, ev); err != nil {
-		return UpdateResult{}, err
+		return BreakdownUpdateResultDTO{}, err
 	}
 	if err := s.sim(ctx, simRepairCmd{Cmd: simRepair, UnitID: b.UnitID}); err != nil {
-		return UpdateResult{}, err
+		return BreakdownUpdateResultDTO{}, err
 	}
 	if b.AssignedTo != nil && lightVehicleRe.MatchString(*b.AssignedTo) {
 		if err := s.sim(ctx, simGoToNode{Cmd: simGoTo, UnitID: *b.AssignedTo, NodeID: workshopNode, OnArrive: onArriveStandby}); err != nil {
-			return UpdateResult{}, err
+			return BreakdownUpdateResultDTO{}, err
 		}
 	}
-	return UpdateResult{ID: id, Status: statusResolved}, nil
+	return BreakdownUpdateResultDTO{ID: id, Status: statusResolved}, nil
 }
 
 // advance writes the new stage (first one wins: the loser gets a 409 before any simulator command), sends the mechanic,
@@ -339,47 +339,47 @@ func (s *Service) advanceAlert(ctx context.Context, id int64, in UpdateInput, re
 
 // setETA saves the ready estimate the dispatcher gives after the mechanic's report (setEta, service :186). The stage
 // does not change; the other control rooms see it through breakdown_updated without `status`.
-func (s *Service) setETA(ctx context.Context, b BreakdownDTO, eta time.Time, actor string, at time.Time) (UpdateResult, error) {
+func (s *Service) setETA(ctx context.Context, b BreakdownDTO, eta time.Time, actor string, at time.Time) (BreakdownUpdateResultDTO, error) {
 	switch {
 	case eta.UnixMilli() <= at.UnixMilli():
-		return UpdateResult{}, apperr.BadRequest(i18n.Tr(ctx, "Estimasi ready harus setelah jam sekarang. Pilih jam lain."))
+		return BreakdownUpdateResultDTO{}, apperr.BadRequest(i18n.Tr(ctx, "Estimasi ready harus setelah jam sekarang. Pilih jam lain."))
 	case eta.UnixMilli()-at.UnixMilli() > maxETA.Milliseconds():
-		return UpdateResult{}, apperr.BadRequest(i18n.Tr(ctx, "Estimasi ready paling lama 7 hari dari sekarang."))
+		return BreakdownUpdateResultDTO{}, apperr.BadRequest(i18n.Tr(ctx, "Estimasi ready paling lama 7 hari dari sekarang."))
 	}
 	if err := setReadyEta(ctx, s.pool, b.ID, eta, actor, at); err != nil {
-		return UpdateResult{}, err
+		return BreakdownUpdateResultDTO{}, err
 	}
 	if err := s.ui(ctx, uiBreakdownUpdate, uiKind{ID: b.ID, UnitID: b.UnitID, Kind: kindETA}, b.UnitID); err != nil {
-		return UpdateResult{}, err
+		return BreakdownUpdateResultDTO{}, err
 	}
 	t := jsjson.Time(eta)
-	return UpdateResult{ID: b.ID, Status: b.Status, ReadyEtaAt: &t}, nil
+	return BreakdownUpdateResultDTO{ID: b.ID, Status: b.Status, ReadyEtaAt: &t}, nil
 }
 
 // setCategory picks or corrects the category (setCategory, service :210): reports from the tablet arrive as B09, and a
 // correction after the repair keeps the pareto per category right.
-func (s *Service) setCategory(ctx context.Context, b BreakdownDTO, code string) (UpdateResult, error) {
+func (s *Service) setCategory(ctx context.Context, b BreakdownDTO, code string) (BreakdownUpdateResultDTO, error) {
 	known, err := categoryExists(ctx, s.pool, code)
 	if err != nil {
-		return UpdateResult{}, err
+		return BreakdownUpdateResultDTO{}, err
 	}
 	if !known {
-		return UpdateResult{}, apperr.BadRequest(i18n.Tr(ctx, "Kategori breakdown tidak dikenal."))
+		return BreakdownUpdateResultDTO{}, apperr.BadRequest(i18n.Tr(ctx, "Kategori breakdown tidak dikenal."))
 	}
 	if err := setCategoryCode(ctx, s.pool, b.ID, code); err != nil {
-		return UpdateResult{}, err
+		return BreakdownUpdateResultDTO{}, err
 	}
 	if err := s.ui(ctx, uiBreakdownUpdate, uiKind{ID: b.ID, UnitID: b.UnitID, Kind: kindCategory}, b.UnitID); err != nil {
-		return UpdateResult{}, err
+		return BreakdownUpdateResultDTO{}, err
 	}
-	return UpdateResult{ID: b.ID, Status: b.Status, CategoryCode: &code}, nil
+	return BreakdownUpdateResultDTO{ID: b.ID, Status: b.Status, CategoryCode: &code}, nil
 }
 
 // setHM fills or corrects the HM by hand (setHm, service :229). The resolve HM only after the breakdown is resolved (until
 // then the worker fills it from telemetry), and never below the report HM.
-func (s *Service) setHM(ctx context.Context, b BreakdownDTO, in UpdateInput, actor string) (UpdateResult, error) {
+func (s *Service) setHM(ctx context.Context, b BreakdownDTO, in UpdateInput, actor string) (BreakdownUpdateResultDTO, error) {
 	if in.HMAtResolve.Val != nil && b.Status != statusResolved {
-		return UpdateResult{}, apperr.BadRequest(i18n.Tr(ctx, "HM selesai bisa diisi setelah breakdown diselesaikan."))
+		return BreakdownUpdateResultDTO{}, apperr.BadRequest(i18n.Tr(ctx, "HM selesai bisa diisi setelah breakdown diselesaikan."))
 	}
 	var end *float64
 	switch {
@@ -390,29 +390,29 @@ func (s *Service) setHM(ctx context.Context, b BreakdownDTO, in UpdateInput, act
 		end = &v
 	}
 	if in.HMAtReport != nil && end != nil && *end < *in.HMAtReport {
-		return UpdateResult{}, apperr.BadRequest(i18n.Tr(ctx, "HM selesai tidak boleh lebih kecil dari HM lapor. Periksa lagi angkanya."))
+		return BreakdownUpdateResultDTO{}, apperr.BadRequest(i18n.Tr(ctx, "HM selesai tidak boleh lebih kecil dari HM lapor. Periksa lagi angkanya."))
 	}
 	edit := hmEdit{Report: in.HMAtReport, ResolveSet: in.HMAtResolve.Set, Resolve: in.HMAtResolve.Val}
 	if err := setHmManual(ctx, s.pool, b.ID, edit, actor, siteclock.Now(ctx, s.rdb)); err != nil {
-		return UpdateResult{}, err
+		return BreakdownUpdateResultDTO{}, err
 	}
 	if err := s.ui(ctx, uiBreakdownUpdate, uiKind{ID: b.ID, UnitID: b.UnitID, Kind: kindHM}, b.UnitID); err != nil {
-		return UpdateResult{}, err
+		return BreakdownUpdateResultDTO{}, err
 	}
-	return UpdateResult{ID: b.ID, Status: b.Status, HMResult: &HMResult{
+	return BreakdownUpdateResultDTO{ID: b.ID, Status: b.Status, BreakdownHMResult: &BreakdownHMResult{
 		HMAtReport: numPtr(in.HMAtReport), HMAtResolve: numPtr(end), HMSource: hmSourceManual,
 	}}, nil
 }
 
-// SuggestionDTO is `{ assignee, distanceM }`: the light vehicle to send and how far it is (null: its position is unknown).
-type SuggestionDTO struct {
+// BreakdownSuggestionDTO is `{ assignee, distanceM }`: the light vehicle to send and how far it is (null: its position is unknown).
+type BreakdownSuggestionDTO struct {
 	Assignee  string      `json:"assignee"`
 	DistanceM *jsjson.Num `json:"distanceM"`
 }
 
 // Suggestion is mechanicSuggestion(id): the nearest mechanic vehicle, which is always LV-02. nil (the route answers
 // `data: null`) when the breakdown does not exist or has no position.
-func (s *Service) Suggestion(ctx context.Context, id int64) (*SuggestionDTO, error) {
+func (s *Service) Suggestion(ctx context.Context, id int64) (*BreakdownSuggestionDTO, error) {
 	b, err := get(ctx, s.pool, id)
 	if errors.Is(err, ErrNotFound) {
 		return nil, nil
@@ -428,7 +428,7 @@ func (s *Service) Suggestion(ctx context.Context, id int64) (*SuggestionDTO, err
 		return nil, err
 	}
 	if lv == nil {
-		return &SuggestionDTO{Assignee: suggestionAssignee}, nil
+		return &BreakdownSuggestionDTO{Assignee: suggestionAssignee}, nil
 	}
 	// a position without lon or lat is undefined in the old code: NaN, which rounds to NaN and is null in JSON
 	lon, lat := math.NaN(), math.NaN()
@@ -440,7 +440,7 @@ func (s *Service) Suggestion(ctx context.Context, id int64) (*SuggestionDTO, err
 	}
 	d := jsmath.Hypot(float64((lon-float64(*b.Lon))*metersPerLonDeg), float64((lat-float64(*b.Lat))*metersPerLatDeg))
 	n := jsjson.Num(jsmath.Round(d))
-	return &SuggestionDTO{Assignee: suggestionAssignee, DistanceM: &n}, nil
+	return &BreakdownSuggestionDTO{Assignee: suggestionAssignee, DistanceM: &n}, nil
 }
 
 // Publishing helpers: each call has its own timeout (the old code had none) and wraps the cause.

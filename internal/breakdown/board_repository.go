@@ -20,24 +20,24 @@ const (
 	auditHM  = "breakdown.hm"
 )
 
-// CategoryDTO is one `{ code, name, icon }` of the board's category list.
-type CategoryDTO struct {
+// BreakdownCategoryDTO is one `{ code, name, icon }` of the board's category list.
+type BreakdownCategoryDTO struct {
 	Code string  `json:"code"`
 	Name string  `json:"name"`
 	Icon *string `json:"icon"`
 }
 
 // categories is categories() (repository :155).
-func categories(ctx context.Context, pool *pgxpool.Pool) ([]CategoryDTO, error) {
+func categories(ctx context.Context, pool *pgxpool.Pool) ([]BreakdownCategoryDTO, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
 	rows, err := dbgen.New(pool).BreakdownBoardCategories(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("breakdown: categories: %w", err)
 	}
-	out := make([]CategoryDTO, len(rows))
+	out := make([]BreakdownCategoryDTO, len(rows))
 	for i, r := range rows {
-		out[i] = CategoryDTO(r)
+		out[i] = BreakdownCategoryDTO(r)
 	}
 	return out, nil
 }

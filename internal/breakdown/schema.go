@@ -266,12 +266,12 @@ func (o object) dateTime(key string) (time.Time, *issue) {
 	return time.Time{}, &bad
 }
 
-// CreateBody is the body of POST /api/breakdowns: a JSON object, checked in Resolve (createBreakdownSchema).
-type CreateBody map[string]any
+// BreakdownCreateBody is the body of POST /api/breakdowns: a JSON object, checked in Resolve (createBreakdownSchema).
+type BreakdownCreateBody map[string]any
 
 // CreateRequest is POST /api/breakdowns. The route runs the access check first, then the body parse, like the old controller.
 type CreateRequest struct {
-	Body CreateBody `doc:"Object with unitId (UNIT_ID_RE), categoryCode (^B\\d{2}$) and optional note (trimmed, at most 500 characters)."`
+	Body BreakdownCreateBody `doc:"Object with unitId (UNIT_ID_RE), categoryCode (^B\\d{2}$) and optional note (trimmed, at most 500 characters)."`
 	in   CreateInput
 }
 
@@ -297,13 +297,13 @@ func (r *CreateRequest) Resolve(ctx huma.Context) []error {
 	return nil
 }
 
-// UpdateBody is the body of PATCH /api/breakdowns/{id}: a JSON object, checked in Resolve (updateBreakdownSchema).
-type UpdateBody map[string]any
+// BreakdownUpdateBody is the body of PATCH /api/breakdowns/{id}: a JSON object, checked in Resolve (updateBreakdownSchema).
+type BreakdownUpdateBody map[string]any
 
 // UpdateRequest is PATCH /api/breakdowns/{id}. The old controller checked access, then the id, then the body.
 type UpdateRequest struct {
-	ID   string      `path:"id" doc:"Breakdown id (a positive integer)."`
-	Body *UpdateBody `doc:"Object with action: acknowledge | dispatch (assignee) | start_repair | resolve (note) | set_eta (etaAt, ISO time with offset) | set_category (categoryCode) | set_hm (hmAtReport, hmAtResolve)."`
+	ID   string               `path:"id" doc:"Breakdown id (a positive integer)."`
+	Body *BreakdownUpdateBody `doc:"Object with action: acknowledge | dispatch (assignee) | start_repair | resolve (note) | set_eta (etaAt, ISO time with offset) | set_category (categoryCode) | set_hm (hmAtReport, hmAtResolve)."`
 
 	id int64
 	in UpdateInput
