@@ -1,0 +1,19 @@
+# Refusals of the operator routes. PAR-9903 has a closed tablet session, so it cannot be deleted (MASTER_IN_USE).
+name: master-operators-guards
+role: admin
+setup_sql:
+  - "INSERT INTO unit (id, model_id, class) VALUES ('PARITY-9', 'HD785-7', 'dump_truck') ON CONFLICT DO NOTHING"
+  - "INSERT INTO operator (id, full_name, crew, role) VALUES ('PAR-9903', 'Parity Tiga', 'A', 'operator') ON CONFLICT DO NOTHING"
+  - "INSERT INTO operator_session (unit_id, operator_id, shift_date, shift_code, login_at, logout_at) SELECT 'PARITY-9', 'PAR-9903', '2026-11-01', 'DS', '2026-11-01T01:00:00Z', '2026-11-01T02:00:00Z' WHERE NOT EXISTS (SELECT 1 FROM operator_session WHERE operator_id = 'PAR-9903')"
+steps:
+  - { method: DELETE, path: /api/master/operators/PAR-9903, expect_status: 409 }
+  - { method: DELETE, path: /api/master/operators/OPR-1001, expect_status: 409 }
+  - method: PATCH
+    path: /api/master/operators/OPR-1001
+    body: { name: Agus, employeeNo: null, crew: A, role: operator, title: null, simperNumber: null, simperPermits: null, simperExpiry: null, isActive: true, pin: null, expectUpdatedAt: "2020-01-01T00:00:00.000Z" }
+    expect_status: 409
+  - method: PATCH
+    path: /api/master/operators/OPR-1001
+    body: { name: Agus, employeeNo: null, crew: A, role: operator, title: null, simperNumber: SIM-1, simperPermits: null, simperExpiry: null, isActive: true, pin: null }
+    expect_status: 400
+tables: [operator, audit_log]

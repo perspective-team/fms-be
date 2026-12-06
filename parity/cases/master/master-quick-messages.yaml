@@ -1,0 +1,26 @@
+# A quick message made, changed and deleted in one case. No table references a quick message, so MASTER_IN_USE is not
+# reachable here. Q01 is a site message: 409 MASTER_BUILT_IN.
+name: master-quick-messages
+role: admin
+steps:
+  - method: POST
+    path: /api/master/quick-messages
+    body: { code: " px01 ", kind: operator_to_dispatcher, text: " Pesan uji ", sort: 90, isActive: true }
+    expect_status: 201
+  - method: POST
+    path: /api/master/quick-messages
+    body: { code: PX01, kind: broadcast, text: Dobel, sort: 91, isActive: true }
+    expect_status: 409
+  - method: PATCH
+    path: /api/master/quick-messages/px01
+    body: { kind: broadcast, text: Pesan uji ubah, sort: 92, isActive: false }
+    expect_status: 200
+  - method: PATCH
+    path: /api/master/quick-messages/PX09
+    body: { kind: broadcast, text: Tidak ada, sort: 1, isActive: true }
+    expect_status: 404
+  - { method: GET, path: /api/master/quick-messages, expect_status: 200 }
+  - { method: DELETE, path: /api/master/quick-messages/PX01, expect_status: 200 }
+  - { method: DELETE, path: /api/master/quick-messages/PX01, expect_status: 404 }
+  - { method: DELETE, path: /api/master/quick-messages/Q01, expect_status: 409 }
+tables: [quick_message, audit_log]

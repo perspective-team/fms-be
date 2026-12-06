@@ -13,3 +13,13 @@ app_user:
 dispatch_order:
   - column: created_at
     reason: filled by now(), the database wall clock at the moment of the call
+unit:
+  - column: created_at
+    reason: filled by now(), the database wall clock when the row was seeded or created
+  - column: updated_at
+    reason: filled by now() on every create and update of Master Data, the database wall clock at the moment of the call
+operator:
+  - column: updated_at
+    reason: filled by now() on every create and update of Master Data, the database wall clock at the moment of the call
+  - column: pin_hash
+    reason: bcrypt hash with a random salt, so two hashes of the same PIN never match (old bcryptjs, new x/crypto/bcrypt)

@@ -1,0 +1,23 @@
+# A delay code made, changed and deleted in one case. P98 is free in the site file.
+name: master-delay-codes
+role: admin
+steps:
+  - method: POST
+    path: /api/master/delay-codes
+    body: { code: " p98 ", category: delay, name: " Kode uji ", isActive: true }
+    expect_status: 201
+  - method: POST
+    path: /api/master/delay-codes
+    body: { code: P98, category: delay, name: Dobel, pinned: true, isActive: true }
+    expect_status: 409
+  - method: PATCH
+    path: /api/master/delay-codes/p98
+    body: { category: maintenance, name: Kode uji ubah, pinned: true, isActive: false }
+    expect_status: 200
+  - method: PATCH
+    path: /api/master/delay-codes/P95
+    body: { category: delay, name: Tidak ada, isActive: true }
+    expect_status: 404
+  - { method: DELETE, path: /api/master/delay-codes/P98, expect_status: 200 }
+  - { method: DELETE, path: /api/master/delay-codes/P98, expect_status: 404 }
+tables: [delay_code, audit_log]

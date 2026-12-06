@@ -1,0 +1,31 @@
+# An operator made, changed and deleted in one case. BKA-192803 and BKA-256685 are the NIK of OPR-1001 and OPR-1002.
+name: master-operators
+role: admin
+steps:
+  - method: POST
+    path: /api/master/operators
+    body: { id: " par-9901 ", name: " Parity Satu ", employeeNo: " par-9901 ", crew: A, role: operator, title: null, simperNumber: SIM-P1, simperPermits: "HD785, PC2000,", simperExpiry: "2027-12-31", isActive: true, pin: "4321" }
+    expect_status: 201
+  - method: POST
+    path: /api/master/operators
+    body: { id: PAR-9901, name: Dobel, employeeNo: null, crew: B, role: mechanic, title: null, simperNumber: null, simperPermits: null, simperExpiry: null, isActive: true, pin: "1234" }
+    expect_status: 409
+  - method: POST
+    path: /api/master/operators
+    body: { id: PAR-9902, name: Nik Bentrok, employeeNo: BKA-192803, crew: B, role: mechanic, title: null, simperNumber: null, simperPermits: null, simperExpiry: null, isActive: true, pin: "1234" }
+    expect_status: 409
+  - method: PATCH
+    path: /api/master/operators/par-9901
+    body: { name: Parity Dua, employeeNo: PAR-9901, crew: B, role: supervisor, title: Kepala, simperNumber: null, simperPermits: null, simperExpiry: null, isActive: true, pin: null }
+    expect_status: 200
+  - method: PATCH
+    path: /api/master/operators/PAR-9901
+    body: { name: Parity Dua, employeeNo: BKA-256685, crew: B, role: supervisor, title: null, simperNumber: null, simperPermits: null, simperExpiry: null, isActive: true, pin: "9999" }
+    expect_status: 409
+  - method: PATCH
+    path: /api/master/operators/PAR-9800
+    body: { name: Tidak Ada, employeeNo: null, crew: A, role: operator, title: null, simperNumber: null, simperPermits: null, simperExpiry: null, isActive: true, pin: null }
+    expect_status: 404
+  - { method: DELETE, path: /api/master/operators/PAR-9901, expect_status: 200 }
+  - { method: DELETE, path: /api/master/operators/PAR-9901, expect_status: 404 }
+tables: [operator, audit_log]
