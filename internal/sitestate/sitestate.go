@@ -52,6 +52,27 @@ func (s State) DisplayZone() string {
 	return s.Calendar.Loc.String()
 }
 
+// defaultZone is the old DEFAULT_SITE_TZ, the display zone when nothing else is known.
+const defaultZone = "Asia/Makassar"
+
+// DisplayLocation is the old displayTimeZone() as a *time.Location, for formatting dates and times in the request's
+// display zone: the zone of the site state in ctx, else fallback (the caller's site zone), else Asia/Makassar.
+func DisplayLocation(ctx context.Context, fallback *time.Location) *time.Location {
+	if name := From(ctx).DisplayZone(); name != "" {
+		if loc, err := time.LoadLocation(name); err == nil {
+			return loc
+		}
+	}
+	if fallback != nil {
+		return fallback
+	}
+	loc, err := time.LoadLocation(defaultZone)
+	if err != nil {
+		return time.UTC // no zone database at all; config.go embeds time/tzdata, so the binaries never get here
+	}
+	return loc
+}
+
 type stateKey struct{}
 
 // WithState returns ctx carrying s.
