@@ -73,6 +73,14 @@ done
 # profile has no copy, so both profiles use this one). Destination is inside the package that embeds it.
 sync_one data/master/breakdown-categories.json "$root/internal/master/data/breakdown-categories.json"
 
+# Also read by the API: the built-in sets of Master Data (masterFiles.operators(), delayCodes(), quickMessages()), per
+# profile. bka is data/master, copied flat; wbn is data/profiles/wbn, copied to data/wbn. A file the wbn profile does
+# not have (delay-codes.json) is not copied; internal/master falls back to the bka copy like profilePath.
+for n in operators.json delay-codes.json quick-messages.json; do
+	sync_one "data/master/$n" "$root/internal/master/data/$n"
+	sync_one "data/profiles/wbn/$n" "$root/internal/master/data/wbn/$n"
+done
+
 if [ "$fail" -eq 0 ]; then
 	if [ "$check" -eq 1 ]; then
 		echo "OK: $count site data files match $ref of $old"
