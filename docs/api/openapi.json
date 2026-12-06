@@ -621,6 +621,86 @@
         ],
         "type": "object"
       },
+      "BreakdownBoardDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/BreakdownCategoryDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BreakdownDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "now": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "categories",
+          "now"
+        ],
+        "type": "object"
+      },
+      "BreakdownBoardOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BreakdownBoardDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "BreakdownCategoryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "icon"
+        ],
+        "type": "object"
+      },
+      "BreakdownCreateOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BreakdownDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "BreakdownDTO": {
         "additionalProperties": true,
         "properties": {
@@ -862,6 +942,85 @@
         },
         "required": [
           "data"
+        ],
+        "type": "object"
+      },
+      "BreakdownSuggestionDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "assignee": {
+            "type": "string"
+          },
+          "distanceM": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "assignee",
+          "distanceM"
+        ],
+        "type": "object"
+      },
+      "BreakdownSuggestionOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BreakdownSuggestionDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "BreakdownUpdateOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BreakdownUpdateResultDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "BreakdownUpdateResultDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "categoryCode": {
+            "type": "string"
+          },
+          "hmAtReport": {
+            "format": "double",
+            "type": "number"
+          },
+          "hmAtResolve": {
+            "format": "double",
+            "type": "number"
+          },
+          "hmSource": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "readyEtaAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "hmAtReport",
+          "hmAtResolve",
+          "hmSource"
         ],
         "type": "object"
       },
@@ -5325,6 +5484,118 @@
         ]
       }
     },
+    "/api/breakdowns": {
+      "get": {
+        "operationId": "breakdowns-board",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreakdownBoardOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Breakdown board: open breakdowns and those resolved in the last 24 hours, with the category list",
+        "tags": [
+          "breakdowns"
+        ]
+      },
+      "post": {
+        "operationId": "breakdowns-create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "description": "Object with unitId (UNIT_ID_RE), categoryCode (^B\\d{2}$) and optional note (trimmed, at most 500 characters).",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreakdownCreateOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "The dispatcher reports a breakdown on behalf of a unit",
+        "tags": [
+          "breakdowns"
+        ]
+      }
+    },
     "/api/breakdowns/stats": {
       "get": {
         "operationId": "report-breakdown-stats",
@@ -5405,6 +5676,143 @@
         "summary": "Breakdowns per category, MTTR, MTBF and PA per unit of a period",
         "tags": [
           "reports"
+        ]
+      }
+    },
+    "/api/breakdowns/{id}": {
+      "patch": {
+        "operationId": "breakdowns-update",
+        "parameters": [
+          {
+            "description": "Breakdown id (a positive integer).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Breakdown id (a positive integer).",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "description": "Object with action: acknowledge | dispatch (assignee) | start_repair | resolve (note) | set_eta (etaAt, ISO time with offset) | set_category (categoryCode) | set_hm (hmAtReport, hmAtResolve).",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreakdownUpdateOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Move a breakdown along its stages, or set its ready estimate, category or HM",
+        "tags": [
+          "breakdowns"
+        ]
+      }
+    },
+    "/api/breakdowns/{id}/suggestion": {
+      "get": {
+        "operationId": "breakdowns-suggestion",
+        "parameters": [
+          {
+            "description": "Breakdown id (a positive integer).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Breakdown id (a positive integer).",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreakdownSuggestionOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "The mechanic vehicle to send and its distance (data is null without a position)",
+        "tags": [
+          "breakdowns"
         ]
       }
     },

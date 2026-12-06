@@ -1,0 +1,16 @@
+# A note that is only spaces is trimmed to "" and stays "" (note ?? null keeps it): the description is an empty string, and
+# evt:ops carries note "". A category that passes the format check but is not in the table is the 400 BAD_REQUEST.
+name: breakdowns-22-create-empty-note
+role: maintenance
+setup_sql:
+  - "DELETE FROM breakdown WHERE unit_id = 'EX-04' AND status <> 'resolved'"
+steps:
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: EX-04, categoryCode: B77 }
+    expect_status: 400
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: EX-04, categoryCode: B01, note: "   " }
+    expect_status: 201
+tables: [breakdown, audit_log]

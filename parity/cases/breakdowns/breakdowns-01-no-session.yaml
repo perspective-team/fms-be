@@ -1,0 +1,22 @@
+# Task 8 (breakdowns). Units used by this directory, none by another case directory: DZ-01 (flow with alert), DZ-02
+# (resolved breakdown), FT-01 (resolve ends a tablet session), WT-01 (create and conflict), EX-04 and EX-05 (create
+# variants). Breakdowns and alerts the flows need are made by setup_sql with ids from 900001 (OVERRIDING SYSTEM VALUE), so
+# the ids in the paths are the same on both sides. Without a session every route answers 401, before the body or the id
+# is read.
+name: breakdowns-01-no-session
+role: none
+steps:
+  - method: GET
+    path: /api/breakdowns
+    expect_status: 401
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: x }
+    expect_status: 401
+  - method: PATCH
+    path: /api/breakdowns/abc
+    body: { action: nope }
+    expect_status: 401
+  - method: GET
+    path: /api/breakdowns/abc/suggestion
+    expect_status: 401

@@ -1,0 +1,25 @@
+# The mechanic suggestion: LV-02 and its distance from the breakdown (breakdown 900001 from case 30 has a position, LV-02
+# comes from the live fixture); data is null for a breakdown that does not exist and for 900004 on EX-03, which has no
+# position (made here). Both are 200.
+name: breakdowns-40-suggestion
+role: maintenance
+setup_sql:
+  - "DELETE FROM breakdown WHERE unit_id = 'EX-03' AND status <> 'resolved'"
+  - "DELETE FROM breakdown WHERE id = 900004"
+  - "INSERT INTO breakdown (id, unit_id, category_code, source, status, reported_at) OVERRIDING SYSTEM VALUE VALUES (900004, 'EX-03', 'B01', 'dispatcher', 'reported', '2026-12-03T01:30:00Z')"
+steps:
+  - method: GET
+    path: /api/breakdowns/900001/suggestion
+    expect_status: 200
+  - method: GET
+    path: /api/breakdowns/987654/suggestion
+    expect_status: 200
+  - method: GET
+    path: /api/breakdowns/900004/suggestion
+    expect_status: 200
+  - method: GET
+    path: /api/breakdowns/%207%20/suggestion
+    expect_status: 200
+  - method: GET
+    path: /api/breakdowns/0x10/suggestion
+    expect_status: 200

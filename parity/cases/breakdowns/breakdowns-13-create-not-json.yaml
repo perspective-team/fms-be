@@ -1,0 +1,12 @@
+# A body that is not JSON: the 400 BAD_REQUEST of parseJson (and the same for an empty body).
+name: breakdowns-13-create-not-json
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/breakdowns
+    headers: { Content-Type: application/json }
+    body_file: json-broken.txt
+    expect_status: 400
+  - method: POST
+    path: /api/breakdowns
+    expect_status: 400

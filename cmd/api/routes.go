@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"net/http"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -50,23 +51,29 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 
 	// Shared services for every domain.
 	requireTablet := auth.RequireTablet(d.store)
-	breakdowns := breakdown.NewService(d.pool, d.rdb)
+	// The tablet service needs the breakdown service and the breakdown resolve path needs the tablet service
+	// (EndSessionsAfterRepair): the breakdown one gets it through a function that reads tabletSvc once it is built.
+	var tabletSvc *tablet.Service
+	breakdowns := breakdown.NewService(d.pool, d.rdb, breakdown.WithEndSessions(
+		func(ctx context.Context, unitID string, at time.Time, actor string) (bool, error) {
+			return tabletSvc.EndSessionsAfterRepair(ctx, unitID, at, actor)
+		}))
 	photos := operator.NewService(d.pool)
 	settingsSvc := settings.NewService(d.pool, d.rdb) // one per process: the effective config is cached 10 s
 	reports := report.NewService(report.NewRepository(d.pool), settingsSvc, weather.NewService(d.pool), d.rdb)
+	tabletSvc = tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads)
 
 	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), requireTablet)
 	geofence.RegisterRoutes(api, geofence.NewHandler(d.pool), requireTablet)
-	tablet.RegisterRoutes(api, tablet.NewHandler(tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads), d.store), requireTablet)
+	tablet.RegisterRoutes(api, tablet.NewHandler(tabletSvc, d.store), requireTablet)
 	report.RegisterRoutes(api, report.NewHandler(reports, d.rdb), d.store)
 
 	// Control room domains (Phase 5).
 	dispatchSvc := dispatch.NewAPIService(d.pool, d.rdb, breakdowns.OpenForUnit).WithRoads(d.roads)
 	dispatch.RegisterRoutes(api, dispatch.NewHandler(dispatchSvc), d.store)
-
-	// Phase 5 control room domains.
 	operator.RegisterRoutes(api, operator.NewHandler(photos), d.store)
 	attendance.RegisterRoutes(api, attendance.NewHandler(attendance.NewService(d.pool, d.rdb)), d.store)
+	breakdown.RegisterRoutes(api, breakdown.NewHandler(breakdowns), d.store)
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

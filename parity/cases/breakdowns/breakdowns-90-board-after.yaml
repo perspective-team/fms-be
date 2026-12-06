@@ -1,0 +1,7 @@
+# The board after the cases above: the breakdowns they created and moved, with replacement, return fleet, ready estimate,
+# HM and category joins, as a manager (maintenance key).
+name: breakdowns-90-board-after
+role: manager
+method: GET
+path: /api/breakdowns
+expect_status: 200

@@ -1,0 +1,34 @@
+# The same issues in English: zod's own text for the discriminator (it lists the actions), type, bounds and ISO time.
+name: breakdowns-15-update-invalid-en
+role: dispatcher
+steps:
+  - method: PATCH
+    path: /api/breakdowns/987654
+    headers: { Cookie: fms_lang=en }
+    body: {}
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    headers: { Cookie: fms_lang=en }
+    body: { action: dispatch, assignee: "   " }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    headers: { Cookie: fms_lang=en }
+    body: { action: set_eta, etaAt: besok }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    headers: { Cookie: fms_lang=en }
+    body: { action: set_category, categoryCode: X1 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    headers: { Cookie: fms_lang=en }
+    body: { action: set_hm, hmAtReport: -1 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    headers: { Cookie: fms_lang=en }
+    body: { action: set_hm, hmAtReport: "5" }
+    expect_status: 400

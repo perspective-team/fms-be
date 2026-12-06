@@ -1,0 +1,90 @@
+# updateBreakdownSchema on a breakdown that does not exist (987654): the body is parsed before the lookup, so every step is
+# a 400 and never a 404. One bad field per step; the discriminator, then the fields of the chosen action in schema order.
+name: breakdowns-14-update-invalid
+role: dispatcher
+steps:
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: {}
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: 5 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: foo }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: []
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: dispatch }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: dispatch, assignee: "   " }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: dispatch, assignee: 5 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: dispatch, assignee: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: resolve, note: 5 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: set_eta }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: set_eta, etaAt: besok }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: set_eta, etaAt: "2026-12-03T10:00:00" }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: set_eta, etaAt: "2026-02-30T10:00:00Z" }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: set_category }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: set_category, categoryCode: X1 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: set_hm }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: set_hm, hmAtReport: -1 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: set_hm, hmAtReport: 10000000 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: set_hm, hmAtReport: "5" }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: set_hm, hmAtReport: 1, hmAtResolve: -2 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: set_hm, hmAtReport: 1, hmAtResolve: "a" }
+    expect_status: 400
+tables: [breakdown, audit_log]

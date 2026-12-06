@@ -1,0 +1,16 @@
+# The dispatcher reports a breakdown for WT-01: 201 and the DTO (position and label from the live key), evt:ops
+# breakdown_reported with actor dispatcher, cmd:sim breakdown. The note is trimmed. A second report is the 409.
+name: breakdowns-20-create-ok
+role: dispatcher
+setup_sql:
+  - "DELETE FROM breakdown WHERE unit_id = 'WT-01' AND status <> 'resolved'"
+steps:
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: WT-01, categoryCode: B01, note: "  Selang bocor  ", extra: 1 }
+    expect_status: 201
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: WT-01, categoryCode: B02 }
+    expect_status: 409
+tables: [breakdown, alert, alert_activity, operator_session, audit_log]
