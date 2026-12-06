@@ -14,6 +14,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/shift"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/testvec"
 )
 
@@ -183,8 +184,40 @@ func TestResolvePeriodMissingShift(t *testing.T) {
 		t.Errorf("today starts %s, want site midnight %s", got.From, midnight)
 	}
 	// mtd takes the DS of the 1st, which exists here; the same fallback covers a month start without one
-	if got := dsStart(cal, "2026-11-08"); !got.Equal(midnight) {
+	if got := dsStart(t.Context(), cal, "2026-11-08"); !got.Equal(midnight) {
 		t.Errorf("dsStart of a date without DS is %s, want site midnight %s", got, midnight)
+	}
+}
+
+// The label dates are in the display zone (old fmtDate), the boundaries stay on the site schedule. A DS at 00:30 WITA
+// starts at 23:30 the day before in WIB, so the date in the label changes.
+func TestResolvePeriodLabelUsesDisplayZone(t *testing.T) {
+	cal := shift.Calendar{
+		Schedule: shift.Schedule{{EffectiveFrom: shift.Origin, DSStart: "00:30", NSStart: "12:30", DSIshomaStart: "04:30", NSIshomaStart: "16:30"}},
+		Loc:      zone(t, "Asia/Makassar"),
+	}
+	now := time.Date(2026, 11, 7, 18, 0, 0, 0, time.UTC) // 02:00 WITA on 8 Nov
+	siteCtx := t.Context()
+	wibCtx := sitestate.WithState(t.Context(), sitestate.State{Calendar: cal, DisplayTZ: "Asia/Jakarta"})
+	for _, c := range []struct {
+		preset, site, wib string
+	}{
+		{PresetToday, "Hari ini, 8 Nov 2026", "Hari ini, 7 Nov 2026"},
+		{PresetShift, "Shift Siang, 8 Nov 2026", "Shift Siang, 7 Nov 2026"},
+	} {
+		site := ResolvePeriod(siteCtx, PeriodQuery{Period: c.preset}, now, cal)
+		wib := ResolvePeriod(wibCtx, PeriodQuery{Period: c.preset}, now, cal)
+		if site.Label != c.site || wib.Label != c.wib {
+			t.Errorf("%s: labels %q (site zone) and %q (WIB), want %q and %q", c.preset, site.Label, wib.Label, c.site, c.wib)
+		}
+		if !site.From.Equal(wib.From) || !site.To.Equal(wib.To) {
+			t.Errorf("%s: the range moved with the display zone: %v to %v, then %v to %v", c.preset, site.From, site.To, wib.From, wib.To)
+		}
+	}
+	// a custom range label too
+	q := PeriodQuery{Period: PresetCustom, From: "2026-11-08", To: "2026-11-09"}
+	if got, want := ResolvePeriod(wibCtx, q, now, cal).Label, "7 Nov 2026 sampai 8 Nov 2026"; got != want {
+		t.Errorf("custom label %q, want %q", got, want)
 	}
 }
 

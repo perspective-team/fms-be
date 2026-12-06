@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf16"
@@ -54,30 +55,31 @@ type Sheet struct {
 
 // Layout and colours of the old excel.ts.
 const (
-	maxSheetName   = 31 // Excel limit, in UTF-16 units
-	rowTitle       = 1
-	rowPeriod      = 2
-	rowNote        = 3
-	headerRow      = 4 // data starts below the header
-	titleSize      = 14
-	baseFontSize   = 11
-	baseFont       = "Calibri"
-	headerHeight   = 22
-	minTitleCols   = 2
-	minWidth       = 10
-	maxWidth       = 40
-	widthPad       = 2
-	creator        = "Perspective FMS"
-	defaultZone    = "Asia/Makassar" // old DEFAULT_SITE_TZ: the display zone when the request has no site state
-	colorMuted     = "4D544D"
-	colorHeaderBg  = "E4E7E1"
-	colorHeaderBdr = "CDD3CB"
-	colorMeets     = "0CA30C" // --st-operating
-	colorBelow     = "D03B3B" // --st-breakdown
-	borderThin     = 1
-	fillSolid      = 1
-	alignMiddle    = "center"
-	panesBelow     = "bottomLeft"
+	maxSheetName    = 31 // Excel limit, in UTF-16 units
+	rowTitle        = 1
+	rowPeriod       = 2
+	rowNote         = 3
+	headerRow       = 4 // data starts below the header
+	titleSize       = 14
+	baseFontSize    = 11
+	baseFont        = "Calibri"
+	headerHeight    = 22
+	minTitleCols    = 2
+	minWidth        = 10
+	maxWidth        = 40
+	widthPad        = 2
+	creator         = "Perspective FMS"
+	unixEpochSerial = 25569 // the Excel date serial of 1970-01-01
+	msPerDay        = 86_400_000
+	colorMuted      = "4D544D"
+	colorHeaderBg   = "E4E7E1"
+	colorHeaderBdr  = "CDD3CB"
+	colorMeets      = "0CA30C" // --st-operating
+	colorBelow      = "D03B3B" // --st-breakdown
+	borderThin      = 1
+	fillSolid       = 1
+	alignMiddle     = "center"
+	panesBelow      = "bottomLeft"
 )
 
 // plan is how a value compares to its plan column.
@@ -94,22 +96,6 @@ const (
 func WallClock(t time.Time, tz *time.Location) time.Time {
 	l := t.In(tz)
 	return time.Date(l.Year(), l.Month(), l.Day(), l.Hour(), l.Minute(), l.Second(), 0, time.UTC)
-}
-
-// displayLocation is the display zone of the request (old displayTimeZone()).
-func displayLocation(ctx context.Context) *time.Location {
-	name := sitestate.From(ctx).DisplayZone()
-	if name == "" {
-		name = defaultZone
-	}
-	if loc, err := time.LoadLocation(name); err == nil {
-		return loc
-	}
-	loc, err := time.LoadLocation(defaultZone)
-	if err != nil {
-		return time.UTC // no zone database at all; config.go embeds time/tzdata, so the binaries never get here
-	}
-	return loc
 }
 
 // number is JS `typeof v === 'number'`.
@@ -194,7 +180,7 @@ func Build(ctx context.Context, title, periodLabel, siteName string, sheets []Sh
 		return nil, err
 	}
 	b := &builder{
-		f: f, st: &styles{f: f, cache: map[styleKey]int{}}, loc: displayLocation(ctx),
+		f: f, st: &styles{f: f, cache: map[styleKey]int{}}, loc: sitestate.DisplayLocation(ctx, nil),
 		title: title, subtitle: i18n.Tr(ctx, "{0}, periode {1}", siteName, periodLabel),
 	}
 	seen := map[string]bool{}
@@ -245,7 +231,11 @@ func (b *builder) sheet(ctx context.Context, name string, s Sheet) error {
 	}
 	for ri, r := range s.Rows {
 		for ci, c := range s.Columns {
-			style, err := b.st.data(c.NumFmt, meetsPlan(r, c))
+			numFmt := c.NumFmt
+			if _, isTime := r[c.Key].(time.Time); isTime && numFmt == "" {
+				numFmt = FmtDT // the date style that ExcelJS gave a Date, so the serial is not shown as a number
+			}
+			style, err := b.st.data(numFmt, meetsPlan(r, c))
 			if err != nil {
 				return err
 			}
@@ -336,8 +326,20 @@ func (b *builder) text(sheet, cell, s string, fnt *excelize.Font) error {
 	return b.f.SetCellStyle(sheet, cell, cell, id)
 }
 
-// value writes one data value, then its style (a time first gets excelize's default date style, which a column format
-// replaces). In English a string goes through the data dictionary.
+// setFloat writes x in its shortest round-trip form, like the JS number-to-string ExcelJS used. excelize with precision
+// -1 would cut the value to 15 significant digits, so the exact number of decimals is passed instead.
+func (b *builder) setFloat(sheet, cell string, x float64) error {
+	prec := 0
+	s := strconv.FormatFloat(x, 'f', -1, 64) //nolint:mnd // 64 bit float, -1 shortest form
+	if i := strings.IndexByte(s, '.'); i >= 0 {
+		prec = len(s) - i - 1
+	}
+	return b.f.SetCellFloat(sheet, cell, x, prec, 64) //nolint:mnd // 64 bit float
+}
+
+// value writes one data value, then its style. A time is the ExcelJS date serial of its wall clock in the display zone
+// (days since 1900 as ExcelJS computes them: 25569 + ms / 86 400 000); its style, the column format or FmtDT, is set by
+// sheet. In English a string goes through the data dictionary.
 func (b *builder) value(ctx context.Context, sheet, cell string, v any, style int) error {
 	var err error
 	switch x := v.(type) {
@@ -345,13 +347,13 @@ func (b *builder) value(ctx context.Context, sheet, cell string, v any, style in
 	case string:
 		err = b.f.SetCellStr(sheet, cell, i18n.TrData(ctx, x))
 	case float64:
-		err = b.f.SetCellFloat(sheet, cell, x, -1, 64) //nolint:mnd // 64 bit float, -1 shortest precision
+		err = b.setFloat(sheet, cell, x)
 	case int64:
 		err = b.f.SetCellInt(sheet, cell, x)
 	case bool:
 		err = b.f.SetCellBool(sheet, cell, x)
 	case time.Time:
-		err = b.f.SetCellValue(sheet, cell, WallClock(x, b.loc))
+		err = b.setFloat(sheet, cell, unixEpochSerial+float64(WallClock(x, b.loc).UnixMilli())/msPerDay)
 	default:
 		err = fmt.Errorf("unsupported value type %T in %s", v, cell)
 	}

@@ -150,6 +150,53 @@ func TestExcelDatesDefaultZone(t *testing.T) {
 	}
 }
 
+// A time is the ExcelJS serial 25569 + ms / 86 400 000 of the wall clock, written in full (not cut to 15 digits), with a
+// date style: the column format, or FmtDT when the column has none.
+func TestExcelDateSerial(t *testing.T) {
+	at := time.Date(2026, 1, 1, 0, 2, 2, 0, time.UTC)
+	sheet := Sheet{
+		Name:    "S",
+		Columns: []Column{{Header: "Plain", Key: "at"}, {Header: "Own", Key: "at", NumFmt: "dd/mm/yyyy"}},
+		Rows:    []map[string]any{{"at": at}},
+	}
+	f := open(t, build(inZone(t.Context(), "UTC"), t, sheet))
+	if got, want := raw(t, f, "S", "A5"), "46023.00141203703"; got != want { // from JS: 25569 + Date.UTC(2026,0,1,0,2,2) / 86400000
+		t.Errorf("serial %s, want %s", got, want)
+	}
+	for cell, want := range map[string]string{"A5": FmtDT, "B5": "dd/mm/yyyy"} {
+		if got := style(t, f, "S", cell); got.CustomNumFmt == nil || *got.CustomNumFmt != want {
+			t.Errorf("%s: number format %v, want %q", cell, got.CustomNumFmt, want)
+		}
+	}
+	// the display zone moves the wall clock: 00:02:02 UTC is 08:02:02 in WITA
+	f = open(t, build(inZone(t.Context(), wita), t, sheet))
+	if got, want := raw(t, f, "S", "A5"), "46023.334745370375"; got != want { // from JS: 25569 + Date.UTC(2026,0,1,8,2,2) / 86400000
+		t.Errorf("WITA serial %s, want %s", got, want)
+	}
+}
+
+// Floats are written in their shortest round-trip form, as JS prints them, not cut to 15 digits.
+func TestExcelFloatsRoundTrip(t *testing.T) {
+	tenth, fifth, three := 0.1, 0.2, 3.0 // variables: Go adds and divides constants exactly, which is not what JS does
+	vals := []float64{1 / three, tenth + fifth, 1234567.891234567, 5, -2.5, 1e-7, 100}
+	want := []string{"0.3333333333333333", "0.30000000000000004", "1234567.891234567", "5", "-2.5", "0.0000001", "100"}
+	var rows []map[string]any
+	for _, v := range vals {
+		rows = append(rows, map[string]any{"k": v})
+	}
+	f := open(t, build(t.Context(), t, Sheet{Name: "F", Columns: []Column{{Header: "K", Key: "k"}}, Rows: rows}))
+	for i, w := range want {
+		cell := "A" + strconv.Itoa(5+i)
+		got := raw(t, f, "F", cell)
+		if got != w {
+			t.Errorf("%s = %s, want %s", cell, got, w)
+		}
+		if back, err := strconv.ParseFloat(got, 64); err != nil || back != vals[i] {
+			t.Errorf("%s does not read back as %v: %v %v", cell, vals[i], back, err)
+		}
+	}
+}
+
 func mustFloat(t *testing.T, s string) float64 {
 	t.Helper()
 	v, err := strconv.ParseFloat(s, 64)

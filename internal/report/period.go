@@ -4,6 +4,7 @@ package report
 
 import (
 	"context"
+	"log/slog"
 	"net/url"
 	"slices"
 	"strings"
@@ -14,6 +15,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/format"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/shift"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 // PeriodPreset is the `period` query value (old PERIOD_PRESETS).
@@ -29,7 +31,8 @@ const (
 	PresetCustom PeriodPreset = "custom"
 )
 
-// MaxCustomDays is the longest custom range. A longer one means thousands of shifts computed in one request.
+// MaxCustomDays is the exclusive limit of days between from and to (so at most 91 days apart, 92 dates). A longer range
+// means thousands of shifts computed in one request. The error text keeps the old "92 hari".
 const MaxCustomDays = 92
 
 const (
@@ -55,7 +58,7 @@ var presets = []PeriodPreset{PresetShift, PresetToday, Preset7d, Preset30d, Pres
 type PeriodQuery struct {
 	Period string `query:"period" doc:"One of shift, today, 7d, 30d, mtd, custom. Default today."`
 	From   string `query:"from" doc:"Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now."`
-	To     string `query:"to" doc:"End date YYYY-MM-DD, used by period=custom, needs from, at most 92 days after it. Default from."`
+	To     string `query:"to" doc:"End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from."`
 }
 
 // Resolve validates the query like the old zod schema, with the zod texts that httpx renders, and fills in the defaults.
@@ -136,19 +139,21 @@ type Period struct {
 }
 
 // day is the production day of a date. A date that has no DS or NS in the schedule (the old productionDayIn threw, so
-// the request ended in a 500) falls back to the site calendar day: a report never crashes on a bad schedule.
-func day(cal shift.Calendar, date string) (start, end time.Time) {
+// the request ended in a 500) falls back to the site calendar day, and logs it: a report never crashes on a bad schedule.
+func day(ctx context.Context, cal shift.Calendar, date string) (start, end time.Time) {
 	start, end, err := cal.ProductionDay(date)
 	if err != nil {
+		slog.WarnContext(ctx, "report period: no DS or NS in the shift schedule, using the site calendar day", "date", date, "err", err)
 		return siteMidnight(cal, date), siteMidnight(cal, shift.PlusDays(date, 1))
 	}
 	return start, end
 }
 
 // dsStart is shiftByDateIn(date, 'DS').start, with the same fallback as day.
-func dsStart(cal shift.Calendar, date string) time.Time {
+func dsStart(ctx context.Context, cal shift.Calendar, date string) time.Time {
 	info, err := cal.ByDate(date, shift.DS)
 	if err != nil {
+		slog.WarnContext(ctx, "report period: no DS in the shift schedule, using the site midnight", "date", date, "err", err)
 		return siteMidnight(cal, date)
 	}
 	return info.Start
@@ -161,26 +166,26 @@ func siteMidnight(cal shift.Calendar, date string) time.Time {
 
 // ResolvePeriod is resolvePeriod: the period in mining production days (DS start to the next DS start by the shift
 // schedule, 23 or 25 hours on a change day). Every report query uses [From, To) on the same boundaries. Dates in the
-// label use the site zone of cal; the old code used the display zone, which differs only when a shift starts within
-// two hours of midnight. cal needs a zone (shift.NewCalendar checks it).
+// label are in the display zone of the request (sitestate, like the old fmtDate), else the site zone of cal. cal needs
+// a zone (shift.NewCalendar checks it).
 func ResolvePeriod(ctx context.Context, q PeriodQuery, now time.Time, cal shift.Calendar) Period {
 	now = time.UnixMilli(now.UnixMilli()).UTC() // JS Date has milliseconds
-	l := i18n.LocaleFrom(ctx)
-	fmtDate := func(t time.Time) string { return format.Date(l, cal.Loc, t) }
+	l, display := i18n.LocaleFrom(ctx), sitestate.DisplayLocation(ctx, cal.Loc)
+	fmtDate := func(t time.Time) string { return format.Date(l, display, t) }
 	cur := cal.At(now)
 	prodDate := cur.ShiftDate // a night shift counts for the date it started
-	dayStart, _ := day(cal, prodDate)
+	dayStart, _ := day(ctx, cal, prodDate)
 	switch q.Period {
 	case PresetShift:
 		return Period{PresetShift, cur.Start, now, i18n.TrData(ctx, cur.Name) + ", " + fmtDate(cur.Start)}
 	case Preset7d:
-		from, _ := day(cal, shift.PlusDays(prodDate, -lastDaysShort))
+		from, _ := day(ctx, cal, shift.PlusDays(prodDate, -lastDaysShort))
 		return Period{Preset7d, from, now, i18n.Tr(ctx, "7 hari terakhir")}
 	case Preset30d:
-		from, _ := day(cal, shift.PlusDays(prodDate, -lastDaysLong))
+		from, _ := day(ctx, cal, shift.PlusDays(prodDate, -lastDaysLong))
 		return Period{Preset30d, from, now, i18n.Tr(ctx, "30 hari terakhir")}
 	case PresetMTD:
-		return Period{PresetMTD, dsStart(cal, prodDate[:monthPrefixLen]+"01"), now, i18n.Tr(ctx, "Bulan ini (MTD)")}
+		return Period{PresetMTD, dsStart(ctx, cal, prodDate[:monthPrefixLen]+"01"), now, i18n.Tr(ctx, "Bulan ini (MTD)")}
 	case PresetCustom:
 		from := q.From
 		if from == "" {
@@ -190,8 +195,8 @@ func ResolvePeriod(ctx context.Context, q PeriodQuery, now time.Time, cal shift.
 		if to == "" {
 			to = from
 		}
-		start, _ := day(cal, from)
-		lastStart, lastEnd := day(cal, to)
+		start, _ := day(ctx, cal, from)
+		lastStart, lastEnd := day(ctx, cal, to)
 		label := i18n.Tr(ctx, "{0} sampai {1}", fmtDate(start), fmtDate(lastStart))
 		if from == to {
 			label = fmtDate(start)
