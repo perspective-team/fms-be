@@ -3,6 +3,7 @@ package parity
 import (
 	"bytes"
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 
@@ -111,7 +112,11 @@ func presentCell(c xlsxCell, ok bool) string {
 	return c.String()
 }
 
-// sameCellValue compares the raw text; numbers by value, so 1 and 1.0 are equal.
+// numberTolerance is the relative difference two number cells may have: the old and the new writer can differ in the
+// last digits of a date serial.
+const numberTolerance = 1e-9
+
+// sameCellValue compares the raw text; numbers by value within numberTolerance, so 1 and 1.0 are equal.
 func sameCellValue(a, b xlsxCell) bool {
 	if a.value == b.value {
 		return true
@@ -121,7 +126,7 @@ func sameCellValue(a, b xlsxCell) bool {
 	}
 	fa, errA := strconv.ParseFloat(a.value, 64)
 	fb, errB := strconv.ParseFloat(b.value, 64)
-	return errA == nil && errB == nil && fa == fb
+	return errA == nil && errB == nil && math.Abs(fa-fb) <= numberTolerance*math.Max(math.Abs(fa), math.Abs(fb))
 }
 
 // readSheet returns the non-empty cells of a sheet with the raw value and the type name.

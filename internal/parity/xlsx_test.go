@@ -42,11 +42,21 @@ func TestCompareXLSXEqualIgnoresStyle(t *testing.T) {
 		set(t, f, "Sheet1", "A1", "Unit")
 		set(t, f, "Sheet1", "B1", 12.5)
 		set(t, f, "Sheet1", "C1", true)
+		set(t, f, "Sheet1", "A2", 45000)
 	})
 	styled := workbook(t, []string{"Sheet1"}, func(f *excelize.File) {
 		set(t, f, "Sheet1", "A1", "Unit")
 		set(t, f, "Sheet1", "B1", 12.5)
 		set(t, f, "Sheet1", "C1", true)
+		set(t, f, "Sheet1", "A2", 45000)
+		// a date format on a number: the formatted text differs, the raw serial does not
+		date, err := f.NewStyle(&excelize.Style{NumFmt: 14})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := f.SetCellStyle("Sheet1", "A2", "A2", date); err != nil {
+			t.Fatal(err)
+		}
 		bold, err := f.NewStyle(&excelize.Style{Font: &excelize.Font{Bold: true}, NumFmt: 2})
 		if err != nil {
 			t.Fatal(err)
@@ -63,6 +73,43 @@ func TestCompareXLSXEqualIgnoresStyle(t *testing.T) {
 	})
 	if d := CompareXLSX(plain, styled); len(d) != 0 {
 		t.Fatalf("same values, other style: %+v", d)
+	}
+}
+
+func TestCompareXLSXMergeIsNotCompared(t *testing.T) {
+	fill := func(f *excelize.File) {
+		set(t, f, "Sheet1", "D1", "x")
+		set(t, f, "Sheet1", "F1", "y") // a value after the merge, so GetRows does not trim the covered cell E1
+	}
+	merged := workbook(t, []string{"Sheet1"}, func(f *excelize.File) {
+		fill(f)
+		if err := f.MergeCell("Sheet1", "D1", "E1"); err != nil {
+			t.Fatal(err)
+		}
+	})
+	plain := workbook(t, []string{"Sheet1"}, fill)
+	// without the unmerge in readSheet, E1 would read "x" on the merged side only
+	if d := CompareXLSX(merged, plain); len(d) != 0 {
+		t.Fatalf("merge on one side only: %+v", d)
+	}
+	if d := CompareXLSX(plain, merged); len(d) != 0 {
+		t.Fatalf("merge on the other side only: %+v", d)
+	}
+}
+
+func TestCompareXLSXNumberTolerance(t *testing.T) {
+	book := func(v float64) []byte {
+		return workbook(t, []string{"Sheet1"}, func(f *excelize.File) { set(t, f, "Sheet1", "A1", v) })
+	}
+	// date serials from two writers can differ in the last digits
+	if d := CompareXLSX(book(45000.5), book(45000.500000001)); len(d) != 0 {
+		t.Fatalf("relative difference 2e-14: %+v", d)
+	}
+	if d := CompareXLSX(book(45000.5), book(45000.51)); len(d) != 1 || d[0].Path != "xlsx.Sheet1!A1" {
+		t.Fatalf("relative difference 2e-7 is a real diff: %+v", d)
+	}
+	if d := CompareXLSX(book(0), book(1e-12)); len(d) != 1 {
+		t.Fatalf("zero against a tiny number is not within a relative tolerance: %+v", d)
 	}
 }
 

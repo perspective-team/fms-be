@@ -110,16 +110,31 @@ func TestCheckCommandFindsMissingFile(t *testing.T) {
 		}
 	}
 
-	for name, body := range map[string]string{
-		"two body kinds": up + "body_file: ok.xlsx\nmultipart:\n  file: ok.xlsx\n",
-		"unknown role":   strings.Replace(up, "role: none", "role: ghost", 1),
-		"no handler":     strings.Replace(up, "/api/open", "/api/nope", 1),
+	for name, tc := range map[string]struct{ body, want string }{
+		"two body kinds": {up + "body_file: ok.xlsx\nmultipart:\n  file: ok.xlsx\n", "at most one of body, body_file and multipart"},
+		"unknown role":   {strings.Replace(up, "role: none", "role: ghost", 1), `role "ghost" is not in roles.yaml`},
+		"no handler":     {strings.Replace(up, "/api/open", "/api/nope", 1), "GET /api/nope matches no handler"},
 	} {
-		args = fixture(t, map[string]string{"up": body})
+		args = fixture(t, map[string]string{"up": tc.body})
 		write(t, filepath.Join(args[1], "data", "ok.xlsx"), "x")
-		if err := check(args[:len(args)-2], &out); err == nil {
-			t.Errorf("%s must fail the check", name)
+		if err := check(args[:len(args)-2], &out); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: want an error with %q, got %v", name, tc.want, err)
 		}
+	}
+}
+
+func TestCheckCommandRefusesEmptyHandlerList(t *testing.T) {
+	args := fixture(t, map[string]string{"open-ok": openOK})
+	var handlers string
+	for i, a := range args {
+		if a == "--handlers" {
+			handlers = args[i+1]
+		}
+	}
+	write(t, handlers, "# no handlers\n")
+	var out strings.Builder
+	if err := check(args[:len(args)-2], &out); err == nil || !strings.Contains(err.Error(), "lists no handler") {
+		t.Fatalf("an empty handlers.yaml must fail the check: %v", err)
 	}
 }
 

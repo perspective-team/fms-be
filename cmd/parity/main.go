@@ -115,6 +115,10 @@ func check(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
+	// An empty list would let every case through the "matches a handler" check.
+	if len(l.handlers) == 0 {
+		return fmt.Errorf("%s lists no handler: no case can be checked against it", c.handlers)
+	}
 	// Every case counts as passing here: the statuses are the ones the cases expect, nothing was sent.
 	rows := parity.HandlerReport(l.handlers, l.cases, make([]parity.Result, len(l.cases)))
 	covered := 0
