@@ -1,0 +1,17 @@
+# The safety role has no `master` access: 403 on the overview and every write, never the 400 of the bad key or body.
+name: master-forbidden
+role: safety
+steps:
+  - { method: GET, path: /api/master/overview, expect_status: 403 }
+  - { method: POST, path: /api/master/units, body: {}, expect_status: 403 }
+  - { method: PATCH, path: /api/master/units/a_b, body: {}, expect_status: 403 }
+  - { method: DELETE, path: /api/master/units/a_b, expect_status: 403 }
+  - { method: POST, path: /api/master/operators, body: {}, expect_status: 403 }
+  - { method: PATCH, path: /api/master/operators/a_b, body: {}, expect_status: 403 }
+  - { method: DELETE, path: /api/master/operators/a_b, expect_status: 403 }
+  - { method: POST, path: /api/master/delay-codes, body: {}, expect_status: 403 }
+  - { method: PATCH, path: /api/master/delay-codes/a_b, body: {}, expect_status: 403 }
+  - { method: DELETE, path: /api/master/delay-codes/a_b, expect_status: 403 }
+  - { method: POST, path: /api/master/quick-messages, body: {}, expect_status: 403 }
+  - { method: PATCH, path: /api/master/quick-messages/a_b, body: {}, expect_status: 403 }
+  - { method: DELETE, path: /api/master/quick-messages/a_b, expect_status: 403 }

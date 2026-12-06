@@ -13,12 +13,18 @@ app_user:
 dispatch_order:
   - column: created_at
     reason: filled by now(), the database wall clock at the moment of the call
-# Task 7
-operator:
-  - column: updated_at
-    reason: set to now() by the profile update (PATCH /api/operators/{id}), the database wall clock at the moment of the call
-  - column: photo_updated_at
-    reason: set to now() by a photo upload (PUT /api/operators/{id}/photo), the database wall clock at the moment of the call
 site_setting:
   - column: updated_at
     reason: filled by now(), the database wall clock at the moment of the save
+unit:
+  - column: created_at
+    reason: filled by now(), the database wall clock when the row was seeded or created
+  - column: updated_at
+    reason: filled by now() on every create and update of Master Data, the database wall clock at the moment of the call
+operator:
+  - column: updated_at
+    reason: filled by now() by the profile update (PATCH /api/operators/{id}) and every create and update of Master Data
+  - column: photo_updated_at
+    reason: set to now() by a photo upload (PUT /api/operators/{id}/photo), the database wall clock at the moment of the call
+  - column: pin_hash
+    reason: bcrypt hash with a random salt, so two hashes of the same PIN never match (old bcryptjs, new x/crypto/bcrypt)

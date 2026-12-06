@@ -1,0 +1,11 @@
+# Refusals of the delay code routes. P97 has a status row, so it cannot be deleted (MASTER_IN_USE).
+name: master-delay-codes-guards
+role: admin
+setup_sql:
+  - "INSERT INTO unit (id, model_id, class) VALUES ('PARITY-9', 'HD785-7', 'dump_truck') ON CONFLICT DO NOTHING"
+  - "INSERT INTO delay_code (code, category, name) VALUES ('P97', 'delay', 'Kode uji terpakai') ON CONFLICT DO NOTHING"
+  - "INSERT INTO unit_state_log (unit_id, status, reason_code, started_at, ended_at, source, shift_date, shift_code) SELECT 'PARITY-9', 'delay', 'P97', '2026-11-01T01:00:00Z', '2026-11-01T02:00:00Z', 'dispatcher', '2026-11-01', 'DS' WHERE NOT EXISTS (SELECT 1 FROM unit_state_log WHERE reason_code = 'P97')"
+steps:
+  - { method: DELETE, path: /api/master/delay-codes/P97, expect_status: 409 }
+  - { method: DELETE, path: /api/master/delay-codes/S01, expect_status: 409 }
+tables: [delay_code, audit_log]

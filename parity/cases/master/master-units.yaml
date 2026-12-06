@@ -1,0 +1,31 @@
+# A unit made, changed and deleted in one case: the tables end as they began. The tablet makes its chat conversation.
+name: master-units
+role: admin
+steps:
+  - method: POST
+    path: /api/master/units
+    body: { id: " parity-1 ", modelId: HD785-7, year: 2024, hmStart: 10.5, gpsImei: " 356 ", fuelFlowMeter: null, dashcam: "", tablet: TAB-P1, isActive: true }
+    expect_status: 201
+  - method: POST
+    path: /api/master/units
+    body: { id: PARITY-1, modelId: HD785-7, year: 2024, hmStart: 10, gpsImei: null, fuelFlowMeter: null, dashcam: null, tablet: null, isActive: true }
+    expect_status: 409
+  - method: POST
+    path: /api/master/units
+    body: { id: PARITY-2, modelId: NOPE, year: 2024, hmStart: 10, gpsImei: null, fuelFlowMeter: null, dashcam: null, tablet: null, isActive: true }
+    expect_status: 400
+  - method: PATCH
+    path: /api/master/units/parity-1
+    body: { modelId: HD785-7, year: 2025, hmStart: 12, gpsImei: null, fuelFlowMeter: null, dashcam: null, tablet: TAB-P1, isActive: false }
+    expect_status: 200
+  - method: PATCH
+    path: /api/master/units/PARITY-1
+    body: { modelId: NOPE, year: 2025, hmStart: 12, gpsImei: null, fuelFlowMeter: null, dashcam: null, tablet: null, isActive: true }
+    expect_status: 400
+  - method: PATCH
+    path: /api/master/units/PARITY-8
+    body: { modelId: HD785-7, year: 2025, hmStart: 12, gpsImei: null, fuelFlowMeter: null, dashcam: null, tablet: null, isActive: true }
+    expect_status: 404
+  - { method: DELETE, path: /api/master/units/PARITY-1, expect_status: 200 }
+  - { method: DELETE, path: /api/master/units/PARITY-1, expect_status: 404 }
+tables: [unit, conversation, audit_log]

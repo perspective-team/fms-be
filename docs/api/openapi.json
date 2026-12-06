@@ -1368,6 +1368,31 @@
         ],
         "type": "object"
       },
+      "DelayCode": {
+        "additionalProperties": true,
+        "properties": {
+          "category": {
+            "enum": [
+              "standby",
+              "delay",
+              "maintenance"
+            ],
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "category",
+          "name"
+        ],
+        "type": "object"
+      },
       "DetailOutputBody": {
         "additionalProperties": true,
         "properties": {
@@ -1806,6 +1831,487 @@
         ],
         "type": "object"
       },
+      "MasterCodeDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "MasterCodeOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MasterCodeDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "MasterDelayCodeDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pinned": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "category",
+          "name",
+          "pinned",
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "MasterDelayCodesOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/DelayCode"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "MasterGeofenceDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "loaderUnitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "materialCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "speedLimitKmh": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "speedLimitKmh",
+          "materialCode",
+          "loaderUnitId",
+          "isActive",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "MasterIDDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "MasterIDOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MasterIDDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "MasterModelDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "brand": {
+            "type": "string"
+          },
+          "cls": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "cls",
+          "brand",
+          "model"
+        ],
+        "type": "object"
+      },
+      "MasterOperatorDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "crew": {
+            "type": "string"
+          },
+          "employeeNo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "simper": {
+            "$ref": "#/components/schemas/StoredJSON",
+            "description": "Object { number, permits[], expiry } or null."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "employeeNo",
+          "crew",
+          "role",
+          "title",
+          "simper",
+          "isActive",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "MasterOperatorsOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OperatorRow"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "MasterOverviewDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "delayCodes": {
+            "items": {
+              "$ref": "#/components/schemas/MasterDelayCodeDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "geofences": {
+            "items": {
+              "$ref": "#/components/schemas/MasterGeofenceDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/MasterModelDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "operators": {
+            "items": {
+              "$ref": "#/components/schemas/MasterOperatorDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "quickMessages": {
+            "items": {
+              "$ref": "#/components/schemas/MasterQuickMessageDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "roads": {
+            "items": {
+              "$ref": "#/components/schemas/MasterRoadDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/MasterUnitDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "units",
+          "operators",
+          "roads",
+          "geofences",
+          "delayCodes",
+          "quickMessages",
+          "models"
+        ],
+        "type": "object"
+      },
+      "MasterOverviewOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MasterOverviewDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "MasterQuickMessageDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "sort": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "text",
+          "sort",
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "MasterQuickMessagesOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "description": "Object per direction (operator_to_dispatcher, dispatcher_to_operator, broadcast) with the active messages { code, text }, ordered by sort and code; a direction without an active message is left out."
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "MasterRoadDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "gradePct": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "lengthM": {
+            "format": "double",
+            "type": "number"
+          },
+          "roadCode": {
+            "type": "string"
+          },
+          "roadName": {
+            "type": "string"
+          },
+          "speedLimitKmh": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": "integer"
+          },
+          "widthM": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "roadCode",
+          "roadName",
+          "kind",
+          "lengthM",
+          "speedLimitKmh",
+          "widthM",
+          "gradePct"
+        ],
+        "type": "object"
+      },
+      "MasterUnitDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "cls": {
+            "type": "string"
+          },
+          "devices": {
+            "$ref": "#/components/schemas/StoredJSON",
+            "description": "Object gps_imei, fuel_flow_meter, dashcam, tablet (text or null), and any other key the unit has."
+          },
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hmStart": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "year": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "cls",
+          "modelId",
+          "year",
+          "hmStart",
+          "devices",
+          "fleetId",
+          "isActive",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "MaterialCodeDTO": {
         "additionalProperties": true,
         "properties": {
@@ -2165,6 +2671,42 @@
         },
         "required": [
           "data"
+        ],
+        "type": "object"
+      },
+      "OperatorRow": {
+        "additionalProperties": true,
+        "properties": {
+          "crew": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photoUpdatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "crew",
+          "role",
+          "title",
+          "photoUpdatedAt"
         ],
         "type": "object"
       },
@@ -5668,6 +6210,10 @@
         ],
         "type": "object"
       },
+      "StoredJSON": {
+        "additionalProperties": true,
+        "type": "object"
+      },
       "SuggestionDTO": {
         "additionalProperties": true,
         "properties": {
@@ -8001,6 +8547,1012 @@
         "summary": "Map layer of the active site profile (pit, disposal, label) as GeoJSON, open without a session",
         "tags": [
           "site"
+        ]
+      }
+    },
+    "/api/master/delay-codes": {
+      "get": {
+        "operationId": "master-delay-codes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterDelayCodesOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Every delay code",
+        "tags": [
+          "master"
+        ]
+      },
+      "post": {
+        "description": "JSON body, checked field by field in this order; [code (create only; one letter and two digits, like S14),] category (standby, delay, maintenance), name (2 to 60), pinned (optional, default false), isActive. ",
+        "operationId": "master-delay-codes-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterCodeOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Add a delay code",
+        "tags": [
+          "master"
+        ]
+      }
+    },
+    "/api/master/delay-codes/{code}": {
+      "delete": {
+        "description": "The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. ",
+        "operationId": "master-delay-codes-delete",
+        "parameters": [
+          {
+            "description": "Record code (letters, digits, hyphens; 2 to 20 characters); upper-cased.",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "description": "Record code (letters, digits, hyphens; 2 to 20 characters); upper-cased.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterCodeOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a delay code that is not used and is not a site code",
+        "tags": [
+          "master"
+        ]
+      },
+      "patch": {
+        "description": "The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. JSON body, checked field by field in this order; [code (create only; one letter and two digits, like S14),] category (standby, delay, maintenance), name (2 to 60), pinned (optional, default false), isActive. ",
+        "operationId": "master-delay-codes-update",
+        "parameters": [
+          {
+            "description": "Delay code, for example S14 (letters, digits, hyphens; 2 to 20 characters); upper-cased.",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "description": "Delay code, for example S14 (letters, digits, hyphens; 2 to 20 characters); upper-cased.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterCodeOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Change a delay code",
+        "tags": [
+          "master"
+        ]
+      }
+    },
+    "/api/master/operators": {
+      "get": {
+        "operationId": "master-operators",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterOperatorsOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Active operators without PIN and sim profile",
+        "tags": [
+          "master"
+        ]
+      },
+      "post": {
+        "description": "JSON body, checked field by field in this order; [id (create only; like OPR-1050 or OPR-W0001),] name (2 to 80), employeeNo (NIK: 4 to 30 characters A-Z 0-9 -, or null), crew (A or B), role (operator, operator_spare, supervisor, mechanic), title (up to 60 or null), simperNumber (up to 40 or null), simperPermits (comma separated, up to 160 or null), simperExpiry (YYYY-MM-DD or null; required when there is a simperNumber), isActive, pin (4 to 6 digits; on update null keeps the old PIN). ",
+        "operationId": "master-operators-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterIDOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Add an operator",
+        "tags": [
+          "master"
+        ]
+      }
+    },
+    "/api/master/operators/{id}": {
+      "delete": {
+        "description": "The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. ",
+        "operationId": "master-operators-delete",
+        "parameters": [
+          {
+            "description": "Record id (letters, digits, hyphens, single spaces; 2 to 20 characters); upper-cased.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Record id (letters, digits, hyphens, single spaces; 2 to 20 characters); upper-cased.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete an operator that has no history and is not a site operator",
+        "tags": [
+          "master"
+        ]
+      },
+      "patch": {
+        "description": "The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. JSON body, checked field by field in this order; [id (create only; like OPR-1050 or OPR-W0001),] name (2 to 80), employeeNo (NIK: 4 to 30 characters A-Z 0-9 -, or null), crew (A or B), role (operator, operator_spare, supervisor, mechanic), title (up to 60 or null), simperNumber (up to 40 or null), simperPermits (comma separated, up to 160 or null), simperExpiry (YYYY-MM-DD or null; required when there is a simperNumber), isActive, pin (4 to 6 digits; on update null keeps the old PIN). expectUpdatedAt (optional ISO date-time with Z or an offset): the updatedAt the form was opened with, a different one is 409 MASTER_STALE. ",
+        "operationId": "master-operators-update",
+        "parameters": [
+          {
+            "description": "Operator id, for example OPR-1001 (letters, digits, hyphens; 2 to 20 characters); upper-cased.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Operator id, for example OPR-1001 (letters, digits, hyphens; 2 to 20 characters); upper-cased.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Change an operator",
+        "tags": [
+          "master"
+        ]
+      }
+    },
+    "/api/master/overview": {
+      "get": {
+        "operationId": "master-overview",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterOverviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Everything the Master Data editor shows",
+        "tags": [
+          "master"
+        ]
+      }
+    },
+    "/api/master/quick-messages": {
+      "get": {
+        "operationId": "master-quick-messages",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterQuickMessagesOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Active quick messages per direction",
+        "tags": [
+          "master"
+        ]
+      },
+      "post": {
+        "description": "JSON body, checked field by field in this order; [code (create only; 1 to 3 letters and 2 to 3 digits, like Q10 or BC07),] kind (operator_to_dispatcher, dispatcher_to_operator, broadcast), text (2 to 160), sort (integer 0 to 999), isActive. ",
+        "operationId": "master-quick-messages-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterCodeOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Add a quick message",
+        "tags": [
+          "master"
+        ]
+      }
+    },
+    "/api/master/quick-messages/{code}": {
+      "delete": {
+        "description": "The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. ",
+        "operationId": "master-quick-messages-delete",
+        "parameters": [
+          {
+            "description": "Record code (letters, digits, hyphens; 2 to 20 characters); upper-cased.",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "description": "Record code (letters, digits, hyphens; 2 to 20 characters); upper-cased.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterCodeOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a quick message that is not used and is not a site message",
+        "tags": [
+          "master"
+        ]
+      },
+      "patch": {
+        "description": "The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. JSON body, checked field by field in this order; [code (create only; 1 to 3 letters and 2 to 3 digits, like Q10 or BC07),] kind (operator_to_dispatcher, dispatcher_to_operator, broadcast), text (2 to 160), sort (integer 0 to 999), isActive. ",
+        "operationId": "master-quick-messages-update",
+        "parameters": [
+          {
+            "description": "Quick message code, for example Q10 (letters, digits, hyphens; 2 to 20 characters); upper-cased.",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "description": "Quick message code, for example Q10 (letters, digits, hyphens; 2 to 20 characters); upper-cased.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterCodeOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Change a quick message",
+        "tags": [
+          "master"
+        ]
+      }
+    },
+    "/api/master/units": {
+      "post": {
+        "description": "JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive. ",
+        "operationId": "master-units-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterIDOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Add a unit",
+        "tags": [
+          "master"
+        ]
+      }
+    },
+    "/api/master/units/{id}": {
+      "delete": {
+        "description": "The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. ",
+        "operationId": "master-units-delete",
+        "parameters": [
+          {
+            "description": "Record id (letters, digits, hyphens, single spaces; 2 to 20 characters); upper-cased.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Record id (letters, digits, hyphens, single spaces; 2 to 20 characters); upper-cased.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a unit that has no history and is not a site unit",
+        "tags": [
+          "master"
+        ]
+      },
+      "patch": {
+        "description": "The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive. expectUpdatedAt (optional ISO date-time with Z or an offset): the updatedAt the form was opened with, a different one is 409 MASTER_STALE. ",
+        "operationId": "master-units-update",
+        "parameters": [
+          {
+            "description": "Unit id, for example DT-101 or ADT 108 (letters, digits, hyphens, single spaces; 2 to 20 characters); upper-cased.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Unit id, for example DT-101 or ADT 108 (letters, digits, hyphens, single spaces; 2 to 20 characters); upper-cased.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Change a unit",
+        "tags": [
+          "master"
         ]
       }
     },
