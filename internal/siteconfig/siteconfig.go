@@ -105,12 +105,35 @@ type Shift struct {
 	TabletTheme *string `json:"tablet_theme"`
 }
 
+// IshomaRule is one entry of `schedule.ishoma`, the part the shift schedule screen reads.
+type IshomaRule struct {
+	Shift           string `json:"shift"`
+	DurationMin     int    `json:"duration_min"`
+	StaggeredGroups int    `json:"staggered_groups"`
+}
+
+// Schedule is `schedule` of site.json, the part the shift schedule screen reads.
+type Schedule struct {
+	Ishoma []IshomaRule `json:"ishoma"`
+}
+
+// IshomaWindowMin is ishomaWindowMinutes (S:shift-schedule.ts): the widest ISHOMA window, duration times staggered
+// groups, never below 0.
+func (s Schedule) IshomaWindowMin() int {
+	w := 0
+	for _, i := range s.Ishoma {
+		w = max(w, i.DurationMin*i.StaggeredGroups)
+	}
+	return w
+}
+
 // Config is the parsed site.json (the fields the worker and the api read) of one profile.
 type Config struct {
-	Site    Site    `json:"site"`
-	Shifts  []Shift `json:"shifts"`
-	Rules   Rules   `json:"rules"`
-	Targets Targets `json:"targets"`
+	Site     Site     `json:"site"`
+	Shifts   []Shift  `json:"shifts"`
+	Schedule Schedule `json:"schedule"`
+	Rules    Rules    `json:"rules"`
+	Targets  Targets  `json:"targets"`
 
 	// Region is `site.region` and CommodityProfile `commodity_profile`, for the profile list of Pengaturan.
 	Region, CommodityProfile string
@@ -127,9 +150,10 @@ func Load(profile string) (Config, error) {
 			Site
 			Region string `json:"region"`
 		} `json:"site"`
-		CommodityProfile string  `json:"commodity_profile"`
-		Shifts           []Shift `json:"shifts"`
-		Rules            Rules   `json:"rules"`
+		CommodityProfile string   `json:"commodity_profile"`
+		Shifts           []Shift  `json:"shifts"`
+		Schedule         Schedule `json:"schedule"`
+		Rules            Rules    `json:"rules"`
 		Targets          struct {
 			PerShift        json.RawMessage `json:"per_shift"`
 			StripRatioPlan  float64         `json:"strip_ratio_plan"`
@@ -149,7 +173,10 @@ func Load(profile string) (Config, error) {
 		return Config{}, fmt.Errorf("siteconfig: %s %s targets.fuel_ratio: %w", profile, siteFile, err)
 	}
 	t := Targets{PerShift: perShift, StripRatioPlan: f.Targets.StripRatioPlan, AvailabilityPct: f.Targets.AvailabilityPct, FuelRatio: fuelRatio}
-	return Config{Site: f.Site.Site, Region: f.Site.Region, CommodityProfile: f.CommodityProfile, Shifts: f.Shifts, Rules: f.Rules, Targets: t}, nil
+	return Config{
+		Site: f.Site.Site, Region: f.Site.Region, CommodityProfile: f.CommodityProfile, Shifts: f.Shifts,
+		Schedule: f.Schedule, Rules: f.Rules, Targets: t,
+	}, nil
 }
 
 // UnitInitial is `initial` of a unit in units.json (status and reason code before any history).

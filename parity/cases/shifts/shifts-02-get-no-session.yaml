@@ -1,0 +1,7 @@
+name: shifts-02-get-no-session
+role: none
+method: GET
+path: /api/shifts
+expect_status: 401
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

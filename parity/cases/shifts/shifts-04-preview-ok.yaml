@@ -1,0 +1,9 @@
+# Clock pinned at Thu 3 Dec 2026 10.00 WITA (day shift): the transition is the night shift, 18.00 to 07.00 WITA.
+name: shifts-04-preview-ok
+role: admin
+method: POST
+path: /api/shifts/preview
+body: { dsStart: "07:00", nsStart: "19:00", dsIshomaStart: "12:30", nsIshomaStart: "00:30" }
+expect_status: 200
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

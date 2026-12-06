@@ -23,6 +23,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/settings"
+	"github.com/perspective-team/fms-be/internal/shiftplan"
 	"github.com/perspective-team/fms-be/internal/siteprofile"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/sse"
@@ -85,6 +86,7 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	siteprofile.RegisterRoutes(api, siteprofile.NewHandler(siteprofile.NewService(d.pool, d.rdb)),
 		auth.RequireRole(d.store, access.RoleDeveloper))
 	weather.RegisterRoutes(api, weather.NewHandler(weatherSvc), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
+	shiftplan.RegisterRoutes(api, shiftplan.NewHandler(shiftplan.NewService(d.pool, d.rdb, d.site)), d.store)
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

@@ -1,0 +1,13 @@
+# z.iso.datetime({ offset: true }) needs seconds and a zone; this one has no seconds.
+name: shifts-09-save-bad-datetime
+role: admin
+method: POST
+path: /api/shifts
+body:
+  dsStart: "07:00"
+  nsStart: "19:00"
+  dsIshomaStart: "12:30"
+  nsIshomaStart: "00:30"
+  expectTransitionStart: "2026-12-03T10:00Z"
+  expectScheduledId: null
+expect_status: 400

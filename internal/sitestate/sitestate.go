@@ -130,6 +130,14 @@ func NewProvider(pool *pgxpool.Pool, rdb redis.Cmdable) *Provider {
 	return &Provider{pool: pool, rdb: rdb, now: time.Now}
 }
 
+// InvalidateSchedule is the old invalidateShiftSchedule(): the next request reloads the schedule even when Redis does
+// not answer (the shift editor calls it after a save or cancel; the version bump alone would wait up to 30 s then).
+func (p *Provider) InvalidateSchedule() {
+	p.mu.Lock()
+	p.schedule = nil
+	p.mu.Unlock()
+}
+
 // Current is the old Promise.all([syncShiftSchedule(), syncDisplayTimeZone()]). Like the old functions it does not
 // fail on a DB or Redis error: the last copy (or the defaults) is served. The error is only for a broken embedded
 // site config.

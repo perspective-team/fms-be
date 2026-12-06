@@ -1,0 +1,18 @@
+# 12.00Z: the transition shift (from 10:00Z) is running, so the change can no longer be cancelled (409), the overview
+# shows it as `transition`, and the browser schedule still has the old version first.
+name: shifts-14-cancel-transition-started
+role: admin
+redis_setup:
+  - [HSET, "sim:clock", simTime, "2026-12-03T12:00:00.000Z"]
+steps:
+  - method: DELETE
+    path: /api/shifts/scheduled
+    expect_status: 409
+  - method: GET
+    path: /api/shifts
+    expect_status: 200
+  - method: GET
+    path: /api/site/shift-schedule
+    expect_status: 200
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

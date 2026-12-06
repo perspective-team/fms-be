@@ -1,0 +1,7 @@
+name: shifts-05-preview-refused-step-en
+role: admin
+method: POST
+path: /api/shifts/preview
+headers: { Cookie: "fms_lang=en" }
+body: { dsStart: "07:10", nsStart: "19:00", dsIshomaStart: "12:30", nsIshomaStart: "00:30" }
+expect_status: 200

@@ -229,3 +229,19 @@ func TestRuleBounds(t *testing.T) {
 		t.Errorf("order %v, want %v", got, want)
 	}
 }
+
+// ishomaWindowMinutes (S:shift-schedule.ts) of both profiles: duration 60 times 2 groups, for DS and NS.
+func TestIshomaWindowMin(t *testing.T) {
+	for _, p := range []string{"bka", "wbn"} {
+		s := mustLoad(t, p).Schedule
+		if got := s.IshomaWindowMin(); got != 120 {
+			t.Errorf("%s: window %d, want 120", p, got)
+		}
+		if len(s.Ishoma) != 2 || s.Ishoma[0].Shift != "DS" || s.Ishoma[0].DurationMin != 60 || s.Ishoma[0].StaggeredGroups != 2 {
+			t.Errorf("%s: ishoma %+v", p, s.Ishoma)
+		}
+	}
+	if got := (Schedule{}).IshomaWindowMin(); got != 0 {
+		t.Errorf("no ishoma: window %d, want 0", got)
+	}
+}

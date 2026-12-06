@@ -1,0 +1,11 @@
+# The first version (effective_from -infinity) is sent as null. Its created_at is the migration time of each database,
+# so it is set to one value on both sides first; no other case reads it.
+name: shifts-01-get
+role: admin
+method: GET
+path: /api/shifts
+expect_status: 200
+setup_sql:
+  - "UPDATE shift_schedule SET created_at = '2026-12-01T00:00:00Z' WHERE effective_from = '-infinity'"
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

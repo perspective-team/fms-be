@@ -1,0 +1,7 @@
+name: shifts-12-cancel-nothing-scheduled
+role: admin
+method: DELETE
+path: /api/shifts/scheduled
+expect_status: 409
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

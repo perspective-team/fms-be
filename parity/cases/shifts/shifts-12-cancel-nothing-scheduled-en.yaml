@@ -1,0 +1,6 @@
+name: shifts-12-cancel-nothing-scheduled-en
+role: admin
+method: DELETE
+path: /api/shifts/scheduled
+headers: { Cookie: "fms_lang=en" }
+expect_status: 409

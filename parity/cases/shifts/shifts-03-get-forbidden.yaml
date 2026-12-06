@@ -1,0 +1,8 @@
+# The dispatcher has no `shifts` key (only admin and developer do).
+name: shifts-03-get-forbidden
+role: dispatcher
+method: GET
+path: /api/shifts
+expect_status: 403
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

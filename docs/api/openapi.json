@@ -4037,6 +4037,28 @@
         ],
         "type": "object"
       },
+      "ShiftChangeBody": {
+        "additionalProperties": true,
+        "properties": {
+          "dsIshomaStart": {
+            "description": "Required. Start of the ISHOMA break of the day shift, HH:MM.",
+            "type": "string"
+          },
+          "dsStart": {
+            "description": "Required. Start of the day shift, site time HH:MM (a multiple of 15 minutes).",
+            "type": "string"
+          },
+          "nsIshomaStart": {
+            "description": "Required. Start of the ISHOMA break of the night shift, HH:MM.",
+            "type": "string"
+          },
+          "nsStart": {
+            "description": "Required. Start of the night shift, site time HH:MM.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ShiftEndBody": {
         "additionalProperties": true,
         "properties": {
@@ -4067,6 +4089,190 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/ShiftEndDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "ShiftIshomaDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "durationMin": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "groups": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "durationMin",
+          "groups"
+        ],
+        "type": "object"
+      },
+      "ShiftOverviewDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "ishoma": {
+            "$ref": "#/components/schemas/ShiftIshomaDTO"
+          },
+          "ishomaWindowMin": {
+            "description": "Width of the ISHOMA window in minutes: duration times groups.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "now": {
+            "description": "Site clock when the answer was made.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "versions": {
+            "description": "Newest first, cancelled ones included.",
+            "items": {
+              "$ref": "#/components/schemas/ShiftVersionRowDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "now",
+          "ishomaWindowMin",
+          "ishoma",
+          "versions"
+        ],
+        "type": "object"
+      },
+      "ShiftOverviewOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ShiftOverviewDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "ShiftPreviewDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "enum": [
+              "format",
+              "step",
+              "order",
+              "length",
+              "ishoma_ds",
+              "ishoma_ns",
+              "unchanged",
+              "transition",
+              "date"
+            ],
+            "type": "string"
+          },
+          "field": {
+            "description": "Name of the body field the refusal is about, or null.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "now": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "replacesScheduled": {
+            "type": "boolean"
+          },
+          "transition": {
+            "$ref": "#/components/schemas/ShiftTransitionDTO"
+          },
+          "version": {
+            "$ref": "#/components/schemas/ShiftWireDTO"
+          }
+        },
+        "required": [
+          "ok",
+          "now"
+        ],
+        "type": "object"
+      },
+      "ShiftPreviewOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ShiftPreviewDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "ShiftSaveBody": {
+        "additionalProperties": true,
+        "properties": {
+          "dsIshomaStart": {
+            "description": "Required. Start of the ISHOMA break of the day shift, HH:MM.",
+            "type": "string"
+          },
+          "dsStart": {
+            "description": "Required. Start of the day shift, site time HH:MM (a multiple of 15 minutes).",
+            "type": "string"
+          },
+          "expectScheduledId": {
+            "description": "Required, may be null. Id of the scheduled change the user saw (a positive integer), null for none. A different one now: 409."
+          },
+          "expectTransitionStart": {
+            "description": "Required. Start of the transition shift in the preview, ISO time with Z or an offset. A different value now means the shift changed: 409.",
+            "type": "string"
+          },
+          "nsIshomaStart": {
+            "description": "Required. Start of the ISHOMA break of the night shift, HH:MM.",
+            "type": "string"
+          },
+          "nsStart": {
+            "description": "Required. Start of the night shift, site time HH:MM.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ShiftScheduleDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "versions": {
+            "description": "The version in force now (as the first version, effectiveFrom null) and the ones after it.",
+            "items": {
+              "$ref": "#/components/schemas/ShiftWireDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "versions"
+        ],
+        "type": "object"
+      },
+      "ShiftScheduleOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ShiftScheduleDTO"
           }
         },
         "required": [
@@ -4141,6 +4347,150 @@
         },
         "required": [
           "data"
+        ],
+        "type": "object"
+      },
+      "ShiftTransitionDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "enum": [
+              "DS",
+              "NS"
+            ],
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "shiftDate": {
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "shiftDate",
+          "start",
+          "end"
+        ],
+        "type": "object"
+      },
+      "ShiftVersionRowDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "cancelledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "cancelledByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dsIshomaStart": {
+            "type": "string"
+          },
+          "dsStart": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "description": "When the version takes effect; null for the first version.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "nsIshomaStart": {
+            "type": "string"
+          },
+          "nsStart": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "transition",
+              "scheduled",
+              "past",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "transitionStart": {
+            "description": "When its transition shift starts; null for the first version.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "effectiveFrom",
+          "transitionStart",
+          "dsStart",
+          "nsStart",
+          "dsIshomaStart",
+          "nsIshomaStart",
+          "status",
+          "createdByName",
+          "createdAt",
+          "cancelledAt",
+          "cancelledByName"
+        ],
+        "type": "object"
+      },
+      "ShiftWireDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "dsIshomaStart": {
+            "type": "string"
+          },
+          "dsStart": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nsIshomaStart": {
+            "type": "string"
+          },
+          "nsStart": {
+            "type": "string"
+          },
+          "transitionStart": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "effectiveFrom",
+          "transitionStart",
+          "dsStart",
+          "nsStart",
+          "dsIshomaStart",
+          "nsIshomaStart"
         ],
         "type": "object"
       },
@@ -8317,6 +8667,279 @@
         "summary": "Ask the worker to seed again with another profile (data is replaced, developer only)",
         "tags": [
           "settings"
+        ]
+      }
+    },
+    "/api/shifts": {
+      "get": {
+        "operationId": "shifts-overview",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftOverviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Schedule versions with their status",
+        "tags": [
+          "shifts"
+        ]
+      },
+      "post": {
+        "operationId": "shifts-save",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShiftSaveBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftOverviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Save a schedule change as a scheduled change",
+        "tags": [
+          "shifts"
+        ]
+      }
+    },
+    "/api/shifts/preview": {
+      "post": {
+        "operationId": "shifts-preview",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShiftChangeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftPreviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Plan a schedule change without saving it",
+        "tags": [
+          "shifts"
+        ]
+      }
+    },
+    "/api/shifts/scheduled": {
+      "delete": {
+        "operationId": "shifts-cancel",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftOverviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Cancel the scheduled change whose transition shift has not started",
+        "tags": [
+          "shifts"
+        ]
+      }
+    },
+    "/api/site/shift-schedule": {
+      "get": {
+        "operationId": "site-shift-schedule",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftScheduleOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "The schedule in force now and after, for the browser",
+        "tags": [
+          "site"
         ]
       }
     },

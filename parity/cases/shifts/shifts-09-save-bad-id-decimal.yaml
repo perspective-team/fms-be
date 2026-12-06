@@ -1,0 +1,12 @@
+name: shifts-09-save-bad-id-decimal
+role: admin
+method: POST
+path: /api/shifts
+body:
+  dsStart: "07:00"
+  nsStart: "19:00"
+  dsIshomaStart: "12:30"
+  nsIshomaStart: "00:30"
+  expectTransitionStart: "2026-12-03T10:00:00.000Z"
+  expectScheduledId: 1.5
+expect_status: 400

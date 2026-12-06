@@ -1,0 +1,9 @@
+# 403 comes before the body check: the empty body would be a 400.
+name: shifts-07-preview-forbidden-bad-body
+role: dispatcher
+method: POST
+path: /api/shifts/preview
+body: {}
+expect_status: 403
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]
