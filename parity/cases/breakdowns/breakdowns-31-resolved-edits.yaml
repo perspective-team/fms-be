@@ -1,0 +1,38 @@
+# Breakdown 900002 on DZ-02 is resolved (made here): no stage and no estimate any more (409), but the HM and the category
+# can be corrected (also the resolve HM, never below the report HM, also when it is not sent), and null clears the resolve HM.
+name: breakdowns-31-resolved-edits
+role: maintenance
+setup_sql:
+  - "DELETE FROM breakdown WHERE unit_id = 'DZ-02' AND status <> 'resolved'"
+  - "DELETE FROM breakdown WHERE id = 900002"
+  - "INSERT INTO breakdown (id, unit_id, category_code, source, status, reported_at, resolved_at, hm_at_report, hm_at_resolve) OVERRIDING SYSTEM VALUE VALUES (900002, 'DZ-02', 'B01', 'dispatcher', 'resolved', '2026-12-02T20:00:00Z', '2026-12-02T23:00:00Z', 100, 101.5)"
+steps:
+  - method: PATCH
+    path: /api/breakdowns/900002
+    body: { action: acknowledge }
+    expect_status: 409
+  - method: PATCH
+    path: /api/breakdowns/900002
+    body: { action: set_eta, etaAt: "2026-12-03T10:00:00Z" }
+    expect_status: 409
+  - method: PATCH
+    path: /api/breakdowns/900002
+    body: { action: set_hm, hmAtReport: 100.2, hmAtResolve: 102 }
+    expect_status: 200
+  - method: PATCH
+    path: /api/breakdowns/900002
+    body: { action: set_hm, hmAtReport: 103, hmAtResolve: 102 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/900002
+    body: { action: set_hm, hmAtReport: 103 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/900002
+    body: { action: set_hm, hmAtReport: 15780.25, hmAtResolve: null }
+    expect_status: 200
+  - method: PATCH
+    path: /api/breakdowns/900002
+    body: { action: set_category, categoryCode: B02 }
+    expect_status: 200
+tables: [breakdown, alert, alert_activity, operator_session, audit_log]

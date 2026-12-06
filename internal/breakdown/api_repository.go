@@ -15,10 +15,11 @@ import (
 // ErrNotFound is returned by Get for an id that has no row.
 var ErrNotFound = errors.New("breakdown: tidak ditemukan")
 
-// getSQL is SELECT + `WHERE b.id = ${id}` of M:breakdowns/breakdowns.repository.ts (:70, :116), unchanged except the
-// placeholder. It is hand-written pgx and not sqlc: sqlc types the PostGIS, range and scalar sub-select columns as
-// NOT NULL (and the replacement and return fleet as interface{}), which would fail to scan the NULLs they return.
-const getSQL = `
+// selectSQL is SELECT of M:breakdowns/breakdowns.repository.ts (:70), unchanged. getSQL and listSQL add the WHERE of
+// getBreakdown (:116) and listBoard (:108), unchanged except the placeholders. They are hand-written pgx and not sqlc:
+// sqlc types the PostGIS, range and scalar sub-select columns as NOT NULL (and the replacement and return fleet as
+// interface{}), which would fail to scan the NULLs they return.
+const selectSQL = `
   SELECT b.id, b.unit_id, u.model_id AS unit_model, b.operator_id, o.full_name AS operator_name,
          b.category_code, c.name AS category_name, c.icon AS category_icon,
          lower(c.mttr_min) AS mttr_lo, upper(c.mttr_min) - 1 AS mttr_hi,
@@ -44,13 +45,55 @@ const getSQL = `
   FROM breakdown b
   JOIN unit u ON u.id = b.unit_id
   JOIN breakdown_category c ON c.code = b.category_code
-  LEFT JOIN operator o ON o.id = b.operator_id
-  WHERE b.id = $1`
+  LEFT JOIN operator o ON o.id = b.operator_id`
+
+// maxBoardRows is the `LIMIT 200` of listSQL (keep both in step).
+const maxBoardRows = 200
+
+const (
+	getSQL  = selectSQL + ` WHERE b.id = $1`
+	listSQL = selectSQL + ` WHERE b.status <> 'resolved' OR b.resolved_at >= $1 ORDER BY b.reported_at DESC LIMIT 200`
+)
 
 // get is getBreakdown(id): the DTO of one breakdown, ErrNotFound when there is none.
 func get(ctx context.Context, db dbgen.DBTX, id int64) (BreakdownDTO, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
+	r, err := scanDTO(db.QueryRow(ctx, getSQL, id))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return BreakdownDTO{}, ErrNotFound
+	}
+	if err != nil {
+		return BreakdownDTO{}, fmt.Errorf("breakdown: get %d: %w", id, err)
+	}
+	return r, nil
+}
+
+// listBoard is listBoard(since): the open breakdowns and those resolved since `since`, newest report first, at most 200.
+func listBoard(ctx context.Context, db dbgen.DBTX, since time.Time) ([]BreakdownDTO, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	rows, err := db.Query(ctx, listSQL, since.Truncate(time.Millisecond))
+	if err != nil {
+		return nil, fmt.Errorf("breakdown: list: %w", err)
+	}
+	defer rows.Close()
+	out := make([]BreakdownDTO, 0, maxBoardRows)
+	for rows.Next() {
+		r, err := scanDTO(rows)
+		if err != nil {
+			return nil, fmt.Errorf("breakdown: list: %w", err)
+		}
+		out = append(out, r)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("breakdown: list: %w", err)
+	}
+	return out, nil
+}
+
+// scanDTO reads one row of selectSQL into the DTO (toDto of the old repository).
+func scanDTO(row pgx.Row) (BreakdownDTO, error) {
 	var (
 		r            BreakdownDTO
 		mttrLo       *int32
@@ -63,7 +106,7 @@ func get(ctx context.Context, db dbgen.DBTX, id int64) (BreakdownDTO, error) {
 		arrived, res *time.Time
 		eta          *time.Time
 	)
-	err := db.QueryRow(ctx, getSQL, id).Scan(
+	err := row.Scan(
 		&r.ID, &r.UnitID, &r.UnitModel, &r.OperatorID, &r.OperatorName,
 		&r.CategoryCode, &r.CategoryName, &r.CategoryIcon, &mttrLo, &mttrHi,
 		&r.Description, &r.Source, &r.Status, &r.LocationLabel, &lon, &lat,
@@ -71,11 +114,8 @@ func get(ctx context.Context, db dbgen.DBTX, id int64) (BreakdownDTO, error) {
 		&r.UnitClass, &hmReport, &hmResolve, &r.EngineSeconds, &r.HMSource,
 		&eta, &r.ReadyEtaByName, &r.ReplacementUnitID, &r.ReturnFleetID,
 	)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return BreakdownDTO{}, ErrNotFound
-	}
 	if err != nil {
-		return BreakdownDTO{}, fmt.Errorf("breakdown: get %d: %w", id, err)
+		return BreakdownDTO{}, err
 	}
 	r.Lon, r.Lat = numPtr(lon), numPtr(lat)
 	r.ReportedAt = jsjson.Time(reportedAt)

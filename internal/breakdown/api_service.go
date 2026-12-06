@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/perspective-team/fms-be/internal/alert"
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
@@ -33,6 +34,7 @@ const (
 	statusBreakdown = "breakdown"
 	// opsTypeBreakdownReported and opsTypeStatusSet are the evt:ops discriminators.
 	opsTypeBreakdownReported = "breakdown_reported"
+	opsTypeBreakdownUpdated  = "breakdown_updated"
 	opsTypeStatusSet         = "status_set"
 	// simCmdBreakdown is the cmd:sim discriminator that stops the unit.
 	simCmdBreakdown = "breakdown"
@@ -97,17 +99,33 @@ type simBreakdown struct {
 	CategoryCode string `json:"categoryCode"`
 }
 
-// Service is the breakdown part of the API: the tablet's report and the P2H breakdown. The dispatcher board (update,
-// board) is Phase 5: its resolve path will call tablet.EndSessionsAfterRepair through an injected function (the old
-// code imported it dynamically because of a circular import), before it publishes breakdown_updated.
+// EndSessionsFunc is tablet.Service.EndSessionsAfterRepair: it closes the unit's tablet sessions `repaired`. The tablet
+// package imports this one, so the resolve path of Update gets it injected (the old code imported it dynamically for
+// the same circular import).
+type EndSessionsFunc func(ctx context.Context, unitID string, at time.Time, actor string) (bool, error)
+
+// Option configures a Service.
+type Option func(*Service)
+
+// WithEndSessions injects the tablet's EndSessionsAfterRepair. Without it a resolve through Update fails.
+func WithEndSessions(fn EndSessionsFunc) Option { return func(s *Service) { s.endSessions = fn } }
+
+// Service is the breakdown part of the API: the tablet's report, the P2H breakdown and the control room board (list,
+// create, update, suggestion).
 type Service struct {
-	pool *pgxpool.Pool
-	rdb  redis.Cmdable
+	pool        *pgxpool.Pool
+	rdb         redis.Cmdable
+	alerts      *alert.APIService
+	endSessions EndSessionsFunc
 }
 
 // NewService returns a Service on the pool and Redis.
-func NewService(pool *pgxpool.Pool, rdb redis.Cmdable) *Service {
-	return &Service{pool: pool, rdb: rdb}
+func NewService(pool *pgxpool.Pool, rdb redis.Cmdable, opts ...Option) *Service {
+	s := &Service{pool: pool, rdb: rdb, alerts: alert.NewAPIService(pool)}
+	for _, o := range opts {
+		o(s)
+	}
+	return s
 }
 
 // position is the part of UnitLive that a breakdown copies (livePosition, breakdowns.service.ts:31).

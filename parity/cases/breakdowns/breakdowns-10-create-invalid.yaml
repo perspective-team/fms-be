@@ -1,0 +1,45 @@
+# createBreakdownSchema: the first zod issue, in key order (unitId, categoryCode, note), and a body that is not an object.
+name: breakdowns-10-create-invalid
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/breakdowns
+    body: {}
+    expect_status: 400
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: x, categoryCode: B01 }
+    expect_status: 400
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: 5, categoryCode: B01 }
+    expect_status: 400
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: WT-01 }
+    expect_status: 400
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: WT-01, categoryCode: B1 }
+    expect_status: 400
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: x, categoryCode: y }
+    expect_status: 400
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: WT-01, categoryCode: B01, note: 5 }
+    expect_status: 400
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: WT-01, categoryCode: B01, note: null }
+    expect_status: 400
+  - method: POST
+    path: /api/breakdowns
+    body: []
+    expect_status: 400
+  - method: POST
+    path: /api/breakdowns
+    body: "text"
+    expect_status: 400
+tables: [breakdown, audit_log]

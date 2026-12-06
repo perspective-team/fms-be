@@ -1,0 +1,25 @@
+# The safety role has live and alerts (the board) but neither maintenance nor dispatch: every write and the suggestion
+# are 403, also with a body or id that would fail (requireAccess runs first, never a 400). No role lacks all of
+# maintenance, live and alerts, so the board has no 403 case.
+name: breakdowns-02-forbidden
+role: safety
+steps:
+  - method: POST
+    path: /api/breakdowns
+    body: { unitId: x }
+    expect_status: 403
+  - method: PATCH
+    path: /api/breakdowns/abc
+    body: { action: nope }
+    expect_status: 403
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: acknowledge }
+    expect_status: 403
+  - method: GET
+    path: /api/breakdowns/abc/suggestion
+    expect_status: 403
+  - method: GET
+    path: /api/breakdowns
+    expect_status: 200
+tables: [breakdown, audit_log]
