@@ -3,6 +3,7 @@ package report
 import (
 	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -468,6 +469,9 @@ const (
 	patternPrefix = "expected string to match pattern "
 )
 
+// overspeedStatuses are the values of z.enum(['acknowledged', 'coached', 'closed']).
+var overspeedStatuses = []string{"acknowledged", "coached", "closed"}
+
 // PeriodInput is the input of the routes that take only the period (production, fuel, safety, breakdown stats): `period`,
 // `from` and `to`, checked like periodQuery.
 type PeriodInput struct{ PeriodQuery }
@@ -515,9 +519,12 @@ func (in *FuelHourlyInput) Resolve(ctx huma.Context) []error {
 	return in.PeriodQuery.Resolve(ctx)
 }
 
-// OverspeedPatchBody is overspeedUpdate: the new status and an optional note (trimmed, at most 500 characters).
+// OverspeedPatchBody is overspeedUpdate: the new status and an optional note (trimmed, at most 500 characters). Status has
+// no `enum` tag on purpose: Huma validates the body before Resolve, which would report a bad status before a bad id, and
+// the old controller checked the id first. Resolve checks the enum after the id. (SkipValidateBody was tried and refused:
+// a body that is not JSON would then be a 422 VALIDATION instead of the old 400 BAD_REQUEST.)
 type OverspeedPatchBody struct {
-	Status *string `json:"status,omitempty" enum:"acknowledged,coached,closed" doc:"Required. New status of the event."`
+	Status *string `json:"status,omitempty" doc:"Required. New status of the event: acknowledged, coached or closed."`
 	Notes  *string `json:"notes,omitempty" doc:"Optional note, trimmed, at most 500 characters."`
 }
 
@@ -528,11 +535,13 @@ type OverspeedPatchInput struct {
 	id   int64
 }
 
-// Resolve is `z.coerce.number().int().positive().parse(rawId)` (a bare parse, no path), then the two body checks that
-// Huma's tags cannot say: a missing status reads like the zod enum, and the note is trimmed before its length check.
-// shortcut: Huma reads the body before Resolve, so a request with a bad id and a bad body type reports the body first,
-// where the old controller reported the id; upgrade if a client ever sends both wrong.
-// shortcut: JS Number also reads hex ("0x1A") and "Infinity"; those are NaN here.
+// Resolve is `z.coerce.number().int().positive().parse(rawId)` (a bare parse, no path), then the body checks that Huma's
+// tags cannot say in the old order: the status enum (a missing status reads like the zod enum), then the note trimmed
+// before its length check. A bad id with a bad status or a long note reports the id only.
+// shortcut: Huma still reads the body before Resolve, so a wrong JSON TYPE (`"status": 5`, `"notes": 5`) is reported
+// before a bad id, where the old controller reported the id; upgrade if a client ever sends both wrong.
+// shortcut: JS Number also reads "0x1A", "0b11", "0o7" and "Infinity", and "1e400" is Infinity there; the first four
+// are NaN here (a refused id either way) and 1e400 is refused as NaN too, with the same 400 but another detail text.
 func (in *OverspeedPatchInput) Resolve(_ huma.Context) []error {
 	id, errs := parseID(in.ID)
 	if errs != nil {
@@ -540,9 +549,13 @@ func (in *OverspeedPatchInput) Resolve(_ huma.Context) []error {
 	}
 	in.id = id
 	b := &in.Body
-	if b.Status == nil {
+	if b.Status == nil || !slices.Contains(overspeedStatuses, *b.Status) {
+		got := ""
+		if b.Status != nil {
+			got = *b.Status
+		}
 		return []error{&huma.ErrorDetail{
-			Location: "body.status", Message: `expected value to be one of "acknowledged, coached, closed"`, Value: "",
+			Location: "body.status", Message: `expected value to be one of "` + strings.Join(overspeedStatuses, ", ") + `"`, Value: got,
 		}}
 	}
 	if b.Notes != nil {

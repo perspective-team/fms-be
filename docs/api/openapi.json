@@ -970,12 +970,7 @@
             "type": "string"
           },
           "status": {
-            "description": "Required. New status of the event.",
-            "enum": [
-              "acknowledged",
-              "coached",
-              "closed"
-            ],
+            "description": "Required. New status of the event: acknowledged, coached or closed.",
             "type": "string"
           }
         },

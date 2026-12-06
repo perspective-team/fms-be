@@ -229,10 +229,10 @@ func TestSafetyShape(t *testing.T) {
 	e := newHTTP(t)
 	ds := e.dsInfo(t, testDay)
 	e.exec(t, `INSERT INTO unit_state_log (unit_id, status, operator_id, started_at, ended_at, shift_date, shift_code)
-	  VALUES ('DT-101', 'operating', 'OPR-1001', $1, $2, $3::date, 'DS')`, ds.Start, ds.Start.Add(2*time.Hour), testDay)
+	  VALUES ('DT-101', 'operating', 'OPR-1001', $1, $2, $3::date, 'DS')`, ds.Start, ds.Start.Add(10*time.Hour), testDay)
 	e.exec(t, `INSERT INTO overspeed_event (unit_id, operator_id, started_at, duration_s, max_speed_kmh, speed_limit_kmh, severity, location_label, geom, status)
 	  VALUES ('DT-101', 'OPR-1001', $1, 12, 33.3, 30, 'minor', 'HR-01 KM 2,4', ST_SetSRID(ST_MakePoint(116.85, -0.62), 4326), 'new'),
-	         ('DT-101', 'OPR-1001', $2, NULL, 60, 30, 'critical', NULL, ST_SetSRID(ST_MakePoint(116.86, -0.63), 4326), 'new')`,
+	         ('DT-101', 'OPR-1001', $2, NULL, 35, 30, 'minor', NULL, ST_SetSRID(ST_MakePoint(116.86, -0.63), 4326), 'new')`,
 		ds.Start.Add(time.Hour), ds.Start.Add(2*time.Hour))
 	e.exec(t, `INSERT INTO alert (type, severity, unit_id, title, created_at, payload) VALUES
 	  ('geofence_violation', 'warning', 'DT-101', 'Masuk zona terlarang', $1, '{}'),
@@ -249,11 +249,11 @@ func TestSafetyShape(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]string{
-		"events": `[{"id":2,"unitId":"DT-101","operatorId":"OPR-1001","operatorName":"Agus","startedAt":"2020-03-02T00:00:00.000Z","durationS":null,"maxSpeedKmh":60,"speedLimitKmh":30,"severity":"critical","locationLabel":null,"lon":116.86,"lat":-0.63,"status":"new","notes":null,"handledBy":null},` +
+		"events": `[{"id":2,"unitId":"DT-101","operatorId":"OPR-1001","operatorName":"Agus","startedAt":"2020-03-02T00:00:00.000Z","durationS":null,"maxSpeedKmh":35,"speedLimitKmh":30,"severity":"minor","locationLabel":null,"lon":116.86,"lat":-0.63,"status":"new","notes":null,"handledBy":null},` +
 			`{"id":1,"unitId":"DT-101","operatorId":"OPR-1001","operatorName":"Agus","startedAt":"2020-03-01T23:00:00.000Z","durationS":12,"maxSpeedKmh":33.3,"speedLimitKmh":30,"severity":"minor","locationLabel":"HR-01 KM 2,4","lon":116.85,"lat":-0.62,"status":"new","notes":null,"handledBy":null}]`,
-		// 2 work hours, 23 penalty points per 100 h: 100 - 23 * 100 / 2 is below 0, so the score is 0; 100 events per 100 h
-		"operators": `[{"operatorId":"OPR-1001","name":"Agus","crew":"A","minor":1,"major":0,"critical":1,"workH":2,"score":0,"per100h":100}]`,
-		"counts":    `{"minor":1,"major":0,"critical":1}`,
+		// 10 work hours, 2 minor events (3 points each): score 100 - 6 * 100 / 10 = 40 (inside 0..100, not the clamp); 2 * 100 / 10 = 20 events per 100 h
+		"operators": `[{"operatorId":"OPR-1001","name":"Agus","crew":"A","minor":2,"major":0,"critical":0,"workH":10,"score":40,"per100h":20}]`,
+		"counts":    `{"minor":2,"major":0,"critical":0}`,
 	}
 	for k, w := range want {
 		if g := string(got.Data[k]); g != w {
@@ -342,7 +342,7 @@ func TestEmptyReports(t *testing.T) {
 func TestOverspeedPatch(t *testing.T) { //nolint:cyclop // one scenario, many independent assertions
 	e := newHTTP(t)
 	ds := e.dsInfo(t, testDay)
-	for i := 1; i <= 3; i++ {
+	for i := 1; i <= 4; i++ {
 		e.exec(t, `INSERT INTO overspeed_event (unit_id, operator_id, started_at, max_speed_kmh, speed_limit_kmh, severity, geom, status)
 		  VALUES ('DT-101', 'OPR-1001', $1, 60, 30, 'critical', ST_SetSRID(ST_MakePoint(116.85, -0.62), 4326), 'new')`, ds.Start.Add(time.Duration(i)*time.Minute))
 		e.exec(t, `INSERT INTO alert (type, severity, unit_id, ref_table, ref_id, title, created_at) VALUES ('overspeed', 'warning', 'DT-101', 'overspeed_event', $1, 'Overspeed', $2)`,
@@ -418,6 +418,16 @@ func TestOverspeedPatch(t *testing.T) { //nolint:cyclop // one scenario, many in
 		t.Errorf("activity %v", act)
 	}
 
+	// a note of spaces only: trimmed to '' (not null), saved as '' on the event and used as the alert note (old `??` keeps '')
+	expect(t, patch("/api/safety/overspeed/4", `{"status":"closed","notes":"   "}`), http.StatusOK, `{"data":{"id":4,"status":"closed"}}`)
+	var notesNull bool
+	if err := e.pool.QueryRow(t.Context(), `SELECT notes IS NULL FROM overspeed_event WHERE id = 4`).Scan(&notesNull); err != nil || notesNull {
+		t.Errorf("event 4 notes null = %v (err %v), want the empty string", notesNull, err)
+	}
+	if _, _, act := alertOf(4); !strings.HasSuffix(strings.Join(act, ","), "safety/resolved/") {
+		t.Errorf("activity %v, want a last note of ''", act)
+	}
+
 	// an event that does not exist: 404 with the old text, nothing written
 	expect(t, patch("/api/safety/overspeed/99", `{"status":"closed"}`), http.StatusNotFound,
 		`{"error":{"code":"NOT_FOUND","message":"Event overspeed tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`)
@@ -462,6 +472,10 @@ func TestOverspeedPatchInputs(t *testing.T) {
 	e := newHTTP(t)
 	long := strings.Repeat("a", 501)
 	cases := []struct{ path, body, want string }{
+		// a bad id wins over a bad status, a missing status and a long note: the id is checked first
+		{"/api/safety/overspeed/abc", `{"status":"done"}`, "Data yang dikirim tidak valid: Input tidak valid: diharapkan number, diterima NaN."},
+		{"/api/safety/overspeed/0", `{}`, "Data yang dikirim tidak valid: Terlalu kecil: diharapkan number menjadi >0."},
+		{"/api/safety/overspeed/abc", `{"status":"closed","notes":"` + long + `"}`, "Data yang dikirim tidak valid: Input tidak valid: diharapkan number, diterima NaN."},
 		{"/api/safety/overspeed/abc", `{"status":"closed"}`, "Data yang dikirim tidak valid: Input tidak valid: diharapkan number, diterima NaN."},
 		{"/api/safety/overspeed/0", `{"status":"closed"}`, "Data yang dikirim tidak valid: Terlalu kecil: diharapkan number menjadi >0."},
 		{"/api/safety/overspeed/1.5", `{"status":"closed"}`, "Data yang dikirim tidak valid: Input tidak valid: diharapkan int, diterima number."},
