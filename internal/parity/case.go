@@ -28,10 +28,14 @@ const (
 
 // Step is one request of a case. The steps of a case share one session (cookie jar).
 type Step struct {
-	Method       string            `yaml:"method"`
-	Path         string            `yaml:"path"`
-	Query        map[string]string `yaml:"query"`
-	Body         any               `yaml:"body"`
+	Method string            `yaml:"method"`
+	Path   string            `yaml:"path"`
+	Query  map[string]string `yaml:"query"`
+	Body   any               `yaml:"body"`
+	// BodyFile is a file of parity/cases/data sent as the raw body (Content-Type from Headers). Multipart maps a
+	// form field to a file of the same folder, sent as one file part. At most one of Body, BodyFile, Multipart.
+	BodyFile     string            `yaml:"body_file"`
+	Multipart    map[string]string `yaml:"multipart"`
 	Headers      map[string]string `yaml:"headers"`
 	ExpectStatus int               `yaml:"expect_status"`
 }
@@ -63,6 +67,8 @@ type Case struct {
 	Path         string            `yaml:"path"`
 	Query        map[string]string `yaml:"query"`
 	Body         any               `yaml:"body"`
+	BodyFile     string            `yaml:"body_file"`
+	Multipart    map[string]string `yaml:"multipart"`
 	Headers      map[string]string `yaml:"headers"`
 	ExpectStatus int               `yaml:"expect_status"`
 	// ExpectCookie is a cookie name the last response must set on both backends (login cases).
@@ -143,7 +149,7 @@ func (c Case) Requests() []Step {
 	n := max(c.Repeat, 1)
 	out := make([]Step, n)
 	for i := range out {
-		out[i] = Step{Method: c.Method, Path: c.Path, Query: c.Query, Body: c.Body, Headers: c.Headers, ExpectStatus: c.ExpectBefore}
+		out[i] = Step{Method: c.Method, Path: c.Path, Query: c.Query, Body: c.Body, BodyFile: c.BodyFile, Multipart: c.Multipart, Headers: c.Headers, ExpectStatus: c.ExpectBefore}
 	}
 	out[n-1].ExpectStatus = c.ExpectStatus
 	return out
@@ -154,9 +160,15 @@ func (c Case) Requests() []Step {
 func LoadCases(dir string, roles Roles, handlers Handlers) ([]Case, error) {
 	var cases []Case
 	seen := map[string]string{}
+	dataDir := filepath.Join(dir, DataDir)
 	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
+		switch {
+		case err != nil:
 			return err
+		case d.IsDir() && p == dataDir:
+			return filepath.SkipDir // upload files, not cases
+		case d.IsDir():
+			return nil
 		}
 		switch filepath.Ext(p) {
 		case ".yml":
@@ -165,23 +177,9 @@ func LoadCases(dir string, roles Roles, handlers Handlers) ([]Case, error) {
 		default:
 			return nil
 		}
-		b, err := os.ReadFile(p) //nolint:gosec // walking the cases dir given by the developer
+		c, err := loadCaseFile(p, dataDir, roles, handlers)
 		if err != nil {
 			return err
-		}
-		var c Case
-		if err := DecodeStrict(b, &c); err != nil {
-			return fmt.Errorf("%s: %w", p, err)
-		}
-		if err := c.validate(roles); err != nil {
-			return fmt.Errorf("%s: %w", p, err)
-		}
-		if handlers != nil {
-			for i, r := range c.Requests() {
-				if _, err := handlers.Match(r.Method, r.Path); err != nil {
-					return fmt.Errorf("%s: request %d: %w", p, i+1, err)
-				}
-			}
 		}
 		if prev, dup := seen[c.Name]; dup {
 			return fmt.Errorf("%s: case name %q already used in %s", p, c.Name, prev)
@@ -200,11 +198,37 @@ func LoadCases(dir string, roles Roles, handlers Handlers) ([]Case, error) {
 	return cases, nil
 }
 
+// loadCaseFile reads one case file and runs every check that needs no network.
+func loadCaseFile(p, dataDir string, roles Roles, handlers Handlers) (Case, error) {
+	var c Case
+	b, err := os.ReadFile(p) //nolint:gosec // walking the cases dir given by the developer
+	if err != nil {
+		return c, err
+	}
+	if err := DecodeStrict(b, &c); err != nil {
+		return c, fmt.Errorf("%s: %w", p, err)
+	}
+	if err := c.validate(roles); err != nil {
+		return c, fmt.Errorf("%s: %w", p, err)
+	}
+	if err := c.resolveFiles(dataDir); err != nil {
+		return c, fmt.Errorf("%s: %w", p, err)
+	}
+	if handlers != nil {
+		for i, r := range c.Requests() {
+			if _, err := handlers.Match(r.Method, r.Path); err != nil {
+				return c, fmt.Errorf("%s: request %d: %w", p, i+1, err)
+			}
+		}
+	}
+	return c, nil
+}
+
 func (c *Case) validate(roles Roles) error {
 	if err := c.validateIdentity(roles); err != nil {
 		return err
 	}
-	single := c.Method != "" || c.Path != "" || c.Body != nil || c.Query != nil || c.Headers != nil
+	single := c.Method != "" || c.Path != "" || c.Body != nil || c.BodyFile != "" || c.Multipart != nil || c.Query != nil || c.Headers != nil
 	if n := b2i(single) + b2i(len(c.Steps) > 0) + b2i(c.SSE != nil); n > 1 {
 		return errors.New("use one of: method and path, steps, or sse")
 	}
@@ -236,11 +260,17 @@ func (c *Case) validateSteps() error {
 		if s.Method == "" || !strings.HasPrefix(s.Path, "/") || s.ExpectStatus == 0 {
 			return fmt.Errorf("step %d: method, a path starting with / and expect_status are required", i+1)
 		}
+		if err := bodyKinds(s.Body != nil, s.BodyFile, s.Multipart); err != nil {
+			return fmt.Errorf("step %d: %w", i+1, err)
+		}
 	}
 	return nil
 }
 
 func (c *Case) validateSingle() error {
+	if err := bodyKinds(c.Body != nil, c.BodyFile, c.Multipart); err != nil {
+		return err
+	}
 	switch {
 	case c.Method == "" || !strings.HasPrefix(c.Path, "/"):
 		return errors.New("method and a path starting with / are required")

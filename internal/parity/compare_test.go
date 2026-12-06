@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/xuri/excelize/v2"
 )
 
 func resp(body string) Response {
@@ -315,6 +317,39 @@ func TestSecurityHeadersAndLocationAreCompared(t *testing.T) {
 		if d := Compare(o, n, nil); paths(d) != "header."+h {
 			t.Errorf("%s: got %+v", h, d)
 		}
+	}
+}
+
+func TestContentDispositionCompared(t *testing.T) {
+	o, n := resp(`{}`), resp(`{}`)
+	o.Header.Set("Content-Disposition", `attachment; filename="laporan-2026-12-01.xlsx"`)
+	n.Header.Set("Content-Disposition", `attachment; filename="laporan-2026-12-02.xlsx"`)
+	if d := Compare(o, n, nil); paths(d) != "header.Content-Disposition" {
+		t.Fatalf("got %+v", d)
+	}
+	n.Header.Set("Content-Disposition", o.Header.Get("Content-Disposition"))
+	if d := Compare(o, n, nil); len(d) != 0 {
+		t.Fatalf("same header: %+v", d)
+	}
+}
+
+func TestCompareUsesXLSXOnlyWhenBothSidesAreWorkbooks(t *testing.T) {
+	book := func(v string) Response {
+		r := resp("")
+		r.Header.Set("Content-Type", XLSXContentType)
+		r.Body = workbook(t, []string{"Sheet1"}, func(f *excelize.File) { set(t, f, "Sheet1", "A1", v) })
+		return r
+	}
+	// two zips that differ in bytes (the workbook holds its creation time) but not in cells
+	if d := Compare(book("a"), book("a"), nil); len(d) != 0 {
+		t.Fatalf("same cells: %+v", d)
+	}
+	if d := Compare(book("a"), book("b"), nil); paths(d) != "xlsx.Sheet1!A1" {
+		t.Fatalf("got %+v", d)
+	}
+	// only one side is a workbook: the headers differ and the bodies are compared as plain bytes
+	if d := Compare(book("a"), resp("oops"), nil); paths(d) != "header.Content-Type,body" {
+		t.Fatalf("got %+v", d)
 	}
 }
 

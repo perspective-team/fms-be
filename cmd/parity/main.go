@@ -6,6 +6,8 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -22,7 +24,8 @@ const (
 	dirPerm   = 0o750
 	usage     = "usage:\n  parity record  --base <oldURL> [--out parity/out/old]\n" +
 		"  parity compare --old <oldURL> --new <newURL> [--old-db <url> --new-db <url>] [--old-redis <url> --new-redis <url>]\n" +
-		"                 [--gate '<glob>[,<glob>]'] [--report parity/out/report.md]\n"
+		"                 [--gate '<glob>[,<glob>]'] [--report parity/out/report.md]\n" +
+		"  parity check   [--cases parity/cases]   (offline: cases, roles, handlers, tables and data files; no network)\n"
 )
 
 type common struct {
@@ -48,6 +51,8 @@ func main() {
 		err = record(os.Args[2:])
 	case "compare":
 		err = compare(os.Args[2:])
+	case "check":
+		err = check(os.Args[2:], os.Stdout)
 	default:
 		fmt.Fprint(os.Stderr, usage)
 		os.Exit(exitUsage)
@@ -96,6 +101,44 @@ func load(c common) (loaded, error) {
 		fmt.Fprintf(os.Stderr, "warning: allow entry %q (%s) matches no case in this run\n", e.CaseGlob, e.JSONPath)
 	}
 	return l, nil
+}
+
+// check loads everything a compare run loads (roles, handlers, cases with their data files, tables, allow list)
+// without touching the network, so a domain task can prove its cases are well formed before the controller runs
+// the parity stack. It prints, per handler that has a case, which of 2xx, 401, 403 and 400 the cases expect.
+func check(args []string, out io.Writer) error {
+	fs := flag.NewFlagSet("check", flag.ExitOnError)
+	var c common
+	c.register(fs)
+	_ = fs.Parse(args)
+	l, err := load(c)
+	if err != nil {
+		return err
+	}
+	// Every case counts as passing here: the statuses are the ones the cases expect, nothing was sent.
+	rows := parity.HandlerReport(l.handlers, l.cases, make([]parity.Result, len(l.cases)))
+	covered := 0
+	for _, r := range rows {
+		if r.Cases == 0 {
+			continue
+		}
+		covered++
+		has2xx := slices.ContainsFunc(r.Statuses, func(s int) bool { return s >= http.StatusOK && s < http.StatusMultipleChoices })
+		if _, err := fmt.Fprintf(out, "%-52s cases=%d 2xx=%s 401=%s 403=%s 400=%s\n", r.Handler, r.Cases, mark(has2xx),
+			mark(slices.Contains(r.Statuses, http.StatusUnauthorized)), mark(slices.Contains(r.Statuses, http.StatusForbidden)),
+			mark(slices.Contains(r.Statuses, http.StatusBadRequest))); err != nil {
+			return err
+		}
+	}
+	_, err = fmt.Fprintf(out, "%d case(s) ok, %d of %d handler(s) have a case\n", len(l.cases), covered, len(rows))
+	return err
+}
+
+func mark(present bool) string {
+	if present {
+		return "y"
+	}
+	return "-"
 }
 
 func record(args []string) error {

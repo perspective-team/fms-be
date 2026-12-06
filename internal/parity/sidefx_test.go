@@ -231,6 +231,41 @@ func TestRedisCaptureOpsAndPubSub(t *testing.T) {
 	checkChannelAllow(t, c, oldT, newT2)
 }
 
+func TestCaptureCmdWorker(t *testing.T) {
+	rdbA, fxA := redisSide(t, slotEnv(t, "TEST_REDIS_URL"))
+	rdbB, fxB := redisSide(t, slotEnv(t, "TEST_REDIS_URL_B"))
+	// the harness is the one receiver of cmd:worker on each side (D-P5-6): the publisher sees a count of 1
+	for _, rdb := range []*redis.Client{rdbA, rdbB} {
+		if n, err := rdb.Publish(t.Context(), "cmd:worker", `{"probe":1}`).Result(); err != nil || n != 1 {
+			t.Fatalf("receivers of cmd:worker: %d %v", n, err)
+		}
+	}
+	worker := func(rdb *redis.Client, job string) *httptest.Server {
+		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			rdb.Publish(r.Context(), "cmd:worker", `{"cmd":"site-profile","job":`+job+`}`)
+			_, _ = w.Write([]byte(`{"data":{}}`))
+		}))
+	}
+	srvA, srvB := worker(rdbA, "1"), worker(rdbB, "1")
+	defer srvA.Close()
+	defer srvB.Close()
+	c := Case{Name: "w", Role: RoleNone, Method: "POST", Path: "/api/settings/site-profile", ExpectStatus: 200}
+	oldT, newT := NewTarget(srvA.URL, Roles{}).WithEffects(fxA), NewTarget(srvB.URL, Roles{}).WithEffects(fxB)
+	o, err := oldT.Execute(t.Context(), c)
+	if err != nil || len(o.Effects.Pub["cmd:worker"]) != 1 {
+		t.Fatalf("one cmd:worker message in the case (the probe before it is excluded): %+v %v", o.Effects, err)
+	}
+	if r := Check(t.Context(), c, oldT, newT, nil); r.Err != nil || len(r.Diffs) != 0 {
+		t.Fatalf("same cmd:worker on both sides: %+v %v", r.Diffs, r.Err)
+	}
+	srvB2 := worker(rdbB, "2")
+	defer srvB2.Close()
+	r := Check(t.Context(), c, oldT, NewTarget(srvB2.URL, Roles{}).WithEffects(fxB), nil)
+	if r.Err != nil || len(r.Diffs) != 1 || r.Diffs[0].Path != "redis:pubsub cmd:worker $[0].job" {
+		t.Fatalf("a different cmd:worker payload must differ: %+v %v", r.Diffs, r.Err)
+	}
+}
+
 // checkChannelAllow: an allow rule for ui:events clears the n diff, one for another channel does not.
 func checkChannelAllow(t *testing.T, c Case, oldT, newT *Target) {
 	t.Helper()

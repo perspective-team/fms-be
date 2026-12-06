@@ -23,7 +23,6 @@ const (
 	syncLimit   = time.Minute
 	scanCount   = 1000
 	opsKeyLabel = "evt:ops"
-	subPatterns = 3
 	// Redis TYPE answers that keyValue reads.
 	redisTypeString = "string"
 	redisTypeHash   = "hash"
@@ -473,7 +472,7 @@ func unionKeys[V any](a, b map[string]V) []string {
 // subMsg is one captured pub/sub message.
 type subMsg struct{ Channel, Payload string }
 
-// subLog keeps every message on ui:events, ui:unit:* and cmd:sim, in arrival order, in memory. It is the
+// subLog keeps every message on ui:events, ui:unit:*, cmd:sim and cmd:worker, in arrival order, in memory. It is the
 // in-memory sibling of replay.Capture (which writes a file for ui:* and cmd:*): per-case slices are needed here.
 type subLog struct {
 	ps    *redis.PubSub
@@ -486,9 +485,9 @@ type subLog struct {
 }
 
 func startSubLog(ctx context.Context, rdb *redis.Client) (*subLog, error) {
-	patterns := []string{realtime.ChannelUIEvents, realtime.ChannelUIUnit("*"), realtime.ChannelSimCommand}
+	patterns := []string{realtime.ChannelUIEvents, realtime.ChannelUIUnit("*"), realtime.ChannelSimCommand, realtime.ChannelWorkerCommand}
 	ps := rdb.PSubscribe(ctx, patterns...)
-	for range subPatterns {
+	for range len(patterns) {
 		msg, err := ps.Receive(ctx)
 		if err != nil {
 			_ = ps.Close()
