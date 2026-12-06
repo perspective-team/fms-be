@@ -244,8 +244,11 @@ func (z zod) codeParam(raw string) []error {
 }
 
 // codeBody is materialCodeSchema: trim, upper case, then the pattern with the schema's own message.
-// shortcut: strings.ToUpper uses simple case mapping; JS toUpperCase also maps "ß" to "SS" (special casing), which
-// would turn such a code into a valid one. No real code has it; upgrade with x/text/cases if one ever does.
+// shortcut: strings.ToUpper uses simple case mapping; JS toUpperCase also does full case mapping ("ß" to "SS", ligatures
+// such as "ﬁ" to "FI"), which would turn such a code into a valid one. Other known gaps of reading the body with
+// encoding/json instead of JS: a number out of float64 range ("1e400") is a parse error here (400 "not JSON") and
+// Infinity in JS (a zod issue), and a UTF-8 BOM before the JSON is refused here while Request.json() strips it. No real
+// client sends these; upgrade with x/text/cases and a BOM-trimming, range-tolerant decoder if one ever does.
 func (z zod) codeBody(m map[string]any) (string, *huma.ErrorDetail) {
 	s, e := z.str(m, "code")
 	if e != nil {

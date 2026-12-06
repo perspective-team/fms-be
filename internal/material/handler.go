@@ -37,8 +37,8 @@ type AdminMaterialDTO struct {
 	Usage    MaterialUsageDTO     `json:"usage"`
 }
 
-// TruckModelDTO is TruckModelLite (S:material.ts:114).
-type TruckModelDTO struct {
+// MaterialTruckModelDTO is TruckModelLite (S:material.ts:114).
+type MaterialTruckModelDTO struct {
 	ID    string `json:"id"`
 	Brand string `json:"brand"`
 	Model string `json:"model"`
@@ -46,8 +46,8 @@ type TruckModelDTO struct {
 
 // MaterialsListDTO is MaterialsResponse (S:material.ts:116).
 type MaterialsListDTO struct {
-	Materials   []AdminMaterialDTO `json:"materials"`
-	TruckModels []TruckModelDTO    `json:"truckModels"`
+	Materials   []AdminMaterialDTO      `json:"materials"`
+	TruckModels []MaterialTruckModelDTO `json:"truckModels"`
 }
 
 // MaterialCodeDTO is `{ code }`, the answer of create, update and delete.
@@ -61,33 +61,33 @@ type Handler struct{ svc *AdminService }
 // NewHandler returns a Handler on the admin service.
 func NewHandler(svc *AdminService) *Handler { return &Handler{svc: svc} }
 
-// ListOutput is `ok(list())`.
-type ListOutput struct {
+// MaterialListOutput is `ok(list())`.
+type MaterialListOutput struct {
 	Body struct {
 		Data MaterialsListDTO `json:"data"`
 	}
 }
 
 // List is GET /api/materials: any logged-in user (requireAccess() without a key).
-func (h *Handler) List(ctx context.Context, _ *struct{}) (*ListOutput, error) {
+func (h *Handler) List(ctx context.Context, _ *struct{}) (*MaterialListOutput, error) {
 	r, err := h.svc.List(ctx)
 	if err != nil {
 		return nil, err
 	}
-	out := &ListOutput{}
+	out := &MaterialListOutput{}
 	out.Body.Data = r
 	return out, nil
 }
 
-// CodeOutput is `ok({ code })`.
-type CodeOutput struct {
+// MaterialCodeOutput is `ok({ code })`.
+type MaterialCodeOutput struct {
 	Body struct {
 		Data MaterialCodeDTO `json:"data"`
 	}
 }
 
-func codeOutput(code string) *CodeOutput {
-	out := &CodeOutput{}
+func codeOutput(code string) *MaterialCodeOutput {
+	out := &MaterialCodeOutput{}
 	out.Body.Data = MaterialCodeDTO{Code: code}
 	return out
 }
@@ -107,7 +107,7 @@ func (r *CreateRequest) Resolve(ctx huma.Context) []error {
 }
 
 // Create is POST /api/materials: access `master`, answer 201 `{ data: { code } }`.
-func (h *Handler) Create(ctx context.Context, in *CreateRequest) (*CodeOutput, error) {
+func (h *Handler) Create(ctx context.Context, in *CreateRequest) (*MaterialCodeOutput, error) {
 	code, err := h.svc.Create(ctx, in.in, auth.UserFrom(ctx).UserID)
 	if err != nil {
 		return nil, err
@@ -134,7 +134,7 @@ func (r *UpdateRequest) Resolve(ctx huma.Context) []error {
 }
 
 // Update is PATCH /api/materials/{code}: access `master`.
-func (h *Handler) Update(ctx context.Context, in *UpdateRequest) (*CodeOutput, error) {
+func (h *Handler) Update(ctx context.Context, in *UpdateRequest) (*MaterialCodeOutput, error) {
 	code, err := h.svc.Update(ctx, in.Code, in.in, auth.UserFrom(ctx).UserID)
 	if err != nil {
 		return nil, err
@@ -153,7 +153,7 @@ func (r *DeleteRequest) Resolve(ctx huma.Context) []error {
 }
 
 // Delete is DELETE /api/materials/{code}: access `master`.
-func (h *Handler) Delete(ctx context.Context, in *DeleteRequest) (*CodeOutput, error) {
+func (h *Handler) Delete(ctx context.Context, in *DeleteRequest) (*MaterialCodeOutput, error) {
 	code, err := h.svc.Remove(ctx, in.Code, auth.UserFrom(ctx).UserID)
 	if err != nil {
 		return nil, err

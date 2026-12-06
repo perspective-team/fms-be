@@ -405,18 +405,6 @@
         ],
         "type": "object"
       },
-      "CodeOutputBody": {
-        "additionalProperties": true,
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/MaterialCodeDTO"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
       "Data": {
         "additionalProperties": true,
         "properties": {
@@ -656,18 +644,6 @@
         ],
         "type": "object"
       },
-      "ListOutputBody": {
-        "additionalProperties": true,
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/MaterialsListDTO"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
       "LoginDTO": {
         "additionalProperties": true,
         "properties": {
@@ -746,6 +722,30 @@
         ],
         "type": "object"
       },
+      "MaterialCodeOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MaterialCodeDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "MaterialListOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MaterialsListDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "MaterialPayloadDTO": {
         "additionalProperties": true,
         "properties": {
@@ -760,6 +760,26 @@
         "required": [
           "modelId",
           "payload"
+        ],
+        "type": "object"
+      },
+      "MaterialTruckModelDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "brand": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "model"
         ],
         "type": "object"
       },
@@ -820,7 +840,7 @@
           },
           "truckModels": {
             "items": {
-              "$ref": "#/components/schemas/TruckModelDTO"
+              "$ref": "#/components/schemas/MaterialTruckModelDTO"
             },
             "type": [
               "array",
@@ -2640,26 +2660,6 @@
         ],
         "type": "object"
       },
-      "TruckModelDTO": {
-        "additionalProperties": true,
-        "properties": {
-          "brand": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "model": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "brand",
-          "model"
-        ],
-        "type": "object"
-      },
       "UnitsOutputBody": {
         "additionalProperties": true,
         "properties": {
@@ -3036,7 +3036,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ListOutputBody"
+                  "$ref": "#/components/schemas/MaterialListOutputBody"
                 }
               }
             },
@@ -3098,7 +3098,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CodeOutputBody"
+                  "$ref": "#/components/schemas/MaterialCodeOutputBody"
                 }
               }
             },
@@ -3161,7 +3161,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CodeOutputBody"
+                  "$ref": "#/components/schemas/MaterialCodeOutputBody"
                 }
               }
             },
@@ -3235,7 +3235,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CodeOutputBody"
+                  "$ref": "#/components/schemas/MaterialCodeOutputBody"
                 }
               }
             },

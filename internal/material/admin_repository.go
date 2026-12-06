@@ -92,16 +92,16 @@ func modelPayloads(ctx context.Context, db dbgen.DBTX) ([]payloadRow, error) {
 }
 
 // truckModels is the hauler models (M:materials.repository.ts:19), never nil.
-func truckModels(ctx context.Context, db dbgen.DBTX) ([]TruckModelDTO, error) {
+func truckModels(ctx context.Context, db dbgen.DBTX) ([]MaterialTruckModelDTO, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
 	rows, err := dbgen.New(db).MaterialAdminTruckModels(ctx, mining.HaulerClasses)
 	if err != nil {
 		return nil, fmt.Errorf("material: truck models: %w", err)
 	}
-	out := make([]TruckModelDTO, len(rows))
+	out := make([]MaterialTruckModelDTO, len(rows))
 	for i, r := range rows {
-		out[i] = TruckModelDTO{ID: r.ID, Brand: r.Brand, Model: r.Model}
+		out[i] = MaterialTruckModelDTO{ID: r.ID, Brand: r.Brand, Model: r.Model}
 	}
 	return out, nil
 }

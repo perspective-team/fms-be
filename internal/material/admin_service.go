@@ -110,7 +110,7 @@ func checkModels(ctx context.Context, tx dbtx, list []PayloadInput) error {
 		return err
 	}
 	for _, p := range list {
-		if !slices.ContainsFunc(known, func(m TruckModelDTO) bool { return m.ID == p.ModelID }) {
+		if !slices.ContainsFunc(known, func(m MaterialTruckModelDTO) bool { return m.ID == p.ModelID }) {
 			return apperr.New(apperr.CodeMaterialModelUnknown,
 				i18n.Tr(ctx, "Model truk {0} tidak dikenal. Muat ulang halaman lalu pilih model dari daftar.", p.ModelID), nil)
 		}
