@@ -672,11 +672,11 @@ func TestPreview(t *testing.T) {
 	// no destination: the truck only leaves its fleet; a truck without a fleet has no `from`
 	code, body = e.as(t, http.MethodGet, "/api/dispatch/preview?unit=DT-305&fleet=", "")
 	eq2(t, code, body, http.StatusOK, `{"data":{"unitId":"DT-305","from":null,"to":null}}`)
-	// a fleet without calibration numbers gives null figures (NaN), like JSON.stringify
+	// a fleet without calibration numbers: NaN figures are null (JSON.stringify), but 0 trucks short-circuit mf, prod and hang to 0
 	exec(t, e.pool, `UPDATE fleet SET calibration = '{}' WHERE id = 'F5'`)
 	code, body = e.as(t, http.MethodGet, "/api/dispatch/preview?unit=DT-305&fleet=F5", "")
 	eq2(t, code, body, http.StatusOK, `{"data":{"unitId":"DT-305","from":null,"to":{"fleetId":"F5",`+
-		`"before":{"mf":null,"prodPerHour":null,"queueMin":null,"hangMin":null},`+
+		`"before":{"mf":0,"prodPerHour":0,"queueMin":null,"hangMin":0},`+
 		`"after":{"mf":null,"prodPerHour":null,"queueMin":null,"hangMin":null}}}}`)
 }
 

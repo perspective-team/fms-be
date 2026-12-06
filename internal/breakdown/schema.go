@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/danielgtaylor/huma/v2/adapters/humago"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
@@ -319,6 +320,10 @@ func (r *UpdateRequest) Resolve(ctx huma.Context) []error {
 	}
 	r.id = id
 	if r.Body == nil {
+		// a nil body with content was the JSON `null`: zod's object issue, not parseJson's 400
+		if hr, _ := humago.Unwrap(ctx); hr.ContentLength > 0 {
+			return invalidType("object", "null").at(c, "")
+		}
 		return []error{apperr.BadRequest(i18n.Tr(c, "Body permintaan bukan JSON yang valid."))}
 	}
 	in, errs := parseUpdate(c, object(*r.Body))

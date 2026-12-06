@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"encoding/json"
 	"fmt"
 	"reflect"
 	"slices"
@@ -342,7 +343,7 @@ func TestConversationsFields(t *testing.T) {
 		"broadcast:F1": {ID: "broadcast:F1", Kind: "broadcast", FleetID: ptr("F1"), Title: "Fleet 1", LastMessageAt: at(0, 30), LastBody: ptr("e"), LastSenderKind: ptr(KindDispatcher)},
 	}
 	for _, r := range conversationRows(t) {
-		if w, ok := want[r.ID]; ok && !reflect.DeepEqual(r, w) {
+		if w, ok := want[r.ID]; ok && !sameJSON(t, r, w) { // JSON: the DB time carries its own location
 			t.Errorf("%s = %+v\nwant %+v", r.ID, r, w)
 		}
 	}
@@ -366,4 +367,17 @@ func TestMessagesControl(t *testing.T) {
 	}
 	_, err = e.svc.Messages(ctx, "unit:ZZ-999")
 	_ = appErr(t, err, apperr.CodeNotFound)
+}
+
+func sameJSON(t *testing.T, a, b any) bool {
+	t.Helper()
+	x, err := json.Marshal(a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	y, err := json.Marshal(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(x) == string(y)
 }

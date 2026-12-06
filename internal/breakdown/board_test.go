@@ -554,7 +554,7 @@ func TestStageRefusals(t *testing.T) {
 	_, err = e.svc.Update(ctx, 987654, UpdateInput{Action: ActionAcknowledge}, actorDisp)
 	wantMessage(t, err, apperr.CodeNotFound, "Breakdown tidak ditemukan. Muat ulang halaman lalu coba lagi.")
 	_, err = e.svc.Update(i18n.WithLocale(ctx, i18n.LocaleEN), 987654, UpdateInput{Action: ActionAcknowledge}, actorDisp)
-	wantMessage(t, err, apperr.CodeNotFound, "Breakdown not found. Reload the page and try again.")
+	wantMessage(t, err, apperr.CodeNotFound, "Breakdown not found. Reload the page, then try again.")
 }
 
 type act struct{ actor, action, note string }
@@ -713,7 +713,7 @@ func TestBoard(t *testing.T) {
 		t.Errorf("ids = %v, want %v (not %d)", ids, want, oldest)
 	}
 	board, err := e.svc.Board(ctx)
-	if err != nil || len(board.Items) != 2 || len(board.Categories) != 4 {
+	if err != nil || len(board.Items) != 2 || len(board.Categories) != 5 { // B01 B02 B03 B09 + categoryOK of newPool
 		t.Fatalf("board = %d items, %d categories, %v", len(board.Items), len(board.Categories), err)
 	}
 }

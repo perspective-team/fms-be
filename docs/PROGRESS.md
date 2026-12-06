@@ -49,6 +49,7 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 ## Catatan sesi
 
+- 6 Des 2026 (malam): **Fase 5 gelombang 2: tes database dan `make check` lulus** sesudah Docker dinyalakan ulang. 25 tes gagal di 5 paket, semuanya ekspektasi tes kecuali satu: PATCH `/api/breakdowns/{id}` dengan body JSON `null` kini 400 VALIDATION "Input tidak valid: diharapkan object, diterima null" seperti app lama (body kosong tetap BAD_REQUEST). Tes yang dibetulkan: breakdown board, chat control, dispatch preview (0 truk: mf/prod/hang 0, sama dengan TS), master admin (kosongkan `delay_code`/`quick_message` hasil migration), siteprofile (kutip di-escape JSON). Gerbang parity gelombang 2 belum.
 - 6 Des 2026: **Fase 5 gelombang 2: kode selesai, gerbang belum jalan** (cabang `feat/p5-wave2-int`, lokal). Docker macet, jadi tes database dan gerbang parity belum dijalankan.
   - Paket baru: `internal/shiftplan`, `internal/siteprofile` (juga `GET /api/map/layout`), `internal/settings`, `internal/weather`, `internal/route`, `internal/attendance`, `internal/report`. Paket yang tumbuh: `dispatch`, `breakdown`, `operator`, `chat`, `master`, `material`, `sitestate`, `siteconfig`, `tablet`.
   - Baru di platform: `auth.RequireRole` (dipakai `siteprofile` untuk developer), alias Huma `jsjson.Object[float64]`, `sitestate.InvalidateSchedule` dan `InvalidateDisplay`, `breakdown.WithEndSessions`, file baru yang disalin `tools/sitedata/sync.sh` (`commodity-profiles.json`, `site-layout.geojson`).

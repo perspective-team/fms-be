@@ -153,7 +153,7 @@ func TestSiteProfileSwitchQueues(t *testing.T) {
 func TestSiteProfileSwitchValidation(t *testing.T) {
 	e := newEnv(t)
 	const pre = `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (profile): `
-	const options = `Pilihan tidak valid: diharapkan salah satu dari "bka"|"wbn".`
+	const options = `Pilihan tidak valid: diharapkan salah satu dari \"bka\"|\"wbn\".`
 	for _, body := range []string{`{"profile":"xyz"}`, `{}`, `{"profile":5}`, `{"profile":null}`} {
 		wantBody(t, e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", body), http.StatusBadRequest, pre+options+`"}}`)
 	}

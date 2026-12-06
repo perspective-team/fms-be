@@ -70,7 +70,9 @@ func newEnv(t *testing.T) *env {
 		`INSERT INTO material (code, name, unit, kind, density_t_per_bcm, color, sort, is_active)
 		   VALUES ('OB', 'Overburden', 'BCM', 'waste', 2.35, 'chart-1', 1, true)`,
 		`INSERT INTO fleet (id, name, loader_unit_id, material_code, is_active) VALUES ('F1', 'Fleet 1', 'EX-01', 'OB', true)`,
+		`DELETE FROM delay_code`,
 		`INSERT INTO delay_code (code, category, name) VALUES ('S01', 'standby', 'Tunggu muat'), ('S02', 'standby', 'Istirahat')`,
+		`DELETE FROM quick_message`, // migrations seed delay codes and quick messages: the tests want only their own
 		`INSERT INTO quick_message (code, kind, text, sort, is_active) VALUES
 		   ('BC06', 'broadcast', 'Kondisi aman.', 6, true), ('Q01', 'operator_to_dispatcher', 'Siap', 1, true)`,
 	)
