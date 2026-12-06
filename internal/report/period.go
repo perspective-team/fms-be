@@ -1,0 +1,210 @@
+// Package report holds what every report and export of the api shares. period.go ports
+// M:reports/period.ts: the period query and its resolution to production-day boundaries.
+package report
+
+import (
+	"context"
+	"net/url"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/danielgtaylor/huma/v2"
+
+	"github.com/perspective-team/fms-be/internal/format"
+	"github.com/perspective-team/fms-be/internal/i18n"
+	"github.com/perspective-team/fms-be/internal/shift"
+)
+
+// PeriodPreset is the `period` query value (old PERIOD_PRESETS).
+type PeriodPreset = string
+
+// Period presets.
+const (
+	PresetShift  PeriodPreset = "shift"
+	PresetToday  PeriodPreset = "today"
+	Preset7d     PeriodPreset = "7d"
+	Preset30d    PeriodPreset = "30d"
+	PresetMTD    PeriodPreset = "mtd"
+	PresetCustom PeriodPreset = "custom"
+)
+
+// MaxCustomDays is the longest custom range. A longer one means thousands of shifts computed in one request.
+const MaxCustomDays = 92
+
+const (
+	secondsPerDay  = 86_400
+	lastDaysShort  = 6               // 7d starts 6 production days before today
+	lastDaysLong   = 29              // 30d starts 29 production days before today
+	monthPrefixLen = len("2006-01-") // "YYYY-MM-" of a shift date, then "01"
+	enumJoin       = ", "            // how huma lists enum values, which httpx turns into the zod text
+	msgCustomRange = "Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal"
+	msgBadDate     = "expected string to be RFC 3339 date" // httpx renders it as zod's "tanggal format ISO tidak valid"
+)
+
+var presets = []PeriodPreset{PresetShift, PresetToday, Preset7d, Preset30d, PresetMTD, PresetCustom}
+
+// PeriodQuery is periodQuery (periodFields plus limitCustomRange): `period` (default today), and `from` and `to` as
+// YYYY-MM-DD dates. For a custom period `to` needs `from`, must not be before it, and may be at most MaxCustomDays
+// apart. Resolve reads the raw query like `Object.fromEntries(searchParams)` (a repeated key counts once, the last
+// value wins, an empty value is a value) and checks in zod's order: period, from, to, then the range. It sets Period
+// to its default. There are no Huma enum or format tags, because Huma treats an empty value as missing and checks only
+// the first of a repeated key.
+// shortcut: a query string Go's url.ParseQuery cannot read (a bad %-escape, a ";") loses that pair where
+// URLSearchParams keeps it as text; upgrade if a client ever sends one.
+type PeriodQuery struct {
+	Period string `query:"period" doc:"One of shift, today, 7d, 30d, mtd, custom. Default today."`
+	From   string `query:"from" doc:"Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now."`
+	To     string `query:"to" doc:"End date YYYY-MM-DD, used by period=custom, needs from, at most 92 days after it. Default from."`
+}
+
+// Resolve validates the query like the old zod schema, with the zod texts that httpx renders, and fills in the defaults.
+func (q *PeriodQuery) Resolve(ctx huma.Context) []error {
+	u := ctx.URL()
+	parsed, bad := parseQuery(ctx.Context(), u.Query())
+	if bad != nil {
+		return []error{bad}
+	}
+	*q = parsed
+	return nil
+}
+
+// lastValue is the value Object.fromEntries keeps: the last of a repeated key.
+func lastValue(v url.Values, key string) (string, bool) {
+	vals := v[key]
+	if len(vals) == 0 {
+		return "", false
+	}
+	return vals[len(vals)-1], true
+}
+
+func isDate(s string) bool {
+	_, err := time.Parse(time.DateOnly, s)
+	return err == nil
+}
+
+// parseQuery is periodQuery.safeParse over the query: the parsed query, or the first problem as a Huma error detail.
+func parseQuery(ctx context.Context, v url.Values) (PeriodQuery, *huma.ErrorDetail) {
+	q := PeriodQuery{Period: PresetToday}
+	if p, ok := lastValue(v, "period"); ok {
+		if !slices.Contains(presets, p) {
+			return q, &huma.ErrorDetail{Location: "query.period", Message: `expected value to be one of "` + strings.Join(presets, enumJoin) + `"`, Value: p}
+		}
+		q.Period = p
+	}
+	for _, f := range []struct {
+		key string
+		dst *string
+	}{{"from", &q.From}, {"to", &q.To}} {
+		s, ok := lastValue(v, f.key)
+		if !ok {
+			continue
+		}
+		if !isDate(s) {
+			return q, &huma.ErrorDetail{Location: "query." + f.key, Message: msgBadDate, Value: s}
+		}
+		*f.dst = s
+	}
+	if !customRangeOK(q) {
+		return q, &huma.ErrorDetail{Location: "query.to", Message: i18n.Tr(ctx, msgCustomRange), Value: q.To}
+	}
+	return q, nil
+}
+
+// customRangeOK is the refine of limitCustomRange: only a custom period with a `to` is checked.
+func customRangeOK(q PeriodQuery) bool {
+	if q.Period != PresetCustom || q.To == "" {
+		return true
+	}
+	if q.From == "" {
+		return false
+	}
+	from, errFrom := time.Parse(time.DateOnly, q.From)
+	to, errTo := time.Parse(time.DateOnly, q.To)
+	if errFrom != nil || errTo != nil {
+		return false
+	}
+	days := (to.Unix() - from.Unix()) / secondsPerDay // both are UTC midnights, so an exact number of days
+	return days >= 0 && days < MaxCustomDays
+}
+
+// Period is a resolved report period: the half-open range [From, To) and its label.
+type Period struct {
+	Preset   string
+	From, To time.Time
+	Label    string
+}
+
+// day is the production day of a date. A date that has no DS or NS in the schedule (the old productionDayIn threw, so
+// the request ended in a 500) falls back to the site calendar day: a report never crashes on a bad schedule.
+func day(cal shift.Calendar, date string) (start, end time.Time) {
+	start, end, err := cal.ProductionDay(date)
+	if err != nil {
+		return siteMidnight(cal, date), siteMidnight(cal, shift.PlusDays(date, 1))
+	}
+	return start, end
+}
+
+// dsStart is shiftByDateIn(date, 'DS').start, with the same fallback as day.
+func dsStart(cal shift.Calendar, date string) time.Time {
+	info, err := cal.ByDate(date, shift.DS)
+	if err != nil {
+		return siteMidnight(cal, date)
+	}
+	return info.Start
+}
+
+func siteMidnight(cal shift.Calendar, date string) time.Time {
+	t, _ := time.ParseInLocation(time.DateOnly, date, cal.Loc) // date is a valid YYYY-MM-DD here
+	return t.UTC()
+}
+
+// ResolvePeriod is resolvePeriod: the period in mining production days (DS start to the next DS start by the shift
+// schedule, 23 or 25 hours on a change day). Every report query uses [From, To) on the same boundaries. Dates in the
+// label use the site zone of cal; the old code used the display zone, which differs only when a shift starts within
+// two hours of midnight. cal needs a zone (shift.NewCalendar checks it).
+func ResolvePeriod(ctx context.Context, q PeriodQuery, now time.Time, cal shift.Calendar) Period {
+	now = time.UnixMilli(now.UnixMilli()).UTC() // JS Date has milliseconds
+	l := i18n.LocaleFrom(ctx)
+	fmtDate := func(t time.Time) string { return format.Date(l, cal.Loc, t) }
+	cur := cal.At(now)
+	prodDate := cur.ShiftDate // a night shift counts for the date it started
+	dayStart, _ := day(cal, prodDate)
+	switch q.Period {
+	case PresetShift:
+		return Period{PresetShift, cur.Start, now, i18n.TrData(ctx, cur.Name) + ", " + fmtDate(cur.Start)}
+	case Preset7d:
+		from, _ := day(cal, shift.PlusDays(prodDate, -lastDaysShort))
+		return Period{Preset7d, from, now, i18n.Tr(ctx, "7 hari terakhir")}
+	case Preset30d:
+		from, _ := day(cal, shift.PlusDays(prodDate, -lastDaysLong))
+		return Period{Preset30d, from, now, i18n.Tr(ctx, "30 hari terakhir")}
+	case PresetMTD:
+		return Period{PresetMTD, dsStart(cal, prodDate[:monthPrefixLen]+"01"), now, i18n.Tr(ctx, "Bulan ini (MTD)")}
+	case PresetCustom:
+		from := q.From
+		if from == "" {
+			from = shift.SiteDate(now, cal.Loc)
+		}
+		to := q.To
+		if to == "" {
+			to = from
+		}
+		start, _ := day(cal, from)
+		lastStart, lastEnd := day(cal, to)
+		label := i18n.Tr(ctx, "{0} sampai {1}", fmtDate(start), fmtDate(lastStart))
+		if from == to {
+			label = fmtDate(start)
+		}
+		return Period{PresetCustom, start, minTime(now, lastEnd), label}
+	}
+	// today, and a preset nobody validated
+	return Period{PresetToday, dayStart, now, i18n.Tr(ctx, "Hari ini, {0}", fmtDate(dayStart))}
+}
+
+func minTime(a, b time.Time) time.Time {
+	if b.Before(a) {
+		return b
+	}
+	return a
+}

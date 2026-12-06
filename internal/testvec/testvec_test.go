@@ -139,7 +139,7 @@ func TestCheckHandlers(t *testing.T) {
 // adding testdata/vectors/<module>.json, in the same change as the package test that runs it.
 var testedModules = []string{
 	"access", "assignment", "channels", "detectors", "dispatch", "fit-check", "format", "geo", "graph", "i18n-data",
-	"interpreter", "jsjson", "jsmath", "live-filter", "messages", "mining", "mining-worker", "p2h", "shift-rules",
+	"interpreter", "jsjson", "jsmath", "live-filter", "messages", "mining", "mining-worker", "p2h", "period", "shift-rules",
 	"shift", "siteconfig", "sta-location",
 }
 
