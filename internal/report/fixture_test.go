@@ -45,7 +45,7 @@ func newFixture(t *testing.T) *fixture {
 		t.Fatal(err)
 	}
 	f := &fixture{pool: pool, rdb: rdb, repo: NewRepository(pool), cal: cal}
-	f.svc = NewService(f.repo, settings.NewService(pool, rdb), weather.NewService(pool), rdb)
+	f.svc = NewService(f.repo, settings.NewService(pool, rdb, sitestate.NewProvider(pool, rdb)), weather.NewService(pool, rdb), rdb)
 	f.ctx = sitestate.WithState(t.Context(), sitestate.State{Calendar: cal, Profile: sitestate.DefaultProfile})
 	for _, q := range []string{
 		`INSERT INTO equipment_model (id, class, brand, model, icon, specs) VALUES

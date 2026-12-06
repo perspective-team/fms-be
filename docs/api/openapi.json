@@ -3837,6 +3837,206 @@
         ],
         "type": "object"
       },
+      "SettingsDisplayBody": {
+        "additionalProperties": true,
+        "properties": {
+          "timezone": {
+            "description": "Optional. Asia/Jakarta (WIB), Asia/Makassar (WITA) or Asia/Jayapura (WIT). Left out: not changed."
+          }
+        },
+        "type": "object"
+      },
+      "SettingsDisplayView": {
+        "additionalProperties": true,
+        "properties": {
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SettingsFuelRules": {
+        "additionalProperties": true,
+        "properties": {
+          "refuel_reconciliation_pct": {
+            "description": "Number 1 to 30.",
+            "format": "double",
+            "type": "number"
+          },
+          "standard_deviation_pct": {
+            "description": "Number 1 to 50.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "SettingsIdleRules": {
+        "additionalProperties": true,
+        "properties": {
+          "min_minutes": {
+            "description": "Whole number 1 to 60.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "SettingsOfflineRules": {
+        "additionalProperties": true,
+        "properties": {
+          "timeout_s": {
+            "description": "Whole number 15 to 600.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "SettingsOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SettingsView"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "SettingsOverrides": {
+        "additionalProperties": true,
+        "properties": {
+          "display": {
+            "$ref": "#/components/schemas/SettingsDisplayView"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/SettingsRuleOverrides"
+          },
+          "targets": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "rules",
+          "targets",
+          "display"
+        ],
+        "type": "object"
+      },
+      "SettingsOverspeedRules": {
+        "additionalProperties": true,
+        "properties": {
+          "min_duration_s": {
+            "description": "Whole number 1 to 60.",
+            "format": "double",
+            "type": "number"
+          },
+          "tolerance_kmh": {
+            "description": "Whole number 0 to 15.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "SettingsRuleOverrides": {
+        "additionalProperties": true,
+        "properties": {
+          "fuel": {
+            "$ref": "#/components/schemas/SettingsFuelRules"
+          },
+          "idle": {
+            "$ref": "#/components/schemas/SettingsIdleRules"
+          },
+          "offline": {
+            "$ref": "#/components/schemas/SettingsOfflineRules"
+          },
+          "overspeed": {
+            "$ref": "#/components/schemas/SettingsOverspeedRules"
+          }
+        },
+        "type": "object"
+      },
+      "SettingsSaveBody": {
+        "additionalProperties": true,
+        "properties": {
+          "display": {
+            "$ref": "#/components/schemas/SettingsDisplayBody"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/SettingsRuleOverrides",
+            "description": "Required. Rule overrides; a value equal to site.json is not stored."
+          },
+          "targets": {
+            "description": "Required. Object: target per shift by material code (^[A-Z][A-Z0-9_]{1,9}$), 0 to 1000000; a value equal to the default is not stored."
+          }
+        },
+        "type": "object"
+      },
+      "SettingsValues": {
+        "additionalProperties": true,
+        "properties": {
+          "rules": {
+            "$ref": "#/components/schemas/SettingsRuleOverrides",
+            "description": "Every value set."
+          },
+          "targets": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "description": "Material code to target per shift, every material, in the order of the material list.",
+            "type": "object"
+          },
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rules",
+          "targets",
+          "timezone"
+        ],
+        "type": "object"
+      },
+      "SettingsView": {
+        "additionalProperties": true,
+        "properties": {
+          "defaults": {
+            "$ref": "#/components/schemas/SettingsValues"
+          },
+          "effective": {
+            "$ref": "#/components/schemas/SettingsValues"
+          },
+          "overrides": {
+            "$ref": "#/components/schemas/SettingsOverrides"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "defaults",
+          "effective",
+          "overrides",
+          "updatedAt",
+          "updatedBy"
+        ],
+        "type": "object"
+      },
       "ShiftEndBody": {
         "additionalProperties": true,
         "properties": {
@@ -4079,6 +4279,162 @@
           "source",
           "is_active"
         ],
+        "type": "object"
+      },
+      "SiteProfileJob": {
+        "additionalProperties": true,
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "from": {
+            "description": "The profile before the switch.",
+            "enum": [
+              "bka",
+              "wbn"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "description": "Raw error text of the seed.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "profile": {
+            "enum": [
+              "bka",
+              "wbn"
+            ],
+            "type": "string"
+          },
+          "requestedAt": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "error"
+            ],
+            "type": "string"
+          },
+          "step": {
+            "enum": [
+              "queued",
+              "stopping",
+              "master",
+              "history",
+              "summary"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "profile",
+          "from",
+          "actor",
+          "step",
+          "message",
+          "requestedAt",
+          "finishedAt"
+        ],
+        "type": "object"
+      },
+      "SiteProfileOption": {
+        "additionalProperties": true,
+        "properties": {
+          "commodity": {
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "bka",
+              "wbn"
+            ],
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "siteName": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "tzLabel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "siteName",
+          "region",
+          "timezone",
+          "tzLabel",
+          "commodity"
+        ],
+        "type": "object"
+      },
+      "SiteProfileStatus": {
+        "additionalProperties": true,
+        "properties": {
+          "active": {
+            "enum": [
+              "bka",
+              "wbn"
+            ],
+            "type": "string"
+          },
+          "job": {
+            "$ref": "#/components/schemas/SiteProfileJob"
+          },
+          "profiles": {
+            "items": {
+              "$ref": "#/components/schemas/SiteProfileOption"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "active",
+          "profiles",
+          "job"
+        ],
+        "type": "object"
+      },
+      "SiteProfileStatusOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SiteProfileStatus"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "SiteProfileSwitchBody": {
+        "additionalProperties": true,
+        "properties": {
+          "profile": {
+            "description": "Required. The profile to switch to: bka or wbn."
+          }
+        },
         "type": "object"
       },
       "SkippedOrder": {
@@ -5159,6 +5515,138 @@
           "id",
           "name",
           "role"
+        ],
+        "type": "object"
+      },
+      "WeatherRainSpanDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "condition": {
+            "type": "string"
+          },
+          "endedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "condition",
+          "startedAt",
+          "endedAt"
+        ],
+        "type": "object"
+      },
+      "WeatherSetBody": {
+        "additionalProperties": true,
+        "properties": {
+          "condition": {
+            "description": "Required. One of cerah, berawan, hujan_ringan, hujan_lebat, kabut."
+          }
+        },
+        "type": "object"
+      },
+      "WeatherSetDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "condition": {
+            "enum": [
+              "cerah",
+              "berawan",
+              "hujan_ringan",
+              "hujan_lebat",
+              "kabut"
+            ],
+            "type": "string"
+          },
+          "since": {
+            "description": "The site time the weather was recorded.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "condition",
+          "since"
+        ],
+        "type": "object"
+      },
+      "WeatherSetOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/WeatherSetDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "WeatherStateDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "condition": {
+            "enum": [
+              "cerah",
+              "berawan",
+              "hujan_ringan",
+              "hujan_lebat",
+              "kabut"
+            ],
+            "type": "string"
+          },
+          "now": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "rainS": {
+            "description": "Rain seconds of the running shift, rounded.",
+            "format": "double",
+            "type": "number"
+          },
+          "rains": {
+            "description": "The rain records that touch the running shift, in time order.",
+            "items": {
+              "$ref": "#/components/schemas/WeatherRainSpanDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "shiftStart": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "since": {
+            "description": "Start of the weather record that is still open, null without one.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "condition",
+          "since",
+          "shiftStart",
+          "now",
+          "rainS",
+          "rains"
+        ],
+        "type": "object"
+      },
+      "WeatherStateOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/WeatherStateDTO"
+          }
+        },
+        "required": [
+          "data"
         ],
         "type": "object"
       }
@@ -6902,6 +7390,50 @@
         ]
       }
     },
+    "/api/map/layout": {
+      "get": {
+        "operationId": "map-layout",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Map layer of the active site profile (pit, disposal, label) as GeoJSON, open without a session",
+        "tags": [
+          "site"
+        ]
+      }
+    },
     "/api/operators": {
       "get": {
         "operationId": "operators-list",
@@ -7565,6 +8097,226 @@
         "summary": "Mark an overspeed event as acknowledged, coached or closed",
         "tags": [
           "reports"
+        ]
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "operationId": "settings-get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Pengaturan: site.json defaults, what is stored and what applies",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "operationId": "settings-save",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsSaveBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Save the rule and target overrides and the display zone; the worker loads them without a restart",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/api/settings/site-profile": {
+      "get": {
+        "operationId": "site-profile-get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteProfileStatusOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Active site profile, the choices and the last switch job (developer only)",
+        "tags": [
+          "settings"
+        ]
+      },
+      "post": {
+        "operationId": "site-profile-switch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteProfileSwitchBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteProfileStatusOutputBody"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Ask the worker to seed again with another profile (data is replaced, developer only)",
+        "tags": [
+          "settings"
         ]
       }
     },
@@ -10741,6 +11493,116 @@
         "summary": "Units that carry a tablet (unit picker)",
         "tags": [
           "tablet"
+        ]
+      }
+    },
+    "/api/weather": {
+      "get": {
+        "operationId": "weather-state",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherStateOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Weather now, the rain time of the running shift and its rain records",
+        "tags": [
+          "weather"
+        ]
+      },
+      "post": {
+        "operationId": "weather-set",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeatherSetBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherSetOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Record rain or clear (the worker closes and opens the weather record, the simulator follows)",
+        "tags": [
+          "weather"
         ]
       }
     }

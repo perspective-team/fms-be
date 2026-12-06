@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/attendance"
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/breakdown"
@@ -22,6 +23,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/settings"
+	"github.com/perspective-team/fms-be/internal/siteprofile"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/sse"
 	"github.com/perspective-team/fms-be/internal/tablet"
@@ -60,8 +62,9 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 			return tabletSvc.EndSessionsAfterRepair(ctx, unitID, at, actor)
 		}))
 	photos := operator.NewService(d.pool)
-	settingsSvc := settings.NewService(d.pool, d.rdb) // one per process: the effective config is cached 10 s
-	reports := report.NewService(report.NewRepository(d.pool), settingsSvc, weather.NewService(d.pool), d.rdb)
+	settingsSvc := settings.NewService(d.pool, d.rdb, d.site) // the one effective config cache (10 s), shared with the reports
+	weatherSvc := weather.NewService(d.pool, d.rdb)           // shared with the reports and the demo
+	reports := report.NewService(report.NewRepository(d.pool), settingsSvc, weatherSvc, d.rdb)
 	tabletSvc = tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads)
 
 	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), requireTablet)
@@ -76,6 +79,12 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	attendance.RegisterRoutes(api, attendance.NewHandler(attendance.NewService(d.pool, d.rdb)), d.store)
 	breakdown.RegisterRoutes(api, breakdown.NewHandler(breakdowns), d.store)
 	chat.RegisterRoutes(api, chat.NewHandler(chat.NewService(d.pool, d.rdb)), d.store)
+
+	// Pengaturan, site profile (developer only), the map layer (open) and weather.
+	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc), auth.RequireAccess(d.store, access.KeySettings))
+	siteprofile.RegisterRoutes(api, siteprofile.NewHandler(siteprofile.NewService(d.pool, d.rdb)),
+		auth.RequireRole(d.store, access.RoleDeveloper))
+	weather.RegisterRoutes(api, weather.NewHandler(weatherSvc), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

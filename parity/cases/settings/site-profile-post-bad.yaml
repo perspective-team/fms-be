@@ -1,0 +1,8 @@
+name: site-profile-post-bad
+role: developer-p
+setup_sql:
+  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-dev', 'Parity Dev', 'developer', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
+method: POST
+path: /api/settings/site-profile
+body: { profile: xyz }
+expect_status: 400

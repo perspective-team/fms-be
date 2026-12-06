@@ -1,0 +1,6 @@
+name: settings-save-bad-target-key
+role: admin
+method: PUT
+path: /api/settings
+body: { rules: {}, targets: { ob: 5 } }
+expect_status: 400

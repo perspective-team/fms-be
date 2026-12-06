@@ -153,3 +153,79 @@ func TestMergeKeepsBase(t *testing.T) {
 		t.Errorf("trailing text: got %v, want ErrInvalidOverrides", err)
 	}
 }
+
+// The profile list of Pengaturan shows the region from site.json and the label of the commodity profile (the id when the
+// file has no label for it).
+func TestProfileTexts(t *testing.T) {
+	for _, c := range []struct{ profile, region, commodity, label string }{
+		{"bka", "Kutai Kartanegara, Kalimantan Timur", "coal", "Batubara"},
+		{"wbn", "Halmahera Tengah, Maluku Utara", "nickel_wbn", "Nikel laterit (WBN)"},
+	} {
+		cfg := mustLoad(t, c.profile)
+		got, err := CommodityLabel(c.profile)
+		if cfg.Region != c.region || cfg.CommodityProfile != c.commodity || err != nil || got != c.label {
+			t.Errorf("%s: region %q, commodity %q, label %q (%v)", c.profile, cfg.Region, cfg.CommodityProfile, got, err)
+		}
+	}
+	if _, err := CommodityLabel("xyz"); !errors.Is(err, ErrUnknownProfile) {
+		t.Errorf("unknown profile: %v", err)
+	}
+}
+
+// Each profile has a layout file; a profile without one would use the bka file (profilePath).
+func TestLayoutFiles(t *testing.T) {
+	bka, err := Layout("bka")
+	if err != nil || !bytes.HasPrefix(bka, []byte(`{"type":"FeatureCollection","features":[`)) {
+		t.Fatalf("bka: %v", err)
+	}
+	wbn, err := Layout("wbn")
+	if err != nil || bytes.Equal(bka, wbn) {
+		t.Errorf("wbn has its own layout: %v", err)
+	}
+	if _, err := Layout("xyz"); !errors.Is(err, ErrUnknownProfile) {
+		t.Errorf("unknown profile: %v", err)
+	}
+}
+
+// RuleOverrides and TargetOverrides read the stored values like the schemas: in schema order for rules, stored order for
+// targets, everything refused as a whole.
+func TestOverrideReaders(t *testing.T) {
+	hits, err := RuleOverrides(json.RawMessage(`{"offline":{"timeout_s":90},"fuel":{"refuel_reconciliation_pct":7.5},"overspeed":{"min_duration_s":8,"tolerance_kmh":4},"junk":1}`))
+	want := []RuleOverride{{"overspeed", "tolerance_kmh", 4}, {"overspeed", "min_duration_s", 8}, {"fuel", "refuel_reconciliation_pct", 7.5}, {"offline", "timeout_s", 90}}
+	if err != nil || !reflect.DeepEqual(hits, want) {
+		t.Errorf("rules: %v (%v), want %v", hits, err, want)
+	}
+	for _, bad := range []string{`{"overspeed":{"tolerance_kmh":16}}`, `{"idle":{"min_minutes":1.5}}`, `{"idle":null}`, `[]`, `{"offline":{"timeout_s":"60"}}`} {
+		if hits, err := RuleOverrides(json.RawMessage(bad)); !errors.Is(err, ErrInvalidOverrides) || len(hits) != 0 {
+			t.Errorf("%s: %v, %v", bad, hits, err)
+		}
+	}
+	ts, err := TargetOverrides(json.RawMessage(`{"NEWM":100,"OB":9000}`))
+	if err != nil || !reflect.DeepEqual(ts, []Target{{"NEWM", 100}, {"OB", 9000}}) {
+		t.Errorf("targets: %v (%v)", ts, err)
+	}
+	for _, bad := range []string{`{"ob":1}`, `{"OB":-1}`, `{"OB":1000001}`, `{"OB":"1"}`, `[]`} {
+		if _, err := TargetOverrides(json.RawMessage(bad)); !errors.Is(err, ErrInvalidOverrides) {
+			t.Errorf("%s: %v", bad, err)
+		}
+	}
+	if !ValidMaterialCode("OB") || !ValidMaterialCode("LIM_2") || ValidMaterialCode("1AB") || ValidMaterialCode("ob") || ValidMaterialCode("A") {
+		t.Error("ValidMaterialCode")
+	}
+}
+
+// RuleBounds is the range table of ruleOverridesSchema, in schema order, with the way to read the site.json value.
+func TestRuleBounds(t *testing.T) {
+	c := mustLoad(t, "bka")
+	var got []string
+	for _, b := range RuleBounds() {
+		got = append(got, b.Section+"."+b.Key)
+		if b.Min >= b.Max || b.Base(c.Rules) < b.Min || b.Base(c.Rules) > b.Max {
+			t.Errorf("%s.%s: base %v outside %v..%v", b.Section, b.Key, b.Base(c.Rules), b.Min, b.Max)
+		}
+	}
+	want := []string{"overspeed.tolerance_kmh", "overspeed.min_duration_s", "idle.min_minutes", "fuel.standard_deviation_pct", "fuel.refuel_reconciliation_pct", "offline.timeout_s"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("order %v, want %v", got, want)
+	}
+}

@@ -1,0 +1,18 @@
+name: site-profile-switch-busy
+# D-P5-6: the harness is the only receiver of cmd:worker, so the first switch is queued (202) and no worker takes it; the
+# second is refused as busy (409). Named so it runs after the other site profile cases, which need the job key empty.
+role: developer-p
+setup_sql:
+  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-dev', 'Parity Dev', 'developer', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
+redis_setup:
+  - [DEL, "site_profile:job"]
+steps:
+  - method: POST
+    path: /api/settings/site-profile
+    body: { profile: wbn }
+    expect_status: 202
+  - method: POST
+    path: /api/settings/site-profile
+    body: { profile: wbn }
+    expect_status: 409
+redis_keys: ["site_profile:job"]

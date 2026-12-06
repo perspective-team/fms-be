@@ -1,0 +1,5 @@
+name: map-layout
+role: none
+method: GET
+path: /api/map/layout
+expect_status: 200

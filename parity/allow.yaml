@@ -13,3 +13,21 @@
   json_path: $.data.photoUpdatedAt
   rule: iso-time
   reason: now() of each database at the upload, never equal between two calls
+- case_glob: settings-save-restore
+  json_path: $.data.updatedAt
+  rule: iso-time
+  reason: the time of the newest site_setting row, set by the save of this case; the database clock differs between two calls
+- case_glob: settings-get
+  json_path: $.data.updatedAt
+  rule: ignore-value
+  reason: no save ran yet, so it is the seed's newest site_setting row (a time) or null when the seed wrote none; only the type is compared (iso-time cannot take null)
+- case_glob: site-profile-switch*
+  json_path: $.data.job.requestedAt
+  rule: iso-time
+  reason: Date.now() of the old backend and time.Now of the new one when the job is queued
+- case_glob: site-profile-switch*
+  source: redis
+  channel: site_profile:job
+  json_path: $.requestedAt
+  rule: iso-time
+  reason: same time, read back from the Redis key

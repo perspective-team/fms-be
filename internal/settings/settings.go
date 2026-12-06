@@ -1,6 +1,6 @@
-// Package settings is the Pengaturan service of the control room. This file holds the part every report and read
-// shares: the effective site config (site.json of the active profile with the Pengaturan overrides on top), port of
-// effectiveConfig (M:settings/settings.service.ts:18). The Pengaturan routes (get, save) come with the settings domain.
+// Package settings is the Pengaturan service of the control room: GET and PUT /api/settings (service.go) and the part
+// every report and read shares, which this file holds: the effective site config (site.json of the active profile with
+// the Pengaturan overrides on top), port of effectiveConfig (M:settings/settings.service.ts:18).
 package settings
 
 import (
@@ -25,10 +25,11 @@ type cached struct {
 	cfg     siteconfig.Config
 }
 
-// Service reads and (with the settings domain) saves the Pengaturan. Safe for concurrent use.
+// Service reads and saves the Pengaturan. Safe for concurrent use.
 type Service struct {
 	pool *pgxpool.Pool
 	rdb  redis.Cmdable // for the save, which publishes rules_changed and site_changed
+	site *sitestate.Provider
 	now  func() time.Time
 
 	mu    sync.Mutex // held while loading: concurrent callers wait for one load
@@ -36,9 +37,9 @@ type Service struct {
 }
 
 // NewService returns a Service on the api's pool and Redis client. cmd/api builds one per process and shares it, like
-// the old module `cache`.
-func NewService(pool *pgxpool.Pool, rdb redis.Cmdable) *Service {
-	return &Service{pool: pool, rdb: rdb, now: time.Now}
+// the old module `cache`. site is the provider of the request state: a save drops its display zone cache.
+func NewService(pool *pgxpool.Pool, rdb redis.Cmdable, site *sitestate.Provider) *Service {
+	return &Service{pool: pool, rdb: rdb, site: site, now: time.Now}
 }
 
 // EffectiveConfig is effectiveConfig(): site.json of the active profile with the site_setting overrides of `rules`

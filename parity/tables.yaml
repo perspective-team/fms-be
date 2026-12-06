@@ -19,3 +19,6 @@ operator:
     reason: set to now() by the profile update (PATCH /api/operators/{id}), the database wall clock at the moment of the call
   - column: photo_updated_at
     reason: set to now() by a photo upload (PUT /api/operators/{id}/photo), the database wall clock at the moment of the call
+site_setting:
+  - column: updated_at
+    reason: filled by now(), the database wall clock at the moment of the save

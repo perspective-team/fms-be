@@ -1,0 +1,17 @@
+name: settings-save-restore
+# save a rule, a target and another display zone, read them back, then put the old values back (nothing overridden, the
+# site zone). Both saves publish rules_changed and site_changed; the zone moves twice, so timezone events too.
+role: admin
+steps:
+  - method: PUT
+    path: /api/settings
+    body: { rules: { overspeed: { tolerance_kmh: 7, min_duration_s: 5 }, fuel: { refuel_reconciliation_pct: 7.5 } }, targets: { OB: 12500, COAL: 1800 }, display: { timezone: Asia/Jayapura } }
+    expect_status: 200
+  - method: GET
+    path: /api/settings
+    expect_status: 200
+  - method: PUT
+    path: /api/settings
+    body: { rules: {}, targets: { COAL: 2000 }, display: { timezone: Asia/Makassar } }
+    expect_status: 200
+tables: [site_setting, shift_target, audit_log]

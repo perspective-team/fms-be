@@ -1,0 +1,15 @@
+name: weather-set-rain-clear
+# rain, then clear again: cmd:sim and evt:ops go out twice, the clock is pinned so ts and since are equal on both sides
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/weather
+    body: { condition: hujan_lebat }
+    expect_status: 200
+  - method: GET
+    path: /api/weather
+    expect_status: 200
+  - method: POST
+    path: /api/weather
+    body: { condition: cerah }
+    expect_status: 200

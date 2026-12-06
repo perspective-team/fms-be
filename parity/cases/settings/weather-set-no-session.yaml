@@ -1,0 +1,6 @@
+name: weather-set-no-session
+role: none
+method: POST
+path: /api/weather
+body: { condition: cerah }
+expect_status: 401

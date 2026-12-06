@@ -1,0 +1,5 @@
+name: site-profile-get-forbidden
+role: admin
+method: GET
+path: /api/settings/site-profile
+expect_status: 403
