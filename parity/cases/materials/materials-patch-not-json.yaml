@@ -1,0 +1,7 @@
+name: materials-patch-not-json
+role: admin
+method: PATCH
+path: /api/materials/OB
+body_file: materials-not-json.txt
+headers: { Content-Type: application/json }
+expect_status: 400

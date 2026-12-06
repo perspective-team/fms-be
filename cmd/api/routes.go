@@ -18,6 +18,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/geofence"
 	"github.com/perspective-team/fms-be/internal/health"
 	"github.com/perspective-team/fms-be/internal/live"
+	"github.com/perspective-team/fms-be/internal/material"
 	"github.com/perspective-team/fms-be/internal/operator"
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/report"
@@ -87,6 +88,7 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 		auth.RequireRole(d.store, access.RoleDeveloper))
 	weather.RegisterRoutes(api, weather.NewHandler(weatherSvc), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
 	shiftplan.RegisterRoutes(api, shiftplan.NewHandler(shiftplan.NewService(d.pool, d.rdb, d.site)), d.store)
+	material.RegisterRoutes(api, material.NewHandler(material.NewAdminService(d.pool, d.rdb)), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyMaster))
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

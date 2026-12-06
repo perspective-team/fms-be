@@ -1,0 +1,735 @@
+[
+ {
+  "label": "empty object",
+  "schema": "create",
+  "body": "{}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "null",
+  "schema": "create",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "array",
+  "schema": "create",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "string",
+  "schema": "create",
+  "body": "\"x\"",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "number",
+  "schema": "create",
+  "body": "5",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima number",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "bool",
+  "schema": "create",
+  "body": "true",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima boolean",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "code number",
+  "schema": "create",
+  "body": "{\"code\":5,\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "code lower ok",
+  "schema": "create",
+  "body": "{\"code\":\" lim_2 \",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": true,
+  "value": {
+   "code": "LIM_2",
+   "name": "Kapur",
+   "kind": "product",
+   "unit": "TON",
+   "densityTPerBcm": null,
+   "color": "chart-3",
+   "sort": 3,
+   "isActive": true,
+   "payloads": []
+  }
+ },
+ {
+  "label": "code starts digit",
+  "schema": "create",
+  "body": "{\"code\":\"1AB\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Kode 2 sampai 10 karakter: huruf besar, angka, atau garis bawah, diawali huruf.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "code long",
+  "schema": "create",
+  "body": "{\"code\":\"ABCDEFGHIJK\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Kode 2 sampai 10 karakter: huruf besar, angka, atau garis bawah, diawali huruf.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "code empty",
+  "schema": "create",
+  "body": "{\"code\":\"\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Kode 2 sampai 10 karakter: huruf besar, angka, atau garis bawah, diawali huruf.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "name missing",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "name number",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":5,\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "name short",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"a\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama 2 sampai 60 karakter.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "name spaces short",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"  a \",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama 2 sampai 60 karakter.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "name long",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama 2 sampai 60 karakter.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "kind missing",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"waste\"|\"product\"",
+  "en": "Invalid option: expected one of \"waste\"|\"product\""
+ },
+ {
+  "label": "kind bad",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"x\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"waste\"|\"product\"",
+  "en": "Invalid option: expected one of \"waste\"|\"product\""
+ },
+ {
+  "label": "kind number",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":5,\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"waste\"|\"product\"",
+  "en": "Invalid option: expected one of \"waste\"|\"product\""
+ },
+ {
+  "label": "kind null",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":null,\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"waste\"|\"product\"",
+  "en": "Invalid option: expected one of \"waste\"|\"product\""
+ },
+ {
+  "label": "unit bad",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"X\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (unit)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"BCM\"|\"TON\"|\"WMT\"",
+  "en": "Invalid option: expected one of \"BCM\"|\"TON\"|\"WMT\""
+ },
+ {
+  "label": "density string",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"densityTPerBcm\":\"1\"}",
+  "ok": false,
+  "where": " (densityTPerBcm)",
+  "id": "Densitas harus lebih dari 0 dan maksimal 10 t/BCM.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "density zero",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"densityTPerBcm\":0}",
+  "ok": false,
+  "where": " (densityTPerBcm)",
+  "id": "Densitas harus lebih dari 0 dan maksimal 10 t/BCM.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "density neg",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"densityTPerBcm\":-1}",
+  "ok": false,
+  "where": " (densityTPerBcm)",
+  "id": "Densitas harus lebih dari 0 dan maksimal 10 t/BCM.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "density big",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"densityTPerBcm\":11}",
+  "ok": false,
+  "where": " (densityTPerBcm)",
+  "id": "Densitas harus lebih dari 0 dan maksimal 10 t/BCM.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "density null ok",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"densityTPerBcm\":null}",
+  "ok": true,
+  "value": {
+   "code": "LIM",
+   "name": "Kapur",
+   "kind": "product",
+   "unit": "TON",
+   "densityTPerBcm": null,
+   "color": "chart-3",
+   "sort": 3,
+   "isActive": true,
+   "payloads": []
+  }
+ },
+ {
+  "label": "color bad",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-7\",\"sort\":3}",
+  "ok": false,
+  "where": " (color)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"chart-1\"|\"chart-2\"|\"chart-3\"|\"chart-4\"|\"chart-5\"|\"chart-6\"",
+  "en": "Invalid option: expected one of \"chart-1\"|\"chart-2\"|\"chart-3\"|\"chart-4\"|\"chart-5\"|\"chart-6\""
+ },
+ {
+  "label": "sort missing",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\"}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Input tidak valid: diharapkan number, diterima undefined",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "sort string",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":\"1\"}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "sort float",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":1.5}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Input tidak valid: diharapkan int, diterima number",
+  "en": "Invalid input: expected int, received undefined"
+ },
+ {
+  "label": "sort neg",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":-1}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=0",
+  "en": "Too small: expected number to be >=0"
+ },
+ {
+  "label": "sort big",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":1000}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Terlalu besar: diharapkan number menjadi <=999",
+  "en": "Too big: expected number to be <=999"
+ },
+ {
+  "label": "sort huge",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":1e+300}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Terlalu besar: diharapkan int menjadi <=9007199254740991",
+  "en": "Too big: expected int to be <=9007199254740991"
+ },
+ {
+  "label": "sort null",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":null}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Input tidak valid: diharapkan number, diterima null",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "isActive string",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"isActive\":\"true\"}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima string",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "isActive null",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"isActive\":null}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima null",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "payloads string",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"payloads\":\"x\"}",
+  "ok": false,
+  "where": " (payloads)",
+  "id": "Input tidak valid: diharapkan array, diterima string",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "payloads object",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"payloads\":{}}",
+  "ok": false,
+  "where": " (payloads)",
+  "id": "Input tidak valid: diharapkan array, diterima object",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "payloads item number",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"payloads\":[1]}",
+  "ok": false,
+  "where": " (payloads.0)",
+  "id": "Input tidak valid: diharapkan object, diterima number",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "payloads item empty",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"payloads\":[{}]}",
+  "ok": false,
+  "where": " (payloads.0.modelId)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "payloads modelId empty",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"payloads\":[{\"modelId\":\"\",\"payload\":1}]}",
+  "ok": false,
+  "where": " (payloads.0.modelId)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "payloads modelId number",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"payloads\":[{\"modelId\":5,\"payload\":1}]}",
+  "ok": false,
+  "where": " (payloads.0.modelId)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "payloads payload zero",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"payloads\":[{\"modelId\":\"A\",\"payload\":0}]}",
+  "ok": false,
+  "where": " (payloads.0.payload)",
+  "id": "Payload harus lebih dari 0 dan maksimal 500.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "payloads payload big",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"payloads\":[{\"modelId\":\"A\",\"payload\":501}]}",
+  "ok": false,
+  "where": " (payloads.0.payload)",
+  "id": "Payload harus lebih dari 0 dan maksimal 500.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "payloads payload string",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"payloads\":[{\"modelId\":\"A\",\"payload\":\"1\"}]}",
+  "ok": false,
+  "where": " (payloads.0.payload)",
+  "id": "Payload harus lebih dari 0 dan maksimal 500.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "payloads payload missing",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"payloads\":[{\"modelId\":\"A\"}]}",
+  "ok": false,
+  "where": " (payloads.0.payload)",
+  "id": "Payload harus lebih dari 0 dan maksimal 500.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "payloads second bad",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"payloads\":[{\"modelId\":\"A\",\"payload\":1},{\"modelId\":\"B\",\"payload\":0}]}",
+  "ok": false,
+  "where": " (payloads.1.payload)",
+  "id": "Payload harus lebih dari 0 dan maksimal 500.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "payloads dup",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3,\"payloads\":[{\"modelId\":\"A\",\"payload\":1},{\"modelId\":\"A\",\"payload\":2}]}",
+  "ok": false,
+  "where": " (payloads)",
+  "id": "Model truk muncul dua kali di tabel payload.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "waste TON",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"waste\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (unit)",
+  "id": "Waste wajib BCM. Product pakai TON atau WMT.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "product BCM",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"BCM\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (unit)",
+  "id": "Waste wajib BCM. Product pakai TON atau WMT.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "name short and unit mismatch",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"a\",\"kind\":\"waste\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama 2 sampai 60 karakter.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "two bad fields",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"a\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"x\",\"sort\":3}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama 2 sampai 60 karakter.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "minimal ok",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": true,
+  "value": {
+   "code": "LIM",
+   "name": "Kapur",
+   "kind": "product",
+   "unit": "TON",
+   "densityTPerBcm": null,
+   "color": "chart-3",
+   "sort": 3,
+   "isActive": true,
+   "payloads": []
+  }
+ },
+ {
+  "label": "patch empty",
+  "schema": "patch",
+  "body": "{}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "patch unknown only",
+  "schema": "patch",
+  "body": "{\"foo\":1}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "patch null",
+  "schema": "patch",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "patch array",
+  "schema": "patch",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "patch name null",
+  "schema": "patch",
+  "body": "{\"name\":null}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "patch name short",
+  "schema": "patch",
+  "body": "{\"name\":\"a\"}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama 2 sampai 60 karakter.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "patch kind bad",
+  "schema": "patch",
+  "body": "{\"kind\":\"x\"}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"waste\"|\"product\"",
+  "en": "Invalid option: expected one of \"waste\"|\"product\""
+ },
+ {
+  "label": "patch kind null",
+  "schema": "patch",
+  "body": "{\"kind\":null}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"waste\"|\"product\"",
+  "en": "Invalid option: expected one of \"waste\"|\"product\""
+ },
+ {
+  "label": "patch density null ok",
+  "schema": "patch",
+  "body": "{\"densityTPerBcm\":null}",
+  "ok": true,
+  "value": {
+   "densityTPerBcm": null
+  }
+ },
+ {
+  "label": "patch density string",
+  "schema": "patch",
+  "body": "{\"densityTPerBcm\":\"x\"}",
+  "ok": false,
+  "where": " (densityTPerBcm)",
+  "id": "Densitas harus lebih dari 0 dan maksimal 10 t/BCM.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "patch sort float",
+  "schema": "patch",
+  "body": "{\"sort\":1.5}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Input tidak valid: diharapkan int, diterima number",
+  "en": "Invalid input: expected int, received undefined"
+ },
+ {
+  "label": "patch sort null",
+  "schema": "patch",
+  "body": "{\"sort\":null}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Input tidak valid: diharapkan number, diterima null",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "patch isActive null",
+  "schema": "patch",
+  "body": "{\"isActive\":null}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima null",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "patch payloads empty ok",
+  "schema": "patch",
+  "body": "{\"payloads\":[]}",
+  "ok": true,
+  "value": {
+   "payloads": []
+  }
+ },
+ {
+  "label": "patch payloads dup",
+  "schema": "patch",
+  "body": "{\"payloads\":[{\"modelId\":\"A\",\"payload\":1},{\"modelId\":\"A\",\"payload\":2}]}",
+  "ok": false,
+  "where": " (payloads)",
+  "id": "Model truk muncul dua kali di tabel payload.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "patch payloads null",
+  "schema": "patch",
+  "body": "{\"payloads\":null}",
+  "ok": false,
+  "where": " (payloads)",
+  "id": "Input tidak valid: diharapkan array, diterima null",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "patch ok",
+  "schema": "patch",
+  "body": "{\"name\":\"Kapur\",\"isActive\":false}",
+  "ok": true,
+  "value": {
+   "name": "Kapur",
+   "isActive": false
+  }
+ },
+ {
+  "label": "patch two bad",
+  "schema": "patch",
+  "body": "{\"sort\":1000,\"name\":\"a\"}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama 2 sampai 60 karakter.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "param nope",
+  "schema": "param",
+  "body": "nope",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Z][A-Z0-9_]{1,9}$/",
+  "en": "Invalid string: must match pattern /^[A-Z][A-Z0-9_]{1,9}$/"
+ },
+ {
+  "label": "param ob",
+  "schema": "param",
+  "body": "ob",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Z][A-Z0-9_]{1,9}$/",
+  "en": "Invalid string: must match pattern /^[A-Z][A-Z0-9_]{1,9}$/"
+ },
+ {
+  "label": "param OB",
+  "schema": "param",
+  "body": "OB",
+  "ok": true
+ },
+ {
+  "label": "param A",
+  "schema": "param",
+  "body": "A",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Z][A-Z0-9_]{1,9}$/",
+  "en": "Invalid string: must match pattern /^[A-Z][A-Z0-9_]{1,9}$/"
+ },
+ {
+  "label": "param 1A",
+  "schema": "param",
+  "body": "1A",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Z][A-Z0-9_]{1,9}$/",
+  "en": "Invalid string: must match pattern /^[A-Z][A-Z0-9_]{1,9}$/"
+ },
+ {
+  "label": "param ABCDEFGHIJK",
+  "schema": "param",
+  "body": "ABCDEFGHIJK",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Z][A-Z0-9_]{1,9}$/",
+  "en": "Invalid string: must match pattern /^[A-Z][A-Z0-9_]{1,9}$/"
+ },
+ {
+  "label": "param A B",
+  "schema": "param",
+  "body": "A B",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Z][A-Z0-9_]{1,9}$/",
+  "en": "Invalid string: must match pattern /^[A-Z][A-Z0-9_]{1,9}$/"
+ },
+ {
+  "label": "param ",
+  "schema": "param",
+  "body": "",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Z][A-Z0-9_]{1,9}$/",
+  "en": "Invalid string: must match pattern /^[A-Z][A-Z0-9_]{1,9}$/"
+ }
+]

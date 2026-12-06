@@ -1,0 +1,7 @@
+# Wrong role, bad code in the URL and an empty body: still 403 (requireAccess runs before the code and the body).
+name: materials-patch-forbidden
+role: safety
+method: PATCH
+path: /api/materials/nope
+body: {}
+expect_status: 403

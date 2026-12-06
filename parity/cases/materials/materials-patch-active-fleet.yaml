@@ -1,0 +1,8 @@
+# OB is the material of active fleets: it cannot be deactivated.
+name: materials-patch-active-fleet
+role: admin
+method: PATCH
+path: /api/materials/OB
+body: { isActive: false }
+expect_status: 409
+tables: [material, audit_log]

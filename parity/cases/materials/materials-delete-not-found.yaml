@@ -1,0 +1,5 @@
+name: materials-delete-not-found
+role: admin
+method: DELETE
+path: /api/materials/NOPE
+expect_status: 404
