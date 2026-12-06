@@ -1,0 +1,5 @@
+name: chat-read-forbidden
+role: manager
+method: POST
+path: /api/conversations/nope/read
+expect_status: 403

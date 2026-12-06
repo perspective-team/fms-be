@@ -1,0 +1,15 @@
+# The list before and after a message and a read: order (broadcast first, then the latest message), last body, unread.
+name: chat-conversations-list
+role: dispatcher
+steps:
+  - method: GET
+    path: /api/conversations
+    expect_status: 200
+  - method: POST
+    path: /api/conversations/unit:DT-209/messages
+    body: { body: "Cek kondisi jalan hauling" }
+    expect_status: 201
+  - method: GET
+    path: /api/conversations
+    expect_status: 200
+tables: [conversation, message]

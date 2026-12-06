@@ -1,0 +1,7 @@
+# Nothing to mark: {read: 0} and no event.
+name: chat-read-nothing
+role: dispatcher
+method: POST
+path: /api/conversations/unit:DT-214/read
+expect_status: 200
+tables: [message]

@@ -1,0 +1,7 @@
+# An invalid body: 403 comes first.
+name: chat-broadcast-forbidden
+role: manager
+method: POST
+path: /api/broadcast
+body: {}
+expect_status: 403

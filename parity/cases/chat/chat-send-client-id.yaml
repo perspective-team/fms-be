@@ -1,0 +1,13 @@
+# The same clientId twice: one row, the second answer is the stored message, one publish.
+name: chat-send-client-id
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/conversations/unit:DT-211/messages
+    body: { body: "Istirahat 15 menit", clientId: "chat-send-0001" }
+    expect_status: 201
+  - method: POST
+    path: /api/conversations/unit:DT-211/messages
+    body: { body: "Pesan lain, id sama", clientId: "chat-send-0001" }
+    expect_status: 201
+tables: [conversation, message]

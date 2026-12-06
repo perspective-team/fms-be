@@ -12,6 +12,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/attendance"
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/breakdown"
+	"github.com/perspective-team/fms-be/internal/chat"
 	"github.com/perspective-team/fms-be/internal/dispatch"
 	"github.com/perspective-team/fms-be/internal/geofence"
 	"github.com/perspective-team/fms-be/internal/health"
@@ -74,6 +75,7 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	operator.RegisterRoutes(api, operator.NewHandler(photos), d.store)
 	attendance.RegisterRoutes(api, attendance.NewHandler(attendance.NewService(d.pool, d.rdb)), d.store)
 	breakdown.RegisterRoutes(api, breakdown.NewHandler(breakdowns), d.store)
+	chat.RegisterRoutes(api, chat.NewHandler(chat.NewService(d.pool, d.rdb)), d.store)
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

@@ -1,0 +1,7 @@
+name: chat-send-unknown-conversation
+role: dispatcher
+method: POST
+path: /api/conversations/unit:ZZ-999/messages
+body: { body: "x" }
+expect_status: 404
+tables: [conversation, message]

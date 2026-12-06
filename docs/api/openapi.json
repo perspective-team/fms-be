@@ -1024,6 +1024,61 @@
         ],
         "type": "object"
       },
+      "BroadcastDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/MessageDTO"
+          },
+          "recipients": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "message",
+          "recipients"
+        ],
+        "type": "object"
+      },
+      "BroadcastInput": {
+        "additionalProperties": true,
+        "properties": {
+          "body": {
+            "description": "Required. Message text. Trimmed; 1 to 500 characters; no { or }.",
+            "type": "string"
+          },
+          "clientId": {
+            "description": "Idempotency key made once per message by the client.",
+            "pattern": "^[\\w-]{8,64}$",
+            "type": "string"
+          },
+          "quickCode": {
+            "description": "Quick message code, for example Q01.",
+            "pattern": "^[A-Z]{1,2}\\d{2}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target": {
+            "description": "Required string: all, or a fleet id (F and 1 to 3 digits, such as F1)."
+          }
+        },
+        "type": "object"
+      },
+      "BroadcastOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BroadcastDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Category": {
         "additionalProperties": true,
         "properties": {
@@ -1041,6 +1096,83 @@
           "code",
           "name",
           "icon"
+        ],
+        "type": "object"
+      },
+      "ConversationDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "lastBody": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastMessageAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastSenderKind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unread": {
+            "description": "Unread messages from operators.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "unitId",
+          "fleetId",
+          "title",
+          "lastMessageAt",
+          "lastBody",
+          "lastSenderKind",
+          "unread"
+        ],
+        "type": "object"
+      },
+      "ConversationsOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
         ],
         "type": "object"
       },
@@ -1700,6 +1832,24 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/MessageDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "MessagesOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MessageDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           }
         },
         "required": [
@@ -3673,6 +3823,18 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "SendOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MessageDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
         "type": "object"
       },
       "ShiftEndBody": {
@@ -5813,6 +5975,315 @@
         "summary": "The mechanic vehicle to send and its distance (data is null without a position)",
         "tags": [
           "breakdowns"
+        ]
+      }
+    },
+    "/api/broadcast": {
+      "post": {
+        "operationId": "broadcast-send",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BroadcastInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Send a message to all units or one fleet",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/api/conversations": {
+      "get": {
+        "operationId": "conversations-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationsOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Conversations of the control room",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/api/conversations/{id}/messages": {
+      "get": {
+        "operationId": "conversation-messages",
+        "parameters": [
+          {
+            "description": "Conversation id: unit:<unit id>, broadcast:all or broadcast:<fleet id>.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Conversation id: unit:<unit id>, broadcast:all or broadcast:<fleet id>.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagesOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Latest 100 messages of a conversation, oldest first",
+        "tags": [
+          "chat"
+        ]
+      },
+      "post": {
+        "operationId": "conversation-send",
+        "parameters": [
+          {
+            "description": "Conversation id: unit:<unit id>, broadcast:all or broadcast:<fleet id>.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Conversation id: unit:<unit id>, broadcast:all or broadcast:<fleet id>.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Send a message to one unit",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/api/conversations/{id}/read": {
+      "post": {
+        "operationId": "conversation-read",
+        "parameters": [
+          {
+            "description": "Conversation id: unit:<unit id>, broadcast:all or broadcast:<fleet id>.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Conversation id: unit:<unit id>, broadcast:all or broadcast:<fleet id>.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Mark the operator's messages read",
+        "tags": [
+          "chat"
         ]
       }
     },

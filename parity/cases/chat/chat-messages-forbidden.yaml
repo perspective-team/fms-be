@@ -1,0 +1,6 @@
+# An invalid id too: 403 comes before the id check.
+name: chat-messages-forbidden
+role: manager
+method: GET
+path: /api/conversations/nope/messages
+expect_status: 403

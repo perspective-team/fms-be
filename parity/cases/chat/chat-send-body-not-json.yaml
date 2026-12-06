@@ -1,0 +1,5 @@
+name: chat-send-body-not-json
+role: dispatcher
+method: POST
+path: /api/conversations/unit:DT-209/messages
+expect_status: 400

@@ -1,0 +1,7 @@
+name: chat-messages-bad-id-en
+role: dispatcher
+method: GET
+path: /api/conversations/nope/messages
+headers:
+  Cookie: fms_lang=en
+expect_status: 400

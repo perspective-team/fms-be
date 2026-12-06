@@ -1,0 +1,6 @@
+# A valid id of a unit that has no conversation: 404 "Percakapan".
+name: chat-messages-unknown
+role: dispatcher
+method: GET
+path: /api/conversations/unit:ZZ-999/messages
+expect_status: 404

@@ -1,0 +1,7 @@
+# Invalid id and invalid body: 403 comes first.
+name: chat-send-forbidden
+role: manager
+method: POST
+path: /api/conversations/nope/messages
+body: {}
+expect_status: 403
