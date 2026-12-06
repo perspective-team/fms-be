@@ -124,8 +124,20 @@ Sisa dari Task 11 sampai 14 (belum dikerjakan):
 - [ ] `.github/workflows/ci.yml` job `check`: `make test` berurutan (`-p 1`) melewati batas 15 menit di PR #2 (dibatalkan di 15m20s, baru sampai `internal/format`). Batas dinaikkan ke 35 menit. Perbaikan sebenarnya: tiap paket pakai db Redis tes sendiri supaya `-p 1` bisa dibuang.
 - [ ] `.env.example` mengisi `TEST_REDIS_URL` dengan Redis dev `127.0.0.1:6390` (db 15), padahal tes parity di `internal/parity` menolak port itu (`replay.CheckLocalAddr`): `make check` dengan `.env` bawaan gagal di sana. Lebih buruk, `redisSide` di `sidefx_test.go` memanggil `Del evt:ops` dan dua key `parity:t:*` di Redis itu sebelum tes gagal, jadi `evt:ops` di Redis dev ikut terhapus. Pilih satu: arahkan bawaan `.env.example` ke Redis khusus tes (misal slot `make test-env N=1`, 6410), atau buat tes parity `Skip` (dan jangan menyentuh Redis) kalau alamatnya port terlarang.
 
+## Fase 5 (domain control room)
+
+Gelombang 1 dan 2 (T1 sampai T13) ada di draft PR #4, `make check` lulus. Sisa:
+
+- [ ] Gerbang parity gelombang 2 dibandingkan dengan backend lama (belum pernah jalan).
+- [ ] Gelombang 3 sampai 5 (lihat `docs/PLAN.md`).
+- [ ] Parity shifts (T11): tambah `tables`/`redis_keys` ke sekitar 14 case (terutama 09 dan 10); beri komentar kaitan `PARITY_NOW` di `shifts-99-restore` (harus tetap case terakhir).
+- [ ] `site-layout.geojson` tersalin dua kali (`internal/siteconfig/data` dan `internal/dispatch/data`): sisakan satu.
+- [ ] Helper zod tersalin di `material`, `master`, `dispatch`, `tablet`: jadikan satu paket bersama. Salinan `localeCompare` di `material` pindah ke `jsstr.LocaleCompare`.
+- [ ] Keputusan Abel: entri `parity/allow.yaml` dari T7 (`photoUpdatedAt` iso-time) dan T10 (3 entri), pengecualian `tables.yaml` dari T13 (`unit` created_at/updated_at, `operator` updated_at/pin_hash).
+
 ## Rumah tangga
 
+- [x] Hapus worktree `../fms-be-p5-t5` sampai `-t13`, `../fms-be-p5-int` dan branch `feat/p5-t*`, `feat/p5-wave2-int` (sudah masuk `feat/phase-5`), container `fms-be-test-redis-1..9` (dibuat lagi oleh `make test-env N=...`) dan `fms-be-redis-replay-*`, cache build Docker 4,4 GB. 6 Des malam.
 - [x] Hapus 65 branch lokal yang sudah masuk `feat/phase-4` (dihapus Abel 6 Des).
 
 ## Fase 7 (operasi)
