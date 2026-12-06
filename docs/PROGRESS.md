@@ -44,9 +44,18 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 - `github.com/jackc/puddle/v2` (v2.2.3, MIT, Fase 3): sudah ikut sebagai indirect lewat pgx, sekarang direct karena `dbwriter.IsTransient` memeriksa `puddle.ErrClosedPool`. Tidak ada modul baru.
 - `golang.org/x/crypto` (v0.59.0, BSD-3): `bcrypt` untuk akun developer di `fmsctl seed` (cost sama dengan `bcryptjs` lama). Auth di Fase 4 juga akan memakainya (Task 5 Fase 2).
 - `golang.org/x/sync` (v0.25.0, BSD-3): `singleflight` di `internal/sitestate`, supaya banyak request yang bersamaan memicu satu pemuatan jadwal shift. Sudah ada sebagai indirect, sekarang direct (Fase 4 Task 3).
+- `golang.org/x/text` (v0.44.0, BSD-3): `collate` dan `language` di `internal/attendance/rows.go`, supaya urutan nama dan kode unit sama dengan `localeCompare` ICU di JS. Sudah ada sebagai indirect, sekarang direct (Fase 5 gelombang 2). Tidak ada modul baru.
 - Tidak ada library untuk turf, point-in-polygon, robust-predicates, atau graf: semuanya ditulis tangan sebagai port (turf 7.4, point-in-polygon-hao 1.2.4, robust-predicates 3.0.3) karena tiap port di bawah beberapa ratus baris dan harus sama sampai bit dengan versi JS yang dikunci. Alat bantu baru di luar `go.mod`: sqlc v1.31.1 (`tools/go.mod`), Node v24.22.1 dan `tsx` dari repo lama (hanya untuk dua script `tools/seeddump` dan `tools/vectors`).
 
 ## Catatan sesi
+
+- 6 Des 2026: **Fase 5 gelombang 2: kode selesai, gerbang belum jalan** (cabang `feat/p5-wave2-int`, lokal). Docker macet, jadi tes database dan gerbang parity belum dijalankan.
+  - Paket baru: `internal/shiftplan`, `internal/siteprofile` (juga `GET /api/map/layout`), `internal/settings`, `internal/weather`, `internal/route`, `internal/attendance`, `internal/report`. Paket yang tumbuh: `dispatch`, `breakdown`, `operator`, `chat`, `master`, `material`, `sitestate`, `siteconfig`, `tablet`.
+  - Baru di platform: `auth.RequireRole` (dipakai `siteprofile` untuk developer), alias Huma `jsjson.Object[float64]`, `sitestate.InvalidateSchedule` dan `InvalidateDisplay`, `breakdown.WithEndSessions`, file baru yang disalin `tools/sitedata/sync.sh` (`commodity-profiles.json`, `site-layout.geojson`).
+  - Parity: peran baru `no-access` (user `parity-noacc`) dan `developer-p` (user `parity-dev`, dibuat lewat `setup_sql`).
+  - Bukti: `go build`, `go vet`, `make openapi gen-check`, hook commit (fmt dan lint) lulus; `go run ./cmd/parity check`: 619 case ok (91 dari 150 handler punya case).
+  - Belum: tes database, `make check`, gerbang parity gelombang 2.
+  - Docs: `CLAUDE.md`, `README.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/TODO.md`, `docs/DESIGN.md`, `parity/README.md`.
 
 - 6 Des 2026: **Fase 4: push dan PR.** PR #1 (Fase 0 sampai 3, CI hijau) di-merge ke `main` (merge commit). `feat/phase-4` di-push, PR #2 ke `main`. Sebelum push: `make check` di slot 2 keluar 0, tidak ada baris atribusi Claude di commit. Docker laptop dibersihkan: build cache 15,9 GB, image `fms-gdal-spike` (551 MB) dan volume anonim tak terpakai (383 MB). Volume bernama proyek lain dan image `fms-mapconv-test` (dipakai Makefile map-import) dibiarkan. Branch lokal `feat/p2-*` sampai `feat/p4-*` yang sudah masuk `feat/phase-4` belum dihapus (izin ditolak), lihat TODO. CI job `check` di PR #2 dibatalkan di 15m20s karena `make test -p 1` berurutan; batas waktunya dinaikkan ke 35 menit (`1b5fa4c`, lihat `docs/TODO.md`).
 
