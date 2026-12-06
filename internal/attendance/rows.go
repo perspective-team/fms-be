@@ -84,6 +84,8 @@ const (
 	NoteWorking  = "working"
 	NoteReplaced = "replaced"
 	NoteLogout   = "logout"
+	// NoteRepaired is a kind of the old AttendanceNote type that no end_reason produces today; the Excel text handles it.
+	NoteRepaired = "repaired"
 )
 
 // AttendanceNote says how a session ended (old AttendanceNote). Working has only a kind; the other kinds also have

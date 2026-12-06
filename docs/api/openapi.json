@@ -265,8 +265,12 @@
             "type": "string"
           },
           "summary": {
-            "$ref": "#/components/schemas/SummaryJSON",
-            "description": "Session summary: frozen when closed, computed up to now while open, null when none."
+            "additionalProperties": true,
+            "description": "Session summary: frozen when closed, computed up to now while open, null when none.",
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "summaryLive": {
             "type": "boolean"
@@ -2797,10 +2801,6 @@
           "hmStart",
           "hmEnd"
         ],
-        "type": "object"
-      },
-      "SummaryJSON": {
-        "additionalProperties": true,
         "type": "object"
       },
       "TabletAssignment": {

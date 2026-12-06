@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/shift"
 )
@@ -159,6 +160,7 @@ func TestSessionNote(t *testing.T) {
 		"shift_end": {closed(func(s *RawSession) { s.EndReason = str("shift_end") }), `{"kind":"shift_end","at":"` + logout + `"}`},
 		"logout":    {closed(func(s *RawSession) { s.EndReason = str("logout") }), `{"kind":"logout","at":"` + logout + `"}`},
 		"timeout":   {closed(func(s *RawSession) { s.EndReason = str("timeout") }), `{"kind":"timeout","at":"` + logout + `"}`},
+		"repaired":  {closed(func(s *RawSession) { s.EndReason = str("repaired") }), `{"kind":"repaired","at":"` + logout + `"}`},
 		"no reason": {closed(nil), `{"kind":"logout","at":"` + logout + `"}`},
 		"replaced by another operator": {closed(func(s *RawSession) {
 			s.EndReason, s.Next = str("replaced"), &Next{OperatorID: "OPR-1003", Name: "Dedi Kurniawan", UnitID: "DT-101"}
@@ -276,5 +278,33 @@ func TestP2HFindingViews(t *testing.T) {
 	}
 	if len(legacyLabels) != 39 {
 		t.Errorf("%d legacy labels, the old checklist has 39", len(legacyLabels))
+	}
+}
+
+// The Excel note texts of every kind, in both languages (noteText of A:lib/attendance.ts). `repaired` is not an end_reason
+// the table accepts (CHECK), so the export test cannot hold such a row; this tests the text the old switch had for it.
+func TestNoteText(t *testing.T) {
+	loc := time.FixedZone("WITA", 8*3600)
+	logout := at("18:00")
+	for _, c := range []struct {
+		l    i18n.Locale
+		n    *AttendanceNote
+		want string
+	}{
+		{i18n.LocaleID, nil, "-"},
+		{i18n.LocaleID, &AttendanceNote{Kind: NoteWorking}, "Masih bekerja"},
+		{i18n.LocaleID, &AttendanceNote{Kind: "shift_end", At: logout}, "Pulang 18.00"},
+		{i18n.LocaleID, &AttendanceNote{Kind: NoteLogout, At: logout}, "Keluar 18.00"},
+		{i18n.LocaleID, &AttendanceNote{Kind: "timeout", At: logout}, "Ditutup otomatis"},
+		{i18n.LocaleID, &AttendanceNote{Kind: NoteRepaired, At: logout}, "Keluar setelah perbaikan 18.00"},
+		{i18n.LocaleEN, &AttendanceNote{Kind: NoteRepaired, At: logout}, "Logged out after repair 18:00"},
+		{i18n.LocaleID, &AttendanceNote{Kind: NoteReplaced, At: logout, ByName: str("Dedi")}, "Diganti Dedi 18.00"},
+		{i18n.LocaleID, &AttendanceNote{Kind: NoteReplaced, At: logout, ToUnitID: str("DT-305")}, "Pindah ke DT-305 18.00"},
+		{i18n.LocaleID, &AttendanceNote{Kind: NoteReplaced, At: logout}, "Diganti 18.00"},
+	} {
+		ctx := i18n.WithLocale(t.Context(), c.l)
+		if got := (textFor{ctx: ctx, loc: loc, l: c.l}).note(c.n); got != c.want {
+			t.Errorf("%s %+v: %q, want %q", c.l, c.n, got, c.want)
+		}
 	}
 }

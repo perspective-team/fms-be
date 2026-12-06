@@ -10,6 +10,6 @@ expect_status: 200
 setup_sql:
   - "DELETE FROM operator_session WHERE shift_date = '2026-10-10'"
   - |
-    INSERT INTO operator_session (unit_id, operator_id, shift_date, shift_code, login_at, logout_at, end_reason, hm_login, hm_logout, hm_logout_source, p2h, summary, source) VALUES
-      ('DT-102', 'OPR-1002', '2026-10-10', 'DS', '2026-10-10 06:23+08', '2026-10-10 18:00+08', 'shift_end', 15801.5, 15813.3, 'operator', '{"failed":["a01"],"warnings":["b03"],"reasons":{"a01":"oli kurang"}}', '{"workSeconds":42420,"statusSeconds":{"operating":30000,"standby":12420},"cycles":12,"production":[{"material":"OB","qty":240.5,"unit":"BCM"}],"unitKind":"hauler","hmStart":15801.5,"hmEnd":15813.3}', 'tablet')
+    INSERT INTO operator_session (id, unit_id, operator_id, shift_date, shift_code, login_at, logout_at, end_reason, hm_login, hm_logout, hm_logout_source, p2h, summary, source) OVERRIDING SYSTEM VALUE VALUES
+      (900001, 'DT-102', 'OPR-1002', '2026-10-10', 'DS', '2026-10-10 06:23+08', '2026-10-10 18:00+08', 'shift_end', 15801.5, 15813.3, 'operator', '{"failed":["a01"],"warnings":["b03"],"reasons":{"a01":"oli kurang"}}', '{"workSeconds":42420,"statusSeconds":{"operating":30000,"standby":12420},"cycles":12,"production":[{"material":"OB","qty":240.5,"unit":"BCM"}],"unitKind":"hauler","hmStart":15801.5,"hmEnd":15813.3}', 'tablet')
   - "INSERT INTO fit_check (session_id, operator_id, unit_id, slept_6h, on_medication, has_problem, ready, risks, submitted_at) SELECT id, operator_id, unit_id, false, false, false, true, '{slept_6h}', login_at FROM operator_session WHERE shift_date = '2026-10-10' AND operator_id = 'OPR-1002'"

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/danielgtaylor/huma/v2"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
@@ -101,6 +102,11 @@ func (r SummaryJSON) MarshalJSON() ([]byte, error) {
 		return []byte("null"), nil
 	}
 	return r.b, nil
+}
+
+// Schema documents the summary as a free object that may be null (huma has no nullable tag for a struct).
+func (SummaryJSON) Schema(_ huma.Registry) *huma.Schema {
+	return &huma.Schema{Type: huma.TypeObject, Nullable: true, AdditionalProperties: true}
 }
 
 // AttendanceP2H is the P2H of a session in the drawer: the state and the X items (stop and may-go).
@@ -279,6 +285,8 @@ func (t textFor) note(n *AttendanceNote) string {
 		return t.tr("Keluar {0}", t.clock(n.At))
 	case "timeout":
 		return t.tr("Ditutup otomatis")
+	case NoteRepaired:
+		return t.tr("Keluar setelah perbaikan {0}", t.clock(n.At))
 	case NoteReplaced:
 		switch {
 		case n.ByName != nil && *n.ByName != "":
@@ -288,7 +296,7 @@ func (t textFor) note(n *AttendanceNote) string {
 		}
 		return t.tr("Diganti {0}", t.clock(n.At))
 	}
-	return "" // the kinds the old switch had no branch for (undefined in JS)
+	return "" // end_reason has no other value (table CHECK), so this is unreachable like the old switch fallthrough
 }
 
 // dash is `v ? v : '-'`.
