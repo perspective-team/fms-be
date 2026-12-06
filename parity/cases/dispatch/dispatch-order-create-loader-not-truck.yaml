@@ -1,0 +1,7 @@
+name: dispatch-order-create-loader-not-truck
+role: dispatcher
+# a fleet move is for dump trucks only: 400 BAD_REQUEST
+method: POST
+path: /api/dispatch/orders
+body: { unitId: EX-01, kind: assign_fleet, fleetId: F1 }
+expect_status: 400

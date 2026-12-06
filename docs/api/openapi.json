@@ -118,6 +118,227 @@
         },
         "type": "object"
       },
+      "BoardDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fleets": {
+            "items": {
+              "$ref": "#/components/schemas/BoardFleetDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "now": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "trucks": {
+            "items": {
+              "$ref": "#/components/schemas/BoardTruckDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "now",
+          "fleets",
+          "trucks",
+          "orders",
+          "suggestions"
+        ],
+        "type": "object"
+      },
+      "BoardFleetDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "calibration": {
+            "$ref": "#/components/schemas/DispatchJSON"
+          },
+          "dumpName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "haulKm": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "loadLat": {
+            "format": "double",
+            "type": "number"
+          },
+          "loadLon": {
+            "format": "double",
+            "type": "number"
+          },
+          "loadName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loaderCrewAName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loaderCrewBName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loaderModel": {
+            "type": "string"
+          },
+          "loaderUnitId": {
+            "type": "string"
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "materialName": {
+            "type": "string"
+          },
+          "materialUnit": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pitName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "loaderUnitId",
+          "loaderModel",
+          "materialCode",
+          "materialName",
+          "materialUnit",
+          "isActive",
+          "loadName",
+          "dumpName",
+          "haulKm",
+          "calibration",
+          "loadLon",
+          "loadLat",
+          "loaderCrewAName",
+          "loaderCrewBName",
+          "pitName"
+        ],
+        "type": "object"
+      },
+      "BoardOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BoardDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "BoardSessionDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "acknowledged": {
+            "type": "boolean"
+          },
+          "loginAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "operatorName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operatorName",
+          "loginAt",
+          "acknowledged"
+        ],
+        "type": "object"
+      },
+      "BoardTruckDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "crewAName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "crewBName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "session": {
+            "$ref": "#/components/schemas/BoardSessionDTO"
+          }
+        },
+        "required": [
+          "id",
+          "modelId",
+          "fleetId",
+          "crewAName",
+          "crewBName",
+          "session"
+        ],
+        "type": "object"
+      },
       "BreakdownDTO": {
         "additionalProperties": true,
         "properties": {
@@ -329,6 +550,86 @@
         ],
         "type": "object"
       },
+      "CreateOrderBody": {
+        "additionalProperties": true,
+        "properties": {
+          "fleetId": {
+            "description": "Destination fleet, for example F2 (^F\\d{1,3}$). Required for assign_fleet; null takes the truck out of its fleet.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "description": "Required. Kind of order.",
+            "enum": [
+              "assign_fleet",
+              "go_to",
+              "follow_route",
+              "standby",
+              "resume",
+              "go_to_workshop",
+              "refuel"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "description": "Name of the destination.",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "lat": {
+            "description": "Latitude of a free point.",
+            "format": "double",
+            "maximum": -0.59,
+            "minimum": -0.65,
+            "type": "number"
+          },
+          "lon": {
+            "description": "Longitude of a free point.",
+            "format": "double",
+            "maximum": 116.9,
+            "minimum": 116.8,
+            "type": "number"
+          },
+          "nodeId": {
+            "description": "Road node to go to. go_to needs a node or lon and lat.",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "note": {
+            "description": "Note for the operator, trimmed, at most 300 characters.",
+            "type": "string"
+          },
+          "reasonCode": {
+            "description": "Standby reason code, for example S06.",
+            "pattern": "^S\\d{2}$",
+            "type": "string"
+          },
+          "routeId": {
+            "description": "Route to follow, for example R-C-01. Required for follow_route.",
+            "pattern": "^R-[A-Z0-9-]+$",
+            "type": "string"
+          },
+          "unitId": {
+            "description": "Required. Unit code, for example DT-101 (UNIT_ID_RE).",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CreateOrderOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OrderDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Data": {
         "additionalProperties": true,
         "properties": {
@@ -363,6 +664,10 @@
           "redis",
           "ts"
         ],
+        "type": "object"
+      },
+      "DispatchJSON": {
+        "additionalProperties": true,
         "type": "object"
       },
       "FitAnswersBody": {
@@ -432,6 +737,82 @@
         },
         "required": [
           "data"
+        ],
+        "type": "object"
+      },
+      "FleetActiveOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FleetResult"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "FleetFiguresDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "hangMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "mf": {
+            "format": "double",
+            "type": "number"
+          },
+          "prodPerHour": {
+            "format": "double",
+            "type": "number"
+          },
+          "queueMin": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mf",
+          "prodPerHour",
+          "queueMin",
+          "hangMin"
+        ],
+        "type": "object"
+      },
+      "FleetResult": {
+        "additionalProperties": true,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/SkippedOrder"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "active",
+          "orders",
+          "skipped"
         ],
         "type": "object"
       },
@@ -900,6 +1281,58 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/P2HDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "PreviewDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/PreviewFleetDTO"
+          },
+          "to": {
+            "$ref": "#/components/schemas/PreviewFleetDTO"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unitId",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "PreviewFleetDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/FleetFiguresDTO"
+          },
+          "before": {
+            "$ref": "#/components/schemas/FleetFiguresDTO"
+          },
+          "fleetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fleetId",
+          "before",
+          "after"
+        ],
+        "type": "object"
+      },
+      "PreviewOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PreviewDTO"
           }
         },
         "required": [
@@ -1517,6 +1950,22 @@
           "to_node",
           "source",
           "is_active"
+        ],
+        "type": "object"
+      },
+      "SkippedOrder": {
+        "additionalProperties": true,
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unitId",
+          "reason"
         ],
         "type": "object"
       },
@@ -2165,6 +2614,95 @@
         ],
         "type": "object"
       },
+      "SuggestionDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expected": {
+            "$ref": "#/components/schemas/DispatchJSON"
+          },
+          "fromFleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "toFleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unitIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "fromFleetId",
+          "toFleetId",
+          "unitIds",
+          "reason",
+          "expected",
+          "status"
+        ],
+        "type": "object"
+      },
+      "SuggestionOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SuggestionResult"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "SuggestionResult": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderDTO"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "type": "object"
+      },
       "Summary": {
         "additionalProperties": true,
         "properties": {
@@ -2747,6 +3285,387 @@
         "summary": "The logged-in user and the menu keys of the role",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/dispatch/board": {
+      "get": {
+        "operationId": "dispatch-board",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "The Dispatch board: fleets, trucks, recent orders and open suggestions",
+        "tags": [
+          "dispatch"
+        ]
+      }
+    },
+    "/api/dispatch/orders": {
+      "get": {
+        "operationId": "dispatch-orders-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Same answer as the board (the old route gave GET orders the board controller)",
+        "tags": [
+          "dispatch"
+        ]
+      },
+      "post": {
+        "operationId": "dispatch-order-create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateOrderOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Give a unit an order",
+        "tags": [
+          "dispatch"
+        ]
+      }
+    },
+    "/api/dispatch/preview": {
+      "get": {
+        "operationId": "dispatch-preview",
+        "parameters": [
+          {
+            "description": "Unit code (required), for example DT-101.",
+            "explode": false,
+            "in": "query",
+            "name": "unit",
+            "schema": {
+              "description": "Unit code (required), for example DT-101.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Destination fleet, for example F2. Empty or absent: the preview of taking the truck out of its fleet.",
+            "explode": false,
+            "in": "query",
+            "name": "fleet",
+            "schema": {
+              "description": "Destination fleet, for example F2. Empty or absent: the preview of taking the truck out of its fleet.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Estimated effect of moving a truck to another fleet",
+        "tags": [
+          "dispatch"
+        ]
+      }
+    },
+    "/api/dispatch/suggestions/{id}/{decision}": {
+      "post": {
+        "operationId": "dispatch-suggestion-decide",
+        "parameters": [
+          {
+            "description": "Suggestion id (a positive integer).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Suggestion id (a positive integer).",
+              "type": "string"
+            }
+          },
+          {
+            "description": "approve or reject.",
+            "in": "path",
+            "name": "decision",
+            "required": true,
+            "schema": {
+              "description": "approve or reject.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Approve or reject a rebalance suggestion (decision: approve or reject)",
+        "tags": [
+          "dispatch"
+        ]
+      }
+    },
+    "/api/fleets/{id}/{action}": {
+      "post": {
+        "description": "action is activate or deactivate. The body of activate is optional: {\"unitIds\": [up to 12 unit codes]} gives each truck an assign_fleet order; a body that does not fit is ignored.",
+        "operationId": "fleet-action",
+        "parameters": [
+          {
+            "description": "Fleet id, for example F2 (^F\\d{1,3}$).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Fleet id, for example F2 (^F\\d{1,3}$).",
+              "type": "string"
+            }
+          },
+          {
+            "description": "activate or deactivate.",
+            "in": "path",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "description": "activate or deactivate.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetActiveOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Activate or deactivate a fleet",
+        "tags": [
+          "fleets"
         ]
       }
     },

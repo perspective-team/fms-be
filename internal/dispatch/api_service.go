@@ -22,6 +22,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/opsession"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/siteclock"
 	"github.com/perspective-team/fms-be/internal/unitops"
 )
@@ -88,11 +89,20 @@ type APIService struct {
 	db            *pgxpool.Pool
 	rdb           redis.Cmdable
 	openBreakdown OpenBreakdown
+	roads         *road.GraphCache // set by WithRoads; only the control-room order checks read it
+	pits          pitCache
 }
 
 // NewAPIService builds the service.
 func NewAPIService(db *pgxpool.Pool, rdb redis.Cmdable, openBreakdown OpenBreakdown) *APIService {
 	return &APIService{db: db, rdb: rdb, openBreakdown: openBreakdown}
+}
+
+// WithRoads sets the road graph cache the control-room order checks use (PrepareOrder: a route over an inactive road is
+// refused). The tablet half does not need it. It returns s.
+func (s *APIService) WithRoads(g *road.GraphCache) *APIService {
+	s.roads = g
+	return s
 }
 
 // OpenOrdersForUnit are the unit's orders still waiting for the tablet; never nil (JSON []).

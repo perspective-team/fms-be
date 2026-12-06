@@ -1,0 +1,6 @@
+name: dispatch-fleet-action-unknown
+# the action name is checked before the session: 404 even without a login
+role: none
+method: POST
+path: /api/fleets/F5/foo
+expect_status: 404

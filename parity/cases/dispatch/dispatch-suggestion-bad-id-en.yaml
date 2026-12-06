@@ -1,0 +1,7 @@
+name: dispatch-suggestion-bad-id-en
+role: dispatcher
+method: POST
+path: /api/dispatch/suggestions/abc/approve
+headers:
+  Cookie: fms_lang=en
+expect_status: 400

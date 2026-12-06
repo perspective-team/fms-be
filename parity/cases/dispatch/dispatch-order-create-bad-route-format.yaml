@@ -1,0 +1,6 @@
+name: dispatch-order-create-bad-route-format
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-214, kind: follow_route, routeId: r-1 }
+expect_status: 400

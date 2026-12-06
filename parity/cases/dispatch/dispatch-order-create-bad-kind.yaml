@@ -1,0 +1,6 @@
+name: dispatch-order-create-bad-kind
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-214, kind: fly }
+expect_status: 400

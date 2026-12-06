@@ -1,0 +1,5 @@
+name: dispatch-fleet-action-bad-fleet-id
+role: dispatcher
+method: POST
+path: /api/fleets/x1/activate
+expect_status: 400

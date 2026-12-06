@@ -1,0 +1,7 @@
+name: dispatch-fleet-deactivate-has-trucks
+role: dispatcher
+# F1 has seven trucks: 409, the fleet stays on and nothing is published
+method: POST
+path: /api/fleets/F1/deactivate
+expect_status: 409
+tables: [fleet]

@@ -1,0 +1,7 @@
+name: dispatch-order-create-bad-fleet-missing
+role: dispatcher
+# assign_fleet without the fleetId key: the refine message "Pilih fleet tujuan"
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-214, kind: assign_fleet }
+expect_status: 400

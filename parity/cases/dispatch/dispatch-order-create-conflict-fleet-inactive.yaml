@@ -1,0 +1,8 @@
+name: dispatch-order-create-conflict-fleet-inactive
+role: dispatcher
+# F5 is off in the seed (the fleet action case that switches it on switches it off again in the same case)
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-214, kind: assign_fleet, fleetId: F5 }
+expect_status: 409
+tables: [dispatch_order]

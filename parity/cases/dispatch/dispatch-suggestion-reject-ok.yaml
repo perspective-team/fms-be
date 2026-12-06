@@ -1,0 +1,16 @@
+name: dispatch-suggestion-reject-ok
+role: dispatcher
+# suggestion 9102 is rejected and its alert resolved; the second reject is stale (409)
+setup_sql:
+  - "DELETE FROM alert WHERE id = 9102"
+  - "DELETE FROM dispatch_suggestion WHERE id = 9102"
+  - "INSERT INTO dispatch_suggestion (id, created_at, from_fleet_id, to_fleet_id, unit_ids, reason, expected, status) OVERRIDING SYSTEM VALUE VALUES (9102, '2026-12-03T01:31:00Z', 'F2', 'F4', '{DT-214}', 'Uji parity', '{}', 'open')"
+  - "INSERT INTO alert (id, type, severity, ref_table, ref_id, title, created_at) OVERRIDING SYSTEM VALUE VALUES (9102, 'dispatch_suggestion', 'info', 'dispatch_suggestion', 9102, 'Saran uji', '2026-12-03T01:31:00Z')"
+steps:
+  - method: POST
+    path: /api/dispatch/suggestions/9102/reject
+    expect_status: 200
+  - method: POST
+    path: /api/dispatch/suggestions/9102/reject
+    expect_status: 409
+tables: [dispatch_suggestion, dispatch_order, alert]

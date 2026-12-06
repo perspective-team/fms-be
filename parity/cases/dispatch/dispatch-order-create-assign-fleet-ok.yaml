@@ -1,0 +1,13 @@
+name: dispatch-order-create-assign-fleet-ok
+role: dispatcher
+# the second order for DT-214 cancels the first one that is still "sent" (the cancel is announced before the new order)
+steps:
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-214, kind: assign_fleet, fleetId: F4 }
+    expect_status: 201
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-214, kind: assign_fleet, fleetId: F2, note: Ganti rencana }
+    expect_status: 201
+tables: [dispatch_order]

@@ -1,0 +1,12 @@
+name: dispatch-preview-no-fleet
+role: dispatcher
+# no destination: only the fleet the truck leaves; DT-214 has none, so both sides are null
+steps:
+  - method: GET
+    path: /api/dispatch/preview
+    query: { unit: DT-101, fleet: "" }
+    expect_status: 200
+  - method: GET
+    path: /api/dispatch/preview
+    query: { unit: DT-214 }
+    expect_status: 200

@@ -1,0 +1,6 @@
+name: dispatch-order-create-bad-node-too-long
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-214, kind: go_to, nodeId: NODE-NAME-THAT-IS-TOO-LONG }
+expect_status: 400

@@ -1,0 +1,6 @@
+name: dispatch-fleet-action-forbidden
+# 403 comes before the fleet id is parsed: "x1" would be a 400
+role: safety
+method: POST
+path: /api/fleets/x1/activate
+expect_status: 403

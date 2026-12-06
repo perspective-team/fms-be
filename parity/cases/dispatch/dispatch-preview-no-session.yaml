@@ -1,0 +1,7 @@
+name: dispatch-preview-no-session
+role: none
+method: GET
+path: /api/dispatch/preview
+query:
+  unit: DT-101
+expect_status: 401

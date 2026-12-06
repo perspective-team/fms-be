@@ -1,0 +1,6 @@
+name: dispatch-preview-forbidden
+# 403 comes before the query is read: the missing unit would be a 400
+role: safety
+method: GET
+path: /api/dispatch/preview
+expect_status: 403

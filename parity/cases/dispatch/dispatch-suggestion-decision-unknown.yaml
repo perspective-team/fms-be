@@ -1,0 +1,6 @@
+name: dispatch-suggestion-decision-unknown
+role: dispatcher
+# the id is valid, the decision name is not: 404 "Aksi saran", before anything is read from the database
+method: POST
+path: /api/dispatch/suggestions/9101/foo
+expect_status: 404

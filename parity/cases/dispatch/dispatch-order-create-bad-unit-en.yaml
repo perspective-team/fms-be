@@ -1,0 +1,8 @@
+name: dispatch-order-create-bad-unit-en
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+headers:
+  Cookie: fms_lang=en
+body: { unitId: dt-1, kind: standby }
+expect_status: 400

@@ -1,0 +1,5 @@
+name: dispatch-preview-bad-unit-missing
+role: dispatcher
+method: GET
+path: /api/dispatch/preview
+expect_status: 400
