@@ -101,6 +101,16 @@ func sendSim(ctx context.Context, rdb redis.Cmdable, cmd any) error {
 	return nil
 }
 
+// SendSim is the old sendSim(cmd) (A:server/ops.ts:30): one PUBLISH of cmd on cmd:sim, for the control-room services
+// that command the simulator (dispatch, fleets, breakdowns, weather, demo, roads, shifts). cmd is a struct (or
+// jsjson value) that lists its fields in the key order of simCommandSchema (S:events.ts); like the tablet commands it
+// is not validated here (the old zod parse could not fail on a command the Go types build).
+func SendSim(ctx context.Context, rdb redis.Cmdable, cmd any) error {
+	ctx, cancel := context.WithTimeout(ctx, publishTimeout)
+	defer cancel()
+	return sendSim(ctx, rdb, cmd)
+}
+
 // SendSimTablet tells the simulator that a real tablet holds (attached) or released the unit; hold keeps a released
 // unit without a simulated operator (nil leaves the field out, like the old call without `hold`).
 func SendSimTablet(ctx context.Context, rdb redis.Cmdable, unitID string, attached bool, hold *bool) error {
