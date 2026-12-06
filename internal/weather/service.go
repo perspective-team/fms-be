@@ -2,8 +2,11 @@ package weather
 
 import (
 	"context"
+	"slices"
 	"time"
 
+	"github.com/perspective-team/fms-be/internal/apperr"
+	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/jsmath"
 	"github.com/perspective-team/fms-be/internal/mining"
@@ -38,8 +41,13 @@ type Change struct {
 // Set is setWeather: the simulator is told first (cmd:sim, it makes the simulated operators stop in the rain), then the
 // worker (evt:ops weather_changed), which closes the old weather_log row and opens the new one. The weather menu of the
 // topbar, the Demo Panel and SCN-04 all come through here. condition must be one of Conditions (the ops event is
-// refused otherwise, and nothing is sent to the worker).
+// refused otherwise, and nothing is sent to the simulator or the worker: the old sendSim parsed the command with zod
+// first).
 func (s *Service) Set(ctx context.Context, condition, actor string) (Change, error) {
+	if !slices.Contains(Conditions, condition) {
+		return Change{}, apperr.New(apperr.CodeValidation,
+			i18n.Tr(ctx, "Data yang dikirim tidak valid{0}: {1}.", "", i18n.Tr(ctx, "cek isian")), nil)
+	}
 	at := siteclock.Now(ctx, s.rdb)
 	if err := unitops.SendSim(ctx, s.rdb, simWeatherCmd{Cmd: simWeather, Condition: condition}); err != nil {
 		return Change{}, err

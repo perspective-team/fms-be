@@ -157,8 +157,10 @@ func numIssue(path string, v *jsjson.Num, lo, hi float64, integer bool) []error 
 }
 
 // Resolve reports the zod issues of saveSettingsSchema in key order (rules, targets, display), the first one only.
-// shortcut: a null number (`"tolerance_kmh": null`) is read like a missing one (Huma skips null in an optional field)
-// where zod refuses it; upgrade to json.RawMessage fields if a client ever sends null.
+// shortcut: a JSON null is read like a missing key where Huma skips it in an optional field and zod refuses it: a null
+// number (`"tolerance_kmh": null`), a null group (`"overspeed": null`), `"rules": null` (answered "received undefined",
+// zod says null), `"display": null` and `"display": {"timezone": null}` (read as not sent, zod: invalid option). Only
+// `targets` reads the raw value, so null there is right. Upgrade to json.RawMessage fields if a client ever sends null.
 func (b *SettingsSaveBody) Resolve(ctx huma.Context) []error {
 	if b.Rules == nil {
 		return issue(ctx, "rules", msgNoObject)

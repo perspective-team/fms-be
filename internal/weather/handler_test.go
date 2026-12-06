@@ -124,7 +124,7 @@ func TestSetWeatherRefused(t *testing.T) {
 	}
 }
 
-// SetWeather (used by the demo scenarios): same two writes, no result; an unknown condition sends nothing to the worker.
+// SetWeather (used by the demo scenarios): same two writes, no result; an unknown condition is refused before anything is sent.
 func TestSetWeatherService(t *testing.T) {
 	e := newEnv(t)
 	if err := e.svc.SetWeather(t.Context(), "cerah", "dispatcher"); err != nil {
@@ -141,10 +141,9 @@ func TestSetWeatherService(t *testing.T) {
 	if err := e.svc.SetWeather(t.Context(), "badai", "dispatcher"); err == nil {
 		t.Error("an unknown condition was accepted")
 	}
-	for _, l := range e.rec.Lines() {
-		if strings.HasPrefix(l, "XADD") {
-			t.Errorf("the worker got %s", l)
-		}
+	// nothing is sent, neither to the simulator (PUBLISH cmd:sim) nor to the worker (XADD evt:ops)
+	if got := e.rec.Lines(); len(got) != 0 {
+		t.Errorf("an unknown condition sent %q", got)
 	}
 }
 

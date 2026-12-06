@@ -144,13 +144,8 @@ func TestSiteProfileSwitchQueues(t *testing.T) {
 	if want := `{"data":` + statusBody + `,"job":` + job + `}}`; strings.TrimSpace(rec.Body.String()) != want {
 		t.Errorf("body\n got  %s\n want %s", rec.Body, want)
 	}
-	select {
-	case got := <-cmds:
-		if want := `{"cmd":"site_profile_switch","profile":"wbn","actor":"developer"}`; got != want {
-			t.Errorf("command %s, want %s", got, want)
-		}
-	case <-time.After(3 * time.Second):
-		t.Fatal("the worker got no command")
+	if got, want := recv(t, cmds), `{"cmd":"site_profile_switch","profile":"wbn","actor":"developer"}`; got != want {
+		t.Errorf("command %s, want %s", got, want)
 	}
 }
 
@@ -199,7 +194,7 @@ func TestSiteProfileBusy(t *testing.T) {
 		if rec := e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", switchWBN); rec.Code != http.StatusAccepted {
 			t.Errorf("%s: %d %s", name, rec.Code, rec.Body)
 		}
-		<-cmds
+		recv(t, cmds)
 	}
 }
 
@@ -241,7 +236,7 @@ func TestSiteProfileActiveFromDatabase(t *testing.T) {
 	if rec := e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", switchWBN); rec.Code != http.StatusAccepted {
 		t.Errorf("an unknown stored profile is bka, so wbn is a switch: %d %s", rec.Code, rec.Body)
 	}
-	<-cmds
+	recv(t, cmds)
 }
 
 // Oracle: layout() of the old service over the embedded file and JSON.stringify of NextResponse.json, run with Node on the
@@ -320,5 +315,17 @@ func TestMapLayoutPublic(t *testing.T) {
 	rec = e.do(t, http.MethodGet, "/api/map/layout", "", "")
 	if rec.Code != http.StatusOK || rec.Body.Len() != 400178 {
 		t.Errorf("wbn: %d with %d bytes, want 400178", rec.Code, rec.Body.Len())
+	}
+}
+
+// recv waits for the next command on cmd:worker, so a missing command fails the test instead of hanging it.
+func recv(t *testing.T, cmds <-chan string) string {
+	t.Helper()
+	select {
+	case c := <-cmds:
+		return c
+	case <-time.After(3 * time.Second):
+		t.Fatal("the worker got no command")
+		return ""
 	}
 }

@@ -4,10 +4,14 @@
   json_path: $.data.ts
   rule: iso-time
   reason: server clock at the moment of the call, never equal between two calls
-- case_glob: settings-*
+- case_glob: settings-save-restore
+  json_path: $.data.updatedAt
+  rule: iso-time
+  reason: the time of the newest site_setting row, set by the save of this case; the database clock differs between two calls
+- case_glob: settings-get
   json_path: $.data.updatedAt
   rule: ignore-value
-  reason: the time of the newest site_setting row (the seed writes some, a save moves it); the database clock differs between two calls, only the type is compared
+  reason: no save ran yet, so it is the seed's newest site_setting row (a time) or null when the seed wrote none; only the type is compared (iso-time cannot take null)
 - case_glob: site-profile-switch*
   json_path: $.data.job.requestedAt
   rule: iso-time
