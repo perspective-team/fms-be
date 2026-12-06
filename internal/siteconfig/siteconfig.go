@@ -58,12 +58,35 @@ type Shift struct {
 	TabletTheme *string `json:"tablet_theme"`
 }
 
+// IshomaRule is one entry of `schedule.ishoma`, the part the shift schedule screen reads.
+type IshomaRule struct {
+	Shift           string `json:"shift"`
+	DurationMin     int    `json:"duration_min"`
+	StaggeredGroups int    `json:"staggered_groups"`
+}
+
+// Schedule is `schedule` of site.json, the part the shift schedule screen reads.
+type Schedule struct {
+	Ishoma []IshomaRule `json:"ishoma"`
+}
+
+// IshomaWindowMin is ishomaWindowMinutes (S:shift-schedule.ts): the widest ISHOMA window, duration times staggered
+// groups, never below 0.
+func (s Schedule) IshomaWindowMin() int {
+	w := 0
+	for _, i := range s.Ishoma {
+		w = max(w, i.DurationMin*i.StaggeredGroups)
+	}
+	return w
+}
+
 // Config is the parsed site.json (the fields the worker and the api read) of one profile.
 type Config struct {
-	Site    Site    `json:"site"`
-	Shifts  []Shift `json:"shifts"`
-	Rules   Rules   `json:"rules"`
-	Targets Targets `json:"targets"`
+	Site     Site     `json:"site"`
+	Shifts   []Shift  `json:"shifts"`
+	Schedule Schedule `json:"schedule"`
+	Rules    Rules    `json:"rules"`
+	Targets  Targets  `json:"targets"`
 }
 
 // Load reads site.json of the profile. Every call returns a fresh value, so the caller may keep it.
@@ -73,10 +96,11 @@ func Load(profile string) (Config, error) {
 		return Config{}, err
 	}
 	var f struct {
-		Site    Site    `json:"site"`
-		Shifts  []Shift `json:"shifts"`
-		Rules   Rules   `json:"rules"`
-		Targets struct {
+		Site     Site     `json:"site"`
+		Shifts   []Shift  `json:"shifts"`
+		Schedule Schedule `json:"schedule"`
+		Rules    Rules    `json:"rules"`
+		Targets  struct {
 			PerShift json.RawMessage `json:"per_shift"`
 		} `json:"targets"`
 	}
@@ -87,7 +111,7 @@ func Load(profile string) (Config, error) {
 	if err != nil {
 		return Config{}, fmt.Errorf("siteconfig: %s %s targets.per_shift: %w", profile, siteFile, err)
 	}
-	return Config{Site: f.Site, Shifts: f.Shifts, Rules: f.Rules, Targets: Targets{PerShift: perShift}}, nil
+	return Config{Site: f.Site, Shifts: f.Shifts, Schedule: f.Schedule, Rules: f.Rules, Targets: Targets{PerShift: perShift}}, nil
 }
 
 // UnitInitial is `initial` of a unit in units.json (status and reason code before any history).

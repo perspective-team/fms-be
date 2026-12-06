@@ -1,0 +1,16 @@
+# Puts everything the shifts cases changed back: the extra schedule versions are deleted (the first one stays), the
+# version key goes up so both servers reload their schedule, the JSON copy is dropped and sim:clock is PARITY_NOW again
+# (see the Makefile) for the cases that run after this one. The request itself reads the restored overview.
+name: shifts-99-restore
+role: admin
+setup_sql:
+  - "DELETE FROM shift_schedule WHERE effective_from <> '-infinity'"
+redis_setup:
+  - [HSET, "sim:clock", simTime, "2026-12-03T02:00:00.000Z"]
+  - [INCR, "shift:schedule:version"]
+  - [DEL, "shift:schedule"]
+method: GET
+path: /api/shifts
+expect_status: 200
+tables: [shift_schedule]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

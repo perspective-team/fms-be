@@ -1,0 +1,15 @@
+# 23.30Z: the saved change took effect at 23:00Z, so it is `active` and the first version is `past`; the browser schedule
+# is trimmed to the version in force (effectiveFrom null).
+name: shifts-15-versions-past-and-active
+role: admin
+redis_setup:
+  - [HSET, "sim:clock", simTime, "2026-12-03T23:30:00.000Z"]
+steps:
+  - method: GET
+    path: /api/shifts
+    expect_status: 200
+  - method: GET
+    path: /api/site/shift-schedule
+    expect_status: 200
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

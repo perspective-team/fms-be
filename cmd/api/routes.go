@@ -16,6 +16,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/operator"
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/road"
+	"github.com/perspective-team/fms-be/internal/shiftplan"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/sse"
 	"github.com/perspective-team/fms-be/internal/tablet"
@@ -51,6 +52,7 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), requireTablet)
 	geofence.RegisterRoutes(api, geofence.NewHandler(d.pool), requireTablet)
 	tablet.RegisterRoutes(api, tablet.NewHandler(tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads), d.store), requireTablet)
+	shiftplan.RegisterRoutes(api, shiftplan.NewHandler(shiftplan.NewService(d.pool, d.rdb, d.site)), d.store)
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

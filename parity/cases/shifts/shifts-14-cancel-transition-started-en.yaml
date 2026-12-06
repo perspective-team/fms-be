@@ -1,0 +1,6 @@
+name: shifts-14-cancel-transition-started-en
+role: admin
+headers: { Cookie: "fms_lang=en" }
+method: DELETE
+path: /api/shifts/scheduled
+expect_status: 409

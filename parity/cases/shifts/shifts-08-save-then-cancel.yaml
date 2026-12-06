@@ -1,0 +1,26 @@
+# A future plan is saved (row, audit, Redis version and copy, evt:ops, cmd:sim, ui:events), read back, and cancelled again,
+# so no scheduled change is left for the next cases. The cancelled row stays as history on both sides.
+name: shifts-08-save-then-cancel
+role: admin
+steps:
+  - method: POST
+    path: /api/shifts
+    body:
+      dsStart: "07:00"
+      nsStart: "19:00"
+      dsIshomaStart: "12:30"
+      nsIshomaStart: "00:30"
+      expectTransitionStart: "2026-12-03T10:00:00.000Z"
+      expectScheduledId: null
+    expect_status: 200
+  - method: GET
+    path: /api/shifts
+    expect_status: 200
+  - method: GET
+    path: /api/site/shift-schedule
+    expect_status: 200
+  - method: DELETE
+    path: /api/shifts/scheduled
+    expect_status: 200
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

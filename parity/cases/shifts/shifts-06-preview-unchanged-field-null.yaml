@@ -1,0 +1,9 @@
+# The same hours as the running schedule: refused with `"field": null` (the old `field: plan.field`).
+name: shifts-06-preview-unchanged-field-null
+role: admin
+method: POST
+path: /api/shifts/preview
+body: { dsStart: "06:00", nsStart: "18:00", dsIshomaStart: "11:30", nsIshomaStart: "23:30" }
+expect_status: 200
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

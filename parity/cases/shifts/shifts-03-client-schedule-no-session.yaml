@@ -1,0 +1,5 @@
+name: shifts-03-client-schedule-no-session
+role: none
+method: GET
+path: /api/site/shift-schedule
+expect_status: 401
