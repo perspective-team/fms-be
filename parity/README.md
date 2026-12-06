@@ -28,7 +28,7 @@ Cek alat ini sendiri: bandingkan backend lama dengan dirinya sendiri, hasilnya h
 go run ./cmd/parity compare --old http://localhost:3200 --new http://localhost:3200
 ```
 
-Yang dibandingkan: kode status, header `Content-Type` (tanpa parameter), `Cache-Control`, `Location`, dan empat header keamanan (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), cookie yang di-set (nama, HttpOnly, Secure, SameSite, Path, dan masa hidupnya: tidak ada, dihapus, atau di-set; angkanya tidak, karena bergerak mengikuti jam; nilai cookie juga tidak, karena memang beda), dan body. Body JSON dibandingkan per field: urutan key tidak berpengaruh, `1` sama dengan `1.0`, urutan array berpengaruh. Redirect (301/302/307/308) tidak diikuti: status dan `Location`-nya yang dibandingkan. Header lain (Date, Server) diabaikan. `--base`, `--old` dan `--new` boleh memakai prefix path (mis. `http://host/v1`).
+Yang dibandingkan: kode status, header `Content-Type` (tanpa parameter), `Content-Disposition` (nama file unduhan), `Cache-Control`, `Location`, dan empat header keamanan (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), cookie yang di-set (nama, HttpOnly, Secure, SameSite, Path, dan masa hidupnya: tidak ada, dihapus, atau di-set; angkanya tidak, karena bergerak mengikuti jam; nilai cookie juga tidak, karena memang beda), dan body. Body JSON dibandingkan per field: urutan key tidak berpengaruh, `1` sama dengan `1.0`, urutan array berpengaruh. Redirect (301/302/307/308) tidak diikuti: status dan `Location`-nya yang dibandingkan. Header lain (Date, Server) diabaikan. `--base`, `--old` dan `--new` boleh memakai prefix path (mis. `http://host/v1`).
 
 ## Yang perlu diperhatikan
 
@@ -87,7 +87,7 @@ redis_keys: ["tablet:seen:*"]   # nilai key yang cocok dibandingkan
 **Efek samping.** Kalau `--old-db/--new-db` dan `--old-redis/--new-redis` diberikan (lihat Cara jalan), tiap case juga membandingkan apa yang diubahnya, mulai dari sesudah login role:
 
 - `evt:ops`: entri baru sesudah id terakhir sebelum case, dibandingkan sebagai JSON dari field `d` (field `d`, konstanta `StreamDataField` di `internal/realtime/channels.go`).
-- Pesan di `ui:events`, `ui:unit:*` dan `cmd:sim`: satu PSUBSCRIBE per sisi, dibuka sebelum case pertama, dibandingkan per channel sesuai urutan sebagai JSON.
+- Pesan di `ui:events`, `ui:unit:*`, `cmd:sim` dan `cmd:worker`: satu PSUBSCRIBE per sisi, dibuka sebelum case pertama, dibandingkan per channel sesuai urutan sebagai JSON. Untuk `cmd:worker` (D-P5-6) harness jadi satu-satunya penerima, jadi `POST /api/settings/site-profile` sampai ke jalur 2xx di kedua sisi; tidak ada worker, jadi job yang antre tidak diproses.
 - Nilai key di `redis_keys` (string, hash, list, set; TTL tidak dibandingkan).
 - `tables: [nama]`: isi tabel (semua kolom kecuali yang tertulis untuk tabel itu di `parity/tables.yaml` beserta alasannya, urut primary key, waktu dalam UTC) dibandingkan lama lawan baru. Tabel yang tidak ada adalah error, bukan "kosong sama kosong". Kolom yang berisi `now()` dan tidak bisa sama dicatat per tabel di `parity/tables.yaml` dengan alasan. Sekarang: `audit_log.ts`, `app_user.created_at` (user yang dimasukkan `setup_sql` case `auth-session-*`), `dispatch_order.created_at`.
 - Bagian yang kosong di kedua sisi tidak dibandingkan.
@@ -121,6 +121,30 @@ tools/parity/handlers.sh ../perspective-fms > parity/handlers.yaml
 Skrip membaca route `apps/web/src/app/api` di ref `dev` lewat `git archive` (butuh Node 24) dan menebak tanda dari kode route dan controller (dua tingkat). Tebakan untuk daftar gate Phase 4 sudah dicek; untuk handler lain, cek dulu sebelum jadi syarat. Tanda `session` juga true untuk path di luar daftar publik proxy lama (`apps/web/src/proxy.ts`: `/api/auth/login`, `/api/health`, `/api/tablet` dan turunannya, `/api/map/layout`), karena proxy menjawab 401 sebelum controller jalan. Contoh: `POST /api/auth/logout` tidak punya cek sesi sendiri tapi tetap `session: true` (case `auth-logout-no-session` mengharapkan 401). Tiap request dalam setiap case harus cocok tepat satu handler (segmen literal menang atas `{param}`), kalau tidak load gagal.
 
 `--gate '<glob>[,<glob>]'` (`*` cocok apa saja termasuk `/`, mis. `* /api/tablet/*,POST /api/auth/*`): exit 1 kecuali setiap handler yang cocok punya case lulus berstatus 2xx; case 401 yang lulus kalau butuh sesi; case 400 yang lulus kalau baca body atau punya query wajib; dan tidak ada case handler itu yang beda atau error. `--gate` ditolak kalau `--old-db`/`--new-db` atau `--old-redis`/`--new-redis` tidak diberikan, karena gate tanpa efek samping lulus tanpa memeriksa tabel, `evt:ops` dan pub/sub; tanpa flag itu `report.md` menulis "Efek samping: tidak dibandingkan". Efek yang masuk di antara dua case atau sesudah case terakhir dilaporkan sebagai beda ("arrived after case `<nama case>` finished"; case terakhir: hasil `after-last-case`). Glob yang tidak cocok handler apa pun juga gagal. `report.md` punya tabel per handler (jumlah case, status yang tercakup oleh case lulus, lulus, gagal, atau belum tercakup) dan alasan gate gagal.
+
+## File, Excel dan cek offline (harness v3)
+
+**Body selain `body`.** Satu request (atau satu langkah di `steps`) boleh memakai paling banyak satu dari `body`, `body_file` dan `multipart`. Dua sekaligus membuat load gagal.
+
+```yaml
+name: fleet-import-ok
+role: admin
+method: POST
+path: /api/fleets/import
+multipart:                  # satu part file per field; nama file part = nama dasar file
+  file: fleet-import-ok.xlsx    # path relatif ke parity/cases/data/
+expect_status: 200
+```
+
+- `body_file: <path>`: isi file dikirim apa adanya sebagai body. `Content-Type` hanya dari `headers` (tidak ditebak), mis. `headers: { Content-Type: application/dxf }`.
+- `multipart: {<field>: <path>}`: body `multipart/form-data`, urutan part menurut nama field. `Content-Type` part dari ekstensi: `.xlsx` tipe spreadsheet (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`), `.dxf` `application/dxf`, selain itu `application/octet-stream`. `Content-Type` request (dengan boundary) dibuat otomatis.
+- Semua path relatif ke `parity/cases/data/` (lihat `parity/cases/data/README.md`). Path yang keluar dari folder itu (`..`, path absolut) atau file yang tidak ada membuat load gagal, nama filenya disebut. Folder `data/` tidak dibaca sebagai folder case.
+
+**Excel.** Kalau `Content-Type` jawaban di kedua sisi adalah tipe spreadsheet di atas, body tidak dibandingkan byte per byte (isi zip memuat waktu pembuatan) tapi lewat `CompareXLSX` (keputusan D-P5-3): nama dan urutan sheet (path `xlsx.sheets`) dan per sel nilai mentah beserta tipenya (string, number, bool, date, error; path `xlsx.<sheet>!<sel>`, contoh `xlsx.Sheet1!B5` dengan `12 (number)` lawan `12 (string)`). Gaya, lebar kolom, font, merge, freeze pane dan metadata tidak dibandingkan. Sel dengan nilai kosong dianggap kosong apa pun tipenya. Angka dibandingkan sebagai angka dengan toleransi relatif 1e-9 (`1` sama dengan `1.0`; serial tanggal dari dua penulis bisa beda di digit terakhir). Merge dilepas sebelum dibaca, jadi sel yang tertutup merge dibaca apa adanya, bukan sebagai isi sel kiri atas. Allow list belum berlaku untuk body Excel. Satu sisi saja yang Excel: `Content-Type` beda dan body dibandingkan sebagai teks biasa.
+
+**Header unduhan.** `Content-Disposition` ikut dibandingkan (nama file Excel).
+
+**Cek offline.** `go run ./cmd/parity check [--cases dir]` memuat roles, handlers, tables, allow list dan semua case beserta file datanya tanpa jaringan dan tanpa stack. Gagal kalau ada case yang tidak cocok handler mana pun, role tidak dikenal, file data hilang, atau dua jenis body. Hasilnya satu baris per handler yang punya case: jumlah case dan mana dari `2xx`, `401`, `403`, `400` yang diharapkan case-case itu (`y` ada, `-` tidak), lalu ringkasan `N case ok, M dari 150 handler punya case`. Pakai ini sebelum menyerahkan case baru; yang menjalankan `make parity` tetap controller.
 
 ## Menjalankan dengan efek samping
 

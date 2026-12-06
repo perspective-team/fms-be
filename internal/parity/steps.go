@@ -1,11 +1,9 @@
 package parity
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -261,20 +259,16 @@ func (t *Target) request(ctx context.Context, s Step) (*http.Request, error) {
 		q.Set(k, v)
 	}
 	u.RawQuery = q.Encode()
-	var body io.Reader
-	if s.Body != nil {
-		b, err := json.Marshal(s.Body)
-		if err != nil {
-			return nil, err
-		}
-		body = bytes.NewReader(b)
+	body, ctype, err := s.body()
+	if err != nil {
+		return nil, err
 	}
 	req, err := http.NewRequestWithContext(ctx, s.Method, u.String(), body)
 	if err != nil {
 		return nil, err
 	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
+	if ctype != "" {
+		req.Header.Set(headerContentType, ctype)
 	}
 	for k, v := range s.Headers {
 		req.Header.Set(k, v)

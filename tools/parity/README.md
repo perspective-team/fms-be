@@ -26,6 +26,8 @@ make parity-down        # matikan api dan hapus kontainer parity (database tetap
 
 `PARITY_NOW` (default `2026-12-03T02:00:00Z`, shift siang fixture bka) dan `OLD_REPO` (default `../perspective-fms`) hanya ada di Makefile.
 
+Cek case tanpa stack dan tanpa jaringan: `go run ./cmd/parity check` (memuat case, role, handler, tabel dan file di `parity/cases/data/`, lalu mencetak status yang tercakup per handler; lihat `parity/README.md`, bagian harness v3). Stack ini hanya perlu untuk `make parity`.
+
 Cek alat sendiri tanpa efek samping: lama lawan dirinya sendiri harus 0 beda.
 
 ```bash

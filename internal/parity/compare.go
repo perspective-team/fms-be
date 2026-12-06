@@ -29,13 +29,14 @@ const (
 )
 
 const (
-	missing      = "<missing>"
-	maxShowRunes = 160
+	missing           = "<missing>"
+	maxShowRunes      = 160
+	headerContentType = "Content-Type"
 )
 
 // comparedHeaders are the only headers that count; everything else (Date, Server) is noise.
 var comparedHeaders = []string{
-	"Content-Type", "Cache-Control", "Location",
+	headerContentType, "Content-Disposition", "Cache-Control", "Location",
 	"X-Content-Type-Options", "Referrer-Policy", "X-Frame-Options", "Permissions-Policy",
 }
 
@@ -190,8 +191,13 @@ func Compare(oldR, newR Response, allow AllowList) []Diff {
 	if o, n := cookieSummary(oldR.Header), cookieSummary(newR.Header); o != n {
 		diffs = append(diffs, Diff{"header.Set-Cookie", o, n, "cookie names or attributes differ"})
 	}
+	if isXLSX(oldR) && isXLSX(newR) {
+		return append(diffs, CompareXLSX(oldR.Body, newR.Body)...)
+	}
 	return append(diffs, compareBody(oldR.Body, newR.Body, allow)...)
 }
+
+func isXLSX(r Response) bool { return headerValue(r.Header, headerContentType) == XLSXContentType }
 
 // cookieSummary lists the cookies a response sets: name and attributes, never the value (values differ by design).
 // The lifetime is compared as absent, delete or set (see lifetime), never as a number, because it moves with the clock.
@@ -234,7 +240,7 @@ func sameSiteName(s http.SameSite) string {
 
 func headerValue(h http.Header, name string) string {
 	v := strings.TrimSpace(h.Get(name))
-	if name == "Content-Type" {
+	if name == headerContentType {
 		// Parameters such as charset do not change what the client reads.
 		if mt, _, err := mime.ParseMediaType(v); err == nil {
 			return mt
