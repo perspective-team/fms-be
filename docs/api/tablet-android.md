@@ -14,7 +14,7 @@ ditulis mati di kode.
 | Format | JSON, UTF-8. Waktu selalu ISO 8601 UTC, contoh `2026-12-05T02:00:00.000Z`. |
 | Login | `POST /api/tablet/login` dengan header `X-FMS-Client: android`, simpan `token` dari jawaban. |
 | Panggilan lain | Kirim header `Authorization: Bearer <token>`. |
-| Bahasa pesan error | Header `Accept-Language: en` untuk Inggris, selain itu Indonesia. Cuma berlaku di request yang membawa Bearer dan tanpa cookie `fms_lang`. |
+| Bahasa pesan error | Header `Accept-Language: en` untuk Inggris, selain itu Indonesia. Cuma berlaku di request yang membawa Bearer atau header `X-FMS-Client: android` (login), dan tanpa cookie `fms_lang`. |
 | Jawaban sukses | `{"data": ...}` |
 | Jawaban gagal | `{"error": {"code": "...", "message": "..."}}` dengan status HTTP yang sesuai. |
 | Event live | `GET /api/tablet/stream` (Server-Sent Events). |
@@ -63,11 +63,13 @@ Accept-Language: id
 
 - `Accept-Language`: cuma kode bahasa utama yang dibaca. `en`, `en-US` jadi Inggris; `id` atau yang lain jadi
   Indonesia. Ini cuma mengubah teks `message` di error, bukan `code` dan bukan data. Header ini cuma dibaca di
-  request yang membawa Bearer dan tanpa cookie `fms_lang` (kalau cookie itu ada, cookie yang menang).
-- Saat login belum ada Bearer, jadi pesan error login selalu Bahasa Indonesia. Kalau mau Inggris di layar login,
-  kirim header `Cookie: fms_lang=en`.
-- Jangan kirim header `Authorization` sama sekali saat login, juga yang kosong. Aturan bahasa cuma melihat ada
-  tidaknya skema `Bearer`, bukan token yang sah, jadi header itu bisa mengubah bahasa pesan login.
+  request yang membawa Bearer atau header `X-FMS-Client: android`, dan tanpa cookie `fms_lang` (kalau cookie itu
+  ada, cookie yang menang). Request web tanpa keduanya selalu Indonesia, apa pun `Accept-Language`-nya.
+- Saat login belum ada Bearer, tapi header `X-FMS-Client: android` yang wajib di login sudah cukup: kirim
+  `Accept-Language: en` di login untuk pesan error login berbahasa Inggris. Cara lama (`Cookie: fms_lang=en`)
+  tetap jalan dan menang atas `Accept-Language`.
+- Jangan kirim header `Authorization` saat login, juga yang kosong. Aturan bahasa melihat ada tidaknya skema
+  `Bearer`, bukan token yang sah, jadi header itu bisa mengubah bahasa pesan login.
 - Error 401 dari `GET /api/tablet/stream` (sebelum stream terbuka) selalu Bahasa Indonesia, apa pun headernya.
 - Kalau request membawa Bearer dan cookie sekaligus, Bearer yang dipakai.
 

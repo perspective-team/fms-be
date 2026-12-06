@@ -34,19 +34,33 @@ func RequestID(next http.Handler) http.Handler {
 	})
 }
 
+// Client header of the Android app (same value and matching as tablet.AndroidClient, D-P4-3).
+const (
+	clientHeader  = "X-FMS-Client"
+	androidClient = "android"
+)
+
 // Locale stores the display language in the request context. The old backend's cookie decides first
-// (a missing or unknown value means Indonesian). D-P4-5: without the cookie, a request with
-// `Authorization: Bearer` (Android) uses the primary Accept-Language tag, `en` is English.
+// (a missing or unknown value means Indonesian). Without the cookie, an Android request (D-P4-5: it has
+// `Authorization: Bearer`; Q-P4-4: or the header `X-FMS-Client: android`, because the login has no Bearer yet)
+// uses the primary Accept-Language tag, `en` is English. Web requests without them stay Indonesian.
 func Locale(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		loc := i18n.LocaleID
 		if c, err := r.Cookie(i18n.LocaleCookie); err == nil {
 			loc = i18n.ParseLocale(c.Value)
-		} else if _, ok := BearerToken(r.Header.Get("Authorization")); ok {
+		} else if isAndroid(r) {
 			loc = i18n.ParseLocale(primaryLanguage(r.Header.Get("Accept-Language")))
 		}
 		next.ServeHTTP(w, r.WithContext(i18n.WithLocale(r.Context(), loc)))
 	})
+}
+
+func isAndroid(r *http.Request) bool {
+	if _, ok := BearerToken(r.Header.Get("Authorization")); ok {
+		return true
+	}
+	return strings.EqualFold(r.Header.Get(clientHeader), androidClient)
 }
 
 // BearerToken parses an Authorization header value: ok when the scheme is Bearer (case-insensitive, RFC 9110

@@ -356,6 +356,35 @@ func TestLocaleBearerAcceptLanguage(t *testing.T) {
 	}
 }
 
+// Q-P4-4: the Android login has no Bearer yet, so `X-FMS-Client: android` (any case, like the D-P4-3 token check)
+// also reads Accept-Language. Web requests without the header or Bearer stay Indonesian.
+func TestLocaleAndroidClientHeader(t *testing.T) {
+	h := newHandler()
+	const enNotFound = `{"error":{"code":"NOT_FOUND","message":"Unit not found. Reload the page, then try again."}}`
+	const idNotFound = `{"error":{"code":"NOT_FOUND","message":"Unit tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`
+	cases := []struct {
+		name string
+		hdr  map[string]string
+		want string
+	}{
+		{"android en", map[string]string{"X-FMS-Client": "android", "Accept-Language": "en"}, enNotFound},
+		{"android en-US with weight", map[string]string{"X-FMS-Client": "android", "Accept-Language": "en-US,id;q=0.9"}, enNotFound},
+		{"android upper case", map[string]string{"X-FMS-Client": "ANDROID", "Accept-Language": "en"}, enNotFound},
+		{"android id", map[string]string{"X-FMS-Client": "android", "Accept-Language": "id"}, idNotFound},
+		{"android no language header", map[string]string{"X-FMS-Client": "android"}, idNotFound},
+		{"android cookie id wins", map[string]string{"X-FMS-Client": "android", "Accept-Language": "en", "Cookie": i18n.LocaleCookie + "=id"}, idNotFound},
+		{"android cookie en wins", map[string]string{"X-FMS-Client": "android", "Accept-Language": "id", "Cookie": i18n.LocaleCookie + "=en"}, enNotFound},
+		{"other client value is web", map[string]string{"X-FMS-Client": "ios", "Accept-Language": "en"}, idNotFound},
+		{"padded value is not android (as the token check)", map[string]string{"X-FMS-Client": " android", "Accept-Language": "en"}, idNotFound},
+		{"web with accept-language en stays id", map[string]string{"Accept-Language": "en"}, idNotFound},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			assertJSON(t, do(t, h, "GET", "/missing", "", c.hdr), 404, c.want)
+		})
+	}
+}
+
 // BearerToken is shared by Locale and internal/auth so both agree on what a Bearer request is.
 func TestBearerToken(t *testing.T) {
 	cases := []struct {
