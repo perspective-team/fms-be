@@ -1,0 +1,7 @@
+name: attendance-detail-not-found-en
+role: admin
+method: GET
+path: /api/attendance/operator/OPR-9999
+headers:
+  Cookie: fms_lang=en
+expect_status: 404

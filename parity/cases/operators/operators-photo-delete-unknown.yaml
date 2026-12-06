@@ -1,0 +1,6 @@
+name: operators-photo-delete-unknown
+role: admin
+method: DELETE
+path: /api/operators/OPR-9999/photo
+expect_status: 404
+tables: [operator, audit_log]

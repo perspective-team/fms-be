@@ -1,0 +1,9 @@
+name: operators-photo-put-forbidden
+role: safety
+method: PUT
+path: /api/operators/OPR-7005/photo
+headers:
+  Content-Type: image/gif
+body_file: photo.gif
+expect_status: 403
+# no master key: 403 before the type check (a gif would be 400)

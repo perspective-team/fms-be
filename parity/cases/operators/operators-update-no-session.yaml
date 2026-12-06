@@ -1,0 +1,6 @@
+name: operators-update-no-session
+role: none
+method: PATCH
+path: /api/operators/OPR-7001
+body: {}
+expect_status: 401

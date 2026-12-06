@@ -1,0 +1,8 @@
+name: attendance-detail-not-found
+role: admin
+method: GET
+path: /api/attendance/operator/OPR-9999
+query:
+  date: "2026-10-10"
+  shift: DS
+expect_status: 404

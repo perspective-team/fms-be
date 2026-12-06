@@ -1,0 +1,10 @@
+name: operators-update-bad-name-short-en
+role: admin
+method: PATCH
+path: /api/operators/OPR-7001
+headers:
+  Cookie: fms_lang=en
+body:
+  name: a
+  employeeNo: null
+expect_status: 400

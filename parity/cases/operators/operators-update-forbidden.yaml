@@ -1,0 +1,7 @@
+name: operators-update-forbidden
+role: safety
+method: PATCH
+path: /api/operators/OPR-7001
+body: {}
+expect_status: 403
+# safety has the operators menu but not master: the role check runs before the body is read (an empty body would be 400)

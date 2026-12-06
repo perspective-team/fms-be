@@ -1,0 +1,6 @@
+name: operators-photo-put-no-type
+role: admin
+method: PUT
+path: /api/operators/OPR-7005/photo
+body_file: photo-ok.png
+expect_status: 400

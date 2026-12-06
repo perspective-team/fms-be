@@ -1,0 +1,7 @@
+name: attendance-detail-bad-query
+role: admin
+method: GET
+path: /api/attendance/operator/OPR-1001
+query:
+  date: "2026-11-07"
+expect_status: 400

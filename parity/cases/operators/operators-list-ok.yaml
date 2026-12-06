@@ -1,0 +1,11 @@
+name: operators-list-ok
+role: admin
+method: GET
+path: /api/operators
+expect_status: 200
+# updatedAt and photoUpdatedAt come from now() (audit rows, photo writes of earlier cases): pin them so both sides agree.
+# OPR-7001 to OPR-7006 are the rows of the cases of this folder (reset here to their start state).
+setup_sql:
+  - "DELETE FROM audit_log WHERE entity = 'operator'"
+  - "UPDATE operator SET photo_updated_at = '2026-12-01T00:00:00Z' WHERE photo_updated_at IS NOT NULL"
+  - "INSERT INTO operator (id, full_name, employee_no, crew, role) VALUES ('OPR-7001', 'Parity Satu', NULL, 'A', 'operator'), ('OPR-7002', 'Parity Dua', 'PAR-7002', 'A', 'operator'), ('OPR-7003', 'Parity Tiga', NULL, 'A', 'operator'), ('OPR-7004', 'Parity Empat', NULL, 'B', 'operator'), ('OPR-7005', 'Parity Lima', NULL, 'B', 'operator'), ('OPR-7006', 'Parity Enam', NULL, 'B', 'operator') ON CONFLICT (id) DO UPDATE SET full_name = EXCLUDED.full_name, employee_no = EXCLUDED.employee_no, photo = NULL, photo_mime = NULL, photo_updated_at = NULL"

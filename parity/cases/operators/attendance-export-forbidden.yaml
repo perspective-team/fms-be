@@ -1,0 +1,6 @@
+name: attendance-export-forbidden
+role: maintenance
+method: GET
+path: /api/attendance/export
+expect_status: 403
+# 403 before the missing date is noticed (it would be 400)

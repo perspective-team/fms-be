@@ -1,0 +1,9 @@
+name: attendance-list-shift-only-en
+role: admin
+method: GET
+path: /api/attendance
+headers:
+  Cookie: fms_lang=en
+query:
+  shift: DS
+expect_status: 400

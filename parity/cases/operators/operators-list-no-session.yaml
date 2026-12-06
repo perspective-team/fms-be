@@ -1,0 +1,5 @@
+name: operators-list-no-session
+role: none
+method: GET
+path: /api/operators
+expect_status: 401

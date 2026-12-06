@@ -1,0 +1,8 @@
+name: attendance-list-bad-date
+role: admin
+method: GET
+path: /api/attendance
+query:
+  date: "2026-02-30"
+  shift: DS
+expect_status: 400

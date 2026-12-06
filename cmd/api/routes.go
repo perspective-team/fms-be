@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/perspective-team/fms-be/internal/attendance"
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/dispatch"
@@ -62,6 +63,10 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	// Control room domains (Phase 5).
 	dispatchSvc := dispatch.NewAPIService(d.pool, d.rdb, breakdowns.OpenForUnit).WithRoads(d.roads)
 	dispatch.RegisterRoutes(api, dispatch.NewHandler(dispatchSvc), d.store)
+
+	// Phase 5 control room domains.
+	operator.RegisterRoutes(api, operator.NewHandler(photos), d.store)
+	attendance.RegisterRoutes(api, attendance.NewHandler(attendance.NewService(d.pool, d.rdb)), d.store)
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

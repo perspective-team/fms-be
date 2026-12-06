@@ -1,0 +1,7 @@
+name: operators-photo-put-empty
+role: admin
+method: PUT
+path: /api/operators/OPR-7005/photo
+headers:
+  Content-Type: image/png
+expect_status: 400

@@ -4,3 +4,12 @@
   json_path: $.data.ts
   rule: iso-time
   reason: server clock at the moment of the call, never equal between two calls
+# Task 7
+- case_glob: operators-photo-put-ok
+  json_path: $.data.photoUpdatedAt
+  rule: iso-time
+  reason: now() of each database at the upload, never equal between two calls
+- case_glob: operators-photo-put-type-charset
+  json_path: $.data.photoUpdatedAt
+  rule: iso-time
+  reason: now() of each database at the upload, never equal between two calls

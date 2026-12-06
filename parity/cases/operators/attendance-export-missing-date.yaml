@@ -1,0 +1,5 @@
+name: attendance-export-missing-date
+role: admin
+method: GET
+path: /api/attendance/export
+expect_status: 400
