@@ -1,0 +1,12 @@
+# Trimmed body and quick code; the message shows in the list and the conversation moves.
+name: chat-send-ok
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/conversations/unit:DT-210/messages
+    body: { body: "  Merapat ke ROM  ", quickCode: "Q02" }
+    expect_status: 201
+  - method: GET
+    path: /api/conversations/unit:DT-210/messages
+    expect_status: 200
+tables: [conversation, message]

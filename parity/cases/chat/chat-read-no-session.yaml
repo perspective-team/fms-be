@@ -1,0 +1,5 @@
+name: chat-read-no-session
+role: none
+method: POST
+path: /api/conversations/unit:DT-209/read
+expect_status: 401

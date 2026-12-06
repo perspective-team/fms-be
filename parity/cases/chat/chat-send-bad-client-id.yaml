@@ -1,0 +1,6 @@
+name: chat-send-bad-client-id
+role: dispatcher
+method: POST
+path: /api/conversations/unit:DT-209/messages
+body: { body: "x", clientId: "short" }
+expect_status: 400

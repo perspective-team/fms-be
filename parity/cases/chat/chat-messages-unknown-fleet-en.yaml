@@ -1,0 +1,7 @@
+name: chat-messages-unknown-fleet-en
+role: dispatcher
+method: GET
+path: /api/conversations/broadcast:F99/messages
+headers:
+  Cookie: fms_lang=en
+expect_status: 404

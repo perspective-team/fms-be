@@ -1,0 +1,6 @@
+name: chat-send-no-session
+role: none
+method: POST
+path: /api/conversations/unit:DT-209/messages
+body: { body: "x" }
+expect_status: 401

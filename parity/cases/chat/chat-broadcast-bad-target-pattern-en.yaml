@@ -1,0 +1,8 @@
+name: chat-broadcast-bad-target-pattern-en
+role: dispatcher
+method: POST
+path: /api/broadcast
+headers:
+  Cookie: fms_lang=en
+body: { body: "x", target: "F1234" }
+expect_status: 400

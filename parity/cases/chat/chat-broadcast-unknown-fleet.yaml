@@ -1,0 +1,8 @@
+# A fleet id of the right shape that has no channel: 404 "Kanal broadcast", nothing stored.
+name: chat-broadcast-unknown-fleet
+role: dispatcher
+method: POST
+path: /api/broadcast
+body: { body: "x", target: "F99" }
+expect_status: 404
+tables: [conversation, message]

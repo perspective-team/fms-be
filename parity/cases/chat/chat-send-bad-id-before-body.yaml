@@ -1,0 +1,7 @@
+# The old controller parsed the id before the body: an invalid id with an invalid body is the id error.
+name: chat-send-bad-id-before-body
+role: dispatcher
+method: POST
+path: /api/conversations/nope/messages
+body: { body: "" }
+expect_status: 400

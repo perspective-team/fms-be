@@ -1,0 +1,5 @@
+name: chat-conversations-no-session
+role: none
+method: GET
+path: /api/conversations
+expect_status: 401

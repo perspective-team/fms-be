@@ -1,0 +1,6 @@
+name: chat-send-bad-body-placeholder
+role: dispatcher
+method: POST
+path: /api/conversations/unit:DT-209/messages
+body: { body: "Pindah ke {loader}" }
+expect_status: 400

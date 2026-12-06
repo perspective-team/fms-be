@@ -1,0 +1,13 @@
+# The same clientId twice: one row, the second answer is the stored message with the same recipient count, no publish.
+name: chat-broadcast-client-id
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/broadcast
+    body: { body: "Istirahat 15 menit", target: "F3", clientId: "chat-broadcast-0001" }
+    expect_status: 201
+  - method: POST
+    path: /api/broadcast
+    body: { body: "Pesan lain, id sama", target: "F3", clientId: "chat-broadcast-0001" }
+    expect_status: 201
+tables: [conversation, message]

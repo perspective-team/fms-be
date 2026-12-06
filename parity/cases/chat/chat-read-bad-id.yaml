@@ -1,0 +1,5 @@
+name: chat-read-bad-id
+role: dispatcher
+method: POST
+path: /api/conversations/broadcast:F1234/read
+expect_status: 400

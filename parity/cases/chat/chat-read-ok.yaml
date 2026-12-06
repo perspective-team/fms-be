@@ -1,0 +1,14 @@
+# Two unread operator messages and one dispatcher message: the first read marks 2 and publishes one `read` event, the
+# second marks nothing and publishes nothing.
+name: chat-read-ok
+role: dispatcher
+setup_sql:
+  - "INSERT INTO message (conversation_id, sender_kind, sender_unit_id, body, created_at, meta) VALUES ('unit:DT-213', 'operator', 'DT-213', 'Siap, laksanakan', '2026-11-05T01:00:00Z', '{\"operatorId\": null}'), ('unit:DT-213', 'dispatcher', NULL, 'Merapat ke ROM', '2026-11-05T01:01:00Z', '{\"operatorId\": null}'), ('unit:DT-213', 'operator', 'DT-213', 'Sudah di ROM', '2026-11-05T01:02:00Z', '{\"operatorId\": null}')"
+steps:
+  - method: POST
+    path: /api/conversations/unit:DT-213/read
+    expect_status: 200
+  - method: POST
+    path: /api/conversations/unit:DT-213/read
+    expect_status: 200
+tables: [conversation, message]

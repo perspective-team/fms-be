@@ -1,0 +1,13 @@
+# No clientId: every call is a new message, each is published.
+name: chat-send-without-client-id
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/conversations/unit:DT-212/messages
+    body: { body: "Cek ban" }
+    expect_status: 201
+  - method: POST
+    path: /api/conversations/unit:DT-212/messages
+    body: { body: "Cek ban" }
+    expect_status: 201
+tables: [conversation, message]

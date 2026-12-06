@@ -1,0 +1,6 @@
+# The old read does not check that the conversation exists: a valid id of nothing is {read: 0}.
+name: chat-read-unknown-conversation
+role: dispatcher
+method: POST
+path: /api/conversations/unit:ZZ-999/read
+expect_status: 200

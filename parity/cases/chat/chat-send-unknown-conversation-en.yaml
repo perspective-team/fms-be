@@ -1,0 +1,8 @@
+name: chat-send-unknown-conversation-en
+role: dispatcher
+method: POST
+path: /api/conversations/unit:ZZ-999/messages
+headers:
+  Cookie: fms_lang=en
+body: { body: "x" }
+expect_status: 404

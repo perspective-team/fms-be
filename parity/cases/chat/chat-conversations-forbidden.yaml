@@ -1,0 +1,6 @@
+# The manager role has no "chat" key (data/master/users.json role_access).
+name: chat-conversations-forbidden
+role: manager
+method: GET
+path: /api/conversations
+expect_status: 403

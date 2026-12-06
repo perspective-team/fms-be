@@ -1,0 +1,7 @@
+# The body is read before the target: empty body and no target is the body error.
+name: chat-broadcast-bad-body-empty
+role: dispatcher
+method: POST
+path: /api/broadcast
+body: { body: "   " }
+expect_status: 400

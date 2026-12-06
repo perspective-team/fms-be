@@ -1,0 +1,8 @@
+name: chat-send-bad-body-empty-en
+role: dispatcher
+method: POST
+path: /api/conversations/unit:DT-209/messages
+headers:
+  Cookie: fms_lang=en
+body: { body: "" }
+expect_status: 400

@@ -1,0 +1,6 @@
+name: chat-broadcast-bad-target-type
+role: dispatcher
+method: POST
+path: /api/broadcast
+body: { body: "x", target: 5 }
+expect_status: 400

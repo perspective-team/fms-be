@@ -1,0 +1,7 @@
+name: chat-conversations-no-session-en
+role: none
+method: GET
+path: /api/conversations
+headers:
+  Cookie: fms_lang=en
+expect_status: 401
