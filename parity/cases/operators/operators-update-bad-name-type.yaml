@@ -1,0 +1,8 @@
+name: operators-update-bad-name-type
+role: admin
+method: PATCH
+path: /api/operators/OPR-7001
+body:
+  name: 5
+  employeeNo: null
+expect_status: 400

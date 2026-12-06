@@ -1,0 +1,10 @@
+name: attendance-export-en
+role: manager
+method: GET
+path: /api/attendance/export
+headers:
+  Cookie: fms_lang=en
+query:
+  date: "2026-10-11"
+expect_status: 200
+# English sheet names, headers, texts and file name; nobody logged in on this date

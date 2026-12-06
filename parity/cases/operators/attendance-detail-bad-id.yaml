@@ -1,0 +1,5 @@
+name: attendance-detail-bad-id
+role: admin
+method: GET
+path: /api/attendance/operator/opr-1001
+expect_status: 400

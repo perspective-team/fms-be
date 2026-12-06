@@ -1,0 +1,5 @@
+name: operators-photo-get-bad-key
+role: admin
+method: GET
+path: /api/operators/OPR_7004/photo
+expect_status: 400

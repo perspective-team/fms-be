@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/perspective-team/fms-be/internal/attendance"
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/geofence"
@@ -51,6 +52,10 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), requireTablet)
 	geofence.RegisterRoutes(api, geofence.NewHandler(d.pool), requireTablet)
 	tablet.RegisterRoutes(api, tablet.NewHandler(tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads), d.store), requireTablet)
+
+	// Phase 5 control room domains.
+	operator.RegisterRoutes(api, operator.NewHandler(photos), d.store)
+	attendance.RegisterRoutes(api, attendance.NewHandler(attendance.NewService(d.pool, d.rdb)), d.store)
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

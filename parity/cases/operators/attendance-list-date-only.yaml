@@ -1,0 +1,8 @@
+name: attendance-list-date-only
+role: admin
+method: GET
+path: /api/attendance
+query:
+  date: "2026-11-07"
+expect_status: 400
+# date and shift come together or not at all

@@ -1,0 +1,9 @@
+name: operators-photo-put-wrong-type-en
+role: admin
+method: PUT
+path: /api/operators/OPR-7005/photo
+headers:
+  Content-Type: image/gif
+  Cookie: fms_lang=en
+body_file: photo.gif
+expect_status: 400

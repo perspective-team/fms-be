@@ -1,0 +1,5 @@
+name: attendance-detail-no-session
+role: none
+method: GET
+path: /api/attendance/operator/OPR-1001
+expect_status: 401

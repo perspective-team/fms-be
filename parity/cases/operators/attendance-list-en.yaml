@@ -1,0 +1,13 @@
+name: attendance-list-en
+role: admin
+method: GET
+path: /api/attendance
+headers:
+  Cookie: fms_lang=en
+query:
+  date: "2026-10-10"
+  shift: NS
+expect_status: 200
+# the night shift of the same date: crew B, nobody logged in
+setup_sql:
+  - "DELETE FROM operator_session WHERE shift_date = '2026-10-10'"

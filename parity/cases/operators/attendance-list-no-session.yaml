@@ -1,0 +1,5 @@
+name: attendance-list-no-session
+role: none
+method: GET
+path: /api/attendance
+expect_status: 401

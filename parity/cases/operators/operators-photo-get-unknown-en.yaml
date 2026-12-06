@@ -1,0 +1,7 @@
+name: operators-photo-get-unknown-en
+role: admin
+method: GET
+path: /api/operators/OPR-9999/photo
+headers:
+  Cookie: fms_lang=en
+expect_status: 404

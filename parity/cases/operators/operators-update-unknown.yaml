@@ -1,0 +1,12 @@
+name: operators-update-unknown
+role: admin
+method: PATCH
+path: /api/operators/OPR-9999
+body:
+  name: Tidak Ada
+  employeeNo: PAR-7002
+expect_status: 404
+# 404 wins over NIK_TAKEN: the old code only maps the error of the write, and the update of a missing row writes nothing
+setup_sql:
+  - "INSERT INTO operator (id, full_name, employee_no, crew, role) VALUES ('OPR-7002', 'Parity Dua', 'PAR-7002', 'A', 'operator') ON CONFLICT (id) DO UPDATE SET full_name = EXCLUDED.full_name, employee_no = EXCLUDED.employee_no"
+tables: [operator, audit_log]

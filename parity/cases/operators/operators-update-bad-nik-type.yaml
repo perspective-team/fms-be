@@ -1,0 +1,8 @@
+name: operators-update-bad-nik-type
+role: admin
+method: PATCH
+path: /api/operators/OPR-7001
+body:
+  name: Parity Satu
+  employeeNo: 12345
+expect_status: 400

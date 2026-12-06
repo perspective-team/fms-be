@@ -1,0 +1,10 @@
+name: attendance-list-bad-shift-en
+role: admin
+method: GET
+path: /api/attendance
+headers:
+  Cookie: fms_lang=en
+query:
+  date: "2026-11-07"
+  shift: XS
+expect_status: 400

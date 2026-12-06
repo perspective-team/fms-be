@@ -1,0 +1,11 @@
+name: operators-photo-put-wrong-type
+role: admin
+method: PUT
+path: /api/operators/OPR-7005/photo
+headers:
+  Content-Type: image/gif
+body_file: photo.gif
+expect_status: 400
+setup_sql:
+  - "INSERT INTO operator (id, full_name, employee_no, crew, role) VALUES ('OPR-7005', 'Parity Lima', NULL, 'B', 'operator') ON CONFLICT (id) DO UPDATE SET photo = NULL, photo_mime = NULL, photo_updated_at = NULL"
+tables: [operator, audit_log]
