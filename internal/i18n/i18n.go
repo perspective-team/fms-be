@@ -47,12 +47,16 @@ var (
 	placeholder   = regexp.MustCompile(`\{(\d+)\}`)
 )
 
-// Tr translates id into the locale of ctx and fills {0}, {1} with args. Text missing from the
-// dictionary is returned as written (Indonesian). A "|word" suffix only disambiguates keys and is dropped.
+// Tr translates id into the locale of ctx and fills {0}, {1} with args. English comes from en.go
+// (fms-be only texts) first, then from the old dictionary in data/en.json. Text missing from both is
+// returned as written (Indonesian). A "|word" suffix only disambiguates keys and is dropped from the
+// Indonesian text; the English text is found under the full key.
 func Tr(ctx context.Context, id string, args ...any) string {
 	out := contextSuffix.ReplaceAllString(id, "")
 	if LocaleFrom(ctx) == LocaleEN {
 		if v, ok := en[id]; ok {
+			out = v
+		} else if v, ok := cat.en[id]; ok {
 			out = v
 		}
 	}

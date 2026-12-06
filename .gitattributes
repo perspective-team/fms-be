@@ -1,1 +1,2 @@
 testdata/vectors/*.json -diff linguist-generated=true
+internal/i18n/data/en.json -diff linguist-generated=true

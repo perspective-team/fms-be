@@ -215,6 +215,32 @@ func TestLoginErrorsOverHTTP(t *testing.T) {
 	}
 }
 
+// Q-P4-4: the Android login has no Bearer yet, so `X-FMS-Client: android` makes Accept-Language count; a web login
+// with the same Accept-Language and no cookie stays Indonesian.
+func TestLoginErrorLanguageAndroid(t *testing.T) {
+	e := newEnv(t, noon)
+	h := e.server()
+	const badPin = `{"unitId":"DT-101","operatorId":"OPR-1001","pin":"1"}`
+	const wantEN = `{"error":{"code":"VALIDATION","message":"The submitted data is not valid (pin): PIN must be 4 to 6 digits."}}`
+	const wantID = `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (pin): PIN berupa 4 sampai 6 angka."}}`
+	for _, c := range []struct {
+		name   string
+		header map[string]string
+		want   string
+	}{
+		{"android en", map[string]string{"X-FMS-Client": "android", "Accept-Language": "en"}, wantEN},
+		{"android en-US", map[string]string{"X-FMS-Client": "Android", "Accept-Language": "en-US,id;q=0.8"}, wantEN},
+		{"android id", map[string]string{"X-FMS-Client": "android", "Accept-Language": "id"}, wantID},
+		{"web en without cookie", map[string]string{"Accept-Language": "en"}, wantID},
+		{"web en with cookie id", map[string]string{"Accept-Language": "en", "Cookie": i18n.LocaleCookie + "=id"}, wantID},
+	} {
+		rec := do(t, h, call{method: http.MethodPost, path: "/api/tablet/login", body: badPin, header: c.header})
+		if rec.Code != http.StatusBadRequest || body(rec) != c.want {
+			t.Errorf("%s: %d %s\nwant 400 %s", c.name, rec.Code, body(rec), c.want)
+		}
+	}
+}
+
 func TestQueryErrorsOverHTTP(t *testing.T) {
 	e := newEnv(t, noon)
 	h := e.server()

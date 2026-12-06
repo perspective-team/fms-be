@@ -77,6 +77,8 @@ linters:
           list-mode: lax
           allow:
             - github.com/perspective-team/fms-be/internal/i18n
+            # tests only: the i18n-data vectors
+            - github.com/perspective-team/fms-be/internal/testvec
           deny:
             - pkg: github.com/perspective-team/fms-be/internal
               desc: i18n must not import other internal packages

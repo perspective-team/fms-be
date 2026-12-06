@@ -27,10 +27,10 @@ ref="${3:-dev}"
 # Other data (data/profiles) is not guarded: case files must read it from <ref> with git show
 # (like ctx.siteFile) and pass it in, never select a non-default site profile.
 guarded=(packages/domain packages/shared pnpm-lock.yaml data/master data/site)
-# These case files also import apps/web/src/lib (nav, live filter, fit check): guard it too and give tsx
+# These case files also import apps/web/src/lib (nav, live filter, fit check, i18n): guard it too and give tsx
 # the app's tsconfig so the "@/" alias resolves. Other modules keep running without it.
 case "$module" in
-  access | live-filter | fit-check)
+  access | live-filter | fit-check | i18n-data)
     guarded+=(apps/web/src/lib apps/web/tsconfig.json)
     export TSX_TSCONFIG_PATH="$old/apps/web/tsconfig.json"
     ;;
