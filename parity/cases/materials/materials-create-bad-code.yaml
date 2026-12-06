@@ -1,0 +1,6 @@
+name: materials-create-bad-code
+role: admin
+method: POST
+path: /api/materials
+body: { code: 1x, name: Uji, kind: product, unit: TON, color: chart-3, sort: 9 }
+expect_status: 400

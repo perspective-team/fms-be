@@ -1,0 +1,6 @@
+name: materials-create-bad-name
+role: admin
+method: POST
+path: /api/materials
+body: { code: ZZTEST, name: a, kind: product, unit: TON, color: chart-3, sort: 9 }
+expect_status: 400

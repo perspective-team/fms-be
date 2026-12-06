@@ -1,0 +1,15 @@
+name: materials-create-model-unknown
+role: admin
+method: POST
+path: /api/materials
+body:
+  code: ZZUNK
+  name: Model tidak ada
+  kind: product
+  unit: TON
+  color: chart-3
+  sort: 9
+  payloads:
+    - { modelId: NOPE-1, payload: 10 }
+expect_status: 400
+tables: [material, model_payload, audit_log]

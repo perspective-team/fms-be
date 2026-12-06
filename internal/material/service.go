@@ -1,5 +1,6 @@
-// Package material reads the materials (port of loadMaterials). The tablet uses them to show a material's name for its code;
-// the Master Data editor and the usage and payload columns of M:materials are a later phase.
+// Package material reads the materials (port of loadMaterials, used by the tablet to show a material's name for its code)
+// and, in the admin files (admin_service.go, admin_repository.go, handler.go, routes.go, schema.go), serves the four
+// /api/materials routes of the Master Data editor (M:materials).
 package material
 
 import (
@@ -16,11 +17,11 @@ type MaterialDTO struct {
 	Name           string       `json:"name"`
 	Kind           string       `json:"kind"`
 	Unit           string       `json:"unit"`
-	DensityTPerBcm *jsjson.Num  `json:"densityTPerBcm"`
+	DensityTPerBcm *jsjson.Num  `json:"densityTPerBcm" nullable:"true"`
 	Color          string       `json:"color"`
 	Sort           int16        `json:"sort"`
 	IsActive       bool         `json:"isActive"`
-	UpdatedAt      *jsjson.Time `json:"updatedAt"`
+	UpdatedAt      *jsjson.Time `json:"updatedAt" nullable:"true"`
 	UpdatedBy      *string      `json:"updatedBy"`
 }
 

@@ -1,0 +1,8 @@
+# kind product with the stored unit BCM is not allowed (400 before the lock check).
+name: materials-patch-unit-kind
+role: admin
+method: PATCH
+path: /api/materials/OB
+body: { kind: product }
+expect_status: 400
+tables: [material, audit_log]

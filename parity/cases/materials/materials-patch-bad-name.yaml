@@ -1,0 +1,6 @@
+name: materials-patch-bad-name
+role: admin
+method: PATCH
+path: /api/materials/OB
+body: { name: a }
+expect_status: 400

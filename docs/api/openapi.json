@@ -30,6 +30,82 @@
         ],
         "type": "object"
       },
+      "AdminMaterialDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "densityTPerBcm": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "payloads": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialPayloadDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "sort": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updatedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "usage": {
+            "$ref": "#/components/schemas/MaterialUsageDTO"
+          }
+        },
+        "required": [
+          "payloads",
+          "usage",
+          "code",
+          "name",
+          "kind",
+          "unit",
+          "densityTPerBcm",
+          "color",
+          "sort",
+          "isActive",
+          "updatedAt",
+          "updatedBy"
+        ],
+        "type": "object"
+      },
       "AssignmentLoader": {
         "additionalProperties": true,
         "properties": {
@@ -329,6 +405,18 @@
         ],
         "type": "object"
       },
+      "CodeOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MaterialCodeDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Data": {
         "additionalProperties": true,
         "properties": {
@@ -568,6 +656,18 @@
         ],
         "type": "object"
       },
+      "ListOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MaterialsListDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "LoginDTO": {
         "additionalProperties": true,
         "properties": {
@@ -631,6 +731,106 @@
         },
         "required": [
           "data"
+        ],
+        "type": "object"
+      },
+      "MaterialCodeDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "MaterialPayloadDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "modelId": {
+            "type": "string"
+          },
+          "payload": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "modelId",
+          "payload"
+        ],
+        "type": "object"
+      },
+      "MaterialUsageDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "activeFleetIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "cycles": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "cycles30d": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "fleets": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "geofences": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "targets": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fleets",
+          "activeFleetIds",
+          "geofences",
+          "cycles",
+          "cycles30d",
+          "targets"
+        ],
+        "type": "object"
+      },
+      "MaterialsListDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/AdminMaterialDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "truckModels": {
+            "items": {
+              "$ref": "#/components/schemas/TruckModelDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "materials",
+          "truckModels"
         ],
         "type": "object"
       },
@@ -2440,6 +2640,26 @@
         ],
         "type": "object"
       },
+      "TruckModelDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "brand": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "model"
+        ],
+        "type": "object"
+      },
       "UnitsOutputBody": {
         "additionalProperties": true,
         "properties": {
@@ -2805,6 +3025,256 @@
         "summary": "Health check for Docker and monitoring",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/materials": {
+      "get": {
+        "operationId": "materials-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Materials with payload per truck model and usage",
+        "tags": [
+          "materials"
+        ]
+      },
+      "post": {
+        "description": "JSON body: code (2 to 10 characters, A-Z 0-9 _, starts with a letter; trimmed, upper case), name (2 to 60), kind (waste or product), unit (BCM for waste, TON or WMT for product), densityTPerBcm (optional, > 0 and <= 10, or null), color (chart-1 to chart-6), sort (integer 0 to 999), isActive (optional, default true), payloads (optional list of { modelId, payload > 0 and <= 500 }, a model once).",
+        "operationId": "materials-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Add a material",
+        "tags": [
+          "materials"
+        ]
+      }
+    },
+    "/api/materials/{code}": {
+      "delete": {
+        "operationId": "materials-delete",
+        "parameters": [
+          {
+            "description": "Material code: ^[A-Z][A-Z0-9_]{1,9}$.",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "description": "Material code: ^[A-Z][A-Z0-9_]{1,9}$.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a material that is not used anywhere",
+        "tags": [
+          "materials"
+        ]
+      },
+      "patch": {
+        "description": "JSON body with at least one of name, kind, unit, densityTPerBcm, color, sort, isActive, payloads (same rules as create); a payloads list replaces the whole table of the material.",
+        "operationId": "materials-update",
+        "parameters": [
+          {
+            "description": "Material code: ^[A-Z][A-Z0-9_]{1,9}$, upper case as stored.",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "description": "Material code: ^[A-Z][A-Z0-9_]{1,9}$, upper case as stored.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Change a material (and its payload table)",
+        "tags": [
+          "materials"
         ]
       }
     },

@@ -1,0 +1,11 @@
+# The row update runs before the model check; the 400 rolls it back.
+name: materials-patch-model-unknown
+role: admin
+method: PATCH
+path: /api/materials/OB
+body:
+  name: Overburden uji
+  payloads:
+    - { modelId: NOPE-1, payload: 1 }
+expect_status: 400
+tables: [material, model_payload, audit_log]

@@ -1,0 +1,7 @@
+# The safety role has no `master` access; the body is invalid, so a 400 would show the body was read first.
+name: materials-create-forbidden
+role: safety
+method: POST
+path: /api/materials
+body: {}
+expect_status: 403

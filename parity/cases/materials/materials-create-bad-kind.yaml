@@ -1,0 +1,6 @@
+name: materials-create-bad-kind
+role: admin
+method: POST
+path: /api/materials
+body: { code: ZZTEST, name: Uji, kind: mineral, unit: TON, color: chart-3, sort: 9 }
+expect_status: 400

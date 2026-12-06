@@ -1,0 +1,7 @@
+# The code of the URL is checked before the body (a lower case code is not accepted here).
+name: materials-patch-bad-code
+role: admin
+method: PATCH
+path: /api/materials/nope
+body: { name: Apa saja }
+expect_status: 400

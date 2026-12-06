@@ -1,0 +1,7 @@
+# OB is used by fleets, geofences and cycles (409 with the usage text).
+name: materials-delete-in-use
+role: admin
+method: DELETE
+path: /api/materials/OB
+expect_status: 409
+tables: [material, model_payload, audit_log]

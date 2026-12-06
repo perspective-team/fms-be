@@ -1,0 +1,6 @@
+name: materials-patch-not-found
+role: admin
+method: PATCH
+path: /api/materials/NOPE
+body: { name: Apa saja }
+expect_status: 404

@@ -1,0 +1,7 @@
+name: materials-create-not-json
+role: admin
+method: POST
+path: /api/materials
+body_file: materials-not-json.txt
+headers: { Content-Type: application/json }
+expect_status: 400

@@ -1,0 +1,8 @@
+# OB has cycles, so its kind and unit are locked (409 with the usage text).
+name: materials-patch-locked
+role: admin
+method: PATCH
+path: /api/materials/OB
+body: { kind: product, unit: TON }
+expect_status: 409
+tables: [material, model_payload, audit_log]

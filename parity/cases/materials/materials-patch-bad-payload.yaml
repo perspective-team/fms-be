@@ -1,0 +1,8 @@
+name: materials-patch-bad-payload
+role: admin
+method: PATCH
+path: /api/materials/OB
+body:
+  payloads:
+    - { modelId: HD785-7, payload: 0 }
+expect_status: 400

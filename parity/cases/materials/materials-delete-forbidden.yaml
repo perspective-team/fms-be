@@ -1,0 +1,5 @@
+name: materials-delete-forbidden
+role: safety
+method: DELETE
+path: /api/materials/nope
+expect_status: 403
