@@ -1,0 +1,7 @@
+name: reports-type-ritase-csv-custom
+role: dispatcher
+# CSV: BOM, CRLF, wall clock of the display zone, formula guard, file name .csv
+method: GET
+path: /api/reports/ritase
+query: { period: custom, from: "2026-11-25", to: "2026-11-26", format: csv }
+expect_status: 200

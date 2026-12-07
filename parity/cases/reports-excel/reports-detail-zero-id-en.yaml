@@ -1,0 +1,7 @@
+name: reports-detail-zero-id-en
+role: dispatcher
+method: GET
+path: /api/reports/p2h/0
+headers:
+  Cookie: fms_lang=en
+expect_status: 400

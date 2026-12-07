@@ -204,7 +204,7 @@ func TestProductionShape(t *testing.T) {
 	want := map[string]string{
 		"units":      `[{"unitId":"DT-101","operatorName":"Agus","fleetId":"F1","loaderUnitId":"EX-01","materialCode":"OB","ritase":2,"volume":150,"avgPayload":75,"avgCycleS":720,"avgQueueS":60,"workH":2,"ritPerHour":1}]`,
 		"fleets":     `[{"fleetId":"F1","loaderUnitId":"EX-01","materialCode":"OB","ritase":2,"volume":150,"queueLoadS":60,"loadS":120,"haulS":300,"queueDumpS":0,"dumpS":40,"returnS":200,"totalS":720,"queueHours":0.03333333333333333}]`,
-		"daily":      `[{"day":"2020-03-02","materialCode":"OB","volume":150,"ritase":2,"target":12500}]`,
+		"daily":      `[{"day":"2020-03-02","materialCode":"OB","volume":150,"ritase":2,"target":12500,"materialName":"Overburden"}]`,
 		"excavators": `[{"loaderUnitId":"EX-01","volume":150,"materialCode":"OB","workH":4,"perHour":37.5}]`,
 		"suspects":   `[{"id":3,"unitId":"DT-102","dumpEndAt":"2020-03-01T22:20:00.000Z","suspectReason":"payload_rendah","fleetId":"F1","payload":5}]`,
 	}

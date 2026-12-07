@@ -3514,6 +3514,9 @@
           "materialCode": {
             "type": "string"
           },
+          "materialName": {
+            "type": "string"
+          },
           "ritase": {
             "format": "int32",
             "type": "integer"
@@ -3532,7 +3535,20 @@
           "materialCode",
           "volume",
           "ritase",
-          "target"
+          "target",
+          "materialName"
+        ],
+        "type": "object"
+      },
+      "ReportDetailOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReportP2HDetailDTO"
+          }
+        },
+        "required": [
+          "data"
         ],
         "type": "object"
       },
@@ -4107,6 +4123,268 @@
           "target",
           "targetPerHour",
           "ritase"
+        ],
+        "type": "object"
+      },
+      "ReportP2HDetailDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "crew": {
+            "type": "string"
+          },
+          "employeeNo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fit": {
+            "$ref": "#/components/schemas/ReportP2HFitDTO"
+          },
+          "operatorName": {
+            "type": "string"
+          },
+          "p2h": {
+            "$ref": "#/components/schemas/ReportP2HDetailP2HDTO"
+          },
+          "sessionId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "shiftDate": {
+            "type": "string"
+          },
+          "shiftName": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "shiftDate",
+          "shiftName",
+          "crew",
+          "operatorName",
+          "employeeNo",
+          "unitId",
+          "source",
+          "p2h",
+          "fit"
+        ],
+        "type": "object"
+      },
+      "ReportP2HDetailP2HDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/ReportP2HFindingDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "hm": {
+            "format": "double",
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportP2HItemDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string"
+          },
+          "template": {
+            "$ref": "#/components/schemas/ReportP2HTemplateDTO"
+          }
+        },
+        "required": [
+          "state",
+          "at",
+          "hm",
+          "note",
+          "template",
+          "items",
+          "findings"
+        ],
+        "type": "object"
+      },
+      "ReportP2HFindingDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "action": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "code",
+          "action",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "ReportP2HFitAnswersDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "medication": {
+            "type": "boolean"
+          },
+          "problem": {
+            "type": "boolean"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "slept6h": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slept6h",
+          "medication",
+          "problem",
+          "ready"
+        ],
+        "type": "object"
+      },
+      "ReportP2HFitDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/ReportP2HFitAnswersDTO"
+          },
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "answers"
+        ],
+        "type": "object"
+      },
+      "ReportP2HItemDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "action": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "ok": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "section": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "section",
+          "label",
+          "ok",
+          "reason",
+          "code",
+          "action"
+        ],
+        "type": "object"
+      },
+      "ReportP2HTemplateDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "docNo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "docNo",
+          "revision"
         ],
         "type": "object"
       },
@@ -10905,22 +11183,22 @@
             }
           },
           {
-            "description": "Report type: production, ritase, fuel, overspeed, availability or timemodel.",
+            "description": "Report type: production, ritase, fuel, overspeed, availability, timemodel or p2h.",
             "in": "path",
             "name": "type",
             "required": true,
             "schema": {
-              "description": "Report type: production, ritase, fuel, overspeed, availability or timemodel.",
+              "description": "Report type: production, ritase, fuel, overspeed, availability, timemodel or p2h.",
               "type": "string"
             }
           },
           {
-            "description": "xlsx gives the Excel file; any other value gives the JSON preview (the same sheets).",
+            "description": "xlsx gives the Excel file, csv the CSV file; any other value gives the JSON preview (the same sheets).",
             "explode": false,
             "in": "query",
             "name": "format",
             "schema": {
-              "description": "xlsx gives the Excel file; any other value gives the JSON preview (the same sheets).",
+              "description": "xlsx gives the Excel file, csv the CSV file; any other value gives the JSON preview (the same sheets).",
               "type": "string"
             }
           }
@@ -10960,7 +11238,80 @@
             "description": "Error"
           }
         },
-        "summary": "A report as JSON preview (default) or Excel (format=xlsx): production, ritase, fuel, overspeed, availability or timemodel",
+        "summary": "A report as JSON preview (default), Excel (format=xlsx) or CSV (format=csv): production, ritase, fuel, overspeed, availability, timemodel or p2h",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/reports/{type}/{id}": {
+      "get": {
+        "operationId": "report-detail",
+        "parameters": [
+          {
+            "description": "Report type; only p2h has a detail.",
+            "in": "path",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "description": "Report type; only p2h has a detail.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Operator session id (a positive integer).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Operator session id (a positive integer).",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportDetailOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Detail of one report row: the P2H checklist and fit form of one operator session (type p2h only)",
         "tags": [
           "reports"
         ]

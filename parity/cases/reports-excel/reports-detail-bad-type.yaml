@@ -1,0 +1,6 @@
+name: reports-detail-bad-type
+role: dispatcher
+# z.literal('p2h') comes before the id
+method: GET
+path: /api/reports/fuel/abc
+expect_status: 400
