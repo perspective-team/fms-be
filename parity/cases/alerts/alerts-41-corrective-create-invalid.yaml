@@ -1,0 +1,110 @@
+# actionCreateSchema: the first zod issue in schema order (period, from, to, problemKey, title, description, pic, dueDate,
+# then the custom range refine), the schema's own texts for title, description, pic, dueDate and problemKey. A body that is
+# not JSON or empty is the 400 of parseJson.
+name: alerts-41-corrective-create-invalid
+role: manager
+steps:
+  - method: POST
+    path: /api/corrective-actions
+    body: []
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: 5
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi", dueDate: "2026-12-20", period: 5 }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi", dueDate: "2026-12-20", period: "bogus" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi", dueDate: "2026-12-20", from: 5 }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi", dueDate: "2026-12-20", from: "2026-02-30" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi", dueDate: "2026-12-20", to: "" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { title: "Judul ok", pic: "Budi", dueDate: "2026-12-20" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: 5, title: "Judul ok", pic: "Budi", dueDate: "2026-12-20" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:d01", title: "Judul ok", pic: "Budi", dueDate: "2026-12-20" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", pic: "Budi", dueDate: "2026-12-20" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: " ab ", pic: "Budi", dueDate: "2026-12-20" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    headers: { Content-Type: application/json }
+    body_file: corrective-create-title-long.json
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", description: null, pic: "Budi", dueDate: "2026-12-20" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    headers: { Content-Type: application/json }
+    body_file: corrective-create-desc-long.json
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: " a ", dueDate: "2026-12-20" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    headers: { Content-Type: application/json }
+    body_file: corrective-create-pic-long.json
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi", dueDate: 5 }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi", dueDate: "2026-12-20T00:00:00Z" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi", dueDate: "2026-12-20", period: "custom", from: "2026-12-10", to: "2026-12-01" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi", dueDate: "2026-12-20", period: "custom", to: "2026-12-01" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "a", pic: "Budi", dueDate: "2026-12-20", period: "custom", to: "2026-12-01" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    headers: { Content-Type: application/json }
+    body_file: json-broken.txt
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    expect_status: 400
+tables: [corrective_action]

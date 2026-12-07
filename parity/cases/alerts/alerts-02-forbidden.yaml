@@ -1,0 +1,23 @@
+# A role outside the six built-in ones has no access key at all (see reports-safety-forbidden): every alert route is 403, also
+# with a query, id, action or body that would fail (requireAccess runs first, never a 400 or a 404).
+name: alerts-02-forbidden
+role: no-access
+setup_sql:
+  - "INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('parity-noacc', 'Parity tanpa akses', 99, false, 'live') ON CONFLICT (id) DO NOTHING"
+  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-noacc', 'Parity Tanpa Akses', 'parity-noacc', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
+steps:
+  - method: GET
+    path: /api/alerts
+    query: { hours: abc }
+    expect_status: 403
+  - method: GET
+    path: /api/alerts/abc
+    expect_status: 403
+  - method: POST
+    path: /api/alerts/abc/nope
+    body: { note: x }
+    expect_status: 403
+  - method: POST
+    path: /api/alerts/1/ack
+    expect_status: 403
+tables: [alert, alert_activity]

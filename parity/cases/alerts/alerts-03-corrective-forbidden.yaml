@@ -1,0 +1,21 @@
+# The corrective actions use the `overview` key. The safety role has live, alerts and safety but not overview, so all three
+# routes are 403, also with a body or id that would fail (never a 400). A role with the key is 200 in alerts-4x.
+name: alerts-03-corrective-forbidden
+role: safety
+steps:
+  - method: GET
+    path: /api/corrective-actions
+    expect_status: 403
+  - method: POST
+    path: /api/corrective-actions
+    body: { title: x }
+    expect_status: 403
+  - method: PATCH
+    path: /api/corrective-actions/abc
+    body: {}
+    expect_status: 403
+  - method: PATCH
+    path: /api/corrective-actions/1
+    body: { status: done }
+    expect_status: 403
+tables: [corrective_action]

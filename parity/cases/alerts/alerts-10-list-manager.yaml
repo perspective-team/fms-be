@@ -1,0 +1,10 @@
+# The manager has live, safety and maintenance but not the alerts key: the list is open to it (any of the four keys).
+name: alerts-10-list-manager
+role: manager
+method: GET
+path: /api/alerts
+query:
+  status: resolved,dismissed
+  hours: "744"
+  limit: "50"
+expect_status: 200

@@ -1,0 +1,56 @@
+# The detail by id: a plain alert with its activity, a breakdown alert (the stage and the mechanic of breakdown 910001 are
+# read too), an alert aimed at another role (the same 404 as an alert that does not exist), and the ids zod refuses.
+# The pinned clock is 2026-12-03T02:00:00Z.
+name: alerts-20-detail
+role: dispatcher
+setup_sql:
+  - "DELETE FROM alert WHERE id >= 910000"
+  - "DELETE FROM breakdown WHERE id >= 910000"
+  - "INSERT INTO alert (id, type, severity, unit_id, title, message, location_label, geom, target_roles, created_at, payload) OVERRIDING SYSTEM VALUE VALUES (910001, 'overspeed', 'warning', 'LV-01', 'Overspeed LV-01', 'Kecepatan 62 km/jam', 'HR-01 KM 3,2', ST_SetSRID(ST_MakePoint(117.45, -0.55), 4326), '{dispatcher,safety}', '2026-12-03T00:30:00Z', '{\"speed\": 62.5, \"limit\": 40}')"
+  - "INSERT INTO alert_activity (alert_id, ts, actor, action) VALUES (910001, '2026-12-03T00:30:00Z', 'system', 'created')"
+  - "INSERT INTO alert_activity (alert_id, ts, actor, action, note) VALUES (910001, '2026-12-03T00:40:00Z', 'dispatcher', 'note', 'Sudah dihubungi')"
+  - "INSERT INTO breakdown (id, unit_id, category_code, source, status, location_label, geom, reported_at, assigned_to) OVERRIDING SYSTEM VALUE VALUES (910001, 'LV-01', 'B09', 'tablet', 'mechanic_dispatched', 'HR-02 KM 1,0', ST_SetSRID(ST_MakePoint(117.45, -0.55), 4326), '2026-12-03T01:00:00Z', 'LV-02')"
+  - "INSERT INTO alert (id, type, severity, unit_id, ref_table, ref_id, title, target_roles, created_at) OVERRIDING SYSTEM VALUE VALUES (910002, 'breakdown', 'critical', 'LV-01', 'breakdown', 910001, 'Breakdown LV-01', '{dispatcher,maintenance}', '2026-12-03T01:00:00Z')"
+  - "INSERT INTO alert_activity (alert_id, ts, actor, action) VALUES (910002, '2026-12-03T01:00:00Z', 'system', 'created')"
+  - "INSERT INTO alert (id, type, severity, unit_id, ref_table, ref_id, title, target_roles, created_at) OVERRIDING SYSTEM VALUE VALUES (910003, 'breakdown', 'critical', 'GR-01', 'breakdown', 987654321, 'Breakdown GR-01 (data hilang)', '{dispatcher}', '2026-12-03T01:10:00Z')"
+  - "INSERT INTO alert (id, type, severity, title, target_roles, created_at) OVERRIDING SYSTEM VALUE VALUES (910004, 'system', 'info', 'Hanya untuk safety', '{safety}', '2026-12-03T01:20:00Z')"
+steps:
+  - method: GET
+    path: /api/alerts/910001
+    expect_status: 200
+  - method: GET
+    path: /api/alerts/910002
+    expect_status: 200
+  - method: GET
+    path: /api/alerts/910003
+    expect_status: 200
+  - method: GET
+    path: /api/alerts/910004
+    expect_status: 404
+  - method: GET
+    path: /api/alerts/999999999
+    expect_status: 404
+  - method: GET
+    path: /api/alerts/910004
+    headers: { Cookie: fms_lang=en }
+    expect_status: 404
+  - method: GET
+    path: /api/alerts/abc
+    expect_status: 400
+  - method: GET
+    path: /api/alerts/0
+    expect_status: 400
+  - method: GET
+    path: /api/alerts/-1
+    expect_status: 400
+  - method: GET
+    path: /api/alerts/1.5
+    expect_status: 400
+  - method: GET
+    path: /api/alerts/9007199254740993
+    expect_status: 400
+  - method: GET
+    path: /api/alerts/abc
+    headers: { Cookie: fms_lang=en }
+    expect_status: 400
+tables: [alert, alert_activity]

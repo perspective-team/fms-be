@@ -10,10 +10,12 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/access"
+	"github.com/perspective-team/fms-be/internal/alert"
 	"github.com/perspective-team/fms-be/internal/attendance"
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/chat"
+	"github.com/perspective-team/fms-be/internal/corrective"
 	"github.com/perspective-team/fms-be/internal/dispatch"
 	"github.com/perspective-team/fms-be/internal/geofence"
 	"github.com/perspective-team/fms-be/internal/health"
@@ -67,7 +69,8 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	photos := operator.NewService(d.pool)
 	settingsSvc := settings.NewService(d.pool, d.rdb, d.site) // the one effective config cache (10 s), shared with the reports
 	weatherSvc := weather.NewService(d.pool, d.rdb)           // shared with the reports and the demo
-	reports := report.NewService(report.NewRepository(d.pool), settingsSvc, weatherSvc, d.rdb)
+	reportRepo := report.NewRepository(d.pool)
+	reports := report.NewService(reportRepo, settingsSvc, weatherSvc, d.rdb)
 	tabletSvc = tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads)
 
 	road.RegisterRoutes(api, road.NewHandler(road.NewService(d.pool)), requireTablet)
@@ -82,6 +85,8 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	attendance.RegisterRoutes(api, attendance.NewHandler(attendance.NewService(d.pool, d.rdb)), d.store)
 	breakdown.RegisterRoutes(api, breakdown.NewHandler(breakdowns), d.store)
 	chat.RegisterRoutes(api, chat.NewHandler(chat.NewService(d.pool, d.rdb)), d.store)
+	alert.RegisterRoutes(api, alert.NewHandler(alert.NewService(d.pool, d.rdb, breakdowns.ForAlerts())), d.store)
+	corrective.RegisterRoutes(api, corrective.NewHandler(corrective.NewService(d.pool, reportRepo), d.rdb), d.store)
 
 	// Pengaturan, site profile (developer only), the map layer (open) and weather.
 	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc), auth.RequireAccess(d.store, access.KeySettings))

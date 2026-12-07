@@ -1,0 +1,14 @@
+# The list after the creates and patches above: the open actions first (nearest due date first), then the finished ones (the
+# latest done first), with the hours after the action (from the pinned clock) and the improvement. Roles with the
+# overview key.
+name: alerts-46-corrective-list
+role: manager
+steps:
+  - method: GET
+    path: /api/corrective-actions
+    expect_status: 200
+  - method: GET
+    path: /api/corrective-actions
+    headers: { Cookie: fms_lang=en }
+    expect_status: 200
+tables: [corrective_action]

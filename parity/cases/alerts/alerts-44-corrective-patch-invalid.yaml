@@ -1,0 +1,98 @@
+# actionPatchSchema and the id: the id (a bare parse) is read before the body, a bad id wins over a body that is invalid, empty
+# or not JSON; then a body that is not an object, no known key, and each key as in create (null is not "not sent"); the keys
+# are checked in schema order (title, description, pic, dueDate, status).
+name: alerts-44-corrective-patch-invalid
+role: manager
+steps:
+  - method: PATCH
+    path: /api/corrective-actions/abc
+    body: { status: done }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/0
+    body: { status: done }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/1.5
+    body: { status: done }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/9007199254740993
+    body: { status: done }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/abc
+    headers: { Content-Type: application/json }
+    body_file: json-broken.txt
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/abc
+    headers: { Cookie: fms_lang=en }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    headers: { Content-Type: application/json }
+    body_file: json-broken.txt
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    body: []
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    body: {}
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    headers: { Cookie: fms_lang=en }
+    body: { foo: 1 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    body: { title: null }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    body: { title: "a" }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    headers: { Content-Type: application/json }
+    body_file: corrective-patch-title-long.json
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    headers: { Content-Type: application/json }
+    body_file: corrective-patch-desc-long.json
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    headers: { Cookie: fms_lang=en }
+    body: { pic: "a" }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    body: { dueDate: "x" }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    headers: { Cookie: fms_lang=en }
+    body: { dueDate: null }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    body: { status: "bogus" }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    headers: { Cookie: fms_lang=en }
+    body: { status: 5 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/corrective-actions/910051
+    body: { status: "bogus", title: "a" }
+    expect_status: 400
+tables: [corrective_action]
