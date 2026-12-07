@@ -1,0 +1,6 @@
+name: reports-type-bad-period
+role: dispatcher
+method: GET
+path: /api/reports/fuel
+query: { period: bogus }
+expect_status: 400

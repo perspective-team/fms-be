@@ -1,0 +1,6 @@
+name: reports-type-ritase-json-today
+role: dispatcher
+method: GET
+path: /api/reports/ritase
+query: { period: today }
+expect_status: 200

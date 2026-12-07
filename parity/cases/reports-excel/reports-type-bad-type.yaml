@@ -1,0 +1,6 @@
+name: reports-type-bad-type
+role: dispatcher
+method: GET
+path: /api/reports/bogus
+query: { period: today }
+expect_status: 400

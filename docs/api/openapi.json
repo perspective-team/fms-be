@@ -2854,6 +2854,146 @@
         ],
         "type": "object"
       },
+      "OverviewDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "availabilityTarget": {
+            "$ref": "#/components/schemas/ReportAvailabilityDTO"
+          },
+          "constraints": {
+            "items": {
+              "$ref": "#/components/schemas/ReportConstraintDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "fleetHourly": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFleetHourDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "fleets": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFleetCycleDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "fuel": {
+            "$ref": "#/components/schemas/ReportOverviewFuelDTO"
+          },
+          "fuelRatio": {
+            "additionalProperties": {
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": "object"
+          },
+          "fuelRatioTarget": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "hourly": {
+            "items": {
+              "$ref": "#/components/schemas/ReportHourlyDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/ReportPeriodDTO"
+          },
+          "production": {
+            "items": {
+              "$ref": "#/components/schemas/ReportOverviewMaterialDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "rainS": {
+            "format": "double",
+            "type": "number"
+          },
+          "stripRatio": {
+            "format": "double",
+            "type": "number"
+          },
+          "stripRatioPlan": {
+            "format": "double",
+            "type": "number"
+          },
+          "timeByClass": {
+            "items": {
+              "$ref": "#/components/schemas/ReportClassTimeDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "timeModel": {
+            "$ref": "#/components/schemas/ReportTimeModelDTO"
+          },
+          "unitModels": {
+            "items": {
+              "$ref": "#/components/schemas/ReportUnitModelDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "production",
+          "stripRatio",
+          "stripRatioPlan",
+          "fuelRatio",
+          "fuelRatioTarget",
+          "availabilityTarget",
+          "timeModel",
+          "timeByClass",
+          "rainS",
+          "hourly",
+          "fleets",
+          "fleetHourly",
+          "constraints",
+          "unitModels",
+          "fuel"
+        ],
+        "type": "object"
+      },
+      "OverviewOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OverviewDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "P2HBody": {
         "additionalProperties": true,
         "properties": {
@@ -3204,6 +3344,34 @@
         ],
         "type": "object"
       },
+      "ReportAvailabilityDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "EU": {
+            "format": "double",
+            "type": "number"
+          },
+          "MA": {
+            "format": "double",
+            "type": "number"
+          },
+          "PA": {
+            "format": "double",
+            "type": "number"
+          },
+          "UA": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "PA",
+          "MA",
+          "UA",
+          "EU"
+        ],
+        "type": "object"
+      },
       "ReportBreakdownCategoryDTO": {
         "additionalProperties": true,
         "properties": {
@@ -3281,6 +3449,59 @@
           "pa",
           "ma",
           "breakdownH"
+        ],
+        "type": "object"
+      },
+      "ReportClassTimeDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "cls": {
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ReportTimeModelDTO"
+          },
+          "seconds": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "cls",
+          "seconds",
+          "model"
+        ],
+        "type": "object"
+      },
+      "ReportConstraintDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "cumPct": {
+            "format": "double",
+            "type": "number"
+          },
+          "hours": {
+            "format": "double",
+            "type": "number"
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "key",
+          "hours",
+          "cumPct"
         ],
         "type": "object"
       },
@@ -3466,6 +3687,28 @@
         ],
         "type": "object"
       },
+      "ReportFleetHourDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fleetId": {
+            "type": "string"
+          },
+          "hour": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ritase": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hour",
+          "fleetId",
+          "ritase"
+        ],
+        "type": "object"
+      },
       "ReportFuelFleetDTO": {
         "additionalProperties": true,
         "properties": {
@@ -3600,6 +3843,54 @@
           "standardLph",
           "rateLph",
           "deviationPct"
+        ],
+        "type": "object"
+      },
+      "ReportFuelUnitUsedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "cls": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "usedL": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "unitId",
+          "cls",
+          "usedL"
+        ],
+        "type": "object"
+      },
+      "ReportHourlyDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "hour": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "ritase": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "hour",
+          "materialCode",
+          "volume",
+          "ritase"
         ],
         "type": "object"
       },
@@ -3748,6 +4039,77 @@
         ],
         "type": "object"
       },
+      "ReportOverviewFuelDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "totalL": {
+            "format": "double",
+            "type": "number"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFuelUnitUsedDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "totalL",
+          "units"
+        ],
+        "type": "object"
+      },
+      "ReportOverviewMaterialDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "actual": {
+            "format": "double",
+            "type": "number"
+          },
+          "color": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ritase": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "target": {
+            "format": "double",
+            "type": "number"
+          },
+          "targetPerHour": {
+            "format": "double",
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "materialCode",
+          "name",
+          "unit",
+          "kind",
+          "color",
+          "actual",
+          "target",
+          "targetPerHour",
+          "ritase"
+        ],
+        "type": "object"
+      },
       "ReportPeriodDTO": {
         "additionalProperties": true,
         "properties": {
@@ -3892,6 +4254,74 @@
           "suspectReason",
           "fleetId",
           "payload"
+        ],
+        "type": "object"
+      },
+      "ReportTimeModelDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "EU": {
+            "format": "double",
+            "type": "number"
+          },
+          "EWH": {
+            "format": "double",
+            "type": "number"
+          },
+          "MA": {
+            "format": "double",
+            "type": "number"
+          },
+          "PA": {
+            "format": "double",
+            "type": "number"
+          },
+          "R": {
+            "format": "double",
+            "type": "number"
+          },
+          "S": {
+            "format": "double",
+            "type": "number"
+          },
+          "SRain": {
+            "format": "double",
+            "type": "number"
+          },
+          "T": {
+            "format": "double",
+            "type": "number"
+          },
+          "UA": {
+            "format": "double",
+            "type": "number"
+          },
+          "W": {
+            "format": "double",
+            "type": "number"
+          },
+          "delay": {
+            "format": "double",
+            "type": "number"
+          },
+          "offline": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "W",
+          "S",
+          "R",
+          "T",
+          "delay",
+          "offline",
+          "EWH",
+          "SRain",
+          "PA",
+          "MA",
+          "UA",
+          "EU"
         ],
         "type": "object"
       },
@@ -4068,6 +4498,47 @@
           "status",
           "suspectReason",
           "source"
+        ],
+        "type": "object"
+      },
+      "ReportUnitModelDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "EU": {
+            "format": "double",
+            "type": "number"
+          },
+          "EWH": {
+            "format": "double",
+            "type": "number"
+          },
+          "MA": {
+            "format": "double",
+            "type": "number"
+          },
+          "PA": {
+            "format": "double",
+            "type": "number"
+          },
+          "UA": {
+            "format": "double",
+            "type": "number"
+          },
+          "cls": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unitId",
+          "cls",
+          "PA",
+          "MA",
+          "UA",
+          "EU",
+          "EWH"
         ],
         "type": "object"
       },
@@ -10311,6 +10782,185 @@
           }
         },
         "summary": "The latest cycles of one unit in a period",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/reports/overview": {
+      "get": {
+        "operationId": "report-overview",
+        "parameters": [
+          {
+            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Overview of a period: production, ratios, time model, constraints and fuel",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/reports/{type}": {
+      "get": {
+        "operationId": "report-by-type",
+        "parameters": [
+          {
+            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Report type: production, ritase, fuel, overspeed, availability or timemodel.",
+            "in": "path",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "description": "Report type: production, ritase, fuel, overspeed, availability or timemodel.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "xlsx gives the Excel file; any other value gives the JSON preview (the same sheets).",
+            "explode": false,
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "description": "xlsx gives the Excel file; any other value gives the JSON preview (the same sheets).",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "A report as JSON preview (default) or Excel (format=xlsx): production, ritase, fuel, overspeed, availability or timemodel",
         "tags": [
           "reports"
         ]

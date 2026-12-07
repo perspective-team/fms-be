@@ -1,0 +1,7 @@
+name: reports-type-format-other
+role: dispatcher
+# any format value but xlsx is the JSON preview
+method: GET
+path: /api/reports/fuel
+query: { period: today, format: csv }
+expect_status: 200

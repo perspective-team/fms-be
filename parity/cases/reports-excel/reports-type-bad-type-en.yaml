@@ -1,0 +1,7 @@
+name: reports-type-bad-type-en
+role: dispatcher
+method: GET
+path: /api/reports/Production
+headers:
+  Cookie: fms_lang=en
+expect_status: 400
