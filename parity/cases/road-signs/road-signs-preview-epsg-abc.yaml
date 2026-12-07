@@ -1,0 +1,8 @@
+# The coordinate system is checked before the file is read: the file is not a DXF, the answer is still about the epsg.
+name: road-signs-preview-epsg-abc
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+headers: { Content-Type: "multipart/form-data; boundary=parityb" }
+body_file: dxf-form-epsg-abc.multipart
+expect_status: 400

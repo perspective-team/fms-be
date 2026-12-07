@@ -1,0 +1,7 @@
+name: road-signs-preview-epsg-32700
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+headers: { Content-Type: "multipart/form-data; boundary=parityb" }
+body_file: dxf-form-epsg-32700.multipart
+expect_status: 400

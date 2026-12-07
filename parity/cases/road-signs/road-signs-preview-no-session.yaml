@@ -1,0 +1,7 @@
+name: road-signs-preview-no-session
+role: none
+method: POST
+path: /api/site/road-signs/import/preview
+multipart:
+  file: mini.dxf
+expect_status: 401

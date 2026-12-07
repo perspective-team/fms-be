@@ -1,0 +1,7 @@
+name: road-signs-create-not-json
+role: dispatcher
+method: POST
+path: /api/site/road-signs
+body_file: json-broken.txt
+headers: { Content-Type: application/json }
+expect_status: 400

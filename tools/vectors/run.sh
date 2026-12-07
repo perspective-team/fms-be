@@ -42,6 +42,10 @@ case "$module" in
     guarded+=(apps/web/src/lib apps/web/src/server/modules/reports/period.ts apps/web/src/server/modules/units/unit-period.ts apps/web/tsconfig.json)
     export TSX_TSCONFIG_PATH="$old/apps/web/tsconfig.json"
     ;;
+  dxf)
+    # the case reads dxf-import.ts from <ref> with git show and runs it over the dxf-parser of apps/web/node_modules
+    guarded+=(apps/web/src/server/modules/roads apps/web/package.json)
+    ;;
 esac
 if ! git -C "$old" diff --quiet "$ref" -- "${guarded[@]}"; then
   echo "refusing: $old differs from $ref in one of: ${guarded[*]}" >&2

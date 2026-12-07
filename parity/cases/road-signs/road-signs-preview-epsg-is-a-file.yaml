@@ -1,0 +1,9 @@
+# The field `epsg` is a file part: Number(file) is NaN.
+name: road-signs-preview-epsg-is-a-file
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+multipart:
+  epsg: mini.dxf
+  file: mini.dxf
+expect_status: 400

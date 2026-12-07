@@ -50,6 +50,6 @@ road_node:
     reason: filled by now() when the row is made or changed, the database wall clock at the moment of the call
 road_point:
   - column: created_at
-    reason: filled by now() when a point is made (a manual STA, a sign), the database wall clock at the moment of the call
+    reason: filled by now() when a point is made (a manual STA, a sign, the DXF import of Task 22), the database wall clock at the moment of the call
   - column: updated_at
-    reason: filled by now() on create, update and when a split moves the point, the database wall clock
+    reason: filled by now() on create, update and when a split moves the point, or when a sign is made or changed, the database wall clock

@@ -1,0 +1,6 @@
+# The safety role has no `site_editor` access; no form is sent, so a 400 would show the form was read first.
+name: road-signs-preview-forbidden
+role: safety
+method: POST
+path: /api/site/road-signs/import/preview
+expect_status: 403

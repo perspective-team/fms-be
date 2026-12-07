@@ -1,0 +1,6 @@
+name: road-signs-create-bad-lon
+role: dispatcher
+method: POST
+path: /api/site/road-signs
+body: { lon: 117, lat: -0.629401, signType: stop }
+expect_status: 400

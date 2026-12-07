@@ -1,0 +1,7 @@
+# The safety role has no `site_editor` access; the id and the body are invalid, so a 400 would show they were read first.
+name: road-signs-patch-forbidden
+role: safety
+method: PATCH
+path: /api/site/road-signs/nope
+body: {}
+expect_status: 403

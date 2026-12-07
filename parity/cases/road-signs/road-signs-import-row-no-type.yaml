@@ -1,0 +1,9 @@
+name: road-signs-import-row-no-type
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import
+body:
+  items:
+    - { kind: sign, block: LOGO_KONTRAKTOR, lon: 116.8311407, lat: -0.6145381 }
+expect_status: 400
+tables: [road_point, audit_log]

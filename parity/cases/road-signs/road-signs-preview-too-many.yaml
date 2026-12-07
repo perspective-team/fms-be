@@ -1,0 +1,8 @@
+# 501 POINT entities: one over the limit.
+name: road-signs-preview-too-many
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+multipart:
+  file: dxf-too-many.dxf
+expect_status: 400

@@ -1,0 +1,6 @@
+name: road-signs-import-bad-empty
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import
+body: { items: [] }
+expect_status: 400

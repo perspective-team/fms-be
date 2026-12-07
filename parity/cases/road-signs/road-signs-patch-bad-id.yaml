@@ -1,0 +1,8 @@
+# The id is checked before the body (the old call evaluated signIdSchema.parse(id) first), so a broken body does not show.
+name: road-signs-patch-bad-id
+role: dispatcher
+method: PATCH
+path: /api/site/road-signs/RS-12
+body_file: json-broken.txt
+headers: { Content-Type: application/json }
+expect_status: 400

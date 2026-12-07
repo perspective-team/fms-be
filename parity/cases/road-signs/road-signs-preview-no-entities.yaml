@@ -1,0 +1,8 @@
+# A DXF with only a LINE: no INSERT or POINT.
+name: road-signs-preview-no-entities
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+multipart:
+  file: dxf-no-entities.dxf
+expect_status: 400

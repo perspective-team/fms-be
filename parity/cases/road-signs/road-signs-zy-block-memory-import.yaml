@@ -1,0 +1,15 @@
+# First half of the block memory (dxfBlockMappings): the unmapped logo of dxf-near-site.dxf is imported as an equipment
+# area. road-signs-zz-block-memory-preview then reads the same file and finds the logo ok. The batch name is the wall
+# clock of each backend (allow.yaml). The names sort after the other cases of this folder on purpose, so the preview
+# cases above never see this block.
+name: road-signs-zy-block-memory-import
+role: dispatcher
+setup_sql:
+  - "DELETE FROM road_point WHERE kind = 'sign' OR source = 'dxf'"
+method: POST
+path: /api/site/road-signs/import
+body:
+  items:
+    - { kind: sign, block: LOGO_KONTRAKTOR, signType: equipment_area, lon: 116.8311407, lat: -0.6145381 }
+expect_status: 201
+tables: [road_point, audit_log]

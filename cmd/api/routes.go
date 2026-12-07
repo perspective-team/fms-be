@@ -97,6 +97,7 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
 	alert.RegisterRoutes(api, alert.NewHandler(alert.NewService(d.pool, d.rdb, breakdowns.ForAlerts())), d.store)
 	corrective.RegisterRoutes(api, corrective.NewHandler(corrective.NewService(d.pool, reportRepo), d.rdb), d.store)
+	road.RegisterSignRoutes(api, road.NewSignHandler(road.NewSignService(d.pool, d.rdb, d.roads)), d.store) // Task 22: signs and DXF import
 
 	// Pengaturan, site profile (developer only), the map layer (open) and weather.
 	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc), auth.RequireAccess(d.store, access.KeySettings))

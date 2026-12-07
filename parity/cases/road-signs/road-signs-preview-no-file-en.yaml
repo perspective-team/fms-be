@@ -1,0 +1,7 @@
+name: road-signs-preview-no-file-en
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+headers:
+  Cookie: fms_lang=en
+expect_status: 400

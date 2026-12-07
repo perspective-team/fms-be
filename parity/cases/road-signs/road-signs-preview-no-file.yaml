@@ -1,0 +1,6 @@
+# No body at all: the form cannot be read, so there is no file.
+name: road-signs-preview-no-file
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+expect_status: 400
