@@ -1,0 +1,6 @@
+name: reports-type-custom-too-long
+role: dispatcher
+method: GET
+path: /api/reports/production
+query: { period: custom, from: "2026-01-01", to: "2026-06-01", format: xlsx }
+expect_status: 400

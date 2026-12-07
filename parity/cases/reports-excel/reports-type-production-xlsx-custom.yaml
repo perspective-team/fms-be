@@ -1,0 +1,6 @@
+name: reports-type-production-xlsx-custom
+role: dispatcher
+method: GET
+path: /api/reports/production
+query: { period: custom, from: "2026-11-25", to: "2026-11-26", format: xlsx }
+expect_status: 200

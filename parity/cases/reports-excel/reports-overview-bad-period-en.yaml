@@ -1,0 +1,8 @@
+name: reports-overview-bad-period-en
+role: dispatcher
+method: GET
+path: /api/reports/overview
+query: { period: custom, from: "2026-11-26", to: "2026-11-25" }
+headers:
+  Cookie: fms_lang=en
+expect_status: 400
