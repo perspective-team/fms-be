@@ -490,6 +490,10 @@ func (in *UnitCyclesInput) Resolve(ctx huma.Context) []error {
 	switch {
 	case !v.Has("unit"):
 		return []error{&huma.ErrorDetail{Message: zodMissing(ctx, missingNull)}}
+	case !unitIDRe.MatchString(v.Get("unit")) && i18n.LocaleFrom(ctx.Context()) == i18n.LocaleEN:
+		// old bug kept: tr() ran when the schema was built, so the English text is not in the dictionary and the old
+		// zodMessage re-renders zod's own pattern text instead of "Invalid unit code"
+		return []error{&huma.ErrorDetail{Message: patternPrefix + unitIDRe.String()}}
 	case !unitIDRe.MatchString(v.Get("unit")):
 		return []error{&huma.ErrorDetail{Message: i18n.Tr(ctx.Context(), msgUnitID)}}
 	}

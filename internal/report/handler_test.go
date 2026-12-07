@@ -137,7 +137,7 @@ func TestAccessReports(t *testing.T) {
 }
 
 // `unit` is required and checked before the period (unitCyclesController): a missing unit is received null, a bare
-// parse without a path; a wrong unit has the custom text.
+// parse without a path; a wrong unit has the custom text (Indonesian only).
 func TestCyclesRequiresUnit(t *testing.T) {
 	e := newHTTP(t)
 	cases := []struct{ path, lang, want string }{
@@ -147,7 +147,8 @@ func TestCyclesRequiresUnit(t *testing.T) {
 		// the unit is checked first, then the period
 		{"/api/production/cycles?unit=dt-101&period=bogus", "", `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: Kode unit tidak valid."}}`},
 		{"/api/production/cycles", "en", `{"error":{"code":"VALIDATION","message":"The submitted data is not valid: Invalid input: expected string, received undefined."}}`},
-		{"/api/production/cycles?unit=dt-101", "en", `{"error":{"code":"VALIDATION","message":"The submitted data is not valid: Invalid unit code."}}`},
+		// old bug: tr() at schema build time, so English shows zod's own pattern text (parity reports-cycles-bad-unit-en)
+		{"/api/production/cycles?unit=dt-101", "en", `{"error":{"code":"VALIDATION","message":"The submitted data is not valid: Invalid string: must match pattern /^[A-Z0-9]{1,10}(?:[ -][A-Z0-9]{1,8}){1,3}$/."}}`},
 		{"/api/production/cycles?unit=DT-101&period=bogus", "", `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (period): Pilihan tidak valid: diharapkan salah satu dari \"shift\"|\"today\"|\"7d\"|\"30d\"|\"mtd\"|\"custom\"."}}`},
 	}
 	for _, c := range cases {
