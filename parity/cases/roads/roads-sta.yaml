@@ -1,0 +1,18 @@
+# A manual STA 4 m off the fuel station end of E21 (the only road there): created with the chainage as label, the same
+# click again gives the same STA, changed, listed, deleted. The point 300 m off any road is refused.
+name: roads-sta
+role: dispatcher
+steps:
+  - { method: POST, path: /api/site/road-points, body: { lon: 116.854358, lat: -0.627474 }, expect_status: 201 }
+  - { method: POST, path: /api/site/road-points, body: { lon: 116.854358, lat: -0.627474 }, expect_status: 201 }
+  - { method: POST, path: /api/site/road-points, body: { lon: 116.8564, lat: -0.6358 }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/road-points/STA-0001, body: { label: " STA Pos BBM " }, expect_status: 200 }
+  - { method: GET, path: /api/site/road-points, expect_status: 200 }
+  - { method: GET, path: /api/site/roads, expect_status: 200 }
+  - { method: PATCH, path: /api/site/road-points/STA-0001, body: { isActive: false }, expect_status: 200 }
+  - { method: GET, path: /api/site/road-points, expect_status: 200 }
+  - { method: GET, path: /api/site/roads, expect_status: 200 }
+  - { method: DELETE, path: /api/site/road-points/STA-0001, expect_status: 200 }
+  - { method: DELETE, path: /api/site/road-points/STA-0001, expect_status: 404 }
+  - { method: PATCH, path: /api/site/road-points/STA-0001, body: { label: Baru }, expect_status: 404 }
+tables: [road_point, audit_log]

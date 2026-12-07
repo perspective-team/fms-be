@@ -1,0 +1,2808 @@
+[
+ {
+  "label": "road-create empty",
+  "schema": "road-create",
+  "body": "{}",
+  "ok": false,
+  "where": " (roadCode)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "road-create null",
+  "schema": "road-create",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "road-create array",
+  "schema": "road-create",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "road-create string",
+  "schema": "road-create",
+  "body": "\"x\"",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "road-create number",
+  "schema": "road-create",
+  "body": "5",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima number",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "road-create bool",
+  "schema": "road-create",
+  "body": "true",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima boolean",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "road-create code missing",
+  "schema": "road-create",
+  "body": "{\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadCode)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "road-create code number",
+  "schema": "road-create",
+  "body": "{\"roadCode\":5,\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadCode)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "road-create code null",
+  "schema": "road-create",
+  "body": "{\"roadCode\":null,\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadCode)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "road-create code empty",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"\",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadCode)",
+  "id": "Kode road 2 sampai 16 huruf/angka/strip, mis. JC-01",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-create code one char",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"a\",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadCode)",
+  "id": "Kode road 2 sampai 16 huruf/angka/strip, mis. JC-01",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-create code dash first",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"-ab\",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadCode)",
+  "id": "Kode road 2 sampai 16 huruf/angka/strip, mis. JC-01",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-create code 16 ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"aaaaaaaaaaaaaaaa\",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "AAAAAAAAAAAAAAAA",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create code 17",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"aaaaaaaaaaaaaaaaa\",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadCode)",
+  "id": "Kode road 2 sampai 16 huruf/angka/strip, mis. JC-01",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-create code underscore",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"ab_c\",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadCode)",
+  "id": "Kode road 2 sampai 16 huruf/angka/strip, mis. JC-01",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-create code space inside",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"ab c\",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadCode)",
+  "id": "Kode road 2 sampai 16 huruf/angka/strip, mis. JC-01",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-create code trimmed lower ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"  hr-01  \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "HR-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create code digits ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"12\",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "12",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create code sharp s",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"straße\",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "STRASSE",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create name missing",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadName)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "road-create name number",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":5,\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadName)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "road-create name blank",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\"   \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadName)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "road-create name 60 ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create name 61",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadName)",
+  "id": "Terlalu besar: diharapkan string memiliki <=60 karakter",
+  "en": "Too big: expected string to have <=60 characters"
+ },
+ {
+  "label": "road-create name emoji 60 ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create kind default",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "access",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create kind bad",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"x\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"haul\"|\"rim\"|\"ramp\"|\"dump_ramp\"|\"access\"",
+  "en": "Invalid option: expected one of \"haul\"|\"rim\"|\"ramp\"|\"dump_ramp\"|\"access\""
+ },
+ {
+  "label": "road-create kind null",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":null,\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"haul\"|\"rim\"|\"ramp\"|\"dump_ramp\"|\"access\"",
+  "en": "Invalid option: expected one of \"haul\"|\"rim\"|\"ramp\"|\"dump_ramp\"|\"access\""
+ },
+ {
+  "label": "road-create kind number",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":3,\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"haul\"|\"rim\"|\"ramp\"|\"dump_ramp\"|\"access\"",
+  "en": "Invalid option: expected one of \"haul\"|\"rim\"|\"ramp\"|\"dump_ramp\"|\"access\""
+ },
+ {
+  "label": "road-create kind dump_ramp ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"dump_ramp\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "dump_ramp",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create speed default",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 20,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create speed string",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":\"30\",\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-create speed null",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":null,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan number, diterima null",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-create speed float",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30.5,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan int, diterima number",
+  "en": "Invalid input: expected int, received undefined"
+ },
+ {
+  "label": "road-create speed 4",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":4,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=5",
+  "en": "Too small: expected number to be >=5"
+ },
+ {
+  "label": "road-create speed 5 ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":5,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 5,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create speed 80 ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":80,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 80,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create speed 81",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":81,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu besar: diharapkan number menjadi <=80",
+  "en": "Too big: expected number to be <=80"
+ },
+ {
+  "label": "road-create speed huge",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":1e+300,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu besar: diharapkan int menjadi <=9007199254740991",
+  "en": "Too big: expected int to be <=9007199254740991"
+ },
+ {
+  "label": "road-create speed neg huge",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":-1e+300,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu kecil: diharapkan int menjadi >=-9007199254740991",
+  "en": "Too small: expected int to be >=-9007199254740991"
+ },
+ {
+  "label": "road-create speed 2^53",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":9007199254740992,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu besar: diharapkan int menjadi <=9007199254740991",
+  "en": "Too big: expected int to be <=9007199254740991"
+ },
+ {
+  "label": "road-create speed 2^53 minus",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":9007199254740991,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu besar: diharapkan number menjadi <=80",
+  "en": "Too big: expected number to be <=80"
+ },
+ {
+  "label": "road-create speed neg 2^53",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":-9007199254740992,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu kecil: diharapkan int menjadi >=-9007199254740991",
+  "en": "Too small: expected int to be >=-9007199254740991"
+ },
+ {
+  "label": "road-create speed neg",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":-1,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=5",
+  "en": "Too small: expected number to be >=5"
+ },
+ {
+  "label": "road-create speed bool",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":true,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan number, diterima boolean",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-create width default",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 15,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create width 3",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":3,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (widthM)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=4",
+  "en": "Too small: expected number to be >=4"
+ },
+ {
+  "label": "road-create width 61",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":61,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (widthM)",
+  "id": "Terlalu besar: diharapkan number menjadi <=60",
+  "en": "Too big: expected number to be <=60"
+ },
+ {
+  "label": "road-create width float",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":4.5,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (widthM)",
+  "id": "Input tidak valid: diharapkan int, diterima number",
+  "en": "Invalid input: expected int, received undefined"
+ },
+ {
+  "label": "road-create width string",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":\"x\",\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (widthM)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-create width 4 ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":4,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 4,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create width 60 ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":60,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 60,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create twoWay default",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": true,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create twoWay string",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":\"true\",\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (twoWay)",
+  "id": "Input tidak valid: diharapkan boolean, diterima string",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "road-create twoWay null",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":null,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (twoWay)",
+  "id": "Input tidak valid: diharapkan boolean, diterima null",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "road-create coords missing",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false}",
+  "ok": false,
+  "where": " (coordinates)",
+  "id": "Input tidak valid: diharapkan array, diterima undefined",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "road-create coords null",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":null}",
+  "ok": false,
+  "where": " (coordinates)",
+  "id": "Input tidak valid: diharapkan array, diterima null",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "road-create coords object",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":{}}",
+  "ok": false,
+  "where": " (coordinates)",
+  "id": "Input tidak valid: diharapkan array, diterima object",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "road-create coords empty",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[]}",
+  "ok": false,
+  "where": " (coordinates)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=2 item",
+  "en": "Too small: expected array to have >=2 items"
+ },
+ {
+  "label": "road-create coords one",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62]]}",
+  "ok": false,
+  "where": " (coordinates)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=2 item",
+  "en": "Too small: expected array to have >=2 items"
+ },
+ {
+  "label": "road-create coords 200 ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.85,
+     -0.62
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create coords 201",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62],[116.85,-0.62]]}",
+  "ok": false,
+  "where": " (coordinates)",
+  "id": "Terlalu besar: diharapkan array memiliki <=200 item",
+  "en": "Too big: expected array to have <=200 items"
+ },
+ {
+  "label": "road-create point string",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[\"x\",[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (coordinates.0)",
+  "id": "Input tidak valid: diharapkan tuple, diterima string",
+  "en": "Invalid input: expected tuple, received undefined"
+ },
+ {
+  "label": "road-create point null",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],null]}",
+  "ok": false,
+  "where": " (coordinates.1)",
+  "id": "Input tidak valid: diharapkan tuple, diterima null",
+  "en": "Invalid input: expected tuple, received undefined"
+ },
+ {
+  "label": "road-create point object",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],{}]}",
+  "ok": false,
+  "where": " (coordinates.1)",
+  "id": "Input tidak valid: diharapkan tuple, diterima object",
+  "en": "Invalid input: expected tuple, received undefined"
+ },
+ {
+  "label": "road-create point empty",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (coordinates.0)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=2 item",
+  "en": "Too small: expected array to have >=2 items"
+ },
+ {
+  "label": "road-create point one",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (coordinates.0)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=2 item",
+  "en": "Too small: expected array to have >=2 items"
+ },
+ {
+  "label": "road-create point three",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.85,-0.62,5]]}",
+  "ok": false,
+  "where": " (coordinates.1)",
+  "id": "Terlalu besar: diharapkan array memiliki <=2 item",
+  "en": "Too big: expected array to have <=2 items"
+ },
+ {
+  "label": "road-create point four",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.85,-0.62,5,6]]}",
+  "ok": false,
+  "where": " (coordinates.1)",
+  "id": "Terlalu besar: diharapkan array memiliki <=2 item",
+  "en": "Too big: expected array to have <=2 items"
+ },
+ {
+  "label": "road-create lon string",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[\"116.85\",-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (coordinates.0.0)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-create lon null",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[null,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (coordinates.0.0)",
+  "id": "Input tidak valid: diharapkan number, diterima null",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-create lon low",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.8,-0.62]]}",
+  "ok": false,
+  "where": " (coordinates.1.0)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
+  "en": "Too small: expected number to be >=116.81"
+ },
+ {
+  "label": "road-create lon high",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.9,-0.62]]}",
+  "ok": false,
+  "where": " (coordinates.1.0)",
+  "id": "Terlalu besar: diharapkan number menjadi <=116.89",
+  "en": "Too big: expected number to be <=116.89"
+ },
+ {
+  "label": "road-create lon edge low ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.81,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.81,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create lon edge high ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.89,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.89,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create lon just low",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.80999,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (coordinates.0.0)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
+  "en": "Too small: expected number to be >=116.81"
+ },
+ {
+  "label": "road-create lat string",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.85,\"-0.62\"]]}",
+  "ok": false,
+  "where": " (coordinates.1.1)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-create lat low",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.85,-0.7]]}",
+  "ok": false,
+  "where": " (coordinates.1.1)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=-0.65",
+  "en": "Too small: expected number to be >=-0.65"
+ },
+ {
+  "label": "road-create lat high",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.85,-0.5]]}",
+  "ok": false,
+  "where": " (coordinates.1.1)",
+  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
+  "en": "Too big: expected number to be <=-0.59"
+ },
+ {
+  "label": "road-create lat edge low ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.65],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.65
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create lat edge high ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.59],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.59
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create lat huge",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.85,1e+300]]}",
+  "ok": false,
+  "where": " (coordinates.1.1)",
+  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
+  "en": "Too big: expected number to be <=-0.59"
+ },
+ {
+  "label": "road-create third point bad",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615],[0,0]]}",
+  "ok": false,
+  "where": " (coordinates.2.0)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
+  "en": "Too small: expected number to be >=116.81"
+ },
+ {
+  "label": "road-create speed infinity",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"JC-01\",\"roadName\":\"x\",\"speedLimitKmh\":1e999,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-create speed neg infinity",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"JC-01\",\"roadName\":\"x\",\"speedLimitKmh\":-1e999,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-create width infinity",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"JC-01\",\"roadName\":\"x\",\"widthM\":1e999,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (widthM)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-create lon infinity",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"JC-01\",\"roadName\":\"x\",\"coordinates\":[[116.85,-0.62],[1e999,-0.615]]}",
+  "ok": false,
+  "where": " (coordinates.1.0)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-create lat neg infinity",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"JC-01\",\"roadName\":\"x\",\"coordinates\":[[116.85,-0.62],[116.85,-1e999]]}",
+  "ok": false,
+  "where": " (coordinates.1.1)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-create speed neg zero",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"JC-01\",\"roadName\":\"x\",\"speedLimitKmh\":-0,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=5",
+  "en": "Too small: expected number to be >=5"
+ },
+ {
+  "label": "road-create duplicate key last wins",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"JC-01\",\"roadName\":\"a\",\"roadName\":\"\",\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadName)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "road-create exponent ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"JC-01\",\"roadName\":\"x\",\"speedLimitKmh\":3e1,\"coordinates\":[[1.1685e2,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "x",
+   "kind": "access",
+   "speedLimitKmh": 30,
+   "widthM": 15,
+   "twoWay": true,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create two bad name first",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\"\",\"kind\":\"haul\",\"speedLimitKmh\":1,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadName)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "road-create two bad code first",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"!\",\"roadName\":\"\",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (roadCode)",
+  "id": "Kode road 2 sampai 16 huruf/angka/strip, mis. JC-01",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-create unknown key ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]],\"foo\":1}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create defaults only",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\"JC-02\",\"roadName\":\"N\",\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-02",
+   "roadName": "N",
+   "kind": "access",
+   "speedLimitKmh": 20,
+   "widthM": 15,
+   "twoWay": true,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create ok",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.62
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-update empty",
+  "schema": "road-update",
+  "body": "{}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-update null",
+  "schema": "road-update",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "road-update array",
+  "schema": "road-update",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "road-update string",
+  "schema": "road-update",
+  "body": "\"x\"",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "road-update unknown only",
+  "schema": "road-update",
+  "body": "{\"foo\":1}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-update name only ok",
+  "schema": "road-update",
+  "body": "{\"roadName\":\" Baru \"}",
+  "ok": true,
+  "audit": {
+   "roadName": "Baru"
+  }
+ },
+ {
+  "label": "road-update name blank",
+  "schema": "road-update",
+  "body": "{\"roadName\":\" \"}",
+  "ok": false,
+  "where": " (roadName)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "road-update name long",
+  "schema": "road-update",
+  "body": "{\"roadName\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "ok": false,
+  "where": " (roadName)",
+  "id": "Terlalu besar: diharapkan string memiliki <=60 karakter",
+  "en": "Too big: expected string to have <=60 characters"
+ },
+ {
+  "label": "road-update name null",
+  "schema": "road-update",
+  "body": "{\"roadName\":null}",
+  "ok": false,
+  "where": " (roadName)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "road-update kind ok",
+  "schema": "road-update",
+  "body": "{\"kind\":\"rim\"}",
+  "ok": true,
+  "audit": {
+   "kind": "rim"
+  }
+ },
+ {
+  "label": "road-update kind bad",
+  "schema": "road-update",
+  "body": "{\"kind\":\"x\"}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"haul\"|\"rim\"|\"ramp\"|\"dump_ramp\"|\"access\"",
+  "en": "Invalid option: expected one of \"haul\"|\"rim\"|\"ramp\"|\"dump_ramp\"|\"access\""
+ },
+ {
+  "label": "road-update kind null",
+  "schema": "road-update",
+  "body": "{\"kind\":null}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"haul\"|\"rim\"|\"ramp\"|\"dump_ramp\"|\"access\"",
+  "en": "Invalid option: expected one of \"haul\"|\"rim\"|\"ramp\"|\"dump_ramp\"|\"access\""
+ },
+ {
+  "label": "road-update speed ok",
+  "schema": "road-update",
+  "body": "{\"speedLimitKmh\":40}",
+  "ok": true,
+  "audit": {
+   "speedLimitKmh": 40
+  }
+ },
+ {
+  "label": "road-update speed low",
+  "schema": "road-update",
+  "body": "{\"speedLimitKmh\":4}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=5",
+  "en": "Too small: expected number to be >=5"
+ },
+ {
+  "label": "road-update speed float",
+  "schema": "road-update",
+  "body": "{\"speedLimitKmh\":1.5}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan int, diterima number",
+  "en": "Invalid input: expected int, received undefined"
+ },
+ {
+  "label": "road-update speed string",
+  "schema": "road-update",
+  "body": "{\"speedLimitKmh\":\"5\"}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-update width ok",
+  "schema": "road-update",
+  "body": "{\"widthM\":20}",
+  "ok": true,
+  "audit": {
+   "widthM": 20
+  }
+ },
+ {
+  "label": "road-update width high",
+  "schema": "road-update",
+  "body": "{\"widthM\":61}",
+  "ok": false,
+  "where": " (widthM)",
+  "id": "Terlalu besar: diharapkan number menjadi <=60",
+  "en": "Too big: expected number to be <=60"
+ },
+ {
+  "label": "road-update width null",
+  "schema": "road-update",
+  "body": "{\"widthM\":null}",
+  "ok": false,
+  "where": " (widthM)",
+  "id": "Input tidak valid: diharapkan number, diterima null",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-update twoWay false ok",
+  "schema": "road-update",
+  "body": "{\"twoWay\":false}",
+  "ok": true,
+  "audit": {
+   "twoWay": false
+  }
+ },
+ {
+  "label": "road-update twoWay string",
+  "schema": "road-update",
+  "body": "{\"twoWay\":\"no\"}",
+  "ok": false,
+  "where": " (twoWay)",
+  "id": "Input tidak valid: diharapkan boolean, diterima string",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "road-update isActive false ok",
+  "schema": "road-update",
+  "body": "{\"isActive\":false}",
+  "ok": true,
+  "audit": {
+   "isActive": false
+  }
+ },
+ {
+  "label": "road-update isActive null",
+  "schema": "road-update",
+  "body": "{\"isActive\":null}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima null",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "road-update all ok",
+  "schema": "road-update",
+  "body": "{\"roadName\":\"A\",\"kind\":\"ramp\",\"speedLimitKmh\":10,\"widthM\":8,\"twoWay\":true,\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "roadName": "A",
+   "kind": "ramp",
+   "speedLimitKmh": 10,
+   "widthM": 8,
+   "twoWay": true,
+   "isActive": true
+  }
+ },
+ {
+  "label": "road-update speed infinity",
+  "schema": "road-update",
+  "body": "{\"speedLimitKmh\":1e999}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "road-update duplicate key",
+  "schema": "road-update",
+  "body": "{\"roadName\":\"a\",\"roadName\":\"b\"}",
+  "ok": true,
+  "audit": {
+   "roadName": "b"
+  }
+ },
+ {
+  "label": "road-update two bad",
+  "schema": "road-update",
+  "body": "{\"roadName\":\"\",\"kind\":\"x\"}",
+  "ok": false,
+  "where": " (roadName)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "road-update bad then empty",
+  "schema": "road-update",
+  "body": "{\"kind\":\"x\",\"foo\":1}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"haul\"|\"rim\"|\"ramp\"|\"dump_ramp\"|\"access\"",
+  "en": "Invalid option: expected one of \"haul\"|\"rim\"|\"ramp\"|\"dump_ramp\"|\"access\""
+ },
+ {
+  "label": "road-update code ignored",
+  "schema": "road-update",
+  "body": "{\"roadCode\":\"ZZ\"}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "sta-create empty",
+  "schema": "sta-create",
+  "body": "{}",
+  "ok": false,
+  "where": " (lon)",
+  "id": "Input tidak valid: diharapkan number, diterima undefined",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "sta-create null",
+  "schema": "sta-create",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "sta-create array",
+  "schema": "sta-create",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "sta-create lon missing",
+  "schema": "sta-create",
+  "body": "{\"lat\":-0.62}",
+  "ok": false,
+  "where": " (lon)",
+  "id": "Input tidak valid: diharapkan number, diterima undefined",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "sta-create lat missing",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85}",
+  "ok": false,
+  "where": " (lat)",
+  "id": "Input tidak valid: diharapkan number, diterima undefined",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "sta-create lon string",
+  "schema": "sta-create",
+  "body": "{\"lon\":\"116.85\",\"lat\":-0.62}",
+  "ok": false,
+  "where": " (lon)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "sta-create lon low",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.8,\"lat\":-0.62}",
+  "ok": false,
+  "where": " (lon)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
+  "en": "Too small: expected number to be >=116.81"
+ },
+ {
+  "label": "sta-create lon high",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.9,\"lat\":-0.62}",
+  "ok": false,
+  "where": " (lon)",
+  "id": "Terlalu besar: diharapkan number menjadi <=116.89",
+  "en": "Too big: expected number to be <=116.89"
+ },
+ {
+  "label": "sta-create lat low",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-0.7}",
+  "ok": false,
+  "where": " (lat)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=-0.65",
+  "en": "Too small: expected number to be >=-0.65"
+ },
+ {
+  "label": "sta-create lat high",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-0.5}",
+  "ok": false,
+  "where": " (lat)",
+  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
+  "en": "Too big: expected number to be <=-0.59"
+ },
+ {
+  "label": "sta-create lat null",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":null}",
+  "ok": false,
+  "where": " (lat)",
+  "id": "Input tidak valid: diharapkan number, diterima null",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "sta-create label ok",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-0.62,\"label\":\" STA Pos \"}",
+  "ok": true,
+  "audit": {
+   "lon": 116.85,
+   "lat": -0.62,
+   "label": "STA Pos"
+  }
+ },
+ {
+  "label": "sta-create label blank",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-0.62,\"label\":\"  \"}",
+  "ok": false,
+  "where": " (label)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "sta-create label empty",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-0.62,\"label\":\"\"}",
+  "ok": false,
+  "where": " (label)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "sta-create label 30 ok",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-0.62,\"label\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "ok": true,
+  "audit": {
+   "lon": 116.85,
+   "lat": -0.62,
+   "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "label": "sta-create label 31",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-0.62,\"label\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "ok": false,
+  "where": " (label)",
+  "id": "Terlalu besar: diharapkan string memiliki <=30 karakter",
+  "en": "Too big: expected string to have <=30 characters"
+ },
+ {
+  "label": "sta-create label number",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-0.62,\"label\":5}",
+  "ok": false,
+  "where": " (label)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "sta-create label null",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-0.62,\"label\":null}",
+  "ok": false,
+  "where": " (label)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "sta-create label undefined ok",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-0.62}",
+  "ok": true,
+  "audit": {
+   "lon": 116.85,
+   "lat": -0.62
+  }
+ },
+ {
+  "label": "sta-create label emoji 30 ok",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-0.62,\"label\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}",
+  "ok": true,
+  "audit": {
+   "lon": 116.85,
+   "lat": -0.62,
+   "label": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+  }
+ },
+ {
+  "label": "sta-create lon infinity",
+  "schema": "sta-create",
+  "body": "{\"lon\":1e999,\"lat\":-0.62}",
+  "ok": false,
+  "where": " (lon)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "sta-create lat neg infinity",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-1e999}",
+  "ok": false,
+  "where": " (lat)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "sta-create two bad",
+  "schema": "sta-create",
+  "body": "{\"lon\":1,\"lat\":1}",
+  "ok": false,
+  "where": " (lon)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
+  "en": "Too small: expected number to be >=116.81"
+ },
+ {
+  "label": "sta-create ok",
+  "schema": "sta-create",
+  "body": "{\"lon\":116.85,\"lat\":-0.62}",
+  "ok": true,
+  "audit": {
+   "lon": 116.85,
+   "lat": -0.62
+  }
+ },
+ {
+  "label": "sta-update empty",
+  "schema": "sta-update",
+  "body": "{}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "sta-update null",
+  "schema": "sta-update",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "sta-update unknown only",
+  "schema": "sta-update",
+  "body": "{\"x\":1}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "sta-update label ok",
+  "schema": "sta-update",
+  "body": "{\"label\":\" Baru \"}",
+  "ok": true,
+  "audit": {
+   "label": "Baru"
+  }
+ },
+ {
+  "label": "sta-update label blank",
+  "schema": "sta-update",
+  "body": "{\"label\":\" \"}",
+  "ok": false,
+  "where": " (label)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "sta-update label long",
+  "schema": "sta-update",
+  "body": "{\"label\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "ok": false,
+  "where": " (label)",
+  "id": "Terlalu besar: diharapkan string memiliki <=30 karakter",
+  "en": "Too big: expected string to have <=30 characters"
+ },
+ {
+  "label": "sta-update label null",
+  "schema": "sta-update",
+  "body": "{\"label\":null}",
+  "ok": false,
+  "where": " (label)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "sta-update isActive ok",
+  "schema": "sta-update",
+  "body": "{\"isActive\":false}",
+  "ok": true,
+  "audit": {
+   "isActive": false
+  }
+ },
+ {
+  "label": "sta-update isActive string",
+  "schema": "sta-update",
+  "body": "{\"isActive\":\"x\"}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima string",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "sta-update both ok",
+  "schema": "sta-update",
+  "body": "{\"label\":\"A\",\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "label": "A",
+   "isActive": true
+  }
+ },
+ {
+  "label": "sta-update two bad",
+  "schema": "sta-update",
+  "body": "{\"label\":\"\",\"isActive\":5}",
+  "ok": false,
+  "where": " (label)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "road-id \"E01\"",
+  "schema": "road-id",
+  "body": "E01",
+  "ok": true,
+  "audit": "E01"
+ },
+ {
+  "label": "road-id \"E-001\"",
+  "schema": "road-id",
+  "body": "E-001",
+  "ok": true,
+  "audit": "E-001"
+ },
+ {
+  "label": "road-id \"E\"",
+  "schema": "road-id",
+  "body": "E",
+  "ok": false,
+  "where": "",
+  "id": "ID ruas tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-id \"E1\"",
+  "schema": "road-id",
+  "body": "E1",
+  "ok": true,
+  "audit": "E1"
+ },
+ {
+  "label": "road-id \"E12\"",
+  "schema": "road-id",
+  "body": "E12",
+  "ok": true,
+  "audit": "E12"
+ },
+ {
+  "label": "road-id \"E_1\"",
+  "schema": "road-id",
+  "body": "E_1",
+  "ok": true,
+  "audit": "E_1"
+ },
+ {
+  "label": "road-id \"e01\"",
+  "schema": "road-id",
+  "body": "e01",
+  "ok": false,
+  "where": "",
+  "id": "ID ruas tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-id \"E01234567890\"",
+  "schema": "road-id",
+  "body": "E01234567890",
+  "ok": false,
+  "where": "",
+  "id": "ID ruas tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-id \"E0123456789\"",
+  "schema": "road-id",
+  "body": "E0123456789",
+  "ok": true,
+  "audit": "E0123456789"
+ },
+ {
+  "label": "road-id \"E1-2\"",
+  "schema": "road-id",
+  "body": "E1-2",
+  "ok": true,
+  "audit": "E1-2"
+ },
+ {
+  "label": "road-id \"E 1\"",
+  "schema": "road-id",
+  "body": "E 1",
+  "ok": false,
+  "where": "",
+  "id": "ID ruas tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-id \"N-001\"",
+  "schema": "road-id",
+  "body": "N-001",
+  "ok": false,
+  "where": "",
+  "id": "ID ruas tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-id \"\"",
+  "schema": "road-id",
+  "body": "",
+  "ok": false,
+  "where": "",
+  "id": "ID ruas tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-id \"E01\\n\"",
+  "schema": "road-id",
+  "body": "E01\n",
+  "ok": false,
+  "where": "",
+  "id": "ID ruas tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "road-id \"Eé\"",
+  "schema": "road-id",
+  "body": "Eé",
+  "ok": false,
+  "where": "",
+  "id": "ID ruas tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "sta-id \"STA-0001\"",
+  "schema": "sta-id",
+  "body": "STA-0001",
+  "ok": true,
+  "audit": "STA-0001"
+ },
+ {
+  "label": "sta-id \"STA-1\"",
+  "schema": "sta-id",
+  "body": "STA-1",
+  "ok": false,
+  "where": "",
+  "id": "ID STA tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "sta-id \"STA-00001\"",
+  "schema": "sta-id",
+  "body": "STA-00001",
+  "ok": false,
+  "where": "",
+  "id": "ID STA tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "sta-id \"sta-0001\"",
+  "schema": "sta-id",
+  "body": "sta-0001",
+  "ok": false,
+  "where": "",
+  "id": "ID STA tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "sta-id \"STA0001\"",
+  "schema": "sta-id",
+  "body": "STA0001",
+  "ok": false,
+  "where": "",
+  "id": "ID STA tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "sta-id \"STA-000a\"",
+  "schema": "sta-id",
+  "body": "STA-000a",
+  "ok": false,
+  "where": "",
+  "id": "ID STA tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "sta-id \"\"",
+  "schema": "sta-id",
+  "body": "",
+  "ok": false,
+  "where": "",
+  "id": "ID STA tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "sta-id \"STA-0001\\n\"",
+  "schema": "sta-id",
+  "body": "STA-0001\n",
+  "ok": false,
+  "where": "",
+  "id": "ID STA tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "sta-id \"STA-٠٠٠١\"",
+  "schema": "sta-id",
+  "body": "STA-٠٠٠١",
+  "ok": false,
+  "where": "",
+  "id": "ID STA tidak valid",
+  "en": "CUSTOM"
+ }
+]

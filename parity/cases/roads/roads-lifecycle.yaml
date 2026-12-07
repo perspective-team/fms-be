@@ -1,0 +1,21 @@
+# A road drawn from the seeded node WS (the first end is 4 m off it and sticks) to free land, changed, closed, opened and
+# deleted again: the tables end as they began. Ids come in order: E-001 and N-001.
+name: roads-lifecycle
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/roads
+    body: { roadCode: " jc-01 ", roadName: " Jalan Uji ", coordinates: [[116.85642, -0.633127], [116.8564, -0.6358]] }
+    expect_status: 201
+  - method: POST
+    path: /api/site/roads
+    body: { roadCode: JC-01, roadName: Lagi, coordinates: [[116.85642, -0.633127], [116.8564, -0.6358]] }
+    expect_status: 409
+  - { method: GET, path: /api/site/roads, expect_status: 200 }
+  - { method: PATCH, path: /api/site/roads/E-001, body: { roadName: Jalan Uji 2, kind: haul, speedLimitKmh: 30, widthM: 20 }, expect_status: 200 }
+  - { method: PATCH, path: /api/site/roads/E-001, body: { isActive: false }, expect_status: 200 }
+  - { method: PATCH, path: /api/site/roads/E-001, body: { twoWay: false, isActive: true }, expect_status: 200 }
+  - { method: GET, path: /api/site/roads, expect_status: 200 }
+  - { method: DELETE, path: /api/site/roads/E-001, expect_status: 200 }
+  - { method: DELETE, path: /api/site/roads/E-001, expect_status: 404 }
+tables: [road_segment, road_node, road_point, audit_log]

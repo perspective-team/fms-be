@@ -113,6 +113,10 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	unit.RegisterRoutes(api, unit.NewHandler(unit.NewService(d.pool, d.rdb, master.NewService(d.pool), weatherSvc), d.store, d.rdb), d.store)
 	trail.RegisterRoutes(api, trail.NewHandler(trail.NewService(d.pool), d.rdb), d.store)
 
+	// Site editor: roads and road points (any login reads, `site_editor` writes).
+	road.RegisterEditorRoutes(api, road.NewEditorHandler(road.NewEditorService(d.pool, d.rdb, d.roads)),
+		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeySiteEditor))
+
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())
 }

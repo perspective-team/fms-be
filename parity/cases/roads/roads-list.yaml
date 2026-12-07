@@ -1,0 +1,6 @@
+# The whole network for the map and the editor (segments, nodes, automatic STA, signs) and the manual STA list.
+name: roads-list
+role: dispatcher
+steps:
+  - { method: GET, path: /api/site/roads, expect_status: 200 }
+  - { method: GET, path: /api/site/road-points, expect_status: 200 }

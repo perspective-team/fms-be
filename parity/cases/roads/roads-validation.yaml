@@ -1,0 +1,48 @@
+# The id in the URL is checked before the body, a body that is not JSON before any zod issue; nothing is written.
+name: roads-validation
+role: dispatcher
+steps:
+  - { method: POST, path: /api/site/roads, body: {}, expect_status: 400 }
+  - { method: POST, path: /api/site/roads, body: [], expect_status: 400 }
+  - { method: POST, path: /api/site/roads, body: { roadCode: a, roadName: x, coordinates: [[116.85, -0.62], [116.855, -0.615]] }, expect_status: 400 }
+  - { method: POST, path: /api/site/roads, body: { roadCode: JC-01, roadName: "  ", coordinates: [[116.85, -0.62], [116.855, -0.615]] }, expect_status: 400 }
+  - { method: POST, path: /api/site/roads, body: { roadCode: JC-01, roadName: x, kind: nope, coordinates: [[116.85, -0.62], [116.855, -0.615]] }, expect_status: 400 }
+  - { method: POST, path: /api/site/roads, body: { roadCode: JC-01, roadName: x, speedLimitKmh: 4, coordinates: [[116.85, -0.62], [116.855, -0.615]] }, expect_status: 400 }
+  - { method: POST, path: /api/site/roads, body: { roadCode: JC-01, roadName: x, widthM: 12.5, coordinates: [[116.85, -0.62], [116.855, -0.615]] }, expect_status: 400 }
+  - { method: POST, path: /api/site/roads, body: { roadCode: JC-01, roadName: x, coordinates: [[116.85, -0.62]] }, expect_status: 400 }
+  - { method: POST, path: /api/site/roads, body: { roadCode: JC-01, roadName: x, coordinates: [[116.85, -0.62], [117.5, -0.615]] }, expect_status: 400 }
+  - { method: POST, path: /api/site/roads, body: { roadCode: JC-01, roadName: x, coordinates: [[116.85, -0.62], [116.855]] }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/roads/a_b, body: {}, expect_status: 400 }
+  - { method: PATCH, path: /api/site/roads/E02, body: {}, expect_status: 400 }
+  - { method: PATCH, path: /api/site/roads/E02, body: { kind: nope }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/roads/E02, body: { widthM: 3 }, expect_status: 400 }
+  - { method: DELETE, path: /api/site/roads/a_b, expect_status: 400 }
+  - { method: DELETE, path: /api/site/roads/E, expect_status: 400 }
+  - { method: POST, path: /api/site/road-points, body: {}, expect_status: 400 }
+  - { method: POST, path: /api/site/road-points, body: { lon: 1, lat: 1 }, expect_status: 400 }
+  - { method: POST, path: /api/site/road-points, body: { lon: 116.85, lat: -0.62, label: "" }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/road-points/a_b, body: {}, expect_status: 400 }
+  - { method: PATCH, path: /api/site/road-points/STA-0001, body: {}, expect_status: 400 }
+  - { method: PATCH, path: /api/site/road-points/STA-0001, body: { label: "" }, expect_status: 400 }
+  - { method: DELETE, path: /api/site/road-points/STA-1, expect_status: 400 }
+  - method: POST
+    path: /api/site/roads
+    body_file: json-broken.txt
+    headers: { Content-Type: application/json }
+    expect_status: 400
+  - method: PATCH
+    path: /api/site/roads/E02
+    body_file: json-broken.txt
+    headers: { Content-Type: application/json }
+    expect_status: 400
+  - method: POST
+    path: /api/site/road-points
+    body_file: json-broken.txt
+    headers: { Content-Type: application/json }
+    expect_status: 400
+  - method: PATCH
+    path: /api/site/road-points/STA-0001
+    body_file: json-broken.txt
+    headers: { Content-Type: application/json }
+    expect_status: 400
+tables: [road_segment, road_node, road_point, audit_log]
