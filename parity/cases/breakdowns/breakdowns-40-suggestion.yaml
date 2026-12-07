@@ -18,7 +18,8 @@ steps:
     path: /api/breakdowns/900004/suggestion
     expect_status: 200
   - method: GET
-    path: /api/breakdowns/%207%20/suggestion
+    # literal spaces: the harness escapes the path itself, a %20 here would arrive as %2520
+    path: "/api/breakdowns/ 7 /suggestion"
     expect_status: 200
   - method: GET
     path: /api/breakdowns/0x10/suggestion

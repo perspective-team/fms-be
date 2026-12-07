@@ -1,9 +1,10 @@
 name: dispatch-order-create-follow-route
 role: dispatcher
-# route R-DP_B1-FS of the seed: the order target carries its name and end node, the simulator command its start node and edges
+# route R-LP02-FS of the seed: the order target carries its name and end node, the simulator command its start node and edges.
+# Routes with "_" in the id (R-DP_B1-FS) fail the old routeId pattern /^R-[A-Z0-9-]+$/ (old bug, 400), so not used here.
 steps:
   - method: POST
     path: /api/dispatch/orders
-    body: { unitId: DT-214, kind: follow_route, routeId: R-DP_B1-FS }
+    body: { unitId: DT-214, kind: follow_route, routeId: R-LP02-FS }
     expect_status: 201
 tables: [dispatch_order]
