@@ -13,9 +13,19 @@ const (
 	StreamMaxLenTelemetryRaw = 500_000
 	StreamMaxLenOps          = 200_000
 	GroupWorker              = "worker"
+	// StreamMapconvJobs is the base map conversion queue (GeoPDF/GeoTIFF to tiles), read by the mapconv service in
+	// group GroupMapconv; an entry is a MapconvJob in StreamDataField.
+	StreamMapconvJobs       = "mapconv:jobs"
+	StreamMaxLenMapconvJobs = 1000
+	GroupMapconv            = "mapconv"
 	// StreamDataField is the one stream field that carries the JSON body (S:telemetry.ts STREAM_DATA_FIELD).
 	StreamDataField = "d"
 )
+
+// MapconvJob is one mapconv:jobs entry (mapconvJobSchema, S:site-map.ts), e.g. {"basemapId":"BM-0001"}.
+type MapconvJob struct {
+	BasemapID string `json:"basemapId"`
+}
 
 // Pub/sub channels (S:channels.ts CHANNELS).
 const (

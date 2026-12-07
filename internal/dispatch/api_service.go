@@ -123,28 +123,11 @@ func (s *APIService) FleetLoaders(ctx context.Context) (*jsjson.Object[*string],
 	return out, nil
 }
 
-// simEdge is one `{edge, dir}` of a route; zod keeps only these two keys.
-type simEdge struct {
-	Edge string `json:"edge"`
-	Dir  string `json:"dir"`
-}
-
-// simOrderCmd is `{cmd:'order'}` of simCommandSchema (S:events.ts): key order of the schema. FleetID and ReasonCode are
-// always present (null stays null), the rest is left out when undefined, like JSON.stringify.
-type simOrderCmd struct {
-	Cmd        string      `json:"cmd"`
-	UnitID     string      `json:"unitId"`
-	Kind       string      `json:"kind"`
-	OrderID    int64       `json:"orderId"`
-	FleetID    *string     `json:"fleetId"`
-	NodeID     *string     `json:"nodeId,omitempty"`
-	Lon        *jsjson.Num `json:"lon,omitempty"`
-	Lat        *jsjson.Num `json:"lat,omitempty"`
-	ReasonCode *string     `json:"reasonCode"`
-	FromNode   *string     `json:"fromNode,omitempty"`
-	Edges      *[]simEdge  `json:"edges,omitempty"`
-	Execute    bool        `json:"execute"`
-}
+// simEdge and simOrderCmd are the cmd:sim order contract, shared in package realtime (it has DumpNode too).
+type (
+	simEdge     = realtime.SimEdge
+	simOrderCmd = realtime.SimOrder
+)
 
 // orderTarget is what the accept reads from `target` (the old cast in ackFromTablet).
 type orderTarget struct {

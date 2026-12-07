@@ -4,8 +4,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"math"
+	"slices"
 	"testing"
 
+	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/testvec"
 )
 
@@ -47,7 +50,64 @@ func TestMessageVectors(t *testing.T) {
 			got, err := ParseWorkerCommand(raw)
 			checkMessage(t, want, err, got, 0)
 		},
+		"simCommand": vecSimCommand,
+		"enums": func(t *testing.T, in, out json.RawMessage) {
+			testvec.Decode(t, in, &struct{}{})
+			var want struct {
+				OrderKinds      []string `json:"ORDER_KINDS"`
+				UnitAssignKinds []string `json:"UNIT_ASSIGN_KINDS"`
+			}
+			testvec.Decode(t, out, &want)
+			if !slices.Equal(mining.OrderKinds, want.OrderKinds) || !slices.Equal(mining.UnitAssignKinds, want.UnitAssignKinds) {
+				t.Errorf("got %v %v, want %v %v", mining.OrderKinds, mining.UnitAssignKinds, want.OrderKinds, want.UnitAssignKinds)
+			}
+		},
 	})
+}
+
+// vecSimCommand: the Go command types, filled from the case input and encoded like PublishSim, give the exact text
+// of the old sendSim (simCommandSchema.parse + JSON.stringify). Rejected cases are order kinds outside ORDER_KINDS:
+// the Go side builds kinds from its own constants, so the check is that the enum agrees.
+func vecSimCommand(t *testing.T, in, out json.RawMessage) {
+	var i messageIn
+	var want struct {
+		OK   bool   `json:"ok"`
+		JSON string `json:"json"`
+	}
+	testvec.Decode(t, in, &i)
+	testvec.Decode(t, out, &want)
+	var head struct {
+		Cmd  string `json:"cmd"`
+		Kind string `json:"kind"`
+	}
+	if err := json.Unmarshal([]byte(i.Raw), &head); err != nil {
+		t.Fatal(err)
+	}
+	var cmd any
+	switch head.Cmd {
+	case SimCmdOrder:
+		if ok := slices.Contains(mining.OrderKinds, head.Kind); ok != want.OK {
+			t.Fatalf("kind %q in OrderKinds = %v, zod ok = %v", head.Kind, ok, want.OK)
+		}
+		cmd = &SimOrder{}
+	case SimCmdCancelOrder:
+		cmd = &SimCancelOrder{}
+	default:
+		t.Fatalf("no Go type for cmd %q", head.Cmd)
+	}
+	if !want.OK {
+		return
+	}
+	if err := json.Unmarshal([]byte(i.Raw), cmd); err != nil {
+		t.Fatal(err)
+	}
+	got, err := jsjson.Marshal(cmd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != want.JSON {
+		t.Errorf("got  %s\nwant %s", got, want.JSON)
+	}
 }
 
 func decodeMessageCase(t *testing.T, in, out json.RawMessage) ([]byte, messageOut) {

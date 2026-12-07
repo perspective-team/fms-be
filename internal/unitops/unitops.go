@@ -111,6 +111,12 @@ func SendSim(ctx context.Context, rdb redis.Cmdable, cmd any) error {
 	return sendSim(ctx, rdb, cmd)
 }
 
+// SendSimCancelOrder tells the simulator the dispatcher cancelled an order: its simulated operator forgets a
+// next_dump/next_load not yet run (old cancelAssign: sendSim({cmd:'cancel_order', unitId, orderId})).
+func SendSimCancelOrder(ctx context.Context, rdb redis.Cmdable, unitID string, orderID int64) error {
+	return SendSim(ctx, rdb, realtime.SimCancelOrder{Cmd: realtime.SimCmdCancelOrder, UnitID: unitID, OrderID: orderID})
+}
+
 // SendSimTablet tells the simulator that a real tablet holds (attached) or released the unit; hold keeps a released
 // unit without a simulated operator (nil leaves the field out, like the old call without `hold`).
 func SendSimTablet(ctx context.Context, rdb redis.Cmdable, unitID string, attached bool, hold *bool) error {

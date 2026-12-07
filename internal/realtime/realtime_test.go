@@ -22,6 +22,9 @@ func TestChannelVectors(t *testing.T) {
 		"StreamMaxLenTelemetryRaw": StreamMaxLenTelemetryRaw,
 		"StreamMaxLenOps":          StreamMaxLenOps,
 		"GroupWorker":              GroupWorker,
+		"StreamMapconvJobs":        StreamMapconvJobs,
+		"StreamMaxLenMapconvJobs":  StreamMaxLenMapconvJobs,
+		"GroupMapconv":             GroupMapconv,
 		"StreamDataField":          StreamDataField,
 		"ChannelSimCommand":        ChannelSimCommand,
 		"ChannelWorkerCommand":     ChannelWorkerCommand,
@@ -80,6 +83,36 @@ type zoneData struct {
 func TestPayloadTypesAreSafe(t *testing.T) {
 	jsjson.CheckType(t, reflect.TypeFor[Event]())
 	jsjson.CheckType(t, reflect.TypeFor[zoneData]())
+	jsjson.CheckType(t, reflect.TypeFor[SimOrder]())
+	jsjson.CheckType(t, reflect.TypeFor[SimCancelOrder]())
+	jsjson.CheckType(t, reflect.TypeFor[SiteChanged]())
+	jsjson.CheckType(t, reflect.TypeFor[MapconvJob]())
+	jsjson.CheckType(t, reflect.TypeFor[OpsOrderCancelled]())
+}
+
+// site_changed of the base map and overlay code (M:site-map/basemap.service.ts, overlay.service.ts,
+// apps/worker/src/mapconv/jobs.ts): {kind, id} and {kind} when there is no id.
+func TestSiteChangedPayload(t *testing.T) {
+	ov, bm := "OV-0001", "BM-0001"
+	for _, c := range []struct {
+		data SiteChanged
+		want string
+	}{
+		{SiteChanged{Kind: SiteKindOverlay, ID: &ov}, `{"type":"site_changed","data":{"kind":"overlay","id":"OV-0001"}}`},
+		{SiteChanged{Kind: SiteKindBasemapStatus, ID: &bm}, `{"type":"site_changed","data":{"kind":"basemap_status","id":"BM-0001"}}`},
+		{SiteChanged{Kind: SiteKindBasemap}, `{"type":"site_changed","data":{"kind":"basemap"}}`},
+	} {
+		b, err := jsjson.Marshal(Event{Type: EventSiteChanged, Data: c.data})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(b) != c.want {
+			t.Errorf("got %s, want %s", b, c.want)
+		}
+	}
+	if b, _ := jsjson.Marshal(MapconvJob{BasemapID: "BM-0001"}); string(b) != `{"basemapId":"BM-0001"}` {
+		t.Errorf("mapconv job %s", b)
+	}
 }
 
 func TestPublishBothChannels(t *testing.T) {

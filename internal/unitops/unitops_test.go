@@ -161,6 +161,15 @@ func TestSendSimPayload(t *testing.T) {
 	})
 }
 
+// Old cancelAssign (M:dispatch/dispatch.service.ts): sendSim({cmd:'cancel_order', unitId, orderId}).
+func TestSendSimCancelOrder(t *testing.T) {
+	rdb, rec := setup(t)
+	if err := SendSimCancelOrder(t.Context(), rdb, dt, 42); err != nil {
+		t.Fatal(err)
+	}
+	checkLines(t, rec.Lines(), []string{`PUBLISH cmd:sim {"cmd":"cancel_order","unitId":"DT-101","orderId":42}`})
+}
+
 func TestSendSimUnencodable(t *testing.T) {
 	rdb, rec := setup(t)
 	if err := SendSim(t.Context(), rdb, make(chan int)); err == nil {
