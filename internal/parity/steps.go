@@ -139,8 +139,8 @@ func lateDiffs(side string, l *Late) []Diff {
 		return d
 	}
 	var out []Diff
-	if len(l.Ops) > 0 {
-		out = append(out, mk("redis:"+opsKeyLabel, l.Ops))
+	for _, s := range unionKeys(l.Streams, nil) {
+		out = append(out, mk("redis:"+s, l.Streams[s]))
 	}
 	for _, ch := range unionKeys(l.Pub, nil) {
 		out = append(out, mk("redis:"+pubsubPrefix+ch, l.Pub[ch]))

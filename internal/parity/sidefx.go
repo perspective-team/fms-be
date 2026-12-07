@@ -19,10 +19,17 @@ import (
 	"github.com/perspective-team/fms-be/internal/replay"
 )
 
+// streamMapconvJobs is the job stream of the mapconv service (S:channels.ts STREAMS.mapconvJobs); the web XADDs
+// {"basemapId": ...} to it when an upload is complete.
+// shortcut: use realtime constant after C0 merge
+const streamMapconvJobs = "mapconv:jobs"
+
+// capturedStreams are the streams whose new entries (the JSON of their data field) belong to a case.
+var capturedStreams = []string{realtime.StreamOps, streamMapconvJobs}
+
 const (
-	syncLimit   = time.Minute
-	scanCount   = 1000
-	opsKeyLabel = "evt:ops"
+	syncLimit = time.Minute
+	scanCount = 1000
 	// Redis TYPE answers that keyValue reads.
 	redisTypeString = "string"
 	redisTypeHash   = "hash"
@@ -86,10 +93,10 @@ type Effects struct {
 	last *collectPoint
 }
 
-// collectPoint is where a Collect stopped: the last evt:ops id and the pub/sub message count it saw.
+// collectPoint is where a Collect stopped: the last id per captured stream and the pub/sub message count it saw.
 type collectPoint struct {
 	caseName string
-	opsID    string
+	ids      map[string]string
 	msgs     int
 }
 
@@ -97,11 +104,11 @@ type collectPoint struct {
 // end of the run). The next Mark resets to the tail, so without this such effects would be lost.
 type Late struct {
 	AfterCase string
-	Ops       []any
+	Streams   map[string][]any
 	Pub       map[string][]any
 }
 
-func (l *Late) empty() bool { return l == nil || len(l.Ops) == 0 && len(l.Pub) == 0 }
+func (l *Late) empty() bool { return l == nil || len(l.Streams) == 0 && len(l.Pub) == 0 }
 
 // Late reports what arrived on Redis since the last Collect and forgets that point. It returns nil when there
 // is nothing (or no earlier case).
@@ -111,29 +118,30 @@ func (e *Effects) Late(ctx context.Context) (*Late, error) {
 	}
 	last := *e.last
 	e.last = nil
-	ops, pub, _, err := e.redisSince(ctx, last.opsID, last.msgs)
+	streams, pub, _, err := e.redisSince(ctx, last.ids, last.msgs)
 	if err != nil {
 		return nil, err
 	}
-	l := &Late{AfterCase: last.caseName, Ops: ops, Pub: pub}
+	l := &Late{AfterCase: last.caseName, Streams: streams, Pub: pub}
 	if l.empty() {
 		return nil, nil //nolint:nilnil // nil means nothing arrived late
 	}
 	return l, nil
 }
 
-// Mark is the state of a side before a case: where evt:ops was, how many pub/sub messages were seen.
+// Mark is the state of a side before a case: the last id of each captured stream, how many pub/sub messages were
+// seen.
 type Mark struct {
-	opsID string
-	msgs  int
+	ids  map[string]string
+	msgs int
 }
 
 // Captured is what a case changed on one side. Every part is compared old against new.
 type Captured struct {
-	Ops    []any            // evt:ops entries added during the case, the JSON of their data field
-	Pub    map[string][]any // pub/sub messages per channel, in order
-	Keys   map[string]any   // values of the keys matching redis_keys
-	Tables map[string][]any // rows of the tables of the case
+	Streams map[string][]any // per captured stream (evt:ops, mapconv:jobs), entries added during the case as the JSON of their data field
+	Pub     map[string][]any // pub/sub messages per channel, in order
+	Keys    map[string]any   // values of the keys matching redis_keys
+	Tables  map[string][]any // rows of the tables of the case
 }
 
 // OpenEffects connects to the database (pgURL, may be empty) and Redis (redisURL, may be empty) of one side and
@@ -223,17 +231,20 @@ func (e *Effects) Setup(ctx context.Context, c Case) error {
 
 // Mark records the state before the case (after the login of the role).
 func (e *Effects) Mark(ctx context.Context) (Mark, error) {
-	var m Mark
+	m := Mark{ids: map[string]string{}}
 	if e.rdb == nil {
 		return m, nil
 	}
-	last, err := e.rdb.XRevRangeN(ctx, realtime.StreamOps, "+", "-", 1).Result()
-	if err != nil {
-		return m, fmt.Errorf("XREVRANGE %s: %w", realtime.StreamOps, err)
+	for _, s := range capturedStreams {
+		last, err := e.rdb.XRevRangeN(ctx, s, "+", "-", 1).Result()
+		if err != nil {
+			return m, fmt.Errorf("XREVRANGE %s: %w", s, err)
+		}
+		if len(last) > 0 {
+			m.ids[s] = last[0].ID
+		}
 	}
-	if len(last) > 0 {
-		m.opsID = last[0].ID
-	}
+	var err error
 	if m.msgs, err = e.sub.sync(ctx); err != nil {
 		return m, err
 	}
@@ -243,7 +254,7 @@ func (e *Effects) Mark(ctx context.Context) (Mark, error) {
 // Collect reads what changed since the mark: new evt:ops entries, pub/sub messages, the keys of the case and
 // the rows of its tables.
 func (e *Effects) Collect(ctx context.Context, m Mark, c Case) (*Captured, error) {
-	cp := &Captured{Pub: map[string][]any{}, Keys: map[string]any{}, Tables: map[string][]any{}}
+	cp := &Captured{Streams: map[string][]any{}, Pub: map[string][]any{}, Keys: map[string]any{}, Tables: map[string][]any{}}
 	if len(c.RedisKeys) > 0 && e.rdb == nil {
 		return nil, errors.New("redis_keys needs --old-redis/--new-redis")
 	}
@@ -265,9 +276,10 @@ func (e *Effects) Collect(ctx context.Context, m Mark, c Case) (*Captured, error
 	return cp, nil
 }
 
-// redisSince reads the evt:ops entries after opsID and the pub/sub messages after the first `msgs`, as parsed
-// JSON. It also returns the last evt:ops id it saw (opsID itself when none) and the message count it synced to.
-func (e *Effects) redisSince(ctx context.Context, opsID string, msgs int) (ops []any, pub map[string][]any, point collectPoint, err error) {
+// redisSince reads, per captured stream, the entries after ids[stream] and the pub/sub messages after the first
+// `msgs`, as parsed JSON. A stream without new entries has no key. It also returns the last id it saw per stream
+// (the given one when none) and the message count it synced to.
+func (e *Effects) redisSince(ctx context.Context, ids map[string]string, msgs int) (streams, pub map[string][]any, point collectPoint, err error) {
 	n, err := e.sub.sync(ctx)
 	if err != nil {
 		return nil, nil, point, err
@@ -276,29 +288,34 @@ func (e *Effects) redisSince(ctx context.Context, opsID string, msgs int) (ops [
 	for _, msg := range e.sub.since(msgs, n) {
 		pub[msg.Channel] = append(pub[msg.Channel], decodeText(msg.Payload))
 	}
-	start := "-"
-	if opsID != "" {
-		start = "(" + opsID // exclusive: needs Redis 6.2
+	streams = map[string][]any{}
+	point = collectPoint{ids: map[string]string{}, msgs: n}
+	for _, s := range capturedStreams {
+		id := ids[s]
+		start := "-"
+		if id != "" {
+			start = "(" + id // exclusive: needs Redis 6.2
+		}
+		entries, err := e.rdb.XRange(ctx, s, start, "+").Result()
+		if err != nil {
+			return nil, nil, point, fmt.Errorf("XRANGE %s: %w", s, err)
+		}
+		for _, en := range entries {
+			raw, _ := en.Values[realtime.StreamDataField].(string)
+			streams[s] = append(streams[s], decodeText(raw))
+			id = en.ID
+		}
+		point.ids[s] = id
 	}
-	entries, err := e.rdb.XRange(ctx, realtime.StreamOps, start, "+").Result()
-	if err != nil {
-		return nil, nil, point, fmt.Errorf("XRANGE %s: %w", realtime.StreamOps, err)
-	}
-	point = collectPoint{opsID: opsID, msgs: n}
-	for _, en := range entries {
-		raw, _ := en.Values[realtime.StreamDataField].(string)
-		ops = append(ops, decodeText(raw))
-		point.opsID = en.ID
-	}
-	return ops, pub, point, nil
+	return streams, pub, point, nil
 }
 
 func (e *Effects) collectRedis(ctx context.Context, m Mark, c Case, cp *Captured) error {
-	ops, pub, point, err := e.redisSince(ctx, m.opsID, m.msgs)
+	streams, pub, point, err := e.redisSince(ctx, m.ids, m.msgs)
 	if err != nil {
 		return err
 	}
-	cp.Ops, cp.Pub = ops, pub
+	cp.Streams, cp.Pub = streams, pub
 	point.caseName = c.Name
 	e.last = &point
 	for _, pat := range c.RedisKeys {
@@ -432,7 +449,9 @@ func CompareEffects(o, n *Captured, allow AllowList) []Diff {
 			out = append(out, d)
 		}
 	}
-	add("redis:"+opsKeyLabel, SourceRedis, opsKeyLabel, o.Ops, n.Ops)
+	for _, s := range unionKeys(o.Streams, n.Streams) {
+		add("redis:"+s, SourceRedis, s, o.Streams[s], n.Streams[s])
+	}
 	for _, ch := range unionKeys(o.Pub, n.Pub) {
 		add("redis:"+pubsubPrefix+ch, SourceRedis, ch, o.Pub[ch], n.Pub[ch])
 	}

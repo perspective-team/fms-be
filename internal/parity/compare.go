@@ -3,6 +3,8 @@ package parity
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -30,6 +33,8 @@ const (
 
 const (
 	missing           = "<missing>"
+	emptyBody         = "<empty>"
+	pathBody          = "body" // diff path of a body that is not compared as JSON
 	maxShowRunes      = 160
 	headerContentType = "Content-Type"
 )
@@ -191,13 +196,39 @@ func Compare(oldR, newR Response, allow AllowList) []Diff {
 	if o, n := cookieSummary(oldR.Header), cookieSummary(newR.Header); o != n {
 		diffs = append(diffs, Diff{"header.Set-Cookie", o, n, "cookie names or attributes differ"})
 	}
-	if isXLSX(oldR) && isXLSX(newR) {
+	switch {
+	case isXLSX(oldR) && isXLSX(newR):
 		return append(diffs, CompareXLSX(oldR.Body, newR.Body)...)
+	case isBinary(oldR) || isBinary(newR):
+		if o, n := BodyText(oldR), BodyText(newR); o != n {
+			diffs = append(diffs, Diff{pathBody, clip(o), clip(n), "binary body differs (SHA-256)"})
+		}
+		return diffs
 	}
 	return append(diffs, compareBody(oldR.Body, newR.Body, allow)...)
 }
 
 func isXLSX(r Response) bool { return headerValue(r.Header, headerContentType) == XLSXContentType }
+
+// isBinary is a body that is not text: an image (map tiles are image/webp), octet-stream, or bytes that are not
+// UTF-8. Such a body is compared by SHA-256, never printed.
+func isBinary(r Response) bool {
+	t := headerValue(r.Header, headerContentType)
+	return strings.HasPrefix(t, "image/") || t == typeOctet || !utf8.Valid(r.Body)
+}
+
+// BodyText is how a body is shown in a diff or a recording: the text, "<empty>", or for a binary body
+// "sha256:<hex> (<n> bytes)".
+func BodyText(r Response) string {
+	switch {
+	case len(r.Body) == 0:
+		return emptyBody
+	case isBinary(r):
+		sum := sha256.Sum256(r.Body)
+		return fmt.Sprintf("sha256:%s (%d bytes)", hex.EncodeToString(sum[:]), len(r.Body))
+	}
+	return string(r.Body)
+}
 
 // cookieSummary lists the cookies a response sets: name and attributes, never the value (values differ by design).
 // The lifetime is compared as absent, delete or set (see lifetime), never as a number, because it moves with the clock.
@@ -267,10 +298,13 @@ func compareBody(oldB, newB []byte, allow AllowList) []Diff {
 	n, nOK := parseJSON(newB)
 	if !oOK || !nOK {
 		os, ns := strings.TrimSpace(string(oldB)), strings.TrimSpace(string(newB))
-		if os == ns {
+		switch {
+		case os == ns:
 			return nil
+		case os == "" || ns == "":
+			return []Diff{{pathBody, textOrEmpty(os), textOrEmpty(ns), "body empty on one side only"}}
 		}
-		return []Diff{{"body", clip(os), clip(ns), "body differs (not JSON on at least one side)"}}
+		return []Diff{{pathBody, clip(os), clip(ns), "body differs (not JSON on at least one side)"}}
 	}
 	return compareValues(o, n, allow)
 }
@@ -511,6 +545,13 @@ func show(v any) string {
 		return fmt.Sprint(v)
 	}
 	return clip(string(b))
+}
+
+func textOrEmpty(s string) string {
+	if s == "" {
+		return emptyBody
+	}
+	return clip(s)
 }
 
 func clip(s string) string {
