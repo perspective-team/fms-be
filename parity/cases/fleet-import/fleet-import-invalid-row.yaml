@@ -1,0 +1,12 @@
+# The second row has an excavator the site does not know: the whole import is refused (400 FLEET_IMPORT_INVALID with the
+# row number) and nothing is written, not even the good first row.
+name: fleet-import-invalid-row
+role: dispatcher
+method: POST
+path: /api/fleets/import
+body:
+  items:
+    - { name: Fleet Impor Parity, loaderUnitId: EX-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, isActive: false, n: 3 }
+    - { name: Fleet Impor Dua, loaderUnitId: EX-99, materialCode: OB, dumpGeofenceId: GF-DZ-T2, isActive: false, n: 4 }
+expect_status: 400
+tables: [fleet, route, conversation, audit_log]

@@ -1,0 +1,9 @@
+# n is the Excel row number, an integer 1 to 10000.
+name: fleet-import-bad-row-number
+role: dispatcher
+method: POST
+path: /api/fleets/import
+body:
+  items:
+    - { name: Fleet Impor Parity, loaderUnitId: EX-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, n: 2.5 }
+expect_status: 400

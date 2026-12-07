@@ -1,0 +1,8 @@
+# The file is sent under another field name: "Pilih file Excel dulu."
+name: fleet-import-preview-missing-field
+role: dispatcher
+method: POST
+path: /api/fleets/import/preview
+multipart:
+  upload: fleet-import-ok.xlsx
+expect_status: 400

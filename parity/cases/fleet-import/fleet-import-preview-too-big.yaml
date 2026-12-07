@@ -1,0 +1,8 @@
+# One byte over 2 MiB: 413 FLEET_IMPORT_TOO_BIG before the file is read.
+name: fleet-import-preview-too-big
+role: dispatcher
+method: POST
+path: /api/fleets/import/preview
+multipart:
+  file: fleet-import-big.xlsx
+expect_status: 413

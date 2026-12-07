@@ -1,0 +1,7 @@
+name: fleet-import-not-json
+role: dispatcher
+method: POST
+path: /api/fleets/import
+headers: { Content-Type: application/json }
+body_file: json-broken.txt
+expect_status: 400

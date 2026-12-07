@@ -1,0 +1,7 @@
+name: fleet-import-preview-no-session
+role: none
+method: POST
+path: /api/fleets/import/preview
+multipart:
+  file: fleet-import-ok.xlsx
+expect_status: 401

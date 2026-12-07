@@ -1,0 +1,9 @@
+name: fleet-import-preview-not-zip-en
+role: dispatcher
+method: POST
+path: /api/fleets/import/preview
+headers:
+  Cookie: fms_lang=en
+multipart:
+  file: fleet-import-not-zip.xlsx
+expect_status: 400
