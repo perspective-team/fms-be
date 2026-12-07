@@ -1,0 +1,7 @@
+name: units-fuel-errors
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/NOPE 999/fuel, expect_status: 404 }
+  - { method: GET, path: /api/units/dt-101/fuel, query: { period: bogus }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/fuel, query: { period: bogus }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/fuel, query: { period: "" }, expect_status: 400 }

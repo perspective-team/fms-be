@@ -1,0 +1,6 @@
+# The safety role has `units` but neither `production` nor `fuel`: volume, unit and liters are null.
+name: units-summary-safety
+role: safety
+method: GET
+path: /api/units/summary
+expect_status: 200

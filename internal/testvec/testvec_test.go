@@ -140,7 +140,7 @@ func TestCheckHandlers(t *testing.T) {
 var testedModules = []string{
 	"access", "assignment", "channels", "detectors", "dispatch", "fit-check", "format", "geo", "graph", "i18n-data",
 	"interpreter", "jsjson", "jsmath", "live-filter", "messages", "mining", "mining-worker", "p2h", "period", "shift-rules",
-	"shift", "siteconfig", "sta-location",
+	"shift", "siteconfig", "sta-location", "unit-period",
 }
 
 func TestEveryVectorFileHasATest(t *testing.T) {

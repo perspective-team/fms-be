@@ -1,0 +1,5 @@
+name: units-list-no-session
+role: none
+method: GET
+path: /api/units
+expect_status: 401

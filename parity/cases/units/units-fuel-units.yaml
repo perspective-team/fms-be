@@ -1,0 +1,8 @@
+# A loader and a support unit.
+name: units-fuel-units
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/EX-01/fuel, expect_status: 200 }
+  - { method: GET, path: /api/units/EX-01/fuel, query: { period: 7d }, expect_status: 200 }
+  - { method: GET, path: /api/units/GR-01/fuel, expect_status: 200 }
+  - { method: GET, path: /api/units/GR-01/fuel, query: { period: 7d }, expect_status: 200 }

@@ -38,6 +38,10 @@ case "$module" in
     guarded+=(apps/web/src/lib apps/web/src/server/modules/reports/period.ts apps/web/tsconfig.json)
     export TSX_TSCONFIG_PATH="$old/apps/web/tsconfig.json"
     ;;
+  unit-period)
+    guarded+=(apps/web/src/lib apps/web/src/server/modules/reports/period.ts apps/web/src/server/modules/units/unit-period.ts apps/web/tsconfig.json)
+    export TSX_TSCONFIG_PATH="$old/apps/web/tsconfig.json"
+    ;;
 esac
 if ! git -C "$old" diff --quiet "$ref" -- "${guarded[@]}"; then
   echo "refusing: $old differs from $ref in one of: ${guarded[*]}" >&2

@@ -1,0 +1,11 @@
+# The unit is checked before the period; an unknown unit is 404 (the old text); an empty period is not a missing one.
+name: units-performance-errors
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/NOPE 999/performance, expect_status: 404 }
+  - { method: GET, path: /api/units/NOPE 999/performance, headers: { Cookie: fms_lang=en }, expect_status: 404 }
+  - { method: GET, path: /api/units/dt-101/performance, query: { period: bogus }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/performance, query: { period: bogus }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/performance, query: { period: bogus }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/performance, query: { period: "" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/performance, query: { period: mtd }, expect_status: 400 }

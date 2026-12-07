@@ -1,0 +1,15 @@
+# ids: missing or empty (a code "" is bad at index 0), a bad code at index 1, 101 codes (too many, no path), and the English text.
+name: units-export-errors
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/export, expect_status: 400 }
+  - { method: GET, path: /api/units/export, query: { ids: "" }, expect_status: 400 }
+  - { method: GET, path: /api/units/export, query: { ids: "dt-1" }, expect_status: 400 }
+  - { method: GET, path: /api/units/export, query: { ids: "DT-101,x" }, expect_status: 400 }
+  - { method: GET, path: /api/units/export, query: { ids: "DT-101," }, expect_status: 400 }
+  - { method: GET, path: /api/units/export, query: { ids: "DT-101,x" }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+  - method: GET
+    path: /api/units/export
+    query:
+      ids: "DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101,DT-101"
+    expect_status: 400

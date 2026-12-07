@@ -1,0 +1,7 @@
+# The safety role has no production and no fuel key: the columns Produksi, Satuan and Fuel are not in the file.
+name: units-export-safety
+role: safety
+method: GET
+path: /api/units/export
+query: { ids: "DT-101,EX-01" }
+expect_status: 200

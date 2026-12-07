@@ -1,0 +1,7 @@
+name: units-safety-errors
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/NOPE 999/safety, expect_status: 404 }
+  - { method: GET, path: /api/units/dt-101/safety, query: { period: bogus }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/safety, query: { period: bogus }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/safety, query: { period: "" }, expect_status: 400 }

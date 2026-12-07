@@ -1,0 +1,15 @@
+# hours is required and must be 1, 8 or 24; then the fleet; both languages.
+name: trail-errors
+role: dispatcher
+steps:
+  - { method: GET, path: /api/site/trail, expect_status: 400 }
+  - { method: GET, path: /api/site/trail, query: { hours: "" }, expect_status: 400 }
+  - { method: GET, path: /api/site/trail, query: { hours: "2" }, expect_status: 400 }
+  - { method: GET, path: /api/site/trail, query: { hours: abc }, expect_status: 400 }
+  - { method: GET, path: /api/site/trail, query: { hours: Infinity }, expect_status: 400 }
+  - { method: GET, path: /api/site/trail, query: { hours: "1", fleetId: x }, expect_status: 400 }
+  - { method: GET, path: /api/site/trail, query: { hours: "1", fleetId: f1 }, expect_status: 400 }
+  - { method: GET, path: /api/site/trail, query: { hours: abc, fleetId: x }, expect_status: 400 }
+  - { method: GET, path: /api/site/trail, query: { hours: "2" }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+  - { method: GET, path: /api/site/trail, query: { hours: abc }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+  - { method: GET, path: /api/site/trail, query: { hours: "1", fleetId: x }, headers: { Cookie: fms_lang=en }, expect_status: 400 }

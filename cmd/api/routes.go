@@ -30,6 +30,8 @@ import (
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/sse"
 	"github.com/perspective-team/fms-be/internal/tablet"
+	"github.com/perspective-team/fms-be/internal/trail"
+	"github.com/perspective-team/fms-be/internal/unit"
 	"github.com/perspective-team/fms-be/internal/weather"
 )
 
@@ -91,6 +93,10 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	shiftplan.RegisterRoutes(api, shiftplan.NewHandler(shiftplan.NewService(d.pool, d.rdb, d.site)), d.store)
 	material.RegisterRoutes(api, material.NewHandler(material.NewAdminService(d.pool, d.rdb)), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyMaster))
 	master.RegisterRoutes(api, master.NewHandler(master.NewService(d.pool), master.NewAdminService(d.pool, d.rdb)), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyMaster))
+
+	// Units (list, detail tabs, history, track, Excel) and the haul trail of the site editor.
+	unit.RegisterRoutes(api, unit.NewHandler(unit.NewService(d.pool, d.rdb, master.NewService(d.pool), weatherSvc), d.store, d.rdb), d.store)
+	trail.RegisterRoutes(api, trail.NewHandler(trail.NewService(d.pool), d.rdb), d.store)
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

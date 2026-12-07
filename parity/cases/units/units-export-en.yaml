@@ -1,0 +1,9 @@
+# English sheet name, headers, status and reason texts.
+name: units-export-en
+role: dispatcher
+method: GET
+path: /api/units/export
+headers:
+  Cookie: fms_lang=en
+query: { ids: "DT-101,EX-01,GR-01" }
+expect_status: 200

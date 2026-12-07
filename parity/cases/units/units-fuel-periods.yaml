@@ -1,0 +1,10 @@
+# One hauler over every unit period (shift and today are hourly, 7d and 30d daily).
+name: units-fuel-periods
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/DT-101/fuel, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/fuel, query: { period: shift }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/fuel, query: { period: today }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/fuel, query: { period: yesterday }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/fuel, query: { period: 7d }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/fuel, query: { period: 30d }, expect_status: 200 }

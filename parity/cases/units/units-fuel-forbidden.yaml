@@ -1,0 +1,7 @@
+# The safety role has `units` but not `fuel`: 403 before the bad unit and period are read.
+name: units-fuel-forbidden
+role: safety
+method: GET
+path: /api/units/dt-101/fuel
+query: { period: bogus }
+expect_status: 403

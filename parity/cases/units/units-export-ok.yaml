@@ -1,0 +1,7 @@
+# Excel (compared per cell): the order follows ids, an unknown but well-formed code is skipped, a loader has no ritase.
+name: units-export-ok
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/export, query: { ids: "DT-101,EX-01,GR-01" }, expect_status: 200 }
+  - { method: GET, path: /api/units/export, query: { ids: "GR-01,NOPE 999,DT-101" }, expect_status: 200 }
+  - { method: GET, path: /api/units/export, query: { ids: "DT-101" }, expect_status: 200 }

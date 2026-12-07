@@ -1,0 +1,12 @@
+# The playback window (default 1 hour, the smallest 15 minutes, the longest 24 hours), a loader, a support unit, and a unit
+# that is not there (the track has no existence check: 200 with no points).
+name: units-track-ok
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/DT-101/track, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/track, query: { hours: "0.25" }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/track, query: { hours: "8" }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/track, query: { hours: "24" }, expect_status: 200 }
+  - { method: GET, path: /api/units/EX-01/track, query: { hours: "4" }, expect_status: 200 }
+  - { method: GET, path: /api/units/GR-01/track, query: { hours: "4" }, expect_status: 200 }
+  - { method: GET, path: /api/units/NOPE 999/track, expect_status: 200 }
