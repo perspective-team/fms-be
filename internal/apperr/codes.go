@@ -120,6 +120,24 @@ const (
 	CodeWorkerOffline Code = "WORKER_OFFLINE"
 )
 
+// Codes added on old dev after the Phase 5 baseline (catch-up C0): unit assign (M:dispatch/dispatch.service.ts),
+// base map upload (M:site-map/basemap.{controller,service}.ts) and design overlays (M:site-map/overlay.service.ts).
+const (
+	CodeUnitLoaded        Code = "UNIT_LOADED"        // 409
+	CodeUnitEmpty         Code = "UNIT_EMPTY"         // 409
+	CodeFileTooBig        Code = "FILE_TOO_BIG"       // 413
+	CodeFileType          Code = "FILE_TYPE"          // 415
+	CodePartTooBig        Code = "PART_TOO_BIG"       // 413
+	CodeUploadClosed      Code = "UPLOAD_CLOSED"      // 409
+	CodePartsMissing      Code = "PARTS_MISSING"      // 409, extra "missing" (part numbers)
+	CodeSizeMismatch      Code = "SIZE_MISMATCH"      // 400
+	CodeDiskFull          Code = "DISK_FULL"          // 507
+	CodeBasemapNotReady   Code = "BASEMAP_NOT_READY"  // 409
+	CodeBasemapActive     Code = "BASEMAP_ACTIVE"     // 409
+	CodeBasemapProcessing Code = "BASEMAP_PROCESSING" // 409
+	CodeOutOfRegion       Code = "OUT_OF_REGION"      // 400, extra "suggestedEpsg" (number or null) on preview
+)
+
 // statusOf is the HTTP status of each code. A read-only lookup table.
 var statusOf = map[Code]int{
 	CodeUnauthorized: http.StatusUnauthorized, CodeInvalidCredentials: http.StatusUnauthorized,
@@ -175,6 +193,14 @@ var statusOf = map[Code]int{
 
 	CodeInternal:      http.StatusInternalServerError,
 	CodeWorkerOffline: http.StatusServiceUnavailable,
+
+	CodeUnitLoaded: http.StatusConflict, CodeUnitEmpty: http.StatusConflict,
+	CodeFileTooBig: http.StatusRequestEntityTooLarge, CodeFileType: http.StatusUnsupportedMediaType,
+	CodePartTooBig: http.StatusRequestEntityTooLarge, CodeUploadClosed: http.StatusConflict,
+	CodePartsMissing: http.StatusConflict, CodeSizeMismatch: http.StatusBadRequest,
+	CodeDiskFull: http.StatusInsufficientStorage, CodeBasemapNotReady: http.StatusConflict,
+	CodeBasemapActive: http.StatusConflict, CodeBasemapProcessing: http.StatusConflict,
+	CodeOutOfRegion: http.StatusBadRequest,
 }
 
 // Status returns the HTTP status for a code. Unknown codes are treated as internal errors.

@@ -65,6 +65,62 @@ func TestMarshalNoHTMLEscape(t *testing.T) {
 	}
 }
 
+// Old fail() writes { ...extra, code, message }: extras first, in insertion order, not HTML-escaped; null stays.
+func TestMarshalExtra(t *testing.T) {
+	var noZone *int
+	zone := 32750
+	cases := []struct {
+		err  *apperr.Error
+		want string
+	}{
+		{
+			apperr.New(apperr.CodePartsMissing, "Potongan file belum lengkap: 2, 3. Kirim ulang potongan itu.", nil).With("missing", []int{2, 3}),
+			`{"error":{"missing":[2,3],"code":"PARTS_MISSING","message":"Potongan file belum lengkap: 2, 3. Kirim ulang potongan itu."}}`,
+		},
+		{
+			apperr.New(apperr.CodeOutOfRegion, "a <b> & c", nil).With("suggestedEpsg", noZone),
+			`{"error":{"suggestedEpsg":null,"code":"OUT_OF_REGION","message":"a <b> & c"}}`,
+		},
+		{
+			apperr.New(apperr.CodeOutOfRegion, "x", nil).With("suggestedEpsg", &zone).With("z<", "&"),
+			`{"error":{"suggestedEpsg":32750,"z<":"&","code":"OUT_OF_REGION","message":"x"}}`,
+		},
+	}
+	for _, c := range cases {
+		got := marshal(t, c.err)
+		if got != c.want {
+			t.Errorf("got %s\nwant %s", got, c.want)
+		}
+		if !json.Valid([]byte(got)) {
+			t.Errorf("invalid JSON %s", got)
+		}
+	}
+}
+
+// The texts of the catch-up codes are in the synced catalogue (old en.ts), so i18n.Tr gives the old English.
+func TestCatchUpTextsInCatalogue(t *testing.T) {
+	en := i18n.WithLocale(context.Background(), i18n.LocaleEN)
+	for _, id := range []string{
+		"Unit masih bermuatan. Dumping dulu atau pakai Next to load.",
+		"Unit kosong. Pakai Next to dump.",
+		"File lebih dari 1 GB. Perkecil resolusi peta lalu upload lagi.",
+		"File harus PDF atau GeoTIFF. Pilih file peta yang benar lalu upload lagi.",
+		"Potongan file lebih dari 8 MB.",
+		"Upload peta ini sudah selesai. Muat ulang halaman.",
+		"Potongan file belum lengkap: {0}. Kirim ulang potongan itu.",
+		"Ukuran file yang diterima tidak cocok. Upload ulang file ini.",
+		"Peta belum siap dipakai. Tunggu sampai statusnya Siap.",
+		"Peta yang sedang dipakai tidak bisa dihapus. Kembali ke peta bawaan dulu.",
+		"Peta sedang diproses. Tunggu sampai selesai lalu hapus.",
+		"Koordinat di luar Indonesia. Cek zona UTM (mis. 52S) lalu pratinjau lagi.",
+		"File lebih dari 20 MB. Sederhanakan filenya dulu.",
+	} {
+		if got := i18n.Tr(en, id); got == id {
+			t.Errorf("no English for %q", id)
+		}
+	}
+}
+
 func TestMarshalIndonesian(t *testing.T) {
 	ctx := context.Background()
 	cases := []struct {

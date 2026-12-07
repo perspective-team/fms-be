@@ -110,3 +110,34 @@ func TestCustomCodeStatusPhase5(t *testing.T) {
 		t.Errorf("table has %d codes, want 72", len(cases))
 	}
 }
+
+// Codes added on old dev 09a6923 (unit assign, base maps, overlays), with the status of each AppError call.
+func TestCustomCodeStatusCatchUp(t *testing.T) {
+	cases := []struct {
+		code apperr.Code
+		wire string
+		want int
+	}{
+		{apperr.CodeUnitLoaded, "UNIT_LOADED", http.StatusConflict},
+		{apperr.CodeUnitEmpty, "UNIT_EMPTY", http.StatusConflict},
+		{apperr.CodeFileTooBig, "FILE_TOO_BIG", http.StatusRequestEntityTooLarge},
+		{apperr.CodeFileType, "FILE_TYPE", http.StatusUnsupportedMediaType},
+		{apperr.CodePartTooBig, "PART_TOO_BIG", http.StatusRequestEntityTooLarge},
+		{apperr.CodeUploadClosed, "UPLOAD_CLOSED", http.StatusConflict},
+		{apperr.CodePartsMissing, "PARTS_MISSING", http.StatusConflict},
+		{apperr.CodeSizeMismatch, "SIZE_MISMATCH", http.StatusBadRequest},
+		{apperr.CodeDiskFull, "DISK_FULL", http.StatusInsufficientStorage},
+		{apperr.CodeBasemapNotReady, "BASEMAP_NOT_READY", http.StatusConflict},
+		{apperr.CodeBasemapActive, "BASEMAP_ACTIVE", http.StatusConflict},
+		{apperr.CodeBasemapProcessing, "BASEMAP_PROCESSING", http.StatusConflict},
+		{apperr.CodeOutOfRegion, "OUT_OF_REGION", http.StatusBadRequest},
+	}
+	for _, c := range cases {
+		if string(c.code) != c.wire {
+			t.Errorf("code constant for %s has value %q", c.wire, c.code)
+		}
+		if got := apperr.Status(c.code); got != c.want {
+			t.Errorf("Status(%s) = %d, want %d", c.wire, got, c.want)
+		}
+	}
+}
