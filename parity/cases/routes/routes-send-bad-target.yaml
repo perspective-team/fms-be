@@ -1,0 +1,7 @@
+# neither a unit nor a fleet: the refine message at unitIds
+name: routes-send-bad-target
+role: dispatcher
+method: POST
+path: /api/site/routes/R-ROM-WS/send
+body: { unitIds: [] }
+expect_status: 400

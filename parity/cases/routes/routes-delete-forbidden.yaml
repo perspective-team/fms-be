@@ -1,0 +1,6 @@
+# 403 comes before the id is checked: r1 would be a 400
+name: routes-delete-forbidden
+role: safety
+method: DELETE
+path: /api/site/routes/r1
+expect_status: 403

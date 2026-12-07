@@ -1,0 +1,7 @@
+# a route of a fleet is not custom: 409, nothing deleted
+name: routes-delete-builtin
+role: dispatcher
+method: DELETE
+path: /api/site/routes/R-F1-HAUL
+expect_status: 409
+tables: [route, audit_log]

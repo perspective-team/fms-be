@@ -1,0 +1,8 @@
+name: routes-create-bad-name-en
+role: dispatcher
+method: POST
+path: /api/site/routes
+headers:
+  Cookie: fms_lang=en
+body: { name: ab, stops: { from: LP01, to: ROM } }
+expect_status: 400

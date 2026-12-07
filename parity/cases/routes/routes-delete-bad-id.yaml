@@ -1,0 +1,5 @@
+name: routes-delete-bad-id
+role: dispatcher
+method: DELETE
+path: /api/site/routes/r1
+expect_status: 400

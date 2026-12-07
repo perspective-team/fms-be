@@ -1,0 +1,8 @@
+# ZZ has a valid format but is not a road node: 400 from compute(), nothing saved
+name: routes-create-unknown-point
+role: dispatcher
+method: POST
+path: /api/site/routes
+body: { name: Rute hilang, stops: { from: LP01, to: ZZ } }
+expect_status: 400
+tables: [route, audit_log]

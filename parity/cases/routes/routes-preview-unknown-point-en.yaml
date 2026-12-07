@@ -1,0 +1,8 @@
+name: routes-preview-unknown-point-en
+role: dispatcher
+method: POST
+path: /api/site/routes/preview
+headers:
+  Cookie: fms_lang=en
+body: { from: ZZ, to: ROM }
+expect_status: 400

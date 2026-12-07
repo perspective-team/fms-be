@@ -1,0 +1,9 @@
+# Every truck now in fleet F3 (DT-301 to DT-304, no other directory uses them) gets the order, a unit listed too only once.
+name: routes-send-fleet
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/routes/R-ROM-FS/send
+    body: { unitIds: [DT-302], fleetId: F3 }
+    expect_status: 200
+tables: [dispatch_order]

@@ -1,0 +1,6 @@
+name: routes-preview-no-session
+role: none
+method: POST
+path: /api/site/routes/preview
+body: { from: LP01, to: ROM }
+expect_status: 401

@@ -1,5 +1,7 @@
-// Package route holds the reads of the `route` table the rest of the API needs (old M:routes/routes.repository.ts).
-// Task 5 adds FindOne for dispatch; the route editor (Task 16) adds the rest.
+// Package route is the custom route editor (old M:routes): list, preview, create, delete and send of routes over the
+// road graph (`service.go`, `handler.go`, `routes.go`, `schema.go`, SQL in `repository.go` and `db/queries/route.sql`).
+// FindOne and Route are also read by dispatch (follow_route orders). dispatch imports this package, so the send creates
+// its orders through an OrderFunc that cmd/api wires to dispatch.
 package route
 
 import (

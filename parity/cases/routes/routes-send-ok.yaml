@@ -1,0 +1,10 @@
+# A seeded route sent to DT-208 (no other directory uses it) and to DT-999, which is not live: 404 as a skip with its text.
+# The unit codes are listed twice: every unit gets one order.
+name: routes-send-ok
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/routes/R-ROM-WS/send
+    body: { unitIds: [DT-208, DT-999, DT-208], note: "  Ikuti rute ke workshop " }
+    expect_status: 200
+tables: [dispatch_order, audit_log]

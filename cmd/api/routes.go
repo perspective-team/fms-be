@@ -24,6 +24,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/road"
+	"github.com/perspective-team/fms-be/internal/route"
 	"github.com/perspective-team/fms-be/internal/settings"
 	"github.com/perspective-team/fms-be/internal/shiftplan"
 	"github.com/perspective-team/fms-be/internal/siteprofile"
@@ -81,6 +82,8 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	operator.RegisterRoutes(api, operator.NewHandler(photos), d.store)
 	attendance.RegisterRoutes(api, attendance.NewHandler(attendance.NewService(d.pool, d.rdb)), d.store)
 	breakdown.RegisterRoutes(api, breakdown.NewHandler(breakdowns), d.store)
+	// A route is sent as follow_route orders; route cannot import dispatch (dispatch reads routes), so it gets this function.
+	route.RegisterRoutes(api, route.NewHandler(route.NewService(d.pool, d.rdb, d.roads, dispatchSvc.FollowRoute())), d.store)
 	chat.RegisterRoutes(api, chat.NewHandler(chat.NewService(d.pool, d.rdb)), d.store)
 
 	// Pengaturan, site profile (developer only), the map layer (open) and weather.

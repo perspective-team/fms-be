@@ -1,0 +1,7 @@
+# 403 comes before the body is read: the empty object would be a 400
+name: routes-create-forbidden
+role: safety
+method: POST
+path: /api/site/routes
+body: {}
+expect_status: 403

@@ -1,0 +1,7 @@
+# 9 waypoints: the length is checked before the items, so the limit text wins over the unknown node
+name: routes-preview-bad-via-too-many
+role: dispatcher
+method: POST
+path: /api/site/routes/preview
+body: { from: LP01, to: ROM, via: [J1, J2, J3, JFS, FS, WS, PARK, OFF, x] }
+expect_status: 400

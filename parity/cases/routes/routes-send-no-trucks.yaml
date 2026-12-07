@@ -1,0 +1,8 @@
+# F9 has no trucks (it does not exist): 400 "Fleet ini belum punya truk"
+name: routes-send-no-trucks
+role: dispatcher
+method: POST
+path: /api/site/routes/R-ROM-WS/send
+body: { fleetId: F9 }
+expect_status: 400
+tables: [dispatch_order]

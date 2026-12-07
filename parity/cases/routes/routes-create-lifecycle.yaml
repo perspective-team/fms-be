@@ -1,0 +1,19 @@
+# A custom route made, then deleted in the same case: the route table ends as it began (next number R-C-01 again), only
+# audit_log keeps both rows. Names sort so that routes-list-ok runs before the case that leaves a custom route behind
+# (routes-send-custom-used): createdAt is now() and would differ between the two databases.
+name: routes-create-lifecycle
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/routes
+    body:
+      name: "  Rute uji parity "
+      stops: { from: LP01, to: ROM, via: [J3] }
+    expect_status: 201
+  - method: DELETE
+    path: /api/site/routes/R-C-01
+    expect_status: 200
+  - method: DELETE
+    path: /api/site/routes/R-C-01
+    expect_status: 404
+tables: [route, audit_log]

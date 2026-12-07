@@ -1,0 +1,7 @@
+name: routes-send-route-unknown
+role: dispatcher
+method: POST
+path: /api/site/routes/R-X-99/send
+body: { unitIds: [DT-208] }
+expect_status: 404
+tables: [dispatch_order]
