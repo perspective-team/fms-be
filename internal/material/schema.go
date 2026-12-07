@@ -66,17 +66,17 @@ const (
 const (
 	msgCode     = "Kode 2 sampai 10 karakter: huruf besar, angka, atau garis bawah, diawali huruf."
 	msgName     = "Nama 2 sampai 60 karakter."
-	msgUnitKind = "Waste wajib BCM. Product pakai TON atau WMT."
+	msgUnitKind = "Waste pakai BCM atau TON. Product pakai TON atau WMT."
 	msgPayload  = "Payload harus lebih dari 0 dan maksimal 500."
 	msgDensity  = "Densitas harus lebih dari 0 dan maksimal 10 t/BCM."
 	msgModelDup = "Model truk muncul dua kali di tabel payload."
 	msgEmpty    = "Tidak ada yang diubah."
 )
 
-// unitAllowed is unitAllowed (S:material.ts:25): waste is BCM, product is TON or WMT.
+// unitAllowed is unitAllowed (S:material.ts:25): waste is BCM or TON, product is TON or WMT.
 func unitAllowed(kind, unit string) bool {
 	if kind == KindWaste {
-		return unit == UnitBCM
+		return unit == UnitBCM || unit == UnitTON
 	}
 	return kind == KindProduct && (unit == UnitTON || unit == UnitWMT)
 }

@@ -256,12 +256,14 @@ func TestMaterialUpdateLocked(t *testing.T) {
 
 func TestMaterialUpdateUnitKind(t *testing.T) {
 	e := newEnv(t)
-	if _, err := e.svc.Create(t.Context(), limestone, admin); err != nil {
+	wmt := limestone
+	wmt.Unit = UnitWMT // waste may be BCM or TON since old 549a1e8, WMT stays product only
+	if _, err := e.svc.Create(t.Context(), wmt, admin); err != nil {
 		t.Fatal(err)
 	}
 	kind := KindWaste
 	ae := appErr(t, errOf(e.svc.Update(t.Context(), "LIMESTONE", PatchInput{Kind: &kind}, admin)), apperr.CodeMaterialUnitKind)
-	if ae.Message != "Waste wajib BCM. Product pakai TON atau WMT." || ae.GetStatus() != 400 {
+	if ae.Message != "Waste pakai BCM atau TON. Product pakai TON atau WMT." || ae.GetStatus() != 400 {
 		t.Errorf("%d %q", ae.GetStatus(), ae.Message)
 	}
 }

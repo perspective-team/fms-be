@@ -150,7 +150,7 @@ Gelombang 1 dan 2 (T1 sampai T13) ada di draft PR #4, `make check` lulus. Sisa:
 
 Catatan cutover TimescaleDB (dari Task 1 Fase 2). Latih sekali di salinan data server sebelum hari H, karena yang dites baru tabel kosong dan 10 baris:
 
-- [ ] Migrasi `20261203000000_fmsbe_timescaledb.sql` memanggil `create_hypertable(... migrate_data => true)`, yang memegang kunci `ACCESS EXCLUSIVE` di `telemetry` selama menyalin baris ke chunk: tulis dan baca (insert worker) tertahan sampai selesai. Hentikan worker atau pilih jendela waktu; lamanya naik sesuai ukuran tabel (belum diukur).
+- [ ] Migrasi `20261203000001_fmsbe_timescaledb.sql` memanggil `create_hypertable(... migrate_data => true)`, yang memegang kunci `ACCESS EXCLUSIVE` di `telemetry` selama menyalin baris ke chunk: tulis dan baca (insert worker) tertahan sampai selesai. Hentikan worker atau pilih jendela waktu; lamanya naik sesuai ukuran tabel (belum diukur).
 - [ ] Restore dump lama ke image `timescale/timescaledb-ha:pg18.7-ts2.32.2` (bukan Postgres biasa). Role yang menjalankan migrasi butuh hak `CREATE EXTENSION timescaledb` (superuser, atau hak untuk ekstensi trusted); dengan `IF NOT EXISTS` migrasi tidak berbuat apa-apa kalau ekstensi sudah ada.
 - [ ] Begitu kebijakan columnstore aktif, job pertama memadatkan semua chunk yang lebih tua dari 7 hari sekaligus (lonjakan CPU dan disk satu kali). Dengan retensi 3 hari lama belum ada yang setua itu, jadi efeknya baru terasa kalau retensi diubah (Q-5).
 - [ ] `down` migrasi hanya mendekompres dan mematikan columnstore; menjadikan tabel hypertable tidak bisa dibalik, dan mendekompres tabel besar butuh disk sementara. Rencana rollback cutover harus pakai restore dump, bukan `down`.

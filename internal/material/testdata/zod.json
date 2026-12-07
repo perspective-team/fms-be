@@ -451,9 +451,26 @@
   "label": "waste TON",
   "schema": "create",
   "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"waste\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "ok": true,
+  "value": {
+   "code": "LIM",
+   "name": "Kapur",
+   "kind": "waste",
+   "unit": "TON",
+   "densityTPerBcm": null,
+   "color": "chart-3",
+   "sort": 3,
+   "isActive": true,
+   "payloads": []
+  }
+ },
+ {
+  "label": "waste WMT",
+  "schema": "create",
+  "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"waste\",\"unit\":\"WMT\",\"color\":\"chart-3\",\"sort\":3}",
   "ok": false,
   "where": " (unit)",
-  "id": "Waste wajib BCM. Product pakai TON atau WMT.",
+  "id": "Waste pakai BCM atau TON. Product pakai TON atau WMT.",
   "en": "CUSTOM"
  },
  {
@@ -462,13 +479,13 @@
   "body": "{\"code\":\"LIM\",\"name\":\"Kapur\",\"kind\":\"product\",\"unit\":\"BCM\",\"color\":\"chart-3\",\"sort\":3}",
   "ok": false,
   "where": " (unit)",
-  "id": "Waste wajib BCM. Product pakai TON atau WMT.",
+  "id": "Waste pakai BCM atau TON. Product pakai TON atau WMT.",
   "en": "CUSTOM"
  },
  {
   "label": "name short and unit mismatch",
   "schema": "create",
-  "body": "{\"code\":\"LIM\",\"name\":\"a\",\"kind\":\"waste\",\"unit\":\"TON\",\"color\":\"chart-3\",\"sort\":3}",
+  "body": "{\"code\":\"LIM\",\"name\":\"a\",\"kind\":\"waste\",\"unit\":\"WMT\",\"color\":\"chart-3\",\"sort\":3}",
   "ok": false,
   "where": " (name)",
   "id": "Nama 2 sampai 60 karakter.",

@@ -19,7 +19,7 @@ func RegisterRoutes(api huma.API, h *Handler, anyUser, master func(huma.Context,
 		OperationID: "materials-create", Method: http.MethodPost, Path: "/api/materials",
 		Summary: "Add a material", Tags: tags, DefaultStatus: http.StatusCreated, Middlewares: huma.Middlewares{master},
 		Description: "JSON body: code (2 to 10 characters, A-Z 0-9 _, starts with a letter; trimmed, upper case), name (2 to 60), " +
-			"kind (waste or product), unit (BCM for waste, TON or WMT for product), densityTPerBcm (optional, > 0 and <= 10, or null), " +
+			"kind (waste or product), unit (BCM or TON for waste, TON or WMT for product), densityTPerBcm (optional, > 0 and <= 10, or null), " +
 			"color (chart-1 to chart-6), sort (integer 0 to 999), isActive (optional, default true), " +
 			"payloads (optional list of { modelId, payload > 0 and <= 500 }, a model once).",
 	}, h.Create)

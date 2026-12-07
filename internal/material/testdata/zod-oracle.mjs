@@ -18,12 +18,12 @@ const MATERIAL_KINDS = ['waste', 'product']
 const MATERIAL_UNITS = ['BCM', 'TON', 'WMT']
 const MATERIAL_COLORS = ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'chart-6']
 const MATERIAL_CODE_RE = /^[A-Z][A-Z0-9_]{1,9}$/
-const UNITS_BY_KIND = { waste: ['BCM'], product: ['TON', 'WMT'] }
+const UNITS_BY_KIND = { waste: ['BCM', 'TON'], product: ['TON', 'WMT'] }
 const unitAllowed = (k, u) => UNITS_BY_KIND[k].includes(u)
 const MATERIAL_MSG = {
   code: 'Kode 2 sampai 10 karakter: huruf besar, angka, atau garis bawah, diawali huruf.',
   name: 'Nama 2 sampai 60 karakter.',
-  unitKind: 'Waste wajib BCM. Product pakai TON atau WMT.',
+  unitKind: 'Waste pakai BCM atau TON. Product pakai TON atau WMT.',
   payload: 'Payload harus lebih dari 0 dan maksimal 500.',
   density: 'Densitas harus lebih dari 0 dan maksimal 10 t/BCM.',
   modelDup: 'Model truk muncul dua kali di tabel payload.',
@@ -129,8 +129,9 @@ c('payloads payload missing', { ...base, payloads: [{ modelId: 'A' }] })
 c('payloads second bad', { ...base, payloads: [{ modelId: 'A', payload: 1 }, { modelId: 'B', payload: 0 }] })
 c('payloads dup', { ...base, payloads: [{ modelId: 'A', payload: 1 }, { modelId: 'A', payload: 2 }] })
 c('waste TON', { ...base, kind: 'waste', unit: 'TON' })
+c('waste WMT', { ...base, kind: 'waste', unit: 'WMT' })
 c('product BCM', { ...base, kind: 'product', unit: 'BCM' })
-c('name short and unit mismatch', { ...base, name: 'a', kind: 'waste', unit: 'TON' })
+c('name short and unit mismatch', { ...base, name: 'a', kind: 'waste', unit: 'WMT' })
 c('two bad fields', { ...base, name: 'a', color: 'x' })
 c('minimal ok', base)
 p('patch empty', {})
