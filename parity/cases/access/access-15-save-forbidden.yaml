@@ -1,0 +1,8 @@
+# The role check runs before the body is read: 403 also for a body that is not valid.
+name: access-15-save-forbidden
+role: dispatcher
+method: PUT
+path: /api/access
+body: { version: "x" }
+expect_status: 403
+tables: [role_access, audit_log]

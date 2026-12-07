@@ -1,6 +1,239 @@
 {
   "components": {
     "schemas": {
+      "AccessCatalogItemDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "group": {
+            "enum": [
+              "monitoring",
+              "controlling",
+              "reporting",
+              "system"
+            ],
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "lockedTo": {
+            "description": "The only roles that may own the key, null when any role may.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "group",
+          "label",
+          "description",
+          "lockedTo"
+        ],
+        "type": "object"
+      },
+      "AccessDataDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "catalog": {
+            "items": {
+              "$ref": "#/components/schemas/AccessCatalogItemDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/AccessRoleDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "description": "Id of the last access_update audit row, 0 when never changed.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "roles",
+          "catalog",
+          "version",
+          "updatedAt",
+          "updatedBy"
+        ],
+        "type": "object"
+      },
+      "AccessHistoryItemDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/AccessRoleChangeDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "by",
+          "changes"
+        ],
+        "type": "object"
+      },
+      "AccessHistoryOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/AccessHistoryItemDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "AccessOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AccessDataDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "AccessRoleChangeDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "homeFrom": {
+            "type": "string"
+          },
+          "homeTo": {
+            "type": "string"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "roleId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "added",
+          "homeTo",
+          "roleId",
+          "removed",
+          "homeFrom"
+        ],
+        "type": "object"
+      },
+      "AccessRoleDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fullAccess": {
+            "type": "boolean"
+          },
+          "homeKey": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "keys": {
+            "description": "Every key the role may open, in catalog order.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "userCount": {
+            "description": "Active accounts with the role.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "fullAccess",
+          "homeKey",
+          "userCount",
+          "keys"
+        ],
+        "type": "object"
+      },
       "AckOutputBody": {
         "additionalProperties": true,
         "properties": {
@@ -27,6 +260,197 @@
         "required": [
           "id",
           "status"
+        ],
+        "type": "object"
+      },
+      "ActivityActorDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "type": "object"
+      },
+      "ActivityDataDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityItemDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "periodLabel": {
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ActivitySummaryDTO"
+          },
+          "total": {
+            "description": "Rows that match the filters, before the limit.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityUserDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "periodLabel",
+          "total",
+          "items",
+          "summary",
+          "users"
+        ],
+        "type": "object"
+      },
+      "ActivityItemDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/ActivityActorDTO"
+          },
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "description": "The audit data object as stored (keys in jsonb order), or {shift, hm} of a tablet row."
+          },
+          "entity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entityId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "a<audit id>, s<session id>i (tablet in) or s<session id>o (tablet out).",
+            "type": "string"
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "login",
+              "logout",
+              "login_failed",
+              "change",
+              "tablet_in",
+              "tablet_out"
+            ],
+            "type": "string"
+          },
+          "ua": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "kind",
+          "actor",
+          "action",
+          "entity",
+          "entityId",
+          "ip",
+          "ua",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ActivitySummaryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "changes": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "failed": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "logins": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "tablet": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "users": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "logins",
+          "failed",
+          "users",
+          "changes",
+          "tablet"
+        ],
+        "type": "object"
+      },
+      "ActivityUserDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
         ],
         "type": "object"
       },
@@ -4408,6 +4832,51 @@
         ],
         "type": "object"
       },
+      "SaveBody": {
+        "additionalProperties": true,
+        "properties": {
+          "roles": {
+            "description": "Required. 1 to 6 roles; only the roles sent are changed.",
+            "items": {
+              "$ref": "#/components/schemas/SaveRoleBody"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "version": {
+            "description": "Required. The version the user saw: a whole number from 0, the id of the last access_update audit row. A different one now means someone else saved: 409.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "SaveRoleBody": {
+        "additionalProperties": true,
+        "properties": {
+          "homeKey": {
+            "description": "Required. A key of the catalog, one of the checked keys.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Required. One of dispatcher, safety, manager, maintenance, admin, developer.",
+            "type": "string"
+          },
+          "keys": {
+            "description": "Required. Menu keys of the catalog, at most 22.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "SegmentCollection": {
         "additionalProperties": true,
         "properties": {
@@ -6793,6 +7262,316 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/access": {
+      "get": {
+        "operationId": "access-get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Access of every role, the menu catalog and the version of the last change",
+        "tags": [
+          "access"
+        ]
+      },
+      "put": {
+        "operationId": "access-save",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Save the access of the roles sent, with a version check",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/access/history": {
+      "get": {
+        "operationId": "access-history",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessHistoryOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "The last 20 access changes, newest first",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/activity": {
+      "get": {
+        "operationId": "activity-list",
+        "parameters": [
+          {
+            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One of all, auth, failed, change, tablet. Default all.",
+            "explode": false,
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "description": "One of all, auth, failed, change, tablet. Default all.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter on one account or operator id (letters, digits, dot, underscore, dash; at most 64).",
+            "explode": false,
+            "in": "query",
+            "name": "user",
+            "schema": {
+              "description": "Filter on one account or operator id (letters, digits, dot, underscore, dash; at most 64).",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Search text (at most 100 characters), matched against id, name, action, entity id, IP and username. % and _ are plain characters.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "description": "Search text (at most 100 characters), matched against id, name, action, entity id, IP and username. % and _ are plain characters.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Rows to return, 1 to 5000. Default 100. Ignored with format=xlsx, which returns up to 5000 rows.",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Rows to return, 1 to 5000. Default 100. Ignored with format=xlsx, which returns up to 5000 rows.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "xlsx returns an Excel file with every row of the filter (up to 5000) instead of JSON. Any other value is ignored.",
+            "explode": false,
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "description": "xlsx returns an Excel file with every row of the filter (up to 5000) instead of JSON. Any other value is ignored.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ActivityDataDTO"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "contentMediaType": "application/octet-stream",
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "`{ data }` with the timeline, or the Excel file when `format=xlsx`."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Timeline of logins, failed logins, data changes and tablet logins, as JSON or (format=xlsx) Excel",
+        "tags": [
+          "activity"
+        ]
+      }
+    },
     "/api/attendance": {
       "get": {
         "operationId": "attendance-list",

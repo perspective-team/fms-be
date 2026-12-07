@@ -1,0 +1,5 @@
+name: access-02-get-no-session
+role: none
+method: GET
+path: /api/access
+expect_status: 401

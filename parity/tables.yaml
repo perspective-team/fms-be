@@ -28,3 +28,7 @@ operator:
     reason: set to now() by a photo upload (PUT /api/operators/{id}/photo), the database wall clock at the moment of the call
   - column: pin_hash
     reason: bcrypt hash with a random salt, so two hashes of the same PIN never match (old bcryptjs, new x/crypto/bcrypt)
+# Task 20
+role:
+  - column: updated_at
+    reason: set to now() by a save on the Hak akses screen (PUT /api/access), the database wall clock at the moment of the call

@@ -1,0 +1,16 @@
+# The `activity` key is locked to the developer role: an admin gets 403 too. The check runs before the query is read, so a
+# query that is not valid is still 403.
+name: activity-02-forbidden
+role: admin
+steps:
+  - method: GET
+    path: /api/activity
+    expect_status: 403
+  - method: GET
+    path: /api/activity
+    query: { kind: zzz, limit: "0" }
+    expect_status: 403
+  - method: GET
+    path: /api/activity
+    query: { format: xlsx }
+    expect_status: 403

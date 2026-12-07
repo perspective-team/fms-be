@@ -1,0 +1,7 @@
+name: access-04-history-empty
+role: admin
+method: GET
+path: /api/access/history
+expect_status: 200
+setup_sql:
+  - "DELETE FROM audit_log WHERE action = 'access_update'"

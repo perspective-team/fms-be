@@ -1,0 +1,13 @@
+# Safety gets the fuel key. No access_update row exists yet, so the version the user saw is 0. The save writes the keys,
+# role.updated_by and one audit row, then answers with the new screen (version = the id of that row), bumps
+# access:version and publishes site_changed with kind access. The next case puts the keys back.
+name: access-07-save
+role: admin
+method: PUT
+path: /api/access
+body: { version: 0, roles: [{ id: safety, keys: [live, units, alerts, attendance, operators, cameras, chat, safety, playback, reports, fuel], homeKey: live }] }
+expect_status: 200
+setup_sql:
+  - "DELETE FROM audit_log WHERE action = 'access_update'"
+tables: [role_access, role, audit_log]
+redis_keys: ["access:version"]

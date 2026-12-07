@@ -1,0 +1,5 @@
+name: access-06-history-forbidden
+role: dispatcher
+method: GET
+path: /api/access/history
+expect_status: 403

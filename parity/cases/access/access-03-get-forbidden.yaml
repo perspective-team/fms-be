@@ -1,0 +1,6 @@
+# Only admin and developer own the `access` key.
+name: access-03-get-forbidden
+role: safety
+method: GET
+path: /api/access
+expect_status: 403
