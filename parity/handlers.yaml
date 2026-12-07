@@ -32,7 +32,15 @@
   session: true
   body: false
   query: false
+- handler: DELETE /api/site/basemaps/{id}
+  session: true
+  body: false
+  query: false
 - handler: DELETE /api/site/geofences/{id}
+  session: true
+  body: false
+  query: false
+- handler: DELETE /api/site/overlays/{id}
   session: true
   body: false
   query: false
@@ -116,6 +124,10 @@
   session: true
   body: false
   query: false
+- handler: GET /api/dispatch/assign/{unitId}
+  session: true
+  body: false
+  query: false
 - handler: GET /api/dispatch/board
   session: true
   body: false
@@ -158,6 +170,10 @@
   query: false
 - handler: GET /api/map/layout
   session: false
+  body: false
+  query: false
+- handler: GET /api/map/tiles/{id}/{z}/{x}/{y}
+  session: true
   body: false
   query: false
 - handler: GET /api/master/delay-codes
@@ -204,6 +220,10 @@
   session: true
   body: false
   query: false
+- handler: GET /api/reports/{type}/{id}
+  session: true
+  body: false
+  query: false
 - handler: GET /api/safety
   session: true
   body: false
@@ -220,7 +240,19 @@
   session: true
   body: false
   query: false
+- handler: GET /api/site/basemaps
+  session: true
+  body: false
+  query: false
 - handler: GET /api/site/geofences
+  session: true
+  body: false
+  query: false
+- handler: GET /api/site/map
+  session: true
+  body: false
+  query: false
+- handler: GET /api/site/overlays
   session: true
   body: false
   query: false
@@ -249,6 +281,10 @@
   body: false
   query: false
 - handler: GET /api/tablet/geofences
+  session: true
+  body: false
+  query: false
+- handler: GET /api/tablet/map
   session: true
   body: false
   query: false
@@ -372,6 +408,10 @@
   session: true
   body: true
   query: false
+- handler: PATCH /api/site/overlays/{id}
+  session: true
+  body: true
+  query: false
 - handler: PATCH /api/site/road-points/{id}
   session: true
   body: true
@@ -435,6 +475,10 @@
 - handler: POST /api/dispatch/orders
   session: true
   body: true
+  query: false
+- handler: POST /api/dispatch/orders/{id}/cancel
+  session: true
+  body: false
   query: false
 - handler: POST /api/dispatch/replace
   session: true
@@ -500,6 +544,22 @@
   session: true
   body: true
   query: false
+- handler: POST /api/site/basemaps
+  session: true
+  body: true
+  query: false
+- handler: POST /api/site/basemaps/{id}/activate
+  session: true
+  body: false
+  query: false
+- handler: POST /api/site/basemaps/{id}/complete
+  session: true
+  body: false
+  query: false
+- handler: POST /api/site/basemaps/{id}/deactivate
+  session: true
+  body: false
+  query: false
 - handler: POST /api/site/geofences
   session: true
   body: true
@@ -507,6 +567,14 @@
 - handler: POST /api/site/geofences/{id}/destination
   session: true
   body: false
+  query: false
+- handler: POST /api/site/overlays
+  session: true
+  body: true
+  query: false
+- handler: POST /api/site/overlays/preview
+  session: true
+  body: true
   query: false
 - handler: POST /api/site/road-points
   session: true
@@ -597,6 +665,10 @@
   body: true
   query: false
 - handler: PUT /api/settings
+  session: true
+  body: true
+  query: false
+- handler: PUT /api/site/basemaps/{id}/parts/{n}
   session: true
   body: true
   query: false
