@@ -27,6 +27,8 @@ import (
 // Wire values of SIGN_TYPES (S:road-signs.ts) and of the sign direction.
 const (
 	signText        = "text" // signSpeedLimit lives in editor_service.go
+	keySpeedLimit   = "speedLimitKmh"
+	keyIsActive     = "isActive"
 	signDirBoth     = "both"
 	signKeySignType = "signType"
 )
@@ -351,8 +353,8 @@ func (z signZod) create(raw []byte) (signCreate, []error) {
 		},
 		func() { v, _ := get(signKeySignType); in.SignType, e = z.enum(signKeySignType, v, signTypes) },
 		func() {
-			if v, p := get("speedLimitKmh"); p {
-				in.SpeedLimitKmh, e = z.limitField("speedLimitKmh", v, p, false)
+			if v, p := get(keySpeedLimit); p {
+				in.SpeedLimitKmh, e = z.limitField(keySpeedLimit, v, p, false)
 			}
 		},
 		func() {
@@ -383,7 +385,7 @@ func (z signZod) patch(raw []byte) (signPatch, []error) {
 	}
 	var p signPatch
 	var e *huma.ErrorDetail
-	for _, key := range []string{signKeySignType, "speedLimitKmh", "label", "direction", "isActive"} {
+	for _, key := range []string{signKeySignType, keySpeedLimit, "label", "direction", keyIsActive} {
 		v, given := m[key]
 		if !given {
 			continue
@@ -394,7 +396,7 @@ func (z signZod) patch(raw []byte) (signPatch, []error) {
 			if s, e = z.enum(key, v, signTypes); e == nil {
 				p.SignType = &s
 			}
-		case "speedLimitKmh":
+		case keySpeedLimit:
 			p.SpeedSet = true
 			p.SpeedLimitKmh, e = z.limitField(key, v, true, true)
 		case "label":
@@ -405,7 +407,7 @@ func (z signZod) patch(raw []byte) (signPatch, []error) {
 			if s, e = z.enum(key, v, signDirections); e == nil {
 				p.Direction = &s
 			}
-		case "isActive":
+		case keyIsActive:
 			b, ok := v.(bool)
 			if !ok {
 				e = z.invalidType(key, szBoolean, v, true)
@@ -489,9 +491,9 @@ func (z signZod) importItem(path string, raw any) (importItem, *huma.ErrorDetail
 			}
 		},
 		func() {
-			if v, p := m["speedLimitKmh"]; p {
+			if v, p := m[keySpeedLimit]; p {
 				var n int
-				if n, e = z.integer(szJoin(path, "speedLimitKmh"), v, p, nil, nil); e == nil {
+				if n, e = z.integer(szJoin(path, keySpeedLimit), v, p, nil, nil); e == nil {
 					it.SpeedLimitKmh = &n
 				}
 			}

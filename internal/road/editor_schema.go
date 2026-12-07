@@ -395,8 +395,8 @@ func (z editorZod) createRoad(raw []byte) (CreateRoadInput, []error) {
 			}
 		},
 		func() {
-			if _, given := m["speedLimitKmh"]; given {
-				in.SpeedLimitKmh, e = z.intRange(m, "speedLimitKmh", roadSpeedMin, roadSpeedMax)
+			if _, given := m[keySpeedLimit]; given {
+				in.SpeedLimitKmh, e = z.intRange(m, keySpeedLimit, roadSpeedMin, roadSpeedMax)
 			}
 		},
 		func() {
@@ -433,10 +433,10 @@ func (z editorZod) updateRoad(raw []byte) (UpdateRoadInput, []error) {
 	}{
 		{"roadName", func() { p.RoadName, e = edPtrOf(z.trimmed(m, "roadName", roadNameMin, roadNameMax)) }},
 		{"kind", func() { p.Kind, e = edPtrOf(z.enum(m, "kind", roadKinds)) }},
-		{"speedLimitKmh", func() { p.SpeedLimitKmh, e = edPtrOf(z.intRange(m, "speedLimitKmh", roadSpeedMin, roadSpeedMax)) }},
+		{keySpeedLimit, func() { p.SpeedLimitKmh, e = edPtrOf(z.intRange(m, keySpeedLimit, roadSpeedMin, roadSpeedMax)) }},
 		{"widthM", func() { p.WidthM, e = edPtrOf(z.intRange(m, "widthM", widthMin, widthMax)) }},
 		{"twoWay", func() { p.TwoWay, e = edPtrOf(z.boolean(m, "twoWay", "twoWay")) }},
-		{"isActive", func() { p.IsActive, e = edPtrOf(z.boolean(m, "isActive", "isActive")) }},
+		{keyIsActive, func() { p.IsActive, e = edPtrOf(z.boolean(m, keyIsActive, keyIsActive)) }},
 	}
 	for _, st := range steps {
 		if _, given := m[st.key]; !given {
@@ -504,13 +504,13 @@ func (z editorZod) updateSta(raw []byte) (UpdateStaInput, []error) {
 		p.Label = &l
 		p.Fields = append(p.Fields, "label")
 	}
-	if _, given := m["isActive"]; given {
-		b, e := z.boolean(m, "isActive", "isActive")
+	if _, given := m[keyIsActive]; given {
+		b, e := z.boolean(m, keyIsActive, keyIsActive)
 		if e != nil {
 			return UpdateStaInput{}, []error{e}
 		}
 		p.IsActive = &b
-		p.Fields = append(p.Fields, "isActive")
+		p.Fields = append(p.Fields, keyIsActive)
 	}
 	if len(p.Fields) == 0 {
 		return UpdateStaInput{}, []error{z.custom("", msgNothing)}
