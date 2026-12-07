@@ -30,7 +30,7 @@ type recording struct {
 // SaveRecording writes one answer to <dir>/<case>.json.
 func SaveRecording(dir string, c Case, rs []Response) error {
 	r := Last(rs)
-	rec := recording{Case: c.Name, Method: c.Method, Path: c.Path, Status: r.Status, Cookies: cookieSummary(r.Header), Header: map[string]string{}, Body: string(r.Body)}
+	rec := recording{Case: c.Name, Method: c.Method, Path: c.Path, Status: r.Status, Cookies: cookieSummary(r.Header), Header: map[string]string{}, Body: BodyText(r)}
 	for _, x := range rs {
 		rec.Statuses = append(rec.Statuses, x.Status)
 	}

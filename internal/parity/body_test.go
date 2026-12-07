@@ -54,6 +54,51 @@ func TestBodyFileSent(t *testing.T) {
 	}
 }
 
+// TestStepsPutBinaryPart is the shape of a basemap upload case: steps whose PUT sends a data file as raw bytes with
+// the Content-Type from headers, loaded from a case file like parity check does.
+func TestStepsPutBinaryPart(t *testing.T) {
+	dir := t.TempDir()
+	part := []byte("II*\x00\x08\x00\x00\x00\xff\xfe tiff part")
+	putFile(t, dir, "data/basemap/part-1.tif", part)
+	putFile(t, dir, "up.yaml", []byte(`name: up
+role: none
+steps:
+  - method: PUT
+    path: /api/site/basemaps/BM-0001/parts/1
+    body_file: basemap/part-1.tif
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 200
+  - method: POST
+    path: /api/site/basemaps/BM-0001/complete
+    expect_status: 200
+`))
+	cases, err := LoadCases(dir, Roles{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	type seen struct {
+		method, ctype string
+		body          []byte
+	}
+	var got []seen
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		got = append(got, seen{r.Method, r.Header.Get("Content-Type"), b})
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer srv.Close()
+	rs, err := NewTarget(srv.URL, Roles{}).Do(t.Context(), cases[0])
+	if err != nil || len(rs) != 2 || len(got) != 2 {
+		t.Fatalf("responses %d, requests %d: %v", len(rs), len(got), err)
+	}
+	if got[0].method != http.MethodPut || got[0].ctype != "application/octet-stream" || !bytes.Equal(got[0].body, part) {
+		t.Fatalf("part: %+v", got[0])
+	}
+	if got[1].ctype != "" || len(got[1].body) != 0 {
+		t.Fatalf("complete has no body: %+v", got[1])
+	}
+}
+
 func TestMultipartFilePart(t *testing.T) {
 	dir := t.TempDir()
 	cases := []struct{ file, wantType string }{

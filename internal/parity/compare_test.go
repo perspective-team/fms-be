@@ -80,6 +80,62 @@ func TestCompareNonJSONBody(t *testing.T) {
 	}
 }
 
+func typed(ctype string, body []byte) Response {
+	r := Response{Status: http.StatusOK, Header: http.Header{}, Body: body}
+	if ctype != "" {
+		r.Header.Set("Content-Type", ctype)
+	}
+	return r
+}
+
+func TestCompareBinaryBySHA256(t *testing.T) {
+	tile := []byte("RIFF\x10\x00\x00\x00WEBPVP8 \x00\xff")
+	if d := Compare(typed("image/webp", tile), typed("image/webp", append([]byte{}, tile...)), nil); len(d) != 0 {
+		t.Fatalf("same bytes: %+v", d)
+	}
+	other := append(append([]byte{}, tile[:len(tile)-1]...), 0xfe)
+	d := Compare(typed("image/webp", tile), typed("image/webp", other), nil)
+	if paths(d) != "body" || !strings.HasPrefix(d[0].Old, "sha256:") || !strings.HasSuffix(d[0].Old, "(18 bytes)") || d[0].Old == d[0].New {
+		t.Fatalf("one byte off: %+v", d)
+	}
+	// the Content-Type is a diff of its own; the bytes are still compared by hash, never printed
+	d = Compare(typed("image/webp", tile), typed("image/png", tile), nil)
+	if paths(d) != "header.Content-Type" {
+		t.Fatalf("type only: %+v", d)
+	}
+	// text that is not UTF-8 counts as binary whatever its type; octet-stream too, even when it reads as text
+	d = Compare(typed("text/plain", []byte("a\xff")), typed("text/plain", []byte("b\xff")), nil)
+	if paths(d) != "body" || !strings.HasPrefix(d[0].New, "sha256:") {
+		t.Fatalf("not UTF-8: %+v", d)
+	}
+	d = Compare(typed(typeOctet, []byte("abc")), typed(typeOctet, []byte("abd")), nil)
+	if paths(d) != "body" || !strings.HasPrefix(d[0].Old, "sha256:") {
+		t.Fatalf("octet-stream: %+v", d)
+	}
+	// a tile on one side, a JSON error on the other: type and body differ, the JSON is shown as text
+	d = Compare(typed("image/webp", tile), typed("application/json", []byte(`{"error":{}}`)), nil)
+	if paths(d) != "header.Content-Type,body" || d[1].New != `{"error":{}}` {
+		t.Fatalf("tile vs JSON: %+v", d)
+	}
+}
+
+func TestCompareEmptyBody(t *testing.T) {
+	empty := func(status int) Response { r := typed("", nil); r.Status = status; return r }
+	for _, s := range []int{http.StatusNoContent, http.StatusUnauthorized, http.StatusNotFound} {
+		if d := Compare(empty(s), empty(s), nil); len(d) != 0 {
+			t.Fatalf("%d with no body on both sides: %+v", s, d)
+		}
+	}
+	d := Compare(empty(http.StatusUnauthorized), resp(`{"error":{"code":"UNAUTHORIZED"}}`), nil)
+	if paths(d) != "status,body" || d[1].Old != emptyBody || d[1].Reason != "body empty on one side only" {
+		t.Fatalf("empty vs JSON: %+v", d)
+	}
+	d = Compare(empty(http.StatusOK), typed("image/webp", []byte("RIFF")), nil)
+	if paths(d) != "header.Content-Type,body" || d[1].Old != emptyBody || !strings.HasPrefix(d[1].New, "sha256:") {
+		t.Fatalf("empty vs tile: %+v", d)
+	}
+}
+
 func allow(path, rule string) AllowList {
 	return AllowList{{JSONPath: path, Rule: rule}}
 }
