@@ -1,0 +1,6 @@
+name: fleets-update-bad-body
+role: dispatcher
+method: PATCH
+path: /api/fleets/F2
+body: { name: ab }
+expect_status: 400

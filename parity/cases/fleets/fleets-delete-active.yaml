@@ -1,0 +1,6 @@
+name: fleets-delete-active
+role: dispatcher
+method: DELETE
+path: /api/fleets/F1
+expect_status: 409
+tables: [fleet, route, conversation, audit_log]

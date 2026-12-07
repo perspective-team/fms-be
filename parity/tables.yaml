@@ -28,3 +28,7 @@ operator:
     reason: set to now() by a photo upload (PUT /api/operators/{id}/photo), the database wall clock at the moment of the call
   - column: pin_hash
     reason: bcrypt hash with a random salt, so two hashes of the same PIN never match (old bcryptjs, new x/crypto/bcrypt)
+# Task 15
+route:
+  - column: created_at
+    reason: filled by now() when a fleet is saved with new routes (upsertFleetRoute does not set it), the database wall clock at the moment of the call

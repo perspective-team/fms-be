@@ -1,0 +1,9 @@
+# The old `.partial()` keeps the defaults, so a body without isActive means true; F5 is off and EX-05 is free: this
+# only checks a refused save (the draft names a truck that is not live-compatible: DT-101 cannot be loaded by EX-05).
+name: fleets-update-trucks-with-active-off
+role: dispatcher
+method: PATCH
+path: /api/fleets/F5
+body: { truckIds: [DT-101] }
+expect_status: 400
+tables: [fleet, route, audit_log, dispatch_order]

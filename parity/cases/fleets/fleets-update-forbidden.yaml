@@ -1,0 +1,7 @@
+# Both the id and the body are invalid, so a 400 would show the id or the body was read before the access check.
+name: fleets-update-forbidden
+role: safety
+method: PATCH
+path: /api/fleets/x1
+body: { name: a }
+expect_status: 403

@@ -94,6 +94,11 @@ done
 sync_one data/site/site-layout.geojson "$root/internal/dispatch/data/site-layout.geojson"
 sync_one data/profiles/wbn/site/site-layout.geojson "$root/internal/dispatch/data/wbn/site-layout.geojson"
 
+# Also read by the API: the seed fleets (masterFiles.fleets(), only the ids: Setting fleet cannot delete a seed fleet).
+# bka is data/master, copied flat into internal/fleet/data; wbn is data/profiles/wbn, copied to data/wbn.
+sync_one data/master/fleets.json "$root/internal/fleet/data/fleets.json"
+sync_one data/profiles/wbn/fleets.json "$root/internal/fleet/data/wbn/fleets.json"
+
 if [ "$fail" -eq 0 ]; then
 	if [ "$check" -eq 1 ]; then
 		echo "OK: $count site data files match $ref of $old"

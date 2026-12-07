@@ -1,0 +1,5 @@
+name: fleets-create-not-json
+role: dispatcher
+method: POST
+path: /api/fleets
+expect_status: 400

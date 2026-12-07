@@ -1,0 +1,6 @@
+name: fleets-create-bad-missing
+role: dispatcher
+method: POST
+path: /api/fleets
+body: { name: Fleet Uji, loaderUnitId: EX-05 }
+expect_status: 400

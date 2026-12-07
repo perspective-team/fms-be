@@ -15,6 +15,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/chat"
 	"github.com/perspective-team/fms-be/internal/dispatch"
+	"github.com/perspective-team/fms-be/internal/fleet"
 	"github.com/perspective-team/fms-be/internal/geofence"
 	"github.com/perspective-team/fms-be/internal/health"
 	"github.com/perspective-team/fms-be/internal/live"
@@ -82,6 +83,8 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	attendance.RegisterRoutes(api, attendance.NewHandler(attendance.NewService(d.pool, d.rdb)), d.store)
 	breakdown.RegisterRoutes(api, breakdown.NewHandler(breakdowns), d.store)
 	chat.RegisterRoutes(api, chat.NewHandler(chat.NewService(d.pool, d.rdb)), d.store)
+	fleet.RegisterRoutes(api, fleet.NewHandler(fleet.NewService(d.pool, d.rdb, dispatchSvc, d.roads)),
+		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
 
 	// Pengaturan, site profile (developer only), the map layer (open) and weather.
 	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc), auth.RequireAccess(d.store, access.KeySettings))

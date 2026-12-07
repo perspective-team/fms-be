@@ -1,0 +1,6 @@
+name: fleets-preview-no-session
+role: none
+method: POST
+path: /api/fleets/preview
+body: {}
+expect_status: 401

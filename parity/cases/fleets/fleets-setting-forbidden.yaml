@@ -1,0 +1,6 @@
+# The safety role has no `dispatch` access.
+name: fleets-setting-forbidden
+role: safety
+method: GET
+path: /api/fleets/setting
+expect_status: 403

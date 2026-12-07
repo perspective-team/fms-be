@@ -1,0 +1,5 @@
+name: fleets-list-no-session
+role: none
+method: GET
+path: /api/fleets
+expect_status: 401

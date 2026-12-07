@@ -1,0 +1,6 @@
+name: fleets-delete-seed
+role: dispatcher
+method: DELETE
+path: /api/fleets/F5
+expect_status: 409
+tables: [fleet, route, conversation, audit_log]
