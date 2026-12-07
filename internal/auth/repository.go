@@ -113,6 +113,12 @@ func insertAudit(ctx context.Context, db dbgen.DBTX, actor *string, action strin
 	return nil
 }
 
+// LoadAccessMap is loadAccessMap for the access admin screen, which reads the map inside its save transaction (db is a
+// pool or a pgx.Tx).
+func LoadAccessMap(ctx context.Context, db dbgen.DBTX) (access.Map, error) {
+	return loadAccessMap(ctx, db)
+}
+
 // loadAccessMap is DB:repo/access.ts loadAccessMap: every role of ROLES; keys outside the catalog are dropped and
 // the rest kept in catalog order; a role without a row has no access and home 'live'; an unknown home key is 'live'.
 func loadAccessMap(ctx context.Context, db dbgen.DBTX) (access.Map, error) {

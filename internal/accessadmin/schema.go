@@ -1,0 +1,241 @@
+package accessadmin
+
+import (
+	"encoding/json"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/danielgtaylor/huma/v2"
+
+	"github.com/perspective-team/fms-be/internal/access"
+	"github.com/perspective-team/fms-be/internal/i18n"
+	"github.com/perspective-team/fms-be/internal/jsjson"
+)
+
+// The body is saveAccessSchema (M:access/access.schema.ts). Huma checks the JSON types; Resolve walks the raw body and
+// reports the first issue zod would, in zod's words and order (version, then each role: id, keys, homeKey, then the
+// length of roles). Fields are optional to Huma so a missing key gets zod's text.
+// shortcut: a value of the wrong JSON type (`"id": 5`, a number in `keys`) is reported by Huma ("expected string"),
+// where zod says the enum text; upgrade if a client ever sends one.
+
+const (
+	// maxSafeInt is Number.MAX_SAFE_INTEGER, the bound of zod's .int().
+	maxSafeInt = 1<<53 - 1
+	// maxKeys is ACCESS_KEYS.length, the most keys one role can have.
+	maxKeys = 22
+	// maxRoles is ROLES.length.
+	maxRoles = 6
+	// listJoin is how Huma lists enum values, which httpx turns into the zod text.
+	listJoin = ", "
+)
+
+// SaveRoleBody is one entry of `roles`.
+type SaveRoleBody struct {
+	ID      *string  `json:"id,omitempty" doc:"Required. One of dispatcher, safety, manager, maintenance, admin, developer."`
+	Keys    []string `json:"keys,omitempty" doc:"Required. Menu keys of the catalog, at most 22."`
+	HomeKey *string  `json:"homeKey,omitempty" doc:"Required. A key of the catalog, one of the checked keys."`
+}
+
+// SaveBody is saveAccessSchema.
+type SaveBody struct {
+	Version *float64       `json:"version,omitempty" doc:"Required. The version the user saw: a whole number from 0, the id of the last access_update audit row. A different one now means someone else saved: 409."`
+	Roles   []SaveRoleBody `json:"roles,omitempty" doc:"Required. 1 to 6 roles; only the roles sent are changed."`
+}
+
+// SaveInput is PUT /api/access; the raw body tells a missing key from null.
+type SaveInput struct {
+	RawBody []byte
+	Body    SaveBody
+
+	params SaveParams
+}
+
+func detail(loc, msg string, value any) []error {
+	return []error{&huma.ErrorDetail{Location: loc, Message: msg, Value: value}}
+}
+
+// missing is zod's invalid_type text for a key that is not there, or is null (Huma reads null into a nil pointer, so it
+// never complains). English always says undefined (see httpx invalidType).
+func missing(ctx huma.Context, loc, expected string, isNull bool) []error {
+	received := "undefined"
+	if isNull {
+		received = "null"
+	}
+	text := "Input tidak valid: diharapkan " + expected + ", diterima " + received
+	if i18n.LocaleFrom(ctx.Context()) == i18n.LocaleEN {
+		text = "Invalid input: expected " + expected + ", received undefined"
+	}
+	return detail(loc, text, nil)
+}
+
+// enumIssue is the zod enum text; the empty string value makes httpx quote the choices like zod.
+func enumIssue(loc string, choices []string) []error {
+	return detail(loc, `expected value to be one of "`+strings.Join(choices, listJoin)+`"`, "")
+}
+
+func isNullOrMissing(m map[string]any, key string) (absent, null bool) {
+	v, ok := m[key]
+	return !ok || v == nil, ok && v == nil
+}
+
+// Resolve reports the first zod issue of the body.
+func (in *SaveInput) Resolve(ctx huma.Context) []error {
+	var top map[string]any
+	if json.Unmarshal(in.RawBody, &top) != nil || top == nil {
+		return nil // not an object: Huma has reported it
+	}
+	if absent, null := isNullOrMissing(top, "version"); absent {
+		return missing(ctx, "body.version", "number", null)
+	}
+	version, ok := top["version"].(float64)
+	if !ok {
+		return nil
+	}
+	if errs := checkVersion(version); errs != nil {
+		return errs
+	}
+	if absent, null := isNullOrMissing(top, "roles"); absent {
+		return missing(ctx, "body.roles", "array", null)
+	}
+	list, ok := top["roles"].([]any)
+	if !ok {
+		return nil
+	}
+	in.params = SaveParams{Version: int64(version), Roles: make([]RoleInput, 0, len(list))}
+	for i, el := range list {
+		elem, ok := el.(map[string]any)
+		if !ok {
+			return nil
+		}
+		role, errs := resolveRole(ctx, "body.roles["+strconv.Itoa(i)+"]", elem)
+		if errs != nil {
+			return errs
+		}
+		in.params.Roles = append(in.params.Roles, role)
+	}
+	switch {
+	case len(list) < 1:
+		return detail("body.roles", "expected array length >= 1", nil)
+	case len(list) > maxRoles:
+		return detail("body.roles", "expected array length <= "+strconv.Itoa(maxRoles), nil)
+	}
+	return nil
+}
+
+// checkVersion is `z.number().int().nonnegative()` on a decoded number, in the Huma words httpx renders as zod text.
+func checkVersion(n float64) []error {
+	const loc = "body.version"
+	switch {
+	case n != math.Trunc(n):
+		return detail(loc, "expected integer", n)
+	case n > maxSafeInt: // .int() is a safe integer check, before .nonnegative()
+		return detail(loc, "expected number <= 9007199254740991", nil)
+	case n < -maxSafeInt:
+		return detail(loc, "expected number >= -9007199254740991", nil)
+	case n < 0:
+		return detail(loc, "expected number >= 0", nil)
+	}
+	return nil
+}
+
+// resolveRole checks one entry of roles (id, keys, homeKey) and returns it.
+func resolveRole(ctx huma.Context, loc string, elem map[string]any) (RoleInput, []error) {
+	var out RoleInput
+	id, _ := elem["id"].(string)
+	if !slices.Contains(roles, id) {
+		return out, enumIssue(loc+".id", roles)
+	}
+	out.ID = id
+
+	if absent, null := isNullOrMissing(elem, "keys"); absent {
+		return out, missing(ctx, loc+".keys", "array", null)
+	}
+	keys, ok := elem["keys"].([]any)
+	if !ok {
+		return out, nil
+	}
+	out.Keys = make([]string, 0, len(keys))
+	for j, k := range keys {
+		s, _ := k.(string)
+		if !slices.Contains(access.Catalog, s) {
+			return out, enumIssue(loc+".keys["+strconv.Itoa(j)+"]", access.Catalog)
+		}
+		out.Keys = append(out.Keys, s)
+	}
+	if len(keys) > maxKeys {
+		return out, detail(loc+".keys", "expected array length <= "+strconv.Itoa(maxKeys), nil)
+	}
+
+	home, _ := elem["homeKey"].(string)
+	if !slices.Contains(access.Catalog, home) {
+		return out, enumIssue(loc+".homeKey", access.Catalog)
+	}
+	out.HomeKey = home
+	return out, nil
+}
+
+// ---- outputs ----
+
+// The DTO names are unique across the api on purpose: Huma names a schema after its Go type and panics on a clash.
+
+// AccessCatalogItemDTO is one entry of `catalog` (old AccessCatalogItem). The texts are Indonesian, the browser translates.
+type AccessCatalogItemDTO struct {
+	Key         string   `json:"key"`
+	Group       string   `json:"group" enum:"monitoring,controlling,reporting,system"`
+	Label       string   `json:"label"`
+	Description string   `json:"description"`
+	LockedTo    []string `json:"lockedTo" nullable:"true" doc:"The only roles that may own the key, null when any role may."`
+}
+
+// AccessRoleDTO is one entry of `roles` (old AccessRoleData). Name is the stored `role.name`.
+type AccessRoleDTO struct {
+	ID         string   `json:"id"`
+	Name       string   `json:"name"`
+	FullAccess bool     `json:"fullAccess"`
+	HomeKey    string   `json:"homeKey"`
+	UserCount  int32    `json:"userCount" doc:"Active accounts with the role."`
+	Keys       []string `json:"keys" doc:"Every key the role may open, in catalog order."`
+}
+
+// AccessDataDTO is the old AccessData: the answer of GET and PUT /api/access.
+type AccessDataDTO struct {
+	Roles     []AccessRoleDTO        `json:"roles"`
+	Catalog   []AccessCatalogItemDTO `json:"catalog"`
+	Version   int64                  `json:"version" doc:"Id of the last access_update audit row, 0 when never changed."`
+	UpdatedAt *jsjson.Time           `json:"updatedAt"`
+	UpdatedBy *string                `json:"updatedBy"`
+}
+
+// AccessOutput is `ok(await service.get())`.
+type AccessOutput struct {
+	Body struct {
+		Data AccessDataDTO `json:"data"`
+	}
+}
+
+// AccessRoleChangeDTO is one role of a history entry. The fields are in the order jsonb stores them (shorter keys
+// first, then by name), the order the old endpoint sent them in.
+type AccessRoleChangeDTO struct {
+	Added    []string `json:"added"`
+	HomeTo   string   `json:"homeTo"`
+	RoleID   string   `json:"roleId"`
+	Removed  []string `json:"removed"`
+	HomeFrom string   `json:"homeFrom"`
+}
+
+// AccessHistoryItemDTO is one change of the history (old AccessHistoryItem).
+type AccessHistoryItemDTO struct {
+	ID      int64                 `json:"id"`
+	At      jsjson.Time           `json:"at"`
+	By      *string               `json:"by"`
+	Changes []AccessRoleChangeDTO `json:"changes"`
+}
+
+// AccessHistoryOutput is `ok(await service.history())`.
+type AccessHistoryOutput struct {
+	Body struct {
+		Data []AccessHistoryItemDTO `json:"data"`
+	}
+}

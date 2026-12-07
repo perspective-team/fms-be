@@ -10,6 +10,8 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/access"
+	"github.com/perspective-team/fms-be/internal/accessadmin"
+	"github.com/perspective-team/fms-be/internal/activity"
 	"github.com/perspective-team/fms-be/internal/alert"
 	"github.com/perspective-team/fms-be/internal/attendance"
 	"github.com/perspective-team/fms-be/internal/auth"
@@ -104,6 +106,8 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	shiftplan.RegisterRoutes(api, shiftplan.NewHandler(shiftplan.NewService(d.pool, d.rdb, d.site)), d.store)
 	material.RegisterRoutes(api, material.NewHandler(material.NewAdminService(d.pool, d.rdb)), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyMaster))
 	master.RegisterRoutes(api, master.NewHandler(master.NewService(d.pool), master.NewAdminService(d.pool, d.rdb)), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyMaster))
+	accessadmin.RegisterRoutes(api, accessadmin.NewHandler(accessadmin.NewService(d.pool, d.rdb, d.store.Access())), d.store)
+	activity.RegisterRoutes(api, activity.NewHandler(activity.NewService(d.pool)), d.store)
 
 	// Units (list, detail tabs, history, track, Excel) and the haul trail of the site editor.
 	unit.RegisterRoutes(api, unit.NewHandler(unit.NewService(d.pool, d.rdb, master.NewService(d.pool), weatherSvc), d.store, d.rdb), d.store)

@@ -1,6 +1,0 @@
-# Every seeded role can see alerts (all have "live"), so the forbidden check uses the admin-only access matrix.
-name: access-list-forbidden
-role: safety
-method: GET
-path: /api/access
-expect_status: 403

@@ -32,3 +32,7 @@ operator:
 route:
   - column: created_at
     reason: filled by now() when a fleet is saved with new routes (upsertFleetRoute does not set it) or a custom route is saved (POST /api/site/routes), the database wall clock at the moment of the call
+# Task 20
+role:
+  - column: updated_at
+    reason: set to now() by a save on the Hak akses screen (PUT /api/access), the database wall clock at the moment of the call

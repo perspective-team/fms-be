@@ -1,0 +1,16 @@
+# The Excel of the same two seeded days: every row of the filter (the limit is replaced by 5000, so `limit=abc` is not
+# read), then the same in English. The file name holds the site date of today, equal on both sides.
+name: activity-06-xlsx
+role: developer-p
+steps:
+  - method: GET
+    path: /api/activity
+    query: { period: custom, from: "2026-12-02", to: "2026-12-03", kind: tablet, format: xlsx, limit: abc }
+    expect_status: 200
+  - method: GET
+    path: /api/activity
+    headers: { Cookie: "fms_lang=en" }
+    query: { period: custom, from: "2026-12-02", to: "2026-12-03", kind: tablet, format: xlsx }
+    expect_status: 200
+setup_sql:
+  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-dev', 'Parity Dev', 'developer', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"

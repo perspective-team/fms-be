@@ -1,0 +1,17 @@
+# A version that is not the last one: 409 with the name of whoever saved last, nothing written (also in English).
+name: access-10-save-stale
+role: admin
+steps:
+  - method: PUT
+    path: /api/access
+    body: { version: 0, roles: [{ id: safety, keys: [live, fuel], homeKey: live }] }
+    expect_status: 409
+  - method: PUT
+    path: /api/access
+    headers: { Cookie: "fms_lang=en" }
+    body: { version: 990002, roles: [{ id: safety, keys: [live, fuel], homeKey: live }] }
+    expect_status: 409
+setup_sql:
+  - "INSERT INTO audit_log (id, ts, actor, action, entity, entity_id, data) OVERRIDING SYSTEM VALUE VALUES (990003, '2026-12-01T00:00:00Z', 'admin', 'access_update', 'role', 'safety', '{\"changes\": []}')"
+tables: [role_access, role, audit_log]
+redis_keys: ["access:version"]
