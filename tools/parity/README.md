@@ -8,6 +8,9 @@ Tumpukan terpisah untuk membandingkan backend lama (Next.js) dan backend baru (G
 | api baru (`cmd/api`, jalan di laptop) | `127.0.0.1:3292` |
 | Redis lama / baru | `127.0.0.1:6393` / `127.0.0.1:6394` |
 | database lama / baru | `fms_parity_old` / `fms_parity_new` di Postgres compose (5442) |
+| folder peta (`SITE_MAPS_DIR`) lama / baru | `tmp/parity/site-maps-old` (di-mount di path folder baru) / `tmp/parity/site-maps` |
+
+**Folder peta dasar.** `SITE_MAPS_DIR` kedua sisi bernilai sama: path absolut `tmp/parity/site-maps` di laptop. Api baru membacanya langsung; web lama mendapat `tmp/parity/site-maps-old` yang di-mount di path itu (`compose.yml`, variabel `PARITY_SITE_MAPS_DIR` dan `PARITY_OLD_SITE_MAPS` dari `stack.sh`). Isi awal keduanya dari fixture `parity/site-maps/`. Sengaja dua salinan, bukan satu folder bersama: upload menulis potongan ke `uploads/<id>/part-<n>` dan id-nya sama di kedua sisi, jadi satu folder bersama membuat sisi baru melihat potongan sisi lama (daftar `received` beda palsu). `parity-up` hanya membuat salinan yang belum ada; `parity-reset` mengosongkan keduanya lalu menyalin fixture lagi, dan mengosongkan `site_basemap`, `site_overlay` beserta sequence-nya di kedua database (seed tidak menyentuh tabel itu; dilewati kalau migrasinya belum ada).
 
 Tidak ada worker dan simulator. Kedua sisi di-seed dari fixture yang sama dengan `--now` yang sama, `sim:clock` dikunci (`paused=1`), dan key `live:*` yang sama diisi dari `parity/live-fixture.json`. Event yang dikirim tablet ke `evt:ops` tidak diproses di kedua sisi, jadi sama dengan sendirinya. Sisi worker sudah dijaga replay gate.
 
@@ -37,10 +40,10 @@ go run ./cmd/parity compare --old http://127.0.0.1:3291 --new http://127.0.0.1:3
 Jangan pakai cara ini untuk case yang menulis (flag `--old-db`/`--new-db`, `--old-redis`/`--new-redis`): dua sisi memakai satu database dan satu Redis, jadi tiap case terhitung dua kali dan muncul beda palsu (di Task 13a: 160 dari 217 case). Untuk memvalidasi case baru (0 beda) pakai web lama kedua dengan database dan Redis sendiri:
 
 1. `make parity-reset`, lalu matikan api Go yang dinyalakannya (`kill` pid di `tmp/parity/api.pid`), karena port 3292 dipakai kontainer kedua.
-2. Nyalakan web lama kedua dari image yang sama, ke database baru dan Redis baru (ganti `<rahasia sesi>` dengan isi `PARITY_SESSION_SECRET` di `tmp/parity/.env`, dan `<jaringan compose>` dengan jaringan compose repo ini, di repo utama `fms-be_default`):
+2. Nyalakan web lama kedua dari image yang sama, ke database baru, Redis baru dan folder peta baru (ganti `<rahasia sesi>` dengan isi `PARITY_SESSION_SECRET` di `tmp/parity/.env`, `<jaringan compose>` dengan jaringan compose repo ini, di repo utama `fms-be_default`, dan `<folder peta>` dengan path absolut `tmp/parity/site-maps` repo ini):
 
 ```bash
-docker run -d --name fms-parity-old2 --network <jaringan compose> -p 127.0.0.1:3292:3200 -e DATABASE_URL="postgres://fms:fms_dev_pw@db:5432/fms_parity_new?sslmode=disable" -e REDIS_URL=redis://redis-parity-new:6379 -e SESSION_SECRET=<rahasia sesi> -e COOKIE_SECURE=false -e TRUST_PROXY=false -e DEMO_PANEL_ENABLED=true -e TZ=UTC --pull never fms-parity-old-web:current
+docker run -d --name fms-parity-old2 --network <jaringan compose> -p 127.0.0.1:3292:3200 -e DATABASE_URL="postgres://fms:fms_dev_pw@db:5432/fms_parity_new?sslmode=disable" -e REDIS_URL=redis://redis-parity-new:6379 -e SESSION_SECRET=<rahasia sesi> -e COOKIE_SECURE=false -e TRUST_PROXY=false -e DEMO_PANEL_ENABLED=true -e TZ=UTC -e SITE_MAPS_DIR=<folder peta> -v <folder peta>:<folder peta> --pull never fms-parity-old-web:current
 ```
 
 3. Bandingkan lama `:3291` (database lama, Redis 6393) lawan kontainer kedua `:3292` (database baru, Redis 6394), memakai perintah di `parity/README.md` bagian "Menjalankan dengan efek samping" (empat flag db dan Redis plus `--gate`).
