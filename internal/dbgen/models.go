@@ -270,6 +270,7 @@ type FleetAssignment struct {
 	AcknowledgedAt *time.Time
 	AcknowledgedBy *string
 	BreakdownID    *int64
+	DumpGeofenceID *string
 }
 
 type FuelHourly struct {
@@ -572,6 +573,42 @@ type ShiftTarget struct {
 	ShiftCode    string
 	MaterialCode string
 	Target       float64
+}
+
+type SiteBasemap struct {
+	ID          string
+	Name        string
+	SourceName  string
+	SourceKind  string
+	SourceBytes int64
+	PartsTotal  int32
+	Status      string
+	ErrorCode   *string
+	Bounds      interface{}
+	MinZoom     *int16
+	MaxZoom     *int16
+	TilesBytes  *int64
+	IsActive    bool
+	CreatedBy   string
+	CreatedAt   time.Time
+	ProcessedAt *time.Time
+	UpdatedAt   time.Time
+}
+
+type SiteOverlay struct {
+	ID         string
+	Name       string
+	SourceName string
+	Epsg       int32
+	Features   json.RawMessage
+	LineCount  int32
+	PointCount int32
+	ElevMin    *pgnum.Real
+	ElevMax    *pgnum.Real
+	Bounds     interface{}
+	IsVisible  bool
+	CreatedBy  string
+	CreatedAt  time.Time
 }
 
 type SiteSetting struct {
