@@ -3763,6 +3763,168 @@
         ],
         "type": "object"
       },
+      "GeofenceCreatedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "destinationId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "GeofenceCreatedOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GeofenceCreatedDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "GeofenceEditorCollection": {
+        "additionalProperties": true,
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/GeofenceEditorFeature"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "features"
+        ],
+        "type": "object"
+      },
+      "GeofenceEditorFeature": {
+        "additionalProperties": true,
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/GeofenceGeometry"
+          },
+          "id": {
+            "type": "string"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/GeofenceEditorProps"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "geometry",
+          "properties"
+        ],
+        "type": "object"
+      },
+      "GeofenceEditorListOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GeofenceEditorCollection"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "GeofenceEditorProps": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "loaderUnitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "materialCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "nodeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nodeManual": {
+            "type": "boolean"
+          },
+          "parentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shape": {},
+          "source": {
+            "type": "string"
+          },
+          "speedLimitKmh": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "parentId",
+          "speedLimitKmh",
+          "materialCode",
+          "loaderUnitId",
+          "nodeId",
+          "nodeManual",
+          "isActive",
+          "source",
+          "shape",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "GeofenceFeature": {
         "additionalProperties": true,
         "properties": {
@@ -3784,6 +3946,34 @@
           "id",
           "geometry",
           "properties"
+        ],
+        "type": "object"
+      },
+      "GeofenceFleetsDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/GeofenceRefreshFailDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "updated": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "updated",
+          "failed"
         ],
         "type": "object"
       },
@@ -3828,6 +4018,30 @@
         ],
         "type": "object"
       },
+      "GeofenceIDDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "GeofenceIDOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GeofenceIDDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "GeofenceProps": {
         "additionalProperties": true,
         "properties": {
@@ -3859,6 +4073,54 @@
           "type",
           "speedLimitKmh",
           "isActive"
+        ],
+        "type": "object"
+      },
+      "GeofenceRefreshFailDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fleetId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fleetId",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "GeofenceUpdatedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fleets": {
+            "$ref": "#/components/schemas/GeofenceFleetsDTO"
+          },
+          "id": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "GeofenceUpdatedOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GeofenceUpdatedDTO"
+          }
+        },
+        "required": [
+          "data"
         ],
         "type": "object"
       },
@@ -17305,6 +17567,326 @@
         "summary": "Cancel the scheduled change whose transition shift has not started",
         "tags": [
           "shifts"
+        ]
+      }
+    },
+    "/api/site/geofences": {
+      "get": {
+        "operationId": "site-geofences-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceEditorListOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Every geofence of the site (map and editor), inactive ones too",
+        "tags": [
+          "geofences"
+        ]
+      },
+      "post": {
+        "description": "JSON body: name (3 to 80 characters, trimmed), type (loading, dumping, checkpoint, speed_zone, restricted, facility or destination), speedLimitKmh (integer 5 to 80 or null; required for speed_zone), materialCode (up to 20 characters or null), loaderUnitId (unit id or null; front only), isActive (default true), geometry (GeoJSON Polygon with one closed ring of 4 to 201 points, or MultiPolygon of 1 to 8 such polygons, inside the site box), shape ({kind: polygon} or {kind: circle, center, radiusM 10 to 2000}), parentId (the work area of a destination box; only and always for type destination). A new work area gets its destination box from the road that enters it (destinationId, null when no road crosses it).",
+        "operationId": "site-geofences-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceCreatedOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Draw a geofence",
+        "tags": [
+          "geofences"
+        ]
+      }
+    },
+    "/api/site/geofences/{id}": {
+      "delete": {
+        "operationId": "site-geofences-delete",
+        "parameters": [
+          {
+            "description": "Geofence id: ^GF-[A-Z0-9-]+$.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Geofence id: ^GF-[A-Z0-9-]+$.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a geofence drawn in the editor that has no history",
+        "tags": [
+          "geofences"
+        ]
+      },
+      "patch": {
+        "description": "JSON body with at least one of name, type (not destination), speedLimitKmh, materialCode, loaderUnitId, isActive, geometry, shape, nodeId (the truck stop point of a work area: a road node inside or at most 20 m from the area; null picks it again automatically); plus confirmRouteChange (needed when the stop point moves for an active fleet with trucks, 409 GEOFENCE_ROUTE_CONFIRM) and expectUpdatedAt (the updatedAt the form was opened with; another value is 409 GEOFENCE_STALE).",
+        "operationId": "site-geofences-update",
+        "parameters": [
+          {
+            "description": "Geofence id: ^GF-[A-Z0-9-]+$.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Geofence id: ^GF-[A-Z0-9-]+$.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceUpdatedOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Change a geofence",
+        "tags": [
+          "geofences"
+        ]
+      }
+    },
+    "/api/site/geofences/{id}/destination": {
+      "post": {
+        "operationId": "site-geofences-destination",
+        "parameters": [
+          {
+            "description": "Geofence id: ^GF-[A-Z0-9-]+$.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Geofence id: ^GF-[A-Z0-9-]+$.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Rebuild the destination box of a work area from the road that enters it",
+        "tags": [
+          "geofences"
         ]
       }
     },

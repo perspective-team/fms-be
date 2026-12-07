@@ -1,0 +1,14 @@
+# geofences-front-1 to -4 run in path order on one area. A front drawn around the seeded loading point LP05 (a road
+# enters it): it gets the stop point LP05 and its destination box from the road at once (GF-LZ-06, GF-DS-LZ-06), the box
+# is rebuilt from the road, the list shows both. -2 and -3 save the stop point (one save per case: the answer's
+# updatedAt is now() of each database), -4 deletes the front with its box, so the tables end as they began.
+name: geofences-front-1
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Front uji, type: loading, materialCode: COAL, geometry: { type: Polygon, coordinates: [[[116.839124, -0.629214], [116.840124, -0.629214], [116.840124, -0.628214], [116.839124, -0.628214], [116.839124, -0.629214]]] } }
+    expect_status: 201
+  - { method: POST, path: /api/site/geofences/GF-LZ-06/destination, expect_status: 200 }
+  - { method: GET, path: /api/site/geofences, expect_status: 200 }
+tables: [geofence, audit_log]

@@ -1,0 +1,3553 @@
+[
+ {
+  "label": "create empty",
+  "schema": "create",
+  "body": "{}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "create null",
+  "schema": "create",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "create array",
+  "schema": "create",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "create string",
+  "schema": "create",
+  "body": "\"x\"",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "create ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create ok multi",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]]}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        116.85,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.62
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        116.85,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.62
+       ]
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create ok all",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"speed_zone\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"speedLimitKmh\":30,\"materialCode\":\"OB\",\"loaderUnitId\":\"EX 01\",\"isActive\":false,\"shape\":{\"kind\":\"circle\",\"center\":[116.85,-0.62],\"radiusM\":50}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "speed_zone",
+   "speedLimitKmh": 30,
+   "materialCode": "OB",
+   "loaderUnitId": "EX 01",
+   "isActive": false,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "circle",
+    "center": [
+     116.85,
+     -0.62
+    ],
+    "radiusM": 50
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create name missing",
+  "schema": "create",
+  "body": "{\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "create name number",
+  "schema": "create",
+  "body": "{\"name\":5,\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "create name null",
+  "schema": "create",
+  "body": "{\"name\":null,\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "create name 2",
+  "schema": "create",
+  "body": "{\"name\":\" ab \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama minimal 3 huruf",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create name 3 ok",
+  "schema": "create",
+  "body": "{\"name\":\"abc\",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": true,
+  "audit": {
+   "name": "abc",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create name 80 ok",
+  "schema": "create",
+  "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": true,
+  "audit": {
+   "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create name 81",
+  "schema": "create",
+  "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Terlalu besar: diharapkan string memiliki <=80 karakter",
+  "en": "Too big: expected string to have <=80 characters"
+ },
+ {
+  "label": "create name emoji 3 ok",
+  "schema": "create",
+  "body": "{\"name\":\"😀😀😀\",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": true,
+  "audit": {
+   "name": "😀😀😀",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create name blank",
+  "schema": "create",
+  "body": "{\"name\":\"    \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama minimal 3 huruf",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create type missing",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (type)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"|\"destination\"",
+  "en": "Invalid option: expected one of \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"|\"destination\""
+ },
+ {
+  "label": "create type bad",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"x\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (type)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"|\"destination\"",
+  "en": "Invalid option: expected one of \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"|\"destination\""
+ },
+ {
+  "label": "create type null",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":null,\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (type)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"|\"destination\"",
+  "en": "Invalid option: expected one of \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"|\"destination\""
+ },
+ {
+  "label": "create type number",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":1,\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (type)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"|\"destination\"",
+  "en": "Invalid option: expected one of \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"|\"destination\""
+ },
+ {
+  "label": "create type destination no parent",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"destination\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (parentId)",
+  "id": "Kotak destination wajib punya area kerja",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create type destination ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"destination\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"parentId\":\"GF-LZ-01\"}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "destination",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": "GF-LZ-01"
+  }
+ },
+ {
+  "label": "create parent on loading",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"parentId\":\"GF-LZ-01\"}",
+  "ok": false,
+  "where": " (parentId)",
+  "id": "Kotak destination wajib punya area kerja",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create parent bad",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"destination\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"parentId\":\"gf-1\"}",
+  "ok": false,
+  "where": " (parentId)",
+  "id": "ID geofence tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create parent number",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"destination\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"parentId\":5}",
+  "ok": false,
+  "where": " (parentId)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "create parent null ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"parentId\":null}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create speed zone no limit",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"speed_zone\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Zona speed wajib punya batas speed",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create speed zone null limit",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"speed_zone\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"speedLimitKmh\":null}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Zona speed wajib punya batas speed",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create speed zone both refines",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"speed_zone\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"parentId\":\"GF-LZ-01\"}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Zona speed wajib punya batas speed",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create speed string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"speedLimitKmh\":\"30\"}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "create speed float",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"speedLimitKmh\":30.5}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan int, diterima number",
+  "en": "Invalid input: expected int, received undefined"
+ },
+ {
+  "label": "create speed 4",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"speedLimitKmh\":4}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=5",
+  "en": "Too small: expected number to be >=5"
+ },
+ {
+  "label": "create speed 81",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"speedLimitKmh\":81}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu besar: diharapkan number menjadi <=80",
+  "en": "Too big: expected number to be <=80"
+ },
+ {
+  "label": "create speed 5 ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"speedLimitKmh\":5}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": 5,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create speed 80 ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"speedLimitKmh\":80}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": 80,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create speed huge",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"speedLimitKmh\":1e+300}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu besar: diharapkan int menjadi <=9007199254740991",
+  "en": "Too big: expected int to be <=9007199254740991"
+ },
+ {
+  "label": "create speed 2^53",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"speedLimitKmh\":9007199254740992}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu besar: diharapkan int menjadi <=9007199254740991",
+  "en": "Too big: expected int to be <=9007199254740991"
+ },
+ {
+  "label": "create speed bool",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"speedLimitKmh\":true}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan number, diterima boolean",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "create material 20 ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"materialCode\":\"xxxxxxxxxxxxxxxxxxxx\"}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": "xxxxxxxxxxxxxxxxxxxx",
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create material 21",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"materialCode\":\"xxxxxxxxxxxxxxxxxxxxx\"}",
+  "ok": false,
+  "where": " (materialCode)",
+  "id": "Terlalu besar: diharapkan string memiliki <=20 karakter",
+  "en": "Too big: expected string to have <=20 characters"
+ },
+ {
+  "label": "create material number",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"materialCode\":5}",
+  "ok": false,
+  "where": " (materialCode)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "create material empty ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"materialCode\":\"\"}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": "",
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create material emoji 20 ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"materialCode\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create loader bad",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"loaderUnitId\":\"EX01\"}",
+  "ok": false,
+  "where": " (loaderUnitId)",
+  "id": "Excavator tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create loader number",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"loaderUnitId\":1}",
+  "ok": false,
+  "where": " (loaderUnitId)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "create loader dash ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"loaderUnitId\":\"EX-05\"}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": "EX-05",
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create loader lower",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"loaderUnitId\":\"ex 01\"}",
+  "ok": false,
+  "where": " (loaderUnitId)",
+  "id": "Excavator tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create loader null ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"loaderUnitId\":null}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create active string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"isActive\":\"true\"}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima string",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "create active null",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"isActive\":null}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima null",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "create geometry missing",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\"}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create geometry null",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":null}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create geometry string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":\"x\"}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create geometry array",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":[]}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create geometry empty object",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create geometry type bad",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Point\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create geometry type missing",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly coords missing",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\"}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly coords null",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":null}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly coords empty",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly two rings",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]],[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly ring string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[\"x\"]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly ring 3",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.0)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=4 item",
+  "en": "Too small: expected array to have >=4 items"
+ },
+ {
+  "label": "create poly ring 4 ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.85001,-0.62],[116.85002,-0.62],[116.85,-0.62]]]}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.85001,
+       -0.62
+      ],
+      [
+       116.85002,
+       -0.62
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create poly ring 201 ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.85001,-0.62],[116.85002,-0.62],[116.85002999999999,-0.62],[116.85003999999999,-0.62],[116.85005,-0.62],[116.85006,-0.62],[116.85006999999999,-0.62],[116.85007999999999,-0.62],[116.85009,-0.62],[116.8501,-0.62],[116.85011,-0.62],[116.85011999999999,-0.62],[116.85013,-0.62],[116.85014,-0.62],[116.85015,-0.62],[116.85015999999999,-0.62],[116.85016999999999,-0.62],[116.85018,-0.62],[116.85019,-0.62],[116.8502,-0.62],[116.85020999999999,-0.62],[116.85022,-0.62],[116.85023,-0.62],[116.85024,-0.62],[116.85024999999999,-0.62],[116.85025999999999,-0.62],[116.85027,-0.62],[116.85028,-0.62],[116.85029,-0.62],[116.85029999999999,-0.62],[116.85031,-0.62],[116.85032,-0.62],[116.85033,-0.62],[116.85033999999999,-0.62],[116.85034999999999,-0.62],[116.85036,-0.62],[116.85037,-0.62],[116.85038,-0.62],[116.85038999999999,-0.62],[116.8504,-0.62],[116.85041,-0.62],[116.85042,-0.62],[116.85042999999999,-0.62],[116.85043999999999,-0.62],[116.85045,-0.62],[116.85046,-0.62],[116.85047,-0.62],[116.85047999999999,-0.62],[116.85049,-0.62],[116.8505,-0.62],[116.85051,-0.62],[116.85051999999999,-0.62],[116.85052999999999,-0.62],[116.85054,-0.62],[116.85055,-0.62],[116.85055999999999,-0.62],[116.85056999999999,-0.62],[116.85058,-0.62],[116.85059,-0.62],[116.8506,-0.62],[116.85060999999999,-0.62],[116.85061999999999,-0.62],[116.85063,-0.62],[116.85064,-0.62],[116.85064999999999,-0.62],[116.85065999999999,-0.62],[116.85067,-0.62],[116.85068,-0.62],[116.85069,-0.62],[116.85069999999999,-0.62],[116.85070999999999,-0.62],[116.85072,-0.62],[116.85073,-0.62],[116.85073999999999,-0.62],[116.85074999999999,-0.62],[116.85076,-0.62],[116.85077,-0.62],[116.85078,-0.62],[116.85078999999999,-0.62],[116.85079999999999,-0.62],[116.85081,-0.62],[116.85082,-0.62],[116.85082999999999,-0.62],[116.85083999999999,-0.62],[116.85085,-0.62],[116.85086,-0.62],[116.85087,-0.62],[116.85087999999999,-0.62],[116.85088999999999,-0.62],[116.8509,-0.62],[116.85091,-0.62],[116.85091999999999,-0.62],[116.85092999999999,-0.62],[116.85094,-0.62],[116.85095,-0.62],[116.85096,-0.62],[116.85096999999999,-0.62],[116.85097999999999,-0.62],[116.85099,-0.62],[116.851,-0.62],[116.85100999999999,-0.62],[116.85101999999999,-0.62],[116.85103,-0.62],[116.85104,-0.62],[116.85105,-0.62],[116.85105999999999,-0.62],[116.85106999999999,-0.62],[116.85108,-0.62],[116.85109,-0.62],[116.85109999999999,-0.62],[116.85110999999999,-0.62],[116.85112,-0.62],[116.85113,-0.62],[116.85114,-0.62],[116.85114999999999,-0.62],[116.85116,-0.62],[116.85117,-0.62],[116.85118,-0.62],[116.85118999999999,-0.62],[116.85119999999999,-0.62],[116.85121,-0.62],[116.85122,-0.62],[116.85123,-0.62],[116.85123999999999,-0.62],[116.85125,-0.62],[116.85126,-0.62],[116.85127,-0.62],[116.85127999999999,-0.62],[116.85128999999999,-0.62],[116.8513,-0.62],[116.85131,-0.62],[116.85132,-0.62],[116.85132999999999,-0.62],[116.85134,-0.62],[116.85135,-0.62],[116.85136,-0.62],[116.85136999999999,-0.62],[116.85137999999999,-0.62],[116.85139,-0.62],[116.8514,-0.62],[116.85141,-0.62],[116.85141999999999,-0.62],[116.85143,-0.62],[116.85144,-0.62],[116.85145,-0.62],[116.85145999999999,-0.62],[116.85146999999999,-0.62],[116.85148,-0.62],[116.85149,-0.62],[116.85149999999999,-0.62],[116.85150999999999,-0.62],[116.85152,-0.62],[116.85153,-0.62],[116.85154,-0.62],[116.85154999999999,-0.62],[116.85155999999999,-0.62],[116.85157,-0.62],[116.85158,-0.62],[116.85158999999999,-0.62],[116.85159999999999,-0.62],[116.85161,-0.62],[116.85162,-0.62],[116.85163,-0.62],[116.85163999999999,-0.62],[116.85164999999999,-0.62],[116.85166,-0.62],[116.85167,-0.62],[116.85167999999999,-0.62],[116.85168999999999,-0.62],[116.8517,-0.62],[116.85171,-0.62],[116.85172,-0.62],[116.85172999999999,-0.62],[116.85173999999999,-0.62],[116.85175,-0.62],[116.85176,-0.62],[116.85176999999999,-0.62],[116.85177999999999,-0.62],[116.85179,-0.62],[116.8518,-0.62],[116.85181,-0.62],[116.85181999999999,-0.62],[116.85182999999999,-0.62],[116.85184,-0.62],[116.85185,-0.62],[116.85185999999999,-0.62],[116.85186999999999,-0.62],[116.85188,-0.62],[116.85189,-0.62],[116.8519,-0.62],[116.85190999999999,-0.62],[116.85191999999999,-0.62],[116.85193,-0.62],[116.85194,-0.62],[116.85194999999999,-0.62],[116.85195999999999,-0.62],[116.85197,-0.62],[116.85198,-0.62],[116.85199,-0.62],[116.85,-0.62]]]}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.85001,
+       -0.62
+      ],
+      [
+       116.85002,
+       -0.62
+      ],
+      [
+       116.85002999999999,
+       -0.62
+      ],
+      [
+       116.85003999999999,
+       -0.62
+      ],
+      [
+       116.85005,
+       -0.62
+      ],
+      [
+       116.85006,
+       -0.62
+      ],
+      [
+       116.85006999999999,
+       -0.62
+      ],
+      [
+       116.85007999999999,
+       -0.62
+      ],
+      [
+       116.85009,
+       -0.62
+      ],
+      [
+       116.8501,
+       -0.62
+      ],
+      [
+       116.85011,
+       -0.62
+      ],
+      [
+       116.85011999999999,
+       -0.62
+      ],
+      [
+       116.85013,
+       -0.62
+      ],
+      [
+       116.85014,
+       -0.62
+      ],
+      [
+       116.85015,
+       -0.62
+      ],
+      [
+       116.85015999999999,
+       -0.62
+      ],
+      [
+       116.85016999999999,
+       -0.62
+      ],
+      [
+       116.85018,
+       -0.62
+      ],
+      [
+       116.85019,
+       -0.62
+      ],
+      [
+       116.8502,
+       -0.62
+      ],
+      [
+       116.85020999999999,
+       -0.62
+      ],
+      [
+       116.85022,
+       -0.62
+      ],
+      [
+       116.85023,
+       -0.62
+      ],
+      [
+       116.85024,
+       -0.62
+      ],
+      [
+       116.85024999999999,
+       -0.62
+      ],
+      [
+       116.85025999999999,
+       -0.62
+      ],
+      [
+       116.85027,
+       -0.62
+      ],
+      [
+       116.85028,
+       -0.62
+      ],
+      [
+       116.85029,
+       -0.62
+      ],
+      [
+       116.85029999999999,
+       -0.62
+      ],
+      [
+       116.85031,
+       -0.62
+      ],
+      [
+       116.85032,
+       -0.62
+      ],
+      [
+       116.85033,
+       -0.62
+      ],
+      [
+       116.85033999999999,
+       -0.62
+      ],
+      [
+       116.85034999999999,
+       -0.62
+      ],
+      [
+       116.85036,
+       -0.62
+      ],
+      [
+       116.85037,
+       -0.62
+      ],
+      [
+       116.85038,
+       -0.62
+      ],
+      [
+       116.85038999999999,
+       -0.62
+      ],
+      [
+       116.8504,
+       -0.62
+      ],
+      [
+       116.85041,
+       -0.62
+      ],
+      [
+       116.85042,
+       -0.62
+      ],
+      [
+       116.85042999999999,
+       -0.62
+      ],
+      [
+       116.85043999999999,
+       -0.62
+      ],
+      [
+       116.85045,
+       -0.62
+      ],
+      [
+       116.85046,
+       -0.62
+      ],
+      [
+       116.85047,
+       -0.62
+      ],
+      [
+       116.85047999999999,
+       -0.62
+      ],
+      [
+       116.85049,
+       -0.62
+      ],
+      [
+       116.8505,
+       -0.62
+      ],
+      [
+       116.85051,
+       -0.62
+      ],
+      [
+       116.85051999999999,
+       -0.62
+      ],
+      [
+       116.85052999999999,
+       -0.62
+      ],
+      [
+       116.85054,
+       -0.62
+      ],
+      [
+       116.85055,
+       -0.62
+      ],
+      [
+       116.85055999999999,
+       -0.62
+      ],
+      [
+       116.85056999999999,
+       -0.62
+      ],
+      [
+       116.85058,
+       -0.62
+      ],
+      [
+       116.85059,
+       -0.62
+      ],
+      [
+       116.8506,
+       -0.62
+      ],
+      [
+       116.85060999999999,
+       -0.62
+      ],
+      [
+       116.85061999999999,
+       -0.62
+      ],
+      [
+       116.85063,
+       -0.62
+      ],
+      [
+       116.85064,
+       -0.62
+      ],
+      [
+       116.85064999999999,
+       -0.62
+      ],
+      [
+       116.85065999999999,
+       -0.62
+      ],
+      [
+       116.85067,
+       -0.62
+      ],
+      [
+       116.85068,
+       -0.62
+      ],
+      [
+       116.85069,
+       -0.62
+      ],
+      [
+       116.85069999999999,
+       -0.62
+      ],
+      [
+       116.85070999999999,
+       -0.62
+      ],
+      [
+       116.85072,
+       -0.62
+      ],
+      [
+       116.85073,
+       -0.62
+      ],
+      [
+       116.85073999999999,
+       -0.62
+      ],
+      [
+       116.85074999999999,
+       -0.62
+      ],
+      [
+       116.85076,
+       -0.62
+      ],
+      [
+       116.85077,
+       -0.62
+      ],
+      [
+       116.85078,
+       -0.62
+      ],
+      [
+       116.85078999999999,
+       -0.62
+      ],
+      [
+       116.85079999999999,
+       -0.62
+      ],
+      [
+       116.85081,
+       -0.62
+      ],
+      [
+       116.85082,
+       -0.62
+      ],
+      [
+       116.85082999999999,
+       -0.62
+      ],
+      [
+       116.85083999999999,
+       -0.62
+      ],
+      [
+       116.85085,
+       -0.62
+      ],
+      [
+       116.85086,
+       -0.62
+      ],
+      [
+       116.85087,
+       -0.62
+      ],
+      [
+       116.85087999999999,
+       -0.62
+      ],
+      [
+       116.85088999999999,
+       -0.62
+      ],
+      [
+       116.8509,
+       -0.62
+      ],
+      [
+       116.85091,
+       -0.62
+      ],
+      [
+       116.85091999999999,
+       -0.62
+      ],
+      [
+       116.85092999999999,
+       -0.62
+      ],
+      [
+       116.85094,
+       -0.62
+      ],
+      [
+       116.85095,
+       -0.62
+      ],
+      [
+       116.85096,
+       -0.62
+      ],
+      [
+       116.85096999999999,
+       -0.62
+      ],
+      [
+       116.85097999999999,
+       -0.62
+      ],
+      [
+       116.85099,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.85100999999999,
+       -0.62
+      ],
+      [
+       116.85101999999999,
+       -0.62
+      ],
+      [
+       116.85103,
+       -0.62
+      ],
+      [
+       116.85104,
+       -0.62
+      ],
+      [
+       116.85105,
+       -0.62
+      ],
+      [
+       116.85105999999999,
+       -0.62
+      ],
+      [
+       116.85106999999999,
+       -0.62
+      ],
+      [
+       116.85108,
+       -0.62
+      ],
+      [
+       116.85109,
+       -0.62
+      ],
+      [
+       116.85109999999999,
+       -0.62
+      ],
+      [
+       116.85110999999999,
+       -0.62
+      ],
+      [
+       116.85112,
+       -0.62
+      ],
+      [
+       116.85113,
+       -0.62
+      ],
+      [
+       116.85114,
+       -0.62
+      ],
+      [
+       116.85114999999999,
+       -0.62
+      ],
+      [
+       116.85116,
+       -0.62
+      ],
+      [
+       116.85117,
+       -0.62
+      ],
+      [
+       116.85118,
+       -0.62
+      ],
+      [
+       116.85118999999999,
+       -0.62
+      ],
+      [
+       116.85119999999999,
+       -0.62
+      ],
+      [
+       116.85121,
+       -0.62
+      ],
+      [
+       116.85122,
+       -0.62
+      ],
+      [
+       116.85123,
+       -0.62
+      ],
+      [
+       116.85123999999999,
+       -0.62
+      ],
+      [
+       116.85125,
+       -0.62
+      ],
+      [
+       116.85126,
+       -0.62
+      ],
+      [
+       116.85127,
+       -0.62
+      ],
+      [
+       116.85127999999999,
+       -0.62
+      ],
+      [
+       116.85128999999999,
+       -0.62
+      ],
+      [
+       116.8513,
+       -0.62
+      ],
+      [
+       116.85131,
+       -0.62
+      ],
+      [
+       116.85132,
+       -0.62
+      ],
+      [
+       116.85132999999999,
+       -0.62
+      ],
+      [
+       116.85134,
+       -0.62
+      ],
+      [
+       116.85135,
+       -0.62
+      ],
+      [
+       116.85136,
+       -0.62
+      ],
+      [
+       116.85136999999999,
+       -0.62
+      ],
+      [
+       116.85137999999999,
+       -0.62
+      ],
+      [
+       116.85139,
+       -0.62
+      ],
+      [
+       116.8514,
+       -0.62
+      ],
+      [
+       116.85141,
+       -0.62
+      ],
+      [
+       116.85141999999999,
+       -0.62
+      ],
+      [
+       116.85143,
+       -0.62
+      ],
+      [
+       116.85144,
+       -0.62
+      ],
+      [
+       116.85145,
+       -0.62
+      ],
+      [
+       116.85145999999999,
+       -0.62
+      ],
+      [
+       116.85146999999999,
+       -0.62
+      ],
+      [
+       116.85148,
+       -0.62
+      ],
+      [
+       116.85149,
+       -0.62
+      ],
+      [
+       116.85149999999999,
+       -0.62
+      ],
+      [
+       116.85150999999999,
+       -0.62
+      ],
+      [
+       116.85152,
+       -0.62
+      ],
+      [
+       116.85153,
+       -0.62
+      ],
+      [
+       116.85154,
+       -0.62
+      ],
+      [
+       116.85154999999999,
+       -0.62
+      ],
+      [
+       116.85155999999999,
+       -0.62
+      ],
+      [
+       116.85157,
+       -0.62
+      ],
+      [
+       116.85158,
+       -0.62
+      ],
+      [
+       116.85158999999999,
+       -0.62
+      ],
+      [
+       116.85159999999999,
+       -0.62
+      ],
+      [
+       116.85161,
+       -0.62
+      ],
+      [
+       116.85162,
+       -0.62
+      ],
+      [
+       116.85163,
+       -0.62
+      ],
+      [
+       116.85163999999999,
+       -0.62
+      ],
+      [
+       116.85164999999999,
+       -0.62
+      ],
+      [
+       116.85166,
+       -0.62
+      ],
+      [
+       116.85167,
+       -0.62
+      ],
+      [
+       116.85167999999999,
+       -0.62
+      ],
+      [
+       116.85168999999999,
+       -0.62
+      ],
+      [
+       116.8517,
+       -0.62
+      ],
+      [
+       116.85171,
+       -0.62
+      ],
+      [
+       116.85172,
+       -0.62
+      ],
+      [
+       116.85172999999999,
+       -0.62
+      ],
+      [
+       116.85173999999999,
+       -0.62
+      ],
+      [
+       116.85175,
+       -0.62
+      ],
+      [
+       116.85176,
+       -0.62
+      ],
+      [
+       116.85176999999999,
+       -0.62
+      ],
+      [
+       116.85177999999999,
+       -0.62
+      ],
+      [
+       116.85179,
+       -0.62
+      ],
+      [
+       116.8518,
+       -0.62
+      ],
+      [
+       116.85181,
+       -0.62
+      ],
+      [
+       116.85181999999999,
+       -0.62
+      ],
+      [
+       116.85182999999999,
+       -0.62
+      ],
+      [
+       116.85184,
+       -0.62
+      ],
+      [
+       116.85185,
+       -0.62
+      ],
+      [
+       116.85185999999999,
+       -0.62
+      ],
+      [
+       116.85186999999999,
+       -0.62
+      ],
+      [
+       116.85188,
+       -0.62
+      ],
+      [
+       116.85189,
+       -0.62
+      ],
+      [
+       116.8519,
+       -0.62
+      ],
+      [
+       116.85190999999999,
+       -0.62
+      ],
+      [
+       116.85191999999999,
+       -0.62
+      ],
+      [
+       116.85193,
+       -0.62
+      ],
+      [
+       116.85194,
+       -0.62
+      ],
+      [
+       116.85194999999999,
+       -0.62
+      ],
+      [
+       116.85195999999999,
+       -0.62
+      ],
+      [
+       116.85197,
+       -0.62
+      ],
+      [
+       116.85198,
+       -0.62
+      ],
+      [
+       116.85199,
+       -0.62
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create poly ring 202",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.85001,-0.62],[116.85002,-0.62],[116.85002999999999,-0.62],[116.85003999999999,-0.62],[116.85005,-0.62],[116.85006,-0.62],[116.85006999999999,-0.62],[116.85007999999999,-0.62],[116.85009,-0.62],[116.8501,-0.62],[116.85011,-0.62],[116.85011999999999,-0.62],[116.85013,-0.62],[116.85014,-0.62],[116.85015,-0.62],[116.85015999999999,-0.62],[116.85016999999999,-0.62],[116.85018,-0.62],[116.85019,-0.62],[116.8502,-0.62],[116.85020999999999,-0.62],[116.85022,-0.62],[116.85023,-0.62],[116.85024,-0.62],[116.85024999999999,-0.62],[116.85025999999999,-0.62],[116.85027,-0.62],[116.85028,-0.62],[116.85029,-0.62],[116.85029999999999,-0.62],[116.85031,-0.62],[116.85032,-0.62],[116.85033,-0.62],[116.85033999999999,-0.62],[116.85034999999999,-0.62],[116.85036,-0.62],[116.85037,-0.62],[116.85038,-0.62],[116.85038999999999,-0.62],[116.8504,-0.62],[116.85041,-0.62],[116.85042,-0.62],[116.85042999999999,-0.62],[116.85043999999999,-0.62],[116.85045,-0.62],[116.85046,-0.62],[116.85047,-0.62],[116.85047999999999,-0.62],[116.85049,-0.62],[116.8505,-0.62],[116.85051,-0.62],[116.85051999999999,-0.62],[116.85052999999999,-0.62],[116.85054,-0.62],[116.85055,-0.62],[116.85055999999999,-0.62],[116.85056999999999,-0.62],[116.85058,-0.62],[116.85059,-0.62],[116.8506,-0.62],[116.85060999999999,-0.62],[116.85061999999999,-0.62],[116.85063,-0.62],[116.85064,-0.62],[116.85064999999999,-0.62],[116.85065999999999,-0.62],[116.85067,-0.62],[116.85068,-0.62],[116.85069,-0.62],[116.85069999999999,-0.62],[116.85070999999999,-0.62],[116.85072,-0.62],[116.85073,-0.62],[116.85073999999999,-0.62],[116.85074999999999,-0.62],[116.85076,-0.62],[116.85077,-0.62],[116.85078,-0.62],[116.85078999999999,-0.62],[116.85079999999999,-0.62],[116.85081,-0.62],[116.85082,-0.62],[116.85082999999999,-0.62],[116.85083999999999,-0.62],[116.85085,-0.62],[116.85086,-0.62],[116.85087,-0.62],[116.85087999999999,-0.62],[116.85088999999999,-0.62],[116.8509,-0.62],[116.85091,-0.62],[116.85091999999999,-0.62],[116.85092999999999,-0.62],[116.85094,-0.62],[116.85095,-0.62],[116.85096,-0.62],[116.85096999999999,-0.62],[116.85097999999999,-0.62],[116.85099,-0.62],[116.851,-0.62],[116.85100999999999,-0.62],[116.85101999999999,-0.62],[116.85103,-0.62],[116.85104,-0.62],[116.85105,-0.62],[116.85105999999999,-0.62],[116.85106999999999,-0.62],[116.85108,-0.62],[116.85109,-0.62],[116.85109999999999,-0.62],[116.85110999999999,-0.62],[116.85112,-0.62],[116.85113,-0.62],[116.85114,-0.62],[116.85114999999999,-0.62],[116.85116,-0.62],[116.85117,-0.62],[116.85118,-0.62],[116.85118999999999,-0.62],[116.85119999999999,-0.62],[116.85121,-0.62],[116.85122,-0.62],[116.85123,-0.62],[116.85123999999999,-0.62],[116.85125,-0.62],[116.85126,-0.62],[116.85127,-0.62],[116.85127999999999,-0.62],[116.85128999999999,-0.62],[116.8513,-0.62],[116.85131,-0.62],[116.85132,-0.62],[116.85132999999999,-0.62],[116.85134,-0.62],[116.85135,-0.62],[116.85136,-0.62],[116.85136999999999,-0.62],[116.85137999999999,-0.62],[116.85139,-0.62],[116.8514,-0.62],[116.85141,-0.62],[116.85141999999999,-0.62],[116.85143,-0.62],[116.85144,-0.62],[116.85145,-0.62],[116.85145999999999,-0.62],[116.85146999999999,-0.62],[116.85148,-0.62],[116.85149,-0.62],[116.85149999999999,-0.62],[116.85150999999999,-0.62],[116.85152,-0.62],[116.85153,-0.62],[116.85154,-0.62],[116.85154999999999,-0.62],[116.85155999999999,-0.62],[116.85157,-0.62],[116.85158,-0.62],[116.85158999999999,-0.62],[116.85159999999999,-0.62],[116.85161,-0.62],[116.85162,-0.62],[116.85163,-0.62],[116.85163999999999,-0.62],[116.85164999999999,-0.62],[116.85166,-0.62],[116.85167,-0.62],[116.85167999999999,-0.62],[116.85168999999999,-0.62],[116.8517,-0.62],[116.85171,-0.62],[116.85172,-0.62],[116.85172999999999,-0.62],[116.85173999999999,-0.62],[116.85175,-0.62],[116.85176,-0.62],[116.85176999999999,-0.62],[116.85177999999999,-0.62],[116.85179,-0.62],[116.8518,-0.62],[116.85181,-0.62],[116.85181999999999,-0.62],[116.85182999999999,-0.62],[116.85184,-0.62],[116.85185,-0.62],[116.85185999999999,-0.62],[116.85186999999999,-0.62],[116.85188,-0.62],[116.85189,-0.62],[116.8519,-0.62],[116.85190999999999,-0.62],[116.85191999999999,-0.62],[116.85193,-0.62],[116.85194,-0.62],[116.85194999999999,-0.62],[116.85195999999999,-0.62],[116.85197,-0.62],[116.85198,-0.62],[116.85199,-0.62],[116.85199999999999,-0.62],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly ring open",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.852,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.0)",
+  "id": "Polygon belum tertutup. Tutup bentuk dengan klik titik pertama",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create poly ring open 3",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621]]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.0)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=4 item",
+  "en": "Too small: expected array to have >=4 items"
+ },
+ {
+  "label": "create poly ring empty",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.0)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=4 item",
+  "en": "Too small: expected array to have >=4 items"
+ },
+ {
+  "label": "create poly point string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],\"x\",[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly point short",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.85],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly point long",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.85,-0.62,1],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly lon low",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.8,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.0.1.0)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
+  "en": "Too small: expected number to be >=116.81"
+ },
+ {
+  "label": "create poly lat high",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.85,-0.5],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.0.2.1)",
+  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
+  "en": "Too big: expected number to be <=-0.59"
+ },
+ {
+  "label": "create poly lon string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[\"116.85\",-0.62],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly first lon low",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.8,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.0.0.0)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
+  "en": "Too small: expected number to be >=116.81"
+ },
+ {
+  "label": "create poly lon low and open",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.8,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621]]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.0.0.0)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
+  "en": "Too small: expected number to be >=116.81"
+ },
+ {
+  "label": "create poly 3 and bad point",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.8,-0.62],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.0.1.0)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
+  "en": "Too small: expected number to be >=116.81"
+ },
+ {
+  "label": "create multi coords empty",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[]}}",
+  "ok": false,
+  "where": " (geometry.coordinates)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=1 item",
+  "en": "Too small: expected array to have >=1 items"
+ },
+ {
+  "label": "create multi 8 ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]]}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        116.85,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.62
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        116.85,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.62
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        116.85,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.62
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        116.85,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.62
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        116.85,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.62
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        116.85,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.62
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        116.85,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.62
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        116.85,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.62
+       ]
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create multi 9",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create multi polygon string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[\"x\"]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create multi ring bad",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.8,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.1.0.1.0)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
+  "en": "Too small: expected number to be >=116.81"
+ },
+ {
+  "label": "create multi ring open",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.852,-0.62]]]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.0.0)",
+  "id": "Polygon belum tertutup. Tutup bentuk dengan klik titik pertama",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create multi with polygon coords",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create polygon with multi coords",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create geometry extra key ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],\"bbox\":[1]}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create shape null",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":null}",
+  "ok": false,
+  "where": " (shape)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create shape string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":\"x\"}",
+  "ok": false,
+  "where": " (shape)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create shape empty",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":{}}",
+  "ok": false,
+  "where": " (shape)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create shape kind bad",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":{\"kind\":\"x\"}}",
+  "ok": false,
+  "where": " (shape)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create shape polygon ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":{\"kind\":\"polygon\"}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create shape circle ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":{\"kind\":\"circle\",\"center\":[116.85,-0.62],\"radiusM\":50}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "circle",
+    "center": [
+     116.85,
+     -0.62
+    ],
+    "radiusM": 50
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create shape circle no center",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":{\"kind\":\"circle\",\"radiusM\":50}}",
+  "ok": false,
+  "where": " (shape)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create shape circle center bad",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":{\"kind\":\"circle\",\"center\":[116.8,-0.62],\"radiusM\":50}}",
+  "ok": false,
+  "where": " (shape.center.0)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
+  "en": "Too small: expected number to be >=116.81"
+ },
+ {
+  "label": "create shape circle radius 9",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":{\"kind\":\"circle\",\"center\":[116.85,-0.62],\"radiusM\":9}}",
+  "ok": false,
+  "where": " (shape.radiusM)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=10",
+  "en": "Too small: expected number to be >=10"
+ },
+ {
+  "label": "create shape circle radius 2001",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":{\"kind\":\"circle\",\"center\":[116.85,-0.62],\"radiusM\":2001}}",
+  "ok": false,
+  "where": " (shape.radiusM)",
+  "id": "Terlalu besar: diharapkan number menjadi <=2000",
+  "en": "Too big: expected number to be <=2000"
+ },
+ {
+  "label": "create shape circle radius string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":{\"kind\":\"circle\",\"center\":[116.85,-0.62],\"radiusM\":\"50\"}}",
+  "ok": false,
+  "where": " (shape)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create shape circle radius float ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":{\"kind\":\"circle\",\"center\":[116.85,-0.62],\"radiusM\":10.5}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "circle",
+    "center": [
+     116.85,
+     -0.62
+    ],
+    "radiusM": 10.5
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create shape polygon extra ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":{\"kind\":\"polygon\",\"center\":1}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create two bad name first",
+  "schema": "create",
+  "body": "{\"name\":\"\",\"type\":\"x\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama minimal 3 huruf",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create bad type and geometry",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"x\",\"geometry\":null}",
+  "ok": false,
+  "where": " (type)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"|\"destination\"",
+  "en": "Invalid option: expected one of \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"|\"destination\""
+ },
+ {
+  "label": "create speed infinity",
+  "schema": "create",
+  "body": "{\"name\":\"Area\",\"type\":\"loading\",\"speedLimitKmh\":1e999,\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "create lon infinity",
+  "schema": "create",
+  "body": "{\"name\":\"Area\",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[1e999,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create radius infinity",
+  "schema": "create",
+  "body": "{\"name\":\"Area\",\"type\":\"loading\",\"shape\":{\"kind\":\"circle\",\"center\":[116.85,-0.62],\"radiusM\":1e999},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (shape)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create unknown key ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"foo\":1,\"nodeId\":\"X\"}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "isActive": true,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "update empty",
+  "schema": "update",
+  "body": "{}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update null",
+  "schema": "update",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "update array",
+  "schema": "update",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "update unknown only",
+  "schema": "update",
+  "body": "{\"foo\":1}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update expect only",
+  "schema": "update",
+  "body": "{\"expectUpdatedAt\":\"2026-01-01T00:00:00.000Z\"}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update confirm only",
+  "schema": "update",
+  "body": "{\"confirmRouteChange\":true}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update expect and confirm",
+  "schema": "update",
+  "body": "{\"expectUpdatedAt\":\"2026-01-01T00:00:00Z\",\"confirmRouteChange\":false}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update name ok",
+  "schema": "update",
+  "body": "{\"name\":\" Baru \"}",
+  "ok": true,
+  "audit": {
+   "name": "Baru"
+  }
+ },
+ {
+  "label": "update name short",
+  "schema": "update",
+  "body": "{\"name\":\"ab\"}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama minimal 3 huruf",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update name null",
+  "schema": "update",
+  "body": "{\"name\":null}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "update type ok",
+  "schema": "update",
+  "body": "{\"type\":\"restricted\"}",
+  "ok": true,
+  "audit": {
+   "type": "restricted"
+  }
+ },
+ {
+  "label": "update type destination",
+  "schema": "update",
+  "body": "{\"type\":\"destination\"}",
+  "ok": false,
+  "where": " (type)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"",
+  "en": "Invalid option: expected one of \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\""
+ },
+ {
+  "label": "update type bad",
+  "schema": "update",
+  "body": "{\"type\":\"x\"}",
+  "ok": false,
+  "where": " (type)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"",
+  "en": "Invalid option: expected one of \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\""
+ },
+ {
+  "label": "update type null",
+  "schema": "update",
+  "body": "{\"type\":null}",
+  "ok": false,
+  "where": " (type)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"",
+  "en": "Invalid option: expected one of \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\""
+ },
+ {
+  "label": "update speed null ok",
+  "schema": "update",
+  "body": "{\"speedLimitKmh\":null}",
+  "ok": true,
+  "audit": {
+   "speedLimitKmh": null
+  }
+ },
+ {
+  "label": "update speed 4",
+  "schema": "update",
+  "body": "{\"speedLimitKmh\":4}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Terlalu kecil: diharapkan number menjadi >=5",
+  "en": "Too small: expected number to be >=5"
+ },
+ {
+  "label": "update speed ok",
+  "schema": "update",
+  "body": "{\"speedLimitKmh\":40}",
+  "ok": true,
+  "audit": {
+   "speedLimitKmh": 40
+  }
+ },
+ {
+  "label": "update material null ok",
+  "schema": "update",
+  "body": "{\"materialCode\":null}",
+  "ok": true,
+  "audit": {
+   "materialCode": null
+  }
+ },
+ {
+  "label": "update material long",
+  "schema": "update",
+  "body": "{\"materialCode\":\"xxxxxxxxxxxxxxxxxxxxx\"}",
+  "ok": false,
+  "where": " (materialCode)",
+  "id": "Terlalu besar: diharapkan string memiliki <=20 karakter",
+  "en": "Too big: expected string to have <=20 characters"
+ },
+ {
+  "label": "update loader null ok",
+  "schema": "update",
+  "body": "{\"loaderUnitId\":null}",
+  "ok": true,
+  "audit": {
+   "loaderUnitId": null
+  }
+ },
+ {
+  "label": "update loader bad",
+  "schema": "update",
+  "body": "{\"loaderUnitId\":\"x\"}",
+  "ok": false,
+  "where": " (loaderUnitId)",
+  "id": "Excavator tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update active ok",
+  "schema": "update",
+  "body": "{\"isActive\":false}",
+  "ok": true,
+  "audit": {
+   "isActive": false
+  }
+ },
+ {
+  "label": "update active null",
+  "schema": "update",
+  "body": "{\"isActive\":null}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima null",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "update geometry ok",
+  "schema": "update",
+  "body": "{\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": true,
+  "audit": {
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "label": "update geometry null",
+  "schema": "update",
+  "body": "{\"geometry\":null}",
+  "ok": false,
+  "where": " (geometry)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "update geometry bad",
+  "schema": "update",
+  "body": "{\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621]]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.0)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=4 item",
+  "en": "Too small: expected array to have >=4 items"
+ },
+ {
+  "label": "update shape ok",
+  "schema": "update",
+  "body": "{\"shape\":{\"kind\":\"circle\",\"center\":[116.85,-0.62],\"radiusM\":50}}",
+  "ok": true,
+  "audit": {
+   "shape": {
+    "kind": "circle",
+    "center": [
+     116.85,
+     -0.62
+    ],
+    "radiusM": 50
+   }
+  }
+ },
+ {
+  "label": "update shape null",
+  "schema": "update",
+  "body": "{\"shape\":null}",
+  "ok": false,
+  "where": " (shape)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "update shape bad",
+  "schema": "update",
+  "body": "{\"shape\":{\"kind\":\"circle\"}}",
+  "ok": false,
+  "where": " (shape)",
+  "id": "Input tidak valid",
+  "en": "Invalid input"
+ },
+ {
+  "label": "update node ok",
+  "schema": "update",
+  "body": "{\"nodeId\":\"DT_IN\"}",
+  "ok": true,
+  "audit": {
+   "nodeId": "DT_IN"
+  }
+ },
+ {
+  "label": "update node null ok",
+  "schema": "update",
+  "body": "{\"nodeId\":null}",
+  "ok": true,
+  "audit": {
+   "nodeId": null
+  }
+ },
+ {
+  "label": "update node lower",
+  "schema": "update",
+  "body": "{\"nodeId\":\"dt in\"}",
+  "ok": false,
+  "where": " (nodeId)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update node short",
+  "schema": "update",
+  "body": "{\"nodeId\":\"A\"}",
+  "ok": false,
+  "where": " (nodeId)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update node 12 ok",
+  "schema": "update",
+  "body": "{\"nodeId\":\"AAAAAAAAAAAA\"}",
+  "ok": true,
+  "audit": {
+   "nodeId": "AAAAAAAAAAAA"
+  }
+ },
+ {
+  "label": "update node 13",
+  "schema": "update",
+  "body": "{\"nodeId\":\"AAAAAAAAAAAAA\"}",
+  "ok": false,
+  "where": " (nodeId)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update node number",
+  "schema": "update",
+  "body": "{\"nodeId\":5}",
+  "ok": false,
+  "where": " (nodeId)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "update node dash",
+  "schema": "update",
+  "body": "{\"nodeId\":\"N-001\"}",
+  "ok": false,
+  "where": " (nodeId)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update confirm string",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"confirmRouteChange\":\"yes\"}",
+  "ok": false,
+  "where": " (confirmRouteChange)",
+  "id": "Input tidak valid: diharapkan boolean, diterima string",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "update confirm null",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"confirmRouteChange\":null}",
+  "ok": false,
+  "where": " (confirmRouteChange)",
+  "id": "Input tidak valid: diharapkan boolean, diterima null",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "update expect bad",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"kemarin\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "update expect null",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":null}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "update expect no offset",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2026-01-01T00:00:00\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "update expect offset ok",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2026-01-01T08:00:00+08:00\"}",
+  "ok": true,
+  "audit": {
+   "name": "Abc",
+   "expectUpdatedAt": "2026-01-01T08:00:00+08:00"
+  }
+ },
+ {
+  "label": "update expect offset compact",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2026-01-01T08:00:00+0800\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "update expect offset hours",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2026-01-01T08:00:00+08\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "update expect micro ok",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2026-01-01T00:00:00.123456Z\"}",
+  "ok": true,
+  "audit": {
+   "name": "Abc",
+   "expectUpdatedAt": "2026-01-01T00:00:00.123456Z"
+  }
+ },
+ {
+  "label": "update expect lower z",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2026-01-01t00:00:00z\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "update expect date only",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2026-01-01\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "update expect no seconds",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2026-01-01T00:00Z\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "update expect month 13",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2026-13-01T00:00:00Z\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "update expect feb 30",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2026-02-30T00:00:00Z\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "update expect feb 29 leap",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2024-02-29T00:00:00Z\"}",
+  "ok": true,
+  "audit": {
+   "name": "Abc",
+   "expectUpdatedAt": "2024-02-29T00:00:00Z"
+  }
+ },
+ {
+  "label": "update expect hour 24",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2026-01-01T24:00:00Z\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "update expect space",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"expectUpdatedAt\":\"2026-01-01 00:00:00Z\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "update expect only bad",
+  "schema": "update",
+  "body": "{\"expectUpdatedAt\":\"x\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "update two bad",
+  "schema": "update",
+  "body": "{\"name\":\"\",\"type\":\"x\"}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama minimal 3 huruf",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update bad then empty",
+  "schema": "update",
+  "body": "{\"type\":\"x\",\"foo\":1}",
+  "ok": false,
+  "where": " (type)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\"",
+  "en": "Invalid option: expected one of \"loading\"|\"dumping\"|\"checkpoint\"|\"speed_zone\"|\"restricted\"|\"facility\""
+ },
+ {
+  "label": "update parent ignored",
+  "schema": "update",
+  "body": "{\"parentId\":\"GF-LZ-01\"}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update speed infinity",
+  "schema": "update",
+  "body": "{\"speedLimitKmh\":1e999}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "update all ok",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"type\":\"dumping\",\"speedLimitKmh\":20,\"materialCode\":\"OB\",\"loaderUnitId\":\"EX 05\",\"isActive\":true,\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]]},\"shape\":{\"kind\":\"polygon\"},\"nodeId\":\"DP_T1\",\"confirmRouteChange\":true,\"expectUpdatedAt\":\"2026-01-01T00:00:00.000Z\"}",
+  "ok": true,
+  "audit": {
+   "name": "Abc",
+   "type": "dumping",
+   "speedLimitKmh": 20,
+   "materialCode": "OB",
+   "loaderUnitId": "EX 05",
+   "isActive": true,
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        116.85,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.62
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        116.85,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.62
+       ],
+       [
+        116.851,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.621
+       ],
+       [
+        116.85,
+        -0.62
+       ]
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "nodeId": "DP_T1",
+   "confirmRouteChange": true,
+   "expectUpdatedAt": "2026-01-01T00:00:00.000Z"
+  }
+ },
+ {
+  "label": "update undefined values ok",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\"}",
+  "ok": true,
+  "audit": {
+   "name": "Abc"
+  }
+ },
+ {
+  "label": "id \"GF-LZ-01\"",
+  "schema": "id",
+  "body": "GF-LZ-01",
+  "ok": true,
+  "audit": "GF-LZ-01"
+ },
+ {
+  "label": "id \"GF-DS-LZ-01\"",
+  "schema": "id",
+  "body": "GF-DS-LZ-01",
+  "ok": true,
+  "audit": "GF-DS-LZ-01"
+ },
+ {
+  "label": "id \"GF-\"",
+  "schema": "id",
+  "body": "GF-",
+  "ok": false,
+  "where": "",
+  "id": "ID geofence tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"GF-a\"",
+  "schema": "id",
+  "body": "GF-a",
+  "ok": false,
+  "where": "",
+  "id": "ID geofence tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"gf-LZ-01\"",
+  "schema": "id",
+  "body": "gf-LZ-01",
+  "ok": false,
+  "where": "",
+  "id": "ID geofence tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"GF-LZ_01\"",
+  "schema": "id",
+  "body": "GF-LZ_01",
+  "ok": false,
+  "where": "",
+  "id": "ID geofence tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"GF-LZ 01\"",
+  "schema": "id",
+  "body": "GF-LZ 01",
+  "ok": false,
+  "where": "",
+  "id": "ID geofence tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"\"",
+  "schema": "id",
+  "body": "",
+  "ok": false,
+  "where": "",
+  "id": "ID geofence tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"GF-LZ-01\\n\"",
+  "schema": "id",
+  "body": "GF-LZ-01\n",
+  "ok": false,
+  "where": "",
+  "id": "ID geofence tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"X-GF-1\"",
+  "schema": "id",
+  "body": "X-GF-1",
+  "ok": false,
+  "where": "",
+  "id": "ID geofence tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"GF--\"",
+  "schema": "id",
+  "body": "GF--",
+  "ok": true,
+  "audit": "GF--"
+ }
+]

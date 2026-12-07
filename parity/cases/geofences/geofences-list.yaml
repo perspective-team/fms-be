@@ -1,0 +1,5 @@
+# Every geofence of the seed (inactive ones too) with the editor properties, Cache-Control no-store.
+name: geofences-list
+role: dispatcher
+steps:
+  - { method: GET, path: /api/site/geofences, expect_status: 200 }
