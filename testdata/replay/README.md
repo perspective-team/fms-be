@@ -7,7 +7,8 @@ Each recording is two files, `<profile>-<date>-<shift>[-<N>h].{stream,interp}.nd
 `gzip -9 -n`, one JSON object per line. Everything runs in memory with `SimEngine` seed 42, `emitIntervalS` 2,
 random events and random weather off, `engine.advance(60)` per tick (the `apps/simulator/src/check.ts` loop).
 Files over 25 MB are not committed: they live in the GitHub release `replay-2026-12-03`, with a committed
-`<file>.sha256` (`shasum -a 256 -c` from this directory).
+`<file>.sha256` (`shasum -a 256 -c` from this directory). Since the 8 Dec re-record from `dev@09a6923` only
+`bka-2026-11-05-DS.interp.ndjson.gz` (27.9 MB) is over the limit; the bka stream and both wbn files are committed.
 Status: the release is not published yet (the repo is not pushed); the only copies are in Abel's local checkout.
 Once published: `gh release download replay-2026-12-03 -R perspective-team/fms-be -D testdata/replay`.
 The hash covers the gzip bytes, and Apple and GNU gzip can compress differently, so a re-record on Linux may fail

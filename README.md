@@ -109,7 +109,7 @@ tools/replay/record.sh /path/ke/perspective-fms bka
 tools/replay/record.sh /path/ke/perspective-fms wbn --hours 2
 ```
 
-Merekam satu shift simulasi dari repo lama (lewat `git archive dev`, repo lama tidak diubah, butuh Node 24) ke `testdata/replay/`. Rekaman ini kunci jawaban tes worker. Tiga file di atas 25 MB tidak masuk git; nanti diunduh dari GitHub release `replay-2026-12-03` (belum dipublikasikan), lalu cek dengan `shasum -a 256 -c <file>.sha256` di folder itu. Format: `testdata/replay/README.md`.
+Merekam satu shift simulasi dari repo lama (lewat `git archive dev`, repo lama tidak diubah, butuh Node 24) ke `testdata/replay/`. Rekaman ini kunci jawaban tes worker. File di atas 25 MB (sekarang hanya `bka-2026-11-05-DS.interp.ndjson.gz`) tidak masuk git; nanti diunduh dari GitHub release `replay-2026-12-03` (belum dipublikasikan), lalu cek dengan `shasum -a 256 -c <file>.sha256` di folder itu. Format: `testdata/replay/README.md`.
 
 ## Replay worker
 
