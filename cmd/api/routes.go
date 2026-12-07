@@ -92,6 +92,10 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	material.RegisterRoutes(api, material.NewHandler(material.NewAdminService(d.pool, d.rdb)), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyMaster))
 	master.RegisterRoutes(api, master.NewHandler(master.NewService(d.pool), master.NewAdminService(d.pool, d.rdb)), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyMaster))
 
+	// Site editor: roads and road points (any login reads, `site_editor` writes).
+	road.RegisterEditorRoutes(api, road.NewEditorHandler(road.NewEditorService(d.pool, d.rdb, d.roads)),
+		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeySiteEditor))
+
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())
 }

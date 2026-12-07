@@ -28,3 +28,20 @@ operator:
     reason: set to now() by a photo upload (PUT /api/operators/{id}/photo), the database wall clock at the moment of the call
   - column: pin_hash
     reason: bcrypt hash with a random salt, so two hashes of the same PIN never match (old bcryptjs, new x/crypto/bcrypt)
+# Task 21 (site editor: roads and road points). The rows the seed made at different moments in the two databases carry
+# different now() values too, so the columns are left out for the whole table.
+road_segment:
+  - column: created_at
+    reason: filled by now() when the row is made (the seed of each database, or the editor), the database wall clock
+  - column: updated_at
+    reason: filled by now() on create, update and split of a road, the database wall clock at the moment of the call
+road_node:
+  - column: created_at
+    reason: filled by now() when the row is made (the seed of each database, or the editor), the database wall clock
+  - column: updated_at
+    reason: filled by now() when the row is made or changed, the database wall clock at the moment of the call
+road_point:
+  - column: created_at
+    reason: filled by now() when a point is made (a manual STA, a sign), the database wall clock at the moment of the call
+  - column: updated_at
+    reason: filled by now() on create, update and when a split moves the point, the database wall clock

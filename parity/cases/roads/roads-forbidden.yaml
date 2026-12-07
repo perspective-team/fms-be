@@ -1,0 +1,16 @@
+# The safety role has no `site_editor` access: 403 on every write, with an id or a body that would be a 400, never the
+# 400. The two lists need a login only, so safety reads them.
+name: roads-forbidden
+role: safety
+steps:
+  - { method: GET, path: /api/site/roads, expect_status: 200 }
+  - { method: GET, path: /api/site/road-points, expect_status: 200 }
+  - { method: POST, path: /api/site/roads, body: {}, expect_status: 403 }
+  - { method: PATCH, path: /api/site/roads/E02, body: {}, expect_status: 403 }
+  - { method: PATCH, path: /api/site/roads/a_b, body: {}, expect_status: 403 }
+  - { method: DELETE, path: /api/site/roads/a_b, expect_status: 403 }
+  - { method: POST, path: /api/site/road-points, body: {}, expect_status: 403 }
+  - { method: PATCH, path: /api/site/road-points/STA-0001, body: {}, expect_status: 403 }
+  - { method: PATCH, path: /api/site/road-points/a_b, body: {}, expect_status: 403 }
+  - { method: DELETE, path: /api/site/road-points/a_b, expect_status: 403 }
+tables: [road_segment, road_node, road_point, audit_log]

@@ -1409,6 +1409,396 @@
         "additionalProperties": true,
         "type": "object"
       },
+      "EditorGeoDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "nodes": {
+            "$ref": "#/components/schemas/EditorNodeCollection"
+          },
+          "segments": {
+            "$ref": "#/components/schemas/SegmentCollection"
+          },
+          "signs": {
+            "$ref": "#/components/schemas/SignCollection"
+          },
+          "sta": {
+            "$ref": "#/components/schemas/EditorStaCollection"
+          }
+        },
+        "required": [
+          "segments",
+          "nodes",
+          "sta",
+          "signs"
+        ],
+        "type": "object"
+      },
+      "EditorGeoOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EditorGeoDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "EditorIDDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "EditorIDOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EditorIDDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "EditorNodeCollection": {
+        "additionalProperties": true,
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/EditorNodeFeature"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "features"
+        ],
+        "type": "object"
+      },
+      "EditorNodeFeature": {
+        "additionalProperties": true,
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/EditorPointGeometry"
+          },
+          "id": {
+            "type": "string"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/EditorNodeProps"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "geometry",
+          "properties"
+        ],
+        "type": "object"
+      },
+      "EditorNodeProps": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "source"
+        ],
+        "type": "object"
+      },
+      "EditorPointGeometry": {
+        "additionalProperties": true,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "type": "object"
+      },
+      "EditorRoadCreatedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fromNode": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "roadCode": {
+            "type": "string"
+          },
+          "split": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "toNode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "roadCode",
+          "fromNode",
+          "toNode",
+          "split"
+        ],
+        "type": "object"
+      },
+      "EditorRoadCreatedOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EditorRoadCreatedDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "EditorStaCollection": {
+        "additionalProperties": true,
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/EditorStaFeature"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "features"
+        ],
+        "type": "object"
+      },
+      "EditorStaCreatedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "offsetM": {
+            "format": "double",
+            "type": "number"
+          },
+          "segmentId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "segmentId",
+          "offsetM",
+          "label"
+        ],
+        "type": "object"
+      },
+      "EditorStaCreatedOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EditorStaCreatedDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "EditorStaFeature": {
+        "additionalProperties": true,
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/EditorPointGeometry"
+          },
+          "id": {
+            "type": "string"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/EditorStaProps"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "geometry",
+          "properties"
+        ],
+        "type": "object"
+      },
+      "EditorStaListOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/EditorStaRowDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "EditorStaProps": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "m": {
+            "format": "double",
+            "type": "number"
+          },
+          "m100": {
+            "type": "boolean"
+          },
+          "road": {
+            "type": "string"
+          },
+          "rot": {
+            "format": "double",
+            "type": "number"
+          },
+          "segment_id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "m",
+          "m100",
+          "road",
+          "segment_id",
+          "source"
+        ],
+        "type": "object"
+      },
+      "EditorStaRowDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "offsetM": {
+            "format": "double",
+            "type": "number"
+          },
+          "road": {
+            "type": "string"
+          },
+          "segmentId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "segmentId",
+          "road",
+          "offsetM",
+          "isActive",
+          "lon",
+          "lat"
+        ],
+        "type": "object"
+      },
       "FitAnswersBody": {
         "additionalProperties": true,
         "properties": {
@@ -10911,6 +11301,520 @@
         "summary": "Cancel the scheduled change whose transition shift has not started",
         "tags": [
           "shifts"
+        ]
+      }
+    },
+    "/api/site/road-points": {
+      "get": {
+        "operationId": "site-road-points-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorStaListOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Manual STA points",
+        "tags": [
+          "roads"
+        ]
+      },
+      "post": {
+        "description": "JSON body: lon and lat (inside the site box), label (optional, 1 to 30 characters, default the road chainage). The point sticks to the nearest active road within 30 m.",
+        "operationId": "site-road-points-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorStaCreatedOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Add a manual STA on the nearest road",
+        "tags": [
+          "roads"
+        ]
+      }
+    },
+    "/api/site/road-points/{id}": {
+      "delete": {
+        "operationId": "site-road-points-delete",
+        "parameters": [
+          {
+            "description": "STA id: ^STA-\\d{4}$.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "STA id: ^STA-\\d{4}$.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a manual STA",
+        "tags": [
+          "roads"
+        ]
+      },
+      "patch": {
+        "description": "JSON body with at least one of label (1 to 30 characters), isActive.",
+        "operationId": "site-road-points-update",
+        "parameters": [
+          {
+            "description": "STA id: ^STA-\\d{4}$.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "STA id: ^STA-\\d{4}$.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Change a manual STA",
+        "tags": [
+          "roads"
+        ]
+      }
+    },
+    "/api/site/roads": {
+      "get": {
+        "operationId": "site-roads-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorGeoOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Road segments, nodes, STA and signs of the site (map and editor)",
+        "tags": [
+          "roads"
+        ]
+      },
+      "post": {
+        "description": "JSON body: roadCode (2 to 16 characters A-Z 0-9 -, trimmed, upper case), roadName (1 to 60), kind (haul, rim, ramp, dump_ramp or access, default access), speedLimitKmh (integer 5 to 80, default 20), widthM (integer 4 to 60, default 15), twoWay (default true), coordinates (2 to 200 [lon, lat] pairs inside the site box). An end within 25 m of a node sticks to it, an end on a segment splits it there.",
+        "operationId": "site-roads-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorRoadCreatedOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Draw a road",
+        "tags": [
+          "roads"
+        ]
+      }
+    },
+    "/api/site/roads/{id}": {
+      "delete": {
+        "operationId": "site-roads-delete",
+        "parameters": [
+          {
+            "description": "Segment id: ^E[\\w-]{1,10}$.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Segment id: ^E[\\w-]{1,10}$.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a road drawn in the editor that no route used",
+        "tags": [
+          "roads"
+        ]
+      },
+      "patch": {
+        "description": "JSON body with at least one of roadName, kind, speedLimitKmh, widthM, twoWay, isActive (same rules as create). Closing a road or making it one way is refused while an active fleet uses it (409 ROAD_IN_FLEET) or when it is the only road to an important node (409 ROAD_CUTS_OFF).",
+        "operationId": "site-roads-update",
+        "parameters": [
+          {
+            "description": "Segment id: ^E[\\w-]{1,10}$.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Segment id: ^E[\\w-]{1,10}$.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Change or close a road",
+        "tags": [
+          "roads"
         ]
       }
     },

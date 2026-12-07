@@ -1,0 +1,29 @@
+# Refusals reachable on the seeded roads, none of them changes anything. WS is a seeded node, (116.8564, -0.6358) is free
+# land more than 250 m from any road. HR-01 is taken, E18 is a site road, E05 is on the haul route of active fleets F1 and
+# F3, E21 is the only road to the fuel station FS. E-404 does not exist.
+name: roads-guards
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/roads
+    body: { roadCode: hr-01, roadName: Jalan Uji, coordinates: [[116.85642, -0.633127], [116.8564, -0.6358]] }
+    expect_status: 409
+  - method: POST
+    path: /api/site/roads
+    body: { roadCode: JC-09, roadName: Jalan Uji, coordinates: [[116.8564, -0.6358], [116.85649, -0.6358]] }
+    expect_status: 400
+  - method: POST
+    path: /api/site/roads
+    body: { roadCode: JC-09, roadName: Jalan Uji, coordinates: [[116.85642, -0.633127], [116.8564, -0.6358], [116.85640, -0.63312]] }
+    expect_status: 400
+  - { method: PATCH, path: /api/site/roads/E05, body: { isActive: false }, expect_status: 409 }
+  - { method: PATCH, path: /api/site/roads/E05, body: { twoWay: false }, expect_status: 409 }
+  - { method: PATCH, path: /api/site/roads/E21, body: { isActive: false }, expect_status: 409 }
+  - { method: PATCH, path: /api/site/roads/E21, body: { twoWay: false }, expect_status: 409 }
+  - { method: PATCH, path: /api/site/roads/E-404, body: { roadName: Baru }, expect_status: 404 }
+  - { method: DELETE, path: /api/site/roads/E18, expect_status: 409 }
+  - { method: DELETE, path: /api/site/roads/E-404, expect_status: 404 }
+  - { method: PATCH, path: /api/site/road-points/STA-0009, body: { label: Baru }, expect_status: 404 }
+  - { method: DELETE, path: /api/site/road-points/STA-0009, expect_status: 404 }
+  - { method: POST, path: /api/site/road-points, body: { lon: 116.8564, lat: -0.6358 }, expect_status: 400 }
+tables: [road_segment, road_node, road_point, audit_log]

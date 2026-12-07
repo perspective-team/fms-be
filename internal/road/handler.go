@@ -113,18 +113,10 @@ type Handler struct{ svc *Service }
 // NewHandler returns a Handler on the service.
 func NewHandler(svc *Service) *Handler { return &Handler{svc: svc} }
 
-// Tablet is GET /api/tablet/roads (the tablet session is checked by the route middleware).
-func (h *Handler) Tablet(ctx context.Context, _ *struct{}) (*RoadsOutput, error) {
-	g, err := h.svc.Tablet(ctx)
-	if err != nil {
-		return nil, err
-	}
-	out := &RoadsOutput{CacheControl: noStore}
-	out.Body.Data = TabletRoads{
-		Segments: SegmentCollection{Type: collection, Features: make([]SegmentFeature, len(g.Segments))},
-		Signs:    SignCollection{Type: collection, Features: make([]SignFeature, len(g.Signs))},
-	}
-	for i, s := range g.Segments {
+// segmentCollection is the `segments` FeatureCollection of roadsGeo.
+func segmentCollection(segs []Segment) SegmentCollection {
+	out := SegmentCollection{Type: collection, Features: make([]SegmentFeature, len(segs))}
+	for i, s := range segs {
 		coords := make([][2]jsjson.Num, len(s.Coordinates))
 		for j, c := range s.Coordinates {
 			coords[j] = [2]jsjson.Num{jsjson.Num(c[0]), jsjson.Num(c[1])}
@@ -138,11 +130,17 @@ func (h *Handler) Tablet(ctx context.Context, _ *struct{}) (*RoadsOutput, error)
 			gr := jsjson.Num(*s.GradePct)
 			p.GradePct = &gr
 		}
-		out.Body.Data.Segments.Features[i] = SegmentFeature{
+		out.Features[i] = SegmentFeature{
 			Type: featureType, ID: s.ID, Geometry: SegmentGeometry{Type: "LineString", Coordinates: coords}, Properties: p,
 		}
 	}
-	for i, s := range g.Signs {
+	return out
+}
+
+// signCollection is the `signs` FeatureCollection of roadsGeo.
+func signCollection(signs []Sign) SignCollection {
+	out := SignCollection{Type: collection, Features: make([]SignFeature, len(signs))}
+	for i, s := range signs {
 		p := SignProps{
 			ID: s.ID, SignType: s.SignType, SpeedLimitKmh: s.SpeedLimitKmh, Label: s.Label, Direction: s.Direction,
 			SegmentID: s.SegmentID, Road: s.Road, FromNode: s.FromNode, ToNode: s.ToNode, Source: s.Source, IsActive: true,
@@ -151,11 +149,22 @@ func (h *Handler) Tablet(ctx context.Context, _ *struct{}) (*RoadsOutput, error)
 			b := jsjson.Num(jsmath.Round(*s.Bearing*bearingScale) / bearingScale)
 			p.Bearing = &b
 		}
-		out.Body.Data.Signs.Features[i] = SignFeature{
+		out.Features[i] = SignFeature{
 			Type: featureType, ID: s.ID, Properties: p,
 			Geometry: SignGeometry{Type: "Point", Coordinates: [2]jsjson.Num{round7(s.Lon), round7(s.Lat)}},
 		}
 	}
+	return out
+}
+
+// Tablet is GET /api/tablet/roads (the tablet session is checked by the route middleware).
+func (h *Handler) Tablet(ctx context.Context, _ *struct{}) (*RoadsOutput, error) {
+	g, err := h.svc.Tablet(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := &RoadsOutput{CacheControl: noStore}
+	out.Body.Data = TabletRoads{Segments: segmentCollection(g.Segments), Signs: signCollection(g.Signs)}
 	return out, nil
 }
 
