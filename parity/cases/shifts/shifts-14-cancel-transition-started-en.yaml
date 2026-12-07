@@ -4,3 +4,5 @@ headers: { Cookie: "fms_lang=en" }
 method: DELETE
 path: /api/shifts/scheduled
 expect_status: 409
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]
