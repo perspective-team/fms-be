@@ -103,12 +103,12 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 - [x] db/queries: `tablet.sql`, `tablet_flow.sql` (`internal/tablet`) dan `road_graph.sql` (`internal/road`) terpisah (`tablet_state.sql` dibuang saat merge). Diputuskan di Task 14: biarkan terpisah.
 - [ ] `internal/tablet`: `siteconfig.Load` dibaca di tiap request pesan dan state; cache kalau profiling menunjukkan perlu.
 - [ ] `internal/tablet` state: nilai jsonb mentah lewat `rawJSON` dipadatkan. Angka tidak kanonik (`1.50`, `0.0000001`) dan key objek mirip bilangan bulat (JS mengurutkan ulang) bisa beda dari `JSON.parse`/`JSON.stringify`. Sama dengan `dispatch.OrderTarget`.
-- [ ] `road.GraphCache`: mutex ditahan selama muat dari DB (sama dengan promise bersama lama). Site Editor wajib memanggil `deps.roads.Reset()`.
+- [ ] `road.GraphCache`: mutex ditahan selama muat dari DB (sama dengan promise bersama lama). Bagian `Reset()` sudah beres di gelombang 3 Fase 5: editor jalan (`EditorService.Announce`) dan rambu (`SignService`) memanggilnya sesudah commit.
 - [ ] Sisa `"bka"` yang di-hardcode di `internal/siteconfig` dan `cmd/fmsctl` (`sitestate.DefaultProfile` sudah ada); satukan di review akhir.
 
 Sisa dari Task 11 sampai 14 (belum dikerjakan):
 
-- [ ] `make parity` keluar dengan kode 1 selama 5 case contoh handler (access, alerts, units) belum diport; putuskan: kode keluar mengikuti `--gate` (Q-P4-5). Hilang sendiri di Fase 5.
+- [x] `make parity` keluar dengan kode 1 selama 5 case contoh handler (access, alerts, units) belum diport (Q-P4-5). Selesai di gelombang 3 Fase 5: handler-nya sudah diport dan kelima case contoh dihapus.
 - [x] `fmsctl seed` mengosongkan `auth_session` (6 Des, B-14; tidak boleh ada di fixture).
 - [ ] Baris `auth_session` yang kedaluwarsa tidak pernah dihapus: tambah pembersihan (retensi) di timer worker atau saat login.
 - [x] `auth.Store.TouchTablet` dengan Redis mati menjawab 500. Dicek di kode lama: `requireTablet` lama menunggu `touchTablet` tanpa `catch`, jadi error Redis juga jadi 500 di sana. Perilaku sama, tidak ada yang perlu diputuskan (dicatat di `docs/QUESTIONS.md`).
@@ -126,19 +126,39 @@ Sisa dari Task 11 sampai 14 (belum dikerjakan):
 
 ## Fase 5 (domain control room)
 
-Gelombang 1 dan 2 (T1 sampai T13) ada di draft PR #4, `make check` lulus. Sisa:
+Gelombang 1 dan 2 (T1 sampai T13) ada di draft PR #4, `make check` lulus. Gelombang 3 (T15 sampai T22) dan gerbang gelombang 2 (T14) digabung di `feat/p5-wave3-int` (7 dan 8 Des). Sisa:
 
-- [ ] Gerbang parity gelombang 2 dibandingkan dengan backend lama (belum pernah jalan).
-- [ ] Gelombang 3 sampai 5 (lihat `docs/PLAN.md`).
-- [ ] Parity shifts (T11): tambah `tables`/`redis_keys` ke sekitar 14 case (terutama 09 dan 10); beri komentar kaitan `PARITY_NOW` di `shifts-99-restore` (harus tetap case terakhir).
+- [x] Gerbang parity gelombang 2 (Task 14, 7 Des): 621 case, gate `Lulus` untuk 86 handler dua kali dari reset segar, tanpa entri allow baru.
+- [ ] Catch-up `dev` lama (`f185bc0..09a6923`), task C0 sampai C7 (`docs/QUESTIONS.md` D-P5-10), lalu gerbang gelombang 3 (Task 23) dengan image lama yang dibangun ulang di `09a6923`.
+- [ ] Gelombang 4 dan 5 (Task 24 sampai 30, lihat `docs/PLAN.md`). Target gerbang akhir jadi 168 handler, bukan 150.
+- [x] Parity shifts (T11): `tables`/`redis_keys` di 14 case dan komentar `PARITY_NOW` di `shifts-99-restore`. Selesai di Task 14.
 - [ ] `site-layout.geojson` tersalin dua kali (`internal/siteconfig/data` dan `internal/dispatch/data`): sisakan satu.
-- [ ] Helper zod tersalin di `material`, `master`, `dispatch`, `tablet`: jadikan satu paket bersama. Salinan `localeCompare` di `material` pindah ke `jsstr.LocaleCompare`.
+- [ ] Helper zod tersalin di `material`, `master`, `dispatch`, `tablet`, `breakdown`, `report`: pindahkan ke `internal/zodx` (dibuat T18, dipakai `alert` dan `corrective`). Salinan `localeCompare` di `material` pindah ke `jsstr.LocaleCompare`.
+
+### Gelombang 3: beda dan sisa dari review akhir (8 Des)
+
+Belum dikerjakan. Tidak ada yang mengubah jawaban API dengan data asli, kecuali yang ditandai "cek di gerbang".
+
+- [ ] `parity/allow.yaml`: tiga entri nama batch impor DXF (jam dinding tiap backend) untuk `road-signs-import-rows` dan `road-signs-zy-block-memory-import` (`$.data.batch`; tabel `road_point` `$[*].props.batch`; tabel `audit_log` `$[*].data.batch`). Sudah disetujui Abel 7 Des, belum ditulis ke file. Tanpa itu dua case ini beda di gerbang Task 23.
+- [ ] `redisx.Race` di publisher sesudah commit (settings, route, accessadmin, shiftplan, master, editor jalan, rambu) memakai context request. Untuk non-GET `httpx.detachWrites` sudah melepas cancel klien, tapi ganti ke `context.WithoutCancel` di semua tempat itu supaya tidak bergantung pada middleware.
+- [ ] Dua port JS `Number()`: `zodx.JSNumber` dan `jsstr.ToNumber`. Sisakan satu.
+- [ ] SQL jalan dobel antara editor (T21) dan rambu (T22): kunci, segmen terdekat, titik sama, id berikut, audit, insert STA, announce. Satukan.
+- [ ] Bentuk SQL beda dari lama (angka sama): `db/queries/trail.sql` (bagian mentah dan rollup jadi dua query, dijumlah di Go; lama satu UNION ALL) dan `db/queries/alert_list.sql` (filter lewat penjaga NULL dan `cardinality`, bukan SQL yang dirangkai).
+- [ ] `road-signs-zzz-cleanup` menghapus semua rambu. Persempit ke rambu yang dibuat case (seed sekarang tidak punya rambu, jadi aman untuk sementara).
+- [ ] Batas body Huma beda dari lama: editor jalan 1 MiB (413), rambu dan DXF 8 MiB (413 sebagai `BAD_REQUEST`, lama `DXF_TOO_BIG` di atas 5 MB). Catat di `docs/QUESTIONS.md`.
+- [ ] `internal/road/dxf.go` melewati HEADER, TABLES dan BLOCKS tanpa parse. File dengan header rusak tapi ENTITIES benar: lama `DXF_INVALID`, Go diterima. Catat di `docs/QUESTIONS.md`.
+- [ ] Cek di gerbang: `createdAt` rute custom `R-C-01` (now()) bisa beda di `GET /api/site/routes` sesudahnya; kalau beda, tambah entri allow dengan alasan.
+- [ ] Task 24: case impor fleet tidak boleh meninggalkan fleet (case `fleets-lifecycle` mengandalkan id berikutnya F6).
+- [ ] Dua tes lama `road-signs.test.ts` yang butuh `createRoad` T21 ("rambu ikut pindah saat ruas dipecah", "ruas dipecah: batas speed tetap berlaku") belum diport sesudah merge. `TestEditorSplitCarriesPointsAndSpeedSigns` sudah menutup sebagian.
+- [ ] Tes `internal/fleet` (sekitar 1.076 dtk di mesin sibuk) dan `internal/tablet` (sekitar 457 dtk) lewat batas bawaan 10 menit `go test`. Sementara jalankan `make check` dengan `GOFLAGS=-timeout=60m`; perbaikan sebenarnya: template database termigrasi (lihat TODO `migratetest.FreshDB`).
+- [ ] Keanehan lama yang disalin di gelombang 3 (fleet 5, rute 9, unit 7, alert dan korektif 12, laporan 6, hak akses 4, editor jalan 8, rambu dan DXF 9, daftar di laporan task `task-15..22-report.md`) belum dipindah ke `docs/QUESTIONS.md`.
 - [x] Keputusan Abel: entri `parity/allow.yaml` dari T7 (`photoUpdatedAt` iso-time) dan T10 (3 entri), pengecualian `tables.yaml` dari T13 (`unit` created_at/updated_at, `operator` updated_at/pin_hash). Disetujui Abel 7 Des (semua kolom jam atau hash acak; PIN tetap dicek tes unit bcrypt T13).
 
 ## Rumah tangga
 
 - [x] Hapus worktree `../fms-be-p5-t5` sampai `-t13`, `../fms-be-p5-int` dan branch `feat/p5-t*`, `feat/p5-wave2-int` (sudah masuk `feat/phase-5`), container `fms-be-test-redis-1..9` (dibuat lagi oleh `make test-env N=...`) dan `fms-be-redis-replay-*`, cache build Docker 4,4 GB. 6 Des malam.
 - [x] Hapus 65 branch lokal yang sudah masuk `feat/phase-4` (dihapus Abel 6 Des).
+- [ ] Sesudah `feat/phase-5` di-fast-forward ke `feat/p5-wave3-int`: hapus worktree `../fms-be-p5-t15` sampai `-t22`, `../fms-be-p5-gate2`, `../fms-be-p5-int3` beserta branch-nya, dan stack parity yang masih menyala dari Task 14.
 
 ## Fase 7 (operasi)
 

@@ -50,6 +50,10 @@ Hasil Task 13a dengan cara ini: 226 case, 0 beda, gate lulus untuk 24 handler, d
 
 Task 13b: lama `:3291` lawan Go `:3292`, 226 case, gate `Lulus` dua kali dari `parity-reset` yang segar; 8 case beda untuk handler yang belum diport (Go menjawab 404).
 
+Task 14 (gerbang gelombang 2 Fase 5, 7 Des): lama lawan lama kedua dulu, 12 case salah dibetulkan di case-nya (tanpa entri allow), lalu 621 case 0 beda. Lama lawan Go: 621 case, gate `Lulus` untuk 86 handler dua kali dari reset segar; 5 beda sisa adalah case contoh handler yang waktu itu belum diport (sudah dihapus di gelombang 3).
+
+Image lama harus dari commit yang sama dengan yang diport. `build-old.sh` memakai branch `dev` lokal repo lama, bukan `origin/dev`: jalankan `git -C ../perspective-fms pull` di branch `dev` dulu. Image `:current` yang dipakai sampai Task 14 ternyata dibangun dari `f185bc0` (2 Des), sedangkan kode gelombang 3 diport dari `09a6923` (7 Des). Sebelum gerbang Task 23: bangun ulang di `09a6923` (lihat `docs/QUESTIONS.md` D-P5-10). Case baru tetap divalidasi lama lawan lama kedua seperti di atas.
+
 `stack.sh` butuh `jq` (memuat `live-fixture.json` ke Redis). Pasang dulu (`brew install jq`) sebelum `make parity-up`.
 
 ## Skrip

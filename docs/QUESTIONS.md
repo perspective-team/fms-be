@@ -87,6 +87,17 @@ Tahap 4 (5 Des):
 Tahap 5 (8 Des):
 - D-P5-1 Migrasi `20261203000000_fmsbe_timescaledb.sql` diganti nama jadi `20261203000001_fmsbe_timescaledb.sql`. Alasannya: repo lama menambah `20261203000000_waste_ton_unit.sql` dengan angka sama, dan dbmate hanya memakai angka depan sebagai versi. Dengan nama lama, database lama saat cutover sudah punya versi `20261203000000` (dari waste), jadi migrasi TimescaleDB dilewati diam-diam. Akibatnya: database lokal fms-be yang sudah pernah migrate perlu `make reset` (versi 20261203000000 tercatat sebagai timescale, waste tidak jalan). Belum ada fms-be yang dideploy, jadi tidak ada server yang kena. Kalau salah: kembalikan nama dan salin migrasi waste dengan nama `_fmsbe_` (tapi cutover tetap kena).
 - D-P5-2 Aturan material ikut dev lama 549a1e8: waste boleh BCM atau TON, WMT tetap khusus product. Data site WBN disinkron ulang dari dev lama (`tools/sitedata/sync.sh`).
+- D-P5-10 Catch-up dev lama (rencana: `.superpowers/sdd/2026-12-06-phase-5-domains/catchup-plan.md` di worktree fms-be-p5). Image parity lama ternyata dibangun dari `f185bc0` (2 Des), jadi semua perubahan sampai `09a6923` (7 Des) belum terbukti parity. Ada 17 handler baru yang belum ada di Go (basemap, overlay, tile peta, peta site/tablet, assign unit dan batal order), jadi target gerbang akhir jadi 168 handler, bukan 150. Keputusan sementara:
+  - Dua migrasi lama (`20261204000000_site_map_import`, `20261206000000_unit_assign`) disalin apa adanya. Itu skema lama, bukan skema baru.
+  - mapconv tidak diport ke Go: pakai image mapconv lama (dikunci digest), seperti simulator. Port ke Go setelah gerbang Fase 5 kalau repo lama dipensiunkan.
+  - File tile (MBTiles, SQLite) dibaca pakai `modernc.org/sqlite` (Go murni, tanpa cgo, cocok image statis).
+  - Tile peta: cek sesi ke database plus cache 30 detik. Lama cuma membuka segel cookie, jadi sesi yang sudah logout masih bisa ambil tile sampai 13 jam; di Go dapat 401. Masuk allow.yaml sebagai beda yang disengaja. Hanya cookie seperti lama, Bearer menyusul.
+  - Keanehan lama disalin apa adanya: `GET /api/site/basemaps` menulis status `MISSING_FILE` dan publish saat dibaca, order baru diam-diam membatalkan `next_dump` yang sedang menunggu.
+  - Image simulator dan mapconv dibangun ulang dari `09a6923`.
+
+## Butuh keputusan Abel (catch-up, 8 Des)
+
+- Q-P5-4: bekukan backend lama selama port? Saran: ya, beku lunak sampai gerbang Task 29 untuk route API, `server/modules`, worker, `packages/{shared,domain,db}`, migrasi, seed. Kerja UI tetap bebas. Perubahan backend yang tidak bisa menunggu dicatat di antrean port dengan id commit. Alasan: perubahan 2 hari di repo lama (2 sampai 7 Des) jadi sekitar 2 minggu kerja agen (port, image parity baru, rekam ulang replay).
 
 - D-P4-6 Stack parity: dua backend di database yang di-seed dari fixture sama dengan `--now` sama, `sim:clock` dikunci (`paused=1`), key `live:*` sama dari fixture, tanpa worker dan simulator. Event tablet ke `evt:ops` tidak diproses di kedua sisi, jadi sama dengan sendirinya; sisi worker sudah dijaga replay gate Fase 3. Kalau salah: jalankan worker di kedua sisi (jauh lebih berat dan sulit dibuat sama).
 
