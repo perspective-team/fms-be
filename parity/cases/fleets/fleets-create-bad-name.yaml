@@ -1,0 +1,6 @@
+name: fleets-create-bad-name
+role: dispatcher
+method: POST
+path: /api/fleets
+body: { name: ab, loaderUnitId: EX-05, materialCode: COAL, dumpGeofenceId: GF-DZ-ROM }
+expect_status: 400

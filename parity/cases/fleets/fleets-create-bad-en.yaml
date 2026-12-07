@@ -1,0 +1,8 @@
+name: fleets-create-bad-en
+role: dispatcher
+method: POST
+path: /api/fleets
+headers:
+  Cookie: fms_lang=en
+body: { name: Fleet Uji, loaderUnitId: EX-05, materialCode: x, dumpGeofenceId: GF-DZ-ROM }
+expect_status: 400

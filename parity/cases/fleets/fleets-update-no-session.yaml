@@ -1,0 +1,6 @@
+name: fleets-update-no-session
+role: none
+method: PATCH
+path: /api/fleets/F2
+body: {}
+expect_status: 401

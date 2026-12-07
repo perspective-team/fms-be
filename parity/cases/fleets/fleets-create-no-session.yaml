@@ -1,0 +1,6 @@
+name: fleets-create-no-session
+role: none
+method: POST
+path: /api/fleets
+body: {}
+expect_status: 401

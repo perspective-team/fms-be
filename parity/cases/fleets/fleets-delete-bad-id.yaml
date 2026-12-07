@@ -1,0 +1,5 @@
+name: fleets-delete-bad-id
+role: dispatcher
+method: DELETE
+path: /api/fleets/x1
+expect_status: 400

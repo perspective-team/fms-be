@@ -1,0 +1,5 @@
+name: fleets-setting-no-session
+role: none
+method: GET
+path: /api/fleets/setting
+expect_status: 401

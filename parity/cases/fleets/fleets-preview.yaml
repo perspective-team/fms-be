@@ -1,0 +1,10 @@
+name: fleets-preview
+role: dispatcher
+method: POST
+path: /api/fleets/preview
+body:
+  loaderUnitId: EX-05
+  materialCode: COAL
+  dumpGeofenceId: GF-DZ-ROM
+  truckIds: [DT-305, DT-306]
+expect_status: 200

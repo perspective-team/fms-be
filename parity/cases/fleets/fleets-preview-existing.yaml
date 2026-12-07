@@ -1,0 +1,12 @@
+# An existing fleet with nothing changed shows its stored routes (jsonb key order) and calibration.
+name: fleets-preview-existing
+role: dispatcher
+method: POST
+path: /api/fleets/preview
+body:
+  loaderUnitId: EX-02
+  materialCode: OB
+  dumpGeofenceId: GF-DZ-B1
+  truckIds: [DT-201, DT-202]
+  fleetId: F2
+expect_status: 200

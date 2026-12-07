@@ -1,0 +1,7 @@
+# The body is invalid, so a 400 would show the body was read before the access check.
+name: fleets-preview-forbidden
+role: safety
+method: POST
+path: /api/fleets/preview
+body: {}
+expect_status: 403

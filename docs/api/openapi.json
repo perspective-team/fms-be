@@ -1491,6 +1491,224 @@
         ],
         "type": "object"
       },
+      "FleetBaseDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "cycleMinNoQueue": {
+            "format": "double",
+            "type": "number"
+          },
+          "dumpMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "haulKm": {
+            "format": "double",
+            "type": "number"
+          },
+          "haulLoadedMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "loadMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "passes": {
+            "format": "double",
+            "type": "number"
+          },
+          "returnEmptyMin": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "passes",
+          "loadMin",
+          "haulLoadedMin",
+          "dumpMin",
+          "returnEmptyMin",
+          "cycleMinNoQueue",
+          "haulKm"
+        ],
+        "type": "object"
+      },
+      "FleetCardDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "calibration": {
+            "$ref": "#/components/schemas/FleetJSON"
+          },
+          "deleteBlock": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dumpGeofenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dumpName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "haulKm": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "loadGeofenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loadName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loaderCrewAName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loaderCrewBName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loaderModel": {
+            "type": "string"
+          },
+          "loaderUnitId": {
+            "type": "string"
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "materialName": {
+            "type": "string"
+          },
+          "materialUnit": {
+            "type": "string"
+          },
+          "mfPlan": {
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "seed": {
+            "type": "boolean"
+          },
+          "truckIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isActive",
+          "loaderUnitId",
+          "loaderModel",
+          "materialCode",
+          "materialName",
+          "materialUnit",
+          "loadGeofenceId",
+          "loadName",
+          "dumpGeofenceId",
+          "dumpName",
+          "haulKm",
+          "loaderCrewAName",
+          "loaderCrewBName",
+          "truckIds",
+          "calibration",
+          "mfPlan",
+          "seed",
+          "deleteBlock",
+          "updatedAt",
+          "updatedByName"
+        ],
+        "type": "object"
+      },
+      "FleetDeleteOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FleetIDDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "FleetDumpDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "materialCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "nodeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nodeId",
+          "materialCode",
+          "isActive"
+        ],
+        "type": "object"
+      },
       "FleetFiguresDTO": {
         "additionalProperties": true,
         "properties": {
@@ -1516,6 +1734,345 @@
           "prodPerHour",
           "queueMin",
           "hangMin"
+        ],
+        "type": "object"
+      },
+      "FleetGeometryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "type": "object"
+      },
+      "FleetIDDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "FleetJSON": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "FleetListOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FleetPlainDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "FleetLoadAreaDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "materialCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "nodeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nodeId",
+          "isActive",
+          "materialCode"
+        ],
+        "type": "object"
+      },
+      "FleetLoaderDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "loadArea": {
+            "$ref": "#/components/schemas/FleetLoadAreaDTO"
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "passes": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "usedBy": {
+            "$ref": "#/components/schemas/FleetUsedByDTO"
+          }
+        },
+        "required": [
+          "unitId",
+          "modelId",
+          "passes",
+          "loadArea",
+          "usedBy"
+        ],
+        "type": "object"
+      },
+      "FleetMaterialDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "unit",
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "FleetOrderRefDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "unitId"
+        ],
+        "type": "object"
+      },
+      "FleetPlainDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "dumpGeofenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dumpName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "haulRouteId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "loadGeofenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loaderUnitId": {
+            "type": "string"
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "materialName": {
+            "type": "string"
+          },
+          "materialUnit": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "returnRouteId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "loaderUnitId",
+          "materialCode",
+          "materialName",
+          "materialUnit",
+          "isActive",
+          "loadGeofenceId",
+          "dumpGeofenceId",
+          "dumpName",
+          "haulRouteId",
+          "returnRouteId"
+        ],
+        "type": "object"
+      },
+      "FleetPlanFiguresDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fuelRatioEst": {
+            "format": "double",
+            "type": "number"
+          },
+          "hangMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "mf": {
+            "format": "double",
+            "type": "number"
+          },
+          "perShiftEst": {
+            "format": "double",
+            "type": "number"
+          },
+          "productivityPerHour": {
+            "format": "double",
+            "type": "number"
+          },
+          "queueMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "ritasePerTruckPerShift": {
+            "format": "double",
+            "type": "number"
+          },
+          "trucks": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "trucks",
+          "mf",
+          "productivityPerHour",
+          "perShiftEst",
+          "ritasePerTruckPerShift",
+          "queueMin",
+          "hangMin",
+          "fuelRatioEst"
+        ],
+        "type": "object"
+      },
+      "FleetPreviewDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/FleetBaseDTO"
+          },
+          "haul": {
+            "$ref": "#/components/schemas/FleetRouteGeoDTO"
+          },
+          "mixedModels": {
+            "type": "boolean"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/FleetPlanFiguresDTO"
+          },
+          "ret": {
+            "$ref": "#/components/schemas/FleetRouteGeoDTO"
+          },
+          "routeChanged": {
+            "type": "boolean"
+          },
+          "truckModel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "routeChanged",
+          "haul",
+          "ret",
+          "base",
+          "plan",
+          "truckModel",
+          "mixedModels"
+        ],
+        "type": "object"
+      },
+      "FleetPreviewOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FleetPreviewDTO"
+          }
+        },
+        "required": [
+          "data"
         ],
         "type": "object"
       },
@@ -1552,6 +2109,228 @@
           "active",
           "orders",
           "skipped"
+        ],
+        "type": "object"
+      },
+      "FleetRouteGeoDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "edges": {
+            "$ref": "#/components/schemas/FleetJSON"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/FleetGeometryDTO"
+          },
+          "lengthM": {
+            "format": "double",
+            "type": "number"
+          },
+          "nodeIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "edges",
+          "nodeIds",
+          "lengthM",
+          "geometry"
+        ],
+        "type": "object"
+      },
+      "FleetSaveOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FleetSaveResultDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "FleetSaveResultDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/FleetOrderRefDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/FleetSkippedDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "orders",
+          "skipped"
+        ],
+        "type": "object"
+      },
+      "FleetSettingDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "dumps": {
+            "items": {
+              "$ref": "#/components/schemas/FleetDumpDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "fleets": {
+            "items": {
+              "$ref": "#/components/schemas/FleetCardDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "loaders": {
+            "items": {
+              "$ref": "#/components/schemas/FleetLoaderDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/FleetMaterialDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "trucks": {
+            "items": {
+              "$ref": "#/components/schemas/FleetTruckDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "fleets",
+          "loaders",
+          "dumps",
+          "trucks",
+          "materials"
+        ],
+        "type": "object"
+      },
+      "FleetSettingOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FleetSettingDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "FleetSkippedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unitId",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "FleetTruckDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fleetName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "payloads": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unitId",
+          "modelId",
+          "fleetId",
+          "fleetName",
+          "status",
+          "payloads"
+        ],
+        "type": "object"
+      },
+      "FleetUsedByDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
         ],
         "type": "object"
       },
@@ -8195,6 +8974,378 @@
         "summary": "Approve or reject a rebalance suggestion (decision: approve or reject)",
         "tags": [
           "dispatch"
+        ]
+      }
+    },
+    "/api/fleets": {
+      "get": {
+        "operationId": "fleets-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetListOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "The fleets of the site in a plain list",
+        "tags": [
+          "fleets"
+        ]
+      },
+      "post": {
+        "description": "JSON body: name (3 to 60 characters, trimmed), loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 20), isActive (optional, default true). Saves the fleet with its haul and return routes and gives each truck an assign_fleet order.",
+        "operationId": "fleets-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetSaveOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Add a fleet",
+        "tags": [
+          "fleets"
+        ]
+      }
+    },
+    "/api/fleets/preview": {
+      "post": {
+        "description": "JSON body: loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 20, default none), fleetId (optional: an existing fleet keeps its stored routes when nothing changed).",
+        "operationId": "fleets-preview",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetPreviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Routes and planning figures of a fleet that is not saved",
+        "tags": [
+          "fleets"
+        ]
+      }
+    },
+    "/api/fleets/setting": {
+      "get": {
+        "operationId": "fleets-setting",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetSettingOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Everything the Setting fleet screen shows",
+        "tags": [
+          "fleets"
+        ]
+      }
+    },
+    "/api/fleets/{id}": {
+      "delete": {
+        "operationId": "fleets-delete",
+        "parameters": [
+          {
+            "description": "Fleet id, for example F6 (^F\\d{1,3}$).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Fleet id, for example F6 (^F\\d{1,3}$).",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetDeleteOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a fleet that is off, not a seed fleet and has no history",
+        "tags": [
+          "fleets"
+        ]
+      },
+      "patch": {
+        "description": "JSON body with any of name, loaderUnitId, materialCode, dumpGeofenceId, truckIds, isActive (same rules as create) and confirmRouteChange. A body without truckIds counts as an empty list and one without isActive as true.",
+        "operationId": "fleets-update",
+        "parameters": [
+          {
+            "description": "Fleet id, for example F2 (^F\\d{1,3}$).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Fleet id, for example F2 (^F\\d{1,3}$).",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetSaveOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Change a fleet",
+        "tags": [
+          "fleets"
         ]
       }
     },

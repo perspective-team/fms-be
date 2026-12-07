@@ -1,0 +1,6 @@
+name: fleets-preview-bad-loader
+role: dispatcher
+method: POST
+path: /api/fleets/preview
+body: { loaderUnitId: ex-05, materialCode: COAL, dumpGeofenceId: GF-DZ-ROM }
+expect_status: 400
