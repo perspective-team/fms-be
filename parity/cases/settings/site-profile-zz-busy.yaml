@@ -1,0 +1,10 @@
+name: site-profile-zz-busy
+# Runs right after site-profile-switch-busy, which left a queued job (no worker): a second switch is refused as busy.
+# No redis_keys: the job's requestedAt differs per side and site-profile-switch-busy already compares the key.
+role: developer-p
+setup_sql:
+  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-dev', 'Parity Dev', 'developer', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
+method: POST
+path: /api/settings/site-profile
+body: { profile: wbn }
+expect_status: 409

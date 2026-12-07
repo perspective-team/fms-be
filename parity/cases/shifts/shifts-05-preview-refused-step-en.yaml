@@ -5,3 +5,5 @@ path: /api/shifts/preview
 headers: { Cookie: "fms_lang=en" }
 body: { dsStart: "07:10", nsStart: "19:00", dsIshomaStart: "12:30", nsIshomaStart: "00:30" }
 expect_status: 200
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

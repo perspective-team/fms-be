@@ -1,6 +1,8 @@
 # Puts everything the shifts cases changed back: the extra schedule versions are deleted (the first one stays), the
 # version key goes up so both servers reload their schedule, the JSON copy is dropped and sim:clock is PARITY_NOW again
 # (see the Makefile) for the cases that run after this one. The request itself reads the restored overview.
+# Coupled to PARITY_NOW: the simTime below must equal PARITY_NOW of the Makefile; change both together. This case must
+# stay the last shifts-* case (cases run in name order), because shifts-14 and shifts-15 move the clock.
 name: shifts-99-restore
 role: admin
 setup_sql:

@@ -2,9 +2,10 @@
 name: master-units-guards
 role: admin
 setup_sql:
-  - "INSERT INTO unit (id, model_id, class) VALUES ('PARITY-9', 'HD785-7', 'dump_truck') ON CONFLICT DO NOTHING"
+  # fixed timestamps: master-overview and the tablet message cases read these rows, a now() default differs between the two sides
+  - "INSERT INTO unit (id, model_id, class, created_at, updated_at) VALUES ('PARITY-9', 'HD785-7', 'dump_truck', '2026-12-03T01:00:00Z', '2026-12-03T01:00:00Z') ON CONFLICT DO NOTHING"
   - "INSERT INTO conversation (id, kind, unit_id, title) VALUES ('unit:PARITY-9', 'unit', 'PARITY-9', 'PARITY-9') ON CONFLICT DO NOTHING"
-  - "INSERT INTO message (conversation_id, sender_kind, body) SELECT 'unit:PARITY-9', 'dispatcher', 'parity' WHERE NOT EXISTS (SELECT 1 FROM message WHERE conversation_id = 'unit:PARITY-9')"
+  - "INSERT INTO message (conversation_id, sender_kind, body, created_at) SELECT 'unit:PARITY-9', 'dispatcher', 'parity', '2026-12-03T01:00:00Z' WHERE NOT EXISTS (SELECT 1 FROM message WHERE conversation_id = 'unit:PARITY-9')"
 steps:
   - { method: DELETE, path: /api/master/units/PARITY-9, expect_status: 409 }
   - { method: DELETE, path: /api/master/units/DT-101, expect_status: 409 }

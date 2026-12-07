@@ -10,3 +10,5 @@ body:
   expectTransitionStart: "2026-12-03T10:00:00.000Z"
   expectScheduledId: 0
 expect_status: 400
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

@@ -1,0 +1,7 @@
+name: dispatch-order-create-route-underscore
+role: dispatcher
+# old bug kept: seeded route ids with "_" (R-DP_B1-FS) fail the routeId pattern /^R-[A-Z0-9-]+$/, so they cannot be ordered
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-214, kind: follow_route, routeId: R-DP_B1-FS }
+expect_status: 400
