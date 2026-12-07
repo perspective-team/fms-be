@@ -133,11 +133,12 @@ SELECT string_agg(format('public.%s:%s', c.relname,
   ',' ORDER BY c.relname COLLATE \"C\")
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
-  AND c.relname NOT IN ('schema_migrations', 'spatial_ref_sys', 'telemetry') AND c.relname NOT LIKE 'river\_%'")
+  AND c.relname NOT IN ('schema_migrations', 'spatial_ref_sys', 'telemetry', 'auth_session') AND c.relname NOT LIKE 'river\_%'")
 
 docker compose exec -T db pg_dump -U fms --data-only --schema=public --no-owner --no-privileges \
 	--exclude-table-data=public.schema_migrations --exclude-table-data='public.river_*' \
 	--exclude-table-data=public.spatial_ref_sys --exclude-table-data=public.telemetry \
+	--exclude-table-data=public.auth_session \
 	"$scratch" >"$work/dump.sql"
 
 tables=$(grep '^COPY ' "$work/dump.sql" | awk '{print $2}' | LC_ALL=C sort | paste -sd, -)
