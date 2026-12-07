@@ -133,7 +133,7 @@ Gelombang 1 dan 2 (T1 sampai T13) ada di draft PR #4, `make check` lulus. Sisa:
 - [ ] Parity shifts (T11): tambah `tables`/`redis_keys` ke sekitar 14 case (terutama 09 dan 10); beri komentar kaitan `PARITY_NOW` di `shifts-99-restore` (harus tetap case terakhir).
 - [ ] `site-layout.geojson` tersalin dua kali (`internal/siteconfig/data` dan `internal/dispatch/data`): sisakan satu.
 - [ ] Helper zod tersalin di `material`, `master`, `dispatch`, `tablet`: jadikan satu paket bersama. Salinan `localeCompare` di `material` pindah ke `jsstr.LocaleCompare`.
-- [ ] Keputusan Abel: entri `parity/allow.yaml` dari T7 (`photoUpdatedAt` iso-time) dan T10 (3 entri), pengecualian `tables.yaml` dari T13 (`unit` created_at/updated_at, `operator` updated_at/pin_hash).
+- [x] Keputusan Abel: entri `parity/allow.yaml` dari T7 (`photoUpdatedAt` iso-time) dan T10 (3 entri), pengecualian `tables.yaml` dari T13 (`unit` created_at/updated_at, `operator` updated_at/pin_hash). Disetujui Abel 7 Des (semua kolom jam atau hash acak; PIN tetap dicek tes unit bcrypt T13).
 
 ## Rumah tangga
 
