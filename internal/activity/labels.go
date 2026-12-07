@@ -53,6 +53,8 @@ var actionLabel = map[string]string{
 	"login": "Masuk ke control room", "logout": "Keluar dari control room", "login_failed": "Percobaan masuk gagal",
 	"tablet_login": "Operator masuk unit", "tablet_logout": "Operator keluar unit",
 	"access_update": "Ubah hak akses", "breakdown_replace": "Ganti unit breakdown",
+	"basemap.upload": "Upload peta dasar", "basemap.activate": "Pakai peta dasar",
+	"basemap.deactivate": "Kembali ke peta bawaan", "basemap.delete": "Hapus peta dasar",
 	"breakdown.eta": "Ubah perkiraan selesai breakdown", "breakdown.hm": "Ubah HM breakdown",
 	"delay_code_create": "Tambah kode delay", "delay_code_update": "Ubah kode delay", "delay_code_delete": "Hapus kode delay",
 	"demo_reset": "Reset demo", "fleet_create": "Tambah fleet", "fleet_update": "Ubah fleet", "fleet_delete": "Hapus fleet",
@@ -60,6 +62,8 @@ var actionLabel = map[string]string{
 	"geofence_create": "Tambah geofence", "geofence_update": "Ubah geofence", "geofence_delete": "Hapus geofence",
 	"geofence_destination_rebuild": "Hitung ulang tujuan geofence",
 	"material_create":              "Tambah material", "material_update": "Ubah material", "material_delete": "Hapus material",
+	"overlay.create": "Tambah desain pit", "overlay.show": "Tampilkan desain pit",
+	"overlay.hide": "Sembunyikan desain pit", "overlay.delete": "Hapus desain pit",
 	"operator_create": "Tambah operator", "operator_update": "Ubah operator", "operator_delete": "Hapus operator",
 	"operator_photo_update": "Ganti foto operator", "operator_photo_delete": "Hapus foto operator",
 	"operator_profile_update": "Ubah profil operator",
@@ -69,7 +73,8 @@ var actionLabel = map[string]string{
 	"road_sta_create": "Tambah STA", "road_sta_update": "Ubah STA", "road_sta_delete": "Hapus STA",
 	"route_create": "Tambah rute", "route_delete": "Hapus rute", "settings_update": "Ubah pengaturan",
 	"shift_schedule_update": "Ubah jam shift", "shift_schedule_cancel": "Batalkan perubahan jam shift",
-	"site_profile_switch": "Ganti profil site", "unit_create": "Tambah unit", "unit_update": "Ubah unit",
+	"site_profile_switch": "Ganti profil site",
+	"unit_assign":         "Kirim penugasan unit", "unit_assign_cancel": "Batalkan penugasan unit", "unit_create": "Tambah unit", "unit_update": "Ubah unit",
 	"unit_delete": "Hapus unit", "user_add": "Tambah pengguna", "user_update": "Ubah pengguna",
 }
 
