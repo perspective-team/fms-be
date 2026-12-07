@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "source": "perspective-fms dev@09a6923422758bbda8b7e15cc9343d47e8c354ec",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -1434,6 +1434,242 @@
           "dms": "drowsy"
         },
         "tsMs": 1794016800000
+      }
+    },
+    {
+      "fn": "telemetry",
+      "name": "tlm fuelLevelL 248.5",
+      "in": {
+        "raw": "{\"v\":1,\"source\":\"sim\",\"deviceId\":\"SIM-DT-101\",\"unitId\":\"DT-101\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"lat\":-0.62,\"lon\":116.85,\"speedKmh\":32.5,\"headingDeg\":271.3,\"gpsFix\":\"ok\",\"ignition\":true,\"fuelInLph\":80.25,\"fuelOutLph\":20.5,\"fuelTotalL\":152340.7,\"payload\":85.2,\"hm\":12345.6,\"dms\":\"drowsy\",\"fuelLevelL\":248.5}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "v": 1,
+          "source": "sim",
+          "deviceId": "SIM-DT-101",
+          "unitId": "DT-101",
+          "ts": "2026-11-07T02:00:00.000Z",
+          "lat": -0.62,
+          "lon": 116.85,
+          "speedKmh": 32.5,
+          "headingDeg": 271.3,
+          "gpsFix": "ok",
+          "ignition": true,
+          "fuelInLph": 80.25,
+          "fuelOutLph": 20.5,
+          "fuelTotalL": 152340.7,
+          "fuelLevelL": 248.5,
+          "payload": 85.2,
+          "hm": 12345.6,
+          "dms": "drowsy"
+        },
+        "tsMs": 1794016800000
+      }
+    },
+    {
+      "fn": "telemetry",
+      "name": "tlm fuelLevelL 0",
+      "in": {
+        "raw": "{\"v\":1,\"source\":\"sim\",\"deviceId\":\"SIM-DT-101\",\"unitId\":\"DT-101\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"lat\":-0.62,\"lon\":116.85,\"speedKmh\":32.5,\"headingDeg\":271.3,\"gpsFix\":\"ok\",\"ignition\":true,\"fuelInLph\":80.25,\"fuelOutLph\":20.5,\"fuelTotalL\":152340.7,\"payload\":85.2,\"hm\":12345.6,\"dms\":\"drowsy\",\"fuelLevelL\":0}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "v": 1,
+          "source": "sim",
+          "deviceId": "SIM-DT-101",
+          "unitId": "DT-101",
+          "ts": "2026-11-07T02:00:00.000Z",
+          "lat": -0.62,
+          "lon": 116.85,
+          "speedKmh": 32.5,
+          "headingDeg": 271.3,
+          "gpsFix": "ok",
+          "ignition": true,
+          "fuelInLph": 80.25,
+          "fuelOutLph": 20.5,
+          "fuelTotalL": 152340.7,
+          "fuelLevelL": 0,
+          "payload": 85.2,
+          "hm": 12345.6,
+          "dms": "drowsy"
+        },
+        "tsMs": 1794016800000
+      }
+    },
+    {
+      "fn": "telemetry",
+      "name": "tlm fuelLevelL -1",
+      "in": {
+        "raw": "{\"v\":1,\"source\":\"sim\",\"deviceId\":\"SIM-DT-101\",\"unitId\":\"DT-101\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"lat\":-0.62,\"lon\":116.85,\"speedKmh\":32.5,\"headingDeg\":271.3,\"gpsFix\":\"ok\",\"ignition\":true,\"fuelInLph\":80.25,\"fuelOutLph\":20.5,\"fuelTotalL\":152340.7,\"payload\":85.2,\"hm\":12345.6,\"dms\":\"drowsy\",\"fuelLevelL\":-1}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "telemetry",
+      "name": "tlm fuelLevelL -5e-324",
+      "in": {
+        "raw": "{\"v\":1,\"source\":\"sim\",\"deviceId\":\"SIM-DT-101\",\"unitId\":\"DT-101\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"lat\":-0.62,\"lon\":116.85,\"speedKmh\":32.5,\"headingDeg\":271.3,\"gpsFix\":\"ok\",\"ignition\":true,\"fuelInLph\":80.25,\"fuelOutLph\":20.5,\"fuelTotalL\":152340.7,\"payload\":85.2,\"hm\":12345.6,\"dms\":\"drowsy\",\"fuelLevelL\":-5e-324}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "telemetry",
+      "name": "tlm fuelLevelL 5e-324",
+      "in": {
+        "raw": "{\"v\":1,\"source\":\"sim\",\"deviceId\":\"SIM-DT-101\",\"unitId\":\"DT-101\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"lat\":-0.62,\"lon\":116.85,\"speedKmh\":32.5,\"headingDeg\":271.3,\"gpsFix\":\"ok\",\"ignition\":true,\"fuelInLph\":80.25,\"fuelOutLph\":20.5,\"fuelTotalL\":152340.7,\"payload\":85.2,\"hm\":12345.6,\"dms\":\"drowsy\",\"fuelLevelL\":5e-324}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "v": 1,
+          "source": "sim",
+          "deviceId": "SIM-DT-101",
+          "unitId": "DT-101",
+          "ts": "2026-11-07T02:00:00.000Z",
+          "lat": -0.62,
+          "lon": 116.85,
+          "speedKmh": 32.5,
+          "headingDeg": 271.3,
+          "gpsFix": "ok",
+          "ignition": true,
+          "fuelInLph": 80.25,
+          "fuelOutLph": 20.5,
+          "fuelTotalL": 152340.7,
+          "fuelLevelL": 5e-324,
+          "payload": 85.2,
+          "hm": 12345.6,
+          "dms": "drowsy"
+        },
+        "tsMs": 1794016800000
+      }
+    },
+    {
+      "fn": "telemetry",
+      "name": "tlm fuelLevelL 1.7976931348623157e+308",
+      "in": {
+        "raw": "{\"v\":1,\"source\":\"sim\",\"deviceId\":\"SIM-DT-101\",\"unitId\":\"DT-101\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"lat\":-0.62,\"lon\":116.85,\"speedKmh\":32.5,\"headingDeg\":271.3,\"gpsFix\":\"ok\",\"ignition\":true,\"fuelInLph\":80.25,\"fuelOutLph\":20.5,\"fuelTotalL\":152340.7,\"payload\":85.2,\"hm\":12345.6,\"dms\":\"drowsy\",\"fuelLevelL\":1.7976931348623157e+308}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "v": 1,
+          "source": "sim",
+          "deviceId": "SIM-DT-101",
+          "unitId": "DT-101",
+          "ts": "2026-11-07T02:00:00.000Z",
+          "lat": -0.62,
+          "lon": 116.85,
+          "speedKmh": 32.5,
+          "headingDeg": 271.3,
+          "gpsFix": "ok",
+          "ignition": true,
+          "fuelInLph": 80.25,
+          "fuelOutLph": 20.5,
+          "fuelTotalL": 152340.7,
+          "fuelLevelL": 1.7976931348623157e+308,
+          "payload": 85.2,
+          "hm": 12345.6,
+          "dms": "drowsy"
+        },
+        "tsMs": 1794016800000
+      }
+    },
+    {
+      "fn": "telemetry",
+      "name": "tlm fuelLevelL null",
+      "in": {
+        "raw": "{\"v\":1,\"source\":\"sim\",\"deviceId\":\"SIM-DT-101\",\"unitId\":\"DT-101\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"lat\":-0.62,\"lon\":116.85,\"speedKmh\":32.5,\"headingDeg\":271.3,\"gpsFix\":\"ok\",\"ignition\":true,\"fuelInLph\":80.25,\"fuelOutLph\":20.5,\"fuelTotalL\":152340.7,\"payload\":85.2,\"hm\":12345.6,\"dms\":\"drowsy\",\"fuelLevelL\":null}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "telemetry",
+      "name": "tlm fuelLevelL \"248\"",
+      "in": {
+        "raw": "{\"v\":1,\"source\":\"sim\",\"deviceId\":\"SIM-DT-101\",\"unitId\":\"DT-101\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"lat\":-0.62,\"lon\":116.85,\"speedKmh\":32.5,\"headingDeg\":271.3,\"gpsFix\":\"ok\",\"ignition\":true,\"fuelInLph\":80.25,\"fuelOutLph\":20.5,\"fuelTotalL\":152340.7,\"payload\":85.2,\"hm\":12345.6,\"dms\":\"drowsy\",\"fuelLevelL\":\"248\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "telemetry",
+      "name": "tlm fuelLevelL -0",
+      "in": {
+        "raw": "{\"v\":1,\"source\":\"sim\",\"deviceId\":\"SIM-DT-101\",\"unitId\":\"DT-101\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"lat\":-0.62,\"lon\":116.85,\"speedKmh\":32.5,\"headingDeg\":271.3,\"gpsFix\":\"ok\",\"ignition\":true,\"fuelInLph\":80.25,\"fuelOutLph\":20.5,\"fuelTotalL\":152340.7,\"payload\":85.2,\"hm\":12345.6,\"dms\":\"drowsy\",\"fuelLevelL\":-0}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "v": 1,
+          "source": "sim",
+          "deviceId": "SIM-DT-101",
+          "unitId": "DT-101",
+          "ts": "2026-11-07T02:00:00.000Z",
+          "lat": -0.62,
+          "lon": 116.85,
+          "speedKmh": 32.5,
+          "headingDeg": 271.3,
+          "gpsFix": "ok",
+          "ignition": true,
+          "fuelInLph": 80.25,
+          "fuelOutLph": 20.5,
+          "fuelTotalL": 152340.7,
+          "fuelLevelL": "-0",
+          "payload": 85.2,
+          "hm": 12345.6,
+          "dms": "drowsy"
+        },
+        "tsMs": 1794016800000
+      }
+    },
+    {
+      "fn": "telemetry",
+      "name": "tlm fuelLevelL first key",
+      "in": {
+        "raw": "{\"fuelLevelL\":12.25,\"v\":1,\"source\":\"sim\",\"deviceId\":\"SIM-DT-101\",\"unitId\":\"DT-101\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"lat\":-0.62,\"lon\":116.85,\"speedKmh\":32.5,\"headingDeg\":271.3,\"gpsFix\":\"ok\",\"ignition\":true,\"fuelInLph\":80.25,\"fuelOutLph\":20.5,\"fuelTotalL\":152340.7,\"payload\":85.2,\"hm\":12345.6,\"dms\":\"drowsy\"}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "v": 1,
+          "source": "sim",
+          "deviceId": "SIM-DT-101",
+          "unitId": "DT-101",
+          "ts": "2026-11-07T02:00:00.000Z",
+          "lat": -0.62,
+          "lon": 116.85,
+          "speedKmh": 32.5,
+          "headingDeg": 271.3,
+          "gpsFix": "ok",
+          "ignition": true,
+          "fuelInLph": 80.25,
+          "fuelOutLph": 20.5,
+          "fuelTotalL": 152340.7,
+          "fuelLevelL": 12.25,
+          "payload": 85.2,
+          "hm": 12345.6,
+          "dms": "drowsy"
+        },
+        "tsMs": 1794016800000
+      }
+    },
+    {
+      "fn": "telemetry",
+      "name": "tlm fuelLevelL minimal",
+      "in": {
+        "raw": "{\"v\":1,\"unitId\":\"DT-103\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"fuelLevelL\":3}"
+      },
+      "out": {
+        "ok": false
       }
     },
     {
@@ -8160,7 +8396,25 @@
     },
     {
       "fn": "ops",
-      "name": "ops test #11 operator_session",
+      "name": "ops test #11 order_cancelled",
+      "in": {
+        "raw": "{\"type\":\"order_cancelled\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"actor\":\"dispatcher\",\"unitId\":\"DT-101\",\"orderId\":1}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T02:00:00.000Z",
+          "actor": "dispatcher",
+          "type": "order_cancelled",
+          "unitId": "DT-101",
+          "orderId": 1
+        },
+        "tsMs": 1794016800000
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops test #12 operator_session",
       "in": {
         "raw": "{\"type\":\"operator_session\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"actor\":\"a\",\"unitId\":\"DT-101\",\"operatorId\":null,\"sessionId\":4,\"hold\":true}"
       },
@@ -8180,7 +8434,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops test #12 operator_session",
+      "name": "ops test #13 operator_session",
       "in": {
         "raw": "{\"type\":\"operator_session\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"actor\":\"a\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-1001\",\"sessionId\":5}"
       },
@@ -8199,7 +8453,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops test #13 units_changed",
+      "name": "ops test #14 units_changed",
       "in": {
         "raw": "{\"type\":\"units_changed\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"actor\":\"admin\",\"unitId\":\"DT-141\"}"
       },
@@ -8216,7 +8470,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops test #14 road_changed",
+      "name": "ops test #15 road_changed",
       "in": {
         "raw": "{\"type\":\"road_changed\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"actor\":\"dispatcher\",\"segmentIds\":[\"E-001\"]}"
       },
@@ -8235,7 +8489,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops test #15 shift_schedule_changed",
+      "name": "ops test #16 shift_schedule_changed",
       "in": {
         "raw": "{\"type\":\"shift_schedule_changed\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"actor\":\"developer\"}"
       },
@@ -8251,7 +8505,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops test #16 breakdown_updated",
+      "name": "ops test #17 breakdown_updated",
       "in": {
         "raw": "{\"type\":\"breakdown_updated\",\"ts\":\"2026-11-07T02:00:01.000Z\",\"actor\":\"maintenance\",\"unitId\":\"DT-101\",\"breakdownId\":1,\"status\":\"resolved\"}"
       },
@@ -9494,6 +9748,198 @@
       "name": "ops order_acked ts #3",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T02:00:60Z\",\"actor\":\"dispatcher\",\"type\":\"order_acked\",\"unitId\":\"DT-101\",\"orderId\":3}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled valid",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":3}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T10:00:00.250+08:00",
+          "actor": "dispatcher",
+          "type": "order_cancelled",
+          "unitId": "DT-101",
+          "orderId": 3
+        },
+        "tsMs": 1794016800250
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled missing ts",
+      "in": {
+        "raw": "{\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":3}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled null ts",
+      "in": {
+        "raw": "{\"ts\":null,\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":3}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled missing actor",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":3}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled null actor",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":null,\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":3}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled missing type",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"unitId\":\"DT-101\",\"orderId\":3}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled null type",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":null,\"unitId\":\"DT-101\",\"orderId\":3}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled missing unitId",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"orderId\":3}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled null unitId",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":null,\"orderId\":3}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled missing orderId",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled null orderId",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":null}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled extra key",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":3,\"extra\":{\"x\":1},\"Type\":\"x\"}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T10:00:00.250+08:00",
+          "actor": "dispatcher",
+          "type": "order_cancelled",
+          "unitId": "DT-101",
+          "orderId": 3
+        },
+        "tsMs": 1794016800250
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled ts #0",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T02:00:00.123456Z\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":3}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T02:00:00.123456Z",
+          "actor": "dispatcher",
+          "type": "order_cancelled",
+          "unitId": "DT-101",
+          "orderId": 3
+        },
+        "tsMs": 1794016800123
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled ts #1",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T02:00:00.9999999Z\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":3}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T02:00:00.9999999Z",
+          "actor": "dispatcher",
+          "type": "order_cancelled",
+          "unitId": "DT-101",
+          "orderId": 3
+        },
+        "tsMs": 1794016800999
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled ts #2",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T02:00:00+0800\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":3}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops order_cancelled ts #3",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T02:00:60Z\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":3}"
       },
       "out": {
         "ok": false
@@ -12873,7 +13319,73 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #30 breakdown_reported note len 0 string",
+      "name": "ops variant #30 order_cancelled orderId 0",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":0}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T10:00:00.250+08:00",
+          "actor": "dispatcher",
+          "type": "order_cancelled",
+          "unitId": "DT-101",
+          "orderId": 0
+        },
+        "tsMs": 1794016800250
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops variant #31 order_cancelled orderId -1",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":-1}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T10:00:00.250+08:00",
+          "actor": "dispatcher",
+          "type": "order_cancelled",
+          "unitId": "DT-101",
+          "orderId": -1
+        },
+        "tsMs": 1794016800250
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops variant #32 order_cancelled orderId 1.5",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":1.5}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops variant #33 order_cancelled orderId 9007199254740992",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":9007199254740992}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops variant #34 order_cancelled orderId 1",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":\"1\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops variant #35 breakdown_reported note len 0 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -12895,7 +13407,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #31 breakdown_reported note len 500 string",
+      "name": "ops variant #36 breakdown_reported note len 500 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -12917,7 +13429,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #32 breakdown_reported note len 501 string",
+      "name": "ops variant #37 breakdown_reported note len 501 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -12927,7 +13439,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #33 breakdown_reported note len 250 string",
+      "name": "ops variant #38 breakdown_reported note len 250 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -12949,7 +13461,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #34 breakdown_reported note len 251 string",
+      "name": "ops variant #39 breakdown_reported note len 251 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -12971,7 +13483,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #35 breakdown_reported note len 500 string",
+      "name": "ops variant #40 breakdown_reported note len 500 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -12993,7 +13505,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #36 breakdown_reported note len 501 string",
+      "name": "ops variant #41 breakdown_reported note len 501 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13003,7 +13515,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #37 breakdown_reported note len 500 string",
+      "name": "ops variant #42 breakdown_reported note len 500 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13025,7 +13537,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #38 breakdown_reported note len 1 number",
+      "name": "ops variant #43 breakdown_reported note len 1 number",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13035,7 +13547,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #39 refuel_recorded liters 0",
+      "name": "ops variant #44 refuel_recorded liters 0",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":0,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13045,7 +13557,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #40 refuel_recorded liters -1",
+      "name": "ops variant #45 refuel_recorded liters -1",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":-1,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13055,7 +13567,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #41 refuel_recorded liters 5e-324",
+      "name": "ops variant #46 refuel_recorded liters 5e-324",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":5e-324,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13078,7 +13590,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #42 refuel_recorded liters 5000",
+      "name": "ops variant #47 refuel_recorded liters 5000",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":5000,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13101,7 +13613,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #43 refuel_recorded liters 5000.000000000001",
+      "name": "ops variant #48 refuel_recorded liters 5000.000000000001",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":5000.000000000001,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13111,7 +13623,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #44 refuel_recorded liters 0.001",
+      "name": "ops variant #49 refuel_recorded liters 0.001",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":0.001,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13134,7 +13646,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #45 refuel_recorded liters 10",
+      "name": "ops variant #50 refuel_recorded liters 10",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":\"10\",\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13144,7 +13656,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #46 weather_changed cerah",
+      "name": "ops variant #51 weather_changed cerah",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"cerah\"}"
       },
@@ -13161,7 +13673,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #47 weather_changed berawan",
+      "name": "ops variant #52 weather_changed berawan",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"berawan\"}"
       },
@@ -13178,7 +13690,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #48 weather_changed hujan_ringan",
+      "name": "ops variant #53 weather_changed hujan_ringan",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"hujan_ringan\"}"
       },
@@ -13195,7 +13707,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #49 weather_changed hujan_lebat",
+      "name": "ops variant #54 weather_changed hujan_lebat",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"hujan_lebat\"}"
       },
@@ -13212,7 +13724,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #50 weather_changed kabut",
+      "name": "ops variant #55 weather_changed kabut",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"kabut\"}"
       },
@@ -13229,7 +13741,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #51 weather_changed hujan",
+      "name": "ops variant #56 weather_changed hujan",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"hujan\"}"
       },
@@ -13239,7 +13751,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #52 weather_changed CERAH",
+      "name": "ops variant #57 weather_changed CERAH",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"CERAH\"}"
       },
@@ -13249,7 +13761,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #53 sim_operator_session login",
+      "name": "ops variant #58 sim_operator_session login",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"sim_operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"action\":\"login\"}"
       },
@@ -13268,7 +13780,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #54 sim_operator_session logout",
+      "name": "ops variant #59 sim_operator_session logout",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"sim_operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"action\":\"logout\"}"
       },
@@ -13287,7 +13799,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #55 sim_operator_session Login",
+      "name": "ops variant #60 sim_operator_session Login",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"sim_operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"action\":\"Login\"}"
       },
@@ -13297,7 +13809,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #56 operator_session hold true",
+      "name": "ops variant #61 operator_session hold true",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"sessionId\":null,\"hold\":true}"
       },
@@ -13317,7 +13829,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #57 operator_session hold false",
+      "name": "ops variant #62 operator_session hold false",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"sessionId\":null,\"hold\":false}"
       },
@@ -13337,7 +13849,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #58 operator_session hold true",
+      "name": "ops variant #63 operator_session hold true",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"sessionId\":null,\"hold\":\"true\"}"
       },
@@ -13347,7 +13859,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #59 operator_session hold 0",
+      "name": "ops variant #64 operator_session hold 0",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"sessionId\":null,\"hold\":0}"
       },
@@ -13357,7 +13869,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #60 road_changed segmentIds []",
+      "name": "ops variant #65 road_changed segmentIds []",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":[]}"
       },
@@ -13374,7 +13886,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #61 road_changed segmentIds [\"E-001\"]",
+      "name": "ops variant #66 road_changed segmentIds [\"E-001\"]",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":[\"E-001\"]}"
       },
@@ -13393,7 +13905,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #62 road_changed segmentIds [1]",
+      "name": "ops variant #67 road_changed segmentIds [1]",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":[1]}"
       },
@@ -13403,7 +13915,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #63 road_changed segmentIds [null]",
+      "name": "ops variant #68 road_changed segmentIds [null]",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":[null]}"
       },
@@ -13413,7 +13925,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #64 road_changed segmentIds \"E-001\"",
+      "name": "ops variant #69 road_changed segmentIds \"E-001\"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":\"E-001\"}"
       },
@@ -13423,7 +13935,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #65 road_changed segmentIds [[\"E\"]]",
+      "name": "ops variant #70 road_changed segmentIds [[\"E\"]]",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":[[\"E\"]]}"
       },
@@ -13433,7 +13945,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #66 road_changed segmentIds [\"\"]",
+      "name": "ops variant #71 road_changed segmentIds [\"\"]",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":[\"\"]}"
       },
@@ -13452,7 +13964,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #67 actor \"\"",
+      "name": "ops variant #72 actor \"\"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"\",\"type\":\"rules_changed\"}"
       },
@@ -13462,7 +13974,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #68 actor \" \"",
+      "name": "ops variant #73 actor \" \"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\" \",\"type\":\"rules_changed\"}"
       },
@@ -13478,7 +13990,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #69 actor 5",
+      "name": "ops variant #74 actor 5",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":5,\"type\":\"rules_changed\"}"
       },
@@ -13488,7 +14000,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #70 type \"STATUS_SET\"",
+      "name": "ops variant #75 type \"STATUS_SET\"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"STATUS_SET\"}"
       },
@@ -13498,7 +14010,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #71 type \"unknown\"",
+      "name": "ops variant #76 type \"unknown\"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"unknown\"}"
       },
@@ -13508,7 +14020,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #72 type \"order\"",
+      "name": "ops variant #77 type \"order\"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order\"}"
       },
@@ -13518,7 +14030,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #73 type \"\"",
+      "name": "ops variant #78 type \"\"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"\"}"
       },
@@ -13528,7 +14040,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #74 type 5",
+      "name": "ops variant #79 type 5",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":5}"
       },
@@ -13538,7 +14050,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #75 type null",
+      "name": "ops variant #80 type null",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":null}"
       },
@@ -13548,7 +14060,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #76 status_set unitId empty",
+      "name": "ops variant #81 status_set unitId empty",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":\"tablet\"}"
       },
@@ -13568,7 +14080,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #77 fleet_changed active 1",
+      "name": "ops variant #82 fleet_changed active 1",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"fleet_changed\",\"fleetId\":\"F1\",\"active\":1}"
       },
@@ -13578,7 +14090,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #78 refuel_recorded hm negative",
+      "name": "ops variant #83 refuel_recorded hm negative",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":450.5,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":-5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13601,7 +14113,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #79 breakdown_reported lon string",
+      "name": "ops variant #84 breakdown_reported lon string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"mesin\",\"lon\":\"116\",\"lat\":-0.62}"
       },
@@ -13611,7 +14123,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #80 geofence_changed geofenceId number",
+      "name": "ops variant #85 geofence_changed geofenceId number",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"geofence_changed\",\"geofenceId\":1}"
       },
@@ -13621,7 +14133,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #81 fleet_assigned fleetId empty",
+      "name": "ops variant #86 fleet_assigned fleetId empty",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"fleet_assigned\",\"unitId\":\"DT-101\",\"fleetId\":\"\"}"
       },
@@ -14167,6 +14679,260 @@
       },
       "out": {
         "ok": false
+      }
+    },
+    {
+      "fn": "enums",
+      "name": "domain enums",
+      "in": {},
+      "out": {
+        "ORDER_KINDS": [
+          "assign_fleet",
+          "go_to",
+          "follow_route",
+          "standby",
+          "resume",
+          "go_to_workshop",
+          "refuel",
+          "next_dump",
+          "next_load",
+          "load_now",
+          "dump_now"
+        ],
+        "UNIT_ASSIGN_KINDS": [
+          "next_dump",
+          "next_load",
+          "load_now",
+          "dump_now"
+        ]
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind assign_fleet",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"assign_fleet\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"assign_fleet\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind go_to",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"go_to\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"go_to\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind follow_route",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"follow_route\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"follow_route\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind standby",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"standby\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"standby\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind resume",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"resume\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"resume\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind go_to_workshop",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"go_to_workshop\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"go_to_workshop\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind refuel",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"refuel\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"refuel\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind next_dump",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"next_dump\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"next_dump\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind next_load",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"next_load\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"next_load\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind load_now",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"load_now\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"load_now\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind dump_now",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"dump_now\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"dump_now\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind bogus",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"bogus\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind NEXT_DUMP",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"NEXT_DUMP\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order kind empty",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order next_dump dumpNode",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"next_dump\",\"dumpNode\":\"DP_B1\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"next_dump\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"dumpNode\":\"DP_B1\",\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order dump_now dumpNode execute",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"kind\":\"dump_now\",\"dumpNode\":\"DP_B1\",\"execute\":true}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"dump_now\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":null,\"dumpNode\":\"DP_B1\",\"execute\":true}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order next_load fleet",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":\"F2\",\"reasonCode\":null,\"kind\":\"next_load\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"next_load\",\"orderId\":7,\"fleetId\":\"F2\",\"reasonCode\":null,\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order go_to point",
+      "in": {
+        "raw": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"orderId\":7,\"fleetId\":null,\"reasonCode\":\"S06\",\"kind\":\"go_to\",\"nodeId\":\"N1\",\"lon\":116.85,\"lat\":-0.625}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"go_to\",\"orderId\":7,\"fleetId\":null,\"nodeId\":\"N1\",\"lon\":116.85,\"lat\":-0.625,\"reasonCode\":\"S06\",\"execute\":false}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim order all keys reversed",
+      "in": {
+        "raw": "{\"execute\":true,\"dumpNode\":\"DP_A\",\"edges\":[{\"dir\":\"reverse\",\"edge\":\"E1\",\"extra\":1}],\"fromNode\":\"N1\",\"reasonCode\":\"S01\",\"lat\":-0.5,\"lon\":116.5,\"nodeId\":\"N9\",\"fleetId\":\"F1\",\"orderId\":9,\"kind\":\"follow_route\",\"unitId\":\"DT-101\",\"cmd\":\"order\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"order\",\"unitId\":\"DT-101\",\"kind\":\"follow_route\",\"orderId\":9,\"fleetId\":\"F1\",\"nodeId\":\"N9\",\"lon\":116.5,\"lat\":-0.5,\"reasonCode\":\"S01\",\"fromNode\":\"N1\",\"edges\":[{\"edge\":\"E1\",\"dir\":\"reverse\"}],\"dumpNode\":\"DP_A\",\"execute\":true}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim cancel_order",
+      "in": {
+        "raw": "{\"cmd\":\"cancel_order\",\"unitId\":\"DT-101\",\"orderId\":42}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"cancel_order\",\"unitId\":\"DT-101\",\"orderId\":42}"
+      }
+    },
+    {
+      "fn": "simCommand",
+      "name": "sim cancel_order reversed extra",
+      "in": {
+        "raw": "{\"extra\":true,\"orderId\":43,\"unitId\":\"DT-102\",\"cmd\":\"cancel_order\"}"
+      },
+      "out": {
+        "ok": true,
+        "json": "{\"cmd\":\"cancel_order\",\"unitId\":\"DT-102\",\"orderId\":43}"
       }
     }
   ]
