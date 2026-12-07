@@ -1,0 +1,18 @@
+# The rules after the zod parse, each refused with nothing written: a limit sign without its number, a text sign without
+# its text (blank), and a point with no road within 30 m (the east corner of the site box).
+name: road-signs-create-rules
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/road-signs
+    body: { lon: 116.863995, lat: -0.629401, signType: speed_limit }
+    expect_status: 400
+  - method: POST
+    path: /api/site/road-signs
+    body: { lon: 116.863995, lat: -0.629401, signType: text, label: "   " }
+    expect_status: 400
+  - method: POST
+    path: /api/site/road-signs
+    body: { lon: 116.8899, lat: -0.5901, signType: stop }
+    expect_status: 400
+tables: [road_point, audit_log]

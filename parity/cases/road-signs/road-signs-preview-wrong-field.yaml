@@ -1,0 +1,8 @@
+# A file under another field name: the field `file` is missing.
+name: road-signs-preview-wrong-field
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+multipart:
+  dxf: mini.dxf
+expect_status: 400

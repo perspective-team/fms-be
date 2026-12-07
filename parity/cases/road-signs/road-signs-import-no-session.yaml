@@ -1,0 +1,8 @@
+name: road-signs-import-no-session
+role: none
+method: POST
+path: /api/site/road-signs/import
+body:
+  items:
+    - { kind: sign, block: RAMBU_STOP, signType: stop, lon: 116.8392859, lat: -0.6129625 }
+expect_status: 401

@@ -1,0 +1,9 @@
+name: road-signs-preview-epsg-decimal-en
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+headers:
+  Content-Type: "multipart/form-data; boundary=parityb"
+  Cookie: fms_lang=en
+body_file: dxf-form-epsg-decimal.multipart
+expect_status: 400

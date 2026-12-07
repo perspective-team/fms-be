@@ -1,0 +1,11 @@
+# `block` may be null but not missing.
+name: road-signs-import-bad-block-missing-en
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import
+headers:
+  Cookie: fms_lang=en
+body:
+  items:
+    - { kind: sta, lon: 116.8392859, lat: -0.6129625 }
+expect_status: 400

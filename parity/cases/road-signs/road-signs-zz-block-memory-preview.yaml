@@ -1,0 +1,8 @@
+# Second half of the block memory: after road-signs-zy-block-memory-import the logo block has a type, so its row is ok.
+name: road-signs-zz-block-memory-preview
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+multipart:
+  file: dxf-near-site.dxf
+expect_status: 200

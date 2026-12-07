@@ -1,0 +1,12 @@
+--parityb
+Content-Disposition: form-data; name="file"; filename="bad.dxf"
+Content-Type: application/dxf
+
+ini bukan file dxf
+sama sekali, hanya dua baris teks biasa dengan ekstensi .dxf
+
+--parityb
+Content-Disposition: form-data; name="epsg"
+
+32750.5
+--parityb--

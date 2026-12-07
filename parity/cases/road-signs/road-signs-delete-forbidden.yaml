@@ -1,0 +1,6 @@
+# The safety role has no `site_editor` access; the id is invalid, so a 400 would show it was read first.
+name: road-signs-delete-forbidden
+role: safety
+method: DELETE
+path: /api/site/road-signs/nope
+expect_status: 403

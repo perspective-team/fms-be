@@ -1,0 +1,6 @@
+name: road-signs-create-bad-limit
+role: dispatcher
+method: POST
+path: /api/site/road-signs
+body: { lon: 116.863995, lat: -0.629401, signType: speed_limit, speedLimitKmh: 4 }
+expect_status: 400

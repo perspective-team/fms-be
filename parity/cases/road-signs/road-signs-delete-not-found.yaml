@@ -1,0 +1,6 @@
+name: road-signs-delete-not-found
+role: dispatcher
+method: DELETE
+path: /api/site/road-signs/RS-9999
+expect_status: 404
+tables: [road_point, audit_log]

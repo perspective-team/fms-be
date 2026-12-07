@@ -1,0 +1,5 @@
+name: road-signs-delete-bad-id
+role: dispatcher
+method: DELETE
+path: /api/site/road-signs/rs-0001
+expect_status: 400

@@ -28,3 +28,9 @@ operator:
     reason: set to now() by a photo upload (PUT /api/operators/{id}/photo), the database wall clock at the moment of the call
   - column: pin_hash
     reason: bcrypt hash with a random salt, so two hashes of the same PIN never match (old bcryptjs, new x/crypto/bcrypt)
+# Task 22
+road_point:
+  - column: created_at
+    reason: filled by now() when a sign or a STA point is made (POST /api/site/road-signs and the DXF import), the database wall clock at the moment of the call
+  - column: updated_at
+    reason: set by now() when a sign is made or changed, the database wall clock at the moment of the call

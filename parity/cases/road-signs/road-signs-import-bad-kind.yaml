@@ -1,0 +1,8 @@
+name: road-signs-import-bad-kind
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import
+body:
+  items:
+    - { kind: line, block: null, lon: 116.8392859, lat: -0.6129625 }
+expect_status: 400

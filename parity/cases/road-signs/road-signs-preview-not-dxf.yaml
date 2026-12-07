@@ -1,0 +1,7 @@
+name: road-signs-preview-not-dxf
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+multipart:
+  file: not-a-dxf.dxf
+expect_status: 400

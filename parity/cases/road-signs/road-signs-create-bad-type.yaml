@@ -1,0 +1,6 @@
+name: road-signs-create-bad-type
+role: dispatcher
+method: POST
+path: /api/site/road-signs
+body: { lon: 116.863995, lat: -0.629401, signType: yield }
+expect_status: 400

@@ -1,0 +1,11 @@
+# Last case of this folder: removes the signs, the DXF points and the audit rows the cases above made (their batch names
+# differ between the two backends, so no later case may compare them), and checks one more 404 on the way.
+name: road-signs-zzz-cleanup
+role: dispatcher
+setup_sql:
+  - "DELETE FROM road_point WHERE kind = 'sign' OR source = 'dxf'"
+  - "DELETE FROM audit_log WHERE action IN ('road_sign_create', 'road_sign_update', 'road_sign_delete', 'road_dxf_import')"
+method: DELETE
+path: /api/site/road-signs/RS-9998
+expect_status: 404
+tables: [road_point, audit_log]

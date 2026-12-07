@@ -1,0 +1,8 @@
+# Another supported coordinate system, sent as a plain form field (the harness multipart only sends files).
+name: road-signs-preview-epsg-32749
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+headers: { Content-Type: "multipart/form-data; boundary=parityb" }
+body_file: dxf-form-epsg-32749.multipart
+expect_status: 200

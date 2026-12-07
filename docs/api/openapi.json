@@ -4111,6 +4111,270 @@
         ],
         "type": "object"
       },
+      "RoadSignCreatedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "offsetM": {
+            "format": "double",
+            "type": "number"
+          },
+          "segmentId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "segmentId",
+          "offsetM"
+        ],
+        "type": "object"
+      },
+      "RoadSignCreatedOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RoadSignCreatedDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "RoadSignIDDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "RoadSignIDOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RoadSignIDDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "RoadSignImportedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "batch": {
+            "description": "DXF-yyyyMMddHHmmss in the site time zone.",
+            "type": "string"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "batch",
+          "ids"
+        ],
+        "type": "object"
+      },
+      "RoadSignImportedOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RoadSignImportedDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "RoadSignPreviewBlockDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "block": {
+            "type": "string"
+          },
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "signType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "block",
+          "signType",
+          "count"
+        ],
+        "type": "object"
+      },
+      "RoadSignPreviewDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/RoadSignPreviewBlockDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "outside": {
+            "description": "True when no row is within 2000 m of the site centre: the coordinate system is probably wrong.",
+            "type": "boolean"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RoadSignPreviewRowDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "skipped": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows",
+          "blocks",
+          "skipped",
+          "outside"
+        ],
+        "type": "object"
+      },
+      "RoadSignPreviewOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RoadSignPreviewDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "RoadSignPreviewRowDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "block": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "distM": {
+            "format": "double",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "sign",
+              "sta"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "n": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "road": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "segmentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "signType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "speedLimitKmh": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "far: more than 30 m from an active road; unmapped: a block without a sign type; no_limit: a speed limit without a number.",
+            "enum": [
+              "ok",
+              "far",
+              "unmapped",
+              "no_limit"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "description": "The nearest CAD text within 10 m as it is in the file.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "n",
+          "kind",
+          "block",
+          "signType",
+          "speedLimitKmh",
+          "label",
+          "text",
+          "lon",
+          "lat",
+          "segmentId",
+          "road",
+          "distM",
+          "status"
+        ],
+        "type": "object"
+      },
       "RoadsOutputBody": {
         "additionalProperties": true,
         "properties": {
@@ -10911,6 +11175,335 @@
         "summary": "Cancel the scheduled change whose transition shift has not started",
         "tags": [
           "shifts"
+        ]
+      }
+    },
+    "/api/site/road-signs": {
+      "post": {
+        "description": "JSON body: lon (116.81 to 116.89), lat (-0.65 to -0.59), signType (speed_limit, uphill, downhill, sharp_curve, intersection, stop, equipment_area, dust, no_overtaking or text), speedLimitKmh (integer 5 to 80, required for speed_limit), label (1 to 40 characters, required for text), direction (forward, reverse or both, default both). The sign sticks to the nearest active road within 30 m; a sign of the same type within 1 m is reused.",
+        "operationId": "road-signs-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadSignCreatedOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Add a road sign",
+        "tags": [
+          "site-editor"
+        ]
+      }
+    },
+    "/api/site/road-signs/import": {
+      "post": {
+        "description": "JSON body { items: [1 to 500 of { kind (sign or sta), block (string or null), signType, speedLimitKmh, label, lon, lat }] }. Every row is checked again; one wrong row rejects all of them.",
+        "operationId": "road-signs-import",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadSignImportedOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Save the rows of a DXF preview",
+        "tags": [
+          "site-editor"
+        ]
+      }
+    },
+    "/api/site/road-signs/import/preview": {
+      "post": {
+        "description": "Multipart body with the field file (a text DXF up to 5 MB) and epsg (32750 default, 32749, 32650 or 32651).",
+        "operationId": "road-signs-import-preview",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadSignPreviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Preview a DXF import (writes nothing)",
+        "tags": [
+          "site-editor"
+        ]
+      }
+    },
+    "/api/site/road-signs/{id}": {
+      "delete": {
+        "operationId": "road-signs-delete",
+        "parameters": [
+          {
+            "description": "Sign id, RS- and four digits.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Sign id, RS- and four digits.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadSignIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a road sign for good",
+        "tags": [
+          "site-editor"
+        ]
+      },
+      "patch": {
+        "description": "JSON body with at least one of signType, speedLimitKmh (or null), label (or null), direction, isActive.",
+        "operationId": "road-signs-update",
+        "parameters": [
+          {
+            "description": "Sign id, RS- and four digits.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Sign id, RS- and four digits.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadSignIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Change a road sign",
+        "tags": [
+          "site-editor"
         ]
       }
     },

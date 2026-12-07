@@ -1,0 +1,8 @@
+name: road-signs-import-bad-lon
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import
+body:
+  items:
+    - { kind: sign, block: RAMBU_STOP, signType: stop, lon: 1, lat: -0.6129625 }
+expect_status: 400

@@ -1,0 +1,5 @@
+name: road-signs-delete-no-session
+role: none
+method: DELETE
+path: /api/site/road-signs/RS-0001
+expect_status: 401
