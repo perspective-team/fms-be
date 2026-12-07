@@ -1,0 +1,11 @@
+# Closed alerts over 31 days (the live list changes while the simulator runs; this one does not, and this directory runs
+# first, before any case adds rows). One case per role: a role sees the alerts aimed at it, admin and developer see all.
+name: alerts-10-list-dispatcher
+role: dispatcher
+method: GET
+path: /api/alerts
+query:
+  status: resolved,dismissed
+  hours: "744"
+  limit: "50"
+expect_status: 200

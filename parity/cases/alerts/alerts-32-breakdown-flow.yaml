@@ -1,0 +1,50 @@
+# A breakdown alert (alert 910031 of breakdown 910002 on LV-01, made here; no worker runs): ack, assign and resolve go through
+# the breakdown flow, which moves the alert too. Assign to a team is 400, assign before the report is accepted is 409, the
+# same mechanic again is 409, another mechanic replaces him (the first returns to the workshop in the simulator), resolve
+# ends the unit's tablet sessions (none here), writes evt:ops and sends the repair command; the breakdown row stays open
+# because the worker closes it (so a second resolve publishes again: old behaviour, copied). The pinned clock is
+# 2026-12-03T02:00:00Z.
+name: alerts-32-breakdown-flow
+role: dispatcher
+setup_sql:
+  - "DELETE FROM alert WHERE id >= 910000"
+  - "DELETE FROM breakdown WHERE id >= 910000"
+  - "INSERT INTO breakdown (id, unit_id, category_code, source, status, location_label, geom, reported_at) OVERRIDING SYSTEM VALUE VALUES (910002, 'LV-01', 'B09', 'tablet', 'reported', 'HR-02 KM 1,0', ST_SetSRID(ST_MakePoint(117.45, -0.55), 4326), '2026-12-03T01:00:00Z')"
+  - "INSERT INTO alert (id, type, severity, unit_id, ref_table, ref_id, title, target_roles, created_at) OVERRIDING SYSTEM VALUE VALUES (910031, 'breakdown', 'critical', 'LV-01', 'breakdown', 910002, 'Breakdown LV-01', '{dispatcher,maintenance}', '2026-12-03T01:00:00Z')"
+  - "INSERT INTO alert_activity (alert_id, ts, actor, action) VALUES (910031, '2026-12-03T01:00:00Z', 'system', 'created')"
+steps:
+  - method: POST
+    path: /api/alerts/910031/assign
+    body: { assignee: "Tim A" }
+    expect_status: 400
+  - method: POST
+    path: /api/alerts/910031/assign
+    body: { assignee: "LV-02" }
+    expect_status: 409
+  - method: POST
+    path: /api/alerts/910031/ack
+    body: { note: "diterima" }
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910031/ack
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910031/assign
+    body: { assignee: " LV-02 " }
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910031/assign
+    body: { assignee: "LV-02" }
+    expect_status: 409
+  - method: POST
+    path: /api/alerts/910031/assign
+    body: { assignee: "Tim Workshop" }
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910031/resolve
+    body: { note: "selesai" }
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910031/resolve
+    expect_status: 200
+tables: [breakdown, alert, alert_activity, operator_session, audit_log]

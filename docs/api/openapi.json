@@ -106,6 +106,315 @@
         ],
         "type": "object"
       },
+      "AlertActivityDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ts": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ts",
+          "actor",
+          "action",
+          "note"
+        ],
+        "type": "object"
+      },
+      "AlertBreakdownDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "assignedTo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "assignedTo"
+        ],
+        "type": "object"
+      },
+      "AlertDetailDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "acknowledgedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "acknowledgedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "activity": {
+            "items": {
+              "$ref": "#/components/schemas/AlertActivityDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "breakdown": {
+            "$ref": "#/components/schemas/AlertBreakdownDTO"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "locationLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payload": {
+            "description": "The alert payload object as stored."
+          },
+          "refId": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "refTable": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resolvedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "resolvedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "targetRoles": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "refTable",
+          "refId",
+          "payload",
+          "acknowledgedAt",
+          "acknowledgedBy",
+          "resolvedAt",
+          "resolvedBy",
+          "activity",
+          "breakdown",
+          "id",
+          "type",
+          "severity",
+          "unitId",
+          "title",
+          "message",
+          "locationLabel",
+          "status",
+          "createdAt",
+          "targetRoles",
+          "lat",
+          "lon"
+        ],
+        "type": "object"
+      },
+      "AlertDetailOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AlertDetailDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "AlertItemDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "locationLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "targetRoles": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "severity",
+          "unitId",
+          "title",
+          "message",
+          "locationLabel",
+          "status",
+          "createdAt",
+          "targetRoles",
+          "lat",
+          "lon"
+        ],
+        "type": "object"
+      },
+      "AlertListDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AlertItemDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "open": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "open"
+        ],
+        "type": "object"
+      },
+      "AlertListOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AlertListDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "AssignmentLoader": {
         "additionalProperties": true,
         "properties": {
@@ -1240,6 +1549,158 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/ConversationDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "CorrectiveActionDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "afterHours": {
+            "description": "Problem hours since the action was made, until now or until it was done.",
+            "format": "double",
+            "type": "number"
+          },
+          "afterWindowH": {
+            "format": "double",
+            "type": "number"
+          },
+          "baselineHours": {
+            "description": "Problem hours of the Overview period when the action was made.",
+            "format": "double",
+            "type": "number"
+          },
+          "baselineWindowH": {
+            "format": "double",
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "doneAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "improvement": {
+            "$ref": "#/components/schemas/CorrectiveImprovementDTO"
+          },
+          "pic": {
+            "type": "string"
+          },
+          "problemKey": {
+            "type": "string"
+          },
+          "problemLabel": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "problemKey",
+          "problemLabel",
+          "title",
+          "description",
+          "pic",
+          "dueDate",
+          "status",
+          "createdByName",
+          "createdAt",
+          "updatedAt",
+          "doneAt",
+          "baselineHours",
+          "baselineWindowH",
+          "afterHours",
+          "afterWindowH",
+          "improvement"
+        ],
+        "type": "object"
+      },
+      "CorrectiveActionOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CorrectiveActionDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "CorrectiveImprovementDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "afterPerDay": {
+            "format": "double",
+            "type": "number"
+          },
+          "beforePerDay": {
+            "format": "double",
+            "type": "number"
+          },
+          "better": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "deltaPct": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "beforePerDay",
+          "afterPerDay",
+          "deltaPct",
+          "better"
+        ],
+        "type": "object"
+      },
+      "CorrectiveListOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectiveActionDTO"
             },
             "type": [
               "array",
@@ -9481,6 +9942,256 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/alerts": {
+      "get": {
+        "operationId": "alerts-list",
+        "parameters": [
+          {
+            "description": "Comma list of open, acknowledged, in_progress, resolved, dismissed.",
+            "explode": false,
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "description": "Comma list of open, acknowledged, in_progress, resolved, dismissed.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, system).",
+            "explode": false,
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "description": "Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, system).",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma list of info, warning, critical.",
+            "explode": false,
+            "in": "query",
+            "name": "severity",
+            "schema": {
+              "description": "Comma list of info, warning, critical.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unit code, for example DT-101.",
+            "explode": false,
+            "in": "query",
+            "name": "unit",
+            "schema": {
+              "description": "Unit code, for example DT-101.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hours back from now, 1 to 744. Default 24.",
+            "explode": false,
+            "in": "query",
+            "name": "hours",
+            "schema": {
+              "description": "Hours back from now, 1 to 744. Default 24.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Rows, 1 to 500. Default 200.",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Rows, 1 to 500. Default 200.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertListOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Alerts of the last hours for the role, and how many are open",
+        "tags": [
+          "alerts"
+        ]
+      }
+    },
+    "/api/alerts/{id}": {
+      "get": {
+        "operationId": "alerts-detail",
+        "parameters": [
+          {
+            "description": "Alert id (a positive integer).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Alert id (a positive integer).",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertDetailOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "One alert with its activity and, for a breakdown alert, the stage of the breakdown",
+        "tags": [
+          "alerts"
+        ]
+      }
+    },
+    "/api/alerts/{id}/{action}": {
+      "post": {
+        "description": "action is ack, assign, note, resolve or dismiss. The optional JSON body {\"note\": up to 500 characters, \"assignee\": up to 80} is trimmed; a body that does not fit is ignored. A breakdown alert is acknowledged, assigned (to a mechanic) and resolved through its breakdown.",
+        "operationId": "alerts-action",
+        "parameters": [
+          {
+            "description": "Alert id (a positive integer).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Alert id (a positive integer).",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ack, assign, note, resolve or dismiss.",
+            "in": "path",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "description": "ack, assign, note, resolve or dismiss.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertDetailOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Acknowledge, assign, note, resolve or dismiss an alert",
+        "tags": [
+          "alerts"
+        ]
+      }
+    },
     "/api/attendance": {
       "get": {
         "operationId": "attendance-list",
@@ -10576,6 +11287,195 @@
         "summary": "Mark the operator's messages read",
         "tags": [
           "chat"
+        ]
+      }
+    },
+    "/api/corrective-actions": {
+      "get": {
+        "operationId": "corrective-actions-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectiveListOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Corrective actions with the problem hours before and after",
+        "tags": [
+          "corrective-actions"
+        ]
+      },
+      "post": {
+        "description": "JSON body: period (shift, today, 7d, 30d, mtd or custom; default today), from and to (YYYY-MM-DD, for custom), problemKey (dc:<delay code> or bd:<breakdown category>), title (3 to 120), description (optional, up to 1000), pic (2 to 80), dueDate (YYYY-MM-DD). The baseline is the problem hours of that period, worked out by the server.",
+        "operationId": "corrective-actions-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectiveActionOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Record a corrective action for a pareto problem",
+        "tags": [
+          "corrective-actions"
+        ]
+      }
+    },
+    "/api/corrective-actions/{id}": {
+      "patch": {
+        "description": "JSON body with at least one of title, description (\"\" clears it), pic, dueDate, status (open, in_progress or done). Done sets the done time once; reopening clears it.",
+        "operationId": "corrective-actions-update",
+        "parameters": [
+          {
+            "description": "Corrective action id (a positive integer).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Corrective action id (a positive integer).",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectiveActionOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Change the sent fields of a corrective action",
+        "tags": [
+          "corrective-actions"
         ]
       }
     },

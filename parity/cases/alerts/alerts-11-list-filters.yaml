@@ -1,0 +1,33 @@
+# The filters of listAlerts on closed alerts: a comma list with empty parts (filter(Boolean)), type, severity, unit, a
+# short window, the limit; the default window and limit (stable here: nothing has been added yet and no simulator runs).
+name: alerts-11-list-filters
+role: admin
+steps:
+  - method: GET
+    path: /api/alerts
+    query: { status: ",resolved,,", hours: "744" }
+    expect_status: 200
+  - method: GET
+    path: /api/alerts
+    query: { status: "resolved,dismissed", type: "overspeed,idle,offline", hours: "744", limit: "20" }
+    expect_status: 200
+  - method: GET
+    path: /api/alerts
+    query: { status: "resolved,dismissed", severity: "critical,warning", hours: "744", limit: "20" }
+    expect_status: 200
+  - method: GET
+    path: /api/alerts
+    query: { status: "resolved,dismissed", unit: "DT-101", hours: "744" }
+    expect_status: 200
+  - method: GET
+    path: /api/alerts
+    query: { status: "resolved,dismissed", hours: "48", limit: "5" }
+    expect_status: 200
+  - method: GET
+    path: /api/alerts
+    query: { status: "resolved,dismissed", hours: " 744 ", limit: "0x10" }
+    expect_status: 200
+  - method: GET
+    path: /api/alerts
+    query: {}
+    expect_status: 200

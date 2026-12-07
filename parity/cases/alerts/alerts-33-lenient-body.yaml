@@ -1,0 +1,53 @@
+# A body zod refuses is `{}` (the old controller: `parseJson(...).catch(() => ({}))`): the action still runs with no note
+# and no assignee. A body that is not JSON, an array, a note that is not a string or is over 500 characters, an assignee over
+# 80 (which drops the note too). The note action then has nothing to write (400), and 500 characters with an unknown key are
+# fine. Each ack is on its own alert (ids from 910041).
+name: alerts-33-lenient-body
+role: dispatcher
+setup_sql:
+  - "DELETE FROM alert WHERE id >= 910000"
+  - "INSERT INTO alert (id, type, severity, unit_id, title, target_roles, created_at) OVERRIDING SYSTEM VALUE SELECT 910040 + n, 'idle', 'info', 'LV-01', 'Idle LV-01', '{dispatcher}', '2026-12-03T00:30:00Z' FROM generate_series(1, 9) AS n"
+  - "INSERT INTO alert_activity (alert_id, ts, actor, action) SELECT id, created_at, 'system', 'created' FROM alert WHERE id >= 910041 AND id <= 910049"
+steps:
+  - method: POST
+    path: /api/alerts/910041/ack
+    headers: { Content-Type: application/json }
+    body_file: json-broken.txt
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910042/ack
+    body: []
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910043/ack
+    body: { note: 5 }
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910044/ack
+    body: { note: null }
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910045/ack
+    headers: { Content-Type: application/json }
+    body_file: alert-note-501.json
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910046/ack
+    headers: { Content-Type: application/json }
+    body_file: alert-assignee-81.json
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910047/note
+    headers: { Content-Type: application/json }
+    body_file: alert-note-501.json
+    expect_status: 400
+  - method: POST
+    path: /api/alerts/910048/note
+    headers: { Content-Type: application/json }
+    body_file: alert-note-500.json
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910049/ack
+    body: { note: " dikerjakan ", assignee: "  ", extra: true }
+    expect_status: 200
+tables: [alert, alert_activity, audit_log]

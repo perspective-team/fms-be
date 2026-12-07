@@ -1,0 +1,16 @@
+# Removes what this directory made (alerts and breakdowns from id 910000, every corrective action: the table is empty on the
+# seed), so no later case sees them. The last request is a stable read of the closed alerts.
+name: alerts-99-cleanup
+role: dispatcher
+setup_sql:
+  - "DELETE FROM alert WHERE id >= 910000"
+  - "DELETE FROM breakdown WHERE id >= 910000"
+  - "DELETE FROM corrective_action"
+method: GET
+path: /api/alerts
+query:
+  status: resolved,dismissed
+  hours: "744"
+  limit: "50"
+expect_status: 200
+tables: [alert, breakdown, corrective_action]

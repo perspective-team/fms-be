@@ -1,0 +1,15 @@
+# The corrective actions use the `overview` key: the manager and dispatcher roles have it. The list is empty before the
+# cases below add rows (data is `[]`).
+name: alerts-40-corrective-list-empty
+role: manager
+setup_sql:
+  - "DELETE FROM corrective_action"
+steps:
+  - method: GET
+    path: /api/corrective-actions
+    expect_status: 200
+  - method: GET
+    path: /api/corrective-actions
+    headers: { Cookie: fms_lang=en }
+    expect_status: 200
+tables: [corrective_action]
