@@ -1,0 +1,6 @@
+name: routes-create-bad-stops-missing
+role: dispatcher
+method: POST
+path: /api/site/routes
+body: { name: Rute uji }
+expect_status: 400

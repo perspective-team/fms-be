@@ -1,0 +1,7 @@
+# same start and end without a waypoint: the refine message at stops.to
+name: routes-create-bad-same-stops
+role: dispatcher
+method: POST
+path: /api/site/routes
+body: { name: Rute uji, stops: { from: ROM, to: ROM } }
+expect_status: 400

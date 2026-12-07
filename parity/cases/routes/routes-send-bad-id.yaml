@@ -1,0 +1,8 @@
+# the id of the URL is checked before the body (which is not JSON here)
+name: routes-send-bad-id
+role: dispatcher
+method: POST
+path: /api/site/routes/r1/send
+body_file: json-broken.txt
+headers: { Content-Type: application/json }
+expect_status: 400

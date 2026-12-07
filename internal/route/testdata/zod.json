@@ -1,0 +1,1165 @@
+[
+ {
+  "label": "stops empty object",
+  "schema": "stops",
+  "body": "{}",
+  "ok": false,
+  "where": " (from)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "stops null",
+  "schema": "stops",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "stops array",
+  "schema": "stops",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "stops string",
+  "schema": "stops",
+  "body": "\"x\"",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "stops number",
+  "schema": "stops",
+  "body": "5",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima number",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "stops ok",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\"}",
+  "ok": true,
+  "value": {
+   "from": "N1",
+   "to": "N2",
+   "via": []
+  }
+ },
+ {
+  "label": "stops ok with extra key",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\",\"extra\":1}",
+  "ok": true,
+  "value": {
+   "from": "N1",
+   "to": "N2",
+   "via": []
+  }
+ },
+ {
+  "label": "from missing",
+  "schema": "stops",
+  "body": "{\"to\":\"N2\"}",
+  "ok": false,
+  "where": " (from)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "from number",
+  "schema": "stops",
+  "body": "{\"from\":5,\"to\":\"N2\"}",
+  "ok": false,
+  "where": " (from)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "from null",
+  "schema": "stops",
+  "body": "{\"from\":null,\"to\":\"N2\"}",
+  "ok": false,
+  "where": " (from)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "from lower case",
+  "schema": "stops",
+  "body": "{\"from\":\"n1\",\"to\":\"N2\"}",
+  "ok": false,
+  "where": " (from)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "from one char",
+  "schema": "stops",
+  "body": "{\"from\":\"A\",\"to\":\"N2\"}",
+  "ok": false,
+  "where": " (from)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "from 12 chars ok",
+  "schema": "stops",
+  "body": "{\"from\":\"ABCDEFGHIJKL\",\"to\":\"N2\"}",
+  "ok": true,
+  "value": {
+   "from": "ABCDEFGHIJKL",
+   "to": "N2",
+   "via": []
+  }
+ },
+ {
+  "label": "from 13 chars",
+  "schema": "stops",
+  "body": "{\"from\":\"ABCDEFGHIJKLM\",\"to\":\"N2\"}",
+  "ok": false,
+  "where": " (from)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "from underscore ok",
+  "schema": "stops",
+  "body": "{\"from\":\"N_1\",\"to\":\"N2\"}",
+  "ok": true,
+  "value": {
+   "from": "N_1",
+   "to": "N2",
+   "via": []
+  }
+ },
+ {
+  "label": "from dash",
+  "schema": "stops",
+  "body": "{\"from\":\"N-1\",\"to\":\"N2\"}",
+  "ok": false,
+  "where": " (from)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "from newline",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\\n\",\"to\":\"N2\"}",
+  "ok": false,
+  "where": " (from)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "to missing",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\"}",
+  "ok": false,
+  "where": " (to)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "to bad",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"x\"}",
+  "ok": false,
+  "where": " (to)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "both bad",
+  "schema": "stops",
+  "body": "{\"from\":\"x\",\"to\":\"y\"}",
+  "ok": false,
+  "where": " (from)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "from ok to missing via bad",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"via\":\"x\"}",
+  "ok": false,
+  "where": " (to)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "via missing is empty",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\"}",
+  "ok": true,
+  "value": {
+   "from": "N1",
+   "to": "N2",
+   "via": []
+  }
+ },
+ {
+  "label": "via null",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\",\"via\":null}",
+  "ok": false,
+  "where": " (via)",
+  "id": "Input tidak valid: diharapkan array, diterima null",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "via string",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\",\"via\":\"N3\"}",
+  "ok": false,
+  "where": " (via)",
+  "id": "Input tidak valid: diharapkan array, diterima string",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "via object",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\",\"via\":{}}",
+  "ok": false,
+  "where": " (via)",
+  "id": "Input tidak valid: diharapkan array, diterima object",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "via item number",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\",\"via\":[\"N3\",5]}",
+  "ok": false,
+  "where": " (via.1)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "via item null",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\",\"via\":[null]}",
+  "ok": false,
+  "where": " (via.0)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "via item bad",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\",\"via\":[\"N3\",\"x\"]}",
+  "ok": false,
+  "where": " (via.1)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "via 8 ok",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\",\"via\":[\"N3\",\"N4\",\"N5\",\"N6\",\"N7\",\"N8\",\"N9\",\"N10\"]}",
+  "ok": true,
+  "value": {
+   "from": "N1",
+   "to": "N2",
+   "via": [
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9",
+    "N10"
+   ]
+  }
+ },
+ {
+  "label": "via 9",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\",\"via\":[\"N3\",\"N4\",\"N5\",\"N6\",\"N7\",\"N8\",\"N9\",\"N10\",\"N11\"]}",
+  "ok": false,
+  "where": " (via)",
+  "id": "Maksimal 8 waypoint",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "via 9 with a bad item",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\",\"via\":[\"N3\",\"N4\",\"N5\",\"N6\",\"N7\",\"N8\",\"N9\",\"N10\",\"x\"]}",
+  "ok": false,
+  "where": " (via)",
+  "id": "Maksimal 8 waypoint",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "via bad item before the 9th",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N2\",\"via\":[\"x\",\"N4\",\"N5\",\"N6\",\"N7\",\"N8\",\"N9\",\"N10\",\"N11\"]}",
+  "ok": false,
+  "where": " (via)",
+  "id": "Maksimal 8 waypoint",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "same from and to",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N1\"}",
+  "ok": false,
+  "where": " (to)",
+  "id": "Asal dan tujuan sama. Pilih tujuan lain atau tambah waypoint",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "same from and to with empty via",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N1\",\"via\":[]}",
+  "ok": false,
+  "where": " (to)",
+  "id": "Asal dan tujuan sama. Pilih tujuan lain atau tambah waypoint",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "same from and to with via ok",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N1\",\"via\":[\"N2\"]}",
+  "ok": true,
+  "value": {
+   "from": "N1",
+   "to": "N1",
+   "via": [
+    "N2"
+   ]
+  }
+ },
+ {
+  "label": "same from and to with bad via",
+  "schema": "stops",
+  "body": "{\"from\":\"N1\",\"to\":\"N1\",\"via\":[\"x\"]}",
+  "ok": false,
+  "where": " (via.0)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "to bad and same",
+  "schema": "stops",
+  "body": "{\"from\":\"x\",\"to\":\"x\"}",
+  "ok": false,
+  "where": " (from)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create empty object",
+  "schema": "create",
+  "body": "{}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "create null",
+  "schema": "create",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "create array",
+  "schema": "create",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "create ok",
+  "schema": "create",
+  "body": "{\"name\":\"Rute uji\",\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": true,
+  "value": {
+   "name": "Rute uji",
+   "stops": {
+    "from": "N1",
+    "to": "N2",
+    "via": []
+   }
+  }
+ },
+ {
+  "label": "create ok trimmed",
+  "schema": "create",
+  "body": "{\"name\":\"  Rute  \",\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": true,
+  "value": {
+   "name": "Rute",
+   "stops": {
+    "from": "N1",
+    "to": "N2",
+    "via": []
+   }
+  }
+ },
+ {
+  "label": "name missing",
+  "schema": "create",
+  "body": "{\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "name number",
+  "schema": "create",
+  "body": "{\"name\":5,\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "name null",
+  "schema": "create",
+  "body": "{\"name\":null,\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "name short",
+  "schema": "create",
+  "body": "{\"name\":\"ab\",\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama minimal 3 huruf",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "name spaces short",
+  "schema": "create",
+  "body": "{\"name\":\"  ab  \",\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama minimal 3 huruf",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "name 3 ok",
+  "schema": "create",
+  "body": "{\"name\":\"abc\",\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": true,
+  "value": {
+   "name": "abc",
+   "stops": {
+    "from": "N1",
+    "to": "N2",
+    "via": []
+   }
+  }
+ },
+ {
+  "label": "name 80 ok",
+  "schema": "create",
+  "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": true,
+  "value": {
+   "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "stops": {
+    "from": "N1",
+    "to": "N2",
+    "via": []
+   }
+  }
+ },
+ {
+  "label": "name 81",
+  "schema": "create",
+  "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Terlalu besar: diharapkan string memiliki <=80 karakter",
+  "en": "Too big: expected string to have <=80 characters"
+ },
+ {
+  "label": "name 3 code points ok",
+  "schema": "create",
+  "body": "{\"name\":\"😀😀😀\",\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": true,
+  "value": {
+   "name": "😀😀😀",
+   "stops": {
+    "from": "N1",
+    "to": "N2",
+    "via": []
+   }
+  }
+ },
+ {
+  "label": "name 80 code points ok",
+  "schema": "create",
+  "body": "{\"name\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": true,
+  "value": {
+   "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+   "stops": {
+    "from": "N1",
+    "to": "N2",
+    "via": []
+   }
+  }
+ },
+ {
+  "label": "name 81 code points",
+  "schema": "create",
+  "body": "{\"name\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"stops\":{\"from\":\"N1\",\"to\":\"N2\"}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Terlalu besar: diharapkan string memiliki <=80 karakter",
+  "en": "Too big: expected string to have <=80 characters"
+ },
+ {
+  "label": "stops missing",
+  "schema": "create",
+  "body": "{\"name\":\"Rute uji\"}",
+  "ok": false,
+  "where": " (stops)",
+  "id": "Input tidak valid: diharapkan object, diterima undefined",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "stops null",
+  "schema": "create",
+  "body": "{\"name\":\"Rute uji\",\"stops\":null}",
+  "ok": false,
+  "where": " (stops)",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "stops string",
+  "schema": "create",
+  "body": "{\"name\":\"Rute uji\",\"stops\":\"x\"}",
+  "ok": false,
+  "where": " (stops)",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "stops array",
+  "schema": "create",
+  "body": "{\"name\":\"Rute uji\",\"stops\":[]}",
+  "ok": false,
+  "where": " (stops)",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "stops from missing",
+  "schema": "create",
+  "body": "{\"name\":\"Rute uji\",\"stops\":{\"to\":\"N2\"}}",
+  "ok": false,
+  "where": " (stops.from)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "stops from bad",
+  "schema": "create",
+  "body": "{\"name\":\"Rute uji\",\"stops\":{\"from\":\"x\",\"to\":\"N2\"}}",
+  "ok": false,
+  "where": " (stops.from)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "stops via bad item",
+  "schema": "create",
+  "body": "{\"name\":\"Rute uji\",\"stops\":{\"from\":\"N1\",\"to\":\"N2\",\"via\":[\"N3\",\"x\"]}}",
+  "ok": false,
+  "where": " (stops.via.1)",
+  "id": "Titik tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "stops via 9",
+  "schema": "create",
+  "body": "{\"name\":\"Rute uji\",\"stops\":{\"from\":\"N1\",\"to\":\"N2\",\"via\":[\"N3\",\"N4\",\"N5\",\"N6\",\"N7\",\"N8\",\"N9\",\"N10\",\"N11\"]}}",
+  "ok": false,
+  "where": " (stops.via)",
+  "id": "Maksimal 8 waypoint",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "stops same",
+  "schema": "create",
+  "body": "{\"name\":\"Rute uji\",\"stops\":{\"from\":\"N1\",\"to\":\"N1\"}}",
+  "ok": false,
+  "where": " (stops.to)",
+  "id": "Asal dan tujuan sama. Pilih tujuan lain atau tambah waypoint",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "stops same with via ok",
+  "schema": "create",
+  "body": "{\"name\":\"Rute uji\",\"stops\":{\"from\":\"N1\",\"to\":\"N1\",\"via\":[\"N2\"]}}",
+  "ok": true,
+  "value": {
+   "name": "Rute uji",
+   "stops": {
+    "from": "N1",
+    "to": "N1",
+    "via": [
+     "N2"
+    ]
+   }
+  }
+ },
+ {
+  "label": "name bad and stops bad",
+  "schema": "create",
+  "body": "{\"name\":\"ab\",\"stops\":{\"from\":\"x\",\"to\":\"y\"}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama minimal 3 huruf",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "name ok and stops same",
+  "schema": "create",
+  "body": "{\"name\":\"abc\",\"stops\":{\"from\":\"N1\",\"to\":\"N1\"}}",
+  "ok": false,
+  "where": " (stops.to)",
+  "id": "Asal dan tujuan sama. Pilih tujuan lain atau tambah waypoint",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "send empty object",
+  "schema": "send",
+  "body": "{}",
+  "ok": false,
+  "where": " (unitIds)",
+  "id": "Pilih unit atau fleet tujuan",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "send null",
+  "schema": "send",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "send array",
+  "schema": "send",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "send string",
+  "schema": "send",
+  "body": "\"x\"",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "send unit ok",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\"]}",
+  "ok": true,
+  "value": {
+   "unitIds": [
+    "DT-305"
+   ]
+  }
+ },
+ {
+  "label": "send fleet ok",
+  "schema": "send",
+  "body": "{\"fleetId\":\"F1\"}",
+  "ok": true,
+  "value": {
+   "unitIds": [],
+   "fleetId": "F1"
+  }
+ },
+ {
+  "label": "send both ok",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\",\"DT-103\"],\"fleetId\":\"F2\",\"note\":\" Pindah \"}",
+  "ok": true,
+  "value": {
+   "unitIds": [
+    "DT-305",
+    "DT-103"
+   ],
+   "fleetId": "F2",
+   "note": "Pindah"
+  }
+ },
+ {
+  "label": "send duplicates ok",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\",\"DT-305\"]}",
+  "ok": true,
+  "value": {
+   "unitIds": [
+    "DT-305",
+    "DT-305"
+   ]
+  }
+ },
+ {
+  "label": "send empty units no fleet",
+  "schema": "send",
+  "body": "{\"unitIds\":[]}",
+  "ok": false,
+  "where": " (unitIds)",
+  "id": "Pilih unit atau fleet tujuan",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "send empty units with fleet ok",
+  "schema": "send",
+  "body": "{\"unitIds\":[],\"fleetId\":\"F10\"}",
+  "ok": true,
+  "value": {
+   "unitIds": [],
+   "fleetId": "F10"
+  }
+ },
+ {
+  "label": "send note only",
+  "schema": "send",
+  "body": "{\"note\":\"x\"}",
+  "ok": false,
+  "where": " (unitIds)",
+  "id": "Pilih unit atau fleet tujuan",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "send unitIds null",
+  "schema": "send",
+  "body": "{\"unitIds\":null}",
+  "ok": false,
+  "where": " (unitIds)",
+  "id": "Input tidak valid: diharapkan array, diterima null",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "send unitIds string",
+  "schema": "send",
+  "body": "{\"unitIds\":\"DT-305\"}",
+  "ok": false,
+  "where": " (unitIds)",
+  "id": "Input tidak valid: diharapkan array, diterima string",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "send unitIds object",
+  "schema": "send",
+  "body": "{\"unitIds\":{}}",
+  "ok": false,
+  "where": " (unitIds)",
+  "id": "Input tidak valid: diharapkan array, diterima object",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "send unit item number",
+  "schema": "send",
+  "body": "{\"unitIds\":[5]}",
+  "ok": false,
+  "where": " (unitIds.0)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "send unit item null",
+  "schema": "send",
+  "body": "{\"unitIds\":[null]}",
+  "ok": false,
+  "where": " (unitIds.0)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "send unit item bad",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\",\"x\"]}",
+  "ok": false,
+  "where": " (unitIds.1)",
+  "id": "Kode unit tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "send unit item lower case",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"dt-305\"]}",
+  "ok": false,
+  "where": " (unitIds.0)",
+  "id": "Kode unit tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "send unit item no dash",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT305\"]}",
+  "ok": false,
+  "where": " (unitIds.0)",
+  "id": "Kode unit tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "send 40 units ok",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\"]}",
+  "ok": true,
+  "value": {
+   "unitIds": [
+    "DT-100",
+    "DT-101",
+    "DT-102",
+    "DT-103",
+    "DT-104",
+    "DT-105",
+    "DT-106",
+    "DT-107",
+    "DT-108",
+    "DT-109",
+    "DT-110",
+    "DT-111",
+    "DT-112",
+    "DT-113",
+    "DT-114",
+    "DT-115",
+    "DT-116",
+    "DT-117",
+    "DT-118",
+    "DT-119",
+    "DT-120",
+    "DT-121",
+    "DT-122",
+    "DT-123",
+    "DT-124",
+    "DT-125",
+    "DT-126",
+    "DT-127",
+    "DT-128",
+    "DT-129",
+    "DT-130",
+    "DT-131",
+    "DT-132",
+    "DT-133",
+    "DT-134",
+    "DT-135",
+    "DT-136",
+    "DT-137",
+    "DT-138",
+    "DT-139"
+   ]
+  }
+ },
+ {
+  "label": "send 41 units",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\"]}",
+  "ok": false,
+  "where": " (unitIds)",
+  "id": "Terlalu besar: diharapkan array memiliki <=40 item",
+  "en": "Too big: expected array to have <=40 items"
+ },
+ {
+  "label": "send 41 units with a bad one",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"x\"]}",
+  "ok": false,
+  "where": " (unitIds)",
+  "id": "Terlalu besar: diharapkan array memiliki <=40 item",
+  "en": "Too big: expected array to have <=40 items"
+ },
+ {
+  "label": "send fleet bad",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\"],\"fleetId\":\"X1\"}",
+  "ok": false,
+  "where": " (fleetId)",
+  "id": "Fleet tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "send fleet null",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\"],\"fleetId\":null}",
+  "ok": false,
+  "where": " (fleetId)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "send fleet number",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\"],\"fleetId\":1}",
+  "ok": false,
+  "where": " (fleetId)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "send fleet empty",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\"],\"fleetId\":\"\"}",
+  "ok": false,
+  "where": " (fleetId)",
+  "id": "Fleet tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "send fleet 4 digits",
+  "schema": "send",
+  "body": "{\"fleetId\":\"F1000\"}",
+  "ok": false,
+  "where": " (fleetId)",
+  "id": "Fleet tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "send fleet 3 digits ok",
+  "schema": "send",
+  "body": "{\"fleetId\":\"F100\"}",
+  "ok": true,
+  "value": {
+   "unitIds": [],
+   "fleetId": "F100"
+  }
+ },
+ {
+  "label": "send note number",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\"],\"note\":5}",
+  "ok": false,
+  "where": " (note)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "send note null",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\"],\"note\":null}",
+  "ok": false,
+  "where": " (note)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "send note empty ok",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\"],\"note\":\"\"}",
+  "ok": true,
+  "value": {
+   "unitIds": [
+    "DT-305"
+   ],
+   "note": ""
+  }
+ },
+ {
+  "label": "send note spaces ok",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\"],\"note\":\"   \"}",
+  "ok": true,
+  "value": {
+   "unitIds": [
+    "DT-305"
+   ],
+   "note": ""
+  }
+ },
+ {
+  "label": "send note 300 ok",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\"],\"note\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\"}",
+  "ok": true,
+  "value": {
+   "unitIds": [
+    "DT-305"
+   ],
+   "note": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+  }
+ },
+ {
+  "label": "send note 301",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\"],\"note\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\"}",
+  "ok": false,
+  "where": " (note)",
+  "id": "Terlalu besar: diharapkan string memiliki <=300 karakter",
+  "en": "Too big: expected string to have <=300 characters"
+ },
+ {
+  "label": "send note 301 after trim ok",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"DT-305\"],\"note\":\" nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn \"}",
+  "ok": true,
+  "value": {
+   "unitIds": [
+    "DT-305"
+   ],
+   "note": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+  }
+ },
+ {
+  "label": "send unit bad and fleet bad",
+  "schema": "send",
+  "body": "{\"unitIds\":[\"x\"],\"fleetId\":\"x\"}",
+  "ok": false,
+  "where": " (unitIds.0)",
+  "id": "Kode unit tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "send fleet bad and note long",
+  "schema": "send",
+  "body": "{\"fleetId\":\"x\",\"note\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\"}",
+  "ok": false,
+  "where": " (fleetId)",
+  "id": "Fleet tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "send fleet ok and note long",
+  "schema": "send",
+  "body": "{\"fleetId\":\"F1\",\"note\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\"}",
+  "ok": false,
+  "where": " (note)",
+  "id": "Terlalu besar: diharapkan string memiliki <=300 karakter",
+  "en": "Too big: expected string to have <=300 characters"
+ },
+ {
+  "label": "send note long and nothing to send",
+  "schema": "send",
+  "body": "{\"note\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\"}",
+  "ok": false,
+  "where": " (note)",
+  "id": "Terlalu besar: diharapkan string memiliki <=300 karakter",
+  "en": "Too big: expected string to have <=300 characters"
+ },
+ {
+  "label": "param \"R-C-01\"",
+  "schema": "param",
+  "body": "R-C-01",
+  "ok": true
+ },
+ {
+  "label": "param \"R-F1-HAUL\"",
+  "schema": "param",
+  "body": "R-F1-HAUL",
+  "ok": true
+ },
+ {
+  "label": "param \"R-\"",
+  "schema": "param",
+  "body": "R-",
+  "ok": false,
+  "where": "",
+  "id": "ID rute tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "param \"R--\"",
+  "schema": "param",
+  "body": "R--",
+  "ok": true
+ },
+ {
+  "label": "param \"r-c-01\"",
+  "schema": "param",
+  "body": "r-c-01",
+  "ok": false,
+  "where": "",
+  "id": "ID rute tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "param \"R-c\"",
+  "schema": "param",
+  "body": "R-c",
+  "ok": false,
+  "where": "",
+  "id": "ID rute tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "param \"X\"",
+  "schema": "param",
+  "body": "X",
+  "ok": false,
+  "where": "",
+  "id": "ID rute tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "param \"\"",
+  "schema": "param",
+  "body": "",
+  "ok": false,
+  "where": "",
+  "id": "ID rute tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "param \"R-C-01 \"",
+  "schema": "param",
+  "body": "R-C-01 ",
+  "ok": false,
+  "where": "",
+  "id": "ID rute tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "param \" R-C-01\"",
+  "schema": "param",
+  "body": " R-C-01",
+  "ok": false,
+  "where": "",
+  "id": "ID rute tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "param \"R-C_01\"",
+  "schema": "param",
+  "body": "R-C_01",
+  "ok": false,
+  "where": "",
+  "id": "ID rute tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "param \"R-C-01\\n\"",
+  "schema": "param",
+  "body": "R-C-01\n",
+  "ok": false,
+  "where": "",
+  "id": "ID rute tidak valid",
+  "en": "CUSTOM"
+ }
+]

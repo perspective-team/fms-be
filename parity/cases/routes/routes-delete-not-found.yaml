@@ -1,0 +1,5 @@
+name: routes-delete-not-found
+role: dispatcher
+method: DELETE
+path: /api/site/routes/R-C-99
+expect_status: 404

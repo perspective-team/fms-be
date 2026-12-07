@@ -1,0 +1,5 @@
+name: routes-list-no-session
+role: none
+method: GET
+path: /api/site/routes
+expect_status: 401

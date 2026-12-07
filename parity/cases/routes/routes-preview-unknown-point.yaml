@@ -1,0 +1,7 @@
+# the first point that is not on the road network is named (ZZ and QQ do not exist: from, via, then to)
+name: routes-preview-unknown-point
+role: dispatcher
+method: POST
+path: /api/site/routes/preview
+body: { from: LP01, to: ROM, via: [ZZ, QQ] }
+expect_status: 400

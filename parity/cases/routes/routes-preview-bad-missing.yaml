@@ -1,0 +1,6 @@
+name: routes-preview-bad-missing
+role: dispatcher
+method: POST
+path: /api/site/routes/preview
+body: {}
+expect_status: 400

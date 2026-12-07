@@ -1,0 +1,17 @@
+# a plain route, one through a waypoint, and a loop (the same start and end is fine with a waypoint)
+name: routes-preview-ok
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/routes/preview
+    body: { from: LP01, to: ROM }
+    expect_status: 200
+  - method: POST
+    path: /api/site/routes/preview
+    body: { from: LP01, to: ROM, via: [J3, J2] }
+    expect_status: 200
+  - method: POST
+    path: /api/site/routes/preview
+    body: { from: WS, to: WS, via: [J1] }
+    expect_status: 200
+tables: [route]

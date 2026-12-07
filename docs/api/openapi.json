@@ -5014,6 +5014,344 @@
         ],
         "type": "object"
       },
+      "RouteCreateOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RouteCreatedDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "RouteCreatedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/RouteEdgeDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "etaMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/RouteGeometryDTO"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lengthM": {
+            "format": "double",
+            "type": "number"
+          },
+          "nodeIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "edges",
+          "nodeIds",
+          "lengthM",
+          "etaMin",
+          "geometry"
+        ],
+        "type": "object"
+      },
+      "RouteDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "edges": {
+            "$ref": "#/components/schemas/RouteJSON"
+          },
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fromNode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/RouteJSON"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "lengthM": {
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nodeIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "toNode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "used": {
+            "type": "boolean"
+          },
+          "waypoints": {
+            "$ref": "#/components/schemas/RouteJSON"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "fleetId",
+          "fromNode",
+          "toNode",
+          "nodeIds",
+          "edges",
+          "waypoints",
+          "lengthM",
+          "geometry",
+          "createdAt",
+          "used"
+        ],
+        "type": "object"
+      },
+      "RouteDeleteOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RouteIDDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "RouteEdgeDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "dir": {
+            "type": "string"
+          },
+          "edge": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "edge",
+          "dir"
+        ],
+        "type": "object"
+      },
+      "RouteGeometryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "type": "object"
+      },
+      "RouteIDDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "RouteJSON": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "RouteListOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RouteDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "RoutePreviewDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/RouteEdgeDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "etaMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/RouteGeometryDTO"
+          },
+          "lengthM": {
+            "format": "double",
+            "type": "number"
+          },
+          "nodeIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "edges",
+          "nodeIds",
+          "lengthM",
+          "etaMin",
+          "geometry"
+        ],
+        "type": "object"
+      },
+      "RoutePreviewOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RoutePreviewDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "RouteSendDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "sent": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/RouteSkippedDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "sent",
+          "skipped"
+        ],
+        "type": "object"
+      },
+      "RouteSendOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RouteSendDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "RouteSkippedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unitId",
+          "reason"
+        ],
+        "type": "object"
+      },
       "Row": {
         "additionalProperties": true,
         "properties": {
@@ -12062,6 +12400,322 @@
         "summary": "Cancel the scheduled change whose transition shift has not started",
         "tags": [
           "shifts"
+        ]
+      }
+    },
+    "/api/site/routes": {
+      "get": {
+        "operationId": "site-routes-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteListOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Routes: custom ones first, with their line and whether a fleet or an order uses them",
+        "tags": [
+          "site"
+        ]
+      },
+      "post": {
+        "description": "JSON body: name (3 to 80 characters, trimmed) and stops ({ from, to, via }, as for the preview). Answers the id (R-C-01, ...) and the computed route.",
+        "operationId": "site-routes-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteCreateOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Save a custom route",
+        "tags": [
+          "site"
+        ]
+      }
+    },
+    "/api/site/routes/preview": {
+      "post": {
+        "description": "JSON body: from and to (road node ids, 2 to 12 characters A-Z 0-9 _), via (optional, up to 8 waypoint node ids). Answers the edges, node ids, length in metres, trip minutes and the GeoJSON line. 422 NO_ROUTE when the points are not connected.",
+        "operationId": "site-routes-preview",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutePreviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Find a route over the road network without saving it",
+        "tags": [
+          "site"
+        ]
+      }
+    },
+    "/api/site/routes/{id}": {
+      "delete": {
+        "operationId": "site-routes-delete",
+        "parameters": [
+          {
+            "description": "Route id, for example R-C-01 (^R-[A-Z0-9-]+$).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Route id, for example R-C-01 (^R-[A-Z0-9-]+$).",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteDeleteOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a custom route that no fleet or order used",
+        "tags": [
+          "site"
+        ]
+      }
+    },
+    "/api/site/routes/{id}/send": {
+      "post": {
+        "description": "JSON body: unitIds (up to 40 unit codes) and/or fleetId (every truck now in the fleet), note (optional, up to 300 characters). A unit the order is refused for (breakdown, not live, a road switched off) is listed in skipped with the reason.",
+        "operationId": "site-routes-send",
+        "parameters": [
+          {
+            "description": "Route id, for example R-C-01 (^R-[A-Z0-9-]+$).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Route id, for example R-C-01 (^R-[A-Z0-9-]+$).",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteSendOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Send a route to units or a fleet as follow_route orders",
+        "tags": [
+          "site"
         ]
       }
     },
