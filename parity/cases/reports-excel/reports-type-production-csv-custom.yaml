@@ -1,0 +1,6 @@
+name: reports-type-production-csv-custom
+role: dispatcher
+method: GET
+path: /api/reports/production
+query: { period: custom, from: "2026-12-02", to: "2026-12-03", format: csv }
+expect_status: 200

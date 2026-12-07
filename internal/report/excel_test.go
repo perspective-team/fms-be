@@ -64,6 +64,12 @@ var reportCases = []reportCase{
 		sheets:   []string{"PA per unit", "Model waktu per kelas"},
 		sheetsEN: []string{"PA by unit", "Time model by class"},
 	},
+	{
+		typ: "p2h", file: "laporan-p2h-kesiapan-kerja.xlsx", fileEN: "pre-start-check-fitness-report.xlsx",
+		title: "Laporan P2H & Kesiapan Kerja", titleEN: "Pre-start Check & Fitness Report",
+		sheets:   []string{"Ringkasan", "P2H per operator"},
+		sheetsEN: []string{"Overview", "P2H by operator"},
+	},
 }
 
 // excelData gives every report some rows: two fleets (OB and COAL) with a cycle each, one suspect cycle, a refuel, an
@@ -202,13 +208,13 @@ func TestReportTypes(t *testing.T) {
 		})
 	}
 	// the preview is JSON for any other format value
-	if got := e.get(t, "/api/reports/fuel?format=csv&"+dayQuery, "dispatcher").Header().Get("Content-Type"); got != "application/json" {
-		t.Errorf("format=csv gives %q", got)
+	if got := e.get(t, "/api/reports/fuel?format=pdf&"+dayQuery, "dispatcher").Header().Get("Content-Type"); got != "application/json" {
+		t.Errorf("format=pdf gives %q", got)
 	}
-	bad := `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: Pilihan tidak valid: diharapkan salah satu dari \"production\"|\"ritase\"|\"fuel\"|\"overspeed\"|\"availability\"|\"timemodel\"."}}`
+	bad := `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: Pilihan tidak valid: diharapkan salah satu dari \"production\"|\"ritase\"|\"fuel\"|\"overspeed\"|\"availability\"|\"timemodel\"|\"p2h\"."}}`
 	expect(t, e.get(t, "/api/reports/bogus?period=bogus", "dispatcher"), http.StatusBadRequest, bad)
 	expect(t, e.get(t, "/api/reports/Production?"+dayQuery, "dispatcher"), http.StatusBadRequest, bad)
-	enBad := `{"error":{"code":"VALIDATION","message":"The submitted data is not valid: Invalid option: expected one of \"production\"|\"ritase\"|\"fuel\"|\"overspeed\"|\"availability\"|\"timemodel\"."}}`
+	enBad := `{"error":{"code":"VALIDATION","message":"The submitted data is not valid: Invalid option: expected one of \"production\"|\"ritase\"|\"fuel\"|\"overspeed\"|\"availability\"|\"timemodel\"|\"p2h\"."}}`
 	expect(t, e.do(t, http.MethodGet, "/api/reports/bogus", "dispatcher", "", "en"), http.StatusBadRequest, enBad)
 	// a known type with a bad period is the period error
 	expect(t, e.get(t, "/api/reports/fuel?period=bogus", "dispatcher"), http.StatusBadRequest,
@@ -284,14 +290,14 @@ func TestReportPreviewShape(t *testing.T) { //nolint:cyclop // one scenario, man
 		_ = json.Unmarshal(c["key"], &k)
 		keys = append(keys, k)
 	}
-	if len(keys) < 8 || !slices.Equal(keys[:5], []string{"fleetId", "loaderModel", "loaderUnitId", "materialCode", "plan"}) || keys[len(keys)-1] != "problem" {
+	if len(keys) < 8 || !slices.Equal(keys[:5], []string{"fleetId", "loaderModel", "loaderUnitId", "material", "plan"}) || keys[len(keys)-1] != "problem" {
 		t.Errorf("fleet column keys %v", keys)
 	}
 	if fleet.Note == nil || !strings.HasPrefix(*fleet.Note, "Actual per jam: ") || !strings.HasSuffix(*fleet.Note, ", rata-rata per shift di periode ini") {
 		t.Errorf("fleet note %v", fleet.Note)
 	}
 	rowKeys := fleet.Rows[0].Keys()
-	wantHead := []string{"fleetId", "loaderModel", "loaderUnitId", "materialCode", "planPerHour", "actual", "volume", "problem", "plan", "h0", "h1"}
+	wantHead := []string{"fleetId", "loaderModel", "loaderUnitId", "materialCode", "planPerHour", "actual", "volume", "problem", "material", "plan", "h0", "h1"}
 	if len(rowKeys) < len(wantHead) || !slices.Equal(rowKeys[:len(wantHead)], wantHead) {
 		t.Errorf("fleet row keys %v, want start %v", rowKeys, wantHead)
 	}

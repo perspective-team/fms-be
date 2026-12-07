@@ -1,0 +1,6 @@
+name: reports-type-p2h-xlsx-custom
+role: dispatcher
+method: GET
+path: /api/reports/p2h
+query: { period: custom, from: "2026-12-02", to: "2026-12-03", format: xlsx }
+expect_status: 200

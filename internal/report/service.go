@@ -454,11 +454,15 @@ func (s *Service) Production(ctx context.Context, p Period) (ProductionDTO, erro
 	if err != nil {
 		return ProductionDTO{}, err
 	}
+	mats, err := s.repo.Materials(ctx)
+	if err != nil {
+		return ProductionDTO{}, err
+	}
 	out := ProductionDTO{
 		Period:     periodDTO(p),
 		Units:      make([]ReportUnitCycleDTO, len(units)),
 		Fleets:     fleetCycleDTOs(fleets),
-		Daily:      make([]ReportDailyDTO, len(daily)),
+		Daily:      dailyDTOs(daily, mats),
 		Excavators: make([]ReportExcavatorDTO, len(excavators)),
 		Suspects:   make([]ReportSuspectDTO, len(sus)),
 	}
@@ -472,9 +476,6 @@ func (s *Service) Production(ctx context.Context, p Period) (ProductionDTO, erro
 			x.RitPerHour = numPtr(ptr(float64(u.Ritase) / u.WorkH))
 		}
 		out.Units[i] = x
-	}
-	for i, d := range daily {
-		out.Daily[i] = ReportDailyDTO{Day: d.Day, MaterialCode: d.MaterialCode, Volume: num(d.Volume), Ritase: d.Ritase, Target: numPtr(d.Target)}
 	}
 	for i, e := range excavators {
 		x := ReportExcavatorDTO{LoaderUnitID: e.LoaderUnitID, Volume: num(e.Volume), MaterialCode: e.MaterialCode, WorkH: num(e.WorkH)}
@@ -490,6 +491,25 @@ func (s *Service) Production(ctx context.Context, p Period) (ProductionDTO, erro
 		}
 	}
 	return out, nil
+}
+
+// dailyDTOs is `daily` with the material name of each code, the code when the material is gone (`nameOf.get(c) ?? c`).
+func dailyDTOs(daily []DailyProductionRow, mats []Material) []ReportDailyDTO {
+	nameOf := make(map[string]string, len(mats))
+	for _, m := range mats {
+		nameOf[m.Code] = m.Name
+	}
+	out := make([]ReportDailyDTO, len(daily))
+	for i, d := range daily {
+		name, ok := nameOf[d.MaterialCode]
+		if !ok {
+			name = d.MaterialCode
+		}
+		out[i] = ReportDailyDTO{
+			Day: d.Day, MaterialCode: d.MaterialCode, Volume: num(d.Volume), Ritase: d.Ritase, Target: numPtr(d.Target), MaterialName: name,
+		}
+	}
+	return out
 }
 
 // UnitCycles is unitCycles: the 500 latest cycles of one unit in the period.

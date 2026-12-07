@@ -1,0 +1,5 @@
+name: reports-detail-no-session
+role: none
+method: GET
+path: /api/reports/fuel/abc
+expect_status: 401

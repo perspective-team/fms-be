@@ -78,6 +78,12 @@ func P2HFindingViews(p *RawP2h, which string) []P2HFindingView {
 	return out
 }
 
+// LegacyP2HLabel is legacyP2hLabel: the label of the old fixed checklist, false for an unknown key.
+func LegacyP2HLabel(key string) (string, bool) {
+	l, ok := legacyLabels[key]
+	return l, ok
+}
+
 // legacyLabels is the old fixed P2H checklist (dump truck, Site Bukit Arang): the fallback label of sessions saved
 // without a template snapshot (P2H_SECTIONS of A:lib/p2h.ts).
 var legacyLabels = map[string]string{

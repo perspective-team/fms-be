@@ -63,7 +63,13 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 	}, h.Overview)
 	huma.Register(api, huma.Operation{
 		OperationID: "report-by-type", Method: http.MethodGet, Path: "/api/reports/{type}", Tags: tags,
-		Summary:     "A report as JSON preview (default) or Excel (format=xlsx): production, ritase, fuel, overspeed, availability or timemodel",
+		Summary:     "A report as JSON preview (default), Excel (format=xlsx) or CSV (format=csv): production, ritase, fuel, overspeed, availability, timemodel or p2h",
 		Middlewares: huma.Middlewares{auth.RequireAccess(store, access.KeyReports)},
 	}, h.Report)
+	// reportDetailController: `reports` only, then the type literal, then the id.
+	huma.Register(api, huma.Operation{
+		OperationID: "report-detail", Method: http.MethodGet, Path: "/api/reports/{type}/{id}", Tags: tags,
+		Summary:     "Detail of one report row: the P2H checklist and fit form of one operator session (type p2h only)",
+		Middlewares: huma.Middlewares{auth.RequireAccess(store, access.KeyReports)},
+	}, h.ReportDetail)
 }

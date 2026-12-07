@@ -1,0 +1,5 @@
+name: reports-detail-bad-id
+role: dispatcher
+method: GET
+path: /api/reports/p2h/abc
+expect_status: 400

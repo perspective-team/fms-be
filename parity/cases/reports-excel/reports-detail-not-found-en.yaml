@@ -1,0 +1,7 @@
+name: reports-detail-not-found-en
+role: dispatcher
+method: GET
+path: /api/reports/p2h/999999999
+headers:
+  Cookie: fms_lang=en
+expect_status: 404

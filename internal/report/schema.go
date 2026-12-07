@@ -201,6 +201,8 @@ type ReportDailyDTO struct {
 	Volume       jsjson.Num  `json:"volume"`
 	Ritase       int32       `json:"ritase"`
 	Target       *jsjson.Num `json:"target"`
+	// MaterialName is the master name of the code, the code itself when the material is gone (`nameOf.get(c) ?? c`).
+	MaterialName string `json:"materialName"`
 }
 
 // ReportExcavatorDTO is one entry of `excavators`: volume and work hours of a loader with perHour added.

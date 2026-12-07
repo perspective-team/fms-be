@@ -26,9 +26,10 @@ const (
 	typeOverspeed    = "overspeed"
 	typeAvailability = "availability"
 	typeTimeModel    = "timemodel"
+	typeP2H          = "p2h"
 )
 
-var reportTypes = []string{typeProduction, typeRitase, typeFuel, typeOverspeed, typeAvailability, typeTimeModel}
+var reportTypes = []string{typeProduction, typeRitase, typeFuel, typeOverspeed, typeAvailability, typeTimeModel, typeP2H}
 
 var reportTitles = map[string]string{
 	typeProduction:   "Laporan Produksi Harian",
@@ -37,10 +38,39 @@ var reportTitles = map[string]string{
 	typeOverspeed:    "Laporan Overspeed",
 	typeAvailability: "Laporan Breakdown & Ketersediaan",
 	typeTimeModel:    "Laporan Jam Kerja Unit",
+	typeP2H:          "Laporan P2H & Kesiapan Kerja",
+}
+
+// Display labels of enum codes (A:lib/status.ts SUSPECT_REASON, OVERSPEED_STATUS, CLASS_LABEL), translated on read.
+var (
+	suspectReasonLabel = map[string]string{
+		"load_without_dump": "Muat tanpa buang", "dump_without_load": "Buang tanpa muat",
+		"dwell_too_short": "Durasi muat/buang terlalu singkat", "cycle_too_long": "Siklus lebih dari 120 menit",
+	}
+	overspeedStatusLabel = map[string]string{"new": "Baru", "acknowledged": "Diterima", "coached": "Sudah dibina", "closed": "Ditutup"}
+	classLabel           = map[string]string{
+		"dump_truck": "Dump truck", "excavator": "Excavator", "dozer": "Dozer", "grader": "Grader", "water_truck": "Water truck",
+		"fuel_truck": "Fuel truck", "light_vehicle": "Light vehicle", "adt": "ADT", "wheel_loader": "Wheel loader",
+		"compactor": "Compactor", "tower_light": "Tower light", "genset": "Genset", "manhaul": "Manhaul", "support": "Unit support",
+	}
+)
+
+// labelOf is labelOf of A:lib/status.ts: null stays null, a code without a label is shown as it is.
+func (b reportBuilder) labelOf(table map[string]string, code *string) any {
+	if code == nil {
+		return nil
+	}
+	if l, ok := table[*code]; ok {
+		return b.tr(l)
+	}
+	return *code
 }
 
 // Column widths of the old sheet builders (characters).
 const (
+	w6  = 6
+	w20 = 20
+	w40 = 40
 	w7  = 7
 	w8  = 8
 	w9  = 9
@@ -73,7 +103,7 @@ const (
 	hProduction  = "Produksi"
 	kUnitID      = "unitId"
 	kFleetID     = "fleetId"
-	kMaterial    = "materialCode"
+	kMaterial    = "material"
 	kLoaderUnit  = "loaderUnitId"
 	kVolume      = "volume"
 	kRitase      = "ritase"
@@ -102,8 +132,10 @@ type ReportColumnDTO struct {
 
 // ReportSheetDTO is a SheetSpec of the old excel.ts: the sheet of the JSON preview and of the workbook.
 type ReportSheetDTO struct {
-	Name    string            `json:"name"`
-	Note    string            `json:"note,omitempty"`
+	Name string `json:"name"`
+	Note string `json:"note,omitempty"`
+	// Summary marks a period summary table (the preview does not filter or sort it); never set together with Note.
+	Summary bool              `json:"summary,omitempty"`
 	Columns []ReportColumnDTO `json:"columns"`
 	Rows    []row             `json:"rows"`
 }
@@ -193,9 +225,9 @@ func (s ReportSheetDTO) sheet() xlsx.Sheet {
 
 var fileSlugRe = regexp.MustCompile(`[^a-z0-9]+`)
 
-// Workbook is the xlsx branch of reportController: the book as a workbook of the site, and the file name
-// `title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.xlsx'`.
-func (s *Service) Workbook(ctx context.Context, b ReportBookDTO) (file []byte, name string, err error) {
+// Export is the file branch of reportController: the book as a workbook (format xlsx) or a CSV (format csv) of the site,
+// and the file name `title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.' + format`.
+func (s *Service) Export(ctx context.Context, b ReportBookDTO, format string) (file []byte, name string, err error) {
 	profile := sitestate.From(ctx).Profile
 	if profile == "" {
 		profile = sitestate.DefaultProfile
@@ -203,6 +235,10 @@ func (s *Service) Workbook(ctx context.Context, b ReportBookDTO) (file []byte, n
 	cfg, err := siteconfig.Load(profile)
 	if err != nil {
 		return nil, "", fmt.Errorf("report: site config: %w", err)
+	}
+	name = fileSlugRe.ReplaceAllString(strings.ToLower(b.Title), "-") + "." + format
+	if format == formatCSV {
+		return buildCSV(ctx, b.Title, b.PeriodLabel, cfg.Site.Name, b.Sheets), name, nil
 	}
 	sheets := make([]xlsx.Sheet, len(b.Sheets))
 	for i, sh := range b.Sheets {
@@ -212,7 +248,7 @@ func (s *Service) Workbook(ctx context.Context, b ReportBookDTO) (file []byte, n
 	if err != nil {
 		return nil, "", err
 	}
-	return file, fileSlugRe.ReplaceAllString(strings.ToLower(b.Title), "-") + ".xlsx", nil
+	return file, name, nil
 }
 
 // reportBuilder builds the sheets of one report type (buildReport of the old controller).
@@ -243,6 +279,8 @@ func (s *Service) Report(ctx context.Context, typ string, p Period) (ReportBookD
 		sheets, err = b.overspeed()
 	case typeAvailability, typeTimeModel:
 		sheets, err = b.availability(typ == typeAvailability)
+	case typeP2H:
+		sheets, err = b.p2h()
 	default:
 		err = fmt.Errorf("report: unknown report type %q", typ)
 	}
@@ -272,7 +310,7 @@ func (b reportBuilder) production() ([]ReportSheetDTO, error) {
 	if err != nil {
 		return nil, err
 	}
-	daily, err := rowsOf(d.Daily, nil)
+	daily, err := rowsOf(d.Daily, func(x ReportDailyDTO, r *row) { r.Set(kMaterial, b.trData(x.MaterialName)) })
 	if err != nil {
 		return nil, err
 	}
@@ -280,7 +318,7 @@ func (b reportBuilder) production() ([]ReportSheetDTO, error) {
 	return append(sheets, ReportSheetDTO{
 		Name: b.tr("Harian 30 hari"),
 		Columns: []ReportColumnDTO{
-			textCol(b.tr("Tanggal"), "day", w12), textCol(hMaterial, kMaterial, w10),
+			textCol(b.tr("Tanggal"), "day", w12), textCol(hMaterial, kMaterial, w12),
 			numCol("Volume", kVolume, xlsx.FmtInt, w12), numCol(hTarget, "target", xlsx.FmtInt, w12),
 			numCol(b.tr(hRitase), kRitase, xlsx.FmtInt, 0),
 		},
@@ -305,7 +343,8 @@ func (b reportBuilder) summarySheet(o OverviewDTO) ReportSheetDTO {
 		rows[i] = r
 	}
 	return ReportSheetDTO{
-		Name: b.tr("Ringkasan"),
+		Name:    b.tr("Ringkasan"),
+		Summary: true,
 		Columns: []ReportColumnDTO{
 			textCol(hMaterial, "m", w14), numCol(b.tr("Aktual"), "a", xlsx.FmtInt, w14), numCol(hTarget, "t", xlsx.FmtInt, w14),
 			numCol(b.tr("Capaian"), "p", xlsx.FmtPct, w12), numCol(b.tr(hRitase), "r", xlsx.FmtInt, w10),
@@ -324,14 +363,16 @@ func (b reportBuilder) perFleetSheets(fh FleetHourlyDTO) ([]ReportSheetDTO, erro
 		}
 		cols := []ReportColumnDTO{
 			textCol(hFleet, kFleetID, w7), textCol(b.tr("Model alat muat"), "loaderModel", w18),
-			textCol("Excavator", kLoaderUnit, w10), textCol(hMaterial, kMaterial, w9),
+			textCol("Excavator", kLoaderUnit, w10), textCol(hMaterial, kMaterial, w12),
 			numCol(b.tr("Plan per jam"), kPlan, xlsx.FmtInt, w12),
 		}
 		for i, l := range fh.SlotLabels {
 			cols = append(cols, ReportColumnDTO{Header: l, Key: slotKeyStart + strconv.Itoa(i), NumFmt: xlsx.FmtInt, Width: w7, PlanKey: kPlan})
 		}
 		cols = append(cols, numCol(b.tr(hProduction), kVolume, xlsx.FmtInt, w11), textCol("Problem productivity", "problem", w30))
+		material := b.trData(m.Name)
 		rows, err := rowsOf(m.Fleets, func(f ReportFleetHourlyDTO, r *row) {
+			r.Set(kMaterial, material)
 			r.Set(kPlan, numOrNil(f.PlanPerHour))
 			for i, v := range f.Actual {
 				r.Set(slotKeyStart+strconv.Itoa(i), numOrNil(v))
@@ -362,7 +403,10 @@ func (b reportBuilder) ritase() ([]ReportSheetDTO, error) {
 	if err != nil {
 		return nil, err
 	}
-	suspects, err := rowsOf(d.Suspects, func(s ReportSuspectDTO, r *row) { r.Set(kTs, s.DumpEndAt) })
+	suspects, err := rowsOf(d.Suspects, func(s ReportSuspectDTO, r *row) {
+		r.Set(kTs, s.DumpEndAt)
+		r.Set("suspectReason", b.labelOf(suspectReasonLabel, s.SuspectReason))
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -399,7 +443,7 @@ func (b reportBuilder) fuel() ([]ReportSheetDTO, error) {
 	if err != nil {
 		return nil, err
 	}
-	fleets, err := rowsOf(d.Fleets, nil)
+	fleets, err := rowsOf(d.Fleets, func(f ReportFuelFleetDTO, r *row) { r.Set(kMaterial, b.trData(f.MaterialName)) })
 	if err != nil {
 		return nil, err
 	}
@@ -429,7 +473,7 @@ func (b reportBuilder) fuel() ([]ReportSheetDTO, error) {
 		{
 			Name: b.tr("Fuel ratio fleet"),
 			Columns: []ReportColumnDTO{
-				textCol(hFleet, kFleetID, w8), textCol(hMaterial, kMaterial, w10), numCol(b.tr(hProduction), kVolume, xlsx.FmtInt, w12),
+				textCol(hFleet, kFleetID, w8), textCol(hMaterial, kMaterial, w12), numCol(b.tr(hProduction), kVolume, xlsx.FmtInt, w12),
 				numCol("Fuel (L)", "liter", xlsx.FmtInt, w12), numCol("Fuel ratio", "ratio", xlsx.FmtDec2, w11),
 				numCol(hTarget, "target", xlsx.FmtDec2, 0),
 			},
@@ -460,6 +504,7 @@ func (b reportBuilder) overspeed() ([]ReportSheetDTO, error) {
 		if sev, ok := severity[e.Severity]; ok { // an unknown severity is `undefined`: no key
 			r.Set("sev", sev)
 		}
+		r.Set("status", b.labelOf(overspeedStatusLabel, &e.Status))
 	})
 	if err != nil {
 		return nil, err
@@ -504,7 +549,7 @@ func (b reportBuilder) availability(withCategories bool) ([]ReportSheetDTO, erro
 	if err != nil {
 		return nil, err
 	}
-	perUnit, err := rowsOf(d.PerUnit, nil)
+	perUnit, err := rowsOf(d.PerUnit, func(u ReportBreakdownUnitDTO, r *row) { r.Set(kCls, b.labelOf(classLabel, &u.Cls)) })
 	if err != nil {
 		return nil, err
 	}
@@ -525,7 +570,7 @@ func (b reportBuilder) availability(withCategories bool) ([]ReportSheetDTO, erro
 				numCol(b.tr(hBreakdownH), "bd", xlsx.FmtDec1, w15), numCol("PA", "pa", xlsx.FmtPct, 0), numCol("MA", "ma", xlsx.FmtPct, 0),
 				numCol("UA", "ua", xlsx.FmtPct, 0), numCol("EU", "eu", xlsx.FmtPct, 0),
 			},
-			Rows: timeByClassRows(o.TimeByClass),
+			Rows: b.timeByClassRows(o.TimeByClass),
 		},
 	}
 	if !withCategories {
@@ -545,12 +590,12 @@ func (b reportBuilder) availability(withCategories bool) ([]ReportSheetDTO, erro
 }
 
 // timeByClassRows is the "Model waktu per kelas" rows: hours per status (breakdown includes maintenance) and the model fractions.
-func timeByClassRows(list []ReportClassTimeDTO) []row {
+func (b reportBuilder) timeByClassRows(list []ReportClassTimeDTO) []row {
 	rows := make([]row, len(list))
 	for i, c := range list {
 		sec := func(s mining.UnitStatus) float64 { return secondsOf(c.Seconds, string(s)) }
 		var r row
-		r.Set(kCls, c.Cls)
+		r.Set(kCls, b.labelOf(classLabel, &c.Cls))
 		r.Set("op", num(hours(sec(mining.StatusOperating))))
 		r.Set("de", num(hours(sec(mining.StatusDelay))))
 		r.Set("sb", num(hours(sec(mining.StatusStandby))))
