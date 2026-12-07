@@ -1,0 +1,7 @@
+# The safety role has `units` but not `production`: 403 before the bad unit and period are read.
+name: units-performance-forbidden
+role: safety
+method: GET
+path: /api/units/dt-101/performance
+query: { period: bogus }
+expect_status: 403

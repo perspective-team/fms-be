@@ -1,0 +1,7 @@
+name: units-maintenance-errors
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/NOPE 999/maintenance, expect_status: 404 }
+  - { method: GET, path: /api/units/dt-101/maintenance, query: { period: bogus }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/maintenance, query: { period: bogus }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/maintenance, query: { period: "" }, expect_status: 400 }

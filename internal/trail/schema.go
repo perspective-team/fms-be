@@ -1,0 +1,63 @@
+package trail
+
+import (
+	"math"
+	"net/url"
+	"regexp"
+
+	"github.com/danielgtaylor/huma/v2"
+
+	"github.com/perspective-team/fms-be/internal/i18n"
+	"github.com/perspective-team/fms-be/internal/jsstr"
+)
+
+const (
+	locHours     = "query.hours" // zod path of the field
+	msgFleetID   = "Fleet tidak valid"
+	msgTrailSpan = "Jendela jejak harus 1, 8, atau 24 jam"
+	// the windows the page offers, in hours
+	hours1, hours8, hours24 = 1, 8, 24
+)
+
+func queryOf(ctx huma.Context) url.Values {
+	u := ctx.URL()
+	return u.Query()
+}
+
+// fleetIDRe is the pattern of fleetIdSchema (M:dispatch/dispatch.schema.ts).
+var fleetIDRe = regexp.MustCompile(`^F\d{1,3}$`)
+
+// Input is GET /api/site/trail?hours=1|8|24&fleetId=F1.
+type Input struct {
+	Hours   string `query:"hours" doc:"Window in hours back from the site clock: 1, 8 or 24 (required)."`
+	FleetID string `query:"fleetId" doc:"Only the haulers of this fleet, for example F1. Empty means all."`
+	hours   int
+	fleetID *string
+}
+
+// Resolve is `trailQuerySchema.parse({ hours: q.get('hours') ?? undefined, fleetId: q.get('fleetId') || undefined })`:
+// `hours` is z.coerce.number() refined to 1, 8 or 24, then the fleet; the first problem is reported, with the field as
+// the path. A missing hours is Number(undefined), NaN. The first value of a repeated key counts (searchParams.get).
+func (in *Input) Resolve(ctx huma.Context) []error {
+	v := queryOf(ctx)
+	n := math.NaN() // Number(undefined)
+	if v.Has("hours") {
+		n = jsstr.ToNumber(v.Get("hours"))
+	}
+	switch {
+	case math.IsNaN(n):
+		return []error{&huma.ErrorDetail{Location: locHours, Message: "invalid number", Value: "not a number"}} // httpx: expected number, received NaN
+	case math.IsInf(n, 0):
+		return []error{&huma.ErrorDetail{Location: locHours, Message: "expected number", Value: float64(0)}} // httpx: received number
+	case n != hours1 && n != hours8 && n != hours24:
+		return []error{&huma.ErrorDetail{Location: locHours, Message: i18n.Tr(ctx.Context(), msgTrailSpan)}}
+	}
+	in.hours = int(n)
+	if f := v.Get("fleetId"); f != "" {
+		if !fleetIDRe.MatchString(f) {
+			return []error{&huma.ErrorDetail{Location: "query.fleetId", Message: i18n.Tr(ctx.Context(), msgFleetID)}}
+		}
+		in.fleetID = &f
+	}
+	return nil
+}

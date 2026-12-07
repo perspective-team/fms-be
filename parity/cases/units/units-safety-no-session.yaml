@@ -1,0 +1,5 @@
+name: units-safety-no-session
+role: none
+steps:
+  - { method: GET, path: /api/units/DT-101/safety, expect_status: 401 }
+  - { method: GET, path: /api/units/dt-101/safety, query: { period: bogus }, expect_status: 401 }

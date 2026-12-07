@@ -1,0 +1,6 @@
+# The maintenance role has no `site_editor`: 403 before the missing hours are noticed (they would be 400).
+name: trail-forbidden
+role: maintenance
+method: GET
+path: /api/site/trail
+expect_status: 403

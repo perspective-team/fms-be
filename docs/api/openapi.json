@@ -1409,6 +1409,61 @@
         "additionalProperties": true,
         "type": "object"
       },
+      "FeatureCollectionDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "features"
+        ],
+        "type": "object"
+      },
+      "FeatureDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/GeometryDTO"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/FeaturePropsDTO"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "geometry",
+          "properties"
+        ],
+        "type": "object"
+      },
+      "FeaturePropsDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "n": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "n"
+        ],
+        "type": "object"
+      },
       "FitAnswersBody": {
         "additionalProperties": true,
         "properties": {
@@ -2541,6 +2596,39 @@
         },
         "required": [
           "data"
+        ],
+        "type": "object"
+      },
+      "GeometryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
         ],
         "type": "object"
       },
@@ -7695,6 +7783,147 @@
         ],
         "type": "object"
       },
+      "TrailDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "geojson": {
+            "$ref": "#/components/schemas/FeatureCollectionDTO"
+          },
+          "hours": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxN": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "hours",
+          "fleetId",
+          "maxN",
+          "geojson"
+        ],
+        "type": "object"
+      },
+      "TrailOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TrailDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UnitBreakdownDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "assignedTo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "categoryCode": {
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "engineSeconds": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hmAtReport": {
+            "format": "double",
+            "type": "number"
+          },
+          "hmAtResolve": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "locationLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operatorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reportedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "resolvedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "seconds": {
+            "format": "double",
+            "type": "number"
+          },
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "categoryCode",
+          "categoryName",
+          "description",
+          "status",
+          "source",
+          "locationLabel",
+          "assignedTo",
+          "operatorName",
+          "reportedAt",
+          "resolvedAt",
+          "hmAtReport",
+          "hmAtResolve",
+          "engineSeconds",
+          "seconds"
+        ],
+        "type": "object"
+      },
       "UnitCyclesOutputBody": {
         "additionalProperties": true,
         "properties": {
@@ -7710,6 +7939,1348 @@
         },
         "required": [
           "data"
+        ],
+        "type": "object"
+      },
+      "UnitDailyDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "ritase": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "ritase",
+          "volume"
+        ],
+        "type": "object"
+      },
+      "UnitEventDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "endedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ongoing": {
+            "type": "boolean"
+          },
+          "operatorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reasonCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reasonName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seconds": {
+            "format": "double",
+            "type": "number"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reasonCode",
+          "reasonName",
+          "operatorName",
+          "startedAt",
+          "endedAt",
+          "seconds",
+          "ongoing"
+        ],
+        "type": "object"
+      },
+      "UnitFatigueDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "locationLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operatorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "severity",
+          "locationLabel",
+          "operatorName",
+          "status"
+        ],
+        "type": "object"
+      },
+      "UnitFuelDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "bucket": {
+            "type": "string"
+          },
+          "idleFuelL": {
+            "format": "double",
+            "type": "number"
+          },
+          "lPerUnit": {
+            "format": "double",
+            "type": "number"
+          },
+          "materialUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/UnitPeriodDTO"
+          },
+          "rateLph": {
+            "format": "double",
+            "type": "number"
+          },
+          "refuels": {
+            "items": {
+              "$ref": "#/components/schemas/UnitRefuelDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/UnitFuelPointDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "usedL": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "period",
+          "usedL",
+          "rateLph",
+          "lPerUnit",
+          "materialUnit",
+          "idleFuelL",
+          "bucket",
+          "series",
+          "refuels"
+        ],
+        "type": "object"
+      },
+      "UnitFuelOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UnitFuelDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UnitFuelPointDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "usedL": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "at",
+          "usedL"
+        ],
+        "type": "object"
+      },
+      "UnitHistoryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "breakdowns": {
+            "items": {
+              "$ref": "#/components/schemas/UnitBreakdownDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/UnitHistoryDayDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/UnitEventDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "operators": {
+            "items": {
+              "$ref": "#/components/schemas/UnitWindowOperatorDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/UnitTotalDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unitId",
+          "from",
+          "to",
+          "days",
+          "totals",
+          "events",
+          "breakdowns",
+          "operators"
+        ],
+        "type": "object"
+      },
+      "UnitHistoryDayDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ritase": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/UnitSegmentDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "start",
+          "end",
+          "ritase",
+          "segments"
+        ],
+        "type": "object"
+      },
+      "UnitHistoryOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UnitHistoryDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UnitHoursDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "breakdown": {
+            "format": "double",
+            "type": "number"
+          },
+          "delay": {
+            "format": "double",
+            "type": "number"
+          },
+          "operating": {
+            "format": "double",
+            "type": "number"
+          },
+          "standby": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "operating",
+          "delay",
+          "standby",
+          "breakdown"
+        ],
+        "type": "object"
+      },
+      "UnitListOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/UnitRowDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UnitMaintenanceDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "breakdowns": {
+            "items": {
+              "$ref": "#/components/schemas/UnitBreakdownDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/UnitPeriodDTO"
+          },
+          "reliability": {
+            "$ref": "#/components/schemas/UnitReliabilityDTO"
+          }
+        },
+        "required": [
+          "period",
+          "reliability",
+          "breakdowns"
+        ],
+        "type": "object"
+      },
+      "UnitMaintenanceOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UnitMaintenanceDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UnitOverspeedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "locationLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "maxSpeedKmh": {
+            "format": "double",
+            "type": "number"
+          },
+          "operatorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "type": "string"
+          },
+          "speedLimitKmh": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": "integer"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "startedAt",
+          "locationLabel",
+          "maxSpeedKmh",
+          "speedLimitKmh",
+          "severity",
+          "operatorName"
+        ],
+        "type": "object"
+      },
+      "UnitPerformanceDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "asLoader": {
+            "type": "boolean"
+          },
+          "avgCycleS": {
+            "format": "double",
+            "type": "number"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/UnitDailyDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "hours": {
+            "$ref": "#/components/schemas/UnitHoursDTO"
+          },
+          "materialUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model": {
+            "$ref": "#/components/schemas/UnitTimeModelDTO"
+          },
+          "period": {
+            "$ref": "#/components/schemas/UnitPeriodDTO"
+          },
+          "phases": {
+            "$ref": "#/components/schemas/UnitPhasesDTO"
+          },
+          "ritPerHour": {
+            "format": "double",
+            "type": "number"
+          },
+          "ritase": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "period",
+          "asLoader",
+          "materialUnit",
+          "ritase",
+          "volume",
+          "ritPerHour",
+          "avgCycleS",
+          "model",
+          "hours",
+          "phases",
+          "daily"
+        ],
+        "type": "object"
+      },
+      "UnitPerformanceOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UnitPerformanceDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UnitPeriodDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "UnitPhasesDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "dumpS": {
+            "format": "double",
+            "type": "number"
+          },
+          "haulS": {
+            "format": "double",
+            "type": "number"
+          },
+          "loadS": {
+            "format": "double",
+            "type": "number"
+          },
+          "queueDumpS": {
+            "format": "double",
+            "type": "number"
+          },
+          "queueLoadS": {
+            "format": "double",
+            "type": "number"
+          },
+          "returnS": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "queueLoadS",
+          "loadS",
+          "haulS",
+          "queueDumpS",
+          "dumpS",
+          "returnS"
+        ],
+        "type": "object"
+      },
+      "UnitRefuelDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "deviationPct": {
+            "format": "double",
+            "type": "number"
+          },
+          "fuelman": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hm": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "liters": {
+            "format": "double",
+            "type": "number"
+          },
+          "source": {
+            "type": "string"
+          },
+          "ts": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ts",
+          "liters",
+          "hm",
+          "source",
+          "fuelman",
+          "deviationPct"
+        ],
+        "type": "object"
+      },
+      "UnitReliabilityDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "mtbfH": {
+            "format": "double",
+            "type": "number"
+          },
+          "mttrH": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "count",
+          "mtbfH",
+          "mttrH"
+        ],
+        "type": "object"
+      },
+      "UnitRowDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "brand": {
+            "type": "string"
+          },
+          "cls": {
+            "type": "string"
+          },
+          "crewAId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "crewAName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "crewBId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "crewBName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fleetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hasDashcam": {
+            "type": "boolean"
+          },
+          "hasTablet": {
+            "type": "boolean"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "payloadSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ratedPayloadT": {
+            "format": "double",
+            "type": "number"
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "year": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "cls",
+          "modelId",
+          "brand",
+          "model",
+          "icon",
+          "year",
+          "role",
+          "fleetId",
+          "hasTablet",
+          "hasDashcam",
+          "payloadSource",
+          "ratedPayloadT",
+          "crewAId",
+          "crewAName",
+          "crewBId",
+          "crewBName"
+        ],
+        "type": "object"
+      },
+      "UnitSafetyDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fatigue": {
+            "items": {
+              "$ref": "#/components/schemas/UnitFatigueDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "overspeeds": {
+            "items": {
+              "$ref": "#/components/schemas/UnitOverspeedDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/UnitPeriodDTO"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/UnitSessionDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "overspeeds",
+          "fatigue",
+          "sessions"
+        ],
+        "type": "object"
+      },
+      "UnitSafetyOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UnitSafetyDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UnitSegmentDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "UnitSessionDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fitRisks": {
+            "description": "Risky answers of the fit form (empty: fit), null: not filled in.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "loginAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "logoutAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "operatorName": {
+            "type": "string"
+          },
+          "p2h": {
+            "type": "string"
+          },
+          "p2hFailed": {
+            "description": "Stop items (the P2H did not pass).",
+            "items": {
+              "$ref": "#/components/schemas/P2HFindingView"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "p2hWarnings": {
+            "description": "May-go items (repair by the deadline).",
+            "items": {
+              "$ref": "#/components/schemas/P2HFindingView"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "loginAt",
+          "logoutAt",
+          "operatorName",
+          "p2h",
+          "p2hFailed",
+          "p2hWarnings",
+          "fitRisks"
+        ],
+        "type": "object"
+      },
+      "UnitStatsDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "avgCycleS": {
+            "format": "double",
+            "type": "number"
+          },
+          "avgQueueS": {
+            "format": "double",
+            "type": "number"
+          },
+          "fuelUsedL": {
+            "format": "double",
+            "type": "number"
+          },
+          "hmBreakdown": {
+            "format": "double",
+            "type": "number"
+          },
+          "hmBreakdownAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "hmBreakdownEngineSeconds": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hmLast": {
+            "format": "double",
+            "type": "number"
+          },
+          "loginAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "overspeed": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "ritase": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "shiftCode": {
+            "type": "string"
+          },
+          "shiftDate": {
+            "type": "string"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "shiftDate",
+          "shiftCode",
+          "ritase",
+          "volume",
+          "avgCycleS",
+          "avgQueueS",
+          "fuelUsedL",
+          "overspeed",
+          "hmLast",
+          "hmBreakdown",
+          "hmBreakdownAt",
+          "hmBreakdownEngineSeconds",
+          "loginAt"
+        ],
+        "type": "object"
+      },
+      "UnitStatsOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UnitStatsDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UnitSummaryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/UnitSummaryPeriodDTO"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/UnitSummaryRowDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "UnitSummaryOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UnitSummaryDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UnitSummaryPeriodDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "UnitSummaryRowDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "fuelUsedL": {
+            "format": "double",
+            "type": "number"
+          },
+          "hmLast": {
+            "format": "double",
+            "type": "number"
+          },
+          "materialUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "unitId",
+          "volume",
+          "materialUnit",
+          "fuelUsedL",
+          "hmLast"
+        ],
+        "type": "object"
+      },
+      "UnitTimeModelDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "EU": {
+            "format": "double",
+            "type": "number"
+          },
+          "EWH": {
+            "format": "double",
+            "type": "number"
+          },
+          "MA": {
+            "format": "double",
+            "type": "number"
+          },
+          "PA": {
+            "format": "double",
+            "type": "number"
+          },
+          "UA": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "PA",
+          "MA",
+          "UA",
+          "EU",
+          "EWH"
+        ],
+        "type": "object"
+      },
+      "UnitTotalDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "seconds": {
+            "format": "double",
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "times": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "times",
+          "seconds"
+        ],
+        "type": "object"
+      },
+      "UnitTrackDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "activity": {
+            "items": {
+              "$ref": "#/components/schemas/UnitTrackSpanDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/UnitTrackEventDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/UnitTrackPointDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "unitId",
+          "from",
+          "to",
+          "points",
+          "events",
+          "activity"
+        ],
+        "type": "object"
+      },
+      "UnitTrackEventDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "ts": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ts",
+          "kind",
+          "label"
+        ],
+        "type": "object"
+      },
+      "UnitTrackOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UnitTrackDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UnitTrackPointDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "hdg": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "spd": {
+            "format": "double",
+            "type": "number"
+          },
+          "t": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "t",
+          "lon",
+          "lat",
+          "spd",
+          "hdg"
+        ],
+        "type": "object"
+      },
+      "UnitTrackSpanDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "act": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "from": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "rs": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rsName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "st": {
+            "type": "string"
+          },
+          "to": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "st",
+          "act",
+          "rs",
+          "rsName"
+        ],
+        "type": "object"
+      },
+      "UnitWindowOperatorDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "lastLoginAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "seconds": {
+            "format": "double",
+            "type": "number"
+          },
+          "sessions": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sessions",
+          "seconds",
+          "lastLoginAt"
         ],
         "type": "object"
       },
@@ -12770,6 +14341,79 @@
         ]
       }
     },
+    "/api/site/trail": {
+      "get": {
+        "operationId": "site-trail",
+        "parameters": [
+          {
+            "description": "Window in hours back from the site clock: 1, 8 or 24 (required).",
+            "explode": false,
+            "in": "query",
+            "name": "hours",
+            "schema": {
+              "description": "Window in hours back from the site clock: 1, 8 or 24 (required).",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only the haulers of this fleet, for example F1. Empty means all.",
+            "explode": false,
+            "in": "query",
+            "name": "fleetId",
+            "schema": {
+              "description": "Only the haulers of this fleet, for example F1. Empty means all.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrailOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Where the haulers drove in the last 1, 8 or 24 hours, as grid segments with the number of passes",
+        "tags": [
+          "site"
+        ]
+      }
+    },
     "/api/stream": {
       "get": {
         "description": "Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error (the message is always Indonesian). The stream starts with `retry: 3000`. Every event is one `data:` line holding `{\"type\": ..., \"data\": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` and `clock`, then every `ui:events` event the role may see (units, clock, kpi, alerts, orders, messages, site changes). Control room only.",
@@ -15943,6 +17587,675 @@
         "summary": "Units that carry a tablet (unit picker)",
         "tags": [
           "tablet"
+        ]
+      }
+    },
+    "/api/units": {
+      "get": {
+        "operationId": "unit-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitListOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Every active unit with its model, fleet and default operators",
+        "tags": [
+          "units"
+        ]
+      }
+    },
+    "/api/units/export": {
+      "get": {
+        "operationId": "unit-export",
+        "parameters": [
+          {
+            "description": "Unit codes separated by commas (1 to 100), in the order of the table.",
+            "explode": false,
+            "in": "query",
+            "name": "ids",
+            "schema": {
+              "description": "Unit codes separated by commas (1 to 100), in the order of the table.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Excel of the unit table for the running shift",
+        "tags": [
+          "units"
+        ]
+      }
+    },
+    "/api/units/summary": {
+      "get": {
+        "operationId": "unit-summary",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitSummaryOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Running shift per unit: volume, fuel and hour meter",
+        "tags": [
+          "units"
+        ]
+      }
+    },
+    "/api/units/{id}": {
+      "get": {
+        "operationId": "unit-stats",
+        "parameters": [
+          {
+            "description": "Unit code, for example DT-101.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Unit code, for example DT-101.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitStatsOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Stats of the running shift of one unit",
+        "tags": [
+          "units"
+        ]
+      }
+    },
+    "/api/units/{id}/fuel": {
+      "get": {
+        "operationId": "unit-fuel",
+        "parameters": [
+          {
+            "description": "Unit code, for example DT-101.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Unit code, for example DT-101.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitFuelOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Fuel tab: liters, burn rate, series and refuels of a period",
+        "tags": [
+          "units"
+        ]
+      }
+    },
+    "/api/units/{id}/history": {
+      "get": {
+        "operationId": "unit-history",
+        "parameters": [
+          {
+            "description": "Unit code, for example DT-101.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Unit code, for example DT-101.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Calendar days of the site, 1 to 30. Default 7.",
+            "explode": false,
+            "in": "query",
+            "name": "days",
+            "schema": {
+              "description": "Calendar days of the site, 1 to 30. Default 7.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Days back from today, 0 to 30 (yesterday is 1). Default 0.",
+            "explode": false,
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "description": "Days back from today, 0 to 30 (yesterday is 1). Default 0.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitHistoryOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "History over calendar days: status bars, totals, events, breakdowns and operators",
+        "tags": [
+          "units"
+        ]
+      }
+    },
+    "/api/units/{id}/maintenance": {
+      "get": {
+        "operationId": "unit-maintenance",
+        "parameters": [
+          {
+            "description": "Unit code, for example DT-101.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Unit code, for example DT-101.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitMaintenanceOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Maintenance tab: breakdowns, MTBF and MTTR of a period",
+        "tags": [
+          "units"
+        ]
+      }
+    },
+    "/api/units/{id}/performance": {
+      "get": {
+        "operationId": "unit-performance",
+        "parameters": [
+          {
+            "description": "Unit code, for example DT-101.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Unit code, for example DT-101.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitPerformanceOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Performance tab: ritase, volume, cycle phases and time model of a period",
+        "tags": [
+          "units"
+        ]
+      }
+    },
+    "/api/units/{id}/safety": {
+      "get": {
+        "operationId": "unit-safety",
+        "parameters": [
+          {
+            "description": "Unit code, for example DT-101.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Unit code, for example DT-101.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitSafetyOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Safety tab: overspeed, fatigue and operator sessions of a period",
+        "tags": [
+          "units"
+        ]
+      }
+    },
+    "/api/units/{id}/track": {
+      "get": {
+        "operationId": "unit-track",
+        "parameters": [
+          {
+            "description": "Unit code, for example DT-101.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Unit code, for example DT-101.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hours back from the site clock, 0.25 to 24. Default 1.",
+            "explode": false,
+            "in": "query",
+            "name": "hours",
+            "schema": {
+              "description": "Hours back from the site clock, 0.25 to 24. Default 1.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitTrackOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "GPS track, markers and activity band of the last hours, for the playback",
+        "tags": [
+          "units"
         ]
       }
     },

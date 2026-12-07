@@ -1,0 +1,8 @@
+# 404 for a unit that is not there (the old text "Unit NOPE 999 tidak ditemukan..."), in both languages; 400 for a bad code.
+name: units-stats-errors
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/NOPE 999, expect_status: 404 }
+  - { method: GET, path: /api/units/NOPE 999, headers: { Cookie: fms_lang=en }, expect_status: 404 }
+  - { method: GET, path: /api/units/dt-101, expect_status: 400 }
+  - { method: GET, path: /api/units/dt-101, headers: { Cookie: fms_lang=en }, expect_status: 400 }

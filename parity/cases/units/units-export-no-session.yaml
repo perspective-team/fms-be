@@ -1,0 +1,5 @@
+name: units-export-no-session
+role: none
+steps:
+  - { method: GET, path: /api/units/export, query: { ids: "DT-101" }, expect_status: 401 }
+  - { method: GET, path: /api/units/export, expect_status: 401 }

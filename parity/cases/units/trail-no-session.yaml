@@ -1,0 +1,5 @@
+name: trail-no-session
+role: none
+steps:
+  - { method: GET, path: /api/site/trail, query: { hours: "1" }, expect_status: 401 }
+  - { method: GET, path: /api/site/trail, expect_status: 401 }

@@ -1,0 +1,11 @@
+# The three windows of the page, with and without a fleet, an empty fleetId (no filter) and a fleet nobody drove.
+name: trail-ok
+role: dispatcher
+steps:
+  - { method: GET, path: /api/site/trail, query: { hours: "1" }, expect_status: 200 }
+  - { method: GET, path: /api/site/trail, query: { hours: "8" }, expect_status: 200 }
+  - { method: GET, path: /api/site/trail, query: { hours: "24" }, expect_status: 200 }
+  - { method: GET, path: /api/site/trail, query: { hours: "24", fleetId: F1 }, expect_status: 200 }
+  - { method: GET, path: /api/site/trail, query: { hours: "8", fleetId: F2 }, expect_status: 200 }
+  - { method: GET, path: /api/site/trail, query: { hours: "8", fleetId: "" }, expect_status: 200 }
+  - { method: GET, path: /api/site/trail, query: { hours: "1", fleetId: F99 }, expect_status: 200 }

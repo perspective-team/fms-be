@@ -1,5 +1,0 @@
-name: unit-detail-not-found
-role: dispatcher
-method: GET
-path: /api/units/NOPE 999
-expect_status: 404

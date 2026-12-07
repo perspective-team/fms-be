@@ -1,0 +1,5 @@
+name: units-history-no-session
+role: none
+steps:
+  - { method: GET, path: /api/units/DT-101/history, expect_status: 401 }
+  - { method: GET, path: /api/units/dt-101/history, query: { days: "0" }, expect_status: 401 }

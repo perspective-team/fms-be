@@ -1,0 +1,10 @@
+# Breakdowns, MTBF and MTTR of one hauler over every unit period.
+name: units-maintenance-periods
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/DT-101/maintenance, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/maintenance, query: { period: shift }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/maintenance, query: { period: today }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/maintenance, query: { period: yesterday }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/maintenance, query: { period: 7d }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/maintenance, query: { period: 30d }, expect_status: 200 }
