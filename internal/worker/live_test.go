@@ -2,6 +2,7 @@ package worker
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/perspective-team/fms-be/internal/jsjson"
@@ -116,5 +117,35 @@ func TestUnitLiveKeyOrder(t *testing.T) {
 		`"since":"1970-01-01T00:00:00.000Z","ts":"1970-01-01T00:00:00.000Z"}`
 	if string(b) != want {
 		t.Errorf("got  %s\nwant %s", b, want)
+	}
+	// with a tank reading: fuel and fuelL right after rit (the spread `...(fuel && {...})` of W:processor.ts:1239)
+	l := lite(nil)
+	l.Fuel, l.FuelL = num(62), num(471)
+	b, err = jsjson.Marshal(UnitLive{UnitLite: l, Zones: []string{}, Since: jsjson.TimeMs(0), TS: jsjson.TimeMs(0)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), `"rit":0,"fuel":62,"fuelL":471,"cls":""`) {
+		t.Errorf("with fuel: %s", b)
+	}
+}
+
+// A fuel change alone is a change (old `same` compares every key, a missing key differs from a present one).
+func TestChangedUnitsFuel(t *testing.T) {
+	sent := map[string]UnitLite{}
+	a := lite(nil)
+	ChangedUnits([]UnitLite{a}, sent)
+	b := a
+	b.Fuel, b.FuelL = num(62), num(471)
+	if got := ChangedUnits([]UnitLite{b}, sent); len(got) != 1 {
+		t.Fatalf("fuel appearing not sent: %v", got)
+	}
+	if got := ChangedUnits([]UnitLite{b}, sent); len(got) != 0 {
+		t.Fatalf("same fuel sent again: %v", got)
+	}
+	c := b
+	c.FuelL = num(470)
+	if got := ChangedUnits([]UnitLite{c}, sent); len(got) != 1 {
+		t.Fatalf("fuelL change not sent: %v", got)
 	}
 }

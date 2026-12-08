@@ -36,6 +36,8 @@ type UnitSpecs struct {
 	Fuel          *FuelSpec          `json:"fuel"`
 	// Passes is `specs.passes` of a loader (bucket passes per truck model), kept raw: dispatch reads its keys.
 	Passes json.RawMessage `json:"passes"`
+	// TankL is the tank capacity (L), the base of the fuel level percent; 0 when the model has none.
+	TankL float64 `json:"tank_l"`
 }
 
 // UnitInfo is an active unit with its model (W:context.ts:41).
@@ -45,7 +47,9 @@ type UnitInfo struct {
 	ModelID string
 	Specs   UnitSpecs
 	FleetID *string
-	Roster  Roster
+	// DumpGeofenceID is this truck's own dump area (Assign, `fleet_assignment.dump_geofence_id`); nil = the fleet's.
+	DumpGeofenceID *string
+	Roster         Roster
 	// InitialStatus and InitialReason come from units.json, `operating` and nil when the unit is not in it.
 	InitialStatus string
 	InitialReason *string

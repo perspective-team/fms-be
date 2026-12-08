@@ -1,5 +1,6 @@
 -- name: CtxUnits :many
-SELECT u.id, u.class, u.model_id, m.specs, fa.fleet_id, ra.operator_id AS crew_a, rb.operator_id AS crew_b
+SELECT u.id, u.class, u.model_id, m.specs, fa.fleet_id, fa.dump_geofence_id, ra.operator_id AS crew_a,
+       rb.operator_id AS crew_b
 FROM unit u
 JOIN equipment_model m ON m.id = u.model_id
 LEFT JOIN fleet_assignment fa ON fa.unit_id = u.id AND fa.ended_at IS NULL

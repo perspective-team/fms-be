@@ -38,6 +38,9 @@ type UnitLite struct {
 	Lim *jsjson.Num       `json:"lim"`
 	Ovs bool              `json:"ovs"`
 	Rit int               `json:"rit"`
+	// Fuel (% of the model's tank) and FuelL (L, rounded with Fuel) are missing without a sensor reading.
+	Fuel  *jsjson.Num `json:"fuel,omitempty"`
+	FuelL *jsjson.Num `json:"fuelL,omitempty"`
 }
 
 // UnitLive is the live detail of a unit (S:ui-events.ts:39): the UnitLite keys, then the literal of
@@ -75,8 +78,15 @@ func (p *Processor) LiteUnits(shiftKey string) []UnitLite {
 			Hdg: round(u.Hdg, 1), St: u.Status, Rs: u.Reason, Act: u.Activity, Ld: u.Loaded, Loc: p.locationLabel(u),
 			Lim: u.Limit, Ovs: u.Ovs,
 		}
-		if info, ok := p.sc.Units.Get(u.ID); ok {
+		info, ok := p.sc.Units.Get(u.ID)
+		if ok {
 			l.Fl = info.FleetID
+		}
+		// without a sensor reading the fields are absent (UI shows '-'): the worker does not invent numbers
+		if u.FuelLevel != nil {
+			if pct, liters, has := mining.FuelLevelView(float64(u.FuelLevel.L), info.Specs.TankL); has {
+				l.Fuel, l.FuelL = num(pct), num(liters)
+			}
 		}
 		if u.RitShiftKey == shiftKey {
 			l.Rit = u.Rit
@@ -151,8 +161,11 @@ func eqNum(a, b *jsjson.Num) bool {
 func sameLite(a, b UnitLite) bool {
 	return a.ID == b.ID && a.Lat == b.Lat && a.Lon == b.Lon && a.Spd == b.Spd && a.Hdg == b.Hdg && a.St == b.St &&
 		eqStr(a.Rs, b.Rs) && eqStr(a.Act, b.Act) && a.Ld == b.Ld && eqStr(a.Fl, b.Fl) && a.Loc == b.Loc &&
-		eqNum(a.Lim, b.Lim) && a.Ovs == b.Ovs && a.Rit == b.Rit
+		eqNum(a.Lim, b.Lim) && a.Ovs == b.Ovs && a.Rit == b.Rit && sameFuel(a, b)
 }
+
+// sameFuel: a missing fuel key differs from a present one, like `k in b`.
+func sameFuel(a, b UnitLite) bool { return eqNum(a.Fuel, b.Fuel) && eqNum(a.FuelL, b.FuelL) }
 
 // LoadRitase reads the valid cycles of the running shift per unit (at start).
 func (p *Processor) LoadRitase(ctx context.Context, shiftDate, shiftCode string) error {

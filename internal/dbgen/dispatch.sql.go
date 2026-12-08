@@ -285,7 +285,7 @@ func (q *Queries) DispatchLastAckedOrders(ctx context.Context) ([]DispatchLastAc
 const dispatchOpenAssignOrders = `-- name: DispatchOpenAssignOrders :many
 SELECT id, unit_id, kind, fleet_id, status, target, created_by, created_at, acknowledged_at, completed_at, suggestion_id
 FROM dispatch_order
-WHERE kind = 'assign_fleet' AND status IN ('acknowledged', 'in_progress')
+WHERE kind IN ('assign_fleet', 'load_now') AND status IN ('acknowledged', 'in_progress')
 `
 
 type DispatchOpenAssignOrdersRow struct {
@@ -335,12 +335,13 @@ func (q *Queries) DispatchOpenAssignOrders(ctx context.Context) ([]DispatchOpenA
 }
 
 const dispatchOpenAssignments = `-- name: DispatchOpenAssignments :many
-SELECT unit_id, fleet_id FROM fleet_assignment WHERE ended_at IS NULL
+SELECT unit_id, fleet_id, dump_geofence_id FROM fleet_assignment WHERE ended_at IS NULL
 `
 
 type DispatchOpenAssignmentsRow struct {
-	UnitID  string
-	FleetID *string
+	UnitID         string
+	FleetID        *string
+	DumpGeofenceID *string
 }
 
 func (q *Queries) DispatchOpenAssignments(ctx context.Context) ([]DispatchOpenAssignmentsRow, error) {
@@ -352,7 +353,7 @@ func (q *Queries) DispatchOpenAssignments(ctx context.Context) ([]DispatchOpenAs
 	var items []DispatchOpenAssignmentsRow
 	for rows.Next() {
 		var i DispatchOpenAssignmentsRow
-		if err := rows.Scan(&i.UnitID, &i.FleetID); err != nil {
+		if err := rows.Scan(&i.UnitID, &i.FleetID, &i.DumpGeofenceID); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

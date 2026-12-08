@@ -37,7 +37,10 @@ type Dispatcher interface {
 	OnOrderAcked(orderID int64, unitID string, tsMs int64, operatorID *string)
 	TrackArrival(unitID string, orderID int64, target geo.XY)
 	OnPosition(unitID string, pos geo.XY, spdKmh float64, tsMs int64) bool
-	OnCycle(unitID string, fleetID *string, tsMs int64)
+	OnCycle(unitID string, fleetID *string, tsMs int64, dumpGeofenceID *string)
+	OnDumped(unitID string)
+	OnLoadState(unitID string, loaded bool, tsMs int64)
+	OnOrderGone(unitID string, orderID, keep *int64)
 	OnFacility(unitID, facility string, tsMs int64)
 	ReloadFleets(ctx context.Context) error
 	ResetFromDB(ctx context.Context) error
