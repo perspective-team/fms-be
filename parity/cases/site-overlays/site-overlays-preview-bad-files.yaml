@@ -1,0 +1,48 @@
+# Files the reader refuses, in the order of the controller: the file first, its size, the epsg, then the DXF.
+# dxf-no-entities.dxf holds one LINE from (1, 1) to (2, 2): read in 52S that is near the south pole, OUT_OF_REGION with
+# suggestedEpsg null.
+name: site-overlays-preview-bad-files
+role: dispatcher
+steps:
+  - { method: POST, path: /api/site/overlays/preview, expect_status: 400 }
+  - method: POST
+    path: /api/site/overlays/preview
+    headers: { Content-Type: "multipart/form-data; boundary=parityb" }
+    body_file: dxf-form-no-file.multipart
+    expect_status: 400
+  - method: POST
+    path: /api/site/overlays/preview
+    headers: { Content-Type: "multipart/form-data; boundary=parityb" }
+    body_file: dxf-form-file-plain.multipart
+    expect_status: 400
+  - method: POST
+    path: /api/site/overlays/preview
+    headers: { Content-Type: "multipart/form-data; boundary=parityb" }
+    body_file: dxf-form-epsg-abc.multipart
+    expect_status: 400
+  - method: POST
+    path: /api/site/overlays/preview
+    headers: { Content-Type: "multipart/form-data; boundary=parityb", Cookie: fms_lang=en }
+    body_file: dxf-form-epsg-32700.multipart
+    expect_status: 400
+  - method: POST
+    path: /api/site/overlays/preview
+    headers: { Content-Type: "multipart/form-data; boundary=parityb" }
+    body_file: dxf-form-epsg-decimal.multipart
+    expect_status: 400
+  - method: POST
+    path: /api/site/overlays/preview
+    multipart:
+      file: not-a-dxf.dxf
+    expect_status: 400
+  - method: POST
+    path: /api/site/overlays/preview
+    multipart:
+      file: overlay-empty.dxf
+    expect_status: 400
+  - method: POST
+    path: /api/site/overlays/preview
+    multipart:
+      file: dxf-no-entities.dxf
+    expect_status: 400
+tables: [site_overlay, audit_log]

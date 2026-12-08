@@ -1,0 +1,2242 @@
+[
+ {
+  "label": "ok point",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "ok line",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":270.5},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[116.85,-0.62],[116.86,-0.61]]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": 270.5
+      },
+      "geometry": {
+       "type": "LineString",
+       "coordinates": [
+        [
+         116.85,
+         -0.62
+        ],
+        [
+         116.86,
+         -0.61
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "ok mixed",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":270.5},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[116.85,-0.62],[116.86,-0.61]]}},{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}},{\"type\":\"Feature\",\"properties\":{\"elev\":270.5},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[116.85,-0.62],[116.86,-0.61]]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": 270.5
+      },
+      "geometry": {
+       "type": "LineString",
+       "coordinates": [
+        [
+         116.85,
+         -0.62
+        ],
+        [
+         116.86,
+         -0.61
+        ]
+       ]
+      }
+     },
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     },
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": 270.5
+      },
+      "geometry": {
+       "type": "LineString",
+       "coordinates": [
+        [
+         116.85,
+         -0.62
+        ],
+        [
+         116.86,
+         -0.61
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "ok empty features",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": []
+   }
+  }
+ },
+ {
+  "label": "null",
+  "schema": "create",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "array",
+  "schema": "create",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "string",
+  "schema": "create",
+  "body": "\"x\"",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "empty object",
+  "schema": "create",
+  "body": "{}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "name missing",
+  "schema": "create",
+  "body": "{\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "name number",
+  "schema": "create",
+  "body": "{\"name\":5,\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "name null",
+  "schema": "create",
+  "body": "{\"name\":null,\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "name empty",
+  "schema": "create",
+  "body": "{\"name\":\"\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "name spaces",
+  "schema": "create",
+  "body": "{\"name\":\"   \",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "name trimmed",
+  "schema": "create",
+  "body": "{\"name\":\"  Pit A  \",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Pit A",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "name 80",
+  "schema": "create",
+  "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "name 81",
+  "schema": "create",
+  "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Terlalu besar: diharapkan string memiliki <=80 karakter",
+  "en": "Too big: expected string to have <=80 characters"
+ },
+ {
+  "label": "name 80 padded",
+  "schema": "create",
+  "body": "{\"name\":\" xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "name emoji 80",
+  "schema": "create",
+  "body": "{\"name\":\"🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "name emoji 81",
+  "schema": "create",
+  "body": "{\"name\":\"🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧🚧\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Terlalu besar: diharapkan string memiliki <=80 karakter",
+  "en": "Too big: expected string to have <=80 characters"
+ },
+ {
+  "label": "epsg missing",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32752,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg ok 32650",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32650,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32650,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg ok 32651",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32651,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32651,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg ok 32652",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32652,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32652,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg ok 32653",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32653,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32653,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg ok 32751",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32751,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32751,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg ok 32752",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32752,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32752,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg ok 32753",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32753,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32753,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg ok \"32752\"",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":\"32752\",\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32752,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg ok \" 32750 \"",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":\" 32750 \",\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg ok [32750]",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":[32750],\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg ok [\"32751\"]",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":[\"32751\"],\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32751,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg ok [[32752]]",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":[[32752]],\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32752,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg 4326",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":4326,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg 32749",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32749,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg 0",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":0,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg -32750",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":-32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg 32750.5",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750.5,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Input tidak valid: diharapkan int, diterima number",
+  "en": "Invalid input: expected int, received undefined"
+ },
+ {
+  "label": "epsg null",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":null,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg true",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":true,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg false",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":false,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg \"\"",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":\"\",\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg \"abc\"",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":\"abc\",\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Input tidak valid: diharapkan number, diterima NaN",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "epsg []",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":[],\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg [1,2]",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":[1,2],\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Input tidak valid: diharapkan number, diterima NaN",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "epsg {}",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":{},\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Input tidak valid: diharapkan number, diterima NaN",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "epsg [null]",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":[null],\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg \"1e400\"",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":\"1e400\",\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "epsg 9007199254740992",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":9007199254740992,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Terlalu besar: diharapkan int menjadi <=9007199254740991",
+  "en": "Too big: expected int to be <=9007199254740991"
+ },
+ {
+  "label": "epsg -9007199254740992",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":-9007199254740992,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Terlalu kecil: diharapkan int menjadi >=-9007199254740991",
+  "en": "Too small: expected int to be >=-9007199254740991"
+ },
+ {
+  "label": "epsg \"0x7FEE\"",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":\"0x7FEE\",\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "epsg \"Infinity\"",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":\"Infinity\",\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "fileName missing",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (fileName)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "fileName empty",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (fileName)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "fileName spaces",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"  \",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (fileName)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "fileName number",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":1,\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (fileName)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "fileName 255",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "fileName 256",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (fileName)",
+  "id": "Terlalu besar: diharapkan string memiliki <=255 karakter",
+  "en": "Too big: expected string to have <=255 characters"
+ },
+ {
+  "label": "fileName trimmed",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\" a.dxf \",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "a.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "data missing",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\"}",
+  "ok": false,
+  "where": " (data)",
+  "id": "Input tidak valid: diharapkan object, diterima undefined",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "data null",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":null}",
+  "ok": false,
+  "where": " (data)",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "data array",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":[]}",
+  "ok": false,
+  "where": " (data)",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "data string",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":\"x\"}",
+  "ok": false,
+  "where": " (data)",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "data empty object",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{}}",
+  "ok": false,
+  "where": " (data.type)",
+  "id": "Input tidak valid: diharapkan \"FeatureCollection\"",
+  "en": "Invalid input: expected \"FeatureCollection\""
+ },
+ {
+  "label": "data type missing",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.type)",
+  "id": "Input tidak valid: diharapkan \"FeatureCollection\"",
+  "en": "Invalid input: expected \"FeatureCollection\""
+ },
+ {
+  "label": "data type wrong",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"Feature\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.type)",
+  "id": "Input tidak valid: diharapkan \"FeatureCollection\"",
+  "en": "Invalid input: expected \"FeatureCollection\""
+ },
+ {
+  "label": "data type number",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":1,\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.type)",
+  "id": "Input tidak valid: diharapkan \"FeatureCollection\"",
+  "en": "Invalid input: expected \"FeatureCollection\""
+ },
+ {
+  "label": "data type null",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":null,\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.type)",
+  "id": "Input tidak valid: diharapkan \"FeatureCollection\"",
+  "en": "Invalid input: expected \"FeatureCollection\""
+ },
+ {
+  "label": "features missing",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\"}}",
+  "ok": false,
+  "where": " (data.features)",
+  "id": "Input tidak valid: diharapkan array, diterima undefined",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "features object",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":{}}}",
+  "ok": false,
+  "where": " (data.features)",
+  "id": "Input tidak valid: diharapkan array, diterima object",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "features null",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":null}}",
+  "ok": false,
+  "where": " (data.features)",
+  "id": "Input tidak valid: diharapkan array, diterima null",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "feature null",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[null]}}",
+  "ok": false,
+  "where": " (data.features.0)",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "feature number",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[1]}}",
+  "ok": false,
+  "where": " (data.features.0)",
+  "id": "Input tidak valid: diharapkan object, diterima number",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "feature array",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[[]]}}",
+  "ok": false,
+  "where": " (data.features.0)",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "feature empty",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{}]}}",
+  "ok": false,
+  "where": " (data.features.0.type)",
+  "id": "Input tidak valid: diharapkan \"Feature\"",
+  "en": "Invalid input: expected \"Feature\""
+ },
+ {
+  "label": "feature type wrong",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"X\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.type)",
+  "id": "Input tidak valid: diharapkan \"Feature\"",
+  "en": "Invalid input: expected \"Feature\""
+ },
+ {
+  "label": "feature type missing",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.type)",
+  "id": "Input tidak valid: diharapkan \"Feature\"",
+  "en": "Invalid input: expected \"Feature\""
+ },
+ {
+  "label": "feature properties missing",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.properties)",
+  "id": "Input tidak valid: diharapkan object, diterima undefined",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "feature properties null",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":null,\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.properties)",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "feature properties array",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":[],\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.properties)",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "elev missing",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.properties.elev)",
+  "id": "Input tidak valid: diharapkan number, diterima undefined",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "elev string",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":\"5\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.properties.elev)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "elev bool",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":true},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.properties.elev)",
+  "id": "Input tidak valid: diharapkan number, diterima boolean",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "elev number",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":12.5},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": 12.5
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "elev huge",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":1e+300},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": 1e+300
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "properties extra dropped",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":1,\"layer\":\"A\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": 1
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "feature extra keys dropped",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]},\"id\":5,\"bbox\":[1,2]}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "geometry missing",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry)",
+  "id": "Input tidak valid: diharapkan object, diterima undefined",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "geometry null",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":null}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry)",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "geometry array",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":[]}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry)",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "geometry string",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":\"x\"}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry)",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "geometry empty",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.type)",
+  "id": "Input tidak valid",
+  "en": "Invalid discriminator value. Expected 'LineString' | 'Point'"
+ },
+ {
+  "label": "geometry type wrong",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.type)",
+  "id": "Input tidak valid",
+  "en": "Invalid discriminator value. Expected 'LineString' | 'Point'"
+ },
+ {
+  "label": "geometry type number",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":1,\"coordinates\":[1,2]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.type)",
+  "id": "Input tidak valid",
+  "en": "Invalid discriminator value. Expected 'LineString' | 'Point'"
+ },
+ {
+  "label": "geometry type null",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":null,\"coordinates\":[1,2]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.type)",
+  "id": "Input tidak valid",
+  "en": "Invalid discriminator value. Expected 'LineString' | 'Point'"
+ },
+ {
+  "label": "geometry type lower",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"point\",\"coordinates\":[1,2]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.type)",
+  "id": "Input tidak valid",
+  "en": "Invalid discriminator value. Expected 'LineString' | 'Point'"
+ },
+ {
+  "label": "point coords missing",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\"}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Input tidak valid: diharapkan tuple, diterima undefined",
+  "en": "Invalid input: expected tuple, received undefined"
+ },
+ {
+  "label": "point coords null",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":null}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Input tidak valid: diharapkan tuple, diterima null",
+  "en": "Invalid input: expected tuple, received undefined"
+ },
+ {
+  "label": "point coords object",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":{}}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Input tidak valid: diharapkan tuple, diterima object",
+  "en": "Invalid input: expected tuple, received undefined"
+ },
+ {
+  "label": "point coords empty",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=2 item",
+  "en": "Too small: expected array to have >=2 items"
+ },
+ {
+  "label": "point coords one",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[1]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=2 item",
+  "en": "Too small: expected array to have >=2 items"
+ },
+ {
+  "label": "point coords three",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[1,2,3]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Terlalu besar: diharapkan array memiliki <=2 item",
+  "en": "Too big: expected array to have <=2 items"
+ },
+ {
+  "label": "point coords four",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[1,2,3,4]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Terlalu besar: diharapkan array memiliki <=2 item",
+  "en": "Too big: expected array to have <=2 items"
+ },
+ {
+  "label": "point coords string",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[\"1\",2]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates.0)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "point coords y string",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[1,\"2\"]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates.1)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "point coords null item",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[null,2]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates.0)",
+  "id": "Input tidak valid: diharapkan number, diterima null",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "point coords nested",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[[1,2]]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=2 item",
+  "en": "Too small: expected array to have >=2 items"
+ },
+ {
+  "label": "point coords string whole",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":\"1,2\"}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Input tidak valid: diharapkan tuple, diterima string",
+  "en": "Invalid input: expected tuple, received undefined"
+ },
+ {
+  "label": "point extra keys",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[1,2],\"foo\":1}}]}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        1,
+        2
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "line coords missing",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"LineString\"}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Input tidak valid: diharapkan array, diterima undefined",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "line coords null",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"LineString\",\"coordinates\":null}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Input tidak valid: diharapkan array, diterima null",
+  "en": "Invalid input: expected array, received undefined"
+ },
+ {
+  "label": "line coords empty",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=2 item",
+  "en": "Too small: expected array to have >=2 items"
+ },
+ {
+  "label": "line coords one",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[1,2]]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=2 item",
+  "en": "Too small: expected array to have >=2 items"
+ },
+ {
+  "label": "line coords flat",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[1,2]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates.0)",
+  "id": "Input tidak valid: diharapkan tuple, diterima number",
+  "en": "Invalid input: expected tuple, received undefined"
+ },
+ {
+  "label": "line coords bad item",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[1,2],[3]]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates.1)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=2 item",
+  "en": "Too small: expected array to have >=2 items"
+ },
+ {
+  "label": "line coords bad item first",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[\"a\",2],[3,4]]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates.0.0)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "line coords one bad",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[1]]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates.0)",
+  "id": "Terlalu kecil: diharapkan array memiliki >=2 item",
+  "en": "Too small: expected array to have >=2 items"
+ },
+ {
+  "label": "line coords item three",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[1,2],[3,4,5]]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates.1)",
+  "id": "Terlalu besar: diharapkan array memiliki <=2 item",
+  "en": "Too big: expected array to have <=2 items"
+ },
+ {
+  "label": "line coords item null",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[1,2],null]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates.1)",
+  "id": "Input tidak valid: diharapkan tuple, diterima null",
+  "en": "Invalid input: expected tuple, received undefined"
+ },
+ {
+  "label": "second feature bad",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}},{\"type\":\"Feature\",\"properties\":{\"elev\":\"x\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (data.features.1.properties.elev)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "two bad: type and features",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"X\",\"features\":null}}",
+  "ok": false,
+  "where": " (data.type)",
+  "id": "Input tidak valid: diharapkan \"FeatureCollection\"",
+  "en": "Invalid input: expected \"FeatureCollection\""
+ },
+ {
+  "label": "two bad: name and data",
+  "schema": "create",
+  "body": "{\"name\":\"\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":null}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Terlalu kecil: diharapkan string memiliki >=1 karakter",
+  "en": "Too small: expected string to have >=1 characters"
+ },
+ {
+  "label": "two bad: epsg and fileName",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":1,\"fileName\":\"\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]}}",
+  "ok": false,
+  "where": " (epsg)",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "feature bad type and geometry",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"X\",\"properties\":{},\"geometry\":null}]}}",
+  "ok": false,
+  "where": " (data.features.0.type)",
+  "id": "Input tidak valid: diharapkan \"Feature\"",
+  "en": "Invalid input: expected \"Feature\""
+ },
+ {
+  "label": "geometry point with line coords",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[[1,2],[3,4]]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates.0)",
+  "id": "Input tidak valid: diharapkan number, diterima array",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "geometry line with point coords",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[1,2]}}]}}",
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates.0)",
+  "id": "Input tidak valid: diharapkan tuple, diterima number",
+  "en": "Invalid input: expected tuple, received undefined"
+ },
+ {
+  "label": "extra top keys",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}]},\"foo\":1}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "data extra keys",
+  "schema": "create",
+  "body": "{\"name\":\"Desain\",\"epsg\":32750,\"fileName\":\"desain.dxf\",\"data\":{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"elev\":null},\"geometry\":{\"type\":\"Point\",\"coordinates\":[116.85,-0.62]}}],\"bbox\":[1,2,3,4],\"name\":\"x\"}}",
+  "ok": true,
+  "value": {
+   "name": "Desain",
+   "epsg": 32750,
+   "fileName": "desain.dxf",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "elev": null
+      },
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        116.85,
+        -0.62
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "100000 features",
+  "schema": "create",
+  "gen": "features",
+  "n": 100000,
+  "ok": true,
+  "value": {
+   "features": 100000
+  }
+ },
+ {
+  "label": "100001 features",
+  "schema": "create",
+  "gen": "features",
+  "n": 100001,
+  "ok": false,
+  "where": " (data.features)",
+  "id": "Terlalu besar: diharapkan array memiliki <=100000 item",
+  "en": "Too big: expected array to have <=100000 items"
+ },
+ {
+  "label": "100001 features last bad",
+  "schema": "create",
+  "gen": "features-bad-last",
+  "n": 100001,
+  "ok": false,
+  "where": " (data.features)",
+  "id": "Terlalu besar: diharapkan array memiliki <=100000 item",
+  "en": "Too big: expected array to have <=100000 items"
+ },
+ {
+  "label": "100000 coords",
+  "schema": "create",
+  "gen": "coords",
+  "n": 100000,
+  "ok": true,
+  "value": {
+   "features": 1
+  }
+ },
+ {
+  "label": "100001 coords",
+  "schema": "create",
+  "gen": "coords",
+  "n": 100001,
+  "ok": false,
+  "where": " (data.features.0.geometry.coordinates)",
+  "id": "Terlalu besar: diharapkan array memiliki <=100000 item",
+  "en": "Too big: expected array to have <=100000 items"
+ },
+ {
+  "label": "true",
+  "schema": "patch",
+  "body": "{\"isVisible\":true}",
+  "ok": true,
+  "value": {
+   "isVisible": true
+  }
+ },
+ {
+  "label": "false",
+  "schema": "patch",
+  "body": "{\"isVisible\":false}",
+  "ok": true,
+  "value": {
+   "isVisible": false
+  }
+ },
+ {
+  "label": "empty",
+  "schema": "patch",
+  "body": "{}",
+  "ok": false,
+  "where": " (isVisible)",
+  "id": "Input tidak valid: diharapkan boolean, diterima undefined",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "null",
+  "schema": "patch",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "array",
+  "schema": "patch",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "string",
+  "schema": "patch",
+  "body": "\"x\"",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "isVisible string",
+  "schema": "patch",
+  "body": "{\"isVisible\":\"true\"}",
+  "ok": false,
+  "where": " (isVisible)",
+  "id": "Input tidak valid: diharapkan boolean, diterima string",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "isVisible number",
+  "schema": "patch",
+  "body": "{\"isVisible\":1}",
+  "ok": false,
+  "where": " (isVisible)",
+  "id": "Input tidak valid: diharapkan boolean, diterima number",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "isVisible null",
+  "schema": "patch",
+  "body": "{\"isVisible\":null}",
+  "ok": false,
+  "where": " (isVisible)",
+  "id": "Input tidak valid: diharapkan boolean, diterima null",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "extra keys",
+  "schema": "patch",
+  "body": "{\"isVisible\":true,\"name\":\"x\"}",
+  "ok": true,
+  "value": {
+   "isVisible": true
+  }
+ },
+ {
+  "label": "id \"OV-0001\"",
+  "schema": "id",
+  "body": "\"OV-0001\"",
+  "ok": true,
+  "value": "OV-0001"
+ },
+ {
+  "label": "id \"OV-9999\"",
+  "schema": "id",
+  "body": "\"OV-9999\"",
+  "ok": true,
+  "value": "OV-9999"
+ },
+ {
+  "label": "id \"OV-12345\"",
+  "schema": "id",
+  "body": "\"OV-12345\"",
+  "ok": true,
+  "value": "OV-12345"
+ },
+ {
+  "label": "id \"OV-0000\"",
+  "schema": "id",
+  "body": "\"OV-0000\"",
+  "ok": true,
+  "value": "OV-0000"
+ },
+ {
+  "label": "id \"ov-0001\"",
+  "schema": "id",
+  "body": "\"ov-0001\"",
+  "ok": false,
+  "where": "",
+  "id": "ID overlay tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"OV-001\"",
+  "schema": "id",
+  "body": "\"OV-001\"",
+  "ok": false,
+  "where": "",
+  "id": "ID overlay tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"OV-000a\"",
+  "schema": "id",
+  "body": "\"OV-000a\"",
+  "ok": false,
+  "where": "",
+  "id": "ID overlay tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"OV-0001 \"",
+  "schema": "id",
+  "body": "\"OV-0001 \"",
+  "ok": false,
+  "where": "",
+  "id": "ID overlay tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \" OV-0001\"",
+  "schema": "id",
+  "body": "\" OV-0001\"",
+  "ok": false,
+  "where": "",
+  "id": "ID overlay tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"OV-0001\\n\"",
+  "schema": "id",
+  "body": "\"OV-0001\\n\"",
+  "ok": false,
+  "where": "",
+  "id": "ID overlay tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"BM-0001\"",
+  "schema": "id",
+  "body": "\"BM-0001\"",
+  "ok": false,
+  "where": "",
+  "id": "ID overlay tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"\"",
+  "schema": "id",
+  "body": "\"\"",
+  "ok": false,
+  "where": "",
+  "id": "ID overlay tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"OV-١٢٣٤\"",
+  "schema": "id",
+  "body": "\"OV-١٢٣٤\"",
+  "ok": false,
+  "where": "",
+  "id": "ID overlay tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "id \"OV-0001x\"",
+  "schema": "id",
+  "body": "\"OV-0001x\"",
+  "ok": false,
+  "where": "",
+  "id": "ID overlay tidak valid",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg missing",
+  "schema": "epsg",
+  "body": "{\"kind\":\"undefined\"}",
+  "ok": true,
+  "value": 32752
+ },
+ {
+  "label": "epsg ok \"32750\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"32750\"}",
+  "ok": true,
+  "value": 32750
+ },
+ {
+  "label": "epsg ok \"32752\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"32752\"}",
+  "ok": true,
+  "value": 32752
+ },
+ {
+  "label": "epsg ok \"32653\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"32653\"}",
+  "ok": true,
+  "value": 32653
+ },
+ {
+  "label": "epsg ok \" 32751 \"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\" 32751 \"}",
+  "ok": true,
+  "value": 32751
+ },
+ {
+  "label": "epsg ok \"3.2752e4\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"3.2752e4\"}",
+  "ok": true,
+  "value": 32752
+ },
+ {
+  "label": "epsg ok \"+32752\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"+32752\"}",
+  "ok": true,
+  "value": 32752
+ },
+ {
+  "label": "epsg ok \"0x7FF0\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"0x7FF0\"}",
+  "ok": true,
+  "value": 32752
+ },
+ {
+  "label": "epsg ok \"32752.0\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"32752.0\"}",
+  "ok": true,
+  "value": 32752
+ },
+ {
+  "label": "epsg \"\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"\"}",
+  "ok": false,
+  "where": "",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg \" \"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\" \"}",
+  "ok": false,
+  "where": "",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg \"abc\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"abc\"}",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan number, diterima NaN",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "epsg \"4326\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"4326\"}",
+  "ok": false,
+  "where": "",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg \"32749\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"32749\"}",
+  "ok": false,
+  "where": "",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg \"0\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"0\"}",
+  "ok": false,
+  "where": "",
+  "id": "Sistem koordinat tidak didukung",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "epsg \"32752.5\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"32752.5\"}",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan int, diterima number",
+  "en": "Invalid input: expected int, received undefined"
+ },
+ {
+  "label": "epsg \"Infinity\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"Infinity\"}",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "epsg \"-Infinity\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"-Infinity\"}",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "epsg \"NaN\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"NaN\"}",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan number, diterima NaN",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "epsg \"1e400\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"1e400\"}",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "epsg \"9007199254740993\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"9007199254740993\"}",
+  "ok": false,
+  "where": "",
+  "id": "Terlalu besar: diharapkan int menjadi <=9007199254740991",
+  "en": "Too big: expected int to be <=9007199254740991"
+ },
+ {
+  "label": "epsg \"-9007199254740993\"",
+  "schema": "epsg",
+  "body": "{\"kind\":\"string\",\"value\":\"-9007199254740993\"}",
+  "ok": false,
+  "where": "",
+  "id": "Terlalu kecil: diharapkan int menjadi >=-9007199254740991",
+  "en": "Too small: expected int to be >=-9007199254740991"
+ },
+ {
+  "label": "epsg file part",
+  "schema": "epsg",
+  "body": "{\"kind\":\"file\"}",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan number, diterima NaN",
+  "en": "Invalid input: expected number, received undefined"
+ }
+]

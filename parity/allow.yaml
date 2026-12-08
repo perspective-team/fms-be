@@ -31,3 +31,12 @@
   json_path: $.requestedAt
   rule: iso-time
   reason: same time, read back from the Redis key
+# C4b
+- case_glob: site-overlays-lifecycle-a-create
+  json_path: $.data.createdAt
+  rule: iso-time
+  reason: now() of each database when the design is saved, never equal between two calls
+- case_glob: site-overlays-lifecycle-b
+  json_path: $.data[*].createdAt
+  rule: iso-time
+  reason: the same saved time, listed back

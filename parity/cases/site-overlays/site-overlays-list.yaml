@@ -1,0 +1,6 @@
+# The seed has no overlays (it never touches site_overlay): an empty list with Cache-Control no-store.
+name: site-overlays-list
+role: dispatcher
+method: GET
+path: /api/site/overlays
+expect_status: 200
