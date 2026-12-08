@@ -553,7 +553,7 @@ func (z zod) updateGeofence(raw []byte) (UpdateInput, []error) {
 	if errs != nil {
 		return UpdateInput{}, errs
 	}
-	var p UpdateInput
+	p := UpdateInput{Keys: []string{}} // Object.keys of a patch with only nodeId is [], not null
 	var e *zIssue
 	steps := []struct {
 		key string

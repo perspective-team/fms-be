@@ -172,3 +172,20 @@ func TestEditorHTTPFlow(t *testing.T) {
 	w.expect(t, req{method: http.MethodDelete, path: "/api/site/geofences/GF-LZ-01", token: w.disp}, http.StatusConflict,
 		`{"error":{"code":"CONFLICT","message":"Geofence bawaan peta site tidak bisa dihapus. Nonaktifkan saja kalau tidak dipakai."}}`)
 }
+
+// A patch with only nodeId (plus confirm and version) has no field keys: the audit stores fields [] like the old
+// Object.keys(patch), never null.
+func TestEditorNodeOnlyPatchAuditsEmptyFields(t *testing.T) {
+	w := newWeb(t)
+	node := *w.env.text(t, `SELECT node_id FROM geofence WHERE id = 'GF-LZ-01'`)
+	body := `{"nodeId":"` + node + `","confirmRouteChange":true}`
+	if code, _, got := w.do(t, req{method: http.MethodPatch, path: "/api/site/geofences/GF-LZ-01", token: w.disp, body: body}); code != http.StatusOK {
+		t.Fatalf("%d %s", code, got)
+	}
+	var empty bool
+	w.env.scan(t, `SELECT data->'fields' = '[]'::jsonb FROM audit_log WHERE action = 'geofence_update' AND entity_id = 'GF-LZ-01'
+		ORDER BY id DESC LIMIT 1`, &empty)
+	if !empty {
+		t.Error("audit fields is not []")
+	}
+}
