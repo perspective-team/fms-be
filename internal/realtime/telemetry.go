@@ -31,6 +31,8 @@ type Telemetry struct {
 	FuelInLph  *float64 `json:"fuelInLph,omitempty"`
 	FuelOutLph *float64 `json:"fuelOutLph,omitempty"`
 	FuelTotalL *float64 `json:"fuelTotalL,omitempty"`
+	// FuelLevelL is the raw tank level sensor reading (L), nil when the device has no sensor.
+	FuelLevelL *float64 `json:"fuelLevelL,omitempty"`
 	Payload    *float64 `json:"payload,omitempty"`
 	HM         *float64 `json:"hm,omitempty"`
 	DMS        *string  `json:"dms,omitempty"`
@@ -73,6 +75,7 @@ func ParseTelemetry(raw []byte) (Telemetry, error) {
 	t.FuelInLph = o.numPtr("fuelInLph", fieldOptional, 0, inf)
 	t.FuelOutLph = o.numPtr("fuelOutLph", fieldOptional, 0, inf)
 	t.FuelTotalL = o.numPtr("fuelTotalL", fieldOptional, 0, inf)
+	t.FuelLevelL = o.numPtr("fuelLevelL", fieldOptional, 0, inf)
 	t.Payload = o.numPtr("payload", fieldOptional, 0, inf)
 	t.HM = o.numPtr("hm", fieldOptional, 0, inf)
 	t.DMS = o.enumPtr("dms", fieldOptional, dmsLevels)

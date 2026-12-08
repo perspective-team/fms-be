@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "source": "perspective-fms dev@09a6923422758bbda8b7e15cc9343d47e8c354ec",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -45,6 +45,30 @@
         "name": "GroupWorker"
       },
       "out": "worker"
+    },
+    {
+      "fn": "value",
+      "name": "StreamMapconvJobs",
+      "in": {
+        "name": "StreamMapconvJobs"
+      },
+      "out": "mapconv:jobs"
+    },
+    {
+      "fn": "value",
+      "name": "StreamMaxLenMapconvJobs",
+      "in": {
+        "name": "StreamMaxLenMapconvJobs"
+      },
+      "out": 1000
+    },
+    {
+      "fn": "value",
+      "name": "GroupMapconv",
+      "in": {
+        "name": "GroupMapconv"
+      },
+      "out": "mapconv"
     },
     {
       "fn": "value",

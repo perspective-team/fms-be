@@ -136,6 +136,12 @@ export async function build(ctx: Ctx): Promise<void> {
   tlm('source mdvr', fullJson({ source: 'mdvr' }));
   tlm('source can', fullJson({ source: 'can' }));
   tlm('source gps', fullJson({ source: 'gps' }));
+  // fuelLevelL (tank level sensor, 72d8a44): optional, min 0; a negative value rejects the whole sample
+  for (const l of [248.5, 0, -1, nextAfter(0, -1), Number.MIN_VALUE, 1.7976931348623157e308, null, '248'])
+    tlm(`fuelLevelL ${JSON.stringify(l)}`, fullJson({ fuelLevelL: l }));
+  tlm('fuelLevelL -0', fullJson({ fuelLevelL: 1 }).replace('"fuelLevelL":1', '"fuelLevelL":-0'));
+  tlm('fuelLevelL first key', JSON.stringify({ fuelLevelL: 12.25, ...full }));
+  tlm('fuelLevelL minimal', JSON.stringify({ v: 1, unitId: 'DT-103', ts: '2026-11-07T02:00:00.000Z', fuelLevelL: 3 }));
 
   // ---- telemetry: not an object / not JSON (W:entries.ts null body is JSON.parse('null'))
   const notObjects = ['null', '', ' ', '{', '[]', '[{}]', '"x"', '1', 'true', '{}', 'nul', '{"v":1,}', "{'v':1}",
@@ -231,6 +237,7 @@ export async function build(ctx: Ctx): Promise<void> {
     { type: 'fleet_changed', ts: T, actor: 'a', fleetId: 'F1', active: true },
     { type: 'suggestion_evaluate', ts: T, actor: 'a' },
     { type: 'order_acked', ts: T, actor: 'a', unitId: 'DT-101', orderId: 1 },
+    { type: 'order_cancelled', ts: T, actor: 'dispatcher', unitId: 'DT-101', orderId: 1 },
     { type: 'operator_session', ts: T, actor: 'a', unitId: 'DT-101', operatorId: null, sessionId: 4, hold: true },
     { type: 'operator_session', ts: T, actor: 'a', unitId: 'DT-101', operatorId: 'OPR-1001', sessionId: 5 },
     { type: 'units_changed', ts: T, actor: 'admin', unitId: 'DT-141' },
@@ -248,6 +255,7 @@ export async function build(ctx: Ctx): Promise<void> {
     { e: { ...b, type: 'breakdown_updated', unitId: 'DT-101', breakdownId: null, status: 'in_repair' } },
     { e: { ...b, type: 'order_created', unitId: 'DT-101', orderId: 3 } },
     { e: { ...b, type: 'order_acked', unitId: 'DT-101', orderId: 3 } },
+    { e: { ...b, type: 'order_cancelled', unitId: 'DT-101', orderId: 3 } },
     { e: { ...b, type: 'fleet_assigned', unitId: 'DT-101', fleetId: 'F2' } },
     { e: { ...b, type: 'geofence_changed', geofenceId: 'GF-LZ-01' } },
     { e: { ...b, type: 'rules_changed' } },
@@ -289,6 +297,8 @@ export async function build(ctx: Ctx): Promise<void> {
     variants.push([`breakdown_updated breakdownId ${id}`, { ...v('breakdown_updated'), breakdownId: id }]);
   for (const id of [0, 1.000000001, 2 ** 53, '1'])
     variants.push([`order_acked orderId ${id}`, { ...v('order_acked'), orderId: id }]);
+  for (const id of [0, -1, 1.5, 2 ** 53, '1'])
+    variants.push([`order_cancelled orderId ${id}`, { ...v('order_cancelled'), orderId: id }]);
   for (const n of ['', 'x'.repeat(500), 'x'.repeat(501), '\u{1F69A}'.repeat(250), '\u{1F69A}'.repeat(251), '\u{1F69A}'.repeat(500), '\u{1F69A}'.repeat(501),'é'.repeat(500), 5])
     variants.push([`breakdown_reported note len ${[...String(n)].length} ${typeof n}`, { ...v('breakdown_reported'), note: n }]);
   for (const l of [0, -1, Number.MIN_VALUE, 5000, nextAfter(5000, 1), 0.001, '10'])
@@ -333,4 +343,29 @@ export async function build(ctx: Ctx): Promise<void> {
   ];
   for (const [name, c] of cmds) cmd(name, JSON.stringify(c));
   for (const [i, raw] of notObjects.slice(0, 14).entries()) cmd(`raw #${i} ${JSON.stringify(raw.slice(0, 20))}`, raw);
+
+  // ---- sim commands the Go side builds (old sendSim: simCommandSchema.parse then JSON.stringify, A:server/ops.ts).
+  // Output is the exact text sent on cmd:sim, so key order and left-out keys are proven too.
+  const { simCommandSchema } = (await shared('events.ts')) as { simCommandSchema: Schema };
+  const { ORDER_KINDS, UNIT_ASSIGN_KINDS } = (await shared('domain-enums.ts')) as Record<string, string[]>;
+  ctx.case('enums', 'domain enums', {}, () => ({ ORDER_KINDS, UNIT_ASSIGN_KINDS }));
+  const sim = (name: string, c: unknown) =>
+    ctx.case('simCommand', `sim ${name}`, { raw: JSON.stringify(c) }, () => {
+      const p = simCommandSchema.safeParse(c);
+      return p.success ? { ok: true, json: JSON.stringify(p.data) } : { ok: false };
+    });
+  const order = { cmd: 'order', unitId: 'DT-101', orderId: 7, fleetId: null, reasonCode: null };
+  for (const kind of [...ORDER_KINDS, 'bogus', 'NEXT_DUMP', ''] as string[]) sim(`order kind ${kind || 'empty'}`, { ...order, kind });
+  sim('order next_dump dumpNode', { ...order, kind: 'next_dump', dumpNode: 'DP_B1' });
+  sim('order dump_now dumpNode execute', { ...order, kind: 'dump_now', dumpNode: 'DP_B1', execute: true });
+  sim('order next_load fleet', { ...order, kind: 'next_load', fleetId: 'F2' });
+  sim('order go_to point', { ...order, kind: 'go_to', nodeId: 'N1', lon: 116.85, lat: -0.625, reasonCode: 'S06' });
+  // every key, written in reverse order: the output follows the schema order
+  const all: Record<string, unknown> = {
+    cmd: 'order', unitId: 'DT-101', kind: 'follow_route', orderId: 9, fleetId: 'F1', nodeId: 'N9', lon: 116.5, lat: -0.5,
+    reasonCode: 'S01', fromNode: 'N1', edges: [{ dir: 'reverse', edge: 'E1', extra: 1 }], dumpNode: 'DP_A', execute: true,
+  };
+  sim('order all keys reversed', Object.fromEntries(Object.entries(all).reverse()));
+  sim('cancel_order', { cmd: 'cancel_order', unitId: 'DT-101', orderId: 42 });
+  sim('cancel_order reversed extra', { extra: true, orderId: 43, unitId: 'DT-102', cmd: 'cancel_order' });
 }

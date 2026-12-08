@@ -16,6 +16,26 @@ type Event struct {
 	Data any    `json:"data"`
 }
 
+// EventSiteChanged is the UI event of a site edit; its data is SiteChanged. Older domains keep their own copy of the
+// name and data struct; the kinds below are the ones added on old dev 09a6923 (base maps, design overlays).
+const EventSiteChanged = "site_changed"
+
+// site_changed kinds (S:ui-events.ts).
+const (
+	// SiteKindBasemap: the active base map changed (activate, deactivate, delete, missing file).
+	SiteKindBasemap = "basemap"
+	// SiteKindBasemapStatus: an upload or conversion status changed, the active map did not (published by mapconv).
+	SiteKindBasemapStatus = "basemap_status"
+	// SiteKindOverlay: a design overlay was added, shown, hidden or deleted.
+	SiteKindOverlay = "overlay"
+)
+
+// SiteChanged is `data` of site_changed: `{kind, id?}`; ID nil is left out like an undefined id.
+type SiteChanged struct {
+	Kind string  `json:"kind"`
+	ID   *string `json:"id,omitempty"`
+}
+
 // Publish sends ev to ui:events and then, when unitID is not empty, to ui:unit:<unitID>, with
 // the same payload bytes (W:processor.ts:305). Like the TS, the second PUBLISH is sent even when
 // the first fails.
