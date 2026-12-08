@@ -11,8 +11,8 @@ func TestHandlerMatch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(hs) != 150 {
-		t.Fatalf("handlers.yaml has %d entries, want 150 (regenerate with tools/parity/handlers.sh)", len(hs))
+	if len(hs) != 168 {
+		t.Fatalf("handlers.yaml has %d entries, want 168 (regenerate with tools/parity/handlers.sh)", len(hs))
 	}
 	for _, tc := range []struct{ method, path, want string }{
 		{"POST", "/api/tablet/orders/12/ack", "POST /api/tablet/orders/{id}/ack"},

@@ -1,0 +1,18 @@
+name: demo-c-forbidden
+# requireAccess('dispatch') runs before the id and the body are read: a bad id or body is still 403, nothing is sent
+role: safety
+steps:
+  - method: POST
+    path: /api/demo/scenarios/SCN-1/run
+    expect_status: 403
+  - method: POST
+    path: /api/demo/speed
+    body: { speed: 0.1 }
+    expect_status: 403
+  - method: POST
+    path: /api/demo/weather
+    body: { condition: badai }
+    expect_status: 403
+  - method: POST
+    path: /api/demo/reset
+    expect_status: 403

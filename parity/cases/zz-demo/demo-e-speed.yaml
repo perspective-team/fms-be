@@ -1,0 +1,24 @@
+name: demo-e-speed
+# pause, resume, then the speed alone and both together (cmd:sim pause, resume, set_speed in that order)
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/demo/speed
+    body: { paused: true }
+    expect_status: 200
+  - method: POST
+    path: /api/demo/speed
+    body: { paused: false }
+    expect_status: 200
+  - method: POST
+    path: /api/demo/speed
+    body: { speed: 1 }
+    expect_status: 200
+  - method: POST
+    path: /api/demo/speed
+    body: { speed: 0.25, paused: false, junk: 1 }
+    expect_status: 200
+  - method: POST
+    path: /api/demo/speed
+    body: {}
+    expect_status: 200

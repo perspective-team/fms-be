@@ -1,0 +1,47 @@
+name: demo-d-validation
+# one wrong thing per step; nothing is sent to the simulator or the worker
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/demo/scenarios/SCN-1/run
+    expect_status: 400
+  - method: POST
+    path: /api/demo/scenarios/SCN-99/run
+    expect_status: 404
+  - method: POST
+    path: /api/demo/speed
+    body: { speed: 0.1 }
+    expect_status: 400
+  - method: POST
+    path: /api/demo/speed
+    body: { speed: 61 }
+    expect_status: 400
+  - method: POST
+    path: /api/demo/speed
+    body: { speed: fast }
+    expect_status: 400
+  - method: POST
+    path: /api/demo/speed
+    body: { paused: "yes", speed: 0.1 }
+    expect_status: 400
+  - method: POST
+    path: /api/demo/speed
+    body: { paused: "yes" }
+    expect_status: 400
+  - method: POST
+    path: /api/demo/speed
+    body: []
+    expect_status: 400
+  - method: POST
+    path: /api/demo/speed
+    body_file: json-broken.txt
+    headers: { Content-Type: application/json }
+    expect_status: 400
+  - method: POST
+    path: /api/demo/weather
+    body: { condition: badai }
+    expect_status: 400
+  - method: POST
+    path: /api/demo/weather
+    body: {}
+    expect_status: 400

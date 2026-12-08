@@ -1,0 +1,20 @@
+name: demo-b-no-session
+role: none
+steps:
+  - method: GET
+    path: /api/demo/scenarios
+    expect_status: 401
+  - method: POST
+    path: /api/demo/scenarios/SCN-1/run
+    expect_status: 401
+  - method: POST
+    path: /api/demo/speed
+    body: { speed: 0.1 }
+    expect_status: 401
+  - method: POST
+    path: /api/demo/weather
+    body: { condition: badai }
+    expect_status: 401
+  - method: POST
+    path: /api/demo/reset
+    expect_status: 401

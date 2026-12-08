@@ -31,3 +31,10 @@
   json_path: $.requestedAt
   rule: iso-time
   reason: same time, read back from the Redis key
+# Task 27
+- case_glob: demo-j-run-blast
+  source: redis
+  channel: ui:events
+  json_path: $[*].data.ts
+  rule: iso-time
+  reason: the zone event of setGeofence carries new Date() of the old backend and time.Now of the new one (wall clock, not the pinned site clock)

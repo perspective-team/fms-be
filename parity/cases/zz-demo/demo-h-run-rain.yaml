@@ -1,0 +1,8 @@
+name: demo-h-run-rain
+# SCN-04: broadcast BC01 to all, heavy rain. The clear weather and BC06 come 180 s of site time later (a late effect;
+# the reset case ends the run before or after it, on both sides alike).
+role: dispatcher
+method: POST
+path: /api/demo/scenarios/SCN-04/run
+expect_status: 200
+tables: [message]

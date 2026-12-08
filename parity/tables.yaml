@@ -53,3 +53,7 @@ road_point:
     reason: filled by now() when a point is made (a manual STA, a sign, the DXF import of Task 22), the database wall clock at the moment of the call
   - column: updated_at
     reason: filled by now() on create, update and when a split moves the point, or when a sign is made or changed, the database wall clock
+# Task 27 (Demo Panel)
+geofence:
+  - column: updated_at
+    reason: set to now() when a demo scenario switches the blasting zone (setGeofence) and when the demo reset closes it, the database wall clock at the moment of the call
