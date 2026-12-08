@@ -129,7 +129,7 @@ Sisa dari Task 11 sampai 14 (belum dikerjakan):
 Gelombang 1 dan 2 (T1 sampai T13) ada di draft PR #4, `make check` lulus. Gelombang 3 (T15 sampai T22) dan gerbang gelombang 2 (T14) digabung di `feat/p5-wave3-int` (7 dan 8 Des). Sisa:
 
 - [x] Gerbang parity gelombang 2 (Task 14, 7 Des): 621 case, gate `Lulus` untuk 86 handler dua kali dari reset segar, tanpa entri allow baru.
-- [ ] Catch-up `dev` lama (`f185bc0..09a6923`), task C0 sampai C7 (`docs/QUESTIONS.md` D-P5-10), lalu gerbang gelombang 3 (Task 23) dengan image lama yang dibangun ulang di `09a6923`.
+- [ ] Catch-up `dev` lama (`f185bc0..09a6923`), task C0 sampai C7 (`docs/QUESTIONS.md` D-P5-10). Gerbang gelombang 3 (Task 23, 8 Des, image lama `09a6923`) sudah jalan: 906 case, 13 beda semuanya milik catch-up C1/C2, gate lulus sesudah handler itu dan `GET /api/tablet/map` dikeluarkan. Sesudah C1 dan C2 masuk: ulangi gate dengan glob penuh Task 23.
 - [ ] Gelombang 4 dan 5 (Task 24 sampai 30, lihat `docs/PLAN.md`). Target gerbang akhir jadi 168 handler, bukan 150.
 - [x] Parity shifts (T11): `tables`/`redis_keys` di 14 case dan komentar `PARITY_NOW` di `shifts-99-restore`. Selesai di Task 14.
 - [ ] `site-layout.geojson` tersalin dua kali (`internal/siteconfig/data` dan `internal/dispatch/data`): sisakan satu.
@@ -147,7 +147,7 @@ Belum dikerjakan. Tidak ada yang mengubah jawaban API dengan data asli, kecuali 
 - [ ] `road-signs-zzz-cleanup` menghapus semua rambu. Persempit ke rambu yang dibuat case (seed sekarang tidak punya rambu, jadi aman untuk sementara).
 - [ ] Batas body Huma beda dari lama: editor jalan 1 MiB (413), rambu dan DXF 8 MiB (413 sebagai `BAD_REQUEST`, lama `DXF_TOO_BIG` di atas 5 MB). Catat di `docs/QUESTIONS.md`.
 - [ ] `internal/road/dxf.go` melewati HEADER, TABLES dan BLOCKS tanpa parse. File dengan header rusak tapi ENTITIES benar: lama `DXF_INVALID`, Go diterima. Catat di `docs/QUESTIONS.md`.
-- [ ] Cek di gerbang: `createdAt` rute custom `R-C-01` (now()) bisa beda di `GET /api/site/routes` sesudahnya; kalau beda, tambah entri allow dengan alasan.
+- [x] Cek di gerbang: `createdAt` rute custom `R-C-01` (now()) di `GET /api/site/routes`. Tidak beda di gerbang Task 23 (dua run), tidak perlu entri allow.
 - [ ] Task 24: case impor fleet tidak boleh meninggalkan fleet (case `fleets-lifecycle` mengandalkan id berikutnya F6).
 - [ ] Dua tes lama `road-signs.test.ts` yang butuh `createRoad` T21 ("rambu ikut pindah saat ruas dipecah", "ruas dipecah: batas speed tetap berlaku") belum diport sesudah merge. `TestEditorSplitCarriesPointsAndSpeedSigns` sudah menutup sebagian.
 - [ ] Tes `internal/fleet` (sekitar 1.076 dtk di mesin sibuk) dan `internal/tablet` (sekitar 457 dtk) lewat batas bawaan 10 menit `go test`. Sementara jalankan `make check` dengan `GOFLAGS=-timeout=60m`; perbaikan sebenarnya: template database termigrasi (lihat TODO `migratetest.FreshDB`).
