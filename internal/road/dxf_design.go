@@ -75,6 +75,7 @@ const (
 	codeExtrusionZ = 230 //
 
 	designMinLineVertices = 2
+	groupsBack            = 2 // the scanner position of the group 10 just read: two groups back (code and value)
 )
 
 // designVertex is a point of an entity. A coordinate the file did not give is NaN: the old code only asks whether a
@@ -98,7 +99,7 @@ func jsOddBit(f float64) bool {
 	if !finite(f) {
 		return false
 	}
-	return math.Mod(math.Trunc(f), 2) != 0
+	return math.Mod(math.Trunc(f), 2) != 0 //nolint:mnd // parity
 }
 
 // designEnt is what the design reader keeps of an entity.
@@ -228,7 +229,7 @@ func (r designReader) lwPolylineEnt() (designEnt, error) {
 		case codeVertexCount:
 			count = r.curr.f
 		case codeX:
-			start := r.sc.ptr - 2
+			start := r.sc.ptr - groupsBack
 			if start == lastStart { // the old reader would come back here for ever (see the shortcut at the top)
 				return ErrDxfInvalid
 			}
@@ -260,37 +261,52 @@ func (r designReader) lwVertices(n float64) ([]designVertex, error) {
 			// times
 			break
 		}
-		v, started, finished := newDesignVertex(), false, false
-		for !r.sc.eof && curr.code != codeEntity && !finished {
-			switch curr.code {
-			case codeX:
-				if started {
-					finished = true
-					continue
-				}
-				v.x, started = curr.f, true
-			case codeY:
-				v.y = curr.f
-			case codeZ:
-				v.z = curr.f
-			case codeWidthStart, codeWidthEnd, codeBulge:
-			default:
-				r.sc.rewind()
-				if started {
-					vs = append(vs, v)
-				}
-				r.sc.rewind()
-				return vs, nil
-			}
-			var err error
-			if curr, err = r.sc.next(); err != nil {
-				return nil, err
-			}
+		v, next, stop, err := r.lwVertex(curr)
+		if err != nil {
+			return nil, err
 		}
-		vs = append(vs, v)
+		if stop {
+			if v != nil {
+				vs = append(vs, *v)
+			}
+			r.sc.rewind()
+			return vs, nil
+		}
+		curr = next
+		vs = append(vs, *v)
 	}
 	r.sc.rewind()
 	return vs, nil
+}
+
+// lwVertex reads one vertex from curr on: it ends at the next group 10, a code 0 or EOF (next is the group it stopped
+// at), or at an unknown group (stop, the scanner one group back). v is nil when an unknown group came before any group 10.
+func (r designReader) lwVertex(curr dxfGroup) (v *designVertex, next dxfGroup, stop bool, err error) {
+	vx, started := newDesignVertex(), false
+	for !r.sc.eof && curr.code != codeEntity {
+		switch curr.code {
+		case codeX:
+			if started {
+				return &vx, curr, false, nil
+			}
+			vx.x, started = curr.f, true
+		case codeY:
+			vx.y = curr.f
+		case codeZ:
+			vx.z = curr.f
+		case codeWidthStart, codeWidthEnd, codeBulge:
+		default:
+			r.sc.rewind()
+			if !started {
+				return nil, curr, true, nil
+			}
+			return &vx, curr, true, nil
+		}
+		if curr, err = r.sc.next(); err != nil {
+			return nil, curr, false, err
+		}
+	}
+	return &vx, curr, false, nil
 }
 
 // polylineEnt is the POLYLINE handler: its own groups (only the closed flag and the extrusion point matter), then the
@@ -314,8 +330,8 @@ func (r designReader) polylineEnt() (designEnt, error) {
 		return e, err
 	}
 	for !r.sc.eof && r.curr.code == codeEntity {
-		switch {
-		case r.curr.s == entVertex:
+		switch r.curr.s {
+		case entVertex:
 			v, err := r.vertexEnt()
 			if err != nil {
 				return e, err
@@ -323,7 +339,7 @@ func (r designReader) polylineEnt() (designEnt, error) {
 			e.vertices = append(e.vertices, v)
 			r.curr = r.sc.last
 			continue
-		case r.curr.s == entSeqEnd:
+		case entSeqEnd:
 			var seq designEnt
 			return e, r.body(func() error { return r.commonProps(&seq) })
 		}
