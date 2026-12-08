@@ -15,17 +15,51 @@ func TestAssignmentVectors(t *testing.T) {
 		"assignmentKind":         vecAssignmentKind,
 		"statusOnAck":            vecStatusOnAck,
 		"assignmentAcknowledged": vecAssignmentAcknowledged,
+		"assignBlocked":          vecAssignBlocked,
+		"isDeferredOrder":        vecKindBool(IsDeferredOrder),
+		"isDumpAssign":           vecKindBool(IsDumpAssign),
+		"deferredTrigger":        vecDeferredTrigger,
 	})
 }
 
 func vecAssignConstants(t *testing.T, in, out json.RawMessage) {
 	testvec.Decode(t, in, &struct{}{})
 	match(t, out, map[string]any{
-		"ASSIGNMENT_KINDS": []AssignKind{KindFleet, KindLoader, KindSupport, KindNone},
-		"ORDER_KINDS": []string{
-			orderAssignFleet, orderGoTo, orderFollowRoute, orderStandby, orderResume, "go_to_workshop", "refuel",
-		},
+		"ASSIGNMENT_KINDS":  []AssignKind{KindFleet, KindLoader, KindSupport, KindNone},
+		"ORDER_KINDS":       OrderKinds,
+		"UNIT_ASSIGN_KINDS": UnitAssignKinds,
 	})
+}
+
+// nullable is "" as JSON null (the old helpers return null where Go returns "").
+func nullable(s string) any {
+	if s == "" {
+		return nil
+	}
+	return s
+}
+
+func vecAssignBlocked(t *testing.T, in, out json.RawMessage) {
+	var i struct {
+		Kind   string
+		Loaded bool
+	}
+	testvec.Decode(t, in, &i)
+	match(t, out, nullable(AssignBlocked(i.Kind, i.Loaded)))
+}
+
+func vecKindBool(f func(string) bool) testvec.Handler {
+	return func(t *testing.T, in, out json.RawMessage) {
+		var i struct{ Kind string }
+		testvec.Decode(t, in, &i)
+		match(t, out, f(i.Kind))
+	}
+}
+
+func vecDeferredTrigger(t *testing.T, in, out json.RawMessage) {
+	var i struct{ Kind string }
+	testvec.Decode(t, in, &i)
+	match(t, out, nullable(DeferredTrigger(i.Kind)))
 }
 
 func vecSupportTaskLabel(t *testing.T, in, out json.RawMessage) {
