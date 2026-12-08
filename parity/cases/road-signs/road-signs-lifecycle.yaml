@@ -5,6 +5,8 @@ name: road-signs-lifecycle
 role: dispatcher
 setup_sql:
   - "DELETE FROM road_point WHERE kind = 'sign' OR source = 'dxf'"
+  # the import audit row of road-signs-import-rows names its batch by each backend's wall clock (see zzz-cleanup)
+  - "DELETE FROM audit_log WHERE action = 'road_dxf_import'"
 steps:
   - method: POST
     path: /api/site/road-signs

@@ -2,5 +2,5 @@ name: materials-create-bad-unit-kind
 role: admin
 method: POST
 path: /api/materials
-body: { code: ZZTEST, name: Uji, kind: waste, unit: TON, color: chart-3, sort: 9 }
+body: { code: ZZTEST, name: Uji, kind: waste, unit: WMT, color: chart-3, sort: 9 }
 expect_status: 400

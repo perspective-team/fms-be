@@ -31,3 +31,36 @@
   json_path: $.requestedAt
   rule: iso-time
   reason: same time, read back from the Redis key
+# Task 22 (approved by Abel 7 Dec): the DXF import batch name is Date.now() / time.Now of each backend
+- case_glob: road-signs-import-rows
+  json_path: $.data.batch
+  rule: ignore-value
+  reason: Date.now() of the old backend and time.Now of the new one name the import batch
+- case_glob: road-signs-zy-block-memory-import
+  json_path: $.data.batch
+  rule: ignore-value
+  reason: Date.now() of the old backend and time.Now of the new one name the import batch
+- case_glob: road-signs-import-rows
+  source: table
+  channel: road_point
+  json_path: $[*].props.batch
+  rule: ignore-value
+  reason: the batch name (wall clock of each backend) is stored in the props of the imported STA points
+- case_glob: road-signs-zy-block-memory-import
+  source: table
+  channel: road_point
+  json_path: $[*].props.batch
+  rule: ignore-value
+  reason: the batch name (wall clock of each backend) is stored in the props of the imported STA points
+- case_glob: road-signs-import-rows
+  source: table
+  channel: audit_log
+  json_path: $[*].data.batch
+  rule: ignore-value
+  reason: the batch name (wall clock of each backend) is in the audit row of the import
+- case_glob: road-signs-zy-block-memory-import
+  source: table
+  channel: audit_log
+  json_path: $[*].data.batch
+  rule: ignore-value
+  reason: the batch name (wall clock of each backend) is in the audit row of the import

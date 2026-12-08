@@ -34,7 +34,7 @@ steps:
     expect_status: 200
   - method: PATCH
     path: /api/materials/ZZLIME
-    body: { kind: waste }
+    body: { kind: waste, unit: WMT }
     expect_status: 400
   - method: PATCH
     path: /api/materials/ZZLIME

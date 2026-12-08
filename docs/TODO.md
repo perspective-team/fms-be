@@ -139,7 +139,7 @@ Gelombang 1 dan 2 (T1 sampai T13) ada di draft PR #4, `make check` lulus. Gelomb
 
 Belum dikerjakan. Tidak ada yang mengubah jawaban API dengan data asli, kecuali yang ditandai "cek di gerbang".
 
-- [ ] `parity/allow.yaml`: tiga entri nama batch impor DXF (jam dinding tiap backend) untuk `road-signs-import-rows` dan `road-signs-zy-block-memory-import` (`$.data.batch`; tabel `road_point` `$[*].props.batch`; tabel `audit_log` `$[*].data.batch`). Sudah disetujui Abel 7 Des, belum ditulis ke file. Tanpa itu dua case ini beda di gerbang Task 23.
+- [x] `parity/allow.yaml`: tiga entri nama batch impor DXF (jam dinding tiap backend) untuk `road-signs-import-rows` dan `road-signs-zy-block-memory-import` (`$.data.batch`; tabel `road_point` `$[*].props.batch`; tabel `audit_log` `$[*].data.batch`). Disetujui Abel 7 Des, ditulis di gerbang Task 23 (8 Des).
 - [ ] `redisx.Race` di publisher sesudah commit (settings, route, accessadmin, shiftplan, master, editor jalan, rambu) memakai context request. Untuk non-GET `httpx.detachWrites` sudah melepas cancel klien, tapi ganti ke `context.WithoutCancel` di semua tempat itu supaya tidak bergantung pada middleware.
 - [ ] Dua port JS `Number()`: `zodx.JSNumber` dan `jsstr.ToNumber`. Sisakan satu.
 - [ ] SQL jalan dobel antara editor (T21) dan rambu (T22): kunci, segmen terdekat, titik sama, id berikut, audit, insert STA, announce. Satukan.
