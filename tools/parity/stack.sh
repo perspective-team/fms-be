@@ -97,6 +97,10 @@ create_dbs() {
 			echo "Membuat database $name"
 			docker compose exec -T db psql -U fms -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"$name\" OWNER fms" >/dev/null
 		fi
+		# Old queries without ORDER BY (statusSecondsByUnit) return tied rows in plan order. pgx switches a prepared
+		# statement to a generic plan after 5 runs, which reorders them mid-run (Task 23, reports-stats-mtd). Custom
+		# plans on both sides keep the order a function of the data. Applies to connections opened after this.
+		docker compose exec -T db psql -U fms -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$name\" SET plan_cache_mode = force_custom_plan" >/dev/null
 	done
 }
 
@@ -108,6 +112,27 @@ fmsctl() {
 }
 
 redis_cli() { local svc=$1; shift; compose exec -T "$svc" redis-cli "$@"; }
+
+# Old dev (09a6923) has two migrations fms-be does not have yet; the old image fails without them (column
+# fleet_assignment.dump_geofence_id). Apply their migrate:up part, read from OLD_REPO at dev, to both parity databases
+# (both, so table compares stay symmetric; the Go code does not read the new columns).
+# shortcut: remove once catch-up C0 copies the two files into db/migrations; that C0 run must start from dropped
+# parity databases, because its migrate up would fail on columns this step already added.
+old_repo=${OLD_REPO:-../perspective-fms}
+old_only_migrations=(20261204000000_site_map_import.sql 20261206000000_unit_assign.sql)
+apply_old_only_migrations() {
+	local name f
+	for name in "$old_db" "$new_db"; do
+		if [ "$(docker compose exec -T db psql -U fms -d "$name" -At -c "SELECT 1 FROM information_schema.columns WHERE table_name = 'fleet_assignment' AND column_name = 'dump_geofence_id'")" = 1 ]; then
+			continue
+		fi
+		for f in "${old_only_migrations[@]}"; do
+			echo "$name: migrasi lama $f"
+			git -C "$old_repo" show "dev:infra/db/migrations/$f" | sed '/^-- migrate:down/,$d' |
+				docker compose exec -T db psql -U fms -d "$name" -v ON_ERROR_STOP=1 -q >/dev/null
+		done
+	done
+}
 
 stop_api() {
 	local pid
@@ -127,6 +152,10 @@ stop_api() {
 
 start_api() {
 	stop_api
+	# an api of another worktree on the same port would answer the health check and every case (seen at Task 23)
+	if curl -fs -o /dev/null --max-time 2 "$new_api_url/api/health"; then
+		fail "port $new_api_port sudah dipakai proses lain (cek: lsof -nP -iTCP:$new_api_port -sTCP:LISTEN)"
+	fi
 	mkdir -p "$state"
 	go build -o "$api_bin" ./cmd/api
 	# nohup + a clean env: the api reads only what is listed here (no .env, no dev DATABASE_URL)
@@ -156,6 +185,7 @@ cmd_up() {
 	create_dbs
 	fmsctl "$old_db_url" "$old_redis_url" migrate up
 	fmsctl "$new_db_url" "$new_redis_url" migrate up
+	apply_old_only_migrations
 	compose up -d --wait --no-deps "${parity_services[@]}"
 	start_api
 	wait_health "$old_web_url" "web lama"
@@ -174,6 +204,7 @@ cmd_reset() {
 	create_dbs
 	fmsctl "$old_db_url" "$old_redis_url" migrate up
 	fmsctl "$new_db_url" "$new_redis_url" migrate up
+	apply_old_only_migrations
 	fmsctl "$old_db_url" "$old_redis_url" seed --profile bka --now "$PARITY_NOW" --yes
 	fmsctl "$new_db_url" "$new_redis_url" seed --profile bka --now "$PARITY_NOW" --yes
 	# auth_session (fms-be only) is not in the fixture: tokens of an earlier run must not outlive a reset

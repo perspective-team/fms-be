@@ -86,10 +86,10 @@ parity-build-old: ## Build the old web image from `git archive dev` of OLD_REPO 
 	tools/parity/build-old.sh $(OLD_REPO)
 
 parity-up: ## Start the parity stack: old web :3291, new api :3292, Redis :6393 and :6394 (needs make infra and parity-build-old)
-	tools/parity/stack.sh up
+	OLD_REPO=$(OLD_REPO) tools/parity/stack.sh up
 
 parity-reset: ## Re-migrate and seed fms_parity_old and fms_parity_new (PARITY_NOW), flush both Redis, pin sim:clock, load the live fixture
-	PARITY_NOW=$(PARITY_NOW) tools/parity/stack.sh reset
+	OLD_REPO=$(OLD_REPO) PARITY_NOW=$(PARITY_NOW) tools/parity/stack.sh reset
 
 parity-down: ## Stop the api and remove old-web and the two parity Redis servers (databases stay)
 	tools/parity/stack.sh down
