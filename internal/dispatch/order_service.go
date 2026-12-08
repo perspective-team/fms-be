@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"slices"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/redis/go-redis/v9"
@@ -18,6 +19,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/route"
 	"github.com/perspective-team/fms-be/internal/siteclock"
@@ -43,10 +45,11 @@ const (
 	decisionReject   = "reject"
 )
 
-// liveUnit is the part of a live unit this module reads (S:live.ts UnitLive: id and status).
+// liveUnit is the part of a live unit this module reads (S:live.ts UnitLive: id, status and loaded).
 type liveUnit struct {
 	ID string `json:"id"`
 	St string `json:"st"`
+	Ld bool   `json:"ld"`
 }
 
 // liveStatuses is the old liveUnits(): the `live:snapshot` list by unit id. A missing key is no units; a snapshot that
@@ -118,6 +121,12 @@ func (s *APIService) PrepareOrder(ctx context.Context, in CreateOrderInput, acto
 	if unitLive.St == stateBreakdown {
 		return PreparedOrder{}, apperr.Conflict(i18n.Tr(ctx, "{0} sedang breakdown. Selesaikan perbaikan dulu.", in.UnitID))
 	}
+	var assign map[string]any
+	if slices.Contains(mining.UnitAssignKinds, in.Kind) {
+		if assign, err = s.assignTarget(ctx, in, trucks, unitLive.Ld); err != nil {
+			return PreparedOrder{}, err
+		}
+	}
 	rt, err := s.checkRoute(ctx, in)
 	if err != nil {
 		return PreparedOrder{}, err
@@ -125,7 +134,7 @@ func (s *APIService) PrepareOrder(ctx context.Context, in CreateOrderInput, acto
 	return PreparedOrder{
 		Input: in, Route: rt,
 		Row: OrderRow{
-			UnitID: in.UnitID, Kind: in.Kind, FleetID: in.FleetID, RouteID: routeID(rt), Target: buildTarget(in, rt, o),
+			UnitID: in.UnitID, Kind: in.Kind, FleetID: in.FleetID, RouteID: routeID(rt), Target: buildTarget(in, rt, assign, o),
 			Note: in.Note, CreatedBy: actor, At: at, SuggestionID: o.SuggestionID,
 		},
 	}, nil
@@ -217,8 +226,9 @@ func routeID(rt *route.Route) *string {
 	return &rt.ID
 }
 
-// buildTarget is the `target` of the order (a JS object: only truthy strings and sent numbers are kept).
-func buildTarget(in CreateOrderInput, rt *route.Route, o CreateOrderOpts) map[string]any {
+// buildTarget is the `target` of the order (a JS object: only truthy strings and sent numbers are kept), then the
+// Assign keys, then opts.Target (old `Object.assign(target, assign ?? {}, opts.target ?? {})`).
+func buildTarget(in CreateOrderInput, rt *route.Route, assign map[string]any, o CreateOrderOpts) map[string]any {
 	target := map[string]any{}
 	if rt != nil {
 		target["routeId"] = rt.ID
@@ -243,6 +253,7 @@ func buildTarget(in CreateOrderInput, rt *route.Route, o CreateOrderOpts) map[st
 	if o.Refresh {
 		target["refresh"] = true
 	}
+	maps.Copy(target, assign)
 	maps.Copy(target, o.Target)
 	return target
 }
@@ -299,6 +310,9 @@ func (s *APIService) AnnounceOrder(ctx context.Context, ins InsertedOrder, p Pre
 		Cmd: simOrderName, UnitID: in.UnitID, Kind: in.Kind, OrderID: ins.Order.ID, FleetID: in.FleetID,
 		NodeID: in.NodeID, Lon: numPtr(in.Lon), Lat: numPtr(in.Lat), ReasonCode: in.ReasonCode, Execute: false,
 	}
+	if node, ok := p.Row.Target["dumpNode"].(string); ok { // old `order.target?.dumpNode`
+		cmd.DumpNode = &node
+	}
 	if rt != nil {
 		edges, err := simEdges(ctx, rt)
 		if err != nil {
@@ -325,13 +339,30 @@ func simEdges(ctx context.Context, rt *route.Route) ([]simEdge, error) {
 	return out, nil
 }
 
-// insertOrder saves an order in its own transaction (old insertOrder without a transaction).
-func (s *APIService) insertOrder(ctx context.Context, o OrderRow) (InsertedOrder, error) {
+// assignAudit is the `data` of the unit_assign audit row (old `{ unitId, kind, target, replaced }`).
+type assignAudit struct {
+	UnitID   string         `json:"unitId"`
+	Kind     string         `json:"kind"`
+	Target   map[string]any `json:"target"`
+	Replaced []int64        `json:"replaced"`
+}
+
+// insertOrder saves an order in one transaction, with the unit_assign audit row for the four Assign kinds.
+func (s *APIService) insertOrder(ctx context.Context, p PreparedOrder, actor string) (InsertedOrder, error) {
 	var out InsertedOrder
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		var err error
-		out, err = InsertOrder(ctx, tx, o)
-		return err
+		if out, err = InsertOrder(ctx, tx, p.Row); err != nil {
+			return err
+		}
+		if !slices.Contains(mining.UnitAssignKinds, p.Input.Kind) {
+			return nil
+		}
+		data, err := jsjson.Marshal(assignAudit{UnitID: p.Input.UnitID, Kind: p.Input.Kind, Target: p.Row.Target, Replaced: out.Replaced})
+		if err != nil {
+			return fmt.Errorf("dispatch: audit data of order %d: %w", out.Order.ID, err)
+		}
+		return auditOrder(ctx, tx, actor, auditUnitAssign, out.Order.ID, data)
 	})
 	return out, err
 }
@@ -342,11 +373,12 @@ func (s *APIService) CreateOrder(ctx context.Context, in CreateOrderInput, actor
 	if err != nil {
 		return OrderDTO{}, err
 	}
-	ins, err := s.insertOrder(ctx, p.Row)
+	ins, err := s.insertOrder(ctx, p, actor)
 	if err != nil {
 		return OrderDTO{}, err
 	}
-	if err := s.AnnounceOrder(ctx, ins, p); err != nil {
+	// committed: the announce must not be cut by a client that went away
+	if err := s.AnnounceOrder(context.WithoutCancel(ctx), ins, p); err != nil {
 		return OrderDTO{}, err
 	}
 	return ins.Order, nil

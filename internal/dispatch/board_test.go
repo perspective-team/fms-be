@@ -414,7 +414,7 @@ func TestCreateOrderRefused(t *testing.T) {
 // zod's first issue of the order body: the text, the path and the language.
 func TestCreateOrderBodyIssues(t *testing.T) {
 	e := newCtlEnv(t)
-	oneOf := `Pilihan tidak valid: diharapkan salah satu dari "assign_fleet"|"go_to"|"follow_route"|"standby"|"resume"|"go_to_workshop"|"refuel"`
+	oneOf := `Pilihan tidak valid: diharapkan salah satu dari "assign_fleet"|"go_to"|"follow_route"|"standby"|"resume"|"go_to_workshop"|"refuel"|"next_dump"|"next_load"|"load_now"|"dump_now"`
 	for _, c := range []struct{ name, body, want string }{
 		{"empty object", `{}`, validation(" (unitId): Input tidak valid: diharapkan string, diterima undefined")},
 		{"unit pattern", `{"unitId":"x","kind":"standby"}`, validation(" (unitId): Kode unit tidak valid")},

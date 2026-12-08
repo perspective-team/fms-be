@@ -839,6 +839,46 @@
         ],
         "type": "object"
       },
+      "AssignDumpDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "AssignFleetDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "loaderUnitId": {
+            "type": "string"
+          },
+          "materialName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "loaderUnitId",
+          "materialName"
+        ],
+        "type": "object"
+      },
       "AssignmentLoader": {
         "additionalProperties": true,
         "properties": {
@@ -1888,6 +1928,18 @@
         ],
         "type": "object"
       },
+      "CancelOrderOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OrderDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Category": {
         "additionalProperties": true,
         "properties": {
@@ -2140,8 +2192,12 @@
       "CreateOrderBody": {
         "additionalProperties": true,
         "properties": {
+          "dumpGeofenceId": {
+            "description": "Dumping area (^GF-[A-Z0-9-]+$), for example GF-DZ-B1. Required for next_dump and dump_now.",
+            "type": "string"
+          },
           "fleetId": {
-            "description": "Destination fleet, for example F2 (^F\\d{1,3}$). Required for assign_fleet; null takes the truck out of its fleet.",
+            "description": "Destination fleet, for example F2 (^F\\d{1,3}$). Required for assign_fleet, next_load and load_now; null takes the truck out of its fleet.",
             "type": [
               "string",
               "null"
@@ -2156,7 +2212,11 @@
               "standby",
               "resume",
               "go_to_workshop",
-              "refuel"
+              "refuel",
+              "next_dump",
+              "next_load",
+              "load_now",
+              "dump_now"
             ],
             "type": "string"
           },
@@ -5245,6 +5305,48 @@
         },
         "required": [
           "data"
+        ],
+        "type": "object"
+      },
+      "PendingAssign": {
+        "additionalProperties": true,
+        "properties": {
+          "dumpName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fleetName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "loaderUnitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "dumpName",
+          "loaderUnitId",
+          "fleetName"
         ],
         "type": "object"
       },
@@ -9911,6 +10013,9 @@
           "dump": {
             "$ref": "#/components/schemas/AssignmentPlace"
           },
+          "dumpOverridden": {
+            "type": "boolean"
+          },
           "fleetId": {
             "type": [
               "string",
@@ -9934,6 +10039,9 @@
           },
           "material": {
             "$ref": "#/components/schemas/AssignmentMaterial"
+          },
+          "pending": {
+            "$ref": "#/components/schemas/PendingAssign"
           },
           "target": {
             "$ref": "#/components/schemas/AssignmentTarget"
@@ -10160,6 +10268,50 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/TrailDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UnitAssignDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "assignment": {
+            "$ref": "#/components/schemas/TabletAssignment"
+          },
+          "dumps": {
+            "items": {
+              "$ref": "#/components/schemas/AssignDumpDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "fleets": {
+            "items": {
+              "$ref": "#/components/schemas/AssignFleetDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "assignment",
+          "dumps",
+          "fleets"
+        ],
+        "type": "object"
+      },
+      "UnitAssignOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UnitAssignDTO"
           }
         },
         "required": [
@@ -13661,6 +13813,69 @@
         ]
       }
     },
+    "/api/dispatch/assign/{unitId}": {
+      "get": {
+        "operationId": "dispatch-unit-assign",
+        "parameters": [
+          {
+            "description": "Unit code, for example DT-101.",
+            "in": "path",
+            "name": "unitId",
+            "required": true,
+            "schema": {
+              "description": "Unit code, for example DT-101.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitAssignOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "A dump truck's assignment and the choices of the Assign dialog",
+        "tags": [
+          "dispatch"
+        ]
+      }
+    },
     "/api/dispatch/board": {
       "get": {
         "operationId": "dispatch-board",
@@ -13817,6 +14032,69 @@
           }
         },
         "summary": "Give a unit an order",
+        "tags": [
+          "dispatch"
+        ]
+      }
+    },
+    "/api/dispatch/orders/{id}/cancel": {
+      "post": {
+        "operationId": "dispatch-order-cancel",
+        "parameters": [
+          {
+            "description": "Order id (a positive integer) of a next_dump or next_load order that has not applied yet.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Order id (a positive integer) of a next_dump or next_load order that has not applied yet.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelOrderOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Cancel a Next to dump or Next to load order that has not applied yet",
         "tags": [
           "dispatch"
         ]

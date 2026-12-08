@@ -28,9 +28,11 @@ ORDER BY f.id;
 SELECT class, role FROM unit WHERE id = @unit_id;
 
 -- name: DispatchApiOpenAssignment :one
-SELECT fa.fleet_id, fa.started_at, fa.assigned_by, au.full_name AS assigned_by_name, fa.acknowledged_at
+SELECT fa.fleet_id, fa.started_at, fa.assigned_by, au.full_name AS assigned_by_name, fa.acknowledged_at,
+       og.id AS dump_id, og.name AS dump_name
 FROM fleet_assignment fa
 LEFT JOIN app_user au ON au.id = fa.assigned_by
+LEFT JOIN geofence og ON og.id = fa.dump_geofence_id
 WHERE fa.unit_id = @unit_id AND fa.ended_at IS NULL;
 
 -- name: DispatchApiLoaderFleet :one

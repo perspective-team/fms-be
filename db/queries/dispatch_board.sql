@@ -9,7 +9,10 @@ ORDER BY created_at DESC LIMIT 60;
 SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtext(@key::text))) AS l;
 
 -- name: DispatchBoardCancelSent :many
-UPDATE dispatch_order SET status = 'cancelled' WHERE unit_id = @unit_id AND status = 'sent' RETURNING id;
+UPDATE dispatch_order SET status = 'cancelled'
+WHERE unit_id = @unit_id
+  AND (status = 'sent' OR (status = 'in_progress' AND kind IN ('next_dump', 'next_load')))
+RETURNING id;
 
 -- name: DispatchBoardInsertOrder :one
 INSERT INTO dispatch_order (unit_id, kind, fleet_id, route_id, target, note, status, created_by, created_at, suggestion_id)

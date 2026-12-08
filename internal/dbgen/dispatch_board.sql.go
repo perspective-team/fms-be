@@ -32,7 +32,10 @@ func (q *Queries) DispatchBoardActiveFleetConflict(ctx context.Context, id strin
 }
 
 const dispatchBoardCancelSent = `-- name: DispatchBoardCancelSent :many
-UPDATE dispatch_order SET status = 'cancelled' WHERE unit_id = $1 AND status = 'sent' RETURNING id
+UPDATE dispatch_order SET status = 'cancelled'
+WHERE unit_id = $1
+  AND (status = 'sent' OR (status = 'in_progress' AND kind IN ('next_dump', 'next_load')))
+RETURNING id
 `
 
 func (q *Queries) DispatchBoardCancelSent(ctx context.Context, unitID string) ([]int64, error) {

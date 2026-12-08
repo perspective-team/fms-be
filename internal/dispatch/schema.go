@@ -16,6 +16,7 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
+	"github.com/perspective-team/fms-be/internal/mining"
 )
 
 // UnitIDRe and FleetIDRe are unitIdSchema and fleetIdSchema (S:domain-enums.ts UNIT_ID_RE, `^F\d{1,3}$`); the other
@@ -23,15 +24,20 @@ import (
 var (
 	UnitIDRe  = regexp.MustCompile(`^[A-Z0-9]{1,10}(?:[ -][A-Z0-9]{1,8}){1,3}$`)
 	FleetIDRe = regexp.MustCompile(`^F\d{1,3}$`)
+	// geofenceIDRe is geofenceIdSchema of M:geofences/geofences.schema.ts (the fleet package has its own copy).
+	geofenceIDRe = regexp.MustCompile(`^GF-[A-Z0-9-]+$`)
 )
 
 // Custom zod messages of dispatch.schema.ts (Indonesian ids; the catalogue has the English).
 const (
-	MsgUnitID    = "Kode unit tidak valid"
-	MsgFleetID   = "Fleet tidak valid"
-	msgPickFleet = "Pilih fleet tujuan"
-	msgPickRoute = "Pilih rute"
-	msgPickPoint = "Pilih titik tujuan"
+	MsgUnitID      = "Kode unit tidak valid"
+	MsgFleetID     = "Fleet tidak valid"
+	msgGeofenceID  = "ID geofence tidak valid"
+	msgPickFleet   = "Pilih fleet tujuan"
+	msgPickRoute   = "Pilih rute"
+	msgPickPoint   = "Pilih titik tujuan"
+	msgPickLoading = "Pilih front loading tujuan" // not in the old dictionary: English shows it as is
+	msgPickDumping = "Pilih area dumping tujuan"  // idem
 )
 
 // Limits of dispatch.schema.ts.
@@ -39,9 +45,10 @@ const (
 	maxActivateUnits = 12
 	maxNoteLen       = 300
 	maxSafeInt       = 1<<53 - 1 // Number.MAX_SAFE_INTEGER
-	orderKindEnum    = "assign_fleet,go_to,follow_route,standby,resume,go_to_workshop,refuel"
-	missingKey       = "undefined"
-	missingQuery     = "null" // URLSearchParams.get of an absent key
+	// orderKindEnum is ORDER_KINDS (mining.OrderKinds), also in the `enum` tag of CreateOrderBody.Kind.
+	orderKindEnum = "assign_fleet,go_to,follow_route,standby,resume,go_to_workshop,refuel,next_dump,next_load,load_now,dump_now"
+	missingKey    = "undefined"
+	missingQuery  = "null" // URLSearchParams.get of an absent key
 )
 
 // zodMissing is zod's own invalid_type text for a value that is not there, in the request language. English always says
@@ -110,14 +117,16 @@ type CreateOrderInput struct {
 	Label      *string
 	Note       *string
 	RouteID    *string
+	// DumpGeofenceID is the dumping area of next_dump and dump_now.
+	DumpGeofenceID *string
 }
 
 // CreateOrderBody is createOrderSchema. Every field is optional to Huma so a missing key and the custom messages are
 // reported by Resolve in zod's words.
 type CreateOrderBody struct {
 	UnitID     *string  `json:"unitId,omitempty" doc:"Required. Unit code, for example DT-101 (UNIT_ID_RE)."`
-	Kind       *string  `json:"kind,omitempty" enum:"assign_fleet,go_to,follow_route,standby,resume,go_to_workshop,refuel" doc:"Required. Kind of order."`
-	FleetID    *string  `json:"fleetId,omitempty" nullable:"true" doc:"Destination fleet, for example F2 (^F\\d{1,3}$). Required for assign_fleet; null takes the truck out of its fleet."`
+	Kind       *string  `json:"kind,omitempty" enum:"assign_fleet,go_to,follow_route,standby,resume,go_to_workshop,refuel,next_dump,next_load,load_now,dump_now" doc:"Required. Kind of order."`
+	FleetID    *string  `json:"fleetId,omitempty" nullable:"true" doc:"Destination fleet, for example F2 (^F\\d{1,3}$). Required for assign_fleet, next_load and load_now; null takes the truck out of its fleet."`
 	ReasonCode *string  `json:"reasonCode,omitempty" pattern:"^S\\d{2}$" doc:"Standby reason code, for example S06."`
 	NodeID     *string  `json:"nodeId,omitempty" maxLength:"20" doc:"Road node to go to. go_to needs a node or lon and lat."`
 	Lon        *float64 `json:"lon,omitempty" minimum:"116.8" maximum:"116.9" doc:"Longitude of a free point."`
@@ -125,6 +134,8 @@ type CreateOrderBody struct {
 	Label      *string  `json:"label,omitempty" maxLength:"80" doc:"Name of the destination."`
 	Note       *string  `json:"note,omitempty" doc:"Note for the operator, trimmed, at most 300 characters."`
 	RouteID    *string  `json:"routeId,omitempty" pattern:"^R-[A-Z0-9-]+$" doc:"Route to follow, for example R-C-01. Required for follow_route."`
+	// DumpGeofenceID has its custom zod message, so it is checked in Resolve, not with a pattern tag.
+	DumpGeofenceID *string `json:"dumpGeofenceId,omitempty" doc:"Dumping area (^GF-[A-Z0-9-]+$), for example GF-DZ-B1. Required for next_dump and dump_now."`
 }
 
 // CreateOrderRequest is POST /api/dispatch/orders; the raw body tells a missing fleetId (zod: undefined) from null.
@@ -154,12 +165,19 @@ func (in *CreateOrderRequest) Resolve(ctx huma.Context) []error {
 			return []error{&huma.ErrorDetail{Location: "body.note", Message: "expected length <= " + strconv.Itoa(maxNoteLen)}}
 		}
 	}
+	if b.DumpGeofenceID != nil && !geofenceIDRe.MatchString(*b.DumpGeofenceID) {
+		return issue(ctx, "dumpGeofenceId", msgGeofenceID)
+	}
 	return in.refine(ctx)
 }
 
-// refine is the three `.refine` checks of createOrderSchema, in order. They add their message at the field's path.
+// refine is the five `.refine` checks of createOrderSchema, in order (each kind fails at most one). They add their
+// message at the field's path.
 func (in *CreateOrderRequest) refine(ctx huma.Context) []error {
 	b := &in.Body
+	if errs := assignRefine(ctx, b); errs != nil {
+		return errs
+	}
 	switch *b.Kind {
 	case "assign_fleet":
 		var keys map[string]json.RawMessage
@@ -180,12 +198,27 @@ func (in *CreateOrderRequest) refine(ctx huma.Context) []error {
 	return nil
 }
 
+// assignRefine is the first two refines: a load Assign needs a fleet, a dump Assign a dumping area.
+func assignRefine(ctx huma.Context, b *CreateOrderBody) []error {
+	switch *b.Kind {
+	case mining.OrderNextLoad, mining.OrderLoadNow:
+		if b.FleetID == nil { // `o.fleetId` falsy: absent or null ("" fails the fleet regex before)
+			return issue(ctx, "fleetId", msgPickLoading)
+		}
+	case mining.OrderNextDump, mining.OrderDumpNow:
+		if b.DumpGeofenceID == nil {
+			return issue(ctx, "dumpGeofenceId", msgPickDumping)
+		}
+	}
+	return nil
+}
+
 // Input is the parsed order. Call it after Resolve found no issue.
 func (in *CreateOrderRequest) Input() CreateOrderInput {
 	b := in.Body
 	return CreateOrderInput{
 		UnitID: *b.UnitID, Kind: *b.Kind, FleetID: b.FleetID, ReasonCode: b.ReasonCode, NodeID: b.NodeID,
-		Lon: b.Lon, Lat: b.Lat, Label: b.Label, Note: b.Note, RouteID: b.RouteID,
+		Lon: b.Lon, Lat: b.Lat, Label: b.Label, Note: b.Note, RouteID: b.RouteID, DumpGeofenceID: b.DumpGeofenceID,
 	}
 }
 
@@ -231,6 +264,29 @@ func (in *DecisionInput) Resolve(_ huma.Context) []error {
 	id, errs := parseID(in.ID)
 	in.id = id
 	return errs
+}
+
+// CancelOrderInput is POST /api/dispatch/orders/{id}/cancel: `idSchema.parse(id)` after the access check.
+type CancelOrderInput struct {
+	ID string `path:"id" doc:"Order id (a positive integer) of a next_dump or next_load order that has not applied yet."`
+	id int64
+}
+
+// Resolve parses the id.
+func (in *CancelOrderInput) Resolve(_ huma.Context) []error {
+	id, errs := parseID(in.ID)
+	in.id = id
+	return errs
+}
+
+// UnitAssignInput is GET /api/dispatch/assign/{unitId}: `unitIdSchema.parse(unitId)` (a bare parse).
+type UnitAssignInput struct {
+	UnitID string `path:"unitId" doc:"Unit code, for example DT-101."`
+}
+
+// Resolve checks the unit code.
+func (in *UnitAssignInput) Resolve(ctx huma.Context) []error {
+	return firstIssue(ctx, stringRule{"", &in.UnitID, missingKey, UnitIDRe, MsgUnitID})
 }
 
 // parseID is idSchema (`z.coerce.number().int().positive()`).
