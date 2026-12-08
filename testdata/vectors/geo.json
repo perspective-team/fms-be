@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "source": "perspective-fms dev@09a6923422758bbda8b7e15cc9343d47e8c354ec",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -280523,6 +280523,391 @@
         "text": "no digits"
       },
       "out": null
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile pdf",
+      "in": {
+        "head": [
+          37,
+          80,
+          68,
+          70,
+          45,
+          49,
+          46,
+          55
+        ]
+      },
+      "out": "pdf"
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile pdf exact 5 bytes",
+      "in": {
+        "head": [
+          37,
+          80,
+          68,
+          70,
+          45
+        ]
+      },
+      "out": "pdf"
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile pdf short",
+      "in": {
+        "head": [
+          37,
+          80,
+          68,
+          70
+        ]
+      },
+      "out": null
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile pdf no dash",
+      "in": {
+        "head": [
+          37,
+          80,
+          68,
+          70,
+          32,
+          49,
+          46,
+          55
+        ]
+      },
+      "out": null
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile tiff II classic",
+      "in": {
+        "head": [
+          73,
+          73,
+          42,
+          0,
+          8,
+          0,
+          0,
+          0
+        ]
+      },
+      "out": "tiff"
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile tiff II big",
+      "in": {
+        "head": [
+          73,
+          73,
+          43,
+          0,
+          8,
+          0,
+          0,
+          0
+        ]
+      },
+      "out": "tiff"
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile tiff MM classic",
+      "in": {
+        "head": [
+          77,
+          77,
+          0,
+          42,
+          0,
+          0,
+          0,
+          8
+        ]
+      },
+      "out": "tiff"
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile tiff MM big",
+      "in": {
+        "head": [
+          77,
+          77,
+          0,
+          43,
+          0,
+          0,
+          0,
+          8
+        ]
+      },
+      "out": "tiff"
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile tiff mixed order",
+      "in": {
+        "head": [
+          73,
+          77,
+          42,
+          0,
+          8,
+          0,
+          0,
+          0
+        ]
+      },
+      "out": null
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile zip",
+      "in": {
+        "head": [
+          80,
+          75,
+          3,
+          4,
+          20,
+          0,
+          0,
+          0
+        ]
+      },
+      "out": null
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile png",
+      "in": {
+        "head": [
+          137,
+          80,
+          78,
+          71,
+          13,
+          10,
+          26,
+          10
+        ]
+      },
+      "out": null
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile empty",
+      "in": {
+        "head": []
+      },
+      "out": null
+    },
+    {
+      "fn": "sniffMapFile",
+      "name": "gen sniffMapFile zeros",
+      "in": {
+        "head": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "out": null
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z0 y0",
+      "in": {
+        "z": 0,
+        "y": 0
+      },
+      "out": 0
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z0 y1",
+      "in": {
+        "z": 0,
+        "y": 1
+      },
+      "out": -1
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z1 y0",
+      "in": {
+        "z": 1,
+        "y": 0
+      },
+      "out": 1
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z1 y1",
+      "in": {
+        "z": 1,
+        "y": 1
+      },
+      "out": 0
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z2 y0",
+      "in": {
+        "z": 2,
+        "y": 0
+      },
+      "out": 3
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z2 y1",
+      "in": {
+        "z": 2,
+        "y": 1
+      },
+      "out": 2
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z2 y3",
+      "in": {
+        "z": 2,
+        "y": 3
+      },
+      "out": 0
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z14 y0",
+      "in": {
+        "z": 14,
+        "y": 0
+      },
+      "out": 16383
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z14 y1",
+      "in": {
+        "z": 14,
+        "y": 1
+      },
+      "out": 16382
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z14 y16383",
+      "in": {
+        "z": 14,
+        "y": 16383
+      },
+      "out": 0
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z14 y5461",
+      "in": {
+        "z": 14,
+        "y": 5461
+      },
+      "out": 10922
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z18 y0",
+      "in": {
+        "z": 18,
+        "y": 0
+      },
+      "out": 262143
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z18 y1",
+      "in": {
+        "z": 18,
+        "y": 1
+      },
+      "out": 262142
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z18 y262143",
+      "in": {
+        "z": 18,
+        "y": 262143
+      },
+      "out": 0
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z18 y87381",
+      "in": {
+        "z": 18,
+        "y": 87381
+      },
+      "out": 174762
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z20 y0",
+      "in": {
+        "z": 20,
+        "y": 0
+      },
+      "out": 1048575
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z20 y1",
+      "in": {
+        "z": 20,
+        "y": 1
+      },
+      "out": 1048574
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z20 y1048575",
+      "in": {
+        "z": 20,
+        "y": 1048575
+      },
+      "out": 0
+    },
+    {
+      "fn": "tmsRow",
+      "name": "gen tmsRow z20 y349525",
+      "in": {
+        "z": 20,
+        "y": 349525
+      },
+      "out": 699050
+    },
+    {
+      "fn": "tmsRow",
+      "name": "test tiles.test.ts z2 y0",
+      "in": {
+        "z": 2,
+        "y": 0
+      },
+      "out": 3
     }
   ]
 }

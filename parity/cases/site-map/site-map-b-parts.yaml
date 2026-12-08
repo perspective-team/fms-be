@@ -1,0 +1,61 @@
+# Part errors. BM-0002 needs two parts (8 MiB + 10 bytes): only part 2 arrives, so complete is 409 PARTS_MISSING with
+# `missing: [1]`; part 3 is past partsTotal (400), part 129 past the schema (400 VALIDATION), a zip as part 1 is 415.
+# BM-0003 declares 1000 bytes but gets 38: complete is 400 SIZE_MISMATCH (the merged file stays, old behaviour).
+name: site-map-b-parts
+role: dispatcher
+steps:
+  - { method: POST, path: /api/site/basemaps, body: { name: Dua potong, fileName: dua.tif, bytes: 8388618 }, expect_status: 201 }
+  - method: PUT
+    path: /api/site/basemaps/BM-0002/parts/2
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 200
+  - { method: POST, path: /api/site/basemaps/BM-0002/complete, expect_status: 409 }
+  - method: PUT
+    path: /api/site/basemaps/BM-0002/parts/3
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 400
+  - method: PUT
+    path: /api/site/basemaps/BM-0002/parts/1
+    body_file: basemap-part-zip.bin
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 415
+  - method: PUT
+    path: /api/site/basemaps/BM-0002/parts/1
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 415
+  - method: PUT
+    path: /api/site/basemaps/BM-0002/parts/129
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 400
+  - method: PUT
+    path: /api/site/basemaps/BM-0002/parts/1.5
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 400
+  - method: PUT
+    path: /api/site/basemaps/BM-0002/parts/abc
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 400
+  - method: PUT
+    path: /api/site/basemaps/bm-2/parts/1
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 400
+  - method: PUT
+    path: /api/site/basemaps/BM-9999/parts/1
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 404
+  - { method: POST, path: /api/site/basemaps, body: { name: Salah ukuran, fileName: x.pdf, bytes: 1000 }, expect_status: 201 }
+  - method: PUT
+    path: /api/site/basemaps/BM-0003/parts/1
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 200
+  - { method: POST, path: /api/site/basemaps/BM-0003/complete, expect_status: 400 }
+tables: [site_basemap, audit_log]

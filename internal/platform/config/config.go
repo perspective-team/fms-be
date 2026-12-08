@@ -35,6 +35,11 @@ type Config struct {
 	// TrustProxy makes the login rate limit read the client IP from the right-most X-Forwarded-For entry
 	// (TRUST_PROXY, same rules as COOKIE_SECURE, A:server/env.ts:22). Off: every client counts as "direct".
 	TrustProxy bool `env:"-"`
+
+	// SiteMapsDir is the folder of the uploaded base maps (`uploads/`, `tiles/`), shared with the mapconv container
+	// (SITE_MAPS_DIR; empty is data/local/site-maps under the working directory, which is the repo root for make dev,
+	// like `process.env.SITE_MAPS_DIR || resolveRepoPath('data/local/site-maps')` of S:config.ts).
+	SiteMapsDir string `env:"SITE_MAPS_DIR" envDefault:"data/local/site-maps"`
 }
 
 const (

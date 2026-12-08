@@ -1,0 +1,42 @@
+# Activate, deactivate, delete and the list on rows made here (the upload rows of cases a and b are removed first, their
+# created_at is now() and differs). BM-9001 is ready with the fixture tiles (parity/site-maps/tiles/BM-9001.mbtiles),
+# BM-9002 is ready without a tile file (the list marks it failed + MISSING_FILE and publishes, old behaviour), BM-9003
+# is processing, BM-9004 is queued and outside the site box.
+name: site-map-d-lifecycle
+role: dispatcher
+setup_sql:
+  - "DELETE FROM site_basemap"
+  - >-
+    INSERT INTO site_basemap (id, name, source_name, source_kind, source_bytes, parts_total, status, bounds, min_zoom,
+    max_zoom, tiles_bytes, created_by, created_at, processed_at) VALUES
+    ('BM-9001', 'Ortho siap', 'ortho.tif', 'tiff', 5000, 1, 'ready', ST_MakeEnvelope(116.83, -0.63, 116.86, -0.60, 4326),
+     14, 18, 16384, 'dispatcher', '2026-12-01T01:00:00Z', '2026-12-01T01:30:00.123Z'),
+    ('BM-9002', 'Tile hilang', 'hilang.pdf', 'pdf', 5000, 1, 'ready', ST_MakeEnvelope(116.83, -0.63, 116.86, -0.60, 4326),
+     14, 19, 2048, 'dispatcher', '2026-12-01T02:00:00Z', '2026-12-01T02:30:00Z'),
+    ('BM-9003', 'Sedang proses', 'proses.pdf', 'pdf', 5000, 1, 'processing', NULL, NULL, NULL, NULL, 'dispatcher',
+     '2026-12-01T03:00:00Z', NULL),
+    ('BM-9004', 'Di luar site', 'luar.tif', 'tiff', 5000, 1, 'queued', ST_MakeEnvelope(117.5, 0.5, 117.6, 0.6, 4326),
+     NULL, NULL, NULL, 'dispatcher', '2026-12-01T04:00:00Z', NULL)
+steps:
+  - { method: POST, path: /api/site/basemaps/BM-9004/activate, expect_status: 409 }
+  - { method: POST, path: /api/site/basemaps/BM-9001/activate, expect_status: 200 }
+  - { method: POST, path: /api/site/basemaps/BM-9002/activate, expect_status: 200 }
+  - { method: POST, path: /api/site/basemaps/BM-9001/activate, expect_status: 200 }
+  - { method: GET, path: /api/site/map, expect_status: 200 }
+  - { method: DELETE, path: /api/site/basemaps/BM-9001, expect_status: 409 }
+  - { method: DELETE, path: /api/site/basemaps/BM-9003, expect_status: 409 }
+  - { method: POST, path: /api/site/basemaps/BM-9999/activate, expect_status: 404 }
+  - { method: POST, path: /api/site/basemaps/BM-12/activate, expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps/BM-9999/deactivate, expect_status: 404 }
+  - { method: DELETE, path: /api/site/basemaps/BM-9999, expect_status: 404 }
+  - { method: DELETE, path: /api/site/basemaps/x, expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps/x/complete, expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps/x/deactivate, expect_status: 400 }
+  - { method: GET, path: /api/site/basemaps, expect_status: 200 }
+  - { method: DELETE, path: /api/site/basemaps/BM-9002, expect_status: 200 }
+  - { method: DELETE, path: /api/site/basemaps/BM-9004, expect_status: 200 }
+  - { method: POST, path: /api/site/basemaps/BM-9001/deactivate, expect_status: 200 }
+  - { method: GET, path: /api/site/map, expect_status: 200 }
+  - { method: POST, path: /api/site/basemaps/BM-9001/activate, expect_status: 200 }
+  - { method: GET, path: /api/site/basemaps, expect_status: 200 }
+tables: [site_basemap, audit_log]

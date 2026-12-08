@@ -31,3 +31,6 @@
   json_path: $.requestedAt
   rule: iso-time
   reason: same time, read back from the Redis key
+# Task C4a, intended difference without an entry (no case triggers it; the allow list cannot cover a status): a tile
+# request (GET /api/map/tiles/...) with the cookie of a revoked or logged-out session gets 401 in Go after the 30 s
+# cache, where the old route only unsealed the cookie and answered 200 for up to 13 h (D-P5-10). Test TestTileAuth.

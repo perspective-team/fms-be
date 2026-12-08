@@ -113,6 +113,27 @@ func (q *Queries) AuthInsertSession(ctx context.Context, arg AuthInsertSessionPa
 	return err
 }
 
+const authLiveSession = `-- name: AuthLiveSession :one
+SELECT EXISTS (
+  SELECT 1 FROM auth_session
+  WHERE token_hash = $1 AND kind = $2 AND revoked_at IS NULL AND expires_at > now()
+) AS live
+`
+
+type AuthLiveSessionParams struct {
+	TokenHash []byte
+	Kind      string
+}
+
+// A live token of the kind, whatever its user or operator_session: the map tile check (old hasSession only unsealed
+// the cookie, A:server/modules/site-map/basemap.controller.ts; D-P5-10).
+func (q *Queries) AuthLiveSession(ctx context.Context, arg AuthLiveSessionParams) (bool, error) {
+	row := q.db.QueryRow(ctx, authLiveSession, arg.TokenHash, arg.Kind)
+	var live bool
+	err := row.Scan(&live)
+	return live, err
+}
+
 const authRevokeSession = `-- name: AuthRevokeSession :exec
 UPDATE auth_session SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL
 `

@@ -23,6 +23,7 @@ func TestLoadDefaults(t *testing.T) {
 	for _, k := range []string{
 		"HTTP_ADDR", "SITE_TZ", "LOG_LEVEL", "SHUTDOWN_TIMEOUT", "TELEMETRY_RETENTION_DAYS",
 		"TELEMETRY_SAVE_INTERVAL_S", "WORKER_CONSUMER", "WORKER_LOCK_RETRY", "COOKIE_SECURE", "TRUST_PROXY",
+		"SITE_MAPS_DIR",
 	} {
 		t.Setenv(k, "")
 	}
@@ -45,6 +46,7 @@ func TestLoadDefaults(t *testing.T) {
 		WorkerLockRetry:        5 * time.Second,
 		CookieSecure:           false,
 		TrustProxy:             false,
+		SiteMapsDir:            "data/local/site-maps",
 	}
 	if got != want {
 		t.Errorf("Load() = %+v, want %+v", got, want)

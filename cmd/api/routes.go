@@ -32,6 +32,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/route"
 	"github.com/perspective-team/fms-be/internal/settings"
 	"github.com/perspective-team/fms-be/internal/shiftplan"
+	"github.com/perspective-team/fms-be/internal/sitemap"
 	"github.com/perspective-team/fms-be/internal/siteprofile"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/sse"
@@ -59,6 +60,9 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	health.RegisterRoutes(api, health.NewHandler(d.pool.Ping, func(ctx context.Context) error { return d.rdb.Ping(ctx).Err() }))
 	live.RegisterRoutes(mux, live.NewHandler(d.store, d.hub, d.rdb)) // plain SSE handler, outside handle() like the old route
 	tablet.RegisterStream(mux, tablet.NewStreamHandler(d.pool, d.rdb, d.store, d.hub))
+	// shortcut: wire overlay.Service after C4b merge
+	siteMaps := sitemap.NewService(d.pool, d.rdb, d.cfg.SiteMapsDir, sitemap.NoOverlays{})
+	sitemap.RegisterTileRoute(api, sitemap.NewTileHandler(siteMaps, d.store)) // outside handle() like the old tile route
 
 	api.UseMiddleware(sitestate.Middleware(d.site))
 	auth.RegisterRoutes(api, auth.NewHandler(auth.NewService(d.pool, d.rdb), d.store, d.cfg.TrustProxy))
@@ -117,6 +121,7 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	// Site editor: roads and road points (any login reads, `site_editor` writes).
 	road.RegisterEditorRoutes(api, road.NewEditorHandler(road.NewEditorService(d.pool, d.rdb, d.roads)),
 		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeySiteEditor))
+	sitemap.RegisterRoutes(api, sitemap.NewHandler(siteMaps), d.store, requireTablet) // base maps, site and tablet map
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

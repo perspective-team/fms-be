@@ -115,7 +115,34 @@ func TestGeoVectors(t *testing.T) {
 		"signLimit":             vecSignLimit,
 		"signsBySegment":        vecSignsBySegment,
 		"limitFromText":         vecLimitFromText,
+		"sniffMapFile":          vecSniffMapFile,
+		"tmsRow":                vecTMSRow,
 	})
+}
+
+func vecSniffMapFile(t *testing.T, in, out json.RawMessage) {
+	var i struct{ Head []int }
+	var want *string
+	testvec.Decode(t, in, &i)
+	testvec.Decode(t, out, &want)
+	head := make([]byte, len(i.Head))
+	for k, b := range i.Head {
+		head[k] = byte(b)
+	}
+	got := SniffMapFile(head)
+	if (want == nil && got != "") || (want != nil && *want != got) {
+		t.Errorf("sniffMapFile(%v): got %q, want %v", i.Head, got, want)
+	}
+}
+
+func vecTMSRow(t *testing.T, in, out json.RawMessage) {
+	var i struct{ Z, Y int }
+	var want int
+	testvec.Decode(t, in, &i)
+	testvec.Decode(t, out, &want)
+	if got := TMSRow(i.Z, i.Y); got != want {
+		t.Errorf("tmsRow(%d, %d): got %d, want %d", i.Z, i.Y, got, want)
+	}
 }
 
 func vecToXY(t *testing.T, in, out json.RawMessage) {

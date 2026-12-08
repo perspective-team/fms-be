@@ -1,0 +1,29 @@
+# One full upload of a 38 byte PDF (one part): create BM-0001 (reset restarts the sequence), part 1 twice (a resend
+# replaces it), complete (XADD mapconv:jobs and site_changed basemap_status after the commit), then the upload is closed
+# for a second complete and for more parts.
+name: site-map-a-upload
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/basemaps
+    body: { name: " Ortho pit utara ", fileName: " ortho.PDF ", bytes: 38 }
+    expect_status: 201
+  - method: PUT
+    path: /api/site/basemaps/BM-0001/parts/1
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 200
+  - method: PUT
+    path: /api/site/basemaps/BM-0001/parts/1
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 200
+  - { method: POST, path: /api/site/basemaps/BM-0001/complete, expect_status: 200 }
+  - { method: POST, path: /api/site/basemaps/BM-0001/complete, expect_status: 409 }
+  - method: PUT
+    path: /api/site/basemaps/BM-0001/parts/1
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 409
+  - { method: POST, path: /api/site/basemaps/BM-9999/complete, expect_status: 404 }
+tables: [site_basemap, audit_log]
