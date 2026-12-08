@@ -20,7 +20,96 @@ func TestWorkerVectors(t *testing.T) {
 		"nominalPayload":       vecNominalPayload,
 		"primaryWaste":         vecPrimaryWaste,
 		"shiftTargetsToEnsure": vecShiftTargetsToEnsure,
+		"fuelConstants":        vecFuelConstants,
+		"smoothFuelLevel":      vecSmoothFuelLevel,
+		"smoothFuelChain":      vecSmoothFuelChain,
+		"fuelLevelView":        vecFuelLevelView,
 	})
+}
+
+func vecFuelConstants(t *testing.T, in, out json.RawMessage) {
+	testvec.Decode(t, in, &struct{}{})
+	match(t, out, map[string]any{"FUEL_LOW_PCT": FuelLowPct})
+}
+
+type vecFuelState struct {
+	L  testvec.Num
+	TS int64
+}
+
+func (s vecFuelState) state() FuelLevelState { return FuelLevelState{L: float64(s.L), TS: s.TS} }
+
+func checkFuelState(t *testing.T, name string, want vecFuelState, got FuelLevelState) {
+	t.Helper()
+	testvec.Exact(t, name+".l", float64(want.L), got.L)
+	if got.TS != want.TS {
+		t.Errorf("%s.ts: got %d want %d", name, got.TS, want.TS)
+	}
+}
+
+func vecSmoothFuelLevel(t *testing.T, in, out json.RawMessage) {
+	var i struct {
+		Prev        *vecFuelState
+		RawL, TankL testvec.Num
+		TS          int64
+	}
+	testvec.Decode(t, in, &i)
+	var prev *FuelLevelState
+	if i.Prev != nil {
+		p := i.Prev.state()
+		prev = &p
+	}
+	var want vecFuelState
+	testvec.Decode(t, out, &want)
+	checkFuelState(t, "state", want, SmoothFuelLevel(prev, float64(i.RawL), i.TS, float64(i.TankL)))
+}
+
+func vecSmoothFuelChain(t *testing.T, in, out json.RawMessage) {
+	var i struct {
+		TankL   testvec.Num
+		Samples []struct {
+			RawL testvec.Num
+			TS   int64
+		}
+	}
+	testvec.Decode(t, in, &i)
+	var want []vecFuelState
+	testvec.Decode(t, out, &want)
+	if len(want) != len(i.Samples) {
+		t.Fatalf("got %d samples want %d", len(i.Samples), len(want))
+	}
+	var s *FuelLevelState
+	for k, x := range i.Samples {
+		next := SmoothFuelLevel(s, float64(x.RawL), x.TS, float64(i.TankL))
+		s = &next
+		checkFuelState(t, "step", want[k], next)
+	}
+}
+
+func vecFuelLevelView(t *testing.T, in, out json.RawMessage) {
+	var i struct {
+		L     testvec.Num
+		TankL *testvec.Num
+	}
+	testvec.Decode(t, in, &i)
+	tank := 0.0
+	if i.TankL != nil {
+		tank = float64(*i.TankL)
+	}
+	pct, liters, ok := FuelLevelView(float64(i.L), tank)
+	var want *struct{ Pct, Liters testvec.Num }
+	testvec.Decode(t, out, &want)
+	if want == nil {
+		if ok {
+			t.Errorf("got %v %v want null", pct, liters)
+		}
+		return
+	}
+	if !ok {
+		t.Fatalf("got null want %+v", *want)
+	}
+	testvec.Exact(t, "pct", float64(want.Pct), pct)
+	testvec.Exact(t, "liters", float64(want.Liters), liters)
 }
 
 func vecWorkerConstants(t *testing.T, in, out json.RawMessage) {
