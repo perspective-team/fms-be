@@ -1,0 +1,11 @@
+name: dispatch-assign-cancel-not-deferred
+role: dispatcher
+# order 990002 (refuel of DT-107, made here and closed again by zz-cleanup.yaml) is not next_dump/next_load: 409, unchanged
+setup_sql:
+  - >-
+    INSERT INTO dispatch_order (id, unit_id, kind, target, status, created_by, created_at)
+    VALUES (990002, 'DT-107', 'refuel', '{}', 'sent', 'dispatcher', '2026-12-03 01:00:00+00') ON CONFLICT DO NOTHING
+method: POST
+path: /api/dispatch/orders/990002/cancel
+expect_status: 409
+tables: [dispatch_order, audit_log]

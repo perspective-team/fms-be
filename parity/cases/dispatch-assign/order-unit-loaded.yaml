@@ -1,0 +1,8 @@
+name: dispatch-assign-order-unit-loaded
+role: dispatcher
+# DT-104 is loaded in the live fixture (ld true): Loading now is 409 UNIT_LOADED
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-104, kind: load_now, fleetId: F2 }
+expect_status: 409
+tables: [dispatch_order, audit_log]

@@ -1,0 +1,6 @@
+name: dispatch-assign-get-loader
+role: dispatcher
+# a loader gets its loader card (no dumpOverridden/pending keys)
+method: GET
+path: /api/dispatch/assign/EX-01
+expect_status: 200

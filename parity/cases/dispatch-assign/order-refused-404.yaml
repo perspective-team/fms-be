@@ -1,0 +1,17 @@
+name: dispatch-assign-order-refused-404
+role: dispatcher
+# unknown fleet, unknown dumping area, and a geofence that is not of type dumping
+steps:
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-106, kind: next_load, fleetId: F9 }
+    expect_status: 404
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-106, kind: next_dump, dumpGeofenceId: GF-DZ-NOPE }
+    expect_status: 404
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-106, kind: next_dump, dumpGeofenceId: GF-DS-DZ-B1 }
+    expect_status: 404
+tables: [dispatch_order]

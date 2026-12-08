@@ -1,0 +1,8 @@
+name: dispatch-assign-order-unit-empty
+role: dispatcher
+# DT-106 is empty in the live fixture (ld false): Dumping now is 409 UNIT_EMPTY
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-106, kind: dump_now, dumpGeofenceId: GF-DZ-B1 }
+expect_status: 409
+tables: [dispatch_order, audit_log]
