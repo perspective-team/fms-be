@@ -80,6 +80,25 @@ Urutan layar sesudah login (ikuti `GET /api/tablet/state`):
 3. Layar utama. Mulai kerja lewat `POST /api/tablet/start-work`.
 4. Selesai shift: `GET /api/tablet/shift-summary` untuk dialog, lalu `POST /api/tablet/shift-end` dengan HM akhir.
 
+Di `GET /api/tablet/state`, `assignment` untuk truk yang punya fleet juga membawa `dumpOverridden` (true kalau area
+dump truk ini diganti dispatcher, beda dari area dump fleet) dan `pending` (null, atau perintah yang menunggu
+berlaku: `{id, kind, status, dumpName, loaderUnitId, fleetName}`). Kartu loader, support, atau tanpa penugasan tidak
+punya dua key itu.
+
+### Peta dasar dan overlay
+
+- `GET /api/tablet/map` (Bearer): `{"data": {"basemap": ..., "overlays": [...]}}`. `basemap` null kalau belum ada
+  peta dasar yang aktif, selain itu `{id, version, bounds, minZoom, maxZoom}` (`bounds` = `[barat, selatan, timur,
+  utara]`). `overlays`: desain pit yang sedang ditampilkan, `{id, name, data}` dengan `data` GeoJSON
+  FeatureCollection.
+- Tile: `GET /api/map/tiles/{id}/{z}/{x}/{y}?v=<version>`, gambar `image/webp`. **Sementara tile cuma menerima
+  cookie `fms_tablet`, belum Bearer** (sama dengan server lama). Kirim token sebagai `Cookie: fms_tablet=<token>`
+  untuk request tile. Semua jawaban selain 200 tanpa body: 204 kalau tile itu kosong, 404 kalau peta atau nomor tile
+  salah, 401 kalau tanpa sesi.
+- Ambil ulang `GET /api/tablet/map` kalau datang `site_changed` dengan `kind` `basemap` atau `overlay` (lihat
+  bagian 4). Catatan: stream tablet baru meneruskan dua jenis itu sesudah task C2 masuk; sampai itu ambil ulang
+  peta saat sambung ulang stream.
+
 Logout teknis (bukan Shift selesai, misalnya ganti operator sebelum mulai kerja): `POST /api/tablet/logout` dengan
 Bearer. Jawabannya selalu `{"data": {"loggedOut": true}}`, jadi aman diulang. Sesudah itu hapus token dari perangkat.
 
@@ -123,7 +142,7 @@ data: {"type":"units","data":[{"id":"DT-101","lat":-0.51,"lon":117.12,"spd":24.5
 | `cycle` | `{unitId, rit, status, ...}` | `status` `valid` untuk unit ini: ritase bertambah. |
 | `zone` | `{unitId, geofenceId, kind: "enter" atau "exit", ts}` | Tampilkan banner zona (nama dan tipe dari `/api/tablet/geofences`). |
 | `alert`, `alert_updated` | Alert unit ini | Boleh diabaikan di tablet. |
-| `site_changed` | `{kind: "road"}` atau `{kind: "timezone"}` | `road`: ambil ulang `/api/tablet/roads`. `timezone`: gambar ulang jam. |
+| `site_changed` | `{kind: "road"}`, `{kind: "timezone"}`, nanti juga `{kind: "basemap"}` dan `{kind: "overlay", id}` (sesudah task C2) | `road`: ambil ulang `/api/tablet/roads`. `timezone`: gambar ulang jam. `basemap`, `overlay`: ambil ulang `/api/tablet/map`. |
 
 Jenis lain yang belum dikenal: abaikan saja, jangan crash. Server bisa menambah jenis baru nanti.
 

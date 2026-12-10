@@ -127,18 +127,21 @@ anchor=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 (cd "$extract" && env -i "${seed_env[@]}" "$old_abs/node_modules/.bin/tsx" packages/db/src/seed/run.ts)
 
 # Row counts for the same tables pg_dump writes COPY blocks for.
+# site_basemap and site_overlay are skipped: the seed never touches uploaded site maps (CLAUDE rule).
 rows=$(docker compose exec -T db psql -U fms -d "$scratch" -v ON_ERROR_STOP=1 -At -c "
 SELECT string_agg(format('public.%s:%s', c.relname,
   (xpath('/row/n/text()', query_to_xml(format('SELECT count(*) AS n FROM public.%I', c.relname), false, true, '')))[1]::text),
   ',' ORDER BY c.relname COLLATE \"C\")
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
-  AND c.relname NOT IN ('schema_migrations', 'spatial_ref_sys', 'telemetry', 'auth_session') AND c.relname NOT LIKE 'river\_%'")
+  AND c.relname NOT IN ('schema_migrations', 'spatial_ref_sys', 'telemetry', 'auth_session', 'site_basemap', 'site_overlay')
+  AND c.relname NOT LIKE 'river\_%'")
 
 docker compose exec -T db pg_dump -U fms --data-only --schema=public --no-owner --no-privileges \
 	--exclude-table-data=public.schema_migrations --exclude-table-data='public.river_*' \
 	--exclude-table-data=public.spatial_ref_sys --exclude-table-data=public.telemetry \
 	--exclude-table-data=public.auth_session \
+	--exclude-table-data=public.site_basemap --exclude-table-data=public.site_overlay \
 	"$scratch" >"$work/dump.sql"
 
 tables=$(grep '^COPY ' "$work/dump.sql" | awk '{print $2}' | LC_ALL=C sort | paste -sd, -)

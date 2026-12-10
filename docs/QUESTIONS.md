@@ -87,17 +87,21 @@ Tahap 4 (5 Des):
 Tahap 5 (8 Des):
 - D-P5-1 Migrasi `20261203000000_fmsbe_timescaledb.sql` diganti nama jadi `20261203000001_fmsbe_timescaledb.sql`. Alasannya: repo lama menambah `20261203000000_waste_ton_unit.sql` dengan angka sama, dan dbmate hanya memakai angka depan sebagai versi. Dengan nama lama, database lama saat cutover sudah punya versi `20261203000000` (dari waste), jadi migrasi TimescaleDB dilewati diam-diam. Akibatnya: database lokal fms-be yang sudah pernah migrate perlu `make reset` (versi 20261203000000 tercatat sebagai timescale, waste tidak jalan). Belum ada fms-be yang dideploy, jadi tidak ada server yang kena. Kalau salah: kembalikan nama dan salin migrasi waste dengan nama `_fmsbe_` (tapi cutover tetap kena).
 - D-P5-2 Aturan material ikut dev lama 549a1e8: waste boleh BCM atau TON, WMT tetap khusus product. Data site WBN disinkron ulang dari dev lama (`tools/sitedata/sync.sh`).
-- D-P5-10 Catch-up dev lama (rencana: `.superpowers/sdd/2026-12-06-phase-5-domains/catchup-plan.md` di worktree fms-be-p5). Image parity lama ternyata dibangun dari `f185bc0` (2 Des), jadi semua perubahan sampai `09a6923` (7 Des) belum terbukti parity. Ada 17 handler baru yang belum ada di Go (basemap, overlay, tile peta, peta site/tablet, assign unit dan batal order), jadi target gerbang akhir jadi 168 handler, bukan 150. Keputusan sementara:
+- D-P5-10 Catch-up dev lama (rencana: `.superpowers/sdd/2026-12-06-phase-5-domains/catchup-plan.md` di worktree fms-be-p5). Image parity lama ternyata dibangun dari `f185bc0` (2 Des), jadi semua perubahan sampai `09a6923` (7 Des) belum terbukti parity. Ada 18 handler baru (168 dikurangi 150) yang belum ada di Go (basemap, overlay, tile peta, peta site/tablet, assign unit dan batal order), jadi target gerbang akhir jadi 168 handler, bukan 150. Keputusan sementara:
   - Dua migrasi lama (`20261204000000_site_map_import`, `20261206000000_unit_assign`) disalin apa adanya. Itu skema lama, bukan skema baru.
   - mapconv tidak diport ke Go: pakai image mapconv lama (dikunci digest), seperti simulator. Port ke Go setelah gerbang Fase 5 kalau repo lama dipensiunkan.
   - File tile (MBTiles, SQLite) dibaca pakai `modernc.org/sqlite` (Go murni, tanpa cgo, cocok image statis).
-  - Tile peta: cek sesi ke database plus cache 30 detik. Lama cuma membuka segel cookie, jadi sesi yang sudah logout masih bisa ambil tile sampai 13 jam; di Go dapat 401. Masuk allow.yaml sebagai beda yang disengaja. Hanya cookie seperti lama, Bearer menyusul.
+  - Tile peta: cek sesi ke database plus cache 30 detik. Lama cuma membuka segel cookie, jadi sesi yang sudah logout masih bisa ambil tile sampai 13 jam; di Go dapat 401 sesudah jendela cache. Beda yang disengaja ini ditulis sebagai komentar di akhir `parity/allow.yaml`, bukan entri: allow list tidak bisa menyatakan beda status, dan tidak ada case yang memicunya. Hanya cookie seperti lama, Bearer menyusul.
   - Keanehan lama disalin apa adanya: `GET /api/site/basemaps` menulis status `MISSING_FILE` dan publish saat dibaca, order baru diam-diam membatalkan `next_dump` yang sedang menunggu.
   - Image simulator dan mapconv dibangun ulang dari `09a6923`.
 
 ## Butuh keputusan Abel (catch-up, 8 Des)
 
 - Q-P5-4: bekukan backend lama selama port? Saran: ya, beku lunak sampai gerbang Task 29 untuk route API, `server/modules`, worker, `packages/{shared,domain,db}`, migrasi, seed. Kerja UI tetap bebas. Perubahan backend yang tidak bisa menunggu dicatat di antrean port dengan id commit. Alasan: perubahan 2 hari di repo lama (2 sampai 7 Des) jadi sekitar 2 minggu kerja agen (port, image parity baru, rekam ulang replay).
+- Q-P5-5: setujui entri baru di `parity/allow.yaml`. T25 editor geofence: `$.data.updatedAt` di case `geofences-*-save` dan `features[*].properties.updatedAt` di `geofences-list`, `geofences-front-1`, `geofences-zone-4` (iso-time). C4b overlay: 2 entri `createdAt` (iso-time). T27 Demo Panel: `demo-j-run-blast`, `ui:events` `$[*].data.ts` (event `zone` memakai jam dinding, bukan jam site). Semuanya kolom jam yang tidak bisa sama di dua sisi. Saran: setujui.
+- Q-P5-6: setujui pengecualian kolom di `parity/tables.yaml`: `geofence.created_at` dan `geofence.updated_at` (T25, T27), `site_overlay.created_at` (C4b), `site_basemap.created_at` dan `site_basemap.updated_at` (C4a). Semuanya `now()` database. Saran: setujui.
+- Q-P5-7: `PARITY_NOW` masih `2026-12-03T02:00:00Z`, padahal jangkar fixture baru (C6) 7 Des 19:14Z. Akibatnya di database parity histori seed sampai sekitar 4,7 hari "di masa depan" dari jam parity. Dua sisi tetap dapat data sama, jadi gerbang masih adil, tapi query "hari ini" bisa melihat data masa depan. Pindah ke 8 Des berarti mengubah sekitar 70 case yang menulis tanggal `2026-12-03`, plus Makefile, README, CLAUDE.md dan `live-fixture.sh` ulang. Saran: biarkan sampai gerbang Task 29.
+- Q-P5-8: rekaman `bka-2026-11-05-DS.interp.ndjson.gz` (27,9 MB) isinya sama dengan file lama. Upload ke release `replay-2026-12-03` hanya kalau file itu belum ada di sana. Saran: cek release dulu, upload kalau belum ada.
 
 - D-P4-6 Stack parity: dua backend di database yang di-seed dari fixture sama dengan `--now` sama, `sim:clock` dikunci (`paused=1`), key `live:*` sama dari fixture, tanpa worker dan simulator. Event tablet ke `evt:ops` tidak diproses di kedua sisi, jadi sama dengan sendirinya; sisi worker sudah dijaga replay gate Fase 3. Kalau salah: jalankan worker di kedua sisi (jauh lebih berat dan sulit dibuat sama).
 
@@ -138,6 +142,60 @@ Disalin apa adanya (parity dulu), tidak diperbaiki sebelum lu putuskan. "Kalau s
 - Teks validasi Inggris dari zod selalu berakhir "received undefined": `zodMessage` lama menyusun ulang teks dari isu yang sudah jadi, yang tidak punya `input`. Go meniru lewat `httpx.invalidType`.
 - Body tablet: teks khusus `hm` ("Isi horse meter awal dulu" dan "... akhir dulu") hanya ada dalam Bahasa Indonesia; Inggris memakai teks bawaan zod.
 - `POST /api/auth/logout` tanpa sesi control yang hidup menjawab 401 UNAUTHORIZED tanpa cookie (proxy lama). Bearer tablet yang dikirim ke sini dibiarkan dan juga dapat 401.
+
+## Bug backend lama yang disalin di Tahap 5 catch-up
+
+Dari laporan task C0, C1, C4a, C4b, T24, T25, T27 (8 sampai 10 Des). Disalin apa adanya sampai lu putuskan.
+
+C0 (kontrak):
+- `fuelLevelL: -1` (atau null, atau bukan angka) membuang seluruh sampel telemetri, bukan cuma field itu (zod lama).
+- Perintah `cmd:sim` order selalu menulis `fleetId` dan `reasonCode` (null kalau kosong).
+- Error dengan data tambahan: key bernama `code` atau `message` di data tambahan akan dobel di Go (JS menimpanya). Tidak ada pemanggil lama yang begitu.
+
+C1 (assign unit):
+- Order apa pun yang dikirim ke unit (standby, setujui saran, pengganti loader, demo) diam-diam membatalkan `next_dump`/`next_load` yang sudah diterima tapi belum berlaku.
+- Teks "Pilih front loading tujuan" dan "Pilih area dumping tujuan" tidak ada di kamus lama, jadi bahasa Inggris tetap menampilkan teks Indonesia.
+- "Fleet tidak ditemukan" tidak diterjemahkan, "Area dumping" diterjemahkan.
+- `next_dump` ke area dump fleet sendiri yang tidak punya node jalan dijawab "tidak aktif atau belum tersambung jalan", sebelum cek "sudah dumping ke".
+- `GET /api/dispatch/assign/{unitId}` cukup login (role apa pun); unit yang tidak ada dijawab kartu kosong 200.
+- Batal order menerbitkan event dengan jam site yang dibaca sesudah commit.
+
+C4a (basemap dan tile):
+- `GET /api/site/basemaps` menulis data saat dibaca (status `failed` plus `MISSING_FILE`, `is_active=false`) dan publish `site_changed basemap` tanpa id.
+- `SIZE_MISMATCH` membatalkan baris, tapi file gabungan tetap tertinggal di disk.
+- `deactivate` tidak cek status; cek "di luar site" memakai kotak site tetap (bka dan wbn sama di `09a6923`).
+- Route tile hanya membaca file, tidak pernah `site_basemap`: baris yang sudah dihapus tapi filenya tertinggal tetap melayani tile.
+
+C4b (overlay desain):
+- `OUT_OF_REGION` membawa `suggestedEpsg` di body error (`{suggestedEpsg, code, message}`), null kalau tidak ada zona yang cocok.
+- `PATCH` memeriksa body dulu baru id; `DELETE` hanya id.
+- Teks Inggris zod `invalid_type` selalu "received undefined".
+- Nama preview: nama file tanpa `.dxf` di akhir, di-trim, dipotong 80 unit UTF-16, "Desain" kalau kosong. Layer diurut per unit UTF-16.
+- Cincin LWPOLYLINE/POLYLINE tertutup mengulang titik pertama.
+
+T24 (impor fleet Excel):
+- "Tidak ada fleet untuk diimport." dan "Maksimal 50 fleet sekali import." tidak punya terjemahan, jadi Inggris memakai teks bawaan zod.
+- Teks VALIDATION dapat titik dobel ("...diimport..") seperti pesan skema lain yang diakhiri titik.
+- `n` di atas 2^53-1 dapat teks safeint zod sebelum teks maksimal 10000.
+- Tidak diport (komentar `shortcut:`): sel angka berformat tanggal (ExcelJS jadi teks Date) dan rumus bernilai 0/false (lama kosong); Go memakai nilai mentah.
+- Huruf khusus `toUpperCase`/`toLowerCase` (ß, İ) tidak diport.
+- Angka JSON seperti `1e400` di body impor dijawab "Body permintaan bukan JSON yang valid." (JS: Infinity lalu isu angka zod).
+
+T25 (editor geofence):
+- Pesan `GEOFENCE_INVALID` (poligon memotong diri) tetap Indonesia di bahasa Inggris (`localized(string)` lama tidak menerjemahkan).
+- Tiap simpan area yang bukan front loading mengosongkan `loader_unit_id`, dan `loaderUnitId` masuk `fields` audit walau tidak dikirim.
+- `materialCode: ""` melewati cek material, lalu foreign key gagal (500).
+- `PATCH` tanpa geometri mengirim teks `'null'` sebagai geometri ke SQL (Go: flag `keep_geom`, hasil sama).
+- `props.shape` dibaca balik dari jsonb dalam bentuk padat dengan format angka jsonb (`30.0` jadi `30`).
+- `fields` audit patch urut skema, bukan urut body.
+
+T27 (Demo Panel):
+- Event UI `zone` dari `setGeofence` membawa jam dinding, bukan jam site.
+- Reset mengumumkan `breakdown_updated` untuk breakdown terbuka tanpa mengubah barisnya.
+- Query unit SCN-09 (UNION) tanpa `ORDER BY`, jadi urutan unit standby ikut database.
+- `length_m` rute seed ditulis apa adanya, tidak dihitung ulang sesudah perbaikan edge.
+- `restoreSeedFleets` menjalankan satu query per rute, fleet, area dan percakapan di dalam loop.
+- Bahasa `fmtTime` di teks broadcast SCN-09 ikut bahasa request.
 
 ## Beda yang disengaja dengan backend lama
 

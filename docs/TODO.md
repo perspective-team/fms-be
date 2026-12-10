@@ -15,7 +15,8 @@ Tidak ada yang memblokir gerbang. Kerjakan di putaran hardening akhir Fase 2 ata
 - [ ] `internal/seed`: pesan kegagalan sesudah commit (akun developer, ANALYZE) belum punya tes untuk jalur ANALYZE; tiap blok `COPY` ditampung di memori (terbesar sekitar 20 MB tidak terkompresi, ada komentar `shortcut:`).
 - [ ] `testdata/vectors` dan `db/fixtures`: ukuran vector 20 MB lebih (geo 5,7, shift-rules 4,7, graph 3,4, sta-location 2,6, shift 1,9), ditambah Fase 3: `interpreter.json` 22,7 MB, `detectors.json` 11,5 MB. Kalau repo terasa berat, potong varian `±1e-9` lon di `geo.json` dan sapuan sesi 20 menit di `shift-rules.json`. Tanyakan Abel dulu.
 - [ ] Q-P2-4: bit-sama lewat `cos` dan `atan2` (port fdlibm) hanya dikerjakan kalau satu vector membalik keluaran diskret (label, kode, status).
-- [ ] Setelah `feat/wbn-adt-exc-only` di-merge ke `dev`, buat ulang fixture dengan `tools/seeddump/seeddump.sh <repo-lama> wbn` (Q-P2-3). Satu perintah, hasil fixture dan `rows` berubah.
+- [x] Setelah `feat/wbn-adt-exc-only` di-merge ke `dev`, buat ulang fixture dengan `tools/seeddump/seeddump.sh <repo-lama> wbn` (Q-P2-3). Selesai di catch-up C6 (8 Des): fixture bka dan wbn dibuat ulang dari `dev` lama `09a6923` (wbn 122 unit, 424 operator).
+- [x] `tools/seeddump/seeddump.sh` melewati tabel `site_basemap` dan `site_overlay` (hitungan dan `pg_dump`), sama seperti `auth_session`, karena seed tidak boleh menyentuh peta upload (10 Des).
 
 - [ ] `internal/migrate/migratetest/migratetest.go:24` (`FreshDB`): jadikan `testenv` bersama, dengan template database yang sudah termigrasi lalu `CREATE DATABASE ... TEMPLATE`, supaya tiap tes cepat dan terisolasi.
 - [ ] `internal/platform/testenv/testenv.go:37` (`Redis`): beri prefix key per tes, karena sekarang semua tes berbagi Redis DB 15 dan bisa saling ganggu kalau jalan paralel.
@@ -29,7 +30,7 @@ Selesai di Fase 3 (dihapus dari daftar): bersihkan Redis sesudah seed (`seed.Cle
 
 Sebelum PoC:
 
-- [ ] Publikasikan 3 rekaman replay di atas 25 MB sebagai aset GitHub release `replay-2026-12-03` (repo sudah di-push, release belum ada). Salinannya ada di `testdata/replay/` checkout utama di laptop Abel; cek lewat `.sha256`.
+- [ ] Publikasikan rekaman replay di atas 25 MB sebagai aset GitHub release `replay-2026-12-03` (repo sudah di-push, release belum ada). Sejak C6 (8 Des) tinggal satu file: `bka-2026-11-05-DS.interp.ndjson.gz` (27,9 MB, isinya sama dengan file lama); dua file wbn sekarang di bawah 25 MB dan masuk git. Upload hanya kalau file itu belum ada di release. Cek lewat `.sha256`.
 - [ ] Rekam satu shift penuh wbn (sekarang hanya 2 jam, `wbn-2026-11-05-DS-2h`, karena ukuran) lalu jalankan replay penuhnya (Q-P3-5).
 - [ ] Ditunda dengan sengaja: rekaman replay di-gitignore, jadi di CI tes replay interpreter selalu dilewati (`replay_test.go:155`). Tambah variabel `FMS_REPLAY_REQUIRED=1` yang membuat rekaman hilang jadi gagal, bukan dilewati, lalu langkah CI `make replay-data` dan `FMS_REPLAY_REQUIRED=1 go test -count=1 -timeout 20m ./internal/interp/`. Sekarang `make check` memakai `-race` dan hanya menjalankan 150.000 sampel pertama bka; `TestReplayWbn` dan `TestSimCheck` hanya jalan di perintah polos.
 - [ ] Parity diff dari crash replay terbaca sebagai 26.844 baris posisi. Tambah mode yang membandingkan tabel tanpa kolom `id` dan event sebagai himpunan per jenis.
@@ -129,8 +130,12 @@ Sisa dari Task 11 sampai 14 (belum dikerjakan):
 Gelombang 1 dan 2 (T1 sampai T13) ada di draft PR #4, `make check` lulus. Gelombang 3 (T15 sampai T22) dan gerbang gelombang 2 (T14) digabung di `feat/p5-wave3-int` (7 dan 8 Des). Sisa:
 
 - [x] Gerbang parity gelombang 2 (Task 14, 7 Des): 621 case, gate `Lulus` untuk 86 handler dua kali dari reset segar, tanpa entri allow baru.
-- [ ] Catch-up `dev` lama (`f185bc0..09a6923`), task C0 sampai C7 (`docs/QUESTIONS.md` D-P5-10). Gerbang gelombang 3 (Task 23, 8 Des, image lama `09a6923`) sudah jalan: 906 case, 13 beda semuanya milik catch-up C1/C2, gate lulus sesudah handler itu dan `GET /api/tablet/map` dikeluarkan. Sesudah C1 dan C2 masuk: ulangi gate dengan glob penuh Task 23.
-- [ ] Gelombang 4 dan 5 (Task 24 sampai 30, lihat `docs/PLAN.md`). Target gerbang akhir jadi 168 handler, bukan 150.
+- [ ] Catch-up `dev` lama (`f185bc0..09a6923`), task C0 sampai C7 (`docs/QUESTIONS.md` D-P5-10). Gerbang gelombang 3 (Task 23, 8 Des, image lama `09a6923`) sudah jalan: 906 case, 13 beda semuanya milik catch-up C1/C2, gate lulus sesudah handler itu dan `GET /api/tablet/map` dikeluarkan. Sudah digabung di `feat/p5-catchup-int`: C0, C1, C4a, C4b, C5, C6 (165 dari 168 handler, 1000 case). Sisa: C2 (tablet), C3 (worker), C7 (deploy mapconv), T26, lalu gate parity dengan glob penuh.
+- [ ] Gelombang 4 dan 5 (Task 24 sampai 30, lihat `docs/PLAN.md`). Target gerbang akhir jadi 168 handler, bukan 150. Selesai dan digabung: T24 (impor fleet Excel), T25 (editor geofence), T27 (Demo Panel). Sisa: T26 (3 handler pengganti loader), T28 sampai T30.
+- [ ] `sitemap.NoOverlays` (`internal/sitemap/service.go`) sekarang hanya dipakai `sitemap_test.go`; route sudah memakai `cmd/api/overlay_source.go`. Pindahkan ke file tes atau hapus.
+- [ ] Batas body yang dicek lewat `Content-Length` (potongan basemap 8 MiB, preview dan simpan overlay sekitar 20 MiB): body chunked tanpa `Content-Length` di atas batas dapat 413 `BAD_REQUEST` dari Huma, bukan kode lama (`PART_TOO_BIG`, `DXF_TOO_BIG`). Browser selalu mengirim panjang, jadi aman sekarang (komentar `shortcut:` di kode).
+- [ ] `internal/sitemap` tiles: batas 8 handle MBTiles terbuka dan 4 koneksi per file belum diukur di data asli; cek kalau banyak basemap aktif bersamaan. Cache sesi tile cold belum pakai singleflight.
+- [ ] `make parity-reset` pertama sesudah merge catch-up adalah tes sebenarnya untuk folder peta (mount `tmp/parity/site-maps-old`, salin fixture, kosongkan tabel). Web lama jalan sebagai user `node`: di Mac butuh file sharing Docker Desktop, di Linux folder itu harus milik uid 1000.
 - [x] Parity shifts (T11): `tables`/`redis_keys` di 14 case dan komentar `PARITY_NOW` di `shifts-99-restore`. Selesai di Task 14.
 - [ ] `site-layout.geojson` tersalin dua kali (`internal/siteconfig/data` dan `internal/dispatch/data`): sisakan satu.
 - [ ] Helper zod tersalin di `material`, `master`, `dispatch`, `tablet`, `breakdown`, `report`: pindahkan ke `internal/zodx` (dibuat T18, dipakai `alert` dan `corrective`). Salinan `localeCompare` di `material` pindah ke `jsstr.LocaleCompare`.
@@ -148,10 +153,10 @@ Belum dikerjakan. Tidak ada yang mengubah jawaban API dengan data asli, kecuali 
 - [ ] Batas body Huma beda dari lama: editor jalan 1 MiB (413), rambu dan DXF 8 MiB (413 sebagai `BAD_REQUEST`, lama `DXF_TOO_BIG` di atas 5 MB). Catat di `docs/QUESTIONS.md`.
 - [ ] `internal/road/dxf.go` melewati HEADER, TABLES dan BLOCKS tanpa parse. File dengan header rusak tapi ENTITIES benar: lama `DXF_INVALID`, Go diterima. Catat di `docs/QUESTIONS.md`.
 - [x] Cek di gerbang: `createdAt` rute custom `R-C-01` (now()) di `GET /api/site/routes`. Tidak beda di gerbang Task 23 (dua run), tidak perlu entri allow.
-- [ ] Task 24: case impor fleet tidak boleh meninggalkan fleet (case `fleets-lifecycle` mengandalkan id berikutnya F6).
+- [x] Task 24: case impor fleet tidak boleh meninggalkan fleet (case `fleets-lifecycle` mengandalkan id berikutnya F6). Selesai: `fleet-import-lifecycle` menghapus F6 lagi, folder `fleet-import/` jalan sebelum `fleets/`.
 - [ ] Dua tes lama `road-signs.test.ts` yang butuh `createRoad` T21 ("rambu ikut pindah saat ruas dipecah", "ruas dipecah: batas speed tetap berlaku") belum diport sesudah merge. `TestEditorSplitCarriesPointsAndSpeedSigns` sudah menutup sebagian.
 - [ ] Tes `internal/fleet` (sekitar 1.076 dtk di mesin sibuk) dan `internal/tablet` (sekitar 457 dtk) lewat batas bawaan 10 menit `go test`. Sementara jalankan `make check` dengan `GOFLAGS=-timeout=60m`; perbaikan sebenarnya: template database termigrasi (lihat TODO `migratetest.FreshDB`).
-- [ ] Keanehan lama yang disalin di gelombang 3 (fleet 5, rute 9, unit 7, alert dan korektif 12, laporan 6, hak akses 4, editor jalan 8, rambu dan DXF 9, daftar di laporan task `task-15..22-report.md`) belum dipindah ke `docs/QUESTIONS.md`.
+- [ ] Keanehan lama yang disalin di gelombang 3 (fleet 5, rute 9, unit 7, alert dan korektif 12, laporan 6, hak akses 4, editor jalan 8, rambu dan DXF 9, daftar di laporan task `task-15..22-report.md`) belum dipindah ke `docs/QUESTIONS.md`. Keanehan dari catch-up (C0, C1, C4a, C4b, T24, T25, T27) sudah dicatat di `docs/QUESTIONS.md` bagian "Bug backend lama yang disalin di Tahap 5 catch-up".
 - [x] Keputusan Abel: entri `parity/allow.yaml` dari T7 (`photoUpdatedAt` iso-time) dan T10 (3 entri), pengecualian `tables.yaml` dari T13 (`unit` created_at/updated_at, `operator` updated_at/pin_hash). Disetujui Abel 7 Des (semua kolom jam atau hash acak; PIN tetap dicek tes unit bcrypt T13).
 
 ## Rumah tangga

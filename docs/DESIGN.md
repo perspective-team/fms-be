@@ -60,7 +60,7 @@ As in the design artifact:
 
 - Programs: `cmd/api` (REST + SSE, stateless, can run 2), `cmd/worker` (telemetry, single active with a Postgres advisory lock), `cmd/fmsctl` (migrate, seed, user add), `cmd/ingest` later (GPS brand pending).
 - Package per domain under `internal/<domain>/` with `routes.go`, `handler.go`, `service.go`, `repository.go`, `<domain>.go`.
-- Libraries: Huma v2 on `net/http` ServeMux, pgx v5 + sqlc, dbmate (embedded), go-redis v9 with Redis 8 (minimum 7.0: `EXPIRE NX` in the login limit), River, caarlos0/env, excelize, x/crypto, x/sync, x/text (collate). Tests: `testing` + testify. Tools pinned in `tools/go.mod`; golangci-lint as pinned binary.
+- Libraries: Huma v2 on `net/http` ServeMux, pgx v5 + sqlc, dbmate (embedded), go-redis v9 with Redis 8 (minimum 7.0: `EXPIRE NX` in the login limit), River, caarlos0/env, excelize, x/crypto, x/sync, x/text (collate), modernc.org/sqlite (pure Go, reads MBTiles map tiles; D-P5-10). Tests: `testing` + testify. Tools pinned in `tools/go.mod`; golangci-lint as pinned binary.
 - Pure domain code (`mining`, `shift`, `geo`) ported from `packages/domain` with test vectors exported from the TypeScript tests.
 - Realtime: same SSE behaviour as today (section 12a), per-client bounded queue so one slow tablet cannot block others.
 
