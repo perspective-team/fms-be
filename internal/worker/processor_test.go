@@ -128,8 +128,23 @@ func loadBka(t *testing.T) *pgxpool.Pool {
 // stubDispatch records the processor's calls.
 type stubDispatch struct {
 	arrive                                    bool
-	cycles                                    []string
+	cycles, dumped, loads, gone               []string
 	reloads, forced, evaluated, acked, resets int
+}
+
+func (d *stubDispatch) OnDumped(unitID string) { d.dumped = append(d.dumped, unitID) }
+func (d *stubDispatch) OnLoadState(unitID string, loaded bool, tsMs int64) {
+	d.loads = append(d.loads, fmt.Sprintf("%s %v %d", unitID, loaded, tsMs))
+}
+
+func (d *stubDispatch) OnOrderGone(unitID string, orderID, keep *int64) {
+	f := func(p *int64) string {
+		if p == nil {
+			return "null"
+		}
+		return fmt.Sprint(*p)
+	}
+	d.gone = append(d.gone, unitID+" "+f(orderID)+" "+f(keep))
 }
 
 func (d *stubDispatch) OnOrderAcked(int64, string, int64, *string) { d.acked++ }
@@ -138,8 +153,8 @@ func (d *stubDispatch) OnPosition(string, geo.XY, float64, int64) bool {
 	return d.arrive
 }
 
-func (d *stubDispatch) OnCycle(unitID string, fleetID *string, tsMs int64) {
-	d.cycles = append(d.cycles, fmt.Sprintf("%s %s %d", unitID, deref(fleetID), tsMs))
+func (d *stubDispatch) OnCycle(unitID string, fleetID *string, tsMs int64, dumpGeofenceID *string) {
+	d.cycles = append(d.cycles, fmt.Sprintf("%s %s %d %s", unitID, deref(fleetID), tsMs, deref(dumpGeofenceID)))
 }
 func (d *stubDispatch) OnFacility(string, string, int64)   {}
 func (d *stubDispatch) ReloadFleets(context.Context) error { d.reloads++; return nil }
@@ -305,6 +320,13 @@ func TestWithBka(t *testing.T) {
 		{"ShiftBoundarySplits", testShiftSplit},
 		{"LiteUnitsReason", testLiteReason},
 		{"LiteUnitsRit", testLiteRit},
+		// 09a6923 additions: Assign and tank level
+		{"DumpOverrideTargets", testDumpOverrideTargets},
+		{"LoadStateToDispatch", testLoadStateToDispatch},
+		{"LiteUnitsFuelLevel", testLiteFuel},
+		{"LoadWithoutDumpKeepsOverride", testLoadWithoutDump},
+		{"OrderCreatedCancelledOps", testOrderGoneOps},
+		{"FleetAssignedClearsOverride", testFleetAssignedClears},
 		// W:processor-materials.test.ts and W:processor-shift.test.ts
 		{"MaterialsChangedTwice", testMaterialsTwice},
 		{"MaterialsRulesResetTargets", testMaterialsRulesReset},
@@ -500,8 +522,12 @@ func testCycleFleet(t *testing.T, e *env) {
 		Status: cycleValid, LoaderUnitID: ptr("EX-01"), LoadGeofenceID: ptr("GF-LZ-01"), MaterialCode: ptr("OB"),
 		DumpEndAt: end, LoadEndAt: end - 300_000,
 	}, end)
-	if want := fmt.Sprintf("DT-101 F1 %d", end); len(d.cycles) != 1 || d.cycles[0] != want {
+	// the record has no dump area: onCycle gets undefined (old test 09a6923), here nil
+	if want := fmt.Sprintf("DT-101 F1 %d ", end); len(d.cycles) != 1 || d.cycles[0] != want {
 		t.Errorf("onCycle = %v, want %s", d.cycles, want)
+	}
+	if len(d.dumped) != 1 || d.dumped[0] != "DT-101" {
+		t.Errorf("onDumped = %v", d.dumped)
 	}
 	flush(t, p)
 	if n := queryInt(t, e, `SELECT count(*) FROM cycle WHERE unit_id = 'DT-101' AND fleet_id = 'F1' AND dump_end_at = $1`,

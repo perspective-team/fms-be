@@ -1,7 +1,7 @@
 -- name: DispatchOpenAssignOrders :many
 SELECT id, unit_id, kind, fleet_id, status, target, created_by, created_at, acknowledged_at, completed_at, suggestion_id
 FROM dispatch_order
-WHERE kind = 'assign_fleet' AND status IN ('acknowledged', 'in_progress');
+WHERE kind IN ('assign_fleet', 'load_now') AND status IN ('acknowledged', 'in_progress');
 
 -- name: DispatchLastAckedOrders :many
 SELECT DISTINCT ON (unit_id) id, unit_id, kind, fleet_id, status, target, created_by, created_at, acknowledged_at,
@@ -52,9 +52,10 @@ VALUES (@created_at::timestamptz, 'rebalance', @from_fleet_id, @to_fleet_id, @un
 RETURNING id;
 
 -- name: DispatchOpenAssignments :many
-SELECT unit_id, fleet_id FROM fleet_assignment WHERE ended_at IS NULL;
+SELECT unit_id, fleet_id, dump_geofence_id FROM fleet_assignment WHERE ended_at IS NULL;
 
 -- Old text: apps/worker/src/dispatch.ts (init :78, onOrderAcked :110, onFacility :148, complete :156, evaluate :219,
 -- resetFromDb :297). Only the placeholders changed, except `kind IN ${sql(DONE_ON_ACK)}`, which is
--- `kind = ANY(@done_on_ack)` with the same list. No ORDER BY was added: the old row order is kept.
+-- `kind = ANY(@done_on_ack)` with the same list, and `kind IN ${sql(ASSIGN_KINDS)}` (09a6923), written out as
+-- ('assign_fleet', 'load_now'). No ORDER BY was added: the old row order is kept.
 -- (File note at the end: sqlc would turn a header comment into the doc of the first query.)

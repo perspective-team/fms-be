@@ -96,10 +96,14 @@ func checkCommitted(t *testing.T, pool *pgxpool.Pool, event []byte) {
 		Data struct {
 			ID     int64  `json:"id"`
 			Status string `json:"status"`
+			Kind   string `json:"kind"`
 		} `json:"data"`
 	}
 	if err := json.Unmarshal(event, &ev); err != nil {
 		t.Fatal(err)
+	}
+	if ev.Data.Kind == kindAssignment { // {kind:'assignment', unitId}: names no row
+		return
 	}
 	var status string
 	err := pool.QueryRow(t.Context(), "SELECT status FROM "+eventTables[ev.Type]+" WHERE id = $1", ev.Data.ID).Scan(&status)
@@ -219,12 +223,12 @@ func TestAssignFleetAcked(t *testing.T) {
 	if u, _ := h.sc.Units.Get(dt); u.FleetID == nil || *u.FleetID != "F2" {
 		t.Errorf("ctx fleet = %v, want F2", u.FleetID)
 	}
-	h.w.OnCycle(dt, ptr("F1"), at("02:30").UnixMilli())
+	h.w.OnCycle(dt, ptr("F1"), at("02:30").UnixMilli(), nil)
 	h.flush(t)
 	if got := order(t, pool, id).Status; got != "in_progress" {
 		t.Errorf("cycle in another fleet completed the order: %s", got)
 	}
-	h.w.OnCycle(dt, ptr("F2"), at("02:31").UnixMilli())
+	h.w.OnCycle(dt, ptr("F2"), at("02:31").UnixMilli(), nil)
 	h.flush(t)
 	if got := order(t, pool, id); got.Status != "completed" || !got.CompletedAt.Equal(at("02:31")) {
 		t.Errorf("after the first cycle in F2 = %+v", got)
@@ -567,4 +571,5 @@ func TestPayloadTypes(t *testing.T) {
 	jsjson.CheckType(t, reflect.TypeFor[OrderUpdated]())
 	jsjson.CheckType(t, reflect.TypeFor[SuggestionExpired]())
 	jsjson.CheckType(t, reflect.TypeFor[SuggestionOpen]())
+	jsjson.CheckType(t, reflect.TypeFor[AssignmentUpdated]())
 }

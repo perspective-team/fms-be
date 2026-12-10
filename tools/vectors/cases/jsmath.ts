@@ -45,4 +45,27 @@ export function build(ctx: Ctx): void {
     const b = (r() * 2 - 1) * 6000;
     ctx.case('hypot', `gen hypot rng42 #${i}`, { a, b }, () => Math.hypot(a, b));
   }
+
+  // Math.exp (fdlibm in V8): edges, overflow/underflow limits, the |x| ~ 0.5*ln2 and 1.5*ln2 (k = +-1) boundaries,
+  // then the range the tank level EMA uses (-dt/1000/60).
+  const ln2 = Math.LN2;
+  const exps = [
+    0, -0, 1, -1, 709, -709, 709.782712893383973096, 709.79, 745, -745, -745.13321910194110842, -745.2,
+    Number.NaN, Infinity, -Infinity, 2 ** -28, -(2 ** -28), 2 ** -29, -(2 ** -29), 5e-324,
+    0.5 * ln2, -0.5 * ln2, 1.5 * ln2, -1.5 * ln2, ln2, -ln2,
+    0.34657359027997264, -0.34657359027997264, 0.3465735902799727, -0.3465735902799727,
+    1.0397207708399179, -1.0397207708399179, 1.039720770839918, -1.039720770839918,
+    -1 / 60, -1 / 60000, -10 / 60, -600 / 60,
+  ];
+  const seen = new Set<string>(); // by name: a Set of numbers would merge 0 and -0
+  for (const x of exps) {
+    if (seen.has(show(x))) continue;
+    seen.add(show(x));
+    ctx.case('exp', `gen exp ${show(x)}`, { x }, () => Math.exp(x));
+  }
+  const re = ctx.rng(61);
+  for (let i = 0; i < 2000; i++) {
+    const x = i < 1000 ? -re() * 60 : -Math.floor(re() * 900_000) / 1000 / 60;
+    ctx.case('exp', `gen exp rng61 #${i}`, { x }, () => Math.exp(x));
+  }
 }

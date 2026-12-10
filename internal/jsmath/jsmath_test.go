@@ -43,6 +43,13 @@ func TestVectors(t *testing.T) {
 			testvec.Decode(t, out, &want)
 			testvec.Exact(t, "hypot", float64(want), Hypot(float64(i.A), float64(i.B)))
 		},
+		"exp": func(t *testing.T, in, out json.RawMessage) {
+			var i struct{ X testvec.Num }
+			var want testvec.Num
+			testvec.Decode(t, in, &i)
+			testvec.Decode(t, out, &want)
+			testvec.Exact(t, "exp", float64(want), Exp(float64(i.X)))
+		},
 	})
 }
 
