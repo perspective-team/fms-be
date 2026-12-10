@@ -10,6 +10,7 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/xlsx"
+	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
 // formatXLSX and formatCSV are the `format` values that ask for a file; any other value (or none) is the JSON preview.
@@ -39,7 +40,7 @@ func (in *ReportDetailInput) Resolve(_ huma.Context) []error {
 	if in.Type != typeP2H {
 		return []error{&huma.ErrorDetail{Message: `expected value to be one of "` + typeP2H + `"`, Value: in.Type}}
 	}
-	id, errs := parseID(in.ID)
+	id, errs := zodx.PositiveID(in.ID)
 	if errs != nil {
 		return errs
 	}

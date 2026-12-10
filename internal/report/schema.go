@@ -1,7 +1,6 @@
 package report
 
 import (
-	"math"
 	"regexp"
 	"slices"
 	"strconv"
@@ -12,6 +11,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/jsstr"
+	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
 // The DTO names are unique across the api on purpose: Huma names a schema after its Go type and panics on a clash.
@@ -463,10 +463,6 @@ var unitIDRe = regexp.MustCompile(`^[A-Z0-9]{1,10}(?:[ -][A-Z0-9]{1,8}){1,3}$`)
 const (
 	msgUnitID  = "Kode unit tidak valid"
 	maxNoteLen = 500
-	// maxSafeInt is Number.MAX_SAFE_INTEGER, the bound of zod's .int().
-	maxSafeInt = 1<<53 - 1
-	// missingNull is what zod reports as received for URLSearchParams.get of a missing key.
-	missingNull = "null"
 	// patternPrefix is Huma's text for a failed pattern; httpx renders it as zod's "String tidak valid: harus sesuai pola".
 	patternPrefix = "expected string to match pattern "
 )
@@ -491,7 +487,7 @@ func (in *UnitCyclesInput) Resolve(ctx huma.Context) []error {
 	v := u.Query()
 	switch {
 	case !v.Has("unit"):
-		return []error{&huma.ErrorDetail{Message: zodMissing(ctx, missingNull)}}
+		return []error{&huma.ErrorDetail{Message: zodx.InvalidType(zodx.TypeString, zodx.MissingQuery).Text(ctx.Context())}}
 	case !unitIDRe.MatchString(v.Get("unit")) && i18n.LocaleFrom(ctx.Context()) == i18n.LocaleEN:
 		// old bug kept: tr() ran when the schema was built, so the English text is not in the dictionary and the old
 		// zodMessage re-renders zod's own pattern text instead of "Invalid unit code"
@@ -500,15 +496,6 @@ func (in *UnitCyclesInput) Resolve(ctx huma.Context) []error {
 		return []error{&huma.ErrorDetail{Message: i18n.Tr(ctx.Context(), msgUnitID)}}
 	}
 	return in.PeriodQuery.Resolve(ctx)
-}
-
-// zodMissing is zod's own invalid_type text for a missing string, in the request language. English always says
-// undefined: the old zodMessage re-rendered the issue without its input (see httpx invalidType).
-func zodMissing(ctx huma.Context, received string) string {
-	if i18n.LocaleFrom(ctx.Context()) == i18n.LocaleEN {
-		return "Invalid input: expected string, received undefined"
-	}
-	return "Input tidak valid: diharapkan string, diterima " + received
 }
 
 // FuelHourlyInput is GET /api/fuel/units/{id}/hourly: the id is checked before the period (fuelHourlyController).
@@ -549,7 +536,7 @@ type OverspeedPatchInput struct {
 // shortcut: JS Number also reads "0x1A", "0b11", "0o7" and "Infinity", and "1e400" is Infinity there; the first four
 // are NaN here (a refused id either way) and 1e400 is refused as NaN too, with the same 400 but another detail text.
 func (in *OverspeedPatchInput) Resolve(_ huma.Context) []error {
-	id, errs := parseID(in.ID)
+	id, errs := zodx.PositiveID(in.ID)
 	if errs != nil {
 		return errs
 	}
@@ -571,30 +558,6 @@ func (in *OverspeedPatchInput) Resolve(_ huma.Context) []error {
 		}
 	}
 	return nil
-}
-
-// parseID is `z.coerce.number().int().positive()`: Number(raw), then a safe integer above 0. The messages are the Huma
-// words httpx renders as zod's text without a path.
-func parseID(raw string) (int64, []error) {
-	s := jsstr.Trim(raw)
-	n, err := strconv.ParseFloat(s, 64)
-	switch {
-	case s == "":
-		n, err = 0, nil
-	case err != nil || math.IsInf(n, 0) || strings.ContainsAny(s, "xXnN_"):
-		return 0, []error{&huma.ErrorDetail{Message: "invalid integer", Value: "not a number"}} // httpx: received NaN
-	}
-	switch {
-	case n != math.Trunc(n):
-		return 0, []error{&huma.ErrorDetail{Message: "invalid integer", Value: s}}
-	case n > maxSafeInt: // zod .int() is a safe-integer check, before .positive()
-		return 0, []error{&huma.ErrorDetail{Message: "expected number <= 9007199254740991"}}
-	case n < -maxSafeInt:
-		return 0, []error{&huma.ErrorDetail{Message: "expected number >= -9007199254740991"}}
-	case n <= 0:
-		return 0, []error{&huma.ErrorDetail{Message: "expected number > 0"}}
-	}
-	return int64(n), nil
 }
 
 // ---- outputs ----
