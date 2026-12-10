@@ -9,7 +9,6 @@ package material
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"math"
 	"regexp"
 	"slices"
@@ -21,6 +20,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
+	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
 // Wire values of the material enums (S:material.ts:7-15).
@@ -52,7 +52,6 @@ const (
 	sortMin     = 0
 	sortMax     = 999
 	modelIDMin  = 1
-	maxSafeInt  = 9007199254740991 // Number.MAX_SAFE_INTEGER, the bound of zod's .int()
 	keyPrefix   = "body"
 	keyDensity  = "densityTPerBcm"
 	typeObject  = "object"
@@ -134,85 +133,19 @@ func (p PatchInput) auditData() map[string]any {
 }
 
 // zod makes the issues of one request, in its language.
-type zod struct {
-	ctx context.Context
-	loc i18n.Locale
-}
+type zod struct{ ctx context.Context }
 
-func newZod(ctx context.Context) zod { return zod{ctx: ctx, loc: i18n.LocaleFrom(ctx)} }
+func newZod(ctx context.Context) zod { return zod{ctx: ctx} }
 
-// issue is one finished text. path is the zod path joined with dots, empty for the root.
-func (z zod) issue(path, id, en string) *huma.ErrorDetail {
-	loc := keyPrefix
-	if path != "" {
-		loc += "." + path
-	}
-	text := id
-	if z.loc == i18n.LocaleEN {
-		text = en
-	}
-	return &huma.ErrorDetail{Location: loc, Message: text}
-}
+// at is an issue at path (the zod path joined with dots, empty for the root) as the Huma error detail of the request.
+func (z zod) at(path string, i zodx.Issue) *huma.ErrorDetail { return i.Detail(z.ctx, keyPrefix, path) }
 
 // custom is an issue with a message of the schema (MATERIAL_MSG), translated by the catalogue.
-func (z zod) custom(path, msg string) *huma.ErrorDetail {
-	t := i18n.Tr(z.ctx, msg)
-	return z.issue(path, t, t)
-}
+func (z zod) custom(path, msg string) *huma.ErrorDetail { return z.at(path, zodx.Custom(z.ctx, msg)) }
 
-// received is zod's name of the JS type of a value; present is false for a missing key (undefined).
-func received(v any, present bool) string {
-	switch v.(type) {
-	case nil:
-		if !present {
-			return "undefined"
-		}
-		return "null"
-	case string:
-		return typeString
-	case bool:
-		return typeBoolean
-	case float64:
-		return typeNumber
-	case []any:
-		return typeArray
-	default:
-		return typeObject
-	}
-}
-
-// invalidType is zod's invalid_type. English always says "received undefined": the old zodMessage re-rendered the
-// issue without its input (see httpx invalidType).
+// invalidType is zod's invalid_type of a key of the body; present is false for a missing key.
 func (z zod) invalidType(path, expected string, v any, present bool) *huma.ErrorDetail {
-	return z.issue(path,
-		fmt.Sprintf("Input tidak valid: diharapkan %s, diterima %s", expected, received(v, present)),
-		fmt.Sprintf("Invalid input: expected %s, received undefined", expected))
-}
-
-// bound is too_small (small true) or too_big of an inclusive limit. origin string counts characters.
-func (z zod) bound(path string, small bool, origin, limit string) *huma.ErrorDetail {
-	idHead, enHead, op := "Terlalu besar", "Too big", "<="
-	if small {
-		idHead, enHead, op = "Terlalu kecil", "Too small", ">="
-	}
-	if origin == typeString {
-		return z.issue(path,
-			fmt.Sprintf("%s: diharapkan string memiliki %s%s karakter", idHead, op, limit),
-			fmt.Sprintf("%s: expected string to have %s%s characters", enHead, op, limit))
-	}
-	return z.issue(path,
-		fmt.Sprintf("%s: diharapkan %s menjadi %s%s", idHead, origin, op, limit),
-		fmt.Sprintf("%s: expected %s to be %s%s", enHead, origin, op, limit))
-}
-
-// invalidOption is zod's invalid_value of z.enum: the values are JSON quoted, joined with "|".
-func (z zod) invalidOption(path string, values []string) *huma.ErrorDetail {
-	quoted := make([]string, len(values))
-	for i, v := range values {
-		quoted[i] = strconv.Quote(v)
-	}
-	list := strings.Join(quoted, "|")
-	return z.issue(path, "Pilihan tidak valid: diharapkan salah satu dari "+list, "Invalid option: expected one of "+list)
+	return z.at(path, zodx.InvalidType(expected, zodx.Received(v, present)))
 }
 
 // badJSON is parseJson's 400 for a body that is not JSON (an empty body too).
@@ -239,8 +172,7 @@ func (z zod) codeParam(raw string) []error {
 	if codeRe.MatchString(raw) {
 		return nil
 	}
-	return []error{z.issue("",
-		"String tidak valid: harus sesuai pola /"+codePattern+"/", "Invalid string: must match pattern /"+codePattern+"/")}
+	return []error{z.at("", zodx.Pattern(codePattern))}
 }
 
 // codeBody is materialCodeSchema: trim, upper case, then the pattern with the schema's own message.
@@ -288,7 +220,7 @@ func (z zod) enum(m map[string]any, key string, values []string) (string, *huma.
 	if s, ok := m[key].(string); ok && slices.Contains(values, s) {
 		return s, nil
 	}
-	return "", z.invalidOption(key, values)
+	return "", z.at(key, zodx.Enum(values))
 }
 
 // density is z.number(msg).positive(msg).max(10, msg).nullable(): every failure shows msg. A missing key (create:
@@ -314,14 +246,14 @@ func (z zod) sort(m map[string]any) (int16, *huma.ErrorDetail) {
 		return 0, z.invalidType("sort", typeNumber, v, present)
 	case f != math.Trunc(f):
 		return 0, z.invalidType("sort", "int", v, true)
-	case f > maxSafeInt:
-		return 0, z.bound("sort", false, "int", strconv.FormatInt(maxSafeInt, 10))
-	case f < -maxSafeInt:
-		return 0, z.bound("sort", true, "int", strconv.FormatInt(-maxSafeInt, 10))
+	case f > zodx.MaxSafeInt:
+		return 0, z.at("sort", zodx.NumBound(zodx.TypeInt, "<=", strconv.FormatInt(zodx.MaxSafeInt, 10)))
+	case f < -zodx.MaxSafeInt:
+		return 0, z.at("sort", zodx.NumBound(zodx.TypeInt, ">=", strconv.FormatInt(-zodx.MaxSafeInt, 10)))
 	case f < sortMin:
-		return 0, z.bound("sort", true, typeNumber, strconv.Itoa(sortMin))
+		return 0, z.at("sort", zodx.NumBound(typeNumber, ">=", strconv.Itoa(sortMin)))
 	case f > sortMax:
-		return 0, z.bound("sort", false, typeNumber, strconv.Itoa(sortMax))
+		return 0, z.at("sort", zodx.NumBound(typeNumber, "<=", strconv.Itoa(sortMax)))
 	}
 	return int16(f), nil
 }
@@ -376,7 +308,7 @@ func (z zod) rowString(path string, row map[string]any) (string, *huma.ErrorDeta
 		return "", z.invalidType(path+".modelId", typeString, v, present)
 	}
 	if jsstr.CodePoints(s) < modelIDMin {
-		return "", z.bound(path+".modelId", true, typeString, strconv.Itoa(modelIDMin))
+		return "", z.at(path+".modelId", zodx.StrBound(false, modelIDMin))
 	}
 	return s, nil
 }

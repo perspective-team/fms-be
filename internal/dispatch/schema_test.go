@@ -63,20 +63,6 @@ func TestActivateUnitIDs(t *testing.T) {
 	}
 }
 
-// idSchema: `z.coerce.number().int().positive()` (the same rules as the tablet order accept).
-func TestParseID(t *testing.T) {
-	for in, want := range map[string]int64{"1": 1, " 42 ": 42, "1e3": 1000, "9007199254740991": 9007199254740991} {
-		if got, errs := parseID(in); errs != nil || got != want {
-			t.Errorf("parseID(%q) = %d, %v; want %d", in, got, errs, want)
-		}
-	}
-	for _, in := range []string{"", "0", "-1", "1.5", "abc", "Infinity", "0x1A", "9007199254740992"} {
-		if _, errs := parseID(in); len(errs) != 1 {
-			t.Errorf("parseID(%q) accepted", in)
-		}
-	}
-}
-
 // Every type this package publishes to Redis goes through jsjson (key order, null, -0 and time rules).
 func TestPublishedTypes(t *testing.T) {
 	for _, typ := range []reflect.Type{

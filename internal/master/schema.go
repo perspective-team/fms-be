@@ -12,7 +12,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"math"
 	"regexp"
@@ -25,6 +24,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
+	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
 // zod's names of the JS types.
@@ -39,71 +39,19 @@ const (
 )
 
 // zod makes the issues of one request, in its language.
-type zod struct {
-	ctx context.Context
-	loc i18n.Locale
-}
+type zod struct{ ctx context.Context }
 
-func newZod(ctx context.Context) zod { return zod{ctx: ctx, loc: i18n.LocaleFrom(ctx)} }
+func newZod(ctx context.Context) zod { return zod{ctx: ctx} }
 
-// issue is one finished text. path is the zod path, empty for the root.
-func (z zod) issue(path, id, en string) *huma.ErrorDetail {
-	loc := bodyPath
-	if path != "" {
-		loc += "." + path
-	}
-	text := id
-	if z.loc == i18n.LocaleEN {
-		text = en
-	}
-	return &huma.ErrorDetail{Location: loc, Message: text}
-}
+// at is an issue at path (the zod path, empty for the root) as the Huma error detail of the request.
+func (z zod) at(path string, i zodx.Issue) *huma.ErrorDetail { return i.Detail(z.ctx, bodyPath, path) }
 
 // custom is an issue with a message of the schema (MASTER_MSG), translated by the catalogue.
-func (z zod) custom(path, msg string) *huma.ErrorDetail {
-	t := i18n.Tr(z.ctx, msg)
-	return z.issue(path, t, t)
-}
+func (z zod) custom(path, msg string) *huma.ErrorDetail { return z.at(path, zodx.Custom(z.ctx, msg)) }
 
-// received is zod's name of the JS type of a value; present is false for a missing key (undefined).
-func received(v any, present bool) string {
-	switch v.(type) {
-	case nil:
-		if !present {
-			return "undefined"
-		}
-		return "null"
-	case string:
-		return typeString
-	case bool:
-		return typeBoolean
-	case float64:
-		return typeNumber
-	case []any:
-		return typeArray
-	default:
-		return typeObject
-	}
-}
-
-// invalidType is zod's invalid_type. English always says "received undefined": the old zodMessage re-rendered the
-// issue without its input (see httpx invalidType).
+// invalidType is zod's invalid_type of a key of the body; present is false for a missing key.
 func (z zod) invalidType(path, expected string, v any, present bool) *huma.ErrorDetail {
-	return z.issue(path,
-		fmt.Sprintf("Input tidak valid: diharapkan %s, diterima %s", expected, received(v, present)),
-		fmt.Sprintf("Invalid input: expected %s, received undefined", expected))
-}
-
-// stringBound is zod's too_small or too_big of a string length (limits are inclusive).
-func (z zod) stringBound(small bool, limit int) *huma.ErrorDetail {
-	idHead, enHead, op := "Terlalu besar", "Too big", "<="
-	if small {
-		idHead, enHead, op = "Terlalu kecil", "Too small", ">="
-	}
-	n := strconv.Itoa(limit)
-	return z.issue("",
-		fmt.Sprintf("%s: diharapkan string memiliki %s%s karakter", idHead, op, n),
-		fmt.Sprintf("%s: expected string to have %s%s characters", enHead, op, n))
+	return z.at(path, zodx.InvalidType(expected, zodx.Received(v, present)))
 }
 
 // badJSON is parseJson's 400 for a body that is not JSON (an empty body too).
@@ -150,12 +98,11 @@ func jsNumber(v any) any {
 func (z zod) keyParam(raw string) (string, []error) {
 	switch n := jsstr.CodePoints(raw); {
 	case !keyRe.MatchString(raw):
-		return "", []error{z.issue("",
-			"String tidak valid: harus sesuai pola /"+keyPattern+"/", "Invalid string: must match pattern /"+keyPattern+"/")}
+		return "", []error{z.at("", zodx.Pattern(keyPattern))}
 	case n < keyMin:
-		return "", []error{z.stringBound(true, keyMin)}
+		return "", []error{z.at("", zodx.StrBound(false, keyMin))}
 	case n > keyMax:
-		return "", []error{z.stringBound(false, keyMax)}
+		return "", []error{z.at("", zodx.StrBound(true, keyMax))}
 	}
 	// shortcut: strings.ToUpper is simple case mapping; JS toUpperCase also maps "ß" to "SS". The key is ASCII (the
 	// regex above), so it never matters here.
@@ -369,7 +316,7 @@ func (z zod) expectUpdatedAt(m map[string]any) (*string, *huma.ErrorDetail) {
 		return nil, z.invalidType(keyUpdated, typeString, v, true)
 	}
 	if !updatedAtRe.MatchString(s) {
-		return nil, z.issue(keyUpdated, "tanggal dan waktu format ISO tidak valid", "Invalid ISO datetime")
+		return nil, z.at(keyUpdated, zodx.Issue{ID: "tanggal dan waktu format ISO tidak valid", EN: "Invalid ISO datetime"})
 	}
 	return &s, nil
 }

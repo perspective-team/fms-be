@@ -20,6 +20,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/format"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/siteclock"
 )
@@ -86,7 +87,7 @@ func (s *AdminService) List(ctx context.Context) (MaterialsListDTO, error) {
 		if list == nil {
 			list = []MaterialPayloadDTO{}
 		}
-		slices.SortStableFunc(list, func(a, b MaterialPayloadDTO) int { return localeCompare(a.ModelID, b.ModelID) })
+		slices.SortStableFunc(list, func(a, b MaterialPayloadDTO) int { return jsstr.LocaleCompare(a.ModelID, b.ModelID) })
 		u, ok := usage[m.Code]
 		if !ok {
 			u = zeroUsage

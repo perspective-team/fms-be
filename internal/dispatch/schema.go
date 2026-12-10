@@ -7,7 +7,6 @@ package dispatch
 
 import (
 	"encoding/json"
-	"math"
 	"regexp"
 	"strconv"
 	"strings"
@@ -17,6 +16,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
 // UnitIDRe and FleetIDRe are unitIdSchema and fleetIdSchema (S:domain-enums.ts UNIT_ID_RE, `^F\d{1,3}$`); the other
@@ -44,72 +44,17 @@ const (
 const (
 	maxActivateUnits = 12
 	maxNoteLen       = 300
-	maxSafeInt       = 1<<53 - 1 // Number.MAX_SAFE_INTEGER
 	// orderKindEnum is ORDER_KINDS (mining.OrderKinds), also in the `enum` tag of CreateOrderBody.Kind.
 	orderKindEnum = "assign_fleet,go_to,follow_route,standby,resume,go_to_workshop,refuel,next_dump,next_load,load_now,dump_now"
-	missingKey    = "undefined"
-	missingQuery  = "null" // URLSearchParams.get of an absent key
 )
 
-// zodMissing is zod's own invalid_type text for a value that is not there, in the request language. English always says
-// undefined: the old zodMessage re-rendered the issue without its input (see httpx invalidType).
-func zodMissing(loc i18n.Locale, received string) string {
-	if loc == i18n.LocaleEN {
-		return "Invalid input: expected string, received undefined"
-	}
-	return "Input tidak valid: diharapkan string, diterima " + received
-}
-
-// stringRule is one zod `z.string().regex(re, msg)` check.
-type stringRule struct {
-	location string // Huma location; "" for a bare schema.parse (the old message then has no "(path)")
-	value    *string
-	missing  string // what zod reports as received when value is nil
-	re       *regexp.Regexp
-	msg      string
-}
-
-// firstIssue is zod's first issue over the rules in order, as one Huma error detail (nil when all pass). The message
-// is final (translated); httpx keeps a message it does not recognise.
-func firstIssue(ctx huma.Context, rules ...stringRule) []error {
-	for _, r := range rules {
-		var text string
-		switch {
-		case r.value == nil:
-			text = zodMissing(i18n.LocaleFrom(ctx.Context()), r.missing)
-		case !r.re.MatchString(*r.value):
-			text = i18n.Tr(ctx.Context(), r.msg)
-		default:
-			continue
-		}
-		return []error{&huma.ErrorDetail{Location: r.location, Message: text}}
-	}
-	return nil
-}
-
-// issue is one zod issue at a body path with a custom message, the text through the dictionary.
-func issue(ctx huma.Context, path, text string) []error {
-	return []error{&huma.ErrorDetail{Location: "body." + path, Message: i18n.Tr(ctx.Context(), text)}}
-}
-
-// refineIssue is issue for a refine: the old zodMessage re-rendered a custom issue whose message is not in the dictionary
-// with zod's English locale, which says "Invalid input".
+// refineIssue is zodx.BodyIssue for a refine: the old zodMessage re-rendered a custom issue whose message is not in the
+// dictionary with zod's English locale, which says "Invalid input".
 func refineIssue(ctx huma.Context, path, text string) []error {
 	if i18n.LocaleFrom(ctx.Context()) == i18n.LocaleEN && i18n.Tr(ctx.Context(), text) == text {
 		return []error{&huma.ErrorDetail{Location: "body." + path, Message: "Invalid input"}}
 	}
-	return issue(ctx, path, text)
-}
-
-// queryValue is URLSearchParams.get: nil when the key is absent.
-func queryValue(ctx huma.Context, key string) *string {
-	u := ctx.URL()
-	q := u.Query()
-	if !q.Has(key) {
-		return nil
-	}
-	v := q.Get(key)
-	return &v
+	return zodx.BodyIssue(ctx, path, text)
 }
 
 // CreateOrderInput is createOrderSchema after the parse (old CreateOrderInput): what CreateOrder, PrepareOrder and the
@@ -157,7 +102,7 @@ type CreateOrderRequest struct {
 // note after the trim, then the three refine messages (which zod runs only when the fields themselves passed).
 func (in *CreateOrderRequest) Resolve(ctx huma.Context) []error {
 	b := &in.Body
-	if errs := firstIssue(ctx, stringRule{"body.unitId", b.UnitID, missingKey, UnitIDRe, MsgUnitID}); errs != nil {
+	if errs := zodx.FirstIssue(ctx, zodx.StringRule{Location: "body.unitId", Value: b.UnitID, Missing: zodx.MissingKey, Re: UnitIDRe, Msg: MsgUnitID}); errs != nil {
 		return errs
 	}
 	if b.Kind == nil {
@@ -166,7 +111,7 @@ func (in *CreateOrderRequest) Resolve(ctx huma.Context) []error {
 		}}
 	}
 	if b.FleetID != nil && !FleetIDRe.MatchString(*b.FleetID) {
-		return issue(ctx, "fleetId", MsgFleetID)
+		return zodx.BodyIssue(ctx, "fleetId", MsgFleetID)
 	}
 	if b.Note != nil {
 		*b.Note = jsstr.Trim(*b.Note)
@@ -175,7 +120,7 @@ func (in *CreateOrderRequest) Resolve(ctx huma.Context) []error {
 		}
 	}
 	if b.DumpGeofenceID != nil && !geofenceIDRe.MatchString(*b.DumpGeofenceID) {
-		return issue(ctx, "dumpGeofenceId", msgGeofenceID)
+		return zodx.BodyIssue(ctx, "dumpGeofenceId", msgGeofenceID)
 	}
 	return in.refine(ctx)
 }
@@ -192,16 +137,16 @@ func (in *CreateOrderRequest) refine(ctx huma.Context) []error {
 		var keys map[string]json.RawMessage
 		if json.Unmarshal(in.RawBody, &keys) == nil {
 			if _, sent := keys["fleetId"]; !sent {
-				return issue(ctx, "fleetId", msgPickFleet)
+				return zodx.BodyIssue(ctx, "fleetId", msgPickFleet)
 			}
 		}
 	case "follow_route":
 		if b.RouteID == nil || *b.RouteID == "" {
-			return issue(ctx, "routeId", msgPickRoute)
+			return zodx.BodyIssue(ctx, "routeId", msgPickRoute)
 		}
 	case "go_to":
 		if (b.NodeID == nil || *b.NodeID == "") && (b.Lon == nil || b.Lat == nil) {
-			return issue(ctx, "nodeId", msgPickPoint)
+			return zodx.BodyIssue(ctx, "nodeId", msgPickPoint)
 		}
 	}
 	return nil
@@ -241,11 +186,11 @@ type PreviewInput struct {
 
 // Resolve checks the unit, then the fleet.
 func (in *PreviewInput) Resolve(ctx huma.Context) []error {
-	if errs := firstIssue(ctx, stringRule{"", queryValue(ctx, "unit"), missingQuery, UnitIDRe, MsgUnitID}); errs != nil {
+	if errs := zodx.FirstIssue(ctx, zodx.StringRule{Value: zodx.QueryValue(ctx, "unit"), Missing: zodx.MissingQuery, Re: UnitIDRe, Msg: MsgUnitID}); errs != nil {
 		return errs
 	}
-	if to := queryValue(ctx, "fleet"); to != nil && *to != "" {
-		if errs := firstIssue(ctx, stringRule{"", to, missingQuery, FleetIDRe, MsgFleetID}); errs != nil {
+	if to := zodx.QueryValue(ctx, "fleet"); to != nil && *to != "" {
+		if errs := zodx.FirstIssue(ctx, zodx.StringRule{Value: to, Missing: zodx.MissingQuery, Re: FleetIDRe, Msg: MsgFleetID}); errs != nil {
 			return errs
 		}
 		in.to = to
@@ -270,7 +215,7 @@ func (in *DecisionInput) SuggestionID() int64 { return in.id }
 // Resolve is `z.coerce.number().int().positive()`: Number(id), then the int and positive checks, in the Huma words
 // httpx renders as zod text without a path.
 func (in *DecisionInput) Resolve(_ huma.Context) []error {
-	id, errs := parseID(in.ID)
+	id, errs := zodx.PositiveID(in.ID)
 	in.id = id
 	return errs
 }
@@ -283,7 +228,7 @@ type CancelOrderInput struct {
 
 // Resolve parses the id.
 func (in *CancelOrderInput) Resolve(_ huma.Context) []error {
-	id, errs := parseID(in.ID)
+	id, errs := zodx.PositiveID(in.ID)
 	in.id = id
 	return errs
 }
@@ -295,31 +240,7 @@ type UnitAssignInput struct {
 
 // Resolve checks the unit code.
 func (in *UnitAssignInput) Resolve(ctx huma.Context) []error {
-	return firstIssue(ctx, stringRule{"", &in.UnitID, missingKey, UnitIDRe, MsgUnitID})
-}
-
-// parseID is idSchema (`z.coerce.number().int().positive()`).
-// shortcut: JS Number also reads hex ("0x1A") and "Infinity"; those are NaN here. Upgrade if a client sends them.
-func parseID(raw string) (int64, []error) {
-	s := jsstr.Trim(raw)
-	n, err := strconv.ParseFloat(s, 64)
-	switch {
-	case s == "":
-		n, err = 0, nil
-	case err != nil || math.IsInf(n, 0) || strings.ContainsAny(s, "xXnN_"):
-		return 0, []error{&huma.ErrorDetail{Message: "invalid integer", Value: "not a number"}} // httpx: received NaN
-	}
-	switch {
-	case n != math.Trunc(n):
-		return 0, []error{&huma.ErrorDetail{Message: "invalid integer", Value: s}}
-	case n > maxSafeInt: // zod .int() is a safe-integer check, before .positive()
-		return 0, []error{&huma.ErrorDetail{Message: "expected number <= 9007199254740991"}}
-	case n < -maxSafeInt:
-		return 0, []error{&huma.ErrorDetail{Message: "expected number >= -9007199254740991"}}
-	case n <= 0:
-		return 0, []error{&huma.ErrorDetail{Message: "expected number > 0"}}
-	}
-	return int64(n), nil
+	return zodx.FirstIssue(ctx, zodx.StringRule{Value: &in.UnitID, Missing: zodx.MissingKey, Re: UnitIDRe, Msg: MsgUnitID})
 }
 
 // FleetActionInput is POST /api/fleets/{id}/{action}. The body is optional and lenient: the old controller swallowed
@@ -341,7 +262,7 @@ func (in *FleetActionInput) UnitIDs() []string { return in.unitIDs }
 
 // Resolve is `fleetIdSchema.parse(id)` (a bare parse), then the lenient `activateFleetSchema` of `activate`.
 func (in *FleetActionInput) Resolve(ctx huma.Context) []error {
-	if errs := firstIssue(ctx, stringRule{"", &in.ID, missingKey, FleetIDRe, MsgFleetID}); errs != nil {
+	if errs := zodx.FirstIssue(ctx, zodx.StringRule{Value: &in.ID, Missing: zodx.MissingKey, Re: FleetIDRe, Msg: MsgFleetID}); errs != nil {
 		return errs
 	}
 	in.unitIDs = []string{}

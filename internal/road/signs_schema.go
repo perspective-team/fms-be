@@ -33,16 +33,6 @@ const (
 	signKeySignType = "signType"
 )
 
-// signRadix is the base of a 0x, 0o or 0b number literal (the letter, lower case).
-var signRadix = map[byte]int{'x': hexBase, 'o': octBase, 'b': binBase}
-
-// Bases of the number literals.
-const (
-	hexBase = 16
-	octBase = 8
-	binBase = 2
-)
-
 var (
 	signTypes       = []string{signSpeedLimit, "uphill", "downhill", "sharp_curve", "intersection", "stop", "equipment_area", "dust", "no_overtaking", signText}
 	signDirections  = []string{"forward", "reverse", signDirBoth}
@@ -88,9 +78,6 @@ const (
 	msgSignID         = "ID rambu tidak valid"
 	msgEPSG           = "Sistem koordinat tidak didukung"
 )
-
-// caseBit turns an ASCII letter to lower case.
-const caseBit = 0x20
 
 var signIDRe = regexp.MustCompile(`^RS-\d{4}$`)
 
@@ -523,34 +510,6 @@ func (z signZod) importItem(path string, raw any) (importItem, *huma.ErrorDetail
 	return it, nil
 }
 
-var (
-	signDecimalRe = regexp.MustCompile(`^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$`)
-	signRadixRe   = regexp.MustCompile(`^0[xXoObB][0-9a-fA-F]+$`)
-)
-
-// signJSNumber is Number(s) of a string: white space trimmed, "" is 0, Infinity, 0x 0o 0b literals, decimals; else NaN.
-func signJSNumber(s string) float64 {
-	s = jsstr.Trim(s)
-	switch {
-	case s == "":
-		return 0
-	case s == "Infinity" || s == "+Infinity":
-		return math.Inf(1)
-	case s == "-Infinity":
-		return math.Inf(-1)
-	case signRadixRe.MatchString(s):
-		n, err := strconv.ParseUint(s[2:], signRadix[s[1]|caseBit], 64)
-		if err != nil {
-			return math.NaN()
-		}
-		return float64(n)
-	case signDecimalRe.MatchString(s):
-		f, _ := strconv.ParseFloat(s, 64) // an overflow gives +-Inf, like JS
-		return f
-	}
-	return math.NaN()
-}
-
 // epsg is epsgSchema.parse(form.get('epsg') ?? undefined): z.coerce.number().int().refine(in the list).default(32750).
 // raw is nil when the field is missing; isFile says the field was a file part (Number(file) is NaN).
 func (z signZod) epsg(raw *string, isFile bool) (int, []error) {
@@ -559,7 +518,7 @@ func (z signZod) epsg(raw *string, isFile bool) (int, []error) {
 	}
 	f := math.NaN()
 	if !isFile {
-		f = signJSNumber(*raw)
+		f = jsstr.ToNumber(*raw)
 	}
 	switch {
 	case math.IsNaN(f):

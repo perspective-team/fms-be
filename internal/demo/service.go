@@ -22,13 +22,13 @@ import (
 	"github.com/perspective-team/fms-be/internal/geo"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/siteclock"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/unitops"
 	"github.com/perspective-team/fms-be/internal/weather"
-	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
 // simScenarios run in the simulator (a physical event on a unit): SIM_SCENARIOS of the old service.
@@ -153,7 +153,7 @@ func (s *Service) simSpeed(ctx context.Context) (float64, error) {
 	if err != nil && !errors.Is(err, redis.Nil) {
 		return 0, err
 	}
-	n := zodx.JSNumber(v) // Number(null) is 0 too
+	n := jsstr.ToNumber(v) // Number(null) is 0 too
 	if errors.Is(err, redis.Nil) || math.IsNaN(n) || math.IsInf(n, 0) || n <= 0 {
 		return 1, nil
 	}
