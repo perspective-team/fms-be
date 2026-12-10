@@ -89,6 +89,17 @@ func tabletSession(ctx context.Context, db dbgen.DBTX, hash []byte) (*dbgen.Auth
 	return &r, nil
 }
 
+// liveSession reports whether hash is a live token of kind (not revoked, not expired).
+func liveSession(ctx context.Context, db dbgen.DBTX, hash []byte, kind Kind) (bool, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	live, err := dbgen.New(db).AuthLiveSession(ctx, dbgen.AuthLiveSessionParams{TokenHash: hash, Kind: string(kind)})
+	if err != nil {
+		return false, fmt.Errorf("auth: baca sesi: %w", err)
+	}
+	return live, nil
+}
+
 // findUser is findUserById, nil when there is no such user.
 func findUser(ctx context.Context, db dbgen.DBTX, id string) (*dbgen.AuthFindUserRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)

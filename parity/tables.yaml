@@ -64,3 +64,9 @@ geofence:
 site_overlay:
   - column: created_at
     reason: filled by now() when a design is saved (POST /api/site/overlays), the database wall clock at the moment of the call
+# Task C4a (base maps)
+site_basemap:
+  - column: created_at
+    reason: filled by now() when an upload starts (POST /api/site/basemaps) or a setup_sql row is made, the database wall clock
+  - column: updated_at
+    reason: set to now() by every status or active change, the database wall clock at the moment of the call

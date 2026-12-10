@@ -587,4 +587,32 @@ export async function build(ctx: Ctx): Promise<void> {
   for (const text of texts) {
     ctx.case('limitFromText', `gen limitFromText ${JSON.stringify(text)}`, { text }, () => S.limitFromText(text));
   }
+
+  // ---------- site map (site-map.ts): the two helpers the api uses (upload part 1 check, MBTiles row)
+  // biome-ignore lint: dynamic module shapes
+  const M = (await ctx.domain('site-map.ts')) as any;
+  const heads: [string, number[]][] = [
+    ['pdf', [0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37]],
+    ['pdf exact 5 bytes', [0x25, 0x50, 0x44, 0x46, 0x2d]],
+    ['pdf short', [0x25, 0x50, 0x44, 0x46]],
+    ['pdf no dash', [0x25, 0x50, 0x44, 0x46, 0x20, 0x31, 0x2e, 0x37]],
+    ['tiff II classic', [0x49, 0x49, 0x2a, 0x00, 8, 0, 0, 0]],
+    ['tiff II big', [0x49, 0x49, 0x2b, 0x00, 8, 0, 0, 0]],
+    ['tiff MM classic', [0x4d, 0x4d, 0x00, 0x2a, 0, 0, 0, 8]],
+    ['tiff MM big', [0x4d, 0x4d, 0x00, 0x2b, 0, 0, 0, 8]],
+    ['tiff mixed order', [0x49, 0x4d, 0x2a, 0x00, 8, 0, 0, 0]],
+    ['zip', [0x50, 0x4b, 0x03, 0x04, 0x14, 0, 0, 0]],
+    ['png', [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+    ['empty', []],
+    ['zeros', [0, 0, 0, 0, 0, 0, 0, 0]],
+  ];
+  for (const [n, head] of heads) {
+    ctx.case('sniffMapFile', `gen sniffMapFile ${n}`, { head }, () => M.sniffMapFile(new Uint8Array(head)));
+  }
+  for (const z of [0, 1, 2, 14, 18, 20]) {
+    for (const y of new Set([0, 1, 2 ** z - 1, Math.floor(2 ** z / 3)])) {
+      ctx.case('tmsRow', `gen tmsRow z${z} y${y}`, { z, y }, () => M.tmsRow(z, y));
+    }
+  }
+  ctx.case('tmsRow', 'test tiles.test.ts z2 y0', { z: 2, y: 0 }, () => M.tmsRow(2, 0));
 }

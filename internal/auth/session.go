@@ -141,6 +141,16 @@ func (s *Store) SessionUserID(ctx context.Context, token string) (string, error)
 	return sessionUserID(ctx, s.pool, hash)
 }
 
+// Live reports whether token is a live session of kind, whatever the state of its user or operator_session (the map
+// tiles: old hasSession only unsealed the cookie). A malformed token is false without a DB read.
+func (s *Store) Live(ctx context.Context, kind Kind, token string) (bool, error) {
+	hash, ok := hashToken(token)
+	if !ok {
+		return false, nil
+	}
+	return liveSession(ctx, s.pool, hash, kind)
+}
+
 // SetCookie appends the session cookie the way iron-session's session.save() did through Next's cookie store:
 // same attributes, order and spelling (see TestCookieAttributesMatchIronSession for the sources).
 func (s *Store) SetCookie(h http.Header, kind Kind, token string) {

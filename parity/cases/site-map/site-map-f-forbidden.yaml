@@ -1,0 +1,19 @@
+# The safety role has no `site_editor`: 403 on every base map route, with an id, a part number or a body that would be a
+# 400, never the 400. The site map needs a login only.
+name: site-map-f-forbidden
+role: safety
+steps:
+  - { method: GET, path: /api/site/basemaps, expect_status: 403 }
+  - { method: POST, path: /api/site/basemaps, body: {}, expect_status: 403 }
+  - method: PUT
+    path: /api/site/basemaps/x/parts/abc
+    body_file: basemap-part-38.pdf
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 403
+  - { method: POST, path: /api/site/basemaps/x/complete, expect_status: 403 }
+  - { method: POST, path: /api/site/basemaps/x/activate, expect_status: 403 }
+  - { method: POST, path: /api/site/basemaps/x/deactivate, expect_status: 403 }
+  - { method: DELETE, path: /api/site/basemaps/x, expect_status: 403 }
+  - { method: GET, path: /api/site/map, expect_status: 200 }
+  - { method: GET, path: /api/map/tiles/BM-9001/2/1/0, expect_status: 200 }
+tables: [site_basemap, audit_log]

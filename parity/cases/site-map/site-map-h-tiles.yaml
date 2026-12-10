@@ -1,0 +1,19 @@
+# Tiles of the fixture parity/site-maps/tiles/BM-9001.mbtiles (z2 x1 TMS row 3, z14 x13500 TMS row 8200): XYZ rows are
+# flipped, a tile not in the file is an empty 204, a bad parameter or a missing file an empty 404. The route reads the
+# file only, never site_basemap.
+name: site-map-h-tiles
+role: dispatcher
+steps:
+  - { method: GET, path: /api/map/tiles/BM-9001/2/1/0, query: { v: "1764552600123" }, expect_status: 200 }
+  - { method: GET, path: /api/map/tiles/BM-9001/14/13500/8183, expect_status: 200 }
+  - { method: GET, path: /api/map/tiles/BM-9001/2/1/3, expect_status: 204 }
+  - { method: GET, path: /api/map/tiles/BM-9001/2/0/0, expect_status: 204 }
+  - { method: GET, path: /api/map/tiles/BM-9999/2/1/0, expect_status: 404 }
+  - { method: GET, path: /api/map/tiles/BM-9001/21/1/0, expect_status: 404 }
+  - { method: GET, path: /api/map/tiles/BM-9001/2/4/0, expect_status: 404 }
+  - { method: GET, path: /api/map/tiles/BM-9001/2/1/4, expect_status: 404 }
+  - { method: GET, path: /api/map/tiles/BM-9001/2/1/x, expect_status: 404 }
+  - { method: GET, path: /api/map/tiles/BM-9001/2/1/-1, expect_status: 404 }
+  - { method: GET, path: /api/map/tiles/BM-9001/02/1/0, expect_status: 200 }
+  - { method: GET, path: /api/map/tiles/BM-9001/12345678/1/0, expect_status: 404 }
+  - { method: GET, path: /api/map/tiles/bm-9001/2/1/0, expect_status: 404 }

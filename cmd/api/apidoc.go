@@ -75,6 +75,9 @@ var tabletDocs = map[string]opDoc{
 	"tablet-logout": {tokenOptional: true, desc: "Technical logout (not Shift end): closes the session of the token, if still open, " +
 		"without HM end, holds the unit and revokes the token. Always answers `loggedOut: true`, also without a " +
 		"session, so a retry is safe."},
+	"tablet-map": {session: true, desc: "The active base map (id, version, bounds, zoom range; null for the built-in " +
+		"map) and the visible design overlays. Tiles: GET /api/map/tiles/{id}/{z}/{x}/{y}?v=<version> with the fms_tablet " +
+		"cookie (no Bearer yet). Refetch after a `site_changed` event of kind basemap or overlay."},
 	"tablet-photo": {session: true, desc: "Photo of the session's operator (image bytes).", errs: []errDoc{
 		{apperr.CodeNotFound, whenPhoto},
 	}},

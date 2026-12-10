@@ -97,3 +97,6 @@
   json_path: $[*].data.ts
   rule: iso-time
   reason: the zone event of setGeofence carries new Date() of the old backend and time.Now of the new one (wall clock, not the pinned site clock)
+# Task C4a, intended difference without an entry (no case triggers it; the allow list cannot cover a status): a tile
+# request (GET /api/map/tiles/...) with the cookie of a revoked or logged-out session gets 401 in Go after the 30 s
+# cache, where the old route only unsealed the cookie and answered 200 for up to 13 h (D-P5-10). Test TestTileAuth.

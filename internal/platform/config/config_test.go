@@ -24,6 +24,7 @@ func TestLoadDefaults(t *testing.T) {
 		"HTTP_ADDR", "SITE_TZ", "LOG_LEVEL", "SHUTDOWN_TIMEOUT", "TELEMETRY_RETENTION_DAYS",
 		"TELEMETRY_SAVE_INTERVAL_S", "WORKER_CONSUMER", "WORKER_LOCK_RETRY", "COOKIE_SECURE", "TRUST_PROXY",
 		"DEMO_PANEL_ENABLED",
+		"SITE_MAPS_DIR",
 	} {
 		t.Setenv(k, "")
 	}
@@ -47,6 +48,7 @@ func TestLoadDefaults(t *testing.T) {
 		CookieSecure:           false,
 		TrustProxy:             false,
 		DemoPanelEnabled:       true, // A:server/env.ts:26 default('true')
+		SiteMapsDir:            "data/local/site-maps",
 	}
 	if got != want {
 		t.Errorf("Load() = %+v, want %+v", got, want)

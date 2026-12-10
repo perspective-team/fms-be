@@ -263,6 +263,48 @@
         ],
         "type": "object"
       },
+      "ActiveBasemapDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "bounds": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "maxZoom": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": "integer"
+          },
+          "minZoom": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": "integer"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "bounds",
+          "minZoom",
+          "maxZoom"
+        ],
+        "type": "object"
+      },
       "ActivityActorDTO": {
         "additionalProperties": true,
         "properties": {
@@ -1246,6 +1288,244 @@
           "now",
           "summary",
           "rows"
+        ],
+        "type": "object"
+      },
+      "BasemapCompleteOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BasemapQueuedDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "BasemapCreateOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BasemapUploadDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "BasemapDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "bounds": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "errorMessage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "maxZoom": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "minZoom": {
+            "format": "int32",
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "outsideSite": {
+            "type": "boolean"
+          },
+          "processedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sourceKind": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tilesBytes": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sourceName",
+          "sourceKind",
+          "status",
+          "errorCode",
+          "bounds",
+          "minZoom",
+          "maxZoom",
+          "tilesBytes",
+          "isActive",
+          "createdBy",
+          "createdAt",
+          "processedAt",
+          "errorMessage",
+          "outsideSite"
+        ],
+        "type": "object"
+      },
+      "BasemapIDDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "BasemapIDOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BasemapIDDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "BasemapListOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/BasemapDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "BasemapPartOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BasemapReceivedDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "BasemapQueuedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "type": "object"
+      },
+      "BasemapReceivedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "received": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "received"
+        ],
+        "type": "object"
+      },
+      "BasemapUploadDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "partSize": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "partsTotal": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "partSize",
+          "partsTotal"
         ],
         "type": "object"
       },
@@ -5724,6 +6004,10 @@
         ],
         "type": "object"
       },
+      "OverlayJSON": {
+        "additionalProperties": true,
+        "type": "object"
+      },
       "OverlayListOutputBody": {
         "additionalProperties": true,
         "properties": {
@@ -9932,6 +10216,60 @@
           "to_node",
           "source",
           "is_active"
+        ],
+        "type": "object"
+      },
+      "SiteMapDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "basemap": {
+            "$ref": "#/components/schemas/ActiveBasemapDTO"
+          },
+          "overlays": {
+            "items": {
+              "$ref": "#/components/schemas/SiteOverlayDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "basemap",
+          "overlays"
+        ],
+        "type": "object"
+      },
+      "SiteMapOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SiteMapDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "SiteOverlayDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OverlayJSON"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "data"
         ],
         "type": "object"
       },
@@ -16333,6 +16671,95 @@
         ]
       }
     },
+    "/api/map/tiles/{id}/{z}/{x}/{y}": {
+      "get": {
+        "operationId": "map-tile",
+        "parameters": [
+          {
+            "description": "Base map id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Base map id.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "z",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "x",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "y",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "contentMediaType": "application/octet-stream",
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "WebP tile"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "One WebP tile of a base map (control room or tablet cookie; empty 401, 404, 204)",
+        "tags": [
+          "site-map"
+        ]
+      }
+    },
     "/api/master/delay-codes": {
       "get": {
         "operationId": "master-delay-codes",
@@ -18949,6 +19376,461 @@
         ]
       }
     },
+    "/api/site/basemaps": {
+      "get": {
+        "operationId": "site-basemaps-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasemapListOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Base map versions, newest first (a ready map whose tile file is gone is marked failed)",
+        "tags": [
+          "site-map"
+        ]
+      },
+      "post": {
+        "description": "JSON body: name (1 to 80), fileName (1 to 255), bytes (whole number, up to 1 GiB), kind (pdf or tiff, optional: else from the file name). The answer says how many 8 MiB parts to send.",
+        "operationId": "site-basemaps-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasemapCreateOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Start a base map upload",
+        "tags": [
+          "site-map"
+        ]
+      }
+    },
+    "/api/site/basemaps/{id}": {
+      "delete": {
+        "operationId": "site-basemaps-delete",
+        "parameters": [
+          {
+            "description": "Base map id, BM- and at least 4 digits.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Base map id, BM- and at least 4 digits.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasemapIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a base map that is not active or converting",
+        "tags": [
+          "site-map"
+        ]
+      }
+    },
+    "/api/site/basemaps/{id}/activate": {
+      "post": {
+        "operationId": "site-basemaps-activate",
+        "parameters": [
+          {
+            "description": "Base map id, BM- and at least 4 digits.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Base map id, BM- and at least 4 digits.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasemapIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Use this base map on every map screen",
+        "tags": [
+          "site-map"
+        ]
+      }
+    },
+    "/api/site/basemaps/{id}/complete": {
+      "post": {
+        "operationId": "site-basemaps-complete",
+        "parameters": [
+          {
+            "description": "Base map id, BM- and at least 4 digits.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Base map id, BM- and at least 4 digits.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasemapCompleteOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Finish an upload and queue the conversion",
+        "tags": [
+          "site-map"
+        ]
+      }
+    },
+    "/api/site/basemaps/{id}/deactivate": {
+      "post": {
+        "operationId": "site-basemaps-deactivate",
+        "parameters": [
+          {
+            "description": "Base map id, BM- and at least 4 digits.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Base map id, BM- and at least 4 digits.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasemapIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Back to the built-in map",
+        "tags": [
+          "site-map"
+        ]
+      }
+    },
+    "/api/site/basemaps/{id}/parts/{n}": {
+      "put": {
+        "operationId": "site-basemaps-part",
+        "parameters": [
+          {
+            "description": "Base map id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Base map id.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part number, 1 to 128.",
+            "in": "path",
+            "name": "n",
+            "required": true,
+            "schema": {
+              "description": "Part number, 1 to 128.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasemapPartOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Send part n of an upload (raw bytes, at most 8 MiB; a resend replaces it)",
+        "tags": [
+          "site-map"
+        ]
+      }
+    },
     "/api/site/geofences": {
       "get": {
         "operationId": "site-geofences-list",
@@ -19266,6 +20148,64 @@
         "summary": "Rebuild the destination box of a work area from the road that enters it",
         "tags": [
           "geofences"
+        ]
+      }
+    },
+    "/api/site/map": {
+      "get": {
+        "operationId": "site-map",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteMapOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "The active base map and the visible design overlays (any login)",
+        "tags": [
+          "site-map"
         ]
       }
     },
@@ -21804,6 +22744,133 @@
           }
         ],
         "summary": "Technical logout: closes the session and holds the unit",
+        "tags": [
+          "tablet"
+        ]
+      }
+    },
+    "/api/tablet/map": {
+      "get": {
+        "description": "The active base map (id, version, bounds, zoom range; null for the built-in map) and the visible design overlays. Tiles: GET /api/map/tiles/{id}/{z}/{x}/{y}?v=<version> with the fms_tablet cookie (no Bearer yet). Refetch after a `site_changed` event of kind basemap or overlay.",
+        "operationId": "tablet-map",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteMapOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized. `error.code`:\n\n- `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error. `error.code`:\n\n- `INTERNAL`: unexpected server failure: retry later"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "tabletCookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The active base map and the visible design overlays for the tablet",
         "tags": [
           "tablet"
         ]
