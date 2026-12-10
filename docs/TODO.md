@@ -38,7 +38,7 @@ Sebelum PoC:
 
 Sisa kecil Fase 3, per paket (tidak memblokir gerbang):
 
-- [ ] `internal/sitectx/sitectx.go`, `internal/dispatch/worker.go` (dua tempat): bandingan teks hanya tepat untuk ASCII (komentar `shortcut:`); ganti ke `x/text/collate` kalau ada kode non-ASCII (`golang.org/x/text` sudah direct di `go.mod` sejak `internal/attendance`; `internal/material/localecompare.go` punya jalan pintas ASCII yang sama). Di dispatch juga: `passModels` mengabaikan `specs.passes` yang bukan objek, dan perbandingan `unitIds` dengan `.join()` koma (sama seperti TS, lihat QUESTIONS).
+- [ ] `jsstr.LocaleCompare` (dipakai `material` dan `sitectx`) dan `internal/dispatch/worker.go` (dua tempat): bandingan teks hanya tepat untuk ASCII (komentar `shortcut:`); ganti ke `x/text/collate` kalau ada kode non-ASCII (`golang.org/x/text` sudah direct di `go.mod` sejak `internal/attendance`). Di dispatch juga: `passModels` mengabaikan `specs.passes` yang bukan objek, dan perbandingan `unitIds` dengan `.join()` koma (sama seperti TS, lihat QUESTIONS).
 - [ ] `internal/sitectx`: `Each` tidak mengunjungi entri yang ditambah saat berjalan (Map JS mengunjunginya); spesifikasi model yang rusak membuat `Load` gagal (TS membawa objek mentah).
 - [ ] `internal/jsjson`: `check.go` mengimpor `testing` di file non-test; pindahkan `CheckType` ke subpaket `jsjson/jsjsontest`.
 - [ ] `internal/realtime`: `-0` pada id bilangan bulat jadi `0`; tidak ada batas ukuran input (tambah batas byte di pembaca stream kalau perlu); UTF-8 rusak dan surrogate tunggal jadi U+FFFD.
