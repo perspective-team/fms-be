@@ -1,0 +1,50 @@
+# Refusals reachable on the seeded geofences, none of them changes anything (each runs in a transaction that rolls
+# back). GF-DZ-T1 is the dumping area of active fleet F1, GF-LZ-01 its loading area (a site area with the box
+# GF-DS-LZ-01), GF-RZ-BLAST a restricted zone, ROM a node far from GF-DZ-T1, GF-NONE does not exist.
+name: geofences-guards
+role: dispatcher
+steps:
+  - { method: PATCH, path: /api/site/geofences/GF-DZ-T1, body: { isActive: false }, expect_status: 409 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { type: dumping }, expect_status: 409 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { materialCode: GONE }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-DZ-T1, body: { nodeId: ROM }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-RZ-BLAST, body: { nodeId: DP_T1 }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-RZ-BLAST, body: { loaderUnitId: EX-05 }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-DS-LZ-01, body: { materialCode: OB }, expect_status: 400 }
+  - method: PATCH
+    path: /api/site/geofences/GF-DS-LZ-01
+    body: { geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - { method: PATCH, path: /api/site/geofences/GF-NONE, body: { name: Baru }, expect_status: 404 }
+  - { method: DELETE, path: /api/site/geofences/GF-DS-LZ-01, expect_status: 409 }
+  - { method: DELETE, path: /api/site/geofences/GF-LZ-01, expect_status: 409 }
+  - { method: DELETE, path: /api/site/geofences/GF-NONE, expect_status: 404 }
+  - { method: POST, path: /api/site/geofences/GF-RZ-BLAST/destination, expect_status: 400 }
+  - { method: POST, path: /api/site/geofences/GF-NONE/destination, expect_status: 404 }
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Destination uji, type: destination, parentId: GF-RZ-BLAST, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Destination uji, type: destination, parentId: GF-LZ-01, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 409
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Area uji, type: loading, materialCode: GONE, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Area uji, type: restricted, loaderUnitId: EX-05, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  # A self-crossing ring (bowtie) fails ST_IsValid; the message stays Indonesian in English too (old localized() bug).
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Area uji, type: restricted, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.6475], [116.8125, -0.648], [116.812, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Area uji, type: restricted, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.6475], [116.8125, -0.648], [116.812, -0.6475], [116.812, -0.648]]] } }
+    headers: { Cookie: fms_lang=en }
+    expect_status: 400
+tables: [geofence, audit_log]

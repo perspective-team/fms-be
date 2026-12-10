@@ -1,0 +1,7 @@
+name: reports-stats-bad-period
+role: dispatcher
+# `to` before `from`
+method: GET
+path: /api/breakdowns/stats
+query: { period: custom, from: "2026-11-26", to: "2026-11-25" }
+expect_status: 400

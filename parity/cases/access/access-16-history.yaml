@@ -1,0 +1,9 @@
+# The history after the cases above: the real save of access-07 and access-08 (their rows get the same time here) and the
+# marker rows, newest first by id, with the names of whoever saved and the changes as jsonb stores them.
+name: access-16-history
+role: admin
+method: GET
+path: /api/access/history
+expect_status: 200
+setup_sql:
+  - "UPDATE audit_log SET ts = '2026-12-01T00:00:00Z' WHERE action = 'access_update'"

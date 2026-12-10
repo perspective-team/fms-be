@@ -1,0 +1,6 @@
+# The safety role has no `dispatch` access; no form is sent, so a 400 would show the form was read first.
+name: fleet-import-preview-forbidden
+role: safety
+method: POST
+path: /api/fleets/import/preview
+expect_status: 403

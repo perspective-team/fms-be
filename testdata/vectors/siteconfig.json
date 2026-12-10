@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "source": "perspective-fms dev@09a6923422758bbda8b7e15cc9343d47e8c354ec",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -341,7 +341,7 @@
             ],
             [
               "WASTE",
-              10892.5
+              22983.1
             ]
           ]
         }
@@ -598,50 +598,6 @@
           "status": "operating",
           "reason_code": null
         },
-        "DTH 1029": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "DTH 1031": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "DTH 1032": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "DTH 1033": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "DTH 1111": {
-          "status": "breakdown",
-          "reason_code": null
-        },
-        "DTH 1113": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "DTH 1115": {
-          "status": "breakdown",
-          "reason_code": null
-        },
-        "DTH 1116": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "DTH 1119": {
-          "status": "breakdown",
-          "reason_code": null
-        },
-        "DTH 1121": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "DTS 431": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
         "EXC 71": {
           "status": "standby",
           "reason_code": "S06"
@@ -885,682 +841,6 @@
         "EXC 3039": {
           "status": "operating",
           "reason_code": null
-        },
-        "BD 25": {
-          "status": "breakdown",
-          "reason_code": null
-        },
-        "BD 35": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "BD 38": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 40": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 41": {
-          "status": "breakdown",
-          "reason_code": null
-        },
-        "BD 45": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 46": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 47": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 52": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 53": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 55": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 56": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 57": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 60": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 61": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 62": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 65": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 5007": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "BD 5008": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "BD 5010": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "BD 5011": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "BD 5012": {
-          "status": "breakdown",
-          "reason_code": null
-        },
-        "BD 5016": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "MG 19": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "MG 26": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "MG 6008": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "MG 6009": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "MG 6011": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "WL 16": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "WL 17": {
-          "status": "breakdown",
-          "reason_code": null
-        },
-        "WL 19": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "VB 28": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "VB 7005": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "VB 7008": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "VB 7009": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "VB 7011": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "WT 16": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "WT 17": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "WT 19": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "WT 23": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "WT 27": {
-          "status": "breakdown",
-          "reason_code": null
-        },
-        "WT 32": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "FT 08": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "FT 09": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "FT 10": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "FT 11": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "FT 13": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "FT 15": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "FT 23": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "FT 277": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "FT 1090": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "MH 20": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "MH 23": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "MH 25": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "MH 28": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "MH 29": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "MH 30": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 1505": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 1512": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 1519": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 1529": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "LV 1530": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8006": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8009": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8085": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8086": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8096": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "LV 8097": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8098": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8099": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "LV 8100": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "LV 8105": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "LV 8132": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8133": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "LV 8142": {
-          "status": "breakdown",
-          "reason_code": null
-        },
-        "LV 8143": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "LV 8147": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8149": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8150": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "LV 8151": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "LV 8152": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8153": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "LV 8155": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8156": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8157": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV 8158": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "LV 8159": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "LV 8171": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV CPA 01": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LV SANY X97": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 15": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 16": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 31B": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 76": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 78": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 79": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 82": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 83": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 85": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 86": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 90": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 91": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 92": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 93": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 95": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 99": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 100": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 103": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 112": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 113": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 116": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 118": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 147": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 148": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 149": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 150": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 151": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 152": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 166": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 167": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 168": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 169": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TL 170": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 171": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 172": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 173": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 175": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TL 176": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "GN 19": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "GN 20": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "GN 28": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "GN 29": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "GN 33": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "GN 36": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "GN 37": {
-          "status": "breakdown",
-          "reason_code": null
-        },
-        "GN 55": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "GN 63": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "GN 65": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "GN 76": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "GN 87": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "GN 88": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "GN 100": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "COMPRESSOR 16": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "CT 03": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "CT 05": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "D 97": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "D 101": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "D 124": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "FB 001": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "FL 02": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LB 06": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LB M91": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "LB T004": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "ML 03": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "MO 76": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "ST 03": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "ST 11": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "ST 16": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "ST 19": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "ST 21": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TBR 17": {
-          "status": "operating",
-          "reason_code": null
-        },
-        "TH 02": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TS 11": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "TS 13": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "WF LIMBER": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "WF TOFU": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "WF WS TOFU": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "WP 01": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "WP 02": {
-          "status": "standby",
-          "reason_code": "S06"
         }
       }
     },
@@ -15576,7 +14856,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -15603,7 +14883,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ],
           [
             "OB",
@@ -15634,7 +14914,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ],
           [
             "LIM_2",
@@ -15665,7 +14945,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -15692,7 +14972,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -15720,7 +15000,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ],
           [
             "COAL",
@@ -15757,7 +15037,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ],
           [
             "ZZ",
@@ -15799,7 +15079,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ],
           [
             "NI_ORE",
@@ -15835,7 +15115,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ],
           [
             "OB",
@@ -15870,7 +15150,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -15897,7 +15177,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -15924,7 +15204,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ],
           [
             "OB",
@@ -15955,7 +15235,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -15982,7 +15262,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ],
           [
             "ABCDEFGHIJ",
@@ -16013,7 +15293,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16040,7 +15320,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16067,7 +15347,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16094,7 +15374,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16121,7 +15401,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16148,7 +15428,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16176,7 +15456,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16201,7 +15481,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16226,7 +15506,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16251,7 +15531,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16280,7 +15560,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16307,7 +15587,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ],
           [
             "NI_ORE",
@@ -16340,7 +15620,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16365,7 +15645,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16393,7 +15673,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16418,7 +15698,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16464,7 +15744,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16493,7 +15773,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16579,7 +15859,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16705,7 +15985,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16730,7 +16010,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16784,7 +16064,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16866,7 +16146,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -16895,7 +16175,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -17003,7 +16283,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }
@@ -17030,7 +16310,7 @@
           ],
           [
             "WASTE",
-            10892.5
+            22983.1
           ]
         ]
       }

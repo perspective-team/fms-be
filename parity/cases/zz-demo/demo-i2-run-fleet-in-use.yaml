@@ -1,0 +1,11 @@
+name: demo-i2-run-fleet-in-use
+# SCN-06 with EX-05 on another active fleet: F5 off and F4 given loader EX-05 here, so the run is 409 "EX-05 sudah
+# aktif"; demo-z-reset puts F4 and F5 back to the seed.
+role: dispatcher
+setup_sql:
+  - "UPDATE fleet SET is_active = false WHERE id = 'F5'"
+  - "UPDATE fleet SET loader_unit_id = 'EX-05' WHERE id = 'F4'"
+method: POST
+path: /api/demo/scenarios/SCN-06/run
+expect_status: 409
+tables: [fleet, dispatch_order]

@@ -1,0 +1,8 @@
+name: dispatch-order-create-conflict-same-fleet
+role: dispatcher
+# DT-101 is in F1 in the seed: 409, nothing saved or published
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-101, kind: assign_fleet, fleetId: F1 }
+expect_status: 409
+tables: [dispatch_order]

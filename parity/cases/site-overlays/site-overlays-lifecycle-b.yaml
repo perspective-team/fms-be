@@ -1,0 +1,12 @@
+# OV-0001 of site-overlays-lifecycle-a-create listed, hidden, shown and deleted: the table ends empty again.
+name: site-overlays-lifecycle-b
+role: dispatcher
+steps:
+  - { method: GET, path: /api/site/overlays, expect_status: 200 }
+  - { method: PATCH, path: /api/site/overlays/OV-0001, body: { isVisible: false }, expect_status: 200 }
+  - { method: GET, path: /api/site/overlays, expect_status: 200 }
+  - { method: PATCH, path: /api/site/overlays/OV-0001, body: { isVisible: true }, expect_status: 200 }
+  - { method: DELETE, path: /api/site/overlays/OV-0001, expect_status: 200 }
+  - { method: DELETE, path: /api/site/overlays/OV-0001, expect_status: 404 }
+  - { method: GET, path: /api/site/overlays, expect_status: 200 }
+tables: [site_overlay, audit_log]

@@ -1,0 +1,7 @@
+# 403 comes before the id and the body are read: r1 would be a 400
+name: routes-send-forbidden
+role: safety
+method: POST
+path: /api/site/routes/r1/send
+body: {}
+expect_status: 403

@@ -1,0 +1,12 @@
+# An existing fleet whose dumping area changes: the route is calculated again (routeChanged true).
+name: fleets-preview-existing-moved
+role: dispatcher
+method: POST
+path: /api/fleets/preview
+body:
+  loaderUnitId: EX-02
+  materialCode: OB
+  dumpGeofenceId: GF-DZ-T2
+  truckIds: [DT-201]
+  fleetId: F2
+expect_status: 200

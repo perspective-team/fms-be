@@ -1,0 +1,6 @@
+name: reports-overview-custom-too-long
+role: dispatcher
+method: GET
+path: /api/reports/overview
+query: { period: custom, from: "2026-01-01", to: "2026-06-01" }
+expect_status: 400

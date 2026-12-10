@@ -1,0 +1,6 @@
+name: dispatch-order-create-bad-body-not-object
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+body: [1, 2]
+expect_status: 400

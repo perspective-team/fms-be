@@ -1,0 +1,5 @@
+name: dispatch-assign-cancel-no-session
+role: none
+method: POST
+path: /api/dispatch/orders/990001/cancel
+expect_status: 401

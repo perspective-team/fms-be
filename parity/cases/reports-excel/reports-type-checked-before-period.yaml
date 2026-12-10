@@ -1,0 +1,7 @@
+name: reports-type-checked-before-period
+role: dispatcher
+# the type is parsed before the period: the unknown type is reported, not the bad period
+method: GET
+path: /api/reports/bogus
+query: { period: bogus }
+expect_status: 400

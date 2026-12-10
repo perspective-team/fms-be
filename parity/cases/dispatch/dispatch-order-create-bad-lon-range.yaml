@@ -1,0 +1,6 @@
+name: dispatch-order-create-bad-lon-range
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-214, kind: go_to, lon: 117.5, lat: -0.62 }
+expect_status: 400

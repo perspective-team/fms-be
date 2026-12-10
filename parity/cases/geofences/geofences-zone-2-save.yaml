@@ -1,0 +1,8 @@
+# GF-RZ-01 (geofences-zone-1) renamed, switched off and drawn as a circle (props.shape).
+name: geofences-zone-2-save
+role: dispatcher
+method: PATCH
+path: /api/site/geofences/GF-RZ-01
+body: { name: Zona uji 2, isActive: false, shape: { kind: circle, center: [116.81225, -0.64775], radiusM: 30 } }
+expect_status: 200
+tables: [geofence, audit_log]

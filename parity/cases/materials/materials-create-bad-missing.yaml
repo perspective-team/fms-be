@@ -1,0 +1,6 @@
+name: materials-create-bad-missing
+role: admin
+method: POST
+path: /api/materials
+body: {}
+expect_status: 400

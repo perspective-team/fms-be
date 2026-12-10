@@ -1,0 +1,12 @@
+name: demo-f-weather
+# cmd:sim weather, then evt:ops weather_changed
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/demo/weather
+    body: { condition: kabut }
+    expect_status: 200
+  - method: POST
+    path: /api/demo/weather
+    body: { condition: cerah }
+    expect_status: 200

@@ -1,0 +1,6 @@
+name: fleets-update-not-found
+role: dispatcher
+method: PATCH
+path: /api/fleets/F99
+body: { name: Fleet Uji }
+expect_status: 404

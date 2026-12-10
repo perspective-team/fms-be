@@ -1,0 +1,39 @@
+# The version is right (the marker row), so each save reaches the checks of validateAccessSave: no menu, a locked key, a
+# home page that is not checked, a role with full access, a role sent twice, and two problems at once (their texts are
+# joined). 400 ACCESS_INVALID, nothing written. The last step is the same as the first in English.
+name: access-11-save-invalid
+role: admin
+steps:
+  - method: PUT
+    path: /api/access
+    body: { version: 990004, roles: [{ id: safety, keys: [], homeKey: live }] }
+    expect_status: 400
+  - method: PUT
+    path: /api/access
+    body: { version: 990004, roles: [{ id: safety, keys: [live, access], homeKey: live }] }
+    expect_status: 400
+  - method: PUT
+    path: /api/access
+    body: { version: 990004, roles: [{ id: manager, keys: [live, fuel], homeKey: cameras }] }
+    expect_status: 400
+  - method: PUT
+    path: /api/access
+    body: { version: 990004, roles: [{ id: developer, keys: [live], homeKey: live }] }
+    expect_status: 400
+  - method: PUT
+    path: /api/access
+    body: { version: 990004, roles: [{ id: safety, keys: [live], homeKey: live }, { id: safety, keys: [live], homeKey: live }] }
+    expect_status: 400
+  - method: PUT
+    path: /api/access
+    body: { version: 990004, roles: [{ id: safety, keys: [], homeKey: live }, { id: manager, keys: [live], homeKey: fuel }] }
+    expect_status: 400
+  - method: PUT
+    path: /api/access
+    headers: { Cookie: "fms_lang=en" }
+    body: { version: 990004, roles: [{ id: safety, keys: [live, access], homeKey: live }] }
+    expect_status: 400
+setup_sql:
+  - "INSERT INTO audit_log (id, ts, actor, action, entity, entity_id, data) OVERRIDING SYSTEM VALUE VALUES (990004, '2026-12-01T00:00:00Z', 'admin', 'access_update', 'role', 'safety', '{\"changes\": []}')"
+tables: [role_access, role, audit_log]
+redis_keys: ["access:version"]

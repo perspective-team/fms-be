@@ -1,0 +1,7 @@
+# The maintenance role has `units` but not `safety`: 403 before the bad unit and period are read.
+name: units-safety-forbidden
+role: maintenance
+method: GET
+path: /api/units/dt-101/safety
+query: { period: bogus }
+expect_status: 403

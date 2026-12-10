@@ -19,11 +19,27 @@ type Error struct {
 	Code    Code
 	Message string
 	Err     error
+	// Extra holds extra keys of the error object, written in order before code and message like the old
+	// `{ ...extra, code, message }` (A:server/http.ts fail), e.g. PARTS_MISSING "missing", OUT_OF_REGION "suggestedEpsg".
+	Extra []Field
+}
+
+// Field is one extra key of the error object. Value is encoded with encoding/json (no HTML escaping), so keep it
+// to ints, strings, slices of them, or a nil pointer for null.
+type Field struct {
+	Key   string
+	Value any
 }
 
 // New builds an Error. err may be nil.
 func New(code Code, message string, err error) *Error {
 	return &Error{Code: code, Message: message, Err: err}
+}
+
+// With appends an extra field and returns e, e.g. apperr.New(CodePartsMissing, msg, nil).With("missing", []int{2, 3}).
+func (e *Error) With(key string, value any) *Error {
+	e.Extra = append(e.Extra, Field{Key: key, Value: value})
+	return e
 }
 
 func (e *Error) Error() string { return e.Message }
@@ -44,12 +60,37 @@ type body struct {
 func (e *Error) MarshalJSON() ([]byte, error) {
 	// encoding/json directly: depguard keeps apperr a leaf (i18n only), so not jsjson. shortcut: U+2028/U+2029
 	// stay escaped (JSON.stringify writes them raw); no message has them.
+	if len(e.Extra) == 0 {
+		return encode(struct {
+			Error body `json:"error"`
+		}{body{e.Code, e.Message}})
+	}
+	// {"error":{<extra...>,"code":..,"message":..}}: the body object without its "{" follows the extras
+	out := []byte(`{"error":{`)
+	for _, f := range e.Extra {
+		k, err := encode(f.Key)
+		if err != nil {
+			return nil, err
+		}
+		v, err := encode(f.Value)
+		if err != nil {
+			return nil, err
+		}
+		out = append(append(append(append(out, k...), ':'), v...), ',')
+	}
+	b, err := encode(body{e.Code, e.Message})
+	if err != nil {
+		return nil, err
+	}
+	return append(append(out, b[1:]...), '}'), nil
+}
+
+// encode is json.Marshal without HTML escaping and without the encoder's trailing newline.
+func encode(v any) ([]byte, error) {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
-	if err := enc.Encode(struct {
-		Error body `json:"error"`
-	}{body{e.Code, e.Message}}); err != nil {
+	if err := enc.Encode(v); err != nil {
 		return nil, err
 	}
 	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil

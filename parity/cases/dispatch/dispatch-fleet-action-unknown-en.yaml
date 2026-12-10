@@ -1,0 +1,7 @@
+name: dispatch-fleet-action-unknown-en
+role: dispatcher
+method: POST
+path: /api/fleets/F5/foo
+headers:
+  Cookie: fms_lang=en
+expect_status: 404

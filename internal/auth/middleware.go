@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"slices"
 
 	"github.com/danielgtaylor/huma/v2"
 
@@ -66,6 +67,22 @@ func RequireAccess(s *Store, keys ...string) func(huma.Context, func(huma.Contex
 			return
 		}
 		if len(keys) > 0 && !hasAny(m, u.Role, keys) {
+			writeErr(ctx, apperr.Forbidden(ctx.Context()))
+			return
+		}
+		next(huma.WithValue(ctx, userKey{}, u))
+	}
+}
+
+// RequireRole is a role check that is not a menu key (the old requireDeveloper of the site profile): 401 without a
+// valid session, then 403 unless the user's role is one of roles, whatever the access map says (admin is refused too).
+func RequireRole(s *Store, roles ...string) func(huma.Context, func(huma.Context)) {
+	return func(ctx huma.Context, next func(huma.Context)) {
+		u, ok := requireUser(ctx, s)
+		if !ok {
+			return
+		}
+		if !slices.Contains(roles, u.Role) {
 			writeErr(ctx, apperr.Forbidden(ctx.Context()))
 			return
 		}

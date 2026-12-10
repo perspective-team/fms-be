@@ -1,0 +1,5 @@
+name: attendance-export-no-session
+role: none
+method: GET
+path: /api/attendance/export
+expect_status: 401

@@ -1,0 +1,9 @@
+name: road-signs-import-row-no-text
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import
+body:
+  items:
+    - { kind: sign, block: PAPAN, signType: text, label: "   ", lon: 116.8579233, lat: -0.6276586 }
+expect_status: 400
+tables: [road_point, audit_log]

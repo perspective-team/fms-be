@@ -1,0 +1,9 @@
+# 50N reads the 50S northings near the pole: OUT_OF_REGION, with the zone that fits in the error body
+# ({ suggestedEpsg, code, message }).
+name: site-overlays-preview-wrong-zone
+role: dispatcher
+method: POST
+path: /api/site/overlays/preview
+headers: { Content-Type: "multipart/form-data; boundary=parityb" }
+body_file: overlay-form-epsg-32650.multipart
+expect_status: 400

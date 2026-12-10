@@ -1,0 +1,64 @@
+# listAlertsQuery: the first zod issue, in schema order (status, type, severity, unit, hours, limit).
+name: alerts-12-list-invalid
+role: dispatcher
+steps:
+  - method: GET
+    path: /api/alerts
+    query: { status: bogus }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { status: "open,bogus" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { type: bogus }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { severity: bogus }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { unit: "" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { unit: "dt-101" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { hours: "0" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { hours: "745" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { hours: abc }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { hours: "1.5" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { hours: "" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { hours: "1e400" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { limit: "501" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { limit: "" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { hours: "0", status: bogus }
+    expect_status: 400

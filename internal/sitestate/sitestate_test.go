@@ -118,6 +118,25 @@ func TestSiteStateFallbackAfter30s(t *testing.T) {
 	}
 }
 
+// invalidateShiftSchedule: after a save the next request reloads at once, also without Redis (no version to compare).
+func TestInvalidateScheduleReloadsWithoutRedis(t *testing.T) {
+	pool := migratetest.Migrated(t)
+	p, clk := newTestProvider(pool, closedRedis())
+
+	if got := current(t, p).Calendar.Schedule[0].DSStart; got != "06:00" {
+		t.Fatalf("DSStart = %s", got)
+	}
+	setDSStart(t, pool, "07:00", "19:00")
+	clk.add(time.Second)
+	if got := current(t, p).Calendar.Schedule[0].DSStart; got != "06:00" {
+		t.Fatalf("before invalidate DSStart = %s, want the cached 06:00", got)
+	}
+	p.InvalidateSchedule()
+	if got := current(t, p).Calendar.Schedule[0].DSStart; got != "07:00" {
+		t.Fatalf("after invalidate DSStart = %s, want the reloaded 07:00", got)
+	}
+}
+
 func TestSiteStateVersionReadGivesUpAfter300ms(t *testing.T) {
 	pool := migratetest.Migrated(t)
 	rdb := redis.NewClient(&redis.Options{Addr: stalledServer(t)})

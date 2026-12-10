@@ -1,0 +1,10 @@
+# The row messages in English.
+name: fleet-import-preview-rows-en
+role: dispatcher
+method: POST
+path: /api/fleets/import/preview
+headers:
+  Cookie: fms_lang=en
+multipart:
+  file: fleet-import-rows.xlsx
+expect_status: 200

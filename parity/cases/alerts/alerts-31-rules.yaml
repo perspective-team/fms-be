@@ -1,0 +1,98 @@
+# The rules of act: a repeated resolve or dismiss gets the same answer and writes nothing; ack, assign and the dismiss or
+# resolve of a finished alert are 409; a note is still welcome on a finished one; an empty note or assignee is 400; an
+# unknown action is 404 after the id check; an alert aimed at another role is 404. Texts in both languages.
+name: alerts-31-rules
+role: dispatcher
+setup_sql:
+  - "DELETE FROM alert WHERE id >= 910000"
+  - "INSERT INTO alert (id, type, severity, unit_id, title, target_roles, created_at) OVERRIDING SYSTEM VALUE VALUES (910021, 'overspeed', 'warning', 'LV-01', 'Overspeed LV-01', '{dispatcher,safety}', '2026-12-03T00:30:00Z'), (910022, 'idle', 'info', 'LV-01', 'Idle LV-01', '{dispatcher}', '2026-12-03T00:31:00Z'), (910023, 'idle', 'info', 'LV-01', 'Idle LV-01', '{dispatcher}', '2026-12-03T00:32:00Z'), (910025, 'system', 'info', NULL, 'Hanya safety', '{safety}', '2026-12-03T00:33:00Z')"
+  - "INSERT INTO alert_activity (alert_id, ts, actor, action) SELECT id, created_at, 'system', 'created' FROM alert WHERE id >= 910021 AND id <= 910025"
+steps:
+  - method: POST
+    path: /api/alerts/910021/resolve
+    body: { note: "ok" }
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910021/resolve
+    body: { note: "lain" }
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910021/ack
+    expect_status: 409
+  - method: POST
+    path: /api/alerts/910021/assign
+    body: { assignee: "LV-05" }
+    expect_status: 409
+  - method: POST
+    path: /api/alerts/910021/dismiss
+    expect_status: 409
+  - method: POST
+    path: /api/alerts/910021/ack
+    headers: { Cookie: fms_lang=en }
+    expect_status: 409
+  - method: POST
+    path: /api/alerts/910021/note
+    body: { note: "nanti" }
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910022/dismiss
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910022/dismiss
+    expect_status: 200
+  - method: POST
+    path: /api/alerts/910022/resolve
+    expect_status: 409
+  - method: POST
+    path: /api/alerts/910023/note
+    expect_status: 400
+  - method: POST
+    path: /api/alerts/910023/note
+    body: { note: "   " }
+    expect_status: 400
+  - method: POST
+    path: /api/alerts/910023/note
+    headers: { Cookie: fms_lang=en }
+    body: { note: "" }
+    expect_status: 400
+  - method: POST
+    path: /api/alerts/910023/assign
+    body: { note: "x" }
+    expect_status: 400
+  - method: POST
+    path: /api/alerts/910023/assign
+    headers: { Cookie: fms_lang=en }
+    body: { assignee: "  " }
+    expect_status: 400
+  - method: POST
+    path: /api/alerts/910023/close
+    body: {}
+    expect_status: 404
+  - method: POST
+    path: /api/alerts/910023/ACK
+    expect_status: 404
+  - method: POST
+    path: /api/alerts/910023/close
+    headers: { Cookie: fms_lang=en }
+    expect_status: 404
+  - method: POST
+    path: /api/alerts/abc/close
+    expect_status: 400
+  - method: POST
+    path: /api/alerts/0/ack
+    expect_status: 400
+  - method: POST
+    path: /api/alerts/1.5/ack
+    headers: { Cookie: fms_lang=en }
+    expect_status: 400
+  - method: POST
+    path: /api/alerts/999999999/ack
+    expect_status: 404
+  - method: POST
+    path: /api/alerts/910025/ack
+    expect_status: 404
+  - method: POST
+    path: /api/alerts/910025/note
+    body: { note: "x" }
+    expect_status: 404
+tables: [alert, alert_activity, audit_log]

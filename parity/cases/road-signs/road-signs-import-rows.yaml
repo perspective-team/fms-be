@@ -1,0 +1,31 @@
+# The ok rows of the preview of dxf-near-site.dxf (10 signs and 2 STA points), saved, then saved again: the second
+# answer has the same ids and adds nothing. The batch name is the wall clock of each backend (allow.yaml). The setup
+# clears signs and DXF points, so ids start at RS-0001 and STA-0001 on both sides; road-signs-zz-cleanup removes what
+# this case leaves.
+name: road-signs-import-rows
+role: dispatcher
+setup_sql:
+  - "DELETE FROM road_point WHERE source = 'dxf'"
+steps:
+  - method: POST
+    path: /api/site/road-signs/import
+    body: &rows
+      items:
+        - { kind: sign, block: RAMBU_BATAS_KECEPATAN, signType: speed_limit, speedLimitKmh: 30, lon: 116.8579233, lat: -0.6276586 }
+        - { kind: sign, block: RAMBU_BATAS_KECEPATAN, signType: speed_limit, speedLimitKmh: 20, lon: 116.8491168, lat: -0.6136352 }
+        - { kind: sign, block: RAMBU_TIKUNGAN, signType: sharp_curve, lon: 116.8526294, lat: -0.6250665 }
+        - { kind: sign, block: RAMBU_TANJAKAN, signType: uphill, lon: 116.8541161, lat: -0.6153253 }
+        - { kind: sign, block: RAMBU_TURUNAN, signType: downhill, lon: 116.8492569, lat: -0.6244457 }
+        - { kind: sign, block: RAMBU_SIMPANG, signType: intersection, lon: 116.8516532, lat: -0.6166768 }
+        - { kind: sign, block: RAMBU_STOP, signType: stop, lon: 116.8392859, lat: -0.6129625 }
+        - { kind: sign, block: RAMBU_DEBU, signType: dust, lon: 116.8582, lat: -0.6307865 }
+        - { kind: sign, block: RAMBU_ALAT_BERAT, signType: equipment_area, lon: 116.8316746, lat: -0.6075277 }
+        - { kind: sign, block: RAMBU_DILARANG_MENYALIP, signType: no_overtaking, lon: 116.8417041, lat: -0.6140204 }
+        - { kind: sta, block: null, label: STA PATOK A, lon: 116.8626688, lat: -0.6290723 }
+        - { kind: sta, block: null, label: STA PATOK B, lon: 116.8586541, lat: -0.6337655 }
+    expect_status: 201
+  - method: POST
+    path: /api/site/road-signs/import
+    body: *rows
+    expect_status: 201
+tables: [road_point, audit_log]

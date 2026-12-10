@@ -18,7 +18,24 @@ export async function build(ctx: Ctx): Promise<void> {
   const add = (f: string, name: string, input: unknown, thunk: () => unknown): void =>
     ctx.case(f, `${f}: ${name}`, input, thunk);
 
-  add('constants', 'gen', {}, () => ({ ASSIGNMENT_KINDS: kinds.ASSIGNMENT_KINDS, ORDER_KINDS: enums.ORDER_KINDS }));
+  add('constants', 'gen', {}, () => ({
+    ASSIGNMENT_KINDS: kinds.ASSIGNMENT_KINDS,
+    ORDER_KINDS: enums.ORDER_KINDS,
+    UNIT_ASSIGN_KINDS: enums.UNIT_ASSIGN_KINDS,
+  }));
+
+  // D:unit-assign.ts: every order kind plus junk, both loads ("test" = a line of unit-assign.test.ts)
+  const ua = await ctx.domain('unit-assign.ts');
+  const tested = new Set(['next_dump', 'next_load', 'load_now', 'dump_now', 'assign_fleet']);
+  for (const kind of [...(enums.ORDER_KINDS as string[]), 'bogus', '', 'NEXT_DUMP']) {
+    const tag = tested.has(kind) ? 'test' : 'gen';
+    for (const loaded of [true, false]) {
+      add('assignBlocked', `${tag} ${kind || 'kosong'} ${loaded}`, { kind, loaded }, () => fn(ua, 'assignBlocked')(kind, loaded));
+    }
+    add('isDeferredOrder', `${tag} ${kind || 'kosong'}`, { kind }, () => fn(ua, 'isDeferredOrder')(kind));
+    add('isDumpAssign', `${tag} ${kind || 'kosong'}`, { kind }, () => fn(ua, 'isDumpAssign')(kind));
+    add('deferredTrigger', `${tag} ${kind || 'kosong'}`, { kind }, () => fn(ua, 'deferredTrigger')(kind));
+  }
 
   // supportTaskLabel: role is `support:<task>` or anything else (null = no role)
   const roles: (string | null)[] = [
@@ -88,6 +105,10 @@ export async function build(ctx: Ctx): Promise<void> {
   add('statusOnAck', 'test standby tanpa alasan', { kind: 'standby', fleetId: null }, () =>
     fn(asg, 'statusOnAck')('standby', { fleetId: null }),
   );
+  // unit-assign.test.ts: load_now is a fleet move, the other Assign kinds keep the status
+  for (const [kind, fleetId] of [['load_now', 'F2'], ['next_load', 'F2'], ['next_dump', 'F1'], ['dump_now', 'F1']]) {
+    add('statusOnAck', `test ${kind} ${fleetId}`, { kind, fleetId }, () => fn(asg, 'statusOnAck')(kind, { fleetId }));
+  }
 
   // assignmentAcknowledged: instants as ISO strings, compared at millisecond precision
   const login = '2026-11-07T00:00:00.000Z';

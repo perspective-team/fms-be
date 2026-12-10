@@ -1,0 +1,9 @@
+name: dispatch-preview-bad-unit-format-en
+role: dispatcher
+method: GET
+path: /api/dispatch/preview
+headers:
+  Cookie: fms_lang=en
+query:
+  unit: dt-1
+expect_status: 400

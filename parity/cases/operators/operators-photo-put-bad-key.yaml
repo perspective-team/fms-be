@@ -1,0 +1,8 @@
+name: operators-photo-put-bad-key
+role: admin
+method: PUT
+path: /api/operators/OPR_7005/photo
+headers:
+  Content-Type: image/png
+body_file: photo-ok.png
+expect_status: 400

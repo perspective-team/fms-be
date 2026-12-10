@@ -1,0 +1,7 @@
+name: settings-save-bad-rule-en
+role: admin
+method: PUT
+path: /api/settings
+headers: { Cookie: fms_lang=en }
+body: { rules: { idle: { min_minutes: 0.5 } }, targets: {} }
+expect_status: 400

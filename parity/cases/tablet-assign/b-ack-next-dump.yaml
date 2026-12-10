@@ -1,0 +1,11 @@
+name: tablet-assign-ack-next-dump
+role: tablet-a
+# Ack of a sent next_dump: cmd:sim "order" carries dumpNode from the target (old 8600631 ackFromTablet). No worker
+# runs, so the order stays sent.
+setup_sql:
+  - "DELETE FROM dispatch_order WHERE id = 990102"
+  - "INSERT INTO dispatch_order (id, unit_id, kind, target, status, created_by, created_at) OVERRIDING SYSTEM VALUE VALUES (990102, 'DT-101', 'next_dump', '{\"dumpName\":\"Dumping Barat 1\",\"dumpNode\":\"DP_B1\",\"dumpGeofenceId\":\"GF-DZ-B1\"}', 'sent', 'dispatcher', '2026-12-03T01:51:00Z')"
+method: POST
+path: /api/tablet/orders/990102/ack
+expect_status: 200
+tables: [dispatch_order]

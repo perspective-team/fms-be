@@ -1,0 +1,10 @@
+name: dispatch-assign-zz-cleanup
+role: dispatcher
+# runs last in this directory: closes the orders the cases above left open (DT-101..DT-107) and removes the extra
+# dumping area, so later case directories see the seed again; the read shows DT-102 without a pending Assign
+setup_sql:
+  - UPDATE dispatch_order SET status = 'cancelled' WHERE unit_id IN ('DT-101', 'DT-102', 'DT-103', 'DT-104', 'DT-105', 'DT-106', 'DT-107') AND status IN ('sent', 'in_progress') AND (kind IN ('next_dump', 'next_load', 'load_now', 'dump_now') OR id = 990002)
+  - DELETE FROM geofence WHERE id = 'GF-DZ-PARITY'
+method: GET
+path: /api/dispatch/assign/DT-102
+expect_status: 200

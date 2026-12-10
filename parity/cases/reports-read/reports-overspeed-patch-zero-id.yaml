@@ -1,0 +1,6 @@
+name: reports-overspeed-patch-zero-id
+role: safety
+method: PATCH
+path: /api/safety/overspeed/0
+body: { status: closed }
+expect_status: 400

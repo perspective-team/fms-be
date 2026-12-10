@@ -1,0 +1,8 @@
+# To one fleet: its open assignments plus its loader.
+name: chat-broadcast-fleet-ok
+role: dispatcher
+method: POST
+path: /api/broadcast
+body: { body: "  Fleet 2 pindah ke front baru  ", target: "F2" }
+expect_status: 201
+tables: [conversation, message]

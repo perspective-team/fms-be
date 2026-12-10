@@ -1,0 +1,7 @@
+name: dispatch-fleet-action-unknown
+# the action name is checked before the access check: 404 even for safety, which gets 403 on a known action
+# (without a session the old proxy answers 401 first, so this needs a logged-in role)
+role: safety
+method: POST
+path: /api/fleets/F5/foo
+expect_status: 404

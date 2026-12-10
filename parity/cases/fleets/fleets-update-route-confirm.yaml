@@ -1,0 +1,9 @@
+# F2 is active with 9 trucks: moving its dumping area needs confirmRouteChange, so the save is refused (409) and
+# nothing is written. The confirmed save changes F2 for every other case, so it is covered by a Go test instead.
+name: fleets-update-route-confirm
+role: dispatcher
+method: PATCH
+path: /api/fleets/F2
+body: { dumpGeofenceId: GF-DZ-T2 }
+expect_status: 409
+tables: [fleet, route, audit_log, dispatch_order]

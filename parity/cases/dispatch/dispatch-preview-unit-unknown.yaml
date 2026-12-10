@@ -1,0 +1,7 @@
+name: dispatch-preview-unit-unknown
+role: dispatcher
+method: GET
+path: /api/dispatch/preview
+query:
+  unit: DT-999
+expect_status: 404

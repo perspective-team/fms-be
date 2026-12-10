@@ -1,0 +1,47 @@
+# Refusals of create, show/hide and delete; none writes. PATCH reads the body before the id (updateController), so a
+# broken body on a bad id answers for the body. OV-9999 does not exist.
+name: site-overlays-validation
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/overlays
+    body_file: json-broken.txt
+    headers: { Content-Type: application/json }
+    expect_status: 400
+  - method: POST
+    path: /api/site/overlays
+    body: { name: "", fileName: a.dxf, data: { type: FeatureCollection, features: [] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/overlays
+    body: { name: Desain, epsg: 4326, fileName: a.dxf, data: { type: FeatureCollection, features: [] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/overlays
+    headers: { Cookie: fms_lang=en }
+    body: { name: Desain, fileName: a.dxf, data: { type: FeatureCollection, features: [{ type: Feature, properties: { elev: null }, geometry: { type: Polygon, coordinates: [] } }] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/overlays
+    body: { name: Desain, fileName: a.dxf, data: { type: FeatureCollection, features: [] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/overlays
+    body: { name: Desain, fileName: a.dxf, data: { type: FeatureCollection, features: [{ type: Feature, properties: { elev: 10 }, geometry: { type: Point, coordinates: [10, 10] } }] } }
+    expect_status: 400
+  - method: PATCH
+    path: /api/site/overlays/nope
+    body_file: json-broken.txt
+    headers: { Content-Type: application/json }
+    expect_status: 400
+  - { method: PATCH, path: /api/site/overlays/nope, body: { isVisible: true }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/overlays/OV-0001, body: { isVisible: "ya" }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/overlays/OV-9999, body: { isVisible: false }, expect_status: 404 }
+  - method: PATCH
+    path: /api/site/overlays/OV-9999
+    headers: { Cookie: fms_lang=en }
+    body: { isVisible: true }
+    expect_status: 404
+  - { method: DELETE, path: /api/site/overlays/ov-0001, expect_status: 400 }
+  - { method: DELETE, path: /api/site/overlays/OV-9999, expect_status: 404 }
+tables: [site_overlay, audit_log]

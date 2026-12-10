@@ -1,0 +1,76 @@
+# Every stage of breakdown 900001 on DZ-01 with its alert 900001 (made here; no worker runs): accept, send LV-02, the same
+# mechanic again (409), replace by LV-01 (the old one returns to the workshop), a stage that has passed (409), start the
+# repair, no replacement during the repair (409), ready estimate (valid, past, over 7 days), category, HM (the resolve HM
+# before the repair is over is refused), resolve. The pinned clock is 2026-12-03T02:00:00Z. Resolve ends the unit's tablet
+# sessions first (none open on DZ-01), then evt:ops breakdown_updated resolved, cmd:sim repair and the old mechanic back
+# to the workshop; the breakdown row stays in_repair because the worker closes it.
+name: breakdowns-30-flow-alert
+role: dispatcher
+setup_sql:
+  - "DELETE FROM breakdown WHERE unit_id = 'DZ-01' AND status <> 'resolved'"
+  - "DELETE FROM breakdown WHERE id = 900001"
+  - "DELETE FROM alert WHERE id = 900001"
+  - "INSERT INTO breakdown (id, unit_id, category_code, source, status, location_label, geom, reported_at) OVERRIDING SYSTEM VALUE VALUES (900001, 'DZ-01', 'B09', 'tablet', 'reported', 'HR-02 KM 1,0', ST_SetSRID(ST_MakePoint(117.45, -0.55), 4326), '2026-12-03T01:00:00Z')"
+  - "INSERT INTO alert (id, type, severity, unit_id, ref_table, ref_id, title, target_roles, created_at) OVERRIDING SYSTEM VALUE VALUES (900001, 'breakdown', 'critical', 'DZ-01', 'breakdown', 900001, 'Breakdown DZ-01', '{dispatcher,maintenance}', '2026-12-03T01:00:00Z')"
+steps:
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: acknowledge }
+    expect_status: 200
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: dispatch, assignee: " LV-02 " }
+    expect_status: 200
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: dispatch, assignee: LV-02 }
+    expect_status: 409
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: dispatch, assignee: LV-01 }
+    expect_status: 200
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: acknowledge }
+    expect_status: 409
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: start_repair }
+    expect_status: 200
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: dispatch, assignee: LV-03 }
+    expect_status: 409
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: set_eta, etaAt: "2026-12-03T14:00:00+08:00" }
+    expect_status: 200
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: set_eta, etaAt: "2026-12-03T01:00:00Z" }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: set_eta, etaAt: "2026-12-20T00:00:00Z" }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: set_category, categoryCode: B03 }
+    expect_status: 200
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: set_category, categoryCode: B77 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: set_hm, hmAtReport: 15780.2 }
+    expect_status: 200
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: set_hm, hmAtReport: 15780.2, hmAtResolve: 15781 }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/900001
+    body: { action: resolve, note: " selesai " }
+    expect_status: 200
+tables: [breakdown, alert, alert_activity, operator_session, audit_log]

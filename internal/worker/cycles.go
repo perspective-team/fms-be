@@ -124,10 +124,15 @@ func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
 	payload, source := p.cyclePayload(info, c, material)
 	s := p.shiftAt(c.DumpEndAt)
 	key := shiftKey(s)
+	if c.Status == cycleValid && p.dispatch != nil {
+		p.dispatch.OnCycle(u.ID, fleetID, c.DumpEndAt, c.DumpGeofenceID)
+	}
+	// the truck really dumped ("load without dump" did not): its own dump area is done. After OnCycle, so a dump_now
+	// is checked against its dump area first
+	if mining.IsHauler(info.Cls) && (c.SuspectReason == nil || *c.SuspectReason != detect.ReasonNoDump) && p.dispatch != nil {
+		p.dispatch.OnDumped(u.ID)
+	}
 	if c.Status == cycleValid {
-		if p.dispatch != nil {
-			p.dispatch.OnCycle(u.ID, fleetID, c.DumpEndAt)
-		}
 		if u.RitShiftKey != key {
 			u.RitShiftKey, u.Rit = key, 0
 		}

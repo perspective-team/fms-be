@@ -1,0 +1,5 @@
+name: chat-broadcast-body-not-json
+role: dispatcher
+method: POST
+path: /api/broadcast
+expect_status: 400

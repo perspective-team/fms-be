@@ -1,0 +1,24 @@
+# Start-upload errors, none makes a row: no body, one wrong field per step in schema order, over 1 GiB (413, checked in
+# the service after the schema), and a name that is neither PDF nor TIFF without `kind` (415).
+name: site-map-c-create-errors
+role: dispatcher
+steps:
+  - { method: POST, path: /api/site/basemaps, expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps, body: [], expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps, body: {}, expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps, body: { name: "   ", fileName: a.pdf, bytes: 10 }, expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps, body: { name: 7, fileName: a.pdf, bytes: 10 }, expect_status: 400 }
+  - method: POST
+    path: /api/site/basemaps
+    body: { name: "123456789012345678901234567890123456789012345678901234567890123456789012345678901", fileName: a.pdf, bytes: 10 }
+    expect_status: 400
+  - { method: POST, path: /api/site/basemaps, body: { name: Ortho, bytes: 10 }, expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps, body: { name: Ortho, fileName: a.pdf, bytes: "10" }, expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps, body: { name: Ortho, fileName: a.pdf, bytes: 1.5 }, expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps, body: { name: Ortho, fileName: a.pdf, bytes: 0 }, expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps, body: { name: Ortho, fileName: a.pdf, bytes: 10, kind: png }, expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps, body: { name: Ortho, fileName: a.pdf, bytes: 10, kind: null }, expect_status: 400 }
+  - { method: POST, path: /api/site/basemaps, body: { name: Ortho, fileName: a.pdf, bytes: 1073741825 }, expect_status: 413 }
+  - { method: POST, path: /api/site/basemaps, body: { name: Ortho, fileName: peta.zip, bytes: 10 }, expect_status: 415 }
+  - { method: POST, path: /api/site/basemaps, body: { name: Ortho, fileName: peta.tiff.bak, bytes: 10 }, expect_status: 415 }
+tables: [site_basemap]

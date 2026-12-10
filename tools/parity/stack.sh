@@ -9,7 +9,9 @@
 #          --no-deps: a bare `--profile parity up` would also recreate db and redis from a worktree), build and start
 #          the api in the background (pid file tmp/parity/api.pid, log tmp/parity/api.log)
 #   reset  needs PARITY_NOW (RFC 3339). Migrate both databases and seed them (`fmsctl seed --profile bka --now`),
-#          empty auth_session of the new database, flush both Redis servers, HSET sim:clock (paused), load parity/live-fixture.json, then restart old-web and
+#          empty auth_session of the new database, empty site_basemap and site_overlay (and their sequences) on both,
+#          copy parity/site-maps fresh into both site maps folders (tmp/parity/site-maps, tmp/parity/site-maps-old),
+#          flush both Redis servers, HSET sim:clock (paused), load parity/live-fixture.json, then restart old-web and
 #          the api so no cache outlives the data. Data in the two parity databases is replaced.
 #   down   stop the api and remove old-web and the two Redis servers (the databases stay)
 #
@@ -23,6 +25,13 @@ api_bin=$state/api
 api_pid=$state/api.pid
 api_log=$state/api.log
 secret_file=$state/.env
+# Site maps (uploads/, tiles/): parity/site-maps is the fixture. Each side gets its own copy, because an upload writes
+# parts under uploads/<id> and the ids are the same on both sides, so one shared folder would show the old side's parts
+# to the new side. Both see their copy at the same path, the SITE_MAPS_DIR of both: the new api reads it on this laptop,
+# old-web has its copy bind-mounted at that path.
+site_maps_fixture=parity/site-maps
+site_maps_dir=$PWD/$state/site-maps
+old_site_maps=$PWD/$state/site-maps-old
 
 db_port=${DB_PORT:-5442}
 old_redis_port=${PARITY_OLD_REDIS_PORT:-6393}
@@ -69,8 +78,42 @@ guard_url "web lama" "$old_web_url"
 guard_url "api baru" "$new_api_url"
 
 # compose substitutes these into the parity services (compose.yml)
-export PARITY_OLD_REDIS_PORT=$old_redis_port PARITY_NEW_REDIS_PORT=$new_redis_port PARITY_OLD_WEB_PORT=$old_web_port
+export PARITY_OLD_REDIS_PORT=$old_redis_port PARITY_NEW_REDIS_PORT=$new_redis_port PARITY_OLD_WEB_PORT=$old_web_port \
+	PARITY_SITE_MAPS_DIR=$site_maps_dir PARITY_OLD_SITE_MAPS=$old_site_maps
 compose() { docker compose --profile parity "$@"; }
+
+# site_maps <fresh|keep>: make both copies of the site maps fixture. fresh empties them first (reset); keep only fills
+# a copy that does not exist yet (up). The folders themselves stay, so the bind mount of a running old-web stays valid.
+site_maps() {
+	local d
+	for d in "$site_maps_dir" "$old_site_maps"; do
+		case "$d" in
+		"$PWD/$state"/site-maps*) ;;
+		*) fail "folder peta $d di luar $state" ;;
+		esac
+		if [ "$1" = keep ] && [ -d "$d" ]; then
+			continue
+		fi
+		mkdir -p "$d"
+		find "$d" -mindepth 1 -delete
+		cp -R "$site_maps_fixture/." "$d/"
+	done
+}
+
+# clear_site_map_rows: seed does not touch site_basemap and site_overlay (old rule), so a reset empties them and
+# restarts their id sequences on both databases, to match the fresh site maps folders. Skipped before the migration.
+clear_site_map_rows() {
+	local db
+	for db in "$old_db" "$new_db"; do
+		docker compose exec -T db psql -U fms -d "$db" -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN
+			IF to_regclass('site_basemap') IS NOT NULL THEN
+				TRUNCATE site_basemap, site_overlay;
+				ALTER SEQUENCE site_basemap_seq RESTART;
+				ALTER SEQUENCE site_overlay_seq RESTART;
+			END IF;
+		END \$\$" >/dev/null
+	done
+}
 parity_services=(redis-parity-old redis-parity-new old-web)
 
 load_secret() {
@@ -97,6 +140,13 @@ create_dbs() {
 			echo "Membuat database $name"
 			docker compose exec -T db psql -U fms -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"$name\" OWNER fms" >/dev/null
 		fi
+		# Old queries without ORDER BY (statusSecondsByUnit) return tied rows in plan order. pgx switches a prepared
+		# statement to a generic plan after 5 runs, which reorders them mid-run (Task 23, reports-stats-mtd). Custom
+		# plans on both sides keep the order a function of the data. Applies to connections opened after this.
+		docker compose exec -T db psql -U fms -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$name\" SET plan_cache_mode = force_custom_plan" >/dev/null
+		# A parallel plan (picked or not depending on load, e.g. make check on the same Postgres) changes row order, and
+		# with it float sums and tied rows (reports-overview-30d, reports-stats-30d on 10 Dec). Serial plans keep it stable.
+		docker compose exec -T db psql -U fms -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$name\" SET max_parallel_workers_per_gather = 0" >/dev/null
 	done
 }
 
@@ -127,11 +177,15 @@ stop_api() {
 
 start_api() {
 	stop_api
+	# an api of another worktree on the same port would answer the health check and every case (seen at Task 23)
+	if curl -fs -o /dev/null --max-time 2 "$new_api_url/api/health"; then
+		fail "port $new_api_port sudah dipakai proses lain (cek: lsof -nP -iTCP:$new_api_port -sTCP:LISTEN)"
+	fi
 	mkdir -p "$state"
 	go build -o "$api_bin" ./cmd/api
 	# nohup + a clean env: the api reads only what is listed here (no .env, no dev DATABASE_URL)
 	env -i PATH="$PATH" HOME="$HOME" HTTP_ADDR="127.0.0.1:$new_api_port" DATABASE_URL="$new_db_url" REDIS_URL="$new_redis_url" \
-		LOG_LEVEL=info COOKIE_SECURE=false TRUST_PROXY=false DEMO_PANEL_ENABLED=true \
+		SITE_MAPS_DIR="$site_maps_dir" LOG_LEVEL=info COOKIE_SECURE=false TRUST_PROXY=false DEMO_PANEL_ENABLED=true \
 		nohup "$PWD/$api_bin" >"$api_log" 2>&1 &
 	echo $! >"$api_pid"
 }
@@ -156,6 +210,7 @@ cmd_up() {
 	create_dbs
 	fmsctl "$old_db_url" "$old_redis_url" migrate up
 	fmsctl "$new_db_url" "$new_redis_url" migrate up
+	site_maps keep
 	compose up -d --wait --no-deps "${parity_services[@]}"
 	start_api
 	wait_health "$old_web_url" "web lama"
@@ -178,6 +233,8 @@ cmd_reset() {
 	fmsctl "$new_db_url" "$new_redis_url" seed --profile bka --now "$PARITY_NOW" --yes
 	# auth_session (fms-be only) is not in the fixture: tokens of an earlier run must not outlive a reset
 	docker compose exec -T db psql -U fms -d "$new_db" -v ON_ERROR_STOP=1 -c "TRUNCATE auth_session" >/dev/null
+	clear_site_map_rows
+	site_maps fresh
 	compose up -d --wait --no-deps redis-parity-old redis-parity-new
 	local svc
 	for svc in redis-parity-old redis-parity-new; do

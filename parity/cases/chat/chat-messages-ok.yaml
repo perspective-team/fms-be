@@ -1,0 +1,5 @@
+name: chat-messages-ok
+role: dispatcher
+method: GET
+path: /api/conversations/unit:DT-209/messages
+expect_status: 200

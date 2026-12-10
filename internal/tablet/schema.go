@@ -3,7 +3,6 @@ package tablet
 import (
 	"encoding/json"
 	"maps"
-	"math"
 	"regexp"
 	"slices"
 	"strconv"
@@ -14,6 +13,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
 // Patterns of S:domain-enums.ts UNIT_ID_RE, OPERATOR_ID_RE and the login PIN (M:tablet/tablet.schema.ts).
@@ -28,46 +28,7 @@ const (
 	msgUnitID     = "Kode unit tidak valid"
 	msgOperatorID = "Operator tidak valid"
 	msgPin        = "PIN berupa 4 sampai 6 angka"
-	// missingKey is what zod reports as received for a missing body key or path value.
-	missingKey = "undefined"
 )
-
-// zodMissing is zod's own invalid_type text for a value that is not there (`undefined` for a missing key, `null`
-// for URLSearchParams.get of a missing query), in the request language. English always says undefined: the old
-// zodMessage re-rendered the issue without its input (see httpx invalidType).
-func zodMissing(loc i18n.Locale, received string) string {
-	if loc == i18n.LocaleEN {
-		return "Invalid input: expected string, received undefined"
-	}
-	return "Input tidak valid: diharapkan string, diterima " + received
-}
-
-// stringRule is one zod `z.string().regex(re, msg)` check.
-type stringRule struct {
-	location string // Huma location; "" for a bare schema.parse (the old message then has no "(path)")
-	value    *string
-	missing  string // what zod reports as received when value is nil
-	re       *regexp.Regexp
-	msg      string
-}
-
-// firstIssue is zod's first issue over the rules in order, as one Huma error detail (nil when all pass). The
-// message is final (translated); httpx keeps a message it does not recognise.
-func firstIssue(ctx huma.Context, rules ...stringRule) []error {
-	for _, r := range rules {
-		var text string
-		switch {
-		case r.value == nil:
-			text = zodMissing(i18n.LocaleFrom(ctx.Context()), r.missing)
-		case !r.re.MatchString(*r.value):
-			text = i18n.Tr(ctx.Context(), r.msg)
-		default:
-			continue
-		}
-		return []error{&huma.ErrorDetail{Location: r.location, Message: text}}
-	}
-	return nil
-}
 
 // TabletLoginBody is loginSchema. The fields are optional to Huma so the missing key and the pattern are reported by
 // Resolve with zod's texts, in key order; a value of the wrong type is still refused by Huma first.
@@ -79,22 +40,11 @@ type TabletLoginBody struct {
 
 // Resolve applies the three regex checks of loginSchema with their own messages.
 func (b *TabletLoginBody) Resolve(ctx huma.Context) []error {
-	return firstIssue(ctx,
-		stringRule{"body.unitId", b.UnitID, missingKey, unitIDRe, msgUnitID},
-		stringRule{"body.operatorId", b.OperatorID, missingKey, operatorIDRe, msgOperatorID},
-		stringRule{"body.pin", b.Pin, missingKey, pinRe, msgPin},
+	return zodx.FirstIssue(ctx,
+		zodx.StringRule{Location: "body.unitId", Value: b.UnitID, Missing: zodx.MissingKey, Re: unitIDRe, Msg: msgUnitID},
+		zodx.StringRule{Location: "body.operatorId", Value: b.OperatorID, Missing: zodx.MissingKey, Re: operatorIDRe, Msg: msgOperatorID},
+		zodx.StringRule{Location: "body.pin", Value: b.Pin, Missing: zodx.MissingKey, Re: pinRe, Msg: msgPin},
 	)
-}
-
-// queryValue is URLSearchParams.get: nil when the key is absent.
-func queryValue(ctx huma.Context, key string) *string {
-	u := ctx.URL()
-	q := u.Query()
-	if !q.Has(key) {
-		return nil
-	}
-	v := q.Get(key)
-	return &v
 }
 
 // RosterInput is GET /api/tablet/roster?unit=: `tabletUnitIdSchema.parse(searchParams.get('unit'))`, a bare parse,
@@ -105,7 +55,7 @@ type RosterInput struct {
 
 // Resolve checks the unit like the old parse (a missing unit is received null).
 func (*RosterInput) Resolve(ctx huma.Context) []error {
-	return firstIssue(ctx, stringRule{"", queryValue(ctx, "unit"), "null", unitIDRe, msgUnitID})
+	return zodx.FirstIssue(ctx, zodx.StringRule{Value: zodx.QueryValue(ctx, "unit"), Missing: zodx.MissingQuery, Re: unitIDRe, Msg: msgUnitID})
 }
 
 // RosterPhotoInput is GET /api/tablet/operators/{id}/photo?unit=: the unit is parsed first, then the id
@@ -117,9 +67,9 @@ type RosterPhotoInput struct {
 
 // Resolve checks the unit, then the operator id.
 func (in *RosterPhotoInput) Resolve(ctx huma.Context) []error {
-	return firstIssue(ctx,
-		stringRule{"", queryValue(ctx, "unit"), "null", unitIDRe, msgUnitID},
-		stringRule{"", &in.ID, missingKey, operatorIDRe, msgOperatorID},
+	return zodx.FirstIssue(ctx,
+		zodx.StringRule{Value: zodx.QueryValue(ctx, "unit"), Missing: zodx.MissingQuery, Re: unitIDRe, Msg: msgUnitID},
+		zodx.StringRule{Value: &in.ID, Missing: zodx.MissingKey, Re: operatorIDRe, Msg: msgOperatorID},
 	)
 }
 
@@ -136,7 +86,6 @@ var p2hKeyRe = regexp.MustCompile(`^[a-z0-9_]{1,16}$`)
 
 // Zod texts of the work flow bodies (Indonesian; en.go has zod's English for the default ones).
 const (
-	maxSafeInt     = 1<<53 - 1 // Number.MAX_SAFE_INTEGER
 	msgHMStart     = "Isi horse meter awal dulu"
 	msgHMEnd       = "Isi horse meter akhir dulu"
 	msgHonest      = `Centang "Saya menjawab dengan jujur" dulu`
@@ -151,11 +100,6 @@ const (
 	maxBdNoteLen   = 500
 	unitStatusEnum = "operating,delay,standby,breakdown,maintenance,offline" // S:domain-enums.ts UNIT_STATUSES
 )
-
-// issue is one zod issue at a body path, the text through the dictionary.
-func issue(ctx huma.Context, path, text string) []error {
-	return []error{&huma.ErrorDetail{Location: "body." + path, Message: i18n.Tr(ctx.Context(), text)}}
-}
 
 // tooLong is zod's `.max(n)` issue in the Huma words httpx renders as zod text.
 func tooLong(path string, n int) []error {
@@ -197,7 +141,7 @@ func hmValue(ctx huma.Context, v any, msg string) (*float64, []error) {
 		d.Location = "body.hm"
 		return nil, []error{d}
 	}
-	return nil, issue(ctx, "hm", msg)
+	return nil, zodx.BodyIssue(ctx, "hm", msg)
 }
 
 // P2HBody is p2hSchema: items (all form items, true = safe), reasons per X item, the HM start, a note. items and hm
@@ -216,7 +160,7 @@ func (b *P2HBody) Resolve(ctx huma.Context) []error {
 	// shortcut: `"items": null` decodes like a missing key, so it says "diterima undefined" where zod says null;
 	// upgrade to json.RawMessage if a client ever sends null.
 	if b.RawItems == nil {
-		return issue(ctx, "items", msgNoRecord)
+		return zodx.BodyIssue(ctx, "items", msgNoRecord)
 	}
 	items, isObject := b.RawItems.(map[string]any)
 	if !isObject {
@@ -225,7 +169,7 @@ func (b *P2HBody) Resolve(ctx huma.Context) []error {
 	b.Items = make(map[string]bool, len(items))
 	for _, k := range slices.Sorted(maps.Keys(items)) {
 		if !p2hKeyRe.MatchString(k) {
-			return issue(ctx, "items."+k, msgInvalidKey)
+			return zodx.BodyIssue(ctx, "items."+k, msgInvalidKey)
 		}
 		ok, isBool := items[k].(bool)
 		if !isBool {
@@ -238,7 +182,7 @@ func (b *P2HBody) Resolve(ctx huma.Context) []error {
 	}
 	for _, k := range slices.Sorted(maps.Keys(b.Reasons)) {
 		if !p2hKeyRe.MatchString(k) {
-			return issue(ctx, "reasons."+k, msgInvalidKey)
+			return zodx.BodyIssue(ctx, "reasons."+k, msgInvalidKey)
 		}
 		v := b.Reasons[k]
 		if errs := trimMax(&v, "reasons."+k, maxReasonLen); errs != nil {
@@ -271,18 +215,18 @@ type FitCheckBody struct {
 // Resolve reports a missing answer, then `z.literal(true)` of honest with its own message.
 func (b *FitCheckBody) Resolve(ctx huma.Context) []error {
 	if b.Answers == nil {
-		return issue(ctx, "answers", msgNoObject)
+		return zodx.BodyIssue(ctx, "answers", msgNoObject)
 	}
 	for _, q := range []struct {
 		key string
 		v   *bool
 	}{{"slept6h", b.Answers.Slept6h}, {"medication", b.Answers.Medication}, {"problem", b.Answers.Problem}, {"ready", b.Answers.Ready}} {
 		if q.v == nil {
-			return issue(ctx, "answers."+q.key, msgNoBoolean)
+			return zodx.BodyIssue(ctx, "answers."+q.key, msgNoBoolean)
 		}
 	}
 	if b.Honest == nil || !*b.Honest {
-		return issue(ctx, "honest", msgHonest)
+		return zodx.BodyIssue(ctx, "honest", msgHonest)
 	}
 	return nil
 }
@@ -323,12 +267,12 @@ func (in *StatusInput) Resolve(ctx huma.Context) []error {
 		}}
 	}
 	if *b.Status == string(mining.StatusOffline) || *b.Status == string(mining.StatusBreakdown) {
-		return issue(ctx, "status", msgStatusRef)
+		return zodx.BodyIssue(ctx, "status", msgStatusRef)
 	}
 	var keys map[string]json.RawMessage
 	if json.Unmarshal(in.RawBody, &keys) == nil {
 		if _, ok := keys["reasonCode"]; !ok {
-			return issue(ctx, "reasonCode", msgNoString)
+			return zodx.BodyIssue(ctx, "reasonCode", msgNoString)
 		}
 	}
 	return nil
@@ -343,7 +287,7 @@ type TabletBreakdownBody struct {
 // Resolve reports a missing category and a note over 500 characters after the trim.
 func (b *TabletBreakdownBody) Resolve(ctx huma.Context) []error {
 	if b.CategoryCode == nil {
-		return issue(ctx, "categoryCode", msgNoString)
+		return zodx.BodyIssue(ctx, "categoryCode", msgNoString)
 	}
 	return trimMax(b.Note, "note", maxBdNoteLen)
 }
@@ -356,26 +300,8 @@ type OrderAckInput struct {
 }
 
 // Resolve is Number(id), then the int and positive checks, in the Huma words httpx renders as zod text without a path.
-// shortcut: JS Number also reads hex ("0x1A") and "Infinity"; those are NaN here. Upgrade if a client sends them.
 func (in *OrderAckInput) Resolve(_ huma.Context) []error {
-	s := jsstr.Trim(in.ID)
-	n, err := strconv.ParseFloat(s, 64)
-	switch {
-	case s == "":
-		n, err = 0, nil
-	case err != nil || math.IsInf(n, 0) || strings.ContainsAny(s, "xXnN_"):
-		return []error{&huma.ErrorDetail{Message: "invalid integer", Value: "not a number"}} // httpx: received NaN
-	}
-	switch {
-	case n != math.Trunc(n):
-		return []error{&huma.ErrorDetail{Message: "invalid integer", Value: s}}
-	case n > maxSafeInt: // zod .int() is a safe-integer check, before .positive()
-		return []error{&huma.ErrorDetail{Message: "expected number <= 9007199254740991"}}
-	case n < -maxSafeInt:
-		return []error{&huma.ErrorDetail{Message: "expected number >= -9007199254740991"}}
-	case n <= 0:
-		return []error{&huma.ErrorDetail{Message: "expected number > 0"}}
-	}
-	in.id = int64(n)
-	return nil
+	id, errs := zodx.PositiveID(in.ID)
+	in.id = id
+	return errs
 }

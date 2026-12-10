@@ -1,0 +1,7 @@
+name: routes-preview-not-json
+role: dispatcher
+method: POST
+path: /api/site/routes/preview
+body_file: json-broken.txt
+headers: { Content-Type: application/json }
+expect_status: 400

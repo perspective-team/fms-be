@@ -1,0 +1,6 @@
+name: fleets-preview-not-found
+role: dispatcher
+method: POST
+path: /api/fleets/preview
+body: { loaderUnitId: EX-05, materialCode: COAL, dumpGeofenceId: GF-DZ-ROM, fleetId: F99 }
+expect_status: 404

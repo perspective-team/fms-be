@@ -52,6 +52,27 @@ func (s State) DisplayZone() string {
 	return s.Calendar.Loc.String()
 }
 
+// defaultZone is the old DEFAULT_SITE_TZ, the display zone when nothing else is known.
+const defaultZone = "Asia/Makassar"
+
+// DisplayLocation is the old displayTimeZone() as a *time.Location, for formatting dates and times in the request's
+// display zone: the zone of the site state in ctx, else fallback (the caller's site zone), else Asia/Makassar.
+func DisplayLocation(ctx context.Context, fallback *time.Location) *time.Location {
+	if name := From(ctx).DisplayZone(); name != "" {
+		if loc, err := time.LoadLocation(name); err == nil {
+			return loc
+		}
+	}
+	if fallback != nil {
+		return fallback
+	}
+	loc, err := time.LoadLocation(defaultZone)
+	if err != nil {
+		return time.UTC // no zone database at all; config.go embeds time/tzdata, so the binaries never get here
+	}
+	return loc
+}
+
 type stateKey struct{}
 
 // WithState returns ctx carrying s.
@@ -107,6 +128,14 @@ type Provider struct {
 // NewProvider builds a Provider on the api's pool and Redis client.
 func NewProvider(pool *pgxpool.Pool, rdb redis.Cmdable) *Provider {
 	return &Provider{pool: pool, rdb: rdb, now: time.Now}
+}
+
+// InvalidateSchedule is the old invalidateShiftSchedule(): the next request reloads the schedule even when Redis does
+// not answer (the shift editor calls it after a save or cancel; the version bump alone would wait up to 30 s then).
+func (p *Provider) InvalidateSchedule() {
+	p.mu.Lock()
+	p.schedule = nil
+	p.mu.Unlock()
 }
 
 // Current is the old Promise.all([syncShiftSchedule(), syncDisplayTimeZone()]). Like the old functions it does not
@@ -210,6 +239,14 @@ func makeBase(s shift.Schedule, profile string) (base, error) {
 		return base{}, err
 	}
 	return base{cal: cal, profile: profile}, nil
+}
+
+// InvalidateDisplay is invalidateDisplayTimeZone: the cache is dropped, so the next request reads the display zone
+// from the DB (the Pengaturan save calls it). Like the old one, a failed read then gives no zone.
+func (p *Provider) InvalidateDisplay() {
+	p.displayMu.Lock()
+	p.display = nil
+	p.displayMu.Unlock()
 }
 
 // syncDisplay is syncDisplayTimeZone: cached 10 s; a DB error keeps the last value and waits another 10 s.

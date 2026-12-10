@@ -1,0 +1,33 @@
+# One field wrong per step, in zod's order: period, from, to, kind, user, q, limit, and the custom range last (a bad kind
+# or limit is reported before a bad range). The last steps are in English.
+name: activity-05-bad-query
+role: developer-p
+steps:
+  - { method: GET, path: /api/activity, query: { period: year }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { from: "2026-13-01" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { period: custom, from: "2026-12-03", to: "2026-12-01" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { kind: zzz }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { kind: "" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { user: "a b" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { user: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { q: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { limit: "0" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { limit: "" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { limit: "5001" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { limit: abc }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { limit: "1.5" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { period: custom, from: "2026-12-03", to: "2026-12-01", kind: zzz }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { period: custom, from: "2026-12-03", to: "2026-12-01", limit: "0" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { format: xlsx, kind: zzz }, expect_status: 400 }
+  - method: GET
+    path: /api/activity
+    headers: { Cookie: "fms_lang=en" }
+    query: { kind: zzz }
+    expect_status: 400
+  - method: GET
+    path: /api/activity
+    headers: { Cookie: "fms_lang=en" }
+    query: { limit: abc }
+    expect_status: 400
+setup_sql:
+  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-dev', 'Parity Dev', 'developer', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"

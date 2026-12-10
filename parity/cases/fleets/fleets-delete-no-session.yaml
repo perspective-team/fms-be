@@ -1,0 +1,5 @@
+name: fleets-delete-no-session
+role: none
+method: DELETE
+path: /api/fleets/F6
+expect_status: 401

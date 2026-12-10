@@ -14,7 +14,7 @@ ditulis mati di kode.
 | Format | JSON, UTF-8. Waktu selalu ISO 8601 UTC, contoh `2026-12-05T02:00:00.000Z`. |
 | Login | `POST /api/tablet/login` dengan header `X-FMS-Client: android`, simpan `token` dari jawaban. |
 | Panggilan lain | Kirim header `Authorization: Bearer <token>`. |
-| Bahasa pesan error | Header `Accept-Language: en` untuk Inggris, selain itu Indonesia. Cuma berlaku di request yang membawa Bearer dan tanpa cookie `fms_lang`. |
+| Bahasa pesan error | Header `Accept-Language: en` untuk Inggris, selain itu Indonesia. Cuma berlaku di request yang membawa Bearer atau header `X-FMS-Client: android` (login), dan tanpa cookie `fms_lang`. |
 | Jawaban sukses | `{"data": ...}` |
 | Jawaban gagal | `{"error": {"code": "...", "message": "..."}}` dengan status HTTP yang sesuai. |
 | Event live | `GET /api/tablet/stream` (Server-Sent Events). |
@@ -63,11 +63,13 @@ Accept-Language: id
 
 - `Accept-Language`: cuma kode bahasa utama yang dibaca. `en`, `en-US` jadi Inggris; `id` atau yang lain jadi
   Indonesia. Ini cuma mengubah teks `message` di error, bukan `code` dan bukan data. Header ini cuma dibaca di
-  request yang membawa Bearer dan tanpa cookie `fms_lang` (kalau cookie itu ada, cookie yang menang).
-- Saat login belum ada Bearer, jadi pesan error login selalu Bahasa Indonesia. Kalau mau Inggris di layar login,
-  kirim header `Cookie: fms_lang=en`.
-- Jangan kirim header `Authorization` sama sekali saat login, juga yang kosong. Aturan bahasa cuma melihat ada
-  tidaknya skema `Bearer`, bukan token yang sah, jadi header itu bisa mengubah bahasa pesan login.
+  request yang membawa Bearer atau header `X-FMS-Client: android`, dan tanpa cookie `fms_lang` (kalau cookie itu
+  ada, cookie yang menang). Request web tanpa keduanya selalu Indonesia, apa pun `Accept-Language`-nya.
+- Saat login belum ada Bearer, tapi header `X-FMS-Client: android` yang wajib di login sudah cukup: kirim
+  `Accept-Language: en` di login untuk pesan error login berbahasa Inggris. Cara lama (`Cookie: fms_lang=en`)
+  tetap jalan dan menang atas `Accept-Language`.
+- Jangan kirim header `Authorization` saat login, juga yang kosong. Aturan bahasa melihat ada tidaknya skema
+  `Bearer`, bukan token yang sah, jadi header itu bisa mengubah bahasa pesan login.
 - Error 401 dari `GET /api/tablet/stream` (sebelum stream terbuka) selalu Bahasa Indonesia, apa pun headernya.
 - Kalau request membawa Bearer dan cookie sekaligus, Bearer yang dipakai.
 
@@ -77,6 +79,25 @@ Urutan layar sesudah login (ikuti `GET /api/tablet/state`):
 2. `fitCheck.done` masih `false` dan tidak ada `breakdown`: form bugar selamat, kirim `POST /api/tablet/fit-check`.
 3. Layar utama. Mulai kerja lewat `POST /api/tablet/start-work`.
 4. Selesai shift: `GET /api/tablet/shift-summary` untuk dialog, lalu `POST /api/tablet/shift-end` dengan HM akhir.
+
+Di `GET /api/tablet/state`, `assignment` untuk truk yang punya fleet juga membawa `dumpOverridden` (true kalau area
+dump truk ini diganti dispatcher, beda dari area dump fleet) dan `pending` (null, atau perintah yang menunggu
+berlaku: `{id, kind, status, dumpName, loaderUnitId, fleetName}`). Kartu loader, support, atau tanpa penugasan tidak
+punya dua key itu.
+
+### Peta dasar dan overlay
+
+- `GET /api/tablet/map` (Bearer): `{"data": {"basemap": ..., "overlays": [...]}}`. `basemap` null kalau belum ada
+  peta dasar yang aktif, selain itu `{id, version, bounds, minZoom, maxZoom}` (`bounds` = `[barat, selatan, timur,
+  utara]`). `overlays`: desain pit yang sedang ditampilkan, `{id, name, data}` dengan `data` GeoJSON
+  FeatureCollection.
+- Tile: `GET /api/map/tiles/{id}/{z}/{x}/{y}?v=<version>`, gambar `image/webp`. **Sementara tile cuma menerima
+  cookie `fms_tablet`, belum Bearer** (sama dengan server lama). Kirim token sebagai `Cookie: fms_tablet=<token>`
+  untuk request tile. Semua jawaban selain 200 tanpa body: 204 kalau tile itu kosong, 404 kalau peta atau nomor tile
+  salah, 401 kalau tanpa sesi.
+- Ambil ulang `GET /api/tablet/map` kalau datang `site_changed` dengan `kind` `basemap` atau `overlay` (lihat
+  bagian 4). Stream tablet meneruskan dua jenis itu (task C2, sudah masuk 10 Des). Ambil ulang peta juga saat
+  sambung ulang stream, karena event yang lewat selama putus tidak dikirim ulang.
 
 Logout teknis (bukan Shift selesai, misalnya ganti operator sebelum mulai kerja): `POST /api/tablet/logout` dengan
 Bearer. Jawabannya selalu `{"data": {"loggedOut": true}}`, jadi aman diulang. Sesudah itu hapus token dari perangkat.
@@ -121,7 +142,7 @@ data: {"type":"units","data":[{"id":"DT-101","lat":-0.51,"lon":117.12,"spd":24.5
 | `cycle` | `{unitId, rit, status, ...}` | `status` `valid` untuk unit ini: ritase bertambah. |
 | `zone` | `{unitId, geofenceId, kind: "enter" atau "exit", ts}` | Tampilkan banner zona (nama dan tipe dari `/api/tablet/geofences`). |
 | `alert`, `alert_updated` | Alert unit ini | Boleh diabaikan di tablet. |
-| `site_changed` | `{kind: "road"}` atau `{kind: "timezone"}` | `road`: ambil ulang `/api/tablet/roads`. `timezone`: gambar ulang jam. |
+| `site_changed` | `{kind: "road"}`, `{kind: "timezone"}`, `{kind: "basemap"}`, `{kind: "overlay", id}` | `road`: ambil ulang `/api/tablet/roads`. `timezone`: gambar ulang jam. `basemap`, `overlay`: ambil ulang `/api/tablet/map`. |
 
 Jenis lain yang belum dikenal: abaikan saja, jangan crash. Server bisa menambah jenis baru nanti.
 

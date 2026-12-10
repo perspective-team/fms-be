@@ -1,0 +1,5 @@
+name: units-track-no-session
+role: none
+steps:
+  - { method: GET, path: /api/units/DT-101/track, expect_status: 401 }
+  - { method: GET, path: /api/units/dt-101/track, query: { hours: abc }, expect_status: 401 }

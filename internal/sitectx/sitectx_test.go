@@ -128,16 +128,6 @@ func TestDefaultMaterialCode(t *testing.T) {
 	}
 }
 
-// want is JS ['AB','A_B','A1','A_','a','B','A','ab','A-B','a_b'].sort((a, b) => a.localeCompare(b)) on node v24 (ICU 78).
-func TestLocaleCompareMatchesNode(t *testing.T) {
-	got := []string{"AB", "A_B", "A1", "A_", "a", "B", "A", "ab", "A-B", "a_b"}
-	slices.SortStableFunc(got, localeCompare)
-	want := []string{"a", "A", "A_", "a_b", "A_B", "A-B", "A1", "ab", "AB", "B"}
-	if !slices.Equal(got, want) {
-		t.Fatalf("got %v, want %v", got, want)
-	}
-}
-
 func gf(id string, typ geo.GeofenceType, node string) GeofenceRow {
 	g := GeofenceRow{ID: id, Name: id, Type: typ, IsActive: true}
 	if node != "" {

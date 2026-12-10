@@ -1,0 +1,10 @@
+# One hauler over every unit period (the default is shift), and a repeated period (the first value counts).
+name: units-performance-periods
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/DT-101/performance, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/performance, query: { period: shift }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/performance, query: { period: today }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/performance, query: { period: yesterday }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/performance, query: { period: 7d }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/performance, query: { period: 30d }, expect_status: 200 }

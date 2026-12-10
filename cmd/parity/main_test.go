@@ -88,6 +88,56 @@ func TestCompareGate(t *testing.T) {
 	}
 }
 
+func TestCheckCommandFindsMissingFile(t *testing.T) {
+	up := "name: up\nrole: none\nmethod: GET\npath: /api/open\nexpect_status: 200\n"
+	args := fixture(t, map[string]string{"up": up + "multipart:\n  file: nothing.xlsx\n"})
+	var out strings.Builder
+	if err := check(args[:len(args)-2], &out); err == nil || !strings.Contains(err.Error(), "nothing.xlsx") {
+		t.Fatalf("a missing data file must fail the check and name the file: %v", err)
+	}
+
+	// the same case with the file in cases/data passes, and the handler line shows what the cases cover
+	args = fixture(t, map[string]string{"up": up + "multipart:\n  file: ok.xlsx\n", "me-401": me401})
+	casesDir := args[1]
+	write(t, filepath.Join(casesDir, "data", "ok.xlsx"), "x")
+	out.Reset()
+	if err := check(args[:len(args)-2], &out); err != nil {
+		t.Fatalf("complete cases: %v", err)
+	}
+	for _, want := range []string{"GET /api/open", "2xx=y 401=- 403=- 400=-", "GET /api/me", "2xx=- 401=y", "2 case(s) ok, 2 of 2 handler(s)"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("output lacks %q:\n%s", want, out.String())
+		}
+	}
+
+	for name, tc := range map[string]struct{ body, want string }{
+		"two body kinds": {up + "body_file: ok.xlsx\nmultipart:\n  file: ok.xlsx\n", "at most one of body, body_file and multipart"},
+		"unknown role":   {strings.Replace(up, "role: none", "role: ghost", 1), `role "ghost" is not in roles.yaml`},
+		"no handler":     {strings.Replace(up, "/api/open", "/api/nope", 1), "GET /api/nope matches no handler"},
+	} {
+		args = fixture(t, map[string]string{"up": tc.body})
+		write(t, filepath.Join(args[1], "data", "ok.xlsx"), "x")
+		if err := check(args[:len(args)-2], &out); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: want an error with %q, got %v", name, tc.want, err)
+		}
+	}
+}
+
+func TestCheckCommandRefusesEmptyHandlerList(t *testing.T) {
+	args := fixture(t, map[string]string{"open-ok": openOK})
+	var handlers string
+	for i, a := range args {
+		if a == "--handlers" {
+			handlers = args[i+1]
+		}
+	}
+	write(t, handlers, "# no handlers\n")
+	var out strings.Builder
+	if err := check(args[:len(args)-2], &out); err == nil || !strings.Contains(err.Error(), "lists no handler") {
+		t.Fatalf("an empty handlers.yaml must fail the check: %v", err)
+	}
+}
+
 func TestCompareRefusals(t *testing.T) {
 	srv := backend()
 	defer srv.Close()

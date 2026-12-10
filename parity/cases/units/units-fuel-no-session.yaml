@@ -1,0 +1,5 @@
+name: units-fuel-no-session
+role: none
+steps:
+  - { method: GET, path: /api/units/DT-101/fuel, expect_status: 401 }
+  - { method: GET, path: /api/units/dt-101/fuel, query: { period: bogus }, expect_status: 401 }

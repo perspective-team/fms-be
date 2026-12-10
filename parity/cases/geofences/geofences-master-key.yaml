@@ -1,0 +1,8 @@
+# The writes need `site_editor` or `master` (either one). The manager has `master` only: past the access check, the bad
+# id answers 400.
+name: geofences-master-key
+role: manager
+steps:
+  - { method: DELETE, path: /api/site/geofences/a_b, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: {}, expect_status: 400 }
+tables: [geofence, audit_log]

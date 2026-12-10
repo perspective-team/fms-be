@@ -1,0 +1,12 @@
+name: operators-photo-put-type-charset
+role: admin
+method: PUT
+path: /api/operators/OPR-7005/photo
+headers:
+  Content-Type: " image/png ; charset=binary"
+body_file: photo-ok.png
+expect_status: 200
+# the type is cut at the first ';' and trimmed
+setup_sql:
+  - "INSERT INTO operator (id, full_name, employee_no, crew, role) VALUES ('OPR-7005', 'Parity Lima', NULL, 'B', 'operator') ON CONFLICT (id) DO UPDATE SET photo = NULL, photo_mime = NULL, photo_updated_at = NULL"
+tables: [operator, audit_log]

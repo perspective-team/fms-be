@@ -1,0 +1,6 @@
+# The maintenance role has `units` and `fuel` but not `production`: the liters are there, volume and unit are null.
+name: units-summary-maintenance
+role: maintenance
+method: GET
+path: /api/units/summary
+expect_status: 200

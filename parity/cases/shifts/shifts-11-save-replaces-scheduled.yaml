@@ -1,0 +1,32 @@
+# The second save names the scheduled change it saw (id 200, the identity restarts there on both sides) and replaces it:
+# the first row is cancelled with cancelled_at and cancelled_by, the audit row has replacedId. Then the new one is cancelled.
+name: shifts-11-save-replaces-scheduled
+role: admin
+setup_sql:
+  - "ALTER TABLE shift_schedule ALTER COLUMN id RESTART WITH 200"
+steps:
+  - method: POST
+    path: /api/shifts
+    body:
+      dsStart: "07:00"
+      nsStart: "19:00"
+      dsIshomaStart: "12:30"
+      nsIshomaStart: "00:30"
+      expectTransitionStart: "2026-12-03T10:00:00.000Z"
+      expectScheduledId: null
+    expect_status: 200
+  - method: POST
+    path: /api/shifts
+    body:
+      dsStart: "05:00"
+      nsStart: "17:00"
+      dsIshomaStart: "10:30"
+      nsIshomaStart: "22:30"
+      expectTransitionStart: "2026-12-03T10:00:00.000Z"
+      expectScheduledId: 200
+    expect_status: 200
+  - method: DELETE
+    path: /api/shifts/scheduled
+    expect_status: 200
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

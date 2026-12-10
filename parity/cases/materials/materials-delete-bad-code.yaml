@@ -1,0 +1,5 @@
+name: materials-delete-bad-code
+role: admin
+method: DELETE
+path: /api/materials/nope
+expect_status: 400

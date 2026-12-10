@@ -1,0 +1,5 @@
+name: fleets-delete-forbidden
+role: safety
+method: DELETE
+path: /api/fleets/x1
+expect_status: 403

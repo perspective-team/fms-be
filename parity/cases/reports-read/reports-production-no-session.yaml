@@ -1,0 +1,5 @@
+name: reports-production-no-session
+role: none
+method: GET
+path: /api/production
+expect_status: 401

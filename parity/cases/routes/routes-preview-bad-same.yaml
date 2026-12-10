@@ -1,0 +1,6 @@
+name: routes-preview-bad-same
+role: dispatcher
+method: POST
+path: /api/site/routes/preview
+body: { from: ROM, to: ROM }
+expect_status: 400

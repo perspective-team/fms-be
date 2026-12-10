@@ -1,0 +1,8 @@
+# A broadcast conversation exists but is refused here: use Broadcast.
+name: chat-send-to-broadcast-conversation
+role: dispatcher
+method: POST
+path: /api/conversations/broadcast:all/messages
+body: { body: "x" }
+expect_status: 400
+tables: [conversation, message]

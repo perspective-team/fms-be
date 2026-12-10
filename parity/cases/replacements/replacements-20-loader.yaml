@@ -1,0 +1,35 @@
+# EX-02 (loader of F2) in breakdown 900262 (made here, other open breakdowns of EX-02 resolved): the candidates, EX-01
+# refused (PC2000 cannot load HD465), EX-05 takes over F2 (fleet service: loader, loading area, calibration, fleet_changed,
+# fleets_changed), EX-04 then 409 REPLACE_ALREADY, the view says replaced, and the return 409 REPLACE_RETURN_NOT_READY
+# while the breakdown is open.
+name: replacements-20-loader
+role: dispatcher
+setup_sql:
+  - "UPDATE breakdown SET status = 'resolved', resolved_at = '2026-12-03T00:00:00Z' WHERE unit_id = 'EX-02' AND status <> 'resolved'"
+  - "INSERT INTO breakdown (id, unit_id, category_code, source, location_label, reported_at) OVERRIDING SYSTEM VALUE VALUES (900262, 'EX-02', 'B01', 'dispatcher', 'Pit Selatan', '2026-12-03T00:00:00Z') ON CONFLICT DO NOTHING"
+steps:
+  - method: GET
+    path: /api/dispatch/replacements
+    query: { unitId: EX-02 }
+    expect_status: 200
+  - method: POST
+    path: /api/dispatch/replace
+    body: { brokenUnitId: EX-02, replacementUnitId: EX-01 }
+    expect_status: 409
+  - method: POST
+    path: /api/dispatch/replace
+    body: { brokenUnitId: EX-02, replacementUnitId: EX-05 }
+    expect_status: 200
+  - method: POST
+    path: /api/dispatch/replace
+    body: { brokenUnitId: EX-02, replacementUnitId: EX-04 }
+    expect_status: 409
+  - method: GET
+    path: /api/dispatch/replacements
+    query: { unitId: EX-02 }
+    expect_status: 200
+  - method: POST
+    path: /api/dispatch/replace/return
+    body: { breakdownId: 900262 }
+    expect_status: 409
+tables: [fleet, geofence, loader_replacement, audit_log, dispatch_order, breakdown]

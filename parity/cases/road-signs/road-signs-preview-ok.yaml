@@ -1,0 +1,8 @@
+# The sample near the site: 14 rows, one far from every road, one logo block with no sign type, two STA points.
+name: road-signs-preview-ok
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+multipart:
+  file: dxf-near-site.dxf
+expect_status: 200

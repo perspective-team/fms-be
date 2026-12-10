@@ -1,0 +1,7 @@
+name: units-maintenance-units
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/EX-01/maintenance, expect_status: 200 }
+  - { method: GET, path: /api/units/EX-01/maintenance, query: { period: 7d }, expect_status: 200 }
+  - { method: GET, path: /api/units/GR-01/maintenance, expect_status: 200 }
+  - { method: GET, path: /api/units/GR-01/maintenance, query: { period: 7d }, expect_status: 200 }

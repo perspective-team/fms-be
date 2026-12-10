@@ -13,7 +13,8 @@ if ! GOARCH=arm64 go build -a -gcflags=-S ./internal/... ./cmd/... >"$listing" 2
 	echo "Build arm64 gagal." >&2
 	exit 1
 fi
-if grep -E -m 20 'FMADDD|FMSUBD|FNMADDD|FNMSUBD' "$listing"; then
+# jsmath/exp.go fuses on purpose with math.FMA: Node arm64's fdlibm exp is built with clang -ffp-contract=on.
+if grep -E 'FMADDD|FMSUBD|FNMADDD|FNMSUBD' "$listing" | grep -v '/internal/jsmath/exp.go:'; then
 	echo "Ada FMA di kode arm64. Bungkus perkalian yang ditambah atau dikurang dengan float64(...)." >&2
 	exit 1
 fi

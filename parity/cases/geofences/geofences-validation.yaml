@@ -1,0 +1,66 @@
+# The id in the URL is checked before the body, a body that is not JSON before any zod issue, one field wrong per step;
+# nothing is written. English texts in the last steps.
+name: geofences-validation
+role: dispatcher
+steps:
+  - { method: POST, path: /api/site/geofences, body: {}, expect_status: 400 }
+  - { method: POST, path: /api/site/geofences, body: [], expect_status: 400 }
+  - { method: POST, path: /api/site/geofences, body_file: json-broken.txt, expect_status: 400 }
+  - method: POST
+    path: /api/site/geofences
+    body: { name: ab, type: restricted, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Zona uji, type: nope, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Zona uji, type: speed_zone, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Zona uji, type: restricted, speedLimitKmh: 4.5, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Zona uji, type: restricted, loaderUnitId: EX01, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Zona uji, type: destination, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Zona uji, type: restricted, parentId: GF-LZ-01, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - { method: POST, path: /api/site/geofences, body: { name: Zona uji, type: restricted }, expect_status: 400 }
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Zona uji, type: restricted, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Zona uji, type: restricted, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.8121, -0.648]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Zona uji, type: restricted, geometry: { type: Polygon, coordinates: [[[116.7, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.7, -0.648]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Zona uji, type: restricted, shape: { kind: circle, center: [116.812, -0.648], radiusM: 5 }, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - { method: PATCH, path: /api/site/geofences/a_b, body_file: json-broken.txt, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body_file: json-broken.txt, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: {}, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { confirmRouteChange: true, expectUpdatedAt: "2026-01-01T00:00:00Z" }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { type: destination }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { nodeId: "dt in" }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { name: Baru, expectUpdatedAt: "2026-01-01T00:00:00" }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { name: Baru, confirmRouteChange: "ya" }, expect_status: 400 }
+  - { method: DELETE, path: /api/site/geofences/gf-lz-01, expect_status: 400 }
+  - { method: POST, path: /api/site/geofences/GF_LZ/destination, expect_status: 400 }
+  - { method: POST, path: /api/site/geofences, body: { name: Zona uji, type: restricted }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: {}, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+tables: [geofence, audit_log]

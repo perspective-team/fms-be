@@ -1,0 +1,7 @@
+name: fleet-import-preview-51-rows
+role: dispatcher
+method: POST
+path: /api/fleets/import/preview
+multipart:
+  file: fleet-import-51.xlsx
+expect_status: 400

@@ -1,0 +1,7 @@
+name: road-signs-patch-not-found
+role: dispatcher
+method: PATCH
+path: /api/site/road-signs/RS-9999
+body: { isActive: false }
+expect_status: 404
+tables: [road_point, audit_log]

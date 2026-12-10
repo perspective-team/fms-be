@@ -1,0 +1,29 @@
+# The key in the URL is checked before the body, a body that is not JSON before any zod issue; nothing is written.
+name: master-validation
+role: admin
+steps:
+  - { method: POST, path: /api/master/units, body: {}, expect_status: 400 }
+  - { method: POST, path: /api/master/operators, body: {}, expect_status: 400 }
+  - { method: POST, path: /api/master/delay-codes, body: {}, expect_status: 400 }
+  - { method: POST, path: /api/master/quick-messages, body: {}, expect_status: 400 }
+  - { method: POST, path: /api/master/units, body: [], expect_status: 400 }
+  - { method: PATCH, path: /api/master/units/a_b, body: {}, expect_status: 400 }
+  - { method: PATCH, path: /api/master/units/DT-101, body: { modelId: HD785-7 }, expect_status: 400 }
+  - { method: PATCH, path: /api/master/operators/OPR-1001, body: {}, expect_status: 400 }
+  - { method: PATCH, path: /api/master/delay-codes/S01, body: { category: x }, expect_status: 400 }
+  - { method: PATCH, path: /api/master/quick-messages/Q01, body: {}, expect_status: 400 }
+  - { method: DELETE, path: /api/master/units/a_b, expect_status: 400 }
+  - { method: DELETE, path: /api/master/operators/a, expect_status: 400 }
+  - { method: DELETE, path: /api/master/delay-codes/a_b, expect_status: 400 }
+  - { method: DELETE, path: /api/master/quick-messages/ABCDEFGHIJKLMNOPQRSTU, expect_status: 400 }
+  - method: POST
+    path: /api/master/units
+    body_file: master-not-json.txt
+    headers: { Content-Type: application/json }
+    expect_status: 400
+  - method: PATCH
+    path: /api/master/operators/OPR-1001
+    body_file: master-not-json.txt
+    headers: { Content-Type: application/json }
+    expect_status: 400
+tables: [unit, operator, delay_code, quick_message, audit_log]

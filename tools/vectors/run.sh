@@ -27,12 +27,24 @@ ref="${3:-dev}"
 # Other data (data/profiles) is not guarded: case files must read it from <ref> with git show
 # (like ctx.siteFile) and pass it in, never select a non-default site profile.
 guarded=(packages/domain packages/shared pnpm-lock.yaml data/master data/site)
-# These case files also import apps/web/src/lib (nav, live filter, fit check): guard it too and give tsx
+# These case files also import apps/web/src/lib (nav, live filter, fit check, i18n, fleet-setting; period also reports/period.ts): guard it too and give tsx
 # the app's tsconfig so the "@/" alias resolves. Other modules keep running without it.
 case "$module" in
-  access | live-filter | fit-check)
+  access | live-filter | fit-check | i18n-data | fleet-text)
     guarded+=(apps/web/src/lib apps/web/tsconfig.json)
     export TSX_TSCONFIG_PATH="$old/apps/web/tsconfig.json"
+    ;;
+  period)
+    guarded+=(apps/web/src/lib apps/web/src/server/modules/reports/period.ts apps/web/tsconfig.json)
+    export TSX_TSCONFIG_PATH="$old/apps/web/tsconfig.json"
+    ;;
+  unit-period)
+    guarded+=(apps/web/src/lib apps/web/src/server/modules/reports/period.ts apps/web/src/server/modules/units/unit-period.ts apps/web/tsconfig.json)
+    export TSX_TSCONFIG_PATH="$old/apps/web/tsconfig.json"
+    ;;
+  dxf)
+    # the case reads dxf-import.ts from <ref> with git show and runs it over the dxf-parser of apps/web/node_modules
+    guarded+=(apps/web/src/server/modules/roads apps/web/package.json)
     ;;
 esac
 if ! git -C "$old" diff --quiet "$ref" -- "${guarded[@]}"; then

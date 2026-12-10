@@ -1,0 +1,26 @@
+# The same alerts for other roles: safety sees its own and the shared one, not the breakdown alert; admin sees all; the
+# manager (live, safety and maintenance keys) sees only what is aimed at its role, so nothing here.
+name: alerts-21-detail-roles
+role: safety
+setup_sql:
+  - "DELETE FROM alert WHERE id >= 910000"
+  - "DELETE FROM breakdown WHERE id >= 910000"
+  - "INSERT INTO alert (id, type, severity, unit_id, title, target_roles, created_at) OVERRIDING SYSTEM VALUE VALUES (910001, 'overspeed', 'warning', 'LV-01', 'Overspeed LV-01', '{dispatcher,safety}', '2026-12-03T00:30:00Z')"
+  - "INSERT INTO alert_activity (alert_id, ts, actor, action) VALUES (910001, '2026-12-03T00:30:00Z', 'system', 'created')"
+  - "INSERT INTO alert (id, type, severity, unit_id, title, target_roles, created_at) OVERRIDING SYSTEM VALUE VALUES (910002, 'breakdown', 'critical', 'LV-01', 'Breakdown LV-01', '{dispatcher,maintenance}', '2026-12-03T01:00:00Z')"
+  - "INSERT INTO alert (id, type, severity, title, target_roles, created_at) OVERRIDING SYSTEM VALUE VALUES (910004, 'system', 'info', 'Hanya untuk safety', '{safety}', '2026-12-03T01:20:00Z')"
+steps:
+  - method: GET
+    path: /api/alerts/910001
+    expect_status: 200
+  - method: GET
+    path: /api/alerts/910004
+    expect_status: 200
+  - method: GET
+    path: /api/alerts/910002
+    expect_status: 404
+  - method: GET
+    path: /api/alerts
+    query: { hours: "24", limit: "50" }
+    expect_status: 200
+tables: [alert, alert_activity]

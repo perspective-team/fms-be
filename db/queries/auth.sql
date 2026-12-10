@@ -32,6 +32,14 @@ JOIN operator_session o ON o.id = s.operator_session_id AND o.logout_at IS NULL
   AND o.unit_id = s.unit_id AND o.operator_id = s.operator_id
 WHERE s.token_hash = $1 AND s.kind = 'tablet' AND s.revoked_at IS NULL AND s.expires_at > now();
 
+-- name: AuthLiveSession :one
+-- A live token of the kind, whatever its user or operator_session: the map tile check (old hasSession only unsealed
+-- the cookie, A:server/modules/site-map/basemap.controller.ts; D-P5-10).
+SELECT EXISTS (
+  SELECT 1 FROM auth_session
+  WHERE token_hash = sqlc.arg(token_hash) AND kind = sqlc.arg(kind) AND revoked_at IS NULL AND expires_at > now()
+) AS live;
+
 -- name: AuthRoles :many
 -- loadAccessMap (DB:repo/access.ts:11).
 SELECT id, full_access, home_key FROM role;

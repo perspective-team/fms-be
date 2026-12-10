@@ -1,0 +1,11 @@
+name: tablet-assign-ack-load-now
+role: tablet-a
+# Ack of a sent load_now to F2: cmd:sim "order" with fleetId and no dumpNode, evt:ops status operating (statusOnAck
+# load_now with a fleet, like assign_fleet).
+setup_sql:
+  - "DELETE FROM dispatch_order WHERE id = 990103"
+  - "INSERT INTO dispatch_order (id, unit_id, kind, fleet_id, target, status, created_by, created_at) OVERRIDING SYSTEM VALUE VALUES (990103, 'DT-101', 'load_now', 'F2', '{\"label\":\"Fleet EX-02\",\"loaderUnitId\":\"EX-02\"}', 'sent', 'dispatcher', '2026-12-03T01:52:00Z')"
+method: POST
+path: /api/tablet/orders/990103/ack
+expect_status: 200
+tables: [dispatch_order]

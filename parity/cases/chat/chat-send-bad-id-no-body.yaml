@@ -1,0 +1,6 @@
+# Invalid id and no body at all: still the id error (parseJson runs after the id check).
+name: chat-send-bad-id-no-body
+role: dispatcher
+method: POST
+path: /api/conversations/broadcast:f1/messages
+expect_status: 400

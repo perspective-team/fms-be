@@ -1,0 +1,5 @@
+name: materials-list-no-session
+role: none
+method: GET
+path: /api/materials
+expect_status: 401

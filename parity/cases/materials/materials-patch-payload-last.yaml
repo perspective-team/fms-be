@@ -1,0 +1,10 @@
+# HD785-7 carries OB only: a table without it would leave the model with no payload (409, nothing saved).
+name: materials-patch-payload-last
+role: admin
+method: PATCH
+path: /api/materials/OB
+body:
+  payloads:
+    - { modelId: HD465-7R, payload: 24 }
+expect_status: 409
+tables: [material, model_payload, audit_log]

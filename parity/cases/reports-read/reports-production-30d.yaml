@@ -1,0 +1,6 @@
+name: reports-production-30d
+role: manager
+method: GET
+path: /api/production
+query: { period: 30d }
+expect_status: 200

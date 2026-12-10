@@ -1,0 +1,9 @@
+name: alerts-10-list-admin
+role: admin
+method: GET
+path: /api/alerts
+query:
+  status: resolved,dismissed
+  hours: "744"
+  limit: "50"
+expect_status: 200

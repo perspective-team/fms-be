@@ -1,0 +1,7 @@
+name: materials-create-exists
+role: admin
+method: POST
+path: /api/materials
+body: { code: OB, name: Dobel, kind: waste, unit: BCM, color: chart-1, sort: 1 }
+expect_status: 409
+tables: [material, model_payload, audit_log]

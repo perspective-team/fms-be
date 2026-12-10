@@ -1,0 +1,13 @@
+# A role without any key: 403 on the tabs, the history and the track, even with a bad unit and query.
+name: units-tabs-forbidden-no-access
+role: no-access
+setup_sql:
+  - "INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('parity-noacc', 'Parity tanpa akses', 99, false, 'live') ON CONFLICT (id) DO NOTHING"
+  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-noacc', 'Parity Tanpa Akses', 'parity-noacc', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
+steps:
+  - { method: GET, path: /api/units/dt-101/performance, query: { period: bogus }, expect_status: 403 }
+  - { method: GET, path: /api/units/dt-101/fuel, query: { period: bogus }, expect_status: 403 }
+  - { method: GET, path: /api/units/dt-101/safety, query: { period: bogus }, expect_status: 403 }
+  - { method: GET, path: /api/units/dt-101/maintenance, query: { period: bogus }, expect_status: 403 }
+  - { method: GET, path: /api/units/dt-101/history, query: { days: "0" }, expect_status: 403 }
+  - { method: GET, path: /api/units/dt-101/track, query: { hours: "0" }, expect_status: 403 }

@@ -72,6 +72,14 @@ type OpsOrderAcked struct {
 	OrderID int64  `json:"orderId"`
 }
 
+// OpsOrderCancelled is `order_cancelled`: the dispatcher cancelled an order (unit detail Cancel); the worker drops
+// its pending next_dump/next_load watch.
+type OpsOrderCancelled struct {
+	OpsBase
+	UnitID  string `json:"unitId"`
+	OrderID int64  `json:"orderId"`
+}
+
 // OpsFleetAssigned is `fleet_assigned`.
 type OpsFleetAssigned struct {
 	OpsBase
@@ -200,6 +208,9 @@ var opsParsers = map[string]func(o *msgObject, b OpsBase) Ops{
 	},
 	"order_acked": func(o *msgObject, b OpsBase) Ops {
 		return OpsOrderAcked{b, o.str("unitId"), o.integer("orderId")}
+	},
+	"order_cancelled": func(o *msgObject, b OpsBase) Ops {
+		return OpsOrderCancelled{b, o.str("unitId"), o.integer("orderId")}
 	},
 	"fleet_assigned": func(o *msgObject, b OpsBase) Ops {
 		return OpsFleetAssigned{b, o.str("unitId"), o.strPtr("fleetId", fieldNullable)}

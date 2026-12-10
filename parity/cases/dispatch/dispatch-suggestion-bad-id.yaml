@@ -1,0 +1,16 @@
+name: dispatch-suggestion-bad-id
+role: dispatcher
+# the id is parsed first, so a bad id with a bad decision is a 400, not a 404
+steps:
+  - method: POST
+    path: /api/dispatch/suggestions/abc/foo
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/suggestions/0/approve
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/suggestions/-5/reject
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/suggestions/1.5/approve
+    expect_status: 400

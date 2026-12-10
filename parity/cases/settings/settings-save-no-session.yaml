@@ -1,0 +1,6 @@
+name: settings-save-no-session
+role: none
+method: PUT
+path: /api/settings
+body: { rules: {}, targets: {} }
+expect_status: 401

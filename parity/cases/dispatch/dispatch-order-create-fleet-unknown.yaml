@@ -1,0 +1,6 @@
+name: dispatch-order-create-fleet-unknown
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-214, kind: assign_fleet, fleetId: F9 }
+expect_status: 404

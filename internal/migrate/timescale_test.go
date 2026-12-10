@@ -137,7 +137,7 @@ func TestTelemetryOldQueriesStillWork(t *testing.T) {
 	}
 }
 
-const timescaleMigration = "migrations/20261203000000_fmsbe_timescaledb.sql"
+const timescaleMigration = "migrations/20261203000001_fmsbe_timescaledb.sql"
 
 // migrationSection returns the SQL of one section ("up" or "down") of a dbmate migration file.
 func migrationSection(t *testing.T, file, section string) string {

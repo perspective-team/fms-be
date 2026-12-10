@@ -1,0 +1,5 @@
+name: reports-overview-no-session
+role: none
+method: GET
+path: /api/reports/overview
+expect_status: 401

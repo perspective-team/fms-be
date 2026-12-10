@@ -1,0 +1,8 @@
+# The field `file` is text, not a file part: `instanceof File` is false, so no file.
+name: road-signs-preview-file-plain-field
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+headers: { Content-Type: "multipart/form-data; boundary=parityb" }
+body_file: dxf-form-file-plain.multipart
+expect_status: 400

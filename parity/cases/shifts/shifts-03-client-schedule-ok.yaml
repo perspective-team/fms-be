@@ -1,0 +1,8 @@
+# Needs a session only (no `shifts` key): the dispatcher reads the schedule the browser uses.
+name: shifts-03-client-schedule-ok
+role: dispatcher
+method: GET
+path: /api/site/shift-schedule
+expect_status: 200
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

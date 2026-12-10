@@ -1,0 +1,6 @@
+name: fleet-import-no-session
+role: none
+method: POST
+path: /api/fleets/import
+body: { items: [] }
+expect_status: 401

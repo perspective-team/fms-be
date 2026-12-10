@@ -1,0 +1,7 @@
+name: dispatch-board-forbidden-en
+role: maintenance
+method: GET
+path: /api/dispatch/board
+headers:
+  Cookie: fms_lang=en
+expect_status: 403

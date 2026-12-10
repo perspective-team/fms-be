@@ -1,0 +1,5 @@
+name: settings-get
+role: admin
+method: GET
+path: /api/settings
+expect_status: 200

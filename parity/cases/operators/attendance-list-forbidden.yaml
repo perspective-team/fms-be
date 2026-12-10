@@ -1,0 +1,8 @@
+name: attendance-list-forbidden
+role: maintenance
+method: GET
+path: /api/attendance
+query:
+  date: bad
+expect_status: 403
+# maintenance has no attendance key: 403 before the query is read

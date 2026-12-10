@@ -1,0 +1,5 @@
+name: dispatch-assign-get-no-session
+role: none
+method: GET
+path: /api/dispatch/assign/DT-101
+expect_status: 401

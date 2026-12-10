@@ -1,0 +1,5 @@
+name: materials-delete-no-session
+role: none
+method: DELETE
+path: /api/materials/OB
+expect_status: 401

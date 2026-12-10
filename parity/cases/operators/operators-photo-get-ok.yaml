@@ -1,0 +1,9 @@
+name: operators-photo-get-ok
+role: dispatcher
+method: GET
+path: /api/operators/opr-7004/photo
+expect_status: 200
+# any session may read a photo; the key is upper-cased. 1x1 PNG.
+setup_sql:
+  - "INSERT INTO operator (id, full_name, employee_no, crew, role) VALUES ('OPR-7004', 'Parity Empat', NULL, 'B', 'operator') ON CONFLICT (id) DO NOTHING"
+  - "UPDATE operator SET photo = decode('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da6364f8cfc0f01f0005000201a5f645400000000049454e44ae426082', 'hex'), photo_mime = 'image/png', photo_updated_at = '2026-12-01T00:00:00Z' WHERE id = 'OPR-7004'"

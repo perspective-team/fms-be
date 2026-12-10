@@ -56,6 +56,10 @@ func OpsDedupeExtra(e realtime.Ops) string {
 		return jsStr(v.OperatorID) + ":" + jsBool(v.Hold != nil && *v.Hold) + ":" + jsInt(v.SessionID)
 	case realtime.OpsOrderAcked:
 		return strconv.FormatInt(v.OrderID, 10)
+	case realtime.OpsOrderCreated:
+		return strconv.FormatInt(v.OrderID, 10)
+	case realtime.OpsOrderCancelled:
+		return strconv.FormatInt(v.OrderID, 10)
 	case realtime.OpsWeatherChanged:
 		return v.Condition
 	case realtime.OpsFleetAssigned:
@@ -80,6 +84,8 @@ func opsUnitID(e realtime.Ops) string {
 	case realtime.OpsOrderCreated:
 		return v.UnitID
 	case realtime.OpsOrderAcked:
+		return v.UnitID
+	case realtime.OpsOrderCancelled:
 		return v.UnitID
 	case realtime.OpsFleetAssigned:
 		return v.UnitID
@@ -147,7 +153,7 @@ func (p *Processor) applyOps(ctx context.Context, e realtime.Ops) error {
 		return err
 	}
 	p.applyUnitOps(e, ts)
-	return nil // order_created and unknown types are ignored
+	return nil // unknown types are ignored
 }
 
 // applyUnitOps handles the unit and site events (W:processor.ts:777-885).
@@ -161,6 +167,15 @@ func (p *Processor) applyUnitOps(e realtime.Ops, ts int64) {
 		p.onBreakdownUpdated(v, ts)
 	case realtime.OpsFleetAssigned:
 		p.onFleetAssigned(v)
+	case realtime.OpsOrderCreated:
+		// a new order replaces an Assign that is not in effect yet (the web already cancelled it in the DB)
+		if p.dispatch != nil {
+			p.dispatch.OnOrderGone(v.UnitID, nil, &v.OrderID)
+		}
+	case realtime.OpsOrderCancelled:
+		if p.dispatch != nil {
+			p.dispatch.OnOrderGone(v.UnitID, &v.OrderID, nil)
+		}
 	case realtime.OpsRefuelRecorded:
 		p.onRefuel(v, ts)
 	case realtime.OpsOrderAcked:

@@ -1,0 +1,15 @@
+name: tablet-assign-state-dump-override
+role: tablet-a
+# DT-101 gets its own dump area GF-DZ-B1 (fleet_assignment.dump_geofence_id) and a pending next_dump (in_progress):
+# fleet.dumpName/haul/ret/haulSteps/retSteps follow the road path from the haul start to DP_B1 and back (old 8c313a0),
+# assignment has dumpOverridden true and pending. Cases run sorted by name (internal/parity/case.go LoadCases): the
+# tablet-assign-* cases run after dispatch-assign-* and before every other tablet-* case (tablet-breakdown-*, ...),
+# in the order ack-load-now, ack-next-dump, state-dump-override, stream-basemap-overlay, zz-cleanup; so the setup
+# below also removes the orders of the two ack cases, and tablet-assign-zz-cleanup puts DT-101 back.
+setup_sql:
+  - "DELETE FROM dispatch_order WHERE id IN (990101, 990102, 990103)"
+  - "UPDATE fleet_assignment SET dump_geofence_id = 'GF-DZ-B1' WHERE unit_id = 'DT-101' AND ended_at IS NULL"
+  - "INSERT INTO dispatch_order (id, unit_id, kind, target, status, created_by, created_at) OVERRIDING SYSTEM VALUE VALUES (990101, 'DT-101', 'next_dump', '{\"dumpName\":\"Dumping Barat 1\",\"dumpNode\":\"DP_B1\",\"dumpGeofenceId\":\"GF-DZ-B1\"}', 'in_progress', 'dispatcher', '2026-12-03T01:50:00Z')"
+method: GET
+path: /api/tablet/state
+expect_status: 200

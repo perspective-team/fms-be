@@ -1,0 +1,8 @@
+name: operators-update-bad-key-short
+role: admin
+method: PATCH
+path: /api/operators/X
+body:
+  name: Parity Satu
+  employeeNo: null
+expect_status: 400

@@ -1,0 +1,12 @@
+name: dispatch-fleet-activate-skipped-en
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/fleets/F5/activate
+    headers: { Cookie: fms_lang=en }
+    body: { unitIds: [DT-999, EX-01] }
+    expect_status: 200
+  - method: POST
+    path: /api/fleets/F5/deactivate
+    expect_status: 200
+tables: [fleet, dispatch_order]

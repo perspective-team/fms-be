@@ -1,0 +1,7 @@
+name: settings-save-bad-rule
+role: admin
+method: PUT
+path: /api/settings
+body: { rules: { overspeed: { tolerance_kmh: 16 } }, targets: {} }
+expect_status: 400
+tables: [site_setting]

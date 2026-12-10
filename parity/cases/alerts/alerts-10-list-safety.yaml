@@ -1,0 +1,9 @@
+name: alerts-10-list-safety
+role: safety
+method: GET
+path: /api/alerts
+query:
+  status: resolved,dismissed
+  hours: "744"
+  limit: "50"
+expect_status: 200

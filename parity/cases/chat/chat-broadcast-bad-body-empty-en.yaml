@@ -1,0 +1,8 @@
+name: chat-broadcast-bad-body-empty-en
+role: dispatcher
+method: POST
+path: /api/broadcast
+headers:
+  Cookie: fms_lang=en
+body: { body: "", target: "all" }
+expect_status: 400

@@ -1,0 +1,7 @@
+# GF-LZ-06 (geofences-front-1) deleted with its destination box; a second delete is 404.
+name: geofences-front-4
+role: dispatcher
+steps:
+  - { method: DELETE, path: /api/site/geofences/GF-LZ-06, expect_status: 200 }
+  - { method: DELETE, path: /api/site/geofences/GF-LZ-06, expect_status: 404 }
+tables: [geofence, audit_log]

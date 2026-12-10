@@ -1,0 +1,25 @@
+name: demo-g-run-sim
+# the simulator scenarios (cmd:sim run_scenario), SCN-08 (cmd:sim offline) and SCN-05 (evt:ops suggestion_evaluate)
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/demo/scenarios/SCN-01/run
+    expect_status: 200
+  - method: POST
+    path: /api/demo/scenarios/SCN-02/run
+    expect_status: 200
+  - method: POST
+    path: /api/demo/scenarios/SCN-03/run
+    expect_status: 200
+  - method: POST
+    path: /api/demo/scenarios/SCN-07/run
+    expect_status: 200
+  - method: POST
+    path: /api/demo/scenarios/SCN-10/run
+    expect_status: 200
+  - method: POST
+    path: /api/demo/scenarios/SCN-08/run
+    expect_status: 200
+  - method: POST
+    path: /api/demo/scenarios/SCN-05/run
+    expect_status: 200

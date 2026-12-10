@@ -1,0 +1,7 @@
+name: dispatch-fleet-deactivate-has-trucks-en
+role: dispatcher
+method: POST
+path: /api/fleets/F1/deactivate
+headers:
+  Cookie: fms_lang=en
+expect_status: 409

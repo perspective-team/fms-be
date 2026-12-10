@@ -1,0 +1,12 @@
+name: units-track-errors
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/dt-101/track, query: { hours: abc }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/track, query: { hours: "" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/track, query: { hours: "0" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/track, query: { hours: "0.2" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/track, query: { hours: "25" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/track, query: { hours: abc }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/track, query: { hours: Infinity }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/track, query: { hours: "25" }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/track, query: { hours: abc }, headers: { Cookie: fms_lang=en }, expect_status: 400 }

@@ -1,0 +1,5 @@
+name: reports-detail-not-found
+role: dispatcher
+method: GET
+path: /api/reports/p2h/999999999
+expect_status: 404

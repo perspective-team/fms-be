@@ -1,0 +1,5 @@
+name: routes-delete-no-session
+role: none
+method: DELETE
+path: /api/site/routes/R-C-99
+expect_status: 401

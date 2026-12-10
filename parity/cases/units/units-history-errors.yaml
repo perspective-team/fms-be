@@ -1,0 +1,19 @@
+# 404 for an unknown unit; the unit is checked first, then days, then offset; zod texts for numbers (NaN, a fraction, out of range).
+name: units-history-errors
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/NOPE 999/history, expect_status: 404 }
+  - { method: GET, path: /api/units/dt-101/history, query: { days: "0" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { days: "0" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { days: "" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { days: "31" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { days: abc }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { days: "1.5" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { days: Infinity }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { offset: "-1" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { offset: "31" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { offset: "0.5" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { days: "0", offset: abc }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { days: "0" }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { days: abc }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { days: "1.5" }, headers: { Cookie: fms_lang=en }, expect_status: 400 }

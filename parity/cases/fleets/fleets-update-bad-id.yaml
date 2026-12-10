@@ -1,0 +1,6 @@
+name: fleets-update-bad-id
+role: dispatcher
+method: PATCH
+path: /api/fleets/x1
+body: { name: a }
+expect_status: 400

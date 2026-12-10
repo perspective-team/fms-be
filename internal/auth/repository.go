@@ -89,6 +89,17 @@ func tabletSession(ctx context.Context, db dbgen.DBTX, hash []byte) (*dbgen.Auth
 	return &r, nil
 }
 
+// liveSession reports whether hash is a live token of kind (not revoked, not expired).
+func liveSession(ctx context.Context, db dbgen.DBTX, hash []byte, kind Kind) (bool, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	live, err := dbgen.New(db).AuthLiveSession(ctx, dbgen.AuthLiveSessionParams{TokenHash: hash, Kind: string(kind)})
+	if err != nil {
+		return false, fmt.Errorf("auth: baca sesi: %w", err)
+	}
+	return live, nil
+}
+
 // findUser is findUserById, nil when there is no such user.
 func findUser(ctx context.Context, db dbgen.DBTX, id string) (*dbgen.AuthFindUserRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
@@ -111,6 +122,12 @@ func insertAudit(ctx context.Context, db dbgen.DBTX, actor *string, action strin
 		return fmt.Errorf("auth: tulis audit %s: %w", action, err)
 	}
 	return nil
+}
+
+// LoadAccessMap is loadAccessMap for the access admin screen, which reads the map inside its save transaction (db is a
+// pool or a pgx.Tx).
+func LoadAccessMap(ctx context.Context, db dbgen.DBTX) (access.Map, error) {
+	return loadAccessMap(ctx, db)
 }
 
 // loadAccessMap is DB:repo/access.ts loadAccessMap: every role of ROLES; keys outside the catalog are dropped and

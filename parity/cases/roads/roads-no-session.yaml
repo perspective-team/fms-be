@@ -1,0 +1,14 @@
+# Every road editor route without a session: 401, also with an id or a body that would be a 400 (requireAccess runs first).
+name: roads-no-session
+role: none
+steps:
+  - { method: GET, path: /api/site/roads, expect_status: 401 }
+  - { method: GET, path: /api/site/road-points, expect_status: 401 }
+  - { method: POST, path: /api/site/roads, body: {}, expect_status: 401 }
+  - { method: PATCH, path: /api/site/roads/E02, body: {}, expect_status: 401 }
+  - { method: PATCH, path: /api/site/roads/a_b, body: {}, expect_status: 401 }
+  - { method: DELETE, path: /api/site/roads/a_b, expect_status: 401 }
+  - { method: POST, path: /api/site/road-points, body: {}, expect_status: 401 }
+  - { method: PATCH, path: /api/site/road-points/STA-0001, body: {}, expect_status: 401 }
+  - { method: PATCH, path: /api/site/road-points/a_b, body: {}, expect_status: 401 }
+  - { method: DELETE, path: /api/site/road-points/a_b, expect_status: 401 }

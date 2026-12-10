@@ -1,0 +1,42 @@
+# A fleet made, listed, changed and deleted in one case, so the tables end as they began and no other case sees it. It
+# is made inactive with no trucks (EX-04 / OB / GF-DZ-T2: F4 uses EX-04 and its area, so an active twin would be refused),
+# so no order is sent and the loading area keeps its material. The change moves the dumping area, so the route and the
+# calibration are calculated again; the fleet is off, so no confirmation is needed. The old and the new backend both take
+# F6 as the next code (nothing else makes a fleet).
+name: fleets-lifecycle
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/fleets
+    body:
+      name: " Fleet Uji Parity "
+      loaderUnitId: EX-04
+      materialCode: OB
+      dumpGeofenceId: GF-DZ-T2
+      isActive: false
+    expect_status: 201
+  - method: POST
+    path: /api/fleets
+    body: { name: fleet uji parity, loaderUnitId: EX-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, isActive: false }
+    expect_status: 400
+  - method: GET
+    path: /api/fleets
+    expect_status: 200
+  - method: GET
+    path: /api/fleets/setting
+    expect_status: 200
+  - method: PATCH
+    path: /api/fleets/F6
+    body: { name: Fleet Uji Dua, dumpGeofenceId: GF-DZ-B1, loaderUnitId: EX-04, materialCode: OB, isActive: false }
+    expect_status: 200
+  - method: POST
+    path: /api/fleets/preview
+    body: { loaderUnitId: EX-04, materialCode: OB, dumpGeofenceId: GF-DZ-B1, fleetId: F6 }
+    expect_status: 200
+  - method: DELETE
+    path: /api/fleets/F6
+    expect_status: 200
+  - method: DELETE
+    path: /api/fleets/F6
+    expect_status: 404
+tables: [fleet, route, conversation, audit_log]

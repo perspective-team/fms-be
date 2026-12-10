@@ -1,0 +1,5 @@
+name: units-performance-no-session
+role: none
+steps:
+  - { method: GET, path: /api/units/DT-101/performance, expect_status: 401 }
+  - { method: GET, path: /api/units/dt-101/performance, query: { period: bogus }, expect_status: 401 }

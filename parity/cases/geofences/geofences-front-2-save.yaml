@@ -1,0 +1,9 @@
+# The admin pins the stop point of GF-LZ-06 (made by geofences-front-1) to LP05: the node is inside the area, stored
+# with props.nodeManual. It is the node the area already had, so no fleet route follows.
+name: geofences-front-2-save
+role: dispatcher
+method: PATCH
+path: /api/site/geofences/GF-LZ-06
+body: { nodeId: LP05 }
+expect_status: 200
+tables: [geofence, audit_log]

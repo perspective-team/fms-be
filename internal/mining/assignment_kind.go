@@ -93,7 +93,7 @@ const (
 // when the status does not change. fleetID "" is TS null; reasonCode nil is TS null or undefined (then S06).
 func StatusOnAck(kind, fleetID string, reasonCode *string) (pair StatusPair, ok bool) {
 	switch kind {
-	case orderAssignFleet:
+	case orderAssignFleet, OrderLoadNow:
 		if fleetID == "" {
 			return StatusPair{}, false
 		}

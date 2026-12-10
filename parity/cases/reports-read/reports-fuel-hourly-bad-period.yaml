@@ -1,0 +1,6 @@
+name: reports-fuel-hourly-bad-period
+role: dispatcher
+method: GET
+path: /api/fuel/units/DT-101/hourly
+query: { period: bogus }
+expect_status: 400

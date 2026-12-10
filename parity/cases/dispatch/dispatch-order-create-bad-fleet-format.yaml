@@ -1,0 +1,6 @@
+name: dispatch-order-create-bad-fleet-format
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-214, kind: assign_fleet, fleetId: X1 }
+expect_status: 400

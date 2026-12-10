@@ -1,0 +1,9 @@
+# The schema message has no English entry, so the old answer is zod's own text.
+name: fleet-import-bad-empty-en
+role: dispatcher
+method: POST
+path: /api/fleets/import
+headers:
+  Cookie: fms_lang=en
+body: { items: [] }
+expect_status: 400

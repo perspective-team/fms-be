@@ -1,0 +1,5 @@
+name: chat-messages-bad-id
+role: dispatcher
+method: GET
+path: /api/conversations/unit:dt-209/messages
+expect_status: 400

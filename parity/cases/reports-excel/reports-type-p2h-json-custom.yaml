@@ -1,0 +1,7 @@
+name: reports-type-p2h-json-custom
+role: dispatcher
+# the seeded days: rostered operators and their last session per shift
+method: GET
+path: /api/reports/p2h
+query: { period: custom, from: "2026-12-02", to: "2026-12-03" }
+expect_status: 200

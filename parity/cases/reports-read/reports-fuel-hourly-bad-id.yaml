@@ -1,0 +1,7 @@
+name: reports-fuel-hourly-bad-id
+role: dispatcher
+# the id is checked before the period: zod's own pattern text, no path
+method: GET
+path: /api/fuel/units/dt-101/hourly
+query: { period: bogus }
+expect_status: 400

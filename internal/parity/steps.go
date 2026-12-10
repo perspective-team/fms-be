@@ -1,11 +1,9 @@
 package parity
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -141,8 +139,8 @@ func lateDiffs(side string, l *Late) []Diff {
 		return d
 	}
 	var out []Diff
-	if len(l.Ops) > 0 {
-		out = append(out, mk("redis:"+opsKeyLabel, l.Ops))
+	for _, s := range unionKeys(l.Streams, nil) {
+		out = append(out, mk("redis:"+s, l.Streams[s]))
 	}
 	for _, ch := range unionKeys(l.Pub, nil) {
 		out = append(out, mk("redis:"+pubsubPrefix+ch, l.Pub[ch]))
@@ -261,20 +259,16 @@ func (t *Target) request(ctx context.Context, s Step) (*http.Request, error) {
 		q.Set(k, v)
 	}
 	u.RawQuery = q.Encode()
-	var body io.Reader
-	if s.Body != nil {
-		b, err := json.Marshal(s.Body)
-		if err != nil {
-			return nil, err
-		}
-		body = bytes.NewReader(b)
+	body, ctype, err := s.body()
+	if err != nil {
+		return nil, err
 	}
 	req, err := http.NewRequestWithContext(ctx, s.Method, u.String(), body)
 	if err != nil {
 		return nil, err
 	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
+	if ctype != "" {
+		req.Header.Set(headerContentType, ctype)
 	}
 	for k, v := range s.Headers {
 		req.Header.Set(k, v)

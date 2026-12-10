@@ -1,0 +1,6 @@
+name: chat-send-bad-quick-code
+role: dispatcher
+method: POST
+path: /api/conversations/unit:DT-209/messages
+body: { body: "x", quickCode: "q1" }
+expect_status: 400

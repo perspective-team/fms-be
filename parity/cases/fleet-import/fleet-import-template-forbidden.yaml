@@ -1,0 +1,6 @@
+# The safety role has no `dispatch` access.
+name: fleet-import-template-forbidden
+role: safety
+method: GET
+path: /api/fleets/import/template
+expect_status: 403

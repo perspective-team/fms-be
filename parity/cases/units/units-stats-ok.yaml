@@ -1,0 +1,7 @@
+# The stats of the running shift: a hauler, a loader and a support unit.
+name: units-stats-ok
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/DT-101, expect_status: 200 }
+  - { method: GET, path: /api/units/EX-01, expect_status: 200 }
+  - { method: GET, path: /api/units/GR-01, expect_status: 200 }

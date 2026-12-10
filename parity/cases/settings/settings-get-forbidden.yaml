@@ -1,0 +1,5 @@
+name: settings-get-forbidden
+role: dispatcher
+method: GET
+path: /api/settings
+expect_status: 403

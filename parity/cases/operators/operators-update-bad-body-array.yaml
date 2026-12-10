@@ -1,0 +1,6 @@
+name: operators-update-bad-body-array
+role: admin
+method: PATCH
+path: /api/operators/OPR-7001
+body: []
+expect_status: 400

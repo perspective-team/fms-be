@@ -1,0 +1,25 @@
+name: dispatch-assign-order-bad-body
+role: dispatcher
+# the new refines and the dumpGeofenceId pattern (zod texts)
+steps:
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-106, kind: next_load }
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-106, kind: load_now, fleetId: null }
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-106, kind: dump_now }
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-106, kind: next_dump, dumpGeofenceId: DZ-B1 }
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/orders
+    headers: { Cookie: fms_lang=en }
+    body: { unitId: DT-106, kind: next_dump }
+    expect_status: 400

@@ -1,0 +1,12 @@
+# Every geofence route without a session: 401, also with an id or a body that would be a 400 (requireAccess runs first).
+name: geofences-no-session
+role: none
+steps:
+  - { method: GET, path: /api/site/geofences, expect_status: 401 }
+  - { method: POST, path: /api/site/geofences, body: {}, expect_status: 401 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: {}, expect_status: 401 }
+  - { method: PATCH, path: /api/site/geofences/a_b, body: {}, expect_status: 401 }
+  - { method: DELETE, path: /api/site/geofences/a_b, expect_status: 401 }
+  - { method: POST, path: /api/site/geofences/a_b/destination, expect_status: 401 }
+  - { method: POST, path: /api/site/geofences/GF-LZ-01/destination, expect_status: 401 }
+tables: [geofence, audit_log]

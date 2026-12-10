@@ -79,7 +79,7 @@ func (p *Processor) HandleTelemetry(raw realtime.Telemetry) {
 		u.Offline = false
 		p.resolveOffline(u.ID, ts)
 	}
-	p.updateUnit(u, t, r)
+	p.updateUnit(u, info, t, r)
 	p.splitAtShift(u, ts)
 	p.applyStatus(u, r, t.SpeedKmh)
 	p.saveTrail(u, t, ts)
@@ -103,7 +103,12 @@ func (p *Processor) unitMeta(u *LiveUnit, info sitectx.UnitInfo) interp.UnitMeta
 	meta := interp.UnitMeta{ID: info.ID, Cls: info.Cls, FleetID: info.FleetID, OpStatus: u.OpStatus}
 	if info.FleetID != nil {
 		if f, ok := p.sc.Fleets.Get(*info.FleetID); ok {
-			meta.Targets = &interp.Targets{LoadGeofenceID: f.LoadGeofenceID, DumpGeofenceID: f.DumpGeofenceID}
+			// the truck's own dump area (Assign) replaces the fleet's
+			dump := f.DumpGeofenceID
+			if info.DumpGeofenceID != nil {
+				dump = info.DumpGeofenceID
+			}
+			meta.Targets = &interp.Targets{LoadGeofenceID: f.LoadGeofenceID, DumpGeofenceID: dump}
 		}
 	}
 	return meta
@@ -147,7 +152,7 @@ func (p *Processor) applyStatus(u *LiveUnit, r *interp.Interpretation, speedKmh 
 }
 
 // updateUnit copies the sample and its interpretation into the live state.
-func (p *Processor) updateUnit(u *LiveUnit, t realtime.Telemetry, r *interp.Interpretation) {
+func (p *Processor) updateUnit(u *LiveUnit, info sitectx.UnitInfo, t realtime.Telemetry, r *interp.Interpretation) {
 	u.Lon, u.Lat, u.Spd, u.Hdg, u.Ign = jsjson.Num(t.Lon), jsjson.Num(t.Lat), jsjson.Num(t.SpeedKmh), jsjson.Num(t.HeadingDeg), t.Ignition
 	switch {
 	case t.Payload != nil:
@@ -172,16 +177,34 @@ func (p *Processor) updateUnit(u *LiveUnit, t realtime.Telemetry, r *interp.Inte
 	if t.Payload != nil {
 		u.Loaded = *t.Payload >= payloadLoadedMin
 	}
+	// next_dump takes effect at the next load end (empty to loaded)
+	if mining.IsHauler(info.Cls) && p.dispatch != nil {
+		p.dispatch.OnLoadState(u.ID, u.Loaded, r.TS)
+	}
 	if t.FuelInLph != nil && t.FuelOutLph != nil {
 		u.FuelLph = num(math.Max(0, *t.FuelInLph-*t.FuelOutLph))
 	}
 	if t.FuelTotalL != nil {
 		u.FuelTotal = num(*t.FuelTotalL)
 	}
+	updateFuelLevel(u, info.Specs.TankL, t.FuelLevelL, r.TS)
 	if u.OpStatus == mining.StatusBreakdown {
 		p.addBreakdownEngine(u, mining.EngineSecondsBetween(u.LastTs, r.TS, t.Ignition, engineMaxGapS))
 	}
 	u.LastTs = r.TS
+}
+
+// updateFuelLevel smooths the tank sensor reading; only with a reading and a known tank capacity (`tankL` truthy).
+func updateFuelLevel(u *LiveUnit, tankL float64, rawL *float64, ts int64) {
+	if rawL == nil || tankL == 0 {
+		return
+	}
+	var prev *mining.FuelLevelState
+	if u.FuelLevel != nil {
+		prev = &mining.FuelLevelState{L: float64(u.FuelLevel.L), TS: u.FuelLevel.TS}
+	}
+	s := mining.SmoothFuelLevel(prev, *rawL, ts, tankL)
+	u.FuelLevel = &FuelLevel{L: jsjson.Num(s.L), TS: s.TS}
 }
 
 // saveTrail queues the GPS trail every SaveIntervalS.

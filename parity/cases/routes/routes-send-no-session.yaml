@@ -1,0 +1,6 @@
+name: routes-send-no-session
+role: none
+method: POST
+path: /api/site/routes/R-ROM-WS/send
+body: { unitIds: [DT-208] }
+expect_status: 401

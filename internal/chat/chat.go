@@ -28,6 +28,26 @@ type MessageDTO struct {
 	ReadAt         *jsjson.Time `json:"readAt"`
 }
 
+// ConversationDTO is ConversationDto (M:chat/chat.repository.ts:19); listConversations spreads the SQL row, so the key
+// order is the SELECT column order.
+type ConversationDTO struct {
+	ID             string       `json:"id"`
+	Kind           string       `json:"kind"`
+	UnitID         *string      `json:"unitId"`
+	FleetID        *string      `json:"fleetId"`
+	Title          string       `json:"title"`
+	LastMessageAt  *jsjson.Time `json:"lastMessageAt"`
+	LastBody       *string      `json:"lastBody"`
+	LastSenderKind *string      `json:"lastSenderKind"`
+	Unread         int          `json:"unread" doc:"Unread messages from operators."`
+}
+
+// BroadcastDTO is `{ message, recipients }` (chat.service.ts:95); recipients is the number of units it was sent to.
+type BroadcastDTO struct {
+	Message    MessageDTO `json:"message"`
+	Recipients int        `json:"recipients"`
+}
+
 // ReadResult is the answer of Read: how many messages it marked (`{ read: n }`).
 type ReadResult struct {
 	Read int `json:"read"`

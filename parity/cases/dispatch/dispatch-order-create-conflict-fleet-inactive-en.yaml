@@ -1,0 +1,8 @@
+name: dispatch-order-create-conflict-fleet-inactive-en
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+headers:
+  Cookie: fms_lang=en
+body: { unitId: DT-214, kind: assign_fleet, fleetId: F5 }
+expect_status: 409

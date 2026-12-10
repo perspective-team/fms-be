@@ -1,0 +1,6 @@
+name: routes-send-bad-fleet-format
+role: dispatcher
+method: POST
+path: /api/site/routes/R-ROM-WS/send
+body: { unitIds: [DT-208], fleetId: X1 }
+expect_status: 400

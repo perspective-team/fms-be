@@ -1,0 +1,29 @@
+# A design saved; site-overlays-lifecycle-b (runs next, cases go by name) lists, hides, shows and deletes it, so the
+# table ends as it began. Two cases because createdAt of the create answer needs an exact allow path, and an exact
+# path missing from the other steps of the same case counts as a difference.
+# The setup empties the table and restarts the id sequence, so the overlay is OV-0001 on both sides on every run.
+name: site-overlays-lifecycle-a-create
+role: dispatcher
+setup_sql:
+  - "DELETE FROM site_overlay"
+  - "ALTER SEQUENCE site_overlay_seq RESTART"
+method: POST
+path: /api/site/overlays
+body:
+  name: " Desain pit Q1 "
+  epsg: 32750
+  fileName: design-sample.dxf
+  data:
+    type: FeatureCollection
+    features:
+      - type: Feature
+        properties: { elev: 300 }
+        geometry: { type: LineString, coordinates: [[116.85, -0.62], [116.851, -0.6205], [116.852, -0.621]] }
+      - type: Feature
+        properties: { elev: 287.45 }
+        geometry: { type: LineString, coordinates: [[116.853, -0.622], [116.854, -0.623]] }
+      - type: Feature
+        properties: { elev: null }
+        geometry: { type: Point, coordinates: [116.8505, -0.6201] }
+expect_status: 201
+tables: [site_overlay, audit_log]

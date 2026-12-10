@@ -35,6 +35,7 @@ const (
 	shiftHours      = 9.5
 	defaultUnit     = "BCM"
 	kindAssignFleet = "assign_fleet"
+	kindAssignment  = "assignment"
 )
 
 var (
@@ -43,6 +44,8 @@ var (
 	doneOnAck    = []string{"standby", "resume"}
 	arrivalKinds = []string{"go_to", "follow_route"}
 	openStatuses = []string{"acknowledged", "in_progress"}
+	// assignKinds move the fleet on accept and complete on the first cycle in the new fleet (load_now = move fleet).
+	assignKinds = []string{kindAssignFleet, mining.OrderLoadNow}
 )
 
 // OrderUpdated is the `order_updated` event data, in the literal order of orderEvent (W:dispatch.ts:47).
@@ -91,9 +94,37 @@ type SuggestionOpen struct {
 	Expected    Expected `json:"expected"`
 }
 
+// AssignmentUpdated is the `order_updated` event that only tells a truck's assignment changed (W:dispatch.ts:225).
+type AssignmentUpdated struct {
+	Kind   string `json:"kind"`
+	UnitID string `json:"unitId"`
+}
+
+// Pending is an Assign order waiting for its moment (PendingFor).
+type Pending struct {
+	OrderID int64
+	Kind    string
+}
+
 type pendingAssign struct {
 	orderID int64
 	fleetID *string
+}
+
+// deferredOrder is an accepted next_dump/next_load waiting for the next load end / dump end (old Deferred).
+type deferredOrder struct {
+	orderID int64
+	kind    string
+	// ackTs (ms): the trigger must come after it
+	ackTs          int64
+	fleetID        *string
+	dumpGeofenceID *string
+	createdBy      *string
+}
+
+type dumpNowWait struct {
+	orderID    int64
+	geofenceID string
 }
 
 type pendingArrival struct {
@@ -116,7 +147,13 @@ type Worker struct {
 	pendingArrival map[string]pendingArrival
 	// last accepted order per unit (set at once on ack), so an older order is not tracked
 	lastAcked map[string]int64
-	lastEval  int64
+	// next_dump/next_load waiting for their moment (one per unit, the newest order wins)
+	deferred map[string]deferredOrder
+	// dump_now waiting for the first cycle at the target dump area
+	dumpNow map[string]dumpNowWait
+	// last load state per unit from telemetry (missing = unknown, e.g. after a restart)
+	lastLoaded map[string]bool
+	lastEval   int64
 }
 
 // NewWorker returns a Worker. statusOf nil means every status is unknown (the old default).
@@ -127,6 +164,7 @@ func NewWorker(sc *sitectx.Ctx, pool *pgxpool.Pool, w *dbwriter.Writer, publish 
 	return &Worker{
 		sc: sc, pool: pool, writer: w, publish: publish, statusOf: statusOf, log: log,
 		pendingAssign: map[string]pendingAssign{}, pendingArrival: map[string]pendingArrival{}, lastAcked: map[string]int64{},
+		deferred: map[string]deferredOrder{}, dumpNow: map[string]dumpNowWait{}, lastLoaded: map[string]bool{},
 	}
 }
 
@@ -140,6 +178,18 @@ func (w *Worker) Init(ctx context.Context) error {
 	}
 	for _, o := range rows {
 		w.pendingAssign[o.UnitID] = pendingAssign{o.ID, o.FleetID}
+	}
+	// Assign orders accepted but not in effect yet (worker restart mid-cycle): the newest per unit
+	waiting, err := waitingOrders(ctx, w.pool)
+	if err != nil {
+		return err
+	}
+	for _, o := range waiting {
+		ackTs := o.CreatedAt.UnixMilli()
+		if o.AcknowledgedAt != nil {
+			ackTs = o.AcknowledgedAt.UnixMilli()
+		}
+		w.track(o, ackTs)
 	}
 	last, err := lastAckedOrders(ctx, w.pool)
 	if err != nil {
@@ -224,16 +274,21 @@ func (w *Worker) OnOrderAcked(orderID int64, unitID string, tsMs int64, operator
 		if err != nil || o == nil {
 			return err
 		}
-		if o.Kind == kindAssignFleet {
+		if slices.Contains(assignKinds, o.Kind) {
 			if err := reassign(ctx, db, *o, at, operatorID); err != nil {
 				return err
 			}
-			if info, ok := w.sc.Units.Get(unitID); ok { // Ordered holds values: Get, modify, Set
-				info.FleetID = o.FleetID
-				w.sc.Units.Set(unitID, info)
-			}
+			w.setFleet(unitID, o.FleetID)
 			w.pendingAssign[unitID] = pendingAssign{o.ID, o.FleetID}
 		}
+		if gf := targetDump(o.Target); o.Kind == mining.OrderDumpNow && gf != nil && *gf != "" {
+			// Dumping langsung: the truck's own dump area holds for the current load (cleared again in OnDumped)
+			if err := setDumpOverride(ctx, db, unitID, gf); err != nil {
+				return err
+			}
+			w.setDump(unitID, gf)
+		}
+		w.track(*o, tsMs)
 		if last, ok := w.lastAcked[unitID]; ok && slices.Contains(arrivalKinds, o.Kind) && last == o.ID {
 			if target, ok := w.targetXY(o.Target); ok {
 				w.TrackArrival(unitID, o.ID, target)
@@ -260,14 +315,167 @@ func (w *Worker) OnPosition(unitID string, pos geo.XY, spdKmh float64, tsMs int6
 	return true
 }
 
-// OnCycle is a valid cycle: a fleet order completes when the cycle is in the new fleet.
-func (w *Worker) OnCycle(unitID string, fleetID *string, tsMs int64) {
-	p, ok := w.pendingAssign[unitID]
-	if !ok || !eqPtr(p.fleetID, fleetID) {
+// OnCycle is a valid cycle: a fleet order completes when the cycle is in the new fleet, a dump_now when the truck
+// dumped at its target, and a next_load takes effect on the first dump end after it was accepted.
+func (w *Worker) OnCycle(unitID string, fleetID *string, tsMs int64, dumpGeofenceID *string) {
+	if p, ok := w.pendingAssign[unitID]; ok && eqPtr(p.fleetID, fleetID) {
+		delete(w.pendingAssign, unitID)
+		w.complete(p.orderID, unitID, tsMs)
+	}
+	if n, ok := w.dumpNow[unitID]; ok && dumpGeofenceID != nil && *dumpGeofenceID == n.geofenceID {
+		delete(w.dumpNow, unitID)
+		w.complete(n.orderID, unitID, tsMs)
+	}
+	if d, ok := w.deferred[unitID]; ok && d.kind == mining.OrderNextLoad && tsMs > d.ackTs {
+		delete(w.deferred, unitID)
+		w.applyNextLoad(unitID, d, tsMs)
+	}
+}
+
+// OnDumped is a truck that finished dumping (a cycle booked, valid or not): its own dump area (next_dump, dump_now)
+// holds for one load only, so it goes back to the fleet's.
+func (w *Worker) OnDumped(unitID string) {
+	info, ok := w.sc.Units.Get(unitID)
+	if !ok || info.DumpGeofenceID == nil || *info.DumpGeofenceID == "" {
 		return
 	}
-	delete(w.pendingAssign, unitID)
-	w.complete(p.orderID, unitID, tsMs)
+	gf := *info.DumpGeofenceID
+	w.setDump(unitID, nil)
+	w.writer.Enqueue("dump-override-clear", func(ctx context.Context, db dbwriter.DB) error {
+		// only while it is still the same area (a later next_dump that took effect is kept)
+		if err := clearDumpOverride(ctx, db, unitID, gf); err != nil {
+			return err
+		}
+		w.publishAfterCommit(ctx, assignmentEvent(unitID), unitID)
+		return nil
+	})
+}
+
+// OnLoadState is the unit's load from telemetry. next_dump takes effect at the next load end: empty to loaded after
+// it was accepted. A truck loaded when it accepted dumps at the old area first. The first load after a restart is only
+// recorded (unknown whether it was empty before).
+func (w *Worker) OnLoadState(unitID string, loaded bool, tsMs int64) {
+	prev, known := w.lastLoaded[unitID]
+	w.lastLoaded[unitID] = loaded
+	if !known || prev || !loaded {
+		return
+	}
+	d, ok := w.deferred[unitID]
+	if !ok || d.kind != mining.OrderNextDump || tsMs <= d.ackTs {
+		return
+	}
+	delete(w.deferred, unitID)
+	w.applyNextDump(unitID, d, tsMs)
+}
+
+// OnOrderGone is an order cancelled by the dispatcher (orderID) or replaced by a new order (orderID nil, keep = the
+// new order): a waiting next_dump/next_load is dropped. A dump_now whose dump area is already in effect stays tracked
+// until the truck dumps there, unless it is cancelled itself.
+func (w *Worker) OnOrderGone(unitID string, orderID, keep *int64) {
+	if d, ok := w.deferred[unitID]; ok && (keep == nil || d.orderID != *keep) && (orderID == nil || d.orderID == *orderID) {
+		delete(w.deferred, unitID)
+	}
+	if n, ok := w.dumpNow[unitID]; ok && orderID != nil && n.orderID == *orderID {
+		delete(w.dumpNow, unitID)
+	}
+}
+
+// PendingFor is the Assign order of the unit that waits for its moment, ok false when there is none.
+func (w *Worker) PendingFor(unitID string) (Pending, bool) {
+	if d, ok := w.deferred[unitID]; ok {
+		return Pending{d.orderID, d.kind}, true
+	}
+	if n, ok := w.dumpNow[unitID]; ok {
+		return Pending{n.orderID, mining.OrderDumpNow}, true
+	}
+	return Pending{}, false
+}
+
+// track watches an accepted next_dump/next_load/dump_now, unless another order was accepted after it.
+func (w *Worker) track(o orderRow, ackTs int64) {
+	if last, ok := w.lastAcked[o.UnitID]; ok && last != o.ID {
+		return
+	}
+	gf := targetDump(o.Target)
+	switch {
+	case o.Kind == mining.OrderNextDump || o.Kind == mining.OrderNextLoad:
+		w.deferred[o.UnitID] = deferredOrder{
+			orderID: o.ID, kind: o.Kind, ackTs: ackTs, fleetID: o.FleetID, dumpGeofenceID: gf, createdBy: o.CreatedBy,
+		}
+	case o.Kind == mining.OrderDumpNow && gf != nil && *gf != "":
+		w.dumpNow[o.UnitID] = dumpNowWait{o.ID, *gf}
+	}
+}
+
+// targetDump is `target?.dumpGeofenceId` of an order; nil when missing or not a string.
+// shortcut: a non-string value (never written by the api) is treated as missing, where JS would keep it.
+func targetDump(raw json.RawMessage) *string {
+	var t struct {
+		DumpGeofenceID any `json:"dumpGeofenceId"`
+	}
+	if json.Unmarshal(raw, &t) != nil {
+		return nil
+	}
+	if s, ok := t.DumpGeofenceID.(string); ok {
+		return &s
+	}
+	return nil
+}
+
+// setFleet moves the truck to another fleet in memory: its own dump area goes back to the fleet's.
+func (w *Worker) setFleet(unitID string, fleetID *string) {
+	if info, ok := w.sc.Units.Get(unitID); ok { // Ordered holds values: Get, modify, Set
+		info.FleetID, info.DumpGeofenceID = fleetID, nil
+		w.sc.Units.Set(unitID, info)
+	}
+	delete(w.dumpNow, unitID)
+}
+
+func (w *Worker) setDump(unitID string, gf *string) {
+	if info, ok := w.sc.Units.Get(unitID); ok {
+		info.DumpGeofenceID = gf
+		w.sc.Units.Set(unitID, info)
+	}
+}
+
+func assignmentEvent(unitID string) realtime.Event {
+	return realtime.Event{Type: "order_updated", Data: AssignmentUpdated{Kind: kindAssignment, UnitID: unitID}}
+}
+
+// applyNextDump: the order completes only while still in progress (a cancel that came first wins), in the same
+// transaction as the dump area.
+func (w *Worker) applyNextDump(unitID string, d deferredOrder, tsMs int64) {
+	w.writer.Enqueue("order-next-dump", func(ctx context.Context, db dbwriter.DB) error {
+		o, err := completeInProgress(ctx, db, d.orderID, atMs(tsMs))
+		if err != nil || o == nil {
+			return err
+		}
+		if err := setDumpOverride(ctx, db, unitID, d.dumpGeofenceID); err != nil {
+			return err
+		}
+		w.setDump(unitID, d.dumpGeofenceID)
+		w.publishAfterCommit(ctx, orderEvent(*o), unitID)
+		return nil
+	})
+}
+
+// applyNextLoad is like assign_fleet: the old assignment ends and the new one (fleet dump area) opens.
+func (w *Worker) applyNextLoad(unitID string, d deferredOrder, tsMs int64) {
+	w.writer.Enqueue("order-next-load", func(ctx context.Context, db dbwriter.DB) error {
+		at := atMs(tsMs)
+		o, err := completeInProgress(ctx, db, d.orderID, at)
+		if err != nil || o == nil {
+			return err
+		}
+		next := orderRow{ID: d.orderID, UnitID: unitID, FleetID: d.fleetID, CreatedBy: d.createdBy}
+		if err := reassign(ctx, db, next, at, nil); err != nil {
+			return err
+		}
+		w.setFleet(unitID, d.fleetID)
+		w.publishAfterCommit(ctx, orderEvent(*o), unitID)
+		w.publishAfterCommit(ctx, assignmentEvent(unitID), unitID)
+		return nil
+	})
 }
 
 // OnFacility is the unit reaching a facility of an order (workshop, fuel station).
@@ -500,6 +708,9 @@ func (w *Worker) ResetFromDB(ctx context.Context) error {
 	clear(w.pendingAssign)
 	clear(w.pendingArrival)
 	clear(w.lastAcked)
+	clear(w.deferred)
+	clear(w.dumpNow)
+	clear(w.lastLoaded)
 	if err := w.ReloadFleets(ctx); err != nil {
 		return err
 	}
@@ -511,7 +722,7 @@ func (w *Worker) ResetFromDB(ctx context.Context) error {
 	}
 	for _, r := range rows {
 		if u, ok := w.sc.Units.Get(r.UnitID); ok {
-			u.FleetID = r.FleetID
+			u.FleetID, u.DumpGeofenceID = r.FleetID, r.DumpGeofenceID
 			w.sc.Units.Set(r.UnitID, u)
 		}
 	}

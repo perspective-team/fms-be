@@ -1,0 +1,23 @@
+# requireAccess('site_editor') runs before the form, the body and the id of every overlay route: inputs that would be a
+# 400 still answer 401.
+name: site-overlays-no-session
+role: none
+steps:
+  - { method: GET, path: /api/site/overlays, expect_status: 401 }
+  - method: POST
+    path: /api/site/overlays
+    body_file: json-broken.txt
+    headers: { Content-Type: application/json }
+    expect_status: 401
+  - method: POST
+    path: /api/site/overlays/preview
+    multipart:
+      file: overlay-design-sample.dxf
+    expect_status: 401
+  - method: PATCH
+    path: /api/site/overlays/nope
+    body_file: json-broken.txt
+    headers: { Content-Type: application/json }
+    expect_status: 401
+  - { method: DELETE, path: /api/site/overlays/nope, expect_status: 401 }
+tables: [site_overlay, audit_log]

@@ -1,0 +1,6 @@
+name: reports-type-ritase-xlsx-today
+role: dispatcher
+method: GET
+path: /api/reports/ritase
+query: { period: today, format: xlsx }
+expect_status: 200

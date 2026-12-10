@@ -1,0 +1,9 @@
+# A broadcast conversation has no unit channel: the `read` event goes to ui:events only.
+name: chat-read-broadcast
+role: dispatcher
+setup_sql:
+  - "INSERT INTO message (conversation_id, sender_kind, sender_unit_id, body, created_at, meta) VALUES ('broadcast:F4', 'operator', 'DT-214', 'Siap', '2026-11-05T01:00:00Z', '{\"operatorId\": null}')"
+method: POST
+path: /api/conversations/broadcast:F4/read
+expect_status: 200
+tables: [conversation, message]

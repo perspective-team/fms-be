@@ -1,0 +1,6 @@
+name: dispatch-suggestion-forbidden
+# 403 comes before the id is parsed: "abc" would be a 400
+role: safety
+method: POST
+path: /api/dispatch/suggestions/abc/approve
+expect_status: 403

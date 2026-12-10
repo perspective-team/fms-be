@@ -1,0 +1,14 @@
+# A valid body for a breakdown that does not exist: 404 NOT_FOUND "Breakdown", in both languages.
+name: breakdowns-17-update-not-found
+role: dispatcher
+steps:
+  - method: PATCH
+    path: /api/breakdowns/987654
+    body: { action: acknowledge }
+    expect_status: 404
+  - method: PATCH
+    path: /api/breakdowns/987654
+    headers: { Cookie: fms_lang=en }
+    body: { action: set_hm, hmAtReport: null }
+    expect_status: 404
+tables: [breakdown, audit_log]

@@ -1,0 +1,9 @@
+# mini.dxf of the old tests: 16 km from the site, so every row is far and the whole file is outside; an MTEXT label with
+# format codes, a TEXT 4 m away, a logo block 100 m from any text, and one LWPOLYLINE that is skipped.
+name: road-signs-preview-mini
+role: dispatcher
+method: POST
+path: /api/site/road-signs/import/preview
+multipart:
+  file: mini.dxf
+expect_status: 200

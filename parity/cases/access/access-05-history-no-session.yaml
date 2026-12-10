@@ -1,0 +1,5 @@
+name: access-05-history-no-session
+role: none
+method: GET
+path: /api/access/history
+expect_status: 401

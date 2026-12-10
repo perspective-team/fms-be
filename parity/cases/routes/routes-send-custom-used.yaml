@@ -1,0 +1,17 @@
+# A custom route made, sent to DT-205 and then refused for delete (409: it was sent, so it stays as history). The route
+# stays: this case sorts after routes-list-ok on purpose (createdAt is now()).
+name: routes-send-custom-used
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/routes
+    body: { name: Rute kirim uji, stops: { from: LP01, to: WS } }
+    expect_status: 201
+  - method: POST
+    path: /api/site/routes/R-C-01/send
+    body: { unitIds: [DT-205] }
+    expect_status: 200
+  - method: DELETE
+    path: /api/site/routes/R-C-01
+    expect_status: 409
+tables: [route, dispatch_order, audit_log]

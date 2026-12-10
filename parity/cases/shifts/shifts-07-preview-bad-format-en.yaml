@@ -1,0 +1,10 @@
+# The custom hour text goes through the dictionary; the old answer ends with two dots (the text has one, the template adds one).
+name: shifts-07-preview-bad-format-en
+role: admin
+method: POST
+path: /api/shifts/preview
+headers: { Cookie: "fms_lang=en" }
+body: { dsStart: "7:00", nsStart: "19:00", dsIshomaStart: "12:30", nsIshomaStart: "00:30" }
+expect_status: 400
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

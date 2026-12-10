@@ -24,6 +24,17 @@ func NewService(pool *pgxpool.Pool) *Service {
 	return &Service{pool: pool, proj: geo.NewProjection(geo.SiteOrigin)}
 }
 
+// BuildGraph is buildRoadGraph(tx) of M:routes/road-graph.ts: the road graph read from db (a transaction too), not
+// cached. The demo reset builds it inside its transaction to reconnect the seed routes.
+func BuildGraph(ctx context.Context, db DBTX) (*geo.RoadGraph, error) { return buildGraph(ctx, db) }
+
+// RebuildRouteGeom is rebuildRouteGeom: route.geom from the segments of route.edges, for the given routes (all
+// routes when ids is nil). It returns how many of them are not a whole LineString afterwards. db can be a transaction:
+// other domains (the demo reset) call it inside their own, so the repository stays private to this package.
+func RebuildRouteGeom(ctx context.Context, db DBTX, ids []string) (int, error) {
+	return rebuildRouteGeom(ctx, db, ids)
+}
+
 // Geo is what the tablet map needs of roadsGeo: the segments and the active signs.
 type Geo struct {
 	Segments []Segment

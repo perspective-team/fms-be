@@ -1,0 +1,6 @@
+name: routes-create-bad-name
+role: dispatcher
+method: POST
+path: /api/site/routes
+body: { name: " ab ", stops: { from: LP01, to: ROM } }
+expect_status: 400

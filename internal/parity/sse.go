@@ -54,7 +54,7 @@ func (t *Target) stream(ctx context.Context, cl *http.Client, c Case) (Response,
 		return Response{}, err
 	}
 	defer func() { _ = res.Body.Close() }()
-	if mt, _, _ := mime.ParseMediaType(res.Header.Get("Content-Type")); res.StatusCode != http.StatusOK || mt != sseEventStream {
+	if mt, _, _ := mime.ParseMediaType(res.Header.Get(headerContentType)); res.StatusCode != http.StatusOK || mt != sseEventStream {
 		return readResponse(res, step)
 	}
 	var publish func() error

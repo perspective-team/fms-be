@@ -22,6 +22,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/opsession"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/siteclock"
 	"github.com/perspective-team/fms-be/internal/unitops"
 )
@@ -88,11 +89,20 @@ type APIService struct {
 	db            *pgxpool.Pool
 	rdb           redis.Cmdable
 	openBreakdown OpenBreakdown
+	roads         *road.GraphCache // set by WithRoads; only the control-room order checks read it
+	pits          pitCache
 }
 
 // NewAPIService builds the service.
 func NewAPIService(db *pgxpool.Pool, rdb redis.Cmdable, openBreakdown OpenBreakdown) *APIService {
 	return &APIService{db: db, rdb: rdb, openBreakdown: openBreakdown}
+}
+
+// WithRoads sets the road graph cache the control-room order checks use (PrepareOrder: a route over an inactive road is
+// refused). The tablet half does not need it. It returns s.
+func (s *APIService) WithRoads(g *road.GraphCache) *APIService {
+	s.roads = g
+	return s
 }
 
 // OpenOrdersForUnit are the unit's orders still waiting for the tablet; never nil (JSON []).
@@ -113,28 +123,11 @@ func (s *APIService) FleetLoaders(ctx context.Context) (*jsjson.Object[*string],
 	return out, nil
 }
 
-// simEdge is one `{edge, dir}` of a route; zod keeps only these two keys.
-type simEdge struct {
-	Edge string `json:"edge"`
-	Dir  string `json:"dir"`
-}
-
-// simOrderCmd is `{cmd:'order'}` of simCommandSchema (S:events.ts): key order of the schema. FleetID and ReasonCode are
-// always present (null stays null), the rest is left out when undefined, like JSON.stringify.
-type simOrderCmd struct {
-	Cmd        string      `json:"cmd"`
-	UnitID     string      `json:"unitId"`
-	Kind       string      `json:"kind"`
-	OrderID    int64       `json:"orderId"`
-	FleetID    *string     `json:"fleetId"`
-	NodeID     *string     `json:"nodeId,omitempty"`
-	Lon        *jsjson.Num `json:"lon,omitempty"`
-	Lat        *jsjson.Num `json:"lat,omitempty"`
-	ReasonCode *string     `json:"reasonCode"`
-	FromNode   *string     `json:"fromNode,omitempty"`
-	Edges      *[]simEdge  `json:"edges,omitempty"`
-	Execute    bool        `json:"execute"`
-}
+// simEdge and simOrderCmd are the cmd:sim order contract, shared in package realtime (it has DumpNode too).
+type (
+	simEdge     = realtime.SimEdge
+	simOrderCmd = realtime.SimOrder
+)
 
 // orderTarget is what the accept reads from `target` (the old cast in ackFromTablet).
 type orderTarget struct {
@@ -143,6 +136,7 @@ type orderTarget struct {
 	Lat        *float64 `json:"lat"`
 	ReasonCode *string  `json:"reasonCode"`
 	RouteID    *string  `json:"routeId"`
+	DumpNode   *string  `json:"dumpNode"`
 }
 
 func validationError(ctx context.Context, cause error) *apperr.Error {
@@ -211,7 +205,7 @@ func (s *APIService) AckFromTablet(ctx context.Context, orderID int64, t TabletR
 	if err := realtime.PublishSim(ctx, s.rdb, simOrderCmd{
 		Cmd: simOrderName, UnitID: t.UnitID, Kind: o.Kind, OrderID: orderID, FleetID: o.FleetID, NodeID: target.NodeID,
 		Lon: numPtr(target.Lon), Lat: numPtr(target.Lat), ReasonCode: target.ReasonCode, FromNode: fromNode, Edges: edges,
-		Execute: true,
+		DumpNode: target.DumpNode, Execute: true,
 	}); err != nil {
 		return AckResult{}, fmt.Errorf("dispatch: cmd:sim order %d: %w", orderID, err)
 	}
@@ -353,6 +347,8 @@ type TabletAssignment struct {
 	Load           *AssignmentPlace    `json:"load"`
 	Dump           *AssignmentPlace    `json:"dump"`
 	Material       *AssignmentMaterial `json:"material"`
+	DumpOverridden *bool               `json:"dumpOverridden,omitempty"` // truck only: dump set by Assign, not the fleet's
+	Pending        **PendingAssign     `json:"pending,omitempty"`        // truck only (then null or the object): Assign not applied yet
 	Target         *AssignmentTarget   `json:"target"`
 	Trucks         *[]string           `json:"trucks,omitempty"`
 	AssignedBy     *AssignmentPerson   `json:"assignedBy"`
@@ -416,7 +412,7 @@ func AssignmentFor(ctx context.Context, db DBTX, unitID string) (TabletAssignmen
 		return a, nil
 	}
 	if kind == mining.KindFleet && in.open != nil && in.open.FleetID != nil {
-		return truckFleetAssignment(ctx, db, *in.open)
+		return truckFleetAssignment(ctx, db, unitID, *in.open)
 	}
 	if in.loaderFleet != nil {
 		return loaderAssignment(ctx, db, kind, in.loaderFleet.ID)
@@ -465,7 +461,7 @@ func readAssignInputs(ctx context.Context, db DBTX, unitID string) (in assignInp
 	return in, true, nil
 }
 
-func truckFleetAssignment(ctx context.Context, db DBTX, open openAssignment) (TabletAssignment, error) {
+func truckFleetAssignment(ctx context.Context, db DBTX, unitID string, open openAssignment) (TabletAssignment, error) {
 	f, ok, err := fleetRowOf(ctx, db, *open.FleetID)
 	if err != nil || !ok {
 		return emptyAssignment(), err
@@ -480,6 +476,20 @@ func truckFleetAssignment(ctx context.Context, db DBTX, open openAssignment) (Ta
 		a.Loader.OperatorName = &opName
 	}
 	a.Load, a.Dump, a.Material = fleetPlace(f)
+	// the truck's own dumping area (Assign) replaces the fleet's
+	overridden := open.DumpID != nil
+	if overridden {
+		a.Dump = &AssignmentPlace{ID: *open.DumpID, Name: *open.DumpID}
+		if open.DumpName != nil {
+			a.Dump.Name = *open.DumpName
+		}
+	}
+	a.DumpOverridden = &overridden
+	pending, err := pendingAssignFor(ctx, db, unitID)
+	if err != nil {
+		return emptyAssignment(), err
+	}
+	a.Pending = &pending
 	if ritase := jsmath.Round(number(f.RitaseRaw)); ritase > 0 {
 		n := jsjson.Num(ritase)
 		a.Target = &AssignmentTarget{Ritase: &n}

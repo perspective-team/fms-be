@@ -7,6 +7,7 @@ package unitops
 import (
 	"context"
 	"errors"
+	"math"
 	"reflect"
 	"slices"
 	"testing"
@@ -137,6 +138,44 @@ func TestSendSimTabletLeavesHoldOutWhenNil(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkLines(t, rec.Lines(), []string{`PUBLISH cmd:sim {"cmd":"tablet","unitId":"DT-101","attached":true}`})
+}
+
+// SendSim is the old sendSim(cmd) for the control-room services (M:*, A:server/ops.ts:30): one PUBLISH on cmd:sim with
+// the JSON of JS JSON.stringify (a NaN number is null, -0 is 0, the key order is the struct's).
+func TestSendSimPayload(t *testing.T) {
+	rdb, rec := setup(t)
+	cmd := struct {
+		Cmd    string      `json:"cmd"`
+		UnitID string      `json:"unitId"`
+		Speed  jsjson.Num  `json:"speed"`
+		Gap    jsjson.Num  `json:"gap"`
+		Node   *string     `json:"nodeId"`
+		Extra  []string    `json:"extra"`
+		When   jsjson.Time `json:"when"`
+	}{Cmd: "go_to", UnitID: dt, Speed: jsjson.Num(math.Copysign(0, -1)), Gap: jsjson.Num(math.NaN()), Extra: []string{"a"}, When: jsjson.Time(at)}
+	if err := SendSim(t.Context(), rdb, cmd); err != nil {
+		t.Fatal(err)
+	}
+	checkLines(t, rec.Lines(), []string{
+		`PUBLISH cmd:sim {"cmd":"go_to","unitId":"DT-101","speed":0,"gap":null,"nodeId":null,"extra":["a"],"when":"` + ts + `"}`,
+	})
+}
+
+// Old cancelAssign (M:dispatch/dispatch.service.ts): sendSim({cmd:'cancel_order', unitId, orderId}).
+func TestSendSimCancelOrder(t *testing.T) {
+	rdb, rec := setup(t)
+	if err := SendSimCancelOrder(t.Context(), rdb, dt, 42); err != nil {
+		t.Fatal(err)
+	}
+	checkLines(t, rec.Lines(), []string{`PUBLISH cmd:sim {"cmd":"cancel_order","unitId":"DT-101","orderId":42}`})
+}
+
+func TestSendSimUnencodable(t *testing.T) {
+	rdb, rec := setup(t)
+	if err := SendSim(t.Context(), rdb, make(chan int)); err == nil {
+		t.Fatal("a command that cannot be encoded was sent")
+	}
+	checkLines(t, rec.Lines(), nil)
 }
 
 func TestNotifyOperatorChangedWithOperator(t *testing.T) {

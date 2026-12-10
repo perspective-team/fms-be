@@ -1,0 +1,50 @@
+# breakdownIdSchema (z.coerce.number().int().positive()) is read before the body: a bad id wins over a body that is
+# invalid, empty or not JSON; a good id with a body that is not JSON is the 400 BAD_REQUEST of parseJson.
+name: breakdowns-16-update-bad-id
+role: dispatcher
+steps:
+  - method: PATCH
+    path: /api/breakdowns/abc
+    body: { action: acknowledge }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/0
+    body: { action: acknowledge }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/-1
+    body: { action: acknowledge }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/1.5
+    body: { action: acknowledge }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/9007199254740993
+    body: { action: acknowledge }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/Infinity
+    body: { action: acknowledge }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/abc
+    body: { action: nope }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/abc
+    headers: { Content-Type: application/json }
+    body_file: json-broken.txt
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/abc
+    headers: { Cookie: fms_lang=en }
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    headers: { Content-Type: application/json }
+    body_file: json-broken.txt
+    expect_status: 400
+  - method: PATCH
+    path: /api/breakdowns/987654
+    expect_status: 400

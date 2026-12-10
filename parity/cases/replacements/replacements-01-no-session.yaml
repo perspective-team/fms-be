@@ -1,0 +1,19 @@
+# Task 26 (Cari pengganti). Units used by this directory: DT-204 (truck in breakdown, replaced by DT-107) and EX-02
+# (excavator in breakdown, replaced by EX-05 and given back). Breakdowns 900261 (DT-204) and 900262 (EX-02) are made by
+# setup_sql (OVERRIDING SYSTEM VALUE); replacements-11 puts DT-204 and DT-107 back, replacements-21 gives EX-02 back, so
+# later case directories see the seed fleets again. Without a session every route answers 401 before the input is read.
+name: replacements-01-no-session
+role: none
+steps:
+  - method: GET
+    path: /api/dispatch/replacements
+    query: { unitId: bad }
+    expect_status: 401
+  - method: POST
+    path: /api/dispatch/replace
+    body: { brokenUnitId: 5 }
+    expect_status: 401
+  - method: POST
+    path: /api/dispatch/replace/return
+    body: { breakdownId: x }
+    expect_status: 401

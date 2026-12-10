@@ -1,0 +1,5 @@
+name: dispatch-board-no-session
+role: none
+method: GET
+path: /api/dispatch/board
+expect_status: 401

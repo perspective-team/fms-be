@@ -1,0 +1,5 @@
+name: master-operators-list
+role: dispatcher
+method: GET
+path: /api/master/operators
+expect_status: 200

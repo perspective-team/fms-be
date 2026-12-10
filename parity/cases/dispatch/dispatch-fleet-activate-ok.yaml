@@ -1,0 +1,17 @@
+name: dispatch-fleet-activate-ok
+role: dispatcher
+# F5 (coal, loader EX-05, off in the seed) is switched on with an order for DT-306, then off again in the same case, so
+# no other case directory sees it active. The worker is not running, so DT-306 gets no assignment and the switch off
+# is allowed.
+steps:
+  - method: POST
+    path: /api/fleets/F5/activate
+    body: { unitIds: [DT-306] }
+    expect_status: 200
+  - method: GET
+    path: /api/dispatch/board
+    expect_status: 200
+  - method: POST
+    path: /api/fleets/F5/deactivate
+    expect_status: 200
+tables: [fleet, fleet_assignment, dispatch_order]

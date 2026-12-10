@@ -1,0 +1,15 @@
+# The preview was made in another shift (the day shift ends at 10:00Z, not 22:00Z): 409 and nothing is written.
+name: shifts-10-save-stale-preview
+role: admin
+method: POST
+path: /api/shifts
+body:
+  dsStart: "07:00"
+  nsStart: "19:00"
+  dsIshomaStart: "12:30"
+  nsIshomaStart: "00:30"
+  expectTransitionStart: "2026-12-03T22:00:00.000Z"
+  expectScheduledId: null
+expect_status: 409
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

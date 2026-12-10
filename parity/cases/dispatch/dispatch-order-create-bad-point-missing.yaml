@@ -1,0 +1,6 @@
+name: dispatch-order-create-bad-point-missing
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-214, kind: go_to }
+expect_status: 400

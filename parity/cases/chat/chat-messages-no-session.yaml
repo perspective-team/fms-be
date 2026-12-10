@@ -1,0 +1,5 @@
+name: chat-messages-no-session
+role: none
+method: GET
+path: /api/conversations/unit:DT-209/messages
+expect_status: 401

@@ -1,0 +1,13 @@
+# A good row and then one 200 m from every road: all rejected with the row number, nothing saved.
+name: road-signs-import-row-far
+role: dispatcher
+setup_sql:
+  - "DELETE FROM road_point WHERE source = 'dxf'"
+method: POST
+path: /api/site/road-signs/import
+body:
+  items:
+    - { kind: sign, block: RAMBU_STOP, signType: stop, lon: 116.8392859, lat: -0.6129625 }
+    - { kind: sign, block: RAMBU_STOP, signType: stop, lon: 116.8564, lat: -0.6358 }
+expect_status: 400
+tables: [road_point, audit_log]

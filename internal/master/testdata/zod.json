@@ -1,0 +1,1778 @@
+[
+ {
+  "label": "unit-create empty",
+  "schema": "unit-create",
+  "body": "{}",
+  "ok": false,
+  "where": " (id)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "unit-create null",
+  "schema": "unit-create",
+  "body": "null",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima null",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "unit-create array",
+  "schema": "unit-create",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "unit-create string",
+  "schema": "unit-create",
+  "body": "\"x\"",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "unit-create number",
+  "schema": "unit-create",
+  "body": "5",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima number",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "unit-create bool",
+  "schema": "unit-create",
+  "body": "true",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima boolean",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "unit-create id number",
+  "schema": "unit-create",
+  "body": "{\"id\":5,\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (id)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "unit-create id bad",
+  "schema": "unit-create",
+  "body": "{\"id\":\"x\",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (id)",
+  "id": "Format kode unit seperti DT-110 atau ADT 108: huruf besar dan angka, dipisah tanda hubung atau spasi.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create id lower wbn",
+  "schema": "unit-create",
+  "body": "{\"id\":\"adt 108\",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "id": "ADT 108",
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10,
+   "gpsImei": null,
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true
+  }
+ },
+ {
+  "label": "unit-create id empty",
+  "schema": "unit-create",
+  "body": "{\"id\":\"\",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (id)",
+  "id": "Format kode unit seperti DT-110 atau ADT 108: huruf besar dan angka, dipisah tanda hubung atau spasi.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create model missing",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (modelId)",
+  "id": "Pilih model.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create model number",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":5,\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (modelId)",
+  "id": "Pilih model.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create model empty",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (modelId)",
+  "id": "Pilih model.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create year missing",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (year)",
+  "id": "Isi angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create year string",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":\"2020\",\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (year)",
+  "id": "Isi angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create year float",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2020.5,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (year)",
+  "id": "Tahun antara 1990 dan 2100.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create year low",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":1989,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (year)",
+  "id": "Tahun antara 1990 dan 2100.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create year high",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2101,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (year)",
+  "id": "Tahun antara 1990 dan 2100.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create year null ok",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":null,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "id": "DT-990",
+   "modelId": "HD785-7",
+   "year": null,
+   "hmStart": 10,
+   "gpsImei": null,
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true
+  }
+ },
+ {
+  "label": "unit-create hm missing",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (hmStart)",
+  "id": "Isi angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create hm string",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":\"1\",\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (hmStart)",
+  "id": "Isi angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create hm neg",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":-1,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (hmStart)",
+  "id": "HM antara 0 dan 999.999.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create hm big",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":1000000,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (hmStart)",
+  "id": "HM antara 0 dan 999.999.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create hm fraction ok",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10.55,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "id": "DT-990",
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10.55,
+   "gpsImei": null,
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true
+  }
+ },
+ {
+  "label": "unit-create hm null",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":null,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (hmStart)",
+  "id": "Isi angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create gps missing",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (gpsImei)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "unit-create gps number",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":5,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (gpsImei)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "unit-create gps long",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (gpsImei)",
+  "id": "Terlalu panjang.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create gps spaces ok",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":\"  356  \",\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "id": "DT-990",
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10,
+   "gpsImei": "356",
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true
+  }
+ },
+ {
+  "label": "unit-create gps empty ok",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":\"\",\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "id": "DT-990",
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10,
+   "gpsImei": "",
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true
+  }
+ },
+ {
+  "label": "unit-create fuel long",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (fuelFlowMeter)",
+  "id": "Terlalu panjang.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create dashcam long",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (dashcam)",
+  "id": "Terlalu panjang.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create tablet missing",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"isActive\":true}",
+  "ok": false,
+  "where": " (tablet)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "unit-create active missing",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\"}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima undefined",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "unit-create active string",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":\"true\"}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima string",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "unit-create active null",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":null}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima null",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "unit-create two bad",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":1,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":5,\"isActive\":true}",
+  "ok": false,
+  "where": " (year)",
+  "id": "Tahun antara 1990 dan 2100.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-create unknown key ok",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"foo\":1}",
+  "ok": true,
+  "audit": {
+   "id": "DT-990",
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10,
+   "gpsImei": null,
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true
+  }
+ },
+ {
+  "label": "unit-create ok",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "id": "DT-990",
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10,
+   "gpsImei": null,
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true
+  }
+ },
+ {
+  "label": "unit-update empty",
+  "schema": "unit-update",
+  "body": "{}",
+  "ok": false,
+  "where": " (modelId)",
+  "id": "Pilih model.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-update model missing",
+  "schema": "unit-update",
+  "body": "{\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": false,
+  "where": " (modelId)",
+  "id": "Pilih model.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "unit-update expect ok",
+  "schema": "unit-update",
+  "body": "{\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"expectUpdatedAt\":\"2026-12-06T10:00:00.123Z\"}",
+  "ok": true,
+  "audit": {
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10,
+   "gpsImei": null,
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true,
+   "expectUpdatedAt": "2026-12-06T10:00:00.123Z"
+  }
+ },
+ {
+  "label": "unit-update expect offset ok",
+  "schema": "unit-update",
+  "body": "{\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"expectUpdatedAt\":\"2026-12-06T10:00:00+07:00\"}",
+  "ok": true,
+  "audit": {
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10,
+   "gpsImei": null,
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true,
+   "expectUpdatedAt": "2026-12-06T10:00:00+07:00"
+  }
+ },
+ {
+  "label": "unit-update expect no seconds",
+  "schema": "unit-update",
+  "body": "{\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"expectUpdatedAt\":\"2026-12-06T10:00Z\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "unit-update expect no zone",
+  "schema": "unit-update",
+  "body": "{\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"expectUpdatedAt\":\"2026-12-06T10:00:00\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "unit-update expect date only",
+  "schema": "unit-update",
+  "body": "{\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"expectUpdatedAt\":\"2026-12-06\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "unit-update expect bad date",
+  "schema": "unit-update",
+  "body": "{\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"expectUpdatedAt\":\"2026-02-30T10:00:00Z\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "unit-update expect leap ok",
+  "schema": "unit-update",
+  "body": "{\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"expectUpdatedAt\":\"2028-02-29T10:00:00Z\"}",
+  "ok": true,
+  "audit": {
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10,
+   "gpsImei": null,
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true,
+   "expectUpdatedAt": "2028-02-29T10:00:00Z"
+  }
+ },
+ {
+  "label": "unit-update expect number",
+  "schema": "unit-update",
+  "body": "{\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"expectUpdatedAt\":5}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "unit-update expect null",
+  "schema": "unit-update",
+  "body": "{\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"expectUpdatedAt\":null}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "unit-update expect empty",
+  "schema": "unit-update",
+  "body": "{\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"expectUpdatedAt\":\"\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "unit-update ok",
+  "schema": "unit-update",
+  "body": "{\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10,
+   "gpsImei": null,
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true
+  }
+ },
+ {
+  "label": "unit-update active false ok",
+  "schema": "unit-update",
+  "body": "{\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":false}",
+  "ok": true,
+  "audit": {
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10,
+   "gpsImei": null,
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": false
+  }
+ },
+ {
+  "label": "operator-create empty",
+  "schema": "operator-create",
+  "body": "{}",
+  "ok": false,
+  "where": " (id)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "operator-create array",
+  "schema": "operator-create",
+  "body": "[]",
+  "ok": false,
+  "where": "",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "operator-create id bad",
+  "schema": "operator-create",
+  "body": "{\"id\":\"x\",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (id)",
+  "id": "Format ID seperti OPR-1050 atau OPR-W0001: 3 huruf, tanda hubung, boleh 1 huruf, lalu 2 sampai 4 angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create id wbn ok",
+  "schema": "operator-create",
+  "body": "{\"id\":\"opr-w0001\",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": true,
+  "audit": {
+   "id": "OPR-W0001",
+   "name": "Tes Operator",
+   "employeeNo": "BKA-1",
+   "crew": "A",
+   "role": "operator",
+   "title": null,
+   "simperNumber": "SIM-1",
+   "simperPermits": "HD785, PC2000",
+   "simperExpiry": "2027-12-31",
+   "isActive": true
+  }
+ },
+ {
+  "label": "operator-create id staff",
+  "schema": "operator-create",
+  "body": "{\"id\":\"stf-01\",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": true,
+  "audit": {
+   "id": "STF-01",
+   "name": "Tes Operator",
+   "employeeNo": "BKA-1",
+   "crew": "A",
+   "role": "operator",
+   "title": null,
+   "simperNumber": "SIM-1",
+   "simperPermits": "HD785, PC2000",
+   "simperExpiry": "2027-12-31",
+   "isActive": true
+  }
+ },
+ {
+  "label": "operator-create id 5 digits",
+  "schema": "operator-create",
+  "body": "{\"id\":\"OPR-12345\",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (id)",
+  "id": "Format ID seperti OPR-1050 atau OPR-W0001: 3 huruf, tanda hubung, boleh 1 huruf, lalu 2 sampai 4 angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create name missing",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "operator-create name short",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" a \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama minimal 2 huruf.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create name long",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Terlalu panjang.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create name number",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":5,\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "operator-create nik missing",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (employeeNo)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "operator-create nik short",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\"ab\",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (employeeNo)",
+  "id": "NIK 4 sampai 30 karakter: huruf, angka, atau tanda hubung. Contoh BKA-192803.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create nik empty",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\"\",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (employeeNo)",
+  "id": "NIK 4 sampai 30 karakter: huruf, angka, atau tanda hubung. Contoh BKA-192803.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create nik bad char",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\"ab_cd\",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (employeeNo)",
+  "id": "NIK 4 sampai 30 karakter: huruf, angka, atau tanda hubung. Contoh BKA-192803.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create nik null ok",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":null,\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": true,
+  "audit": {
+   "id": "OPR-9901",
+   "name": "Tes Operator",
+   "employeeNo": null,
+   "crew": "A",
+   "role": "operator",
+   "title": null,
+   "simperNumber": "SIM-1",
+   "simperPermits": "HD785, PC2000",
+   "simperExpiry": "2027-12-31",
+   "isActive": true
+  }
+ },
+ {
+  "label": "operator-create nik long",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (employeeNo)",
+  "id": "NIK 4 sampai 30 karakter: huruf, angka, atau tanda hubung. Contoh BKA-192803.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create crew missing",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (crew)",
+  "id": "Pilih crew.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create crew bad",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"C\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (crew)",
+  "id": "Pilih crew.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create crew null",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":null,\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (crew)",
+  "id": "Pilih crew.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create crew lower",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"a\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (crew)",
+  "id": "Pilih crew.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create role missing",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (role)",
+  "id": "Pilih peran.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create role bad",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"boss\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (role)",
+  "id": "Pilih peran.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create role mechanic ok",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"mechanic\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": true,
+  "audit": {
+   "id": "OPR-9901",
+   "name": "Tes Operator",
+   "employeeNo": "BKA-1",
+   "crew": "A",
+   "role": "mechanic",
+   "title": null,
+   "simperNumber": "SIM-1",
+   "simperPermits": "HD785, PC2000",
+   "simperExpiry": "2027-12-31",
+   "isActive": true
+  }
+ },
+ {
+  "label": "operator-create title long",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (title)",
+  "id": "Terlalu panjang.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create title missing",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (title)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "operator-create title empty ok",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":\"\",\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": true,
+  "audit": {
+   "id": "OPR-9901",
+   "name": "Tes Operator",
+   "employeeNo": "BKA-1",
+   "crew": "A",
+   "role": "operator",
+   "title": "",
+   "simperNumber": "SIM-1",
+   "simperPermits": "HD785, PC2000",
+   "simperExpiry": "2027-12-31",
+   "isActive": true
+  }
+ },
+ {
+  "label": "operator-create simper number long",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (simperNumber)",
+  "id": "Terlalu panjang.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create permits long",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (simperPermits)",
+  "id": "Terlalu panjang.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create permits missing",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (simperPermits)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "operator-create expiry missing",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (simperExpiry)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "operator-create expiry bad",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"31-12-2027\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (simperExpiry)",
+  "id": "Tanggal tidak valid.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create expiry spaces",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\" 2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (simperExpiry)",
+  "id": "Tanggal tidak valid.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create expiry null with number",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":null,\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (simperExpiry)",
+  "id": "Isi tanggal berlaku SIMPER.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create expiry empty with number",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (simperExpiry)",
+  "id": "Tanggal tidak valid.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create no simper ok",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":null,\"simperPermits\":null,\"simperExpiry\":null,\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": true,
+  "audit": {
+   "id": "OPR-9901",
+   "name": "Tes Operator",
+   "employeeNo": "BKA-1",
+   "crew": "A",
+   "role": "operator",
+   "title": null,
+   "simperNumber": null,
+   "simperPermits": null,
+   "simperExpiry": null,
+   "isActive": true
+  }
+ },
+ {
+  "label": "operator-create number blank no expiry",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"   \",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":null,\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": true,
+  "audit": {
+   "id": "OPR-9901",
+   "name": "Tes Operator",
+   "employeeNo": "BKA-1",
+   "crew": "A",
+   "role": "operator",
+   "title": null,
+   "simperNumber": "",
+   "simperPermits": "HD785, PC2000",
+   "simperExpiry": null,
+   "isActive": true
+  }
+ },
+ {
+  "label": "operator-create active missing",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima undefined",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "operator-create pin missing",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true}",
+  "ok": false,
+  "where": " (pin)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "operator-create pin null",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":null}",
+  "ok": false,
+  "where": " (pin)",
+  "id": "Input tidak valid: diharapkan string, diterima null",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "operator-create pin short",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"123\"}",
+  "ok": false,
+  "where": " (pin)",
+  "id": "PIN 4 sampai 6 angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create pin letters",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"12a4\"}",
+  "ok": false,
+  "where": " (pin)",
+  "id": "PIN 4 sampai 6 angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create pin number",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":1234}",
+  "ok": false,
+  "where": " (pin)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "operator-create pin long",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"1234567\"}",
+  "ok": false,
+  "where": " (pin)",
+  "id": "PIN 4 sampai 6 angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create pin 6 ok",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"123456\"}",
+  "ok": true,
+  "audit": {
+   "id": "OPR-9901",
+   "name": "Tes Operator",
+   "employeeNo": "BKA-1",
+   "crew": "A",
+   "role": "operator",
+   "title": null,
+   "simperNumber": "SIM-1",
+   "simperPermits": "HD785, PC2000",
+   "simperExpiry": "2027-12-31",
+   "isActive": true
+  }
+ },
+ {
+  "label": "operator-create refine and bad pin",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":null,\"isActive\":true,\"pin\":\"1\"}",
+  "ok": false,
+  "where": " (pin)",
+  "id": "PIN 4 sampai 6 angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create two bad",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\"a\",\"employeeNo\":\" bka-1 \",\"crew\":\"C\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama minimal 2 huruf.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-create ok",
+  "schema": "operator-create",
+  "body": "{\"id\":\" opr-9901 \",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"4321\"}",
+  "ok": true,
+  "audit": {
+   "id": "OPR-9901",
+   "name": "Tes Operator",
+   "employeeNo": "BKA-1",
+   "crew": "A",
+   "role": "operator",
+   "title": null,
+   "simperNumber": "SIM-1",
+   "simperPermits": "HD785, PC2000",
+   "simperExpiry": "2027-12-31",
+   "isActive": true
+  }
+ },
+ {
+  "label": "operator-update empty",
+  "schema": "operator-update",
+  "body": "{}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "operator-update pin missing",
+  "schema": "operator-update",
+  "body": "{\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true}",
+  "ok": false,
+  "where": " (pin)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "operator-update pin null ok",
+  "schema": "operator-update",
+  "body": "{\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":null}",
+  "ok": true,
+  "audit": {
+   "name": "Tes Operator",
+   "employeeNo": "BKA-1",
+   "crew": "A",
+   "role": "operator",
+   "title": null,
+   "simperNumber": "SIM-1",
+   "simperPermits": "HD785, PC2000",
+   "simperExpiry": "2027-12-31",
+   "isActive": true,
+   "pinChanged": false
+  }
+ },
+ {
+  "label": "operator-update pin set ok",
+  "schema": "operator-update",
+  "body": "{\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"9999\"}",
+  "ok": true,
+  "audit": {
+   "name": "Tes Operator",
+   "employeeNo": "BKA-1",
+   "crew": "A",
+   "role": "operator",
+   "title": null,
+   "simperNumber": "SIM-1",
+   "simperPermits": "HD785, PC2000",
+   "simperExpiry": "2027-12-31",
+   "isActive": true,
+   "pinChanged": true
+  }
+ },
+ {
+  "label": "operator-update pin bad",
+  "schema": "operator-update",
+  "body": "{\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":\"abcd\"}",
+  "ok": false,
+  "where": " (pin)",
+  "id": "PIN 4 sampai 6 angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-update expect ok",
+  "schema": "operator-update",
+  "body": "{\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":null,\"expectUpdatedAt\":\"2026-12-06T10:00:00.123Z\"}",
+  "ok": true,
+  "audit": {
+   "name": "Tes Operator",
+   "employeeNo": "BKA-1",
+   "crew": "A",
+   "role": "operator",
+   "title": null,
+   "simperNumber": "SIM-1",
+   "simperPermits": "HD785, PC2000",
+   "simperExpiry": "2027-12-31",
+   "isActive": true,
+   "expectUpdatedAt": "2026-12-06T10:00:00.123Z",
+   "pinChanged": false
+  }
+ },
+ {
+  "label": "operator-update expect bad",
+  "schema": "operator-update",
+  "body": "{\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":null,\"expectUpdatedAt\":\"x\"}",
+  "ok": false,
+  "where": " (expectUpdatedAt)",
+  "id": "tanggal dan waktu format ISO tidak valid",
+  "en": "Invalid ISO datetime"
+ },
+ {
+  "label": "operator-update refine",
+  "schema": "operator-update",
+  "body": "{\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":null,\"isActive\":true,\"pin\":null}",
+  "ok": false,
+  "where": " (simperExpiry)",
+  "id": "Isi tanggal berlaku SIMPER.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "operator-update id ignored",
+  "schema": "operator-update",
+  "body": "{\"id\":\"zzz\",\"name\":\" Tes Operator \",\"employeeNo\":\" bka-1 \",\"crew\":\"A\",\"role\":\"operator\",\"title\":null,\"simperNumber\":\"SIM-1\",\"simperPermits\":\"HD785, PC2000\",\"simperExpiry\":\"2027-12-31\",\"isActive\":true,\"pin\":null}",
+  "ok": true,
+  "audit": {
+   "name": "Tes Operator",
+   "employeeNo": "BKA-1",
+   "crew": "A",
+   "role": "operator",
+   "title": null,
+   "simperNumber": "SIM-1",
+   "simperPermits": "HD785, PC2000",
+   "simperExpiry": "2027-12-31",
+   "isActive": true,
+   "pinChanged": false
+  }
+ },
+ {
+  "label": "delay-create empty",
+  "schema": "delay-create",
+  "body": "{}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "delay-create code bad",
+  "schema": "delay-create",
+  "body": "{\"code\":\"S1\",\"category\":\"standby\",\"name\":\" Tes delay \",\"pinned\":false,\"isActive\":true}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Format kode seperti S14: 1 huruf lalu 2 angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "delay-create code lower ok",
+  "schema": "delay-create",
+  "body": "{\"code\":\"s14\",\"category\":\"standby\",\"name\":\" Tes delay \",\"pinned\":false,\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "code": "S14",
+   "category": "standby",
+   "name": "Tes delay",
+   "pinned": false,
+   "isActive": true
+  }
+ },
+ {
+  "label": "delay-create code 3 digits",
+  "schema": "delay-create",
+  "body": "{\"code\":\"S141\",\"category\":\"standby\",\"name\":\" Tes delay \",\"pinned\":false,\"isActive\":true}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Format kode seperti S14: 1 huruf lalu 2 angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "delay-create code number",
+  "schema": "delay-create",
+  "body": "{\"code\":5,\"category\":\"standby\",\"name\":\" Tes delay \",\"pinned\":false,\"isActive\":true}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Input tidak valid: diharapkan string, diterima number",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "delay-create category missing",
+  "schema": "delay-create",
+  "body": "{\"code\":\" s99 \",\"name\":\" Tes delay \",\"pinned\":false,\"isActive\":true}",
+  "ok": false,
+  "where": " (category)",
+  "id": "Pilih kategori.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "delay-create category bad",
+  "schema": "delay-create",
+  "body": "{\"code\":\" s99 \",\"category\":\"x\",\"name\":\" Tes delay \",\"pinned\":false,\"isActive\":true}",
+  "ok": false,
+  "where": " (category)",
+  "id": "Pilih kategori.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "delay-create category null",
+  "schema": "delay-create",
+  "body": "{\"code\":\" s99 \",\"category\":null,\"name\":\" Tes delay \",\"pinned\":false,\"isActive\":true}",
+  "ok": false,
+  "where": " (category)",
+  "id": "Pilih kategori.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "delay-create name short",
+  "schema": "delay-create",
+  "body": "{\"code\":\" s99 \",\"category\":\"standby\",\"name\":\"a\",\"pinned\":false,\"isActive\":true}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Nama minimal 2 huruf.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "delay-create name long",
+  "schema": "delay-create",
+  "body": "{\"code\":\" s99 \",\"category\":\"standby\",\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"pinned\":false,\"isActive\":true}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Terlalu panjang.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "delay-create name missing",
+  "schema": "delay-create",
+  "body": "{\"code\":\" s99 \",\"category\":\"standby\",\"pinned\":false,\"isActive\":true}",
+  "ok": false,
+  "where": " (name)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "delay-create pinned missing ok",
+  "schema": "delay-create",
+  "body": "{\"code\":\" s99 \",\"category\":\"standby\",\"name\":\" Tes delay \",\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "code": "S99",
+   "category": "standby",
+   "name": "Tes delay",
+   "pinned": false,
+   "isActive": true
+  }
+ },
+ {
+  "label": "delay-create pinned null",
+  "schema": "delay-create",
+  "body": "{\"code\":\" s99 \",\"category\":\"standby\",\"name\":\" Tes delay \",\"pinned\":null,\"isActive\":true}",
+  "ok": false,
+  "where": " (pinned)",
+  "id": "Input tidak valid: diharapkan boolean, diterima null",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "delay-create pinned string",
+  "schema": "delay-create",
+  "body": "{\"code\":\" s99 \",\"category\":\"standby\",\"name\":\" Tes delay \",\"pinned\":\"true\",\"isActive\":true}",
+  "ok": false,
+  "where": " (pinned)",
+  "id": "Input tidak valid: diharapkan boolean, diterima string",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "delay-create pinned true ok",
+  "schema": "delay-create",
+  "body": "{\"code\":\" s99 \",\"category\":\"standby\",\"name\":\" Tes delay \",\"pinned\":true,\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "code": "S99",
+   "category": "standby",
+   "name": "Tes delay",
+   "pinned": true,
+   "isActive": true
+  }
+ },
+ {
+  "label": "delay-create active missing",
+  "schema": "delay-create",
+  "body": "{\"code\":\" s99 \",\"category\":\"standby\",\"name\":\" Tes delay \",\"pinned\":false}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima undefined",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "delay-create ok",
+  "schema": "delay-create",
+  "body": "{\"code\":\" s99 \",\"category\":\"standby\",\"name\":\" Tes delay \",\"pinned\":false,\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "code": "S99",
+   "category": "standby",
+   "name": "Tes delay",
+   "pinned": false,
+   "isActive": true
+  }
+ },
+ {
+  "label": "delay-update empty",
+  "schema": "delay-update",
+  "body": "{}",
+  "ok": false,
+  "where": " (category)",
+  "id": "Pilih kategori.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "delay-update code ignored",
+  "schema": "delay-update",
+  "body": "{\"code\":\"zzz\",\"category\":\"standby\",\"name\":\" Tes delay \",\"pinned\":false,\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "category": "standby",
+   "name": "Tes delay",
+   "pinned": false,
+   "isActive": true
+  }
+ },
+ {
+  "label": "delay-update category bad",
+  "schema": "delay-update",
+  "body": "{\"category\":\"x\",\"name\":\" Tes delay \",\"pinned\":false,\"isActive\":true}",
+  "ok": false,
+  "where": " (category)",
+  "id": "Pilih kategori.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "delay-update ok",
+  "schema": "delay-update",
+  "body": "{\"category\":\"standby\",\"name\":\" Tes delay \",\"pinned\":false,\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "category": "standby",
+   "name": "Tes delay",
+   "pinned": false,
+   "isActive": true
+  }
+ },
+ {
+  "label": "quick-create empty",
+  "schema": "quick-create",
+  "body": "{}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "quick-create code bad",
+  "schema": "quick-create",
+  "body": "{\"code\":\"1\",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":99,\"isActive\":true}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Format kode seperti Q10 atau BC07: 1 sampai 3 huruf lalu 2 sampai 3 angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create code long",
+  "schema": "quick-create",
+  "body": "{\"code\":\"ABCD01\",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":99,\"isActive\":true}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Format kode seperti Q10 atau BC07: 1 sampai 3 huruf lalu 2 sampai 3 angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create code 3 letters ok",
+  "schema": "quick-create",
+  "body": "{\"code\":\"bc07\",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":99,\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "code": "BC07",
+   "kind": "operator_to_dispatcher",
+   "text": "Tes pesan",
+   "sort": 99,
+   "isActive": true
+  }
+ },
+ {
+  "label": "quick-create code 4 digits",
+  "schema": "quick-create",
+  "body": "{\"code\":\"Q1234\",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":99,\"isActive\":true}",
+  "ok": false,
+  "where": " (code)",
+  "id": "Format kode seperti Q10 atau BC07: 1 sampai 3 huruf lalu 2 sampai 3 angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create kind missing",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"text\":\" Tes pesan \",\"sort\":99,\"isActive\":true}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilih arah pesan.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create kind bad",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"x\",\"text\":\" Tes pesan \",\"sort\":99,\"isActive\":true}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilih arah pesan.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create kind broadcast ok",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"broadcast\",\"text\":\" Tes pesan \",\"sort\":99,\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "code": "Q99",
+   "kind": "broadcast",
+   "text": "Tes pesan",
+   "sort": 99,
+   "isActive": true
+  }
+ },
+ {
+  "label": "quick-create text short",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"text\":\" a \",\"sort\":99,\"isActive\":true}",
+  "ok": false,
+  "where": " (text)",
+  "id": "Isi pesan minimal 2 huruf.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create text long",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"text\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sort\":99,\"isActive\":true}",
+  "ok": false,
+  "where": " (text)",
+  "id": "Terlalu panjang.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create text missing",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"sort\":99,\"isActive\":true}",
+  "ok": false,
+  "where": " (text)",
+  "id": "Input tidak valid: diharapkan string, diterima undefined",
+  "en": "Invalid input: expected string, received undefined"
+ },
+ {
+  "label": "quick-create sort missing",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"isActive\":true}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Isi angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create sort string",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":\"1\",\"isActive\":true}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Isi angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create sort float",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":1.5,\"isActive\":true}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Urutan 0 sampai 999.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create sort neg",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":-1,\"isActive\":true}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Urutan 0 sampai 999.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create sort big",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":1000,\"isActive\":true}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Urutan 0 sampai 999.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create sort huge",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":1e+300,\"isActive\":true}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Urutan 0 sampai 999.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create sort null",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":null,\"isActive\":true}",
+  "ok": false,
+  "where": " (sort)",
+  "id": "Isi angka.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-create sort zero ok",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":0,\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "code": "Q99",
+   "kind": "operator_to_dispatcher",
+   "text": "Tes pesan",
+   "sort": 0,
+   "isActive": true
+  }
+ },
+ {
+  "label": "quick-create active string",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":99,\"isActive\":\"x\"}",
+  "ok": false,
+  "where": " (isActive)",
+  "id": "Input tidak valid: diharapkan boolean, diterima string",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "quick-create ok",
+  "schema": "quick-create",
+  "body": "{\"code\":\" q99 \",\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":99,\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "code": "Q99",
+   "kind": "operator_to_dispatcher",
+   "text": "Tes pesan",
+   "sort": 99,
+   "isActive": true
+  }
+ },
+ {
+  "label": "quick-update empty",
+  "schema": "quick-update",
+  "body": "{}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilih arah pesan.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-update kind bad",
+  "schema": "quick-update",
+  "body": "{\"kind\":\"x\",\"text\":\" Tes pesan \",\"sort\":99,\"isActive\":true}",
+  "ok": false,
+  "where": " (kind)",
+  "id": "Pilih arah pesan.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "quick-update ok",
+  "schema": "quick-update",
+  "body": "{\"kind\":\"operator_to_dispatcher\",\"text\":\" Tes pesan \",\"sort\":99,\"isActive\":true}",
+  "ok": true,
+  "audit": {
+   "kind": "operator_to_dispatcher",
+   "text": "Tes pesan",
+   "sort": 99,
+   "isActive": true
+  }
+ },
+ {
+  "label": "param nope",
+  "schema": "param",
+  "body": "nope",
+  "ok": true,
+  "audit": "NOPE"
+ },
+ {
+  "label": "param ob",
+  "schema": "param",
+  "body": "ob",
+  "ok": true,
+  "audit": "OB"
+ },
+ {
+  "label": "param OB",
+  "schema": "param",
+  "body": "OB",
+  "ok": true,
+  "audit": "OB"
+ },
+ {
+  "label": "param A",
+  "schema": "param",
+  "body": "A",
+  "ok": false,
+  "where": "",
+  "id": "Terlalu kecil: diharapkan string memiliki >=2 karakter",
+  "en": "Too small: expected string to have >=2 characters"
+ },
+ {
+  "label": "param 1A",
+  "schema": "param",
+  "body": "1A",
+  "ok": true,
+  "audit": "1A"
+ },
+ {
+  "label": "param ABCDEFGHIJKLMNOPQRSTU",
+  "schema": "param",
+  "body": "ABCDEFGHIJKLMNOPQRSTU",
+  "ok": false,
+  "where": "",
+  "id": "Terlalu besar: diharapkan string memiliki <=20 karakter",
+  "en": "Too big: expected string to have <=20 characters"
+ },
+ {
+  "label": "param A B",
+  "schema": "param",
+  "body": "A B",
+  "ok": true,
+  "audit": "A B"
+ },
+ {
+  "label": "param ADT 108",
+  "schema": "param",
+  "body": "ADT 108",
+  "ok": true,
+  "audit": "ADT 108"
+ },
+ {
+  "label": "param a b c d",
+  "schema": "param",
+  "body": "a b c d",
+  "ok": true,
+  "audit": "A B C D"
+ },
+ {
+  "label": "param a b c d e",
+  "schema": "param",
+  "body": "a b c d e",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Za-z0-9-]+(?: [A-Za-z0-9-]+){0,3}$/",
+  "en": "Invalid string: must match pattern /^[A-Za-z0-9-]+(?: [A-Za-z0-9-]+){0,3}$/"
+ },
+ {
+  "label": "param a  b",
+  "schema": "param",
+  "body": "a  b",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Za-z0-9-]+(?: [A-Za-z0-9-]+){0,3}$/",
+  "en": "Invalid string: must match pattern /^[A-Za-z0-9-]+(?: [A-Za-z0-9-]+){0,3}$/"
+ },
+ {
+  "label": "param  a",
+  "schema": "param",
+  "body": " a",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Za-z0-9-]+(?: [A-Za-z0-9-]+){0,3}$/",
+  "en": "Invalid string: must match pattern /^[A-Za-z0-9-]+(?: [A-Za-z0-9-]+){0,3}$/"
+ },
+ {
+  "label": "param a_b",
+  "schema": "param",
+  "body": "a_b",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Za-z0-9-]+(?: [A-Za-z0-9-]+){0,3}$/",
+  "en": "Invalid string: must match pattern /^[A-Za-z0-9-]+(?: [A-Za-z0-9-]+){0,3}$/"
+ },
+ {
+  "label": "param a-",
+  "schema": "param",
+  "body": "a-",
+  "ok": true,
+  "audit": "A-"
+ },
+ {
+  "label": "param -",
+  "schema": "param",
+  "body": "-",
+  "ok": false,
+  "where": "",
+  "id": "Terlalu kecil: diharapkan string memiliki >=2 karakter",
+  "en": "Too small: expected string to have >=2 characters"
+ },
+ {
+  "label": "param a b c d e f g",
+  "schema": "param",
+  "body": "a b c d e f g",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Za-z0-9-]+(?: [A-Za-z0-9-]+){0,3}$/",
+  "en": "Invalid string: must match pattern /^[A-Za-z0-9-]+(?: [A-Za-z0-9-]+){0,3}$/"
+ },
+ {
+  "label": "param ",
+  "schema": "param",
+  "body": "",
+  "ok": false,
+  "where": "",
+  "id": "String tidak valid: harus sesuai pola /^[A-Za-z0-9-]+(?: [A-Za-z0-9-]+){0,3}$/",
+  "en": "Invalid string: must match pattern /^[A-Za-z0-9-]+(?: [A-Za-z0-9-]+){0,3}$/"
+ }
+]

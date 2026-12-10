@@ -1,0 +1,6 @@
+name: dispatch-board-forbidden
+# safety has no `dispatch` key
+role: safety
+method: GET
+path: /api/dispatch/board
+expect_status: 403

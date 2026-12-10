@@ -1,0 +1,15 @@
+name: shifts-09-save-bad-datetime-en
+role: admin
+method: POST
+path: /api/shifts
+headers: { Cookie: "fms_lang=en" }
+body:
+  dsStart: "07:00"
+  nsStart: "19:00"
+  dsIshomaStart: "12:30"
+  nsIshomaStart: "00:30"
+  expectTransitionStart: "2026-12-03 10:00:00Z"
+  expectScheduledId: null
+expect_status: 400
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

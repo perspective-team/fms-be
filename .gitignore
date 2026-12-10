@@ -1,10 +1,12 @@
 .env
 bin/
 tmp/
+# uploaded basemaps and tiles (SITE_MAPS_DIR default, shared with the mapconv container)
+data/local/
 coverage.out
 parity/out/
+# uploaded base maps (SITE_MAPS_DIR default), shared with the mapconv container
+data/local/
 .DS_Store
 # replay recordings over 25 MB: GitHub release asset replay-2026-12-03, verified by the committed .sha256
 testdata/replay/bka-2026-11-05-DS.interp.ndjson.gz
-testdata/replay/wbn-2026-11-05-DS-2h.stream.ndjson.gz
-testdata/replay/wbn-2026-11-05-DS-2h.interp.ndjson.gz

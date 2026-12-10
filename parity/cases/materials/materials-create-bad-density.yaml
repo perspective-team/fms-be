@@ -1,0 +1,6 @@
+name: materials-create-bad-density
+role: admin
+method: POST
+path: /api/materials
+body: { code: ZZTEST, name: Uji, kind: product, unit: TON, color: chart-3, sort: 9, densityTPerBcm: 11 }
+expect_status: 400

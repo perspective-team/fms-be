@@ -1,0 +1,9 @@
+name: dispatch-preview-ok
+role: dispatcher
+# DT-101 is in F1 (7 trucks); the figures come from the fleet calibration and the nominal payload of the truck model
+method: GET
+path: /api/dispatch/preview
+query:
+  unit: DT-101
+  fleet: F4
+expect_status: 200

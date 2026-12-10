@@ -1,0 +1,6 @@
+name: reports-cycles-today
+role: dispatcher
+method: GET
+path: /api/production/cycles
+query: { unit: DT-101, period: today }
+expect_status: 200

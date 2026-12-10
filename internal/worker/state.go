@@ -101,6 +101,14 @@ type LiveUnit struct {
 	FatigueAlertAt *jsjson.Object[int64] `json:"fatigueAlertAt,omitempty"`
 	// BdEngineS: engine seconds during the open breakdown.
 	BdEngineS *jsjson.Num `json:"bdEngineS,omitempty"`
+	// FuelLevel: smoothed tank level from the sensor; missing until the first reading (and in an old snapshot).
+	FuelLevel *FuelLevel `json:"fuelLevel,omitempty"`
+}
+
+// FuelLevel is FuelLevelState (D:fuel.ts) in worker:state: liters and the last sample time (epoch ms).
+type FuelLevel struct {
+	L  jsjson.Num `json:"l"`
+	TS int64      `json:"ts"`
 }
 
 // State is ProcessorState (W:processor.ts:125), stored in worker:state.

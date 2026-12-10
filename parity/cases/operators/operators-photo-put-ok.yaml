@@ -1,0 +1,12 @@
+name: operators-photo-put-ok
+role: admin
+method: PUT
+path: /api/operators/opr-7005/photo
+headers:
+  Content-Type: image/png
+body_file: photo-ok.png
+expect_status: 200
+# photoUpdatedAt is now() of each database (allow.yaml); the stored bytes and the audit row are compared as tables
+setup_sql:
+  - "INSERT INTO operator (id, full_name, employee_no, crew, role) VALUES ('OPR-7005', 'Parity Lima', NULL, 'B', 'operator') ON CONFLICT (id) DO UPDATE SET photo = NULL, photo_mime = NULL, photo_updated_at = NULL"
+tables: [operator, audit_log]

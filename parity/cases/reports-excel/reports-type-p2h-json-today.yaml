@@ -1,0 +1,6 @@
+name: reports-type-p2h-json-today
+role: dispatcher
+method: GET
+path: /api/reports/p2h
+query: { period: today }
+expect_status: 200

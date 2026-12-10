@@ -1,0 +1,6 @@
+name: attendance-detail-forbidden
+role: maintenance
+method: GET
+path: /api/attendance/operator/opr-1001
+expect_status: 403
+# 403 before the operator code is parsed (it would be 400)

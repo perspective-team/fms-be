@@ -1,0 +1,9 @@
+name: operators-photo-put-unknown
+role: admin
+method: PUT
+path: /api/operators/OPR-9999/photo
+headers:
+  Content-Type: image/png
+body_file: photo-ok.png
+expect_status: 404
+tables: [operator, audit_log]

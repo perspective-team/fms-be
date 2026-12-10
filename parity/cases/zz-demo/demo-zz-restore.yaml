@@ -1,0 +1,11 @@
+name: demo-zz-restore
+# after demo-z-reset (cases run by name): speed back to 1, and the blasting zone that SCN-09 and the reset wrote with
+# now() gets a fixed updated_at, so later readers of the geofences (geofences-*, master-overview) compare equal.
+role: dispatcher
+redis_setup:
+  - [HSET, "sim:clock", speed, "1"]
+setup_sql:
+  - "UPDATE geofence SET updated_at = '2026-12-03T02:00:00Z' WHERE id = 'GF-RZ-BLAST'"
+method: GET
+path: /api/site/geofences
+expect_status: 200

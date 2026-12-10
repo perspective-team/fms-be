@@ -256,7 +256,8 @@ func loadUnits(ctx context.Context, db dbgen.DBTX, initial map[string]siteconfig
 	out := make([]UnitInfo, len(rows))
 	for i, r := range rows {
 		u := UnitInfo{
-			ID: r.ID, Cls: r.Class, ModelID: r.ModelID, FleetID: r.FleetID, Roster: Roster{A: r.CrewA, B: r.CrewB},
+			ID: r.ID, Cls: r.Class, ModelID: r.ModelID, FleetID: r.FleetID, DumpGeofenceID: r.DumpGeofenceID,
+			Roster:        Roster{A: r.CrewA, B: r.CrewB},
 			InitialStatus: defaultInitialStatus,
 		}
 		if err := decodeLoose(r.Specs, &u.Specs); err != nil {

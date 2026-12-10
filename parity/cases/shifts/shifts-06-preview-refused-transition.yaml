@@ -1,0 +1,9 @@
+# The day shift would start 19 hours after the transition shift begins (the limit is 18): code transition, field dsStart.
+name: shifts-06-preview-refused-transition
+role: admin
+method: POST
+path: /api/shifts/preview
+body: { dsStart: "13:00", nsStart: "23:00", dsIshomaStart: "13:00", nsIshomaStart: "23:00" }
+expect_status: 200
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

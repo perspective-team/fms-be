@@ -1,0 +1,32 @@
+# Task 18 (alerts and corrective actions). Alerts made by setup_sql have ids from 910001 (OVERRIDING SYSTEM VALUE), so the ids
+# in the paths are the same on both sides; breakdown 910001 and the units LV-01 and GR-01 are used by this directory only
+# while it runs, alerts-99-cleanup removes them. The directory runs before every other one (path order). Without a session
+# every route answers 401, before the query, the id, the action or the body is read.
+name: alerts-01-no-session
+role: none
+steps:
+  - method: GET
+    path: /api/alerts
+    query: { hours: abc }
+    expect_status: 401
+  - method: GET
+    path: /api/alerts/abc
+    expect_status: 401
+  - method: POST
+    path: /api/alerts/abc/nope
+    body: { note: x }
+    expect_status: 401
+  - method: POST
+    path: /api/alerts/1/ack
+    expect_status: 401
+  - method: GET
+    path: /api/corrective-actions
+    expect_status: 401
+  - method: POST
+    path: /api/corrective-actions
+    body: { title: x }
+    expect_status: 401
+  - method: PATCH
+    path: /api/corrective-actions/abc
+    body: {}
+    expect_status: 401

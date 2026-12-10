@@ -32,6 +32,25 @@ make infra
 Nyalakan Postgres (127.0.0.1:5442) dan Redis (127.0.0.1:6390) di Docker saja. Port ini sengaja beda dari demo lama (5433 dan 6380); ubah lewat `DB_PORT` dan `REDIS_PORT` di `.env`. `make down` mematikannya, data tetap aman.
 
 ```bash
+make mapconv-build
+make mapconv
+```
+
+Peta dasar upload (GeoPDF/GeoTIFF) diubah jadi tile oleh service `mapconv`. Service ini tidak diport ke Go: yang jalan adalah image worker repo lama dengan perintah `dist/mapconv.js` (keputusan D-P5-10 di `docs/QUESTIONS.md`). `make mapconv-build` membangun image `fms-mapconv:current` dari `git archive dev` repo lama (`OLD_REPO`, bawaan `../perspective-fms`; beberapa menit, dilewati kalau commit itu sudah pernah dibangun, repo lama tidak disentuh). `make mapconv` menyalakannya di samping Postgres dan Redis (jalankan `make infra` dulu; `make mapconv` tidak menyentuh container db/redis). Container ini cuma ada di network `internal` tanpa internet (file upload yang jahat tidak bisa menghubungi luar) dan tidak membaca `.env` (secret tidak masuk). Folder petanya `data/local/site-maps`, sama dengan `SITE_MAPS_DIR` bawaan api. Status upload berubah `queued`, `processing`, lalu `ready` atau `failed`. Matikan dengan `docker compose --profile mapconv down mapconv`; `make down` ikut mematikannya. Pertama kali setelah perubahan ini, `make infra` membuat ulang container Postgres dan Redis sekali, jadi koneksi `make dev`, tes, dan stack parity yang sedang jalan putus (masuk network `internal`); datanya tetap di volume.
+
+Di server: jangan build, kunci image worker lama di GHCR lewat digest, lalu isi alamat database dan Redis milik api (dilihat dari network `internal`) dan folder peta yang sama dengan api. Contoh isi `.env` server (digest diambil dengan `docker buildx imagetools inspect ghcr.io/perspective-team/perspective-fms-worker:<tag build 09a6923>`):
+
+```bash
+MAPCONV_IMAGE=ghcr.io/perspective-team/perspective-fms-worker@sha256:<digest>
+MAPCONV_DATABASE_URL=postgres://<user>:<password>@db:5432/fms?sslmode=disable
+MAPCONV_REDIS_URL=redis://redis:6379/0
+MAPCONV_SITE_MAPS=site_maps
+MAPCONV_PULL_POLICY=missing
+```
+
+`MAPCONV_SITE_MAPS=site_maps` memakai volume bernama `site_maps`; mount volume itu juga ke container api di path `SITE_MAPS_DIR`-nya. Kalau berupa folder di host, folder itu harus bisa ditulis uid 1000 (`node`). Image dibangun ulang hanya kalau mapconv di repo lama berubah.
+
+```bash
 make migrate
 ```
 
@@ -82,7 +101,7 @@ make openapi-check
 
 ## Fixture seed dan test vector (jarang dipakai)
 
-Tiga script ini membaca repo lama `perspective-fms` (hanya baca, tidak mengubah). `seeddump.sh` dan `vectors/run.sh` butuh **Node 24** (dan `pnpm install` yang sudah jalan di repo lama); `sitedata/sync.sh` hanya butuh git, tanpa Node. Dijalankan di MacBook, di folder repo ini; repo lama harus bersih dan sama dengan branch `dev` untuk bagian yang dipakai.
+Script ini membaca repo lama `perspective-fms` (hanya baca, tidak mengubah). `seeddump.sh` dan `vectors/run.sh` butuh **Node 24** (dan `pnpm install` yang sudah jalan di repo lama); `sitedata/sync.sh` hanya butuh git, tanpa Node. Dijalankan di MacBook, di folder repo ini; repo lama harus bersih dan sama dengan branch `dev` untuk bagian yang dipakai.
 
 ```bash
 tools/seeddump/seeddump.sh /path/ke/perspective-fms bka
@@ -95,21 +114,28 @@ Membuat ulang `db/fixtures/<profil>.sql.gz` dengan menjalankan seed TypeScript l
 tools/vectors/run.sh /path/ke/perspective-fms mining
 ```
 
-Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada (21): `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`, `channels`, `detectors`, `jsjson`, `interpreter`, `dispatch`, `access`, `assignment`, `fit-check`, `live-filter`, `p2h`. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
+Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada (28): `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`, `channels`, `detectors`, `jsjson`, `interpreter`, `dispatch`, `access`, `assignment`, `fit-check`, `live-filter`, `p2h`, `i18n-data`, `period`, `fleet-plan`, `fleet-draft`, `fleet-text`, `unit-period`, `dxf`. Beberapa modul juga membaca kode app lama di luar `packages/` (misal `apps/web/src/lib`, modul `roads` untuk `dxf`), jadi script ikut menjaga folder itu. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
 
 ```bash
 tools/sitedata/sync.sh /path/ke/perspective-fms
 tools/sitedata/sync.sh /path/ke/perspective-fms --check
 ```
 
-Menyalin `site.json` dan `units.json` untuk master (bka) dan `profiles/wbn` dari repo lama ke `internal/siteconfig/data`, dan `data/master/breakdown-categories.json` ke `internal/master/data` (dipakai api untuk daftar kategori breakdown di tablet), lewat `git show <ref>:<path>` (bawaan `dev`). Dengan `--check` tidak ada yang disalin; script keluar dengan kode 1 kalau ada file yang beda. Jalankan kalau data site di repo lama berubah, sebelum membuat ulang vector `siteconfig`.
+Menyalin `site.json` dan `units.json` untuk master (bka) dan `profiles/wbn` dari repo lama ke `internal/siteconfig/data`, dan `data/master/breakdown-categories.json` ke `internal/master/data` (dipakai api untuk daftar kategori breakdown di tablet). Script juga menyalin `commodity-profiles.json` (kedua profil) dan `site-layout.geojson` ke `internal/siteconfig/data/{site,profiles/wbn/site}/` (dipakai `GET /api/map/layout`) dan nama pit di papan Dispatch lewat `siteconfig.Layout`). File wbn yang tidak ada tidak disalin, bka yang dipakai. Semua lewat `git show <ref>:<path>` (bawaan `dev`). Dengan `--check` tidak ada yang disalin; script keluar dengan kode 1 kalau ada file yang beda. Ke `internal/master/data` juga disalin `operators.json`, `delay-codes.json` dan `quick-messages.json`, dan `fleets.json` ke `internal/fleet/data` (wbn di `wbn/`), dan data Demo Panel (`demo-scenarios.json`, `fleets.json`, `units.json`, `quick-messages.json`, `routes.json`, `geofences.geojson`) ke `internal/demo/data` (wbn di `wbn/`); total 28 file. Jalankan kalau data site di repo lama berubah, sebelum membuat ulang vector `siteconfig`.
+
+```bash
+tools/i18n/sync.sh /path/ke/perspective-fms
+tools/i18n/sync.sh /path/ke/perspective-fms --check
+```
+
+Menulis `internal/i18n/data/en.json` (kamus Inggris lama: `EN`, `EN_DATA`, `EN_PATTERNS` dan label P2H) dari `git archive dev` repo lama. Butuh Node 24 dan `node_modules` repo lama. File itu dibuat, tidak ditulis tangan; teks khusus fms-be ada di `internal/i18n/en.go`. Dengan `--check` tidak ada yang ditulis, keluar dengan kode 1 kalau beda. Jalankan kalau kamus di repo lama berubah.
 
 ```bash
 tools/replay/record.sh /path/ke/perspective-fms bka
 tools/replay/record.sh /path/ke/perspective-fms wbn --hours 2
 ```
 
-Merekam satu shift simulasi dari repo lama (lewat `git archive dev`, repo lama tidak diubah, butuh Node 24) ke `testdata/replay/`. Rekaman ini kunci jawaban tes worker. Tiga file di atas 25 MB tidak masuk git; nanti diunduh dari GitHub release `replay-2026-12-03` (belum dipublikasikan), lalu cek dengan `shasum -a 256 -c <file>.sha256` di folder itu. Format: `testdata/replay/README.md`.
+Merekam satu shift simulasi dari repo lama (lewat `git archive dev`, repo lama tidak diubah, butuh Node 24) ke `testdata/replay/`. Rekaman ini kunci jawaban tes worker. File di atas 25 MB (sekarang hanya `bka-2026-11-05-DS.interp.ndjson.gz`) tidak masuk git; nanti diunduh dari GitHub release `replay-2026-12-03` (belum dipublikasikan), lalu cek dengan `shasum -a 256 -c <file>.sha256` di folder itu. Format: `testdata/replay/README.md`.
 
 ## Replay worker
 
@@ -166,6 +192,7 @@ Stack terpisah untuk membandingkan backend lama (Next.js) dan backend baru (Go) 
 | api baru | `127.0.0.1:3292` |
 | Redis lama dan baru | `127.0.0.1:6393` dan `127.0.0.1:6394` |
 | database | `fms_parity_old` dan `fms_parity_new` di Postgres compose (5442) |
+| folder peta dasar | `tmp/parity/site-maps` (api baru) dan `tmp/parity/site-maps-old` (web lama), dua-duanya diisi ulang dari `parity/site-maps` tiap `make parity-reset` |
 
 Butuh repo lama di `../perspective-fms`, Docker, dan `jq` (dipakai `tools/parity/stack.sh`). Jalankan di MacBook, di folder repo ini, satu agen saja dalam satu waktu:
 
@@ -180,15 +207,18 @@ make parity-down
 - `make infra`: nyalakan Postgres dan Redis dev kalau belum jalan.
 - `make parity-build-old`: bangun image web lama dari `git archive dev`. Lama (beberapa menit), dilewati kalau commit itu sudah pernah dibangun.
 - `make parity-up`: buat dua database, migrasi, nyalakan web lama dan api baru.
-- `make parity`: isi ulang kedua database dengan data yang sama (data di dua database parity diganti), lalu bandingkan jawaban dan juga efek sampingnya (isi tabel, `evt:ops`, pesan pub/sub, key Redis). Keluar dengan kode 1 kalau ada beda. Satu run penuh (226 case auth, tablet dan stream) sekitar 5 sampai 7 menit.
-- Gerbang Fase 4: `make parity PARITY_GATE='POST /api/auth/*,GET /api/auth/*,GET /api/stream,* /api/tablet/*'`. Hasil terakhir: 226 case, 24 dari 24 handler lulus, bagian "Gate" di `parity/out/report.md` tertulis "Lulus". Perintah tetap keluar dengan kode 1 selama 8 case contoh handler yang belum diport (units, alerts, materials, master, access) masih beda; itu hilang di Fase 5.
+- `make parity`: isi ulang kedua database dengan data yang sama (data di dua database parity diganti), lalu bandingkan jawaban dan juga efek sampingnya (isi tabel, `evt:ops`, pesan pub/sub, key Redis). Keluar dengan kode 1 kalau ada beda. Run penuh 226 case Fase 4 sekitar 5 sampai 7 menit; sekarang ada 1015 case, jadi lebih lama.
+- Gerbang dipilih dengan `PARITY_GATE`, contoh Fase 4: `make parity PARITY_GATE='POST /api/auth/*,GET /api/auth/*,GET /api/stream,* /api/tablet/*'`. Hasil stack terakhir (gerbang gelombang 2 Fase 5, 7 Des): 621 case, 86 handler lulus (62 gelombang 2 plus 24 Fase 4), dua kali dari reset segar. 5 beda sisanya adalah case contoh handler yang waktu itu belum diport (units, alerts, access); gelombang 3 sudah mengport handler itu dan case contohnya diganti case gelombang 3. Gerbang gelombang 3 (Task 23) jalan 8 Des dengan image lama yang sudah dibangun ulang dari `dev` lama `09a6923`: 906 case, 13 beda, semuanya milik handler kejar-ketinggalan (catch-up C1/C2) yang waktu itu belum ada. Case catch-up ada di `parity/cases/{dispatch-assign,fleet-import,geofences,site-map,site-overlays,tablet-assign,zz-demo}`. Gerbang akhir (T28/T29, 10 Des, sesudah merge C2): `make parity PARITY_GATE='* /api/*'` hasilnya 1015 case, 0 beda, 168 dari 168 handler lulus.
 - `make parity-down`: matikan api dan hapus kontainer parity. Database tetap ada.
+- Cek case tanpa stack: `go run ./cmd/parity check` memuat semua case, file data, roles, handlers dan allow list tanpa jaringan, lalu menulis jumlah case per handler. Hasil 10 Des: `1015 case(s) ok, 168 of 168 handler(s) have a case`. Jalankan sebelum menyerahkan case baru.
 
 ## Catatan `.env`
 
 - Makefile membaca `.env` sebagai sintaks Make. Tulis `KEY=VALUE` saja: tanpa tanda kutip, tanpa `$` atau `#` di dalam nilai.
 - `COOKIE_SECURE`: isi `true` di server yang pakai HTTPS, supaya cookie login hanya dikirim lewat HTTPS. Di laptop biarkan `false` (kosong juga dianggap `false`). Hanya boleh `true` atau `false` persis. Nilai lain seperti `1`, `TRUE` atau `yes` membuat api tidak mau menyala dan menampilkan pesan config.
 - `TRUST_PROXY`: isi `true` hanya kalau api ada di belakang proxy kita sendiri (nginx, Caddy, Traefik). Batas percobaan login lalu membaca IP klien dari entri paling kanan `X-Forwarded-For`. Kalau `false` (bawaan, kosong juga `false`), semua klien dihitung satu IP `direct`, jadi batas per IP berlaku untuk semua orang sekaligus. Jangan `true` kalau api bisa diakses langsung tanpa proxy: IP bisa dipalsukan lewat header. Hanya boleh `true` atau `false` persis; nilai lain membuat api tidak mau menyala.
+- `DEMO_PANEL_ENABLED`: `true` (bawaan, kosong juga `true`) menyalakan Demo Panel. `false` membuat 5 route `/api/demo` menjawab 404, sebelum cek login. Hanya boleh `true` atau `false` persis.
+- `SITE_MAPS_DIR`: folder peta dasar yang di-upload (`uploads/`, `tiles/`). Kosong berarti `data/local/site-maps` di folder kerja (tidak masuk git). Container mapconv memakai folder yang sama, jadi isi path yang sama di dua sisi.
 - `make test` dan `make check` berhenti dengan pesan kalau `TEST_DATABASE_URL` atau `TEST_REDIS_URL` kosong, supaya tes database tidak diam-diam dilewati. Nyalakan infra dulu dengan `make infra`.
 - Database `fms_test` hanya dibuat otomatis pada volume Docker yang baru (pertama kali `make infra`). Kalau volume sudah ada dari sebelumnya dan tes bilang database `fms_test` tidak ada, buat sendiri:
 
@@ -221,8 +251,8 @@ Catatan deploy worker:
 - Setelah ganti profil site, worker keluar dengan kode 0 dan mengandalkan Docker untuk menyalakannya lagi. Pakai `restart: unless-stopped` atau `always`, jangan `on-failure` (kode 0 tidak dianggap gagal, worker tidak nyala lagi).
 - Batas login memakai perintah Redis `EXPIRE ... NX`, jadi Redis server harus versi 7.0 atau lebih baru (compose dan CI memakai 8.4). Di Redis 6 login tetap jalan, tetapi batasnya dilewati dengan peringatan di log.
 
-CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): `make gen-check`, `make openapi-check`, cek format dan lint, `make fma-check`, tes dengan `-race`, govulncheck, job `worker-replay` (worker Go lawan golden), uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Gerbang parity tidak ada di CI (Task 12 tidak menambahkannya; butuh repo lama dan Docker). Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
+CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): job `check` mengosongkan disk runner dulu (sejak 7 Des `make fma-check` kehabisan disk), lalu `make gen-check`, `make openapi-check`, cek format dan lint, `make fma-check`, tes dengan `-race`, govulncheck, job `worker-replay` (worker Go lawan golden), uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Gerbang parity tidak ada di CI (Task 12 tidak menambahkannya; butuh repo lama dan Docker). Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
 
 ## Aturan kerja
 
-Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai, review akhir bersih; buktinya di `docs/PROGRESS.md`. Fase 3 (worker dan detektor) sudah selesai ditulis dan dites; gerbang terakhirnya (replay shift penuh, CI) dicatat di `docs/PROGRESS.md`. Fase 4 (auth, SSE, tablet) kodenya selesai di cabang `feat/phase-4` (belum di-push): login control room, `/api/stream`, login, logout, daftar unit, daftar operator, foto, state layar (`/api/tablet/state`), stream tablet (`/api/tablet/stream`) dan alur kerja operator (P2H, fit check, mulai kerja, status, breakdown, pesan, ack order, akhir shift, ringkasan shift). Yang tersisa: review akhir seluruh cabang dan keputusan Abel di `docs/QUESTIONS.md`. Gerbang parity Fase 4 lulus (226 case, 24 dari 24 handler); kontrak API ada di `docs/api/openapi.json` dan panduan Android di `docs/api/tablet-android.md`.
+Semua aturan kode ada di `CLAUDE.md`. Rencana per fase ada di `docs/PLAN.md`. Fase 2 (data dan domain) selesai, review akhir bersih; buktinya di `docs/PROGRESS.md`. Fase 3 (worker dan detektor) sudah selesai ditulis dan dites; gerbang terakhirnya (replay shift penuh, CI) dicatat di `docs/PROGRESS.md`. Fase 4 (auth, SSE, tablet) selesai dan sudah di-merge ke `main` lewat PR #2: login control room, `/api/stream`, login, logout, daftar unit, daftar operator, foto, state layar (`/api/tablet/state`), stream tablet (`/api/tablet/stream`) dan alur kerja operator (P2H, fit check, mulai kerja, status, breakdown, pesan, ack order, akhir shift, ringkasan shift). Gerbang parity Fase 4 lulus (226 case, 24 dari 24 handler); kontrak API ada di `docs/api/openapi.json` dan panduan Android di `docs/api/tablet-android.md`. Fase 5: gelombang 1 dan 2 (62 handler) ada di draft PR #4 dan gerbang parity gelombang 2 lulus (7 Des, 86 handler). Gelombang 3 (48 handler: fleet, rute custom, unit, trail, alert, tindakan korektif, laporan Excel, hak akses, log aktivitas, editor jalan, rambu dan impor DXF) sudah digabung di cabang `feat/p5-wave3-int`, gerbangnya (Task 23) jalan 8 Des. Cabang `feat/p5-catchup-int` lalu menggabung C0 sampai C7 dan T24 sampai T27 (impor fleet Excel, editor geofence, pengganti loader dan truk, Demo Panel, basemap, overlay, tile peta, peta site dan tablet, assign unit, batal order, worker assign unit, deploy mapconv; lihat `docs/QUESTIONS.md` D-P5-10). Semua 168 dari 168 handler punya kode Go dan case parity, semuanya sudah digabung. Parity penuh sebelum merge C2: 1010 case, 0 beda (10 Des); gerbang T28/T29 sesudah C2 selesai (10 Des: 1015 case, 0 beda, 168 dari 168 handler). `feat/phase-5` sudah di-push (`7e1fb86`, draft PR #4). Docs T30 selesai (10 Des). Review akhir T31 (10 Des) tanpa blocker, dua perbaikan masuk. Sisa: keputusan Abel Q-P5-4 sampai Q-P5-8.

@@ -1,0 +1,8 @@
+name: shifts-07-preview-bad-type
+role: admin
+method: POST
+path: /api/shifts/preview
+body: { dsStart: 7, nsStart: "19:00", dsIshomaStart: "12:30", nsIshomaStart: "00:30" }
+expect_status: 400
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

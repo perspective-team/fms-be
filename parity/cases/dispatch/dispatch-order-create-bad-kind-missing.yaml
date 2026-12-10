@@ -1,0 +1,6 @@
+name: dispatch-order-create-bad-kind-missing
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-214 }
+expect_status: 400

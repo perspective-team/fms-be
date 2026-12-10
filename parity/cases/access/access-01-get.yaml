@@ -1,0 +1,10 @@
+# Nobody saved yet, so the version is 0 and updatedAt and updatedBy are null. Replaces the sample case
+# access-list-forbidden (its 403 is access-03-get-forbidden).
+name: access-01-get
+role: admin
+method: GET
+path: /api/access
+expect_status: 200
+setup_sql:
+  - "DELETE FROM audit_log WHERE action = 'access_update'"
+tables: [role_access, audit_log]

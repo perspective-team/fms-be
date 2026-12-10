@@ -1,0 +1,8 @@
+name: chat-send-to-broadcast-conversation-en
+role: dispatcher
+method: POST
+path: /api/conversations/broadcast:F99/messages
+headers:
+  Cookie: fms_lang=en
+body: { body: "x" }
+expect_status: 400

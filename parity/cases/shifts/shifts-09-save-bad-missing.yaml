@@ -1,0 +1,8 @@
+name: shifts-09-save-bad-missing
+role: admin
+method: POST
+path: /api/shifts
+body: {}
+expect_status: 400
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

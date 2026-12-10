@@ -1,0 +1,8 @@
+# To every active unit with a tablet: one ui:events message and one ui:unit:<id> per unit.
+name: chat-broadcast-all-ok
+role: dispatcher
+method: POST
+path: /api/broadcast
+body: { body: "Hujan, kurangi kecepatan", quickCode: "Q03", target: all }
+expect_status: 201
+tables: [conversation, message]

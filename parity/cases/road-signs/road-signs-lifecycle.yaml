@@ -1,0 +1,74 @@
+# A sign made (twice at one point: the same sign again), changed and deleted in one case: the table ends as it began,
+# so no other case sees it. The seed has no signs and the setup clears the DXF points the import cases leave, so the
+# first sign is RS-0001 on both sides.
+name: road-signs-lifecycle
+role: dispatcher
+setup_sql:
+  - "DELETE FROM road_point WHERE source = 'dxf'"
+  # the import audit row of road-signs-import-rows names its batch by each backend's wall clock (see zzz-cleanup)
+  - "DELETE FROM audit_log WHERE action = 'road_dxf_import'"
+steps:
+  - method: POST
+    path: /api/site/road-signs
+    body: { lon: 116.863995, lat: -0.629401, signType: sharp_curve }
+    expect_status: 201
+  - method: POST
+    path: /api/site/road-signs
+    body: { lon: 116.863995, lat: -0.629401, signType: sharp_curve }
+    expect_status: 201
+  - method: POST
+    path: /api/site/road-signs
+    body: { lon: 116.863995, lat: -0.629401, signType: stop, direction: forward }
+    expect_status: 201
+  - method: POST
+    path: /api/site/road-signs
+    body: { lon: 116.86516, lat: -0.629734, signType: text, label: " Awas longsor " }
+    expect_status: 201
+  - method: POST
+    path: /api/site/road-signs
+    body: { lon: 116.86516, lat: -0.629734, signType: speed_limit, speedLimitKmh: 25, direction: reverse }
+    expect_status: 201
+  - method: PATCH
+    path: /api/site/road-signs/RS-0001
+    body: { signType: speed_limit }
+    expect_status: 400
+  - method: PATCH
+    path: /api/site/road-signs/RS-0001
+    body: { signType: speed_limit, speedLimitKmh: 30, direction: reverse }
+    expect_status: 200
+  - method: PATCH
+    path: /api/site/road-signs/RS-0001
+    body: { speedLimitKmh: null }
+    expect_status: 400
+  - method: PATCH
+    path: /api/site/road-signs/RS-0003
+    body: { label: null }
+    expect_status: 400
+  - method: PATCH
+    path: /api/site/road-signs/RS-0003
+    body: { label: "Awas", isActive: false }
+    expect_status: 200
+  - method: PATCH
+    path: /api/site/road-signs/RS-0002
+    body: { signType: dust }
+    expect_status: 200
+  - method: PATCH
+    path: /api/site/road-signs/RS-0004
+    body: { speedLimitKmh: 40, label: "  Batas 40  " }
+    expect_status: 200
+  - method: DELETE
+    path: /api/site/road-signs/RS-0002
+    expect_status: 200
+  - method: DELETE
+    path: /api/site/road-signs/RS-0001
+    expect_status: 200
+  - method: DELETE
+    path: /api/site/road-signs/RS-0003
+    expect_status: 200
+  - method: DELETE
+    path: /api/site/road-signs/RS-0004
+    expect_status: 200
+  - method: DELETE
+    path: /api/site/road-signs/RS-0001
+    expect_status: 404
+tables: [road_point, audit_log]

@@ -36,9 +36,9 @@ const (
 	evSiteChanged = "site_changed"
 )
 
-// siteKinds are the site_changed kinds the tablet needs: road (the map fetches /api/tablet/roads again) and timezone
-// (the clock is drawn again).
-var siteKinds = []string{"road", "timezone"}
+// siteKinds are the site_changed kinds the tablet needs (route.ts:62): road (the map fetches /api/tablet/roads
+// again), timezone (the clock is drawn again), basemap and overlay (the map fetches /api/tablet/map again).
+var siteKinds = []string{"road", "timezone", realtime.SiteKindBasemap, realtime.SiteKindOverlay}
 
 // StreamHandler serves GET /api/tablet/stream (A:app/api/tablet/stream/route.ts). Safe for concurrent use.
 type StreamHandler struct {

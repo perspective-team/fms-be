@@ -259,6 +259,28 @@ func TestTabletStreamSiteChangedRoadAndTimezone(t *testing.T) {
 	}
 }
 
+func TestStreamForwardsBasemapOverlay(t *testing.T) {
+	// 2d514bd: basemap and overlay reach the tablet (it fetches /api/tablet/map again); basemap_status does not
+	f := newStream(t, time.Hour)
+	c := f.connect(t)
+	c.next(t) // retry
+	c.next(t) // clock (newEnv sets sim:clock)
+	f.ready(t, c)
+	for _, ev := range []string{
+		`{"type":"site_changed","data":{"kind":"basemap_status","id":"BM-0001"}}`,
+		`{"type":"site_changed","data":{"kind":"basemap"}}`,
+		`{"type":"site_changed","data":{"kind":"overlay","id":"OV-0001"}}`,
+	} {
+		f.publish(t, realtime.ChannelUIEvents, ev)
+	}
+	got := strings.Join(f.collect(t, c), "\n")
+	want := `{"type":"site_changed","data":{"kind":"basemap"}}` + "\n" +
+		`{"type":"site_changed","data":{"kind":"overlay","id":"OV-0001"}}`
+	if got != want {
+		t.Fatalf("got\n%s\nwant\n%s", got, want)
+	}
+}
+
 // The snapshot carries kpi null, the clock follows; own channel events go out raw, other units' do not; units are
 // picked by sse.NewTabletUnits with the own position from the snapshot; clock events are forwarded, other ui:events
 // are not.

@@ -1,0 +1,9 @@
+name: reports-cycles-bad-unit-en
+role: dispatcher
+method: GET
+path: /api/production/cycles
+# lower case fails UNIT_ID_RE (/^[A-Z0-9]{1,10}(?:[ -][A-Z0-9]{1,8}){1,3}$/); "DT 101 X" would pass it
+query: { unit: dt-101 }
+headers:
+  Cookie: fms_lang=en
+expect_status: 400

@@ -1,0 +1,5 @@
+name: operators-photo-delete-no-session
+role: none
+method: DELETE
+path: /api/operators/OPR-7006/photo
+expect_status: 401

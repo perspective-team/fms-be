@@ -1,0 +1,10 @@
+# A title row above the header, lower-case codes, an empty row: one new fleet (row 3) and one that exists (row 5, the
+# name in another case). Nothing is written.
+name: fleet-import-preview-ok
+role: dispatcher
+method: POST
+path: /api/fleets/import/preview
+multipart:
+  file: fleet-import-ok.xlsx
+expect_status: 200
+tables: [fleet, route, audit_log]

@@ -15,8 +15,8 @@ import (
 
 const queryTimeout = 5 * time.Second
 
-// displayTimeZones is DISPLAY_TIME_ZONES (S:site-settings.ts:43).
-var displayTimeZones = []string{"Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura"}
+// DisplayTimeZones is DISPLAY_TIME_ZONES (S:site-settings.ts:43), the zones Pengaturan > Umum accepts. Read only.
+var DisplayTimeZones = []string{"Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura"}
 
 // displayTimeZone is loadSettings(db).display.timezone (DB:settings.ts): "" when there is no row or the value fails
 // displaySettingsSchema (`{timezone?: enum}`); only a query error is an error.
@@ -33,7 +33,7 @@ func displayTimeZone(ctx context.Context, db dbgen.DBTX) (string, error) {
 	var v struct {
 		Timezone *string `json:"timezone"`
 	}
-	if json.Unmarshal(raw, &v) != nil || v.Timezone == nil || !slices.Contains(displayTimeZones, *v.Timezone) {
+	if json.Unmarshal(raw, &v) != nil || v.Timezone == nil || !slices.Contains(DisplayTimeZones, *v.Timezone) {
 		return "", nil
 	}
 	return *v.Timezone, nil

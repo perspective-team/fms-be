@@ -7,11 +7,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/redis/go-redis/v9"
+
+	"github.com/perspective-team/fms-be/internal/realtime"
 )
 
 // Slot environment: A is the slot of the task (TEST_DATABASE_URL, TEST_REDIS_URL). The tests compare A against a
@@ -182,7 +185,7 @@ func redisSide(t *testing.T, url string) (*redis.Client, *Effects) {
 		t.Fatal(err)
 	}
 	rdb := redis.NewClient(opt)
-	clean := func() { rdb.Del(context.Background(), "evt:ops", "parity:t:out", "parity:t:setup") }
+	clean := func() { rdb.Del(context.Background(), "evt:ops", "mapconv:jobs", "parity:t:out", "parity:t:setup") }
 	clean()
 	fx, err := OpenEffects(t.Context(), "", url, nil)
 	if err != nil {
@@ -210,7 +213,7 @@ func TestRedisCaptureOpsAndPubSub(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(o.Effects.Ops) != 1 || len(o.Effects.Pub["ui:events"]) != 1 || len(o.Effects.Pub["ui:unit:DT-101"]) != 1 || len(o.Effects.Pub["cmd:sim"]) != 1 {
+	if len(o.Effects.Streams["evt:ops"]) != 1 || len(o.Effects.Streams) != 1 || len(o.Effects.Pub["ui:events"]) != 1 || len(o.Effects.Pub["ui:unit:DT-101"]) != 1 || len(o.Effects.Pub["cmd:sim"]) != 1 {
 		t.Fatalf("want one evt:ops entry (the one before the case is excluded) and one message per channel, got %+v", o.Effects)
 	}
 	if o.Effects.Keys["parity:t:setup"] != "from-setup" || len(o.Effects.Keys) != 2 {
@@ -229,6 +232,94 @@ func TestRedisCaptureOpsAndPubSub(t *testing.T) {
 		t.Fatalf("want one diff on ui:events, got %+v %v", r.Diffs, r.Err)
 	}
 	checkChannelAllow(t, c, oldT, newT2)
+}
+
+func TestCaptureCmdWorker(t *testing.T) {
+	rdbA, fxA := redisSide(t, slotEnv(t, "TEST_REDIS_URL"))
+	rdbB, fxB := redisSide(t, slotEnv(t, "TEST_REDIS_URL_B"))
+	// the harness is the one receiver of cmd:worker on each side (D-P5-6): the publisher sees a count of 1
+	for _, rdb := range []*redis.Client{rdbA, rdbB} {
+		if n, err := rdb.Publish(t.Context(), "cmd:worker", `{"probe":1}`).Result(); err != nil || n != 1 {
+			t.Fatalf("receivers of cmd:worker: %d %v", n, err)
+		}
+	}
+	worker := func(rdb *redis.Client, job string) *httptest.Server {
+		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			rdb.Publish(r.Context(), "cmd:worker", `{"cmd":"site-profile","job":`+job+`}`)
+			_, _ = w.Write([]byte(`{"data":{}}`))
+		}))
+	}
+	srvA, srvB := worker(rdbA, "1"), worker(rdbB, "1")
+	defer srvA.Close()
+	defer srvB.Close()
+	c := Case{Name: "w", Role: RoleNone, Method: "POST", Path: "/api/settings/site-profile", ExpectStatus: 200}
+	oldT, newT := NewTarget(srvA.URL, Roles{}).WithEffects(fxA), NewTarget(srvB.URL, Roles{}).WithEffects(fxB)
+	o, err := oldT.Execute(t.Context(), c)
+	if err != nil || len(o.Effects.Pub["cmd:worker"]) != 1 {
+		t.Fatalf("one cmd:worker message in the case (the probe before it is excluded): %+v %v", o.Effects, err)
+	}
+	if r := Check(t.Context(), c, oldT, newT, nil); r.Err != nil || len(r.Diffs) != 0 {
+		t.Fatalf("same cmd:worker on both sides: %+v %v", r.Diffs, r.Err)
+	}
+	srvB2 := worker(rdbB, "2")
+	defer srvB2.Close()
+	r := Check(t.Context(), c, oldT, NewTarget(srvB2.URL, Roles{}).WithEffects(fxB), nil)
+	if r.Err != nil || len(r.Diffs) != 1 || r.Diffs[0].Path != "redis:pubsub cmd:worker $[0].job" {
+		t.Fatalf("a different cmd:worker payload must differ: %+v %v", r.Diffs, r.Err)
+	}
+}
+
+// TestCaptureMapconvJobs: an upload complete XADDs {"basemapId": ...} to mapconv:jobs; the entries of the case are
+// captured per side and compared, an entry from before the case is not, and an allow entry for the stream applies.
+func TestCaptureMapconvJobs(t *testing.T) {
+	rdbA, fxA := redisSide(t, slotEnv(t, "TEST_REDIS_URL"))
+	rdbB, fxB := redisSide(t, slotEnv(t, "TEST_REDIS_URL_B"))
+	rdbA.XAdd(t.Context(), &redis.XAddArgs{Stream: realtime.StreamMapconvJobs, Values: map[string]any{"d": `{"basemapId":"BM-0000"}`}})
+	complete := func(rdb *redis.Client, id string) *httptest.Server {
+		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			rdb.XAdd(r.Context(), &redis.XAddArgs{Stream: realtime.StreamMapconvJobs, MaxLen: 1000, Approx: true, Values: map[string]any{"d": `{"basemapId":"` + id + `"}`}})
+			_, _ = w.Write([]byte(`{"data":{"id":"` + id + `","status":"queued"}}`))
+		}))
+	}
+	srvA, srvB := complete(rdbA, "BM-0001"), complete(rdbB, "BM-0001")
+	defer srvA.Close()
+	defer srvB.Close()
+	c := Case{Name: "mc", Role: RoleNone, Method: "POST", Path: "/api/site/basemaps/BM-0001/complete", ExpectStatus: 200}
+	oldT, newT := NewTarget(srvA.URL, Roles{}).WithEffects(fxA), NewTarget(srvB.URL, Roles{}).WithEffects(fxB)
+	o, err := oldT.Execute(t.Context(), c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := o.Effects.Streams[realtime.StreamMapconvJobs]; len(got) != 1 || show(got[0]) != `{"basemapId":"BM-0001"}` {
+		t.Fatalf("want the one job of the case (BM-0000 from before is excluded), got %+v", o.Effects.Streams)
+	}
+	if r := Check(t.Context(), c, oldT, newT, nil); r.Err != nil || len(r.Diffs) != 0 {
+		t.Fatalf("same job on both sides: %+v %v", r.Diffs, r.Err)
+	}
+	srvB2 := complete(rdbB, "BM-0002")
+	defer srvB2.Close()
+	newT2 := NewTarget(srvB2.URL, Roles{}).WithEffects(fxB)
+	r := Check(t.Context(), c, oldT, newT2, nil)
+	var paths []string
+	for _, d := range r.Diffs {
+		paths = append(paths, d.Path)
+	}
+	if r.Err != nil || !slices.Contains(paths, "redis:mapconv:jobs $[0].basemapId") {
+		t.Fatalf("a different job must differ on the stream: %+v %v", r.Diffs, r.Err)
+	}
+	allow := AllowList{
+		{CaseGlob: "mc", JSONPath: "$[0].basemapId", Rule: RuleIgnoreValue, Reason: "r", Source: SourceRedis, Channel: realtime.StreamMapconvJobs},
+		{CaseGlob: "mc", JSONPath: "$.data.id", Rule: RuleIgnoreValue, Reason: "r"},
+	}
+	if r := Check(t.Context(), c, oldT, newT2, allow); r.Err != nil || len(r.Diffs) != 0 {
+		t.Fatalf("allowed on the stream and the body: %+v %v", r.Diffs, r.Err)
+	}
+	// a job that lands between two cases is reported as late, named after the stream
+	rdbA.XAdd(t.Context(), &redis.XAddArgs{Stream: realtime.StreamMapconvJobs, Values: map[string]any{"d": `{"basemapId":"BM-0009"}`}})
+	fin, err := FinalCheck(t.Context(), oldT, newT2)
+	if err != nil || fin == nil || len(fin.Diffs) != 1 || fin.Diffs[0].Path != "late old redis:mapconv:jobs" {
+		t.Fatalf("late job: %+v %v", fin, err)
+	}
 }
 
 // checkChannelAllow: an allow rule for ui:events clears the n diff, one for another channel does not.

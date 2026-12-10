@@ -1,0 +1,22 @@
+# Leaves a scheduled change behind on purpose: the next two cases move the clock past its transition start and its
+# effective time. shifts-99-restore removes it and puts the clock back. A preview over a scheduled change says
+# replacesScheduled true.
+name: shifts-13-save-leave-scheduled
+role: admin
+steps:
+  - method: POST
+    path: /api/shifts
+    body:
+      dsStart: "07:00"
+      nsStart: "19:00"
+      dsIshomaStart: "12:30"
+      nsIshomaStart: "00:30"
+      expectTransitionStart: "2026-12-03T10:00:00.000Z"
+      expectScheduledId: null
+    expect_status: 200
+  - method: POST
+    path: /api/shifts/preview
+    body: { dsStart: "05:00", nsStart: "17:00", dsIshomaStart: "10:30", nsIshomaStart: "22:30" }
+    expect_status: 200
+tables: [shift_schedule, audit_log]
+redis_keys: ["shift:schedule", "shift:schedule:version"]

@@ -1,0 +1,8 @@
+name: dispatch-order-create-go-to-point
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-306, kind: go_to, lon: 116.85, lat: -0.62, label: Titik uji }
+    expect_status: 201
+tables: [dispatch_order]

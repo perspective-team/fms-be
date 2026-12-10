@@ -1,1 +1,4 @@
 testdata/vectors/*.json -diff linguist-generated=true
+internal/i18n/data/en.json -diff linguist-generated=true
+internal/road/testdata/signs-zod.json -diff linguist-generated=true
+parity/cases/data/*.multipart -text

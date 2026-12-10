@@ -185,4 +185,64 @@ export async function build(ctx: Ctx): Promise<void> {
     { code: 'OB', isActive: true },
     { code: 'ORE', isActive: true },
   ]);
+
+  // tank level (fuel.ts, 72d8a44): smoothFuelLevel, fuelLevelView, FUEL_LOW_PCT
+  const fuel = await ctx.domain('fuel.ts');
+  add('fuelConstants', 'gen', {}, () => ({ FUEL_LOW_PCT: fuel.FUEL_LOW_PCT }));
+  type FL = { l: number; ts: number };
+  const T0 = Date.parse('2026-11-05T02:00:00Z');
+  const sm = (name: string, prev: FL | null, rawL: number, ts: number, tankL: number): void =>
+    add('smoothFuelLevel', name, { prev, rawL, ts, tankL }, () => fn(fuel, 'smoothFuelLevel')(prev, rawL, ts, tankL));
+  sm('test sampel pertama', null, 500, T0, 760);
+  sm('test duplikat', { l: 500, ts: T0 }, 600, T0, 760);
+  sm('test telat', { l: 500, ts: T0 }, 520, T0 - 5000, 760);
+  sm('test isi ulang', { l: 190, ts: T0 }, 720, T0 + 1000, 760);
+  sm('test jeda panjang', { l: 500, ts: T0 }, 460, T0 + 600_000, 760);
+  sm('gen lompat pas 10%', { l: 500, ts: T0 }, 576, T0 + 1000, 760);
+  sm('gen lompat sedikit di atas 10%', { l: 500, ts: T0 }, 576.0000001, T0 + 1000, 760);
+  sm('gen turun lebih dari 10%', { l: 500, ts: T0 }, 400, T0 + 1000, 760);
+  sm('gen 1 ms', { l: 500, ts: T0 }, 510, T0 + 1, 760);
+  sm('gen tangki 0', { l: 500, ts: T0 }, 501, T0 + 1000, 0);
+  sm('gen tangki negatif', { l: 500, ts: T0 }, 501, T0 + 1000, -760);
+  sm('gen bacaan 0', { l: 3, ts: T0 }, 0, T0 + 2000, 760);
+  sm('gen jeda sangat panjang', { l: 500, ts: T0 }, 460, T0 + 86_400_000 * 40, 760);
+  // chains: the state of each step feeds the next one, like the worker per unit (exact bits over many steps)
+  const r53 = ctx.rng(53);
+  for (let i = 0; i < 40; i++) {
+    const tankL = [760, 1000, 416, 2000][i % 4] as number;
+    const samples: { rawL: number; ts: number }[] = [];
+    let ts = T0;
+    let level = Math.round(r53() * tankL * 10) / 10;
+    for (let k = 0; k < 120; k++) {
+      const roll = r53();
+      ts += roll < 0.05 ? -Math.floor(r53() * 3000) : roll < 0.1 ? 0 : roll < 0.95 ? 1000 : Math.floor(r53() * 900_000);
+      level += roll < 0.02 ? tankL * 0.5 : (r53() - 0.55) * tankL * 0.04;
+      level = Math.max(0, Math.min(tankL, level));
+      samples.push({ rawL: Math.round(level * 10) / 10, ts });
+    }
+    add('smoothFuelChain', `gen rng53 #${i}`, { tankL, samples }, () => {
+      let s: FL | null = null;
+      return samples.map((x) => {
+        s = fn(fuel, 'smoothFuelLevel')(s, x.rawL, x.ts, tankL) as FL;
+        return s;
+      });
+    });
+  }
+  const fv = (name: string, l: number, tankL: number | null | undefined): void =>
+    add('fuelLevelView', name, { l, tankL: tankL ?? null }, () => fn(fuel, 'fuelLevelView')(l, tankL));
+  fv('test 62%', 471.3, 760);
+  fv('test negatif', -3, 760);
+  fv('test lebih dari tangki', 800, 760);
+  fv('test tangki null', 300, null);
+  fv('test tangki 0', 300, 0);
+  fv('gen tangki negatif', 300, -760);
+  fv('gen pas setengah persen', 1, 200);
+  fv('gen di bawah setengah persen', 0.99, 200);
+  fv('gen liter setengah', 50, 250);
+  fv('gen -0', -0, 760);
+  for (let i = 0; i < 200; i++) {
+    const tankL = [760, 1000, 416, 2000, 333][i % 5] as number;
+    const l = r53() < 0.1 ? Math.round(r53() * 100) * tankL / 200 : Math.round((r53() * 1.1 - 0.05) * tankL * 1000) / 1000;
+    fv(`gen rng53 #${i}`, l, tankL);
+  }
 }

@@ -1,0 +1,8 @@
+# A loader (rated by what it loaded, no phases) and a support unit, for the shift and 7 days.
+name: units-performance-units
+role: dispatcher
+steps:
+  - { method: GET, path: /api/units/EX-01/performance, expect_status: 200 }
+  - { method: GET, path: /api/units/EX-01/performance, query: { period: 7d }, expect_status: 200 }
+  - { method: GET, path: /api/units/GR-01/performance, expect_status: 200 }
+  - { method: GET, path: /api/units/GR-01/performance, query: { period: 7d }, expect_status: 200 }

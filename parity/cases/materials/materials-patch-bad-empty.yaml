@@ -1,0 +1,6 @@
+name: materials-patch-bad-empty
+role: admin
+method: PATCH
+path: /api/materials/OB
+body: {}
+expect_status: 400

@@ -1,0 +1,6 @@
+name: chat-send-bad-body-type
+role: dispatcher
+method: POST
+path: /api/conversations/unit:DT-209/messages
+body: { body: 5 }
+expect_status: 400

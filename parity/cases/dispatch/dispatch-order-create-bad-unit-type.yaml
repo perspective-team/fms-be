@@ -1,0 +1,6 @@
+name: dispatch-order-create-bad-unit-type
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+body: { unitId: 5, kind: standby }
+expect_status: 400

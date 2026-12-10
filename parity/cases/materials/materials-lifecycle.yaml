@@ -1,0 +1,49 @@
+# A material made, listed, changed and deleted in one case: the table ends as it began, so no other case sees it.
+# HD785-7 and HD465-7R are seeded dump truck models that also carry OB, so the last-payload rule is not hit.
+name: materials-lifecycle
+role: admin
+steps:
+  - method: POST
+    path: /api/materials
+    body:
+      code: " zzlime "
+      name: " Batu gamping uji "
+      kind: product
+      unit: TON
+      densityTPerBcm: 2.6
+      color: chart-3
+      sort: 9
+      payloads:
+        - { modelId: HD785-7, payload: 35.5 }
+    expect_status: 201
+  - method: POST
+    path: /api/materials
+    body: { code: ZZLIME, name: Dobel, kind: product, unit: TON, color: chart-3, sort: 9 }
+    expect_status: 409
+  - method: GET
+    path: /api/materials
+    expect_status: 200
+  - method: PATCH
+    path: /api/materials/ZZLIME
+    body:
+      name: Kapur uji
+      color: chart-4
+      densityTPerBcm: null
+      payloads:
+        - { modelId: HD465-7R, payload: 20 }
+    expect_status: 200
+  - method: PATCH
+    path: /api/materials/ZZLIME
+    body: { kind: waste, unit: WMT }
+    expect_status: 400
+  - method: PATCH
+    path: /api/materials/ZZLIME
+    body: { isActive: false, sort: 10 }
+    expect_status: 200
+  - method: DELETE
+    path: /api/materials/ZZLIME
+    expect_status: 200
+  - method: DELETE
+    path: /api/materials/ZZLIME
+    expect_status: 404
+tables: [material, model_payload, audit_log]

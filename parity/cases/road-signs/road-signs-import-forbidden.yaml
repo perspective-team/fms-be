@@ -1,0 +1,7 @@
+# The safety role has no `site_editor` access; the body is invalid, so a 400 would show the body was read first.
+name: road-signs-import-forbidden
+role: safety
+method: POST
+path: /api/site/road-signs/import
+body: {}
+expect_status: 403

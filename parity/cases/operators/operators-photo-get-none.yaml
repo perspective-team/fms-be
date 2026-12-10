@@ -1,0 +1,8 @@
+name: operators-photo-get-none
+role: admin
+method: GET
+path: /api/operators/OPR-7001/photo
+expect_status: 404
+# an operator without a photo is the same 404 as an unknown one
+setup_sql:
+  - "INSERT INTO operator (id, full_name, employee_no, crew, role) VALUES ('OPR-7001', 'Parity Satu', NULL, 'A', 'operator') ON CONFLICT (id) DO UPDATE SET photo = NULL, photo_mime = NULL, photo_updated_at = NULL"

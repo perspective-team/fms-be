@@ -1,0 +1,11 @@
+name: reports-overspeed-patch-coached
+role: safety
+# a row of its own (ids are set, so both databases hold the same row): coached without a note resolves the alert with "Sudah dibina"
+setup_sql:
+  - "INSERT INTO overspeed_event (id, unit_id, started_at, max_speed_kmh, speed_limit_kmh, severity, geom, status) OVERRIDING SYSTEM VALUE VALUES (9101, 'DT-101', '2026-12-02T23:00:00Z', 60, 30, 'critical', ST_SetSRID(ST_MakePoint(116.85, -0.62), 4326), 'new') ON CONFLICT (id) DO NOTHING"
+  - "INSERT INTO alert (type, severity, unit_id, ref_table, ref_id, title, created_at) SELECT 'overspeed', 'warning', 'DT-101', 'overspeed_event', 9101, 'Overspeed parity', '2026-12-02T23:00:00Z' WHERE NOT EXISTS (SELECT 1 FROM alert WHERE ref_table = 'overspeed_event' AND ref_id = 9101)"
+method: PATCH
+path: /api/safety/overspeed/9101
+body: { status: coached }
+expect_status: 200
+tables: [overspeed_event, alert, alert_activity]

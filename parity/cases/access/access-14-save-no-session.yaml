@@ -1,0 +1,7 @@
+name: access-14-save-no-session
+role: none
+method: PUT
+path: /api/access
+body: { version: 0, roles: [{ id: safety, keys: [live], homeKey: live }] }
+expect_status: 401
+tables: [role_access, audit_log]

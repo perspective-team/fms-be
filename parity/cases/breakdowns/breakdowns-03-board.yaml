@@ -1,0 +1,7 @@
+# Open breakdowns and those resolved in the 24 hours before the pinned clock, with the category list and `now`. No worker
+# runs, so the list does not move between the two calls.
+name: breakdowns-03-board
+role: dispatcher
+method: GET
+path: /api/breakdowns
+expect_status: 200

@@ -1,0 +1,15 @@
+# The safety role has neither `site_editor` nor `master` (the writes need one of them): 403 on every write, with an id
+# or a body that would be a 400, never the 400. The list needs a login only, so safety reads it. The manager has
+# `master` only and gets past the access check (here to the 400 of the id).
+name: geofences-forbidden
+role: safety
+steps:
+  - { method: GET, path: /api/site/geofences, expect_status: 200 }
+  - { method: POST, path: /api/site/geofences, body: {}, expect_status: 403 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: {}, expect_status: 403 }
+  - { method: PATCH, path: /api/site/geofences/a_b, body: {}, expect_status: 403 }
+  - { method: DELETE, path: /api/site/geofences/a_b, expect_status: 403 }
+  - { method: DELETE, path: /api/site/geofences/GF-LZ-01, expect_status: 403 }
+  - { method: POST, path: /api/site/geofences/a_b/destination, expect_status: 403 }
+  - { method: POST, path: /api/site/geofences/GF-LZ-01/destination, expect_status: 403 }
+tables: [geofence, audit_log]

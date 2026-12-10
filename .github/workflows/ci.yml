@@ -15,8 +15,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # shortcut: make test runs packages one at a time (-p 1, shared test Redis db), so 15 min was too short; per-package Redis db would bring it back down
-    timeout-minutes: 35
+    # shortcut: make test runs packages one at a time (-p 1, shared test Redis db); Phase 5 (73 test packages) needs about an hour on 2 CPUs. Per-package Redis db would bring it back down
+    timeout-minutes: 120
     # Same pinned images as compose.yml. The compose init script does not run for service containers, so fms_test is created in a step.
     services:
       db:
@@ -54,6 +54,11 @@ jobs:
           cache-dependency-path: |
             go.sum
             tools/go.sum
+      # The runner's ~14 GB free ran out in fma-check (arm64 build next to the race test cache) since 7 Dec.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
       - name: Create the test database
         run: psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U fms -d fms -f infra/db/init/01-test-db.sql
         env:
@@ -71,6 +76,9 @@ jobs:
         run: make fma-check
       - name: Tests (race detector)
         run: make test
+        env:
+          # fleet and tablet run past go test's 10 min per-package default
+          GOFLAGS: -timeout=40m
       - name: govulncheck
         run: make vuln
 

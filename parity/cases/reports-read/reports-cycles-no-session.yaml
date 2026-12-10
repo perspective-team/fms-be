@@ -1,0 +1,6 @@
+name: reports-cycles-no-session
+role: none
+method: GET
+path: /api/production/cycles
+query: { unit: DT-101 }
+expect_status: 401

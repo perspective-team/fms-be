@@ -1,0 +1,6 @@
+name: reports-overview-mtd
+role: dispatcher
+method: GET
+path: /api/reports/overview
+query: { period: mtd }
+expect_status: 200

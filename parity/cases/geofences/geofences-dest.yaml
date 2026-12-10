@@ -1,0 +1,24 @@
+# A front far from every road (GF-LZ-06: no destination box, destinationId null, rebuild 422), its box drawn by hand
+# next to it (GF-DS-LZ-06), drawn again (409), the box refused on a material change and on delete, the front deleted
+# with its box. The tables end as they began.
+name: geofences-dest
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Front jauh, type: loading, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 201
+  - { method: POST, path: /api/site/geofences/GF-LZ-06/destination, expect_status: 422 }
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Destination jauh, type: destination, parentId: GF-LZ-06, geometry: { type: Polygon, coordinates: [[[116.8125, -0.648], [116.8127, -0.648], [116.8127, -0.6478], [116.8125, -0.6478], [116.8125, -0.648]]] } }
+    expect_status: 201
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Destination jauh, type: destination, parentId: GF-LZ-06, geometry: { type: Polygon, coordinates: [[[116.8125, -0.648], [116.8127, -0.648], [116.8127, -0.6478], [116.8125, -0.6478], [116.8125, -0.648]]] } }
+    expect_status: 409
+  - { method: PATCH, path: /api/site/geofences/GF-DS-LZ-06, body: { materialCode: OB }, expect_status: 400 }
+  - { method: DELETE, path: /api/site/geofences/GF-DS-LZ-06, expect_status: 409 }
+  - { method: DELETE, path: /api/site/geofences/GF-LZ-06, expect_status: 200 }
+  - { method: DELETE, path: /api/site/geofences/GF-DS-LZ-06, expect_status: 404 }
+tables: [geofence, audit_log]
