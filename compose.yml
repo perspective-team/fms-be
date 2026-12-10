@@ -12,6 +12,8 @@ services:
     volumes:
       - dbdata:/home/postgres/pgdata
       - ./infra/db/init:/docker-entrypoint-initdb.d:ro
+    # internal: the network of mapconv (no internet), so mapconv reaches db and redis only
+    networks: [default, internal]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U fms -d fms"]
       interval: 3s
@@ -24,6 +26,7 @@ services:
       - "127.0.0.1:${REDIS_PORT:-6390}:6379"
     volumes:
       - redisdata:/data
+    networks: [default, internal]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 3s
@@ -101,6 +104,45 @@ services:
     ports:
       - "127.0.0.1:${PARITY_OLD_WEB_PORT:-3291}:3200"
 
+  # Basemap conversion (GeoPDF/GeoTIFF to MBTiles with GDAL), not ported to Go (docs/QUESTIONS.md D-P5-10): the old
+  # perspective-fms worker image running dist/mapconv.js. It consumes mapconv:jobs (group mapconv), writes site_basemap
+  # and publishes site_changed on ui:events, the same contract as the old stack. Image: make mapconv-build (local tag
+  # fms-mapconv:current from `git archive` of the old repo) or, on a server, MAPCONV_IMAGE pinned by digest
+  # (ghcr.io/perspective-team/perspective-fms-worker@sha256:...). Only on the internal network: an uploaded PDF/TIFF
+  # cannot reach the internet. No .env file: secrets stay out of the container that opens uploaded files.
+  mapconv:
+    image: ${MAPCONV_IMAGE:-fms-mapconv:current}
+    profiles: [mapconv]
+    command: ["node", "--enable-source-maps", "dist/mapconv.js"]
+    restart: unless-stopped
+    mem_limit: 2g
+    cpus: 1
+    environment:
+      # the api's database and Redis, as seen from the internal network (a server sets its own URLs)
+      DATABASE_URL: ${MAPCONV_DATABASE_URL:-postgres://fms:fms_dev_pw@db:5432/fms?sslmode=disable}
+      REDIS_URL: ${MAPCONV_REDIS_URL:-redis://redis:6379/0}
+      TZ: UTC
+      SITE_MAPS_DIR: /data/site-maps
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    # Same folder as the api's SITE_MAPS_DIR: the default matches the api's default data/local/site-maps when it runs
+    # from this folder (make dev). Where the api runs in Docker, set MAPCONV_SITE_MAPS=site_maps (named volume below)
+    # and mount that volume into the api at its SITE_MAPS_DIR. The image runs as node (uid 1000): a host folder must be
+    # writable by that uid on Linux.
+    volumes:
+      - ${MAPCONV_SITE_MAPS:-./data/local/site-maps}:/data/site-maps
+    networks: [internal]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+networks:
+  default:
+  internal:
+    internal: true
+
 volumes:
   dbdata:
   redisdata:
+  site_maps:

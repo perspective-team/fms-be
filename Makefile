@@ -9,7 +9,7 @@ LINT_VERSIONED := $(LINT)-$(GOLANGCI_LINT_VERSION)
 export
 
 .DEFAULT_GOAL := help
-.PHONY: help setup dev worker doctor infra openapi openapi-check replay-up replay replay-data replay-golden down migrate migrate-new seed seed-if-empty reset fmt fmt-check lint fma-check test vuln check gen gen-check test-env parity-build-old parity-up parity-reset parity-down parity
+.PHONY: help setup dev worker doctor infra openapi openapi-check replay-up replay replay-data replay-golden down migrate migrate-new seed seed-if-empty reset fmt fmt-check lint fma-check test vuln check gen gen-check test-env mapconv-build mapconv parity-build-old parity-up parity-reset parity-down parity
 
 # Replay recordings over 25 MB live in this GitHub release (checked against the committed .sha256 files).
 REPLAY_RELEASE := replay-2026-12-03
@@ -81,6 +81,13 @@ replay-golden: replay-up ## Old worker on the first 2 h of bka into the CI golde
 
 test-env: ## Test slot N=1..9: database fms_test_sN and Redis fms-be-test-redis-N on 64N0 (idempotent), prints the two exports
 	@scripts/test-env.sh "$(N)"
+
+mapconv-build: ## Build the old mapconv image fms-mapconv:current from `git archive dev` of OLD_REPO (skipped when built)
+	tools/mapconv/build.sh $(OLD_REPO)
+
+mapconv: ## Start mapconv (basemap conversion, old image MAPCONV_IMAGE) next to db and redis; maps in data/local/site-maps
+	@mkdir -p data/local/site-maps
+	docker compose --profile mapconv up -d --wait mapconv
 
 parity-build-old: ## Build the old web image from `git archive dev` of OLD_REPO (skipped when that commit is already built)
 	tools/parity/build-old.sh $(OLD_REPO)
