@@ -25,7 +25,12 @@ const (
 	// maxOpenTiles is MAX_OPEN.
 	maxOpenTiles = 8
 	tileTimeout  = 5 * time.Second
+	// maxConnsPerFile caps the SQLite connections of one file (database/sql has no limit by default).
+	maxConnsPerFile = 4
 )
+
+// errDBClosed is database/sql's unexported error of a query on a closed *sql.DB.
+const errDBClosed = "sql: database is closed"
 
 type openTiles struct {
 	db *sql.DB
@@ -38,6 +43,8 @@ type Tiles struct {
 	mu    sync.Mutex
 	open  map[string]openTiles
 	order []string // least recently used first
+	// afterConn runs between conn and the query (tests only: closes the handle in that gap).
+	afterConn func()
 }
 
 func newTiles(store storage) *Tiles { return &Tiles{store: store, open: map[string]openTiles{}} }
@@ -78,6 +85,7 @@ func openReadOnly(path string) (*sql.DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("sitemap: buka tile: %w", err)
 	}
+	db.SetMaxOpenConns(maxConnsPerFile) // a map screen asks for dozens of tiles at once; at most 8 files open
 	return db, nil
 }
 
@@ -112,21 +120,30 @@ func (t *Tiles) Exists(id string) bool {
 }
 
 // Read is readTile: the XYZ tile from the MBTiles file (TMS rows, flipped); nil when the file or the tile is not there.
+// The handle is used after conn drops the lock, so an eviction or Close in between closes it under the query: that one
+// "database is closed" is retried once on a fresh handle.
 func (t *Tiles) Read(ctx context.Context, id string, z, x, y int) ([]byte, error) {
-	db, err := t.conn(id)
-	if err != nil || db == nil {
-		return nil, err
-	}
 	ctx, cancel := context.WithTimeout(ctx, tileTimeout)
 	defer cancel()
-	var data []byte
-	err = db.QueryRowContext(ctx, `SELECT tile_data FROM tiles WHERE zoom_level = ? AND tile_column = ? AND tile_row = ?`,
-		z, x, geo.TMSRow(z, y)).Scan(&data)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, nil
+	for try := 0; ; try++ {
+		db, err := t.conn(id)
+		if err != nil || db == nil {
+			return nil, err
+		}
+		if t.afterConn != nil {
+			t.afterConn()
+		}
+		var data []byte
+		err = db.QueryRowContext(ctx, `SELECT tile_data FROM tiles WHERE zoom_level = ? AND tile_column = ? AND tile_row = ?`,
+			z, x, geo.TMSRow(z, y)).Scan(&data)
+		switch {
+		case errors.Is(err, sql.ErrNoRows):
+			return nil, nil
+		case err != nil && try == 0 && err.Error() == errDBClosed:
+			continue
+		case err != nil:
+			return nil, fmt.Errorf("sitemap: baca tile: %w", err)
+		}
+		return data, nil
 	}
-	if err != nil {
-		return nil, fmt.Errorf("sitemap: baca tile: %w", err)
-	}
-	return data, nil
 }

@@ -2,6 +2,7 @@ package sitemap
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 
@@ -12,6 +13,8 @@ import (
 const (
 	basemapsPath = "/api/site/basemaps"
 	tagSiteMap   = "site-map"
+	// partReadTimeout is the time one part body may take (8 MiB at ~1 Mbit/s).
+	partReadTimeout = 60 * time.Second
 )
 
 // RegisterRoutes adds the base map routes (R:site/basemaps/**) behind `site_editor`, GET /api/site/map behind any login
@@ -41,6 +44,8 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store, requireTablet f
 		// shortcut: a body over 8 MiB without Content-Length gets Huma's 413 where the old service answered PART_TOO_BIG;
 		// browsers always send the length of a Blob.
 		MaxBodyBytes: PartSize + 1,
+		// Huma's default 5 s is 408 for 8 MiB below ~13 Mbit/s (site WiFi, 4G); the old route had no limit.
+		BodyReadTimeout: partReadTimeout,
 		RequestBody: &huma.RequestBody{Content: map[string]*huma.MediaType{
 			"application/octet-stream": {Schema: &huma.Schema{Type: "string", Format: "binary"}},
 		}},

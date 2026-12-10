@@ -39,6 +39,9 @@ const (
 	// afterCommitTimeout is afterCommit's `ms`: the rows are saved, Redis may hold the request for 1 s at most.
 	afterCommitTimeout = time.Second
 	txTimeout          = 10 * time.Second
+	// completeTxTimeout covers joining up to 1 GiB of parts inside the transaction (the row lock keeps a second
+	// complete of the same id waiting); with 10 s a slow disk left the upload stuck uploading behind a 500.
+	completeTxTimeout = 10 * time.Minute
 )
 
 // Statuses (S:site-map.ts BasemapStatus) and the audit actions.
@@ -149,7 +152,11 @@ func notFound(ctx context.Context) *apperr.Error {
 }
 
 func (s *Service) tx(ctx context.Context, fn func(ctx context.Context, tx pgx.Tx) error) error {
-	ctx, cancel := context.WithTimeout(ctx, txTimeout)
+	return s.txFor(ctx, txTimeout, fn)
+}
+
+func (s *Service) txFor(ctx context.Context, d time.Duration, fn func(ctx context.Context, tx pgx.Tx) error) error {
+	ctx, cancel := context.WithTimeout(ctx, d)
 	defer cancel()
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error { return fn(ctx, tx) })
 }
@@ -260,7 +267,7 @@ func (s *Service) PutPart(ctx context.Context, id string, n int, body []byte) ([
 // commit (before it mapconv could see the row still uploading and skip the job); a lost XADD is fine, mapconv also sweeps
 // queued rows from the DB.
 func (s *Service) CompleteUpload(ctx context.Context, id, actor string) error {
-	err := s.tx(ctx, func(ctx context.Context, tx pgx.Tx) error {
+	err := s.txFor(ctx, completeTxTimeout, func(ctx context.Context, tx pgx.Tx) error {
 		row, err := findForUpdate(ctx, tx, id)
 		if err != nil {
 			return err

@@ -710,3 +710,24 @@ func TestOpenTilesLimit(t *testing.T) {
 		t.Error("handle of a deleted file stays open")
 	}
 }
+
+// A handle closed between conn and the query (eviction, delete) is retried once, not a 500.
+func TestReadRetriesClosedHandle(t *testing.T) {
+	dir := t.TempDir()
+	tl := newTiles(storage{dir: dir})
+	mbtiles(t, filepath.Join(dir, "tiles", "BM-9001.mbtiles"), tile)
+	closes := 0
+	tl.afterConn = func() {
+		if closes == 0 {
+			closes++
+			tl.Close("BM-9001")
+		}
+	}
+	got, err := tl.Read(t.Context(), "BM-9001", 2, 1, 0)
+	if err != nil || len(got) == 0 {
+		t.Fatalf("read after close = %d bytes, %v; want the tile", len(got), err)
+	}
+	if db := tl.open["BM-9001"].db; db == nil || db.Stats().MaxOpenConnections != maxConnsPerFile {
+		t.Errorf("reopened handle missing or without the %d connection cap", maxConnsPerFile)
+	}
+}
