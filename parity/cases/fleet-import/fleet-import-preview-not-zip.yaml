@@ -1,0 +1,8 @@
+# A text file named .xlsx: "File bukan Excel (.xlsx) yang valid."
+name: fleet-import-preview-not-zip
+role: dispatcher
+method: POST
+path: /api/fleets/import/preview
+multipart:
+  file: fleet-import-not-zip.xlsx
+expect_status: 400

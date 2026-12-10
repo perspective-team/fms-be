@@ -1,0 +1,5 @@
+name: fleet-import-template-no-session
+role: none
+method: GET
+path: /api/fleets/import/template
+expect_status: 401

@@ -111,8 +111,10 @@ func (z zod) issue(path, id, en string) *huma.ErrorDetail {
 // noCatalogue are the messages of the schema that the old dictionary has no English for. The old zodMessage then fell back
 // to zod's own English text of the issue, which is what these are (the oracle shows them).
 var noCatalogue = map[string]string{
-	msgNameMax:  "Too big: expected string to have <=" + strconv.Itoa(nameMax) + " characters",
-	msgMaterial: "Invalid string: must match pattern /" + materialExpr + "/",
+	msgNameMax:     "Too big: expected string to have <=" + strconv.Itoa(nameMax) + " characters",
+	msgMaterial:    "Invalid string: must match pattern /" + materialExpr + "/",
+	msgImportEmpty: "Too small: expected array to have >=1 items",
+	msgImportMany:  "Too big: expected array to have <=" + strconv.Itoa(importMaxItems) + " items",
 }
 
 // custom is an issue with a message of the schema, translated by the catalogue (or by zod, see noCatalogue).
@@ -272,6 +274,11 @@ func (z zod) draft(raw []byte) (DraftInput, []error) {
 	if errs != nil {
 		return DraftInput{}, errs
 	}
+	return z.draftFields(m)
+}
+
+// draftFields checks the fields of a draft object (also one item of the import body).
+func (z zod) draftFields(m map[string]any) (DraftInput, []error) {
 	var in DraftInput
 	var e *huma.ErrorDetail
 	steps := []func(){

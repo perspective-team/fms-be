@@ -1,0 +1,6 @@
+# No body at all: no form, so no file.
+name: fleet-import-preview-no-form
+role: dispatcher
+method: POST
+path: /api/fleets/import/preview
+expect_status: 400

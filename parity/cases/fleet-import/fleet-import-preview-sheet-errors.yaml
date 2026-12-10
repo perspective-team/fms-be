@@ -1,0 +1,19 @@
+# The three sheet messages: headers that do not match, a missing column, a header without rows.
+name: fleet-import-preview-sheet-errors
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/fleets/import/preview
+    multipart:
+      file: fleet-import-headers.xlsx
+    expect_status: 400
+  - method: POST
+    path: /api/fleets/import/preview
+    multipart:
+      file: fleet-import-missing.xlsx
+    expect_status: 400
+  - method: POST
+    path: /api/fleets/import/preview
+    multipart:
+      file: fleet-import-empty.xlsx
+    expect_status: 400

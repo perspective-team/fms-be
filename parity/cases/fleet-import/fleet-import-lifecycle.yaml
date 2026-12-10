@@ -1,0 +1,24 @@
+# The rows of fleet-import-ok.xlsx sent back: one new fleet (off, no trucks, so no order and it can be deleted) and one
+# name that exists (skipped). Sent twice: the second import makes nothing. The fleet is deleted at the end, so the
+# tables end as they began and fleets-lifecycle still gets F6 (both backends take max + 1).
+name: fleet-import-lifecycle
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/fleets/import
+    body:
+      items:
+        - { name: Fleet Impor Parity, loaderUnitId: EX-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, truckIds: [], isActive: false, n: 3 }
+        - { name: fleet ex-01, loaderUnitId: EX-01, materialCode: OB, dumpGeofenceId: GF-DZ-T1, n: 5 }
+    expect_status: 201
+  - method: POST
+    path: /api/fleets/import
+    body:
+      items:
+        - { name: Fleet Impor Parity, loaderUnitId: EX-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, truckIds: [], isActive: false, n: 3 }
+        - { name: fleet ex-01, loaderUnitId: EX-01, materialCode: OB, dumpGeofenceId: GF-DZ-T1, n: 5 }
+    expect_status: 201
+  - method: DELETE
+    path: /api/fleets/F6
+    expect_status: 200
+tables: [fleet, route, conversation, audit_log]

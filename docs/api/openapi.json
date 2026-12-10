@@ -3110,6 +3110,220 @@
         ],
         "type": "object"
       },
+      "FleetImportCreatedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "FleetImportOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FleetImportResultDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "FleetImportPreviewDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/FleetImportRowDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/FleetImportSummaryDTO"
+          }
+        },
+        "required": [
+          "rows",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "FleetImportPreviewOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FleetImportPreviewDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "FleetImportResultDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "created": {
+            "items": {
+              "$ref": "#/components/schemas/FleetImportCreatedDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "existing": {
+            "description": "Names of fleets that exist; their rows were skipped.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/FleetOrderRefDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/FleetSkippedDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "created",
+          "existing",
+          "orders",
+          "skipped"
+        ],
+        "type": "object"
+      },
+      "FleetImportRowDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "dumpGeofenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dumpName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "loaderUnitId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "materialCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "n": {
+            "description": "Row number in the Excel sheet.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "description": "new: will be made; skip: a fleet with this name exists; error: see errors.",
+            "enum": [
+              "new",
+              "skip",
+              "error"
+            ],
+            "type": "string"
+          },
+          "truckIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "n",
+          "name",
+          "loaderUnitId",
+          "materialCode",
+          "dumpGeofenceId",
+          "truckIds",
+          "isActive",
+          "dumpName",
+          "status",
+          "errors"
+        ],
+        "type": "object"
+      },
+      "FleetImportSummaryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "error": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "new": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "skip": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "new",
+          "skip",
+          "error"
+        ],
+        "type": "object"
+      },
       "FleetJSON": {
         "additionalProperties": true,
         "type": "object"
@@ -14076,6 +14290,178 @@
           }
         },
         "summary": "Add a fleet",
+        "tags": [
+          "fleets"
+        ]
+      }
+    },
+    "/api/fleets/import": {
+      "post": {
+        "description": "JSON body { items: [1 to 50 of { name, loaderUnitId, materialCode, dumpGeofenceId, truckIds, isActive, n }] }, n the Excel row number. Every row is checked again; one wrong row rejects all. A fleet name that exists is skipped.",
+        "operationId": "fleets-import",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetImportOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Save the new rows of an import preview",
+        "tags": [
+          "fleets"
+        ]
+      }
+    },
+    "/api/fleets/import/preview": {
+      "post": {
+        "description": "Multipart body with the field file: an .xlsx up to 2 MB, sheet Fleet (or the first sheet), at most 50 rows.",
+        "operationId": "fleets-import-preview",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetImportPreviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Check an Excel file of fleets (writes nothing)",
+        "tags": [
+          "fleets"
+        ]
+      }
+    },
+    "/api/fleets/import/template": {
+      "get": {
+        "operationId": "fleets-import-template",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Excel template of the fleet import, with the codes of this site",
         "tags": [
           "fleets"
         ]

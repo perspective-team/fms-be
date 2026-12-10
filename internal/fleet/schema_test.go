@@ -56,6 +56,20 @@ func (c zodCase) run(ctx context.Context) (any, []error) {
 		return z.update([]byte(c.Body))
 	case "preview":
 		return z.preview([]byte(c.Body))
+	case "import":
+		items, errs := z.importBody([]byte(c.Body))
+		if errs != nil {
+			return nil, errs
+		}
+		// the wire shape of importFleetsSchema: { items: [{ ...draft, n }] }
+		out := make([]map[string]any, len(items))
+		for i, it := range items {
+			out[i] = map[string]any{
+				"name": it.Name, "loaderUnitId": it.LoaderUnitID, "materialCode": it.MaterialCode,
+				"dumpGeofenceId": it.DumpGeofenceID, "truckIds": it.TruckIDs, "isActive": it.IsActive, "n": it.N,
+			}
+		}
+		return map[string]any{"items": out}, nil
 	default:
 		return nil, z.fleetIDParam(c.Body)
 	}
@@ -133,6 +147,7 @@ func TestBodyNotJSON(t *testing.T) {
 			"draft":   func(b []byte) []error { _, e := z.draft(b); return e },
 			"update":  func(b []byte) []error { _, e := z.update(b); return e },
 			"preview": func(b []byte) []error { _, e := z.preview(b); return e },
+			"import":  func(b []byte) []error { _, e := z.importBody(b); return e },
 		} {
 			errs := parse([]byte(body))
 			var ae *apperr.Error

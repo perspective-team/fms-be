@@ -1,0 +1,9 @@
+# Every kind of row: new with two trucks, the same excavator and truck again, five wrong cells, an excavator in use, a
+# short name, a name that exists, and a number name, material by name, a number truck and a boolean Aktif cell.
+name: fleet-import-preview-rows
+role: dispatcher
+method: POST
+path: /api/fleets/import/preview
+multipart:
+  file: fleet-import-rows.xlsx
+expect_status: 200

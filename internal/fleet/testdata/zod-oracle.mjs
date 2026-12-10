@@ -35,6 +35,12 @@ const updateFleetSchema = fleetDraftSchema
 const previewFleetSchema = fleetDraftSchema
   .omit({ name: true, isActive: true })
   .extend({ fleetId: fleetIdSchema.optional() })
+const importFleetsSchema = z.object({
+  items: z
+    .array(fleetDraftSchema.extend({ n: z.number().int().min(1).max(10_000) }))
+    .min(1, 'Tidak ada fleet untuk diimport.')
+    .max(50, 'Maksimal 50 fleet sekali import.'),
+})
 
 // Messages with an English entry in the old dictionary (A:lib/i18n/en.ts). 'Nama fleet maksimal 60 huruf.' and 'Material
 // tidak valid' have none, so the old zodMessage fell back to zod's own English text for them.
@@ -172,7 +178,57 @@ p('loader bad', { loaderUnitId: 'x', materialCode: 'COAL', dumpGeofenceId: 'GF-D
 p('trucks twentyone', { loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', truckIds: many(21) })
 p('bad fleet and bad loader', { loaderUnitId: 'x', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 'x' })
 
-const schemas = { draft: fleetDraftSchema, update: updateFleetSchema, preview: previewFleetSchema }
+// importFleetsSchema (Task 24): `items` of draft rows with the Excel row number n
+const im = (label, input) => add('import', label, input)
+const item = (o = {}) => ({ ...base, n: 2, ...o })
+const items = (k) => Array.from({ length: k }, (_, i) => item({ name: `Fleet ${i}`, n: i + 2 }))
+im('ok', { items: [item()] })
+im('ok defaults', { items: [{ name: 'Fleet Baru', loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', n: 3 }] })
+im('ok fifty', { items: items(50) })
+im('ok unknown keys dropped', { foo: 1, items: [item({ status: 'new', dumpName: 'ROM', errors: [] })] })
+im('ok n max', { items: [item({ n: 10000 })] })
+im('ok n float int', { items: [item({ n: 2.0 })] })
+im('empty object', {})
+im('null', null)
+im('array', [])
+im('string', 'x')
+im('items null', { items: null })
+im('items object', { items: {} })
+im('items string', { items: 'x' })
+im('items empty', { items: [] })
+im('items fiftyone', { items: items(51) })
+im('items fiftyone with bad item', { items: [...items(50), item({ name: 'a' })] })
+im('item null', { items: [null] })
+im('item string', { items: ['x'] })
+im('item name short', { items: [item({ name: 'ab' })] })
+im('item name long', { items: [item({ name: 'x'.repeat(61) })] })
+im('item loader bad', { items: [item({ loaderUnitId: 'x' })] })
+im('item material bad', { items: [item({ materialCode: 'x' })] })
+im('item dump bad', { items: [item({ dumpGeofenceId: 'x' })] })
+im('item trucks bad', { items: [item({ truckIds: ['x'] })] })
+im('item trucks twentyone', { items: [item({ truckIds: many(21) })] })
+im('item active bad', { items: [item({ isActive: 'x' })] })
+im('item n missing', { items: [item({ n: undefined })] })
+im('item n null', { items: [item({ n: null })] })
+im('item n string', { items: [item({ n: '2' })] })
+im('item n zero', { items: [item({ n: 0 })] })
+im('item n negative', { items: [item({ n: -1 })] })
+im('item n too big', { items: [item({ n: 10001 })] })
+im('item n float', { items: [item({ n: 2.5 })] })
+im('item n bool', { items: [item({ n: true })] })
+im('item n huge', { items: [item({ n: 1e20 })] })
+im('item n huge negative', { items: [item({ n: -1e20 })] })
+im('item n negative float', { items: [item({ n: -1.5 })] })
+im('second item bad', { items: [item(), item({ loaderUnitId: 'x', n: 3 })] })
+im('bad name and bad n', { items: [item({ name: 'a', n: 0 })] })
+im('bad n then bad second item', { items: [item({ n: 0 }), item({ name: 'a' })] })
+
+const schemas = {
+  draft: fleetDraftSchema,
+  update: updateFleetSchema,
+  preview: previewFleetSchema,
+  import: importFleetsSchema,
+}
 const out = []
 for (const k of cases) {
   const r = schemas[k.schema].safeParse(k.input)

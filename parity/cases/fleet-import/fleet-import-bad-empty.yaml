@@ -1,0 +1,7 @@
+# items must hold 1 to 50 rows: "Tidak ada fleet untuk diimport."
+name: fleet-import-bad-empty
+role: dispatcher
+method: POST
+path: /api/fleets/import
+body: { items: [] }
+expect_status: 400
