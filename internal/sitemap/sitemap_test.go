@@ -49,6 +49,12 @@ var (
 	tile    = []byte{0x52, 0x49, 0x46, 0x46, 1, 2, 3}
 )
 
+// NoOverlays is an Overlays without any overlay.
+type NoOverlays struct{}
+
+// Visible returns none.
+func (NoOverlays) Visible(context.Context) ([]Overlay, error) { return []Overlay{}, nil }
+
 type env struct {
 	h        http.Handler
 	pool     *pgxpool.Pool

@@ -82,12 +82,6 @@ type Overlays interface {
 	Visible(ctx context.Context) ([]Overlay, error)
 }
 
-// NoOverlays is an Overlays without any overlay.
-type NoOverlays struct{}
-
-// Visible returns none.
-func (NoOverlays) Visible(context.Context) ([]Overlay, error) { return []Overlay{}, nil }
-
 // Service is the base map logic. Safe for concurrent use; one per process (it holds the open tile files).
 type Service struct {
 	pool     *pgxpool.Pool
