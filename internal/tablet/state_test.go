@@ -178,6 +178,67 @@ func TestStateShapeAndOrder(t *testing.T) {
 	stEqual(t, "loaders", stField(t, d, "loaders"), `{"F1":"EX-01"}`)
 }
 
+// TestStateDumpOverride: a truck with its own dump area (fleet_assignment.dump_geofence_id) gets the shortest road path
+// from the haul start to that area and back, with guidance and the area's name; without a path both ways the fleet stays.
+func TestStateDumpOverride(t *testing.T) {
+	e := newEnv(t, noon)
+	e.seedFleet(t)
+	const geom = `ST_Multi(ST_GeomFromText('POLYGON((116.84 -0.61, 116.841 -0.61, 116.841 -0.611, 116.84 -0.611, 116.84 -0.61))', 4326))`
+	exec(t, e.pool,
+		`INSERT INTO road_node (id, kind, name, geom) VALUES ('N5', 'dump_point', 'Alone', ST_SetSRID(ST_MakePoint(116.9, -0.7), 4326)),
+		   ('N6', 'dump_point', 'One way', ST_SetSRID(ST_MakePoint(116.85, -0.60), 4326))`,
+		// E4 is one-way N2 -> N6: a haul path to N6 exists, no return path
+		`INSERT INTO road_segment (id, road_code, road_name, from_node, to_node, kind, length_m, speed_limit_kmh, two_way, geom) VALUES
+		   ('E4', 'HR-04', 'North', 'N2', 'N6', 'haul', 1105.7, 30, false, ST_GeomFromText('LINESTRING(116.85 -0.61, 116.85 -0.60)', 4326))`,
+		`INSERT INTO geofence (id, name, type, node_id, geom) VALUES ('GF-DZ-W', 'Dumping West', 'dumping', 'N4', `+geom+`),
+		   ('GF-DZ-X', 'Dumping Alone', 'dumping', 'N5', `+geom+`), ('GF-DZ-O', 'Dumping One way', 'dumping', 'N6', `+geom+`)`,
+		`UPDATE fleet_assignment SET dump_geofence_id = 'GF-DZ-X' WHERE unit_id = 'DT-101'`,
+	)
+	h, cookie, d := e.state(t)
+	fleet := stObject(t, stField(t, d, "fleet"))
+	stEqual(t, "fallback dumpName", stField(t, fleet, "dumpName"), `null`)
+	stEqual(t, "fallback haul", stField(t, fleet, "haul"),
+		`{"type":"LineString","coordinates":[[116.85,-0.62],[116.85,-0.61],[116.86,-0.61]]}`)
+	stEqual(t, "fallback ret", stField(t, fleet, "ret"), `null`)
+	stEqual(t, "fallback retSteps", stField(t, fleet, "retSteps"), `[]`)
+	fallback := stField(t, d, "fleet")
+
+	// one way: haul path found, return path missing -> the fleet stays as well (old `if (haul && ret)`)
+	exec(t, e.pool, `UPDATE fleet_assignment SET dump_geofence_id = 'GF-DZ-O' WHERE unit_id = 'DT-101'`)
+	stEqual(t, "one-way fleet", stField(t, e.getState(t, h, cookie), "fleet"), string(fallback))
+
+	exec(t, e.pool, `UPDATE fleet_assignment SET dump_geofence_id = 'GF-DZ-W' WHERE unit_id = 'DT-101'`)
+	fleet = stObject(t, stField(t, e.getState(t, h, cookie), "fleet"))
+	if got, want := fleet.Keys(), []string{
+		"id", "name", "loaderUnitId", "materialCode", "materialUnit", "loadName", "dumpName",
+		"haul", "ret", "calibration", "haulSteps", "retSteps",
+	}; !slices.Equal(got, want) {
+		t.Errorf("fleet keys %q", got)
+	}
+	stEqual(t, "dumpName", stField(t, fleet, "dumpName"), `"Dumping West"`)
+	stEqual(t, "haul", stField(t, fleet, "haul"),
+		`{"type":"LineString","coordinates":[[116.85,-0.62],[116.85,-0.61],[116.84,-0.61]]}`)
+	stEqual(t, "ret", stField(t, fleet, "ret"),
+		`{"type":"LineString","coordinates":[[116.84,-0.61],[116.85,-0.61],[116.85,-0.62]]}`)
+	roads := func(key string) []string {
+		var steps []struct{ Kind, Road string }
+		if err := json.Unmarshal(stField(t, fleet, key), &steps); err != nil {
+			t.Fatal(err)
+		}
+		out := make([]string, len(steps))
+		for i, s := range steps {
+			out[i] = s.Kind + " " + s.Road
+		}
+		return out
+	}
+	if got := roads("haulSteps"); !slices.Equal(got, []string{"left HR-03", "arrive HR-03"}) {
+		t.Errorf("haulSteps %q", got)
+	}
+	if got := roads("retSteps"); !slices.Equal(got, []string{"right HR-01", "arrive HR-01"}) {
+		t.Errorf("retSteps %q", got)
+	}
+}
+
 // Before the P2H the template of the unit's class goes along (items in sort order) and lastHm falls back to the live
 // HM; after it the template is null.
 func TestStateBeforeP2HSendsTemplate(t *testing.T) {

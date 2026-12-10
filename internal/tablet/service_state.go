@@ -18,6 +18,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/master"
 	"github.com/perspective-team/fms-be/internal/opsession"
+	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/siteclock"
 	"github.com/perspective-team/fms-be/internal/siteconfig"
@@ -164,6 +165,9 @@ func (s stateReads) derived(ctx context.Context, st *State, cal shift.Calendar, 
 	if f := st.Context.Fleet; f != nil {
 		st.HaulSteps = s.stepsFor(ctx, f.HaulEdges, f.HaulFrom)
 		st.RetSteps = s.stepsFor(ctx, f.RetEdges, f.RetFrom)
+		if err := s.overrideDump(ctx, st, f); err != nil {
+			return err
+		}
 	}
 	if st.OrderRoute != nil {
 		st.OrderSteps = s.stepsFor(ctx, st.OrderRoute.Edges, st.OrderRoute.FromNode)
@@ -219,10 +223,54 @@ func (s *Service) stepsFor(ctx context.Context, edgesJSON json.RawMessage, fromN
 	if fromNode == nil || *fromNode == "" || json.Unmarshal(edgesJSON, &edges) != nil || len(edges) == 0 {
 		return []geo.RouteStep{}
 	}
+	return s.stepsAlong(ctx, edges, *fromNode)
+}
+
+func (s *Service) stepsAlong(ctx context.Context, edges []geo.EdgeRef, fromNode string) []geo.RouteStep {
+	if len(edges) == 0 || fromNode == "" {
+		return []geo.RouteStep{}
+	}
 	g, err := s.roads.Get(ctx)
 	if err != nil {
 		slog.WarnContext(ctx, "graf jalan gagal dimuat untuk arahan tablet", "err", err)
 		return []geo.RouteStep{}
 	}
-	return geo.RouteManeuvers(g, edges, *fromNode)
+	return geo.RouteManeuvers(g, edges, fromNode)
+}
+
+// lineString is `{ type: 'LineString', coordinates }` (tablet.service.ts:758).
+type lineString struct {
+	Type        string       `json:"type"`
+	Coordinates [][2]float64 `json:"coordinates"`
+}
+
+// overrideDump is the truck's own dump area (Assign, tablet.service.ts:750-764): with an override node and a haul
+// start, the haul and return lines and their guidance become the shortest road path to that area and back, and
+// dumpName its name. A graph that fails to load or a missing path in either direction leaves the fleet as it is.
+func (s *Service) overrideDump(ctx context.Context, st *State, f *ContextFleet) error {
+	if f.OverrideDumpNode == nil || *f.OverrideDumpNode == "" || f.HaulFrom == nil || *f.HaulFrom == "" {
+		return nil
+	}
+	from, node := *f.HaulFrom, *f.OverrideDumpNode
+	g, err := s.roads.Get(ctx)
+	if err != nil {
+		return nil //nolint:nilerr // old roadGraph().catch(() => null)
+	}
+	haul, okH := road.RouteBetween(g, from, node)
+	ret, okR := road.RouteBetween(g, node, from)
+	if !okH || !okR {
+		return nil
+	}
+	haulJSON, err := jsjson.Marshal(lineString{Type: "LineString", Coordinates: haul.Coordinates})
+	if err != nil {
+		return fmt.Errorf("tablet: state: haul line: %w", err)
+	}
+	retJSON, err := jsjson.Marshal(lineString{Type: "LineString", Coordinates: ret.Coordinates})
+	if err != nil {
+		return fmt.Errorf("tablet: state: return line: %w", err)
+	}
+	f.DumpName, f.Haul, f.Ret = f.OverrideDumpName, haulJSON, retJSON
+	st.HaulSteps = s.stepsAlong(ctx, haul.Edges, from)
+	st.RetSteps = s.stepsAlong(ctx, ret.Edges, node)
+	return nil
 }
