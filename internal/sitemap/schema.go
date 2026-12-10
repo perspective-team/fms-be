@@ -152,7 +152,7 @@ func checkPart(ctx huma.Context, next func(huma.Context)) {
 		zodx.Refuse(ctx, *is)
 		return
 	}
-	if zodx.JSNumber(ctx.Header("Content-Length")) > PartSize {
+	if jsstr.ToNumber(ctx.Header("Content-Length")) > PartSize {
 		zodx.WriteError(ctx, partTooBig(ctx.Context()))
 		return
 	}

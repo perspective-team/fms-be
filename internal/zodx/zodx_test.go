@@ -2,13 +2,26 @@ package zodx
 
 import (
 	"context"
-	"math"
 	"testing"
 
 	"github.com/danielgtaylor/huma/v2"
 
 	"github.com/perspective-team/fms-be/internal/i18n"
 )
+
+// idSchema: `z.coerce.number().int().positive()` (the same rules as the tablet order accept).
+func TestPositiveID(t *testing.T) {
+	for in, want := range map[string]int64{"1": 1, " 42 ": 42, "1e3": 1000, "9007199254740991": 9007199254740991} {
+		if got, errs := PositiveID(in); errs != nil || got != want {
+			t.Errorf("PositiveID(%q) = %d, %v; want %d", in, got, errs, want)
+		}
+	}
+	for _, in := range []string{"", "0", "-1", "1.5", "abc", "Infinity", "0x1A", "9007199254740992"} {
+		if _, errs := PositiveID(in); len(errs) != 1 {
+			t.Errorf("PositiveID(%q) accepted", in)
+		}
+	}
+}
 
 // The expected texts are what the old repo's zod 4.6.7 (locale id and en) printed for the same input (probe of
 // z.coerce.number().int().min(1).max(744) and z.coerce.number().int().positive()).
@@ -100,18 +113,5 @@ func TestIssueAt(t *testing.T) {
 	en := i18n.WithLocale(t.Context(), i18n.LocaleEN)
 	if d := detail(en, ""); d.Location != "" || d.Message != `Invalid option: expected one of "a"|"b"` {
 		t.Errorf("en = %+v", d)
-	}
-}
-
-func TestJSNumberSpecials(t *testing.T) {
-	for raw, want := range map[string]float64{"": 0, "  ": 0, "-Infinity": math.Inf(-1), "0b11": 3, "0o17": 15, "1e3": 1000} {
-		if got := JSNumber(raw); got != want {
-			t.Errorf("JSNumber(%q) = %v, want %v", raw, got, want)
-		}
-	}
-	for _, raw := range []string{"0x", "0b2", "-0x10", "1e", "--1", "1 2"} {
-		if got := JSNumber(raw); !math.IsNaN(got) {
-			t.Errorf("JSNumber(%q) = %v, want NaN", raw, got)
-		}
 	}
 }

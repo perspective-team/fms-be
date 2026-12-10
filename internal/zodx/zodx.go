@@ -7,7 +7,6 @@ package zodx
 import (
 	"context"
 	"math"
-	"regexp"
 	"strconv"
 	"strings"
 
@@ -38,30 +37,30 @@ const (
 // MaxSafeInt is Number.MAX_SAFE_INTEGER, the bound of zod's .int().
 const MaxSafeInt = 1<<53 - 1
 
-// Bases of the 0x, 0o and 0b prefixes that JS Number() reads.
-const (
-	hexBase = 16
-	octBase = 8
-	binBase = 2
-)
-
-var numberRe = regexp.MustCompile(`^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$`)
-
 // Issue is one zod issue in both languages.
 type Issue struct{ ID, EN string }
 
 // At is the Huma error of the issue in the request language. src is Query or Body, path the zod path joined with dots;
 // an empty path (a bare parse of one value) gives no "(path)".
 func (i Issue) At(ctx context.Context, src, path string) []error {
-	msg := i.ID
-	if i18n.LocaleFrom(ctx) == i18n.LocaleEN {
-		msg = i.EN
-	}
+	return []error{i.Detail(ctx, src, path)}
+}
+
+// Detail is At as the one huma.ErrorDetail, for code that returns a single detail.
+func (i Issue) Detail(ctx context.Context, src, path string) *huma.ErrorDetail {
 	loc := ""
 	if path != "" {
 		loc = src + "." + path
 	}
-	return []error{&huma.ErrorDetail{Location: loc, Message: msg}}
+	return &huma.ErrorDetail{Location: loc, Message: i.Text(ctx)}
+}
+
+// Text is the issue in the request language.
+func (i Issue) Text(ctx context.Context) string {
+	if i18n.LocaleFrom(ctx) == i18n.LocaleEN {
+		return i.EN
+	}
+	return i.ID
 }
 
 // WriteError answers with e straight from a route middleware (before Huma reads the input). It calls e.MarshalJSON, not
@@ -77,11 +76,7 @@ func WriteError(ctx huma.Context, e *apperr.Error) {
 // "Data yang dikirim tidak valid: text."
 func Refuse(ctx huma.Context, i Issue) {
 	c := ctx.Context()
-	text := i.ID
-	if i18n.LocaleFrom(c) == i18n.LocaleEN {
-		text = i.EN
-	}
-	WriteError(ctx, apperr.New(apperr.CodeValidation, i18n.Tr(c, "Data yang dikirim tidak valid{0}: {1}.", "", text), nil))
+	WriteError(ctx, apperr.New(apperr.CodeValidation, i18n.Tr(c, "Data yang dikirim tidak valid{0}: {1}.", "", i.Text(c)), nil))
 }
 
 // Custom is a refine or check with a message of the schema: the catalogue translates it, so both languages are the text of
@@ -163,39 +158,18 @@ func JSType(v any) string {
 	}
 }
 
-// JSNumber is Number(s), what z.coerce.number() does to a string: the JS whitespace is trimmed, "" is 0, "Infinity", the
-// 0x, 0o and 0b prefixes and exponents are read, anything else that is not a decimal number is NaN.
-func JSNumber(s string) float64 {
-	s = jsstr.Trim(s)
-	switch s {
-	case "":
-		return 0
-	case "Infinity", "+Infinity":
-		return math.Inf(1)
-	case "-Infinity":
-		return math.Inf(-1)
+// Received is zod's name of the type of a key of a decoded JSON object; present is false for a missing key (undefined).
+func Received(v any, present bool) string {
+	if v == nil && !present {
+		return "undefined"
 	}
-	if len(s) > 2 && s[0] == '0' {
-		base := map[byte]int{'x': hexBase, 'X': hexBase, 'o': octBase, 'O': octBase, 'b': binBase, 'B': binBase}[s[1]]
-		if base != 0 {
-			n, err := strconv.ParseUint(s[2:], base, 64)
-			if err != nil {
-				return math.NaN()
-			}
-			return float64(n)
-		}
-	}
-	if !numberRe.MatchString(s) {
-		return math.NaN()
-	}
-	f, _ := strconv.ParseFloat(s, 64) //nolint:errcheck // out of range gives +-Inf like JS, with a range error
-	return f
+	return JSType(v)
 }
 
-// CoerceInt is `z.coerce.number().int().min(min).max(max)`: Number(raw), then the int check (safe integers) and the bounds,
+// CoerceInt is`z.coerce.number().int().min(min).max(max)`: Number(raw), then the int check (safe integers) and the bounds,
 // the first issue wins. minExclusive makes min a `.positive()`-style bound (">" min); max is +Inf for none.
 func CoerceInt(raw string, minimum float64, minExclusive bool, maximum float64) (int64, *Issue) {
-	f := JSNumber(raw)
+	f := jsstr.ToNumber(raw)
 	var is Issue
 	switch {
 	case math.IsNaN(f):
