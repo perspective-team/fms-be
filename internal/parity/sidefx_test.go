@@ -13,6 +13,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/redis/go-redis/v9"
+
+	"github.com/perspective-team/fms-be/internal/realtime"
 )
 
 // Slot environment: A is the slot of the task (TEST_DATABASE_URL, TEST_REDIS_URL). The tests compare A against a
@@ -272,10 +274,10 @@ func TestCaptureCmdWorker(t *testing.T) {
 func TestCaptureMapconvJobs(t *testing.T) {
 	rdbA, fxA := redisSide(t, slotEnv(t, "TEST_REDIS_URL"))
 	rdbB, fxB := redisSide(t, slotEnv(t, "TEST_REDIS_URL_B"))
-	rdbA.XAdd(t.Context(), &redis.XAddArgs{Stream: streamMapconvJobs, Values: map[string]any{"d": `{"basemapId":"BM-0000"}`}})
+	rdbA.XAdd(t.Context(), &redis.XAddArgs{Stream: realtime.StreamMapconvJobs, Values: map[string]any{"d": `{"basemapId":"BM-0000"}`}})
 	complete := func(rdb *redis.Client, id string) *httptest.Server {
 		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			rdb.XAdd(r.Context(), &redis.XAddArgs{Stream: streamMapconvJobs, MaxLen: 1000, Approx: true, Values: map[string]any{"d": `{"basemapId":"` + id + `"}`}})
+			rdb.XAdd(r.Context(), &redis.XAddArgs{Stream: realtime.StreamMapconvJobs, MaxLen: 1000, Approx: true, Values: map[string]any{"d": `{"basemapId":"` + id + `"}`}})
 			_, _ = w.Write([]byte(`{"data":{"id":"` + id + `","status":"queued"}}`))
 		}))
 	}
@@ -288,7 +290,7 @@ func TestCaptureMapconvJobs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := o.Effects.Streams[streamMapconvJobs]; len(got) != 1 || show(got[0]) != `{"basemapId":"BM-0001"}` {
+	if got := o.Effects.Streams[realtime.StreamMapconvJobs]; len(got) != 1 || show(got[0]) != `{"basemapId":"BM-0001"}` {
 		t.Fatalf("want the one job of the case (BM-0000 from before is excluded), got %+v", o.Effects.Streams)
 	}
 	if r := Check(t.Context(), c, oldT, newT, nil); r.Err != nil || len(r.Diffs) != 0 {
@@ -306,14 +308,14 @@ func TestCaptureMapconvJobs(t *testing.T) {
 		t.Fatalf("a different job must differ on the stream: %+v %v", r.Diffs, r.Err)
 	}
 	allow := AllowList{
-		{CaseGlob: "mc", JSONPath: "$[0].basemapId", Rule: RuleIgnoreValue, Reason: "r", Source: SourceRedis, Channel: streamMapconvJobs},
+		{CaseGlob: "mc", JSONPath: "$[0].basemapId", Rule: RuleIgnoreValue, Reason: "r", Source: SourceRedis, Channel: realtime.StreamMapconvJobs},
 		{CaseGlob: "mc", JSONPath: "$.data.id", Rule: RuleIgnoreValue, Reason: "r"},
 	}
 	if r := Check(t.Context(), c, oldT, newT2, allow); r.Err != nil || len(r.Diffs) != 0 {
 		t.Fatalf("allowed on the stream and the body: %+v %v", r.Diffs, r.Err)
 	}
 	// a job that lands between two cases is reported as late, named after the stream
-	rdbA.XAdd(t.Context(), &redis.XAddArgs{Stream: streamMapconvJobs, Values: map[string]any{"d": `{"basemapId":"BM-0009"}`}})
+	rdbA.XAdd(t.Context(), &redis.XAddArgs{Stream: realtime.StreamMapconvJobs, Values: map[string]any{"d": `{"basemapId":"BM-0009"}`}})
 	fin, err := FinalCheck(t.Context(), oldT, newT2)
 	if err != nil || fin == nil || len(fin.Diffs) != 1 || fin.Diffs[0].Path != "late old redis:mapconv:jobs" {
 		t.Fatalf("late job: %+v %v", fin, err)

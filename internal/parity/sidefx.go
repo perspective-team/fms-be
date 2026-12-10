@@ -19,13 +19,8 @@ import (
 	"github.com/perspective-team/fms-be/internal/replay"
 )
 
-// streamMapconvJobs is the job stream of the mapconv service (S:channels.ts STREAMS.mapconvJobs); the web XADDs
-// {"basemapId": ...} to it when an upload is complete.
-// shortcut: use realtime constant after C0 merge
-const streamMapconvJobs = "mapconv:jobs"
-
 // capturedStreams are the streams whose new entries (the JSON of their data field) belong to a case.
-var capturedStreams = []string{realtime.StreamOps, streamMapconvJobs}
+var capturedStreams = []string{realtime.StreamOps, realtime.StreamMapconvJobs}
 
 const (
 	syncLimit = time.Minute
