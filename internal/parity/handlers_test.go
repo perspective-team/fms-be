@@ -11,6 +11,7 @@ func TestHandlerMatch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 168: old dev 09a6923 (150 plus site map, overlays, dispatch assign/cancel, report detail; catch-up plan)
 	if len(hs) != 168 {
 		t.Fatalf("handlers.yaml has %d entries, want 168 (regenerate with tools/parity/handlers.sh)", len(hs))
 	}

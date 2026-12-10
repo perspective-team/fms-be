@@ -94,6 +94,10 @@ services:
       TRUST_PROXY: "false"
       DEMO_PANEL_ENABLED: "true"
       TZ: UTC
+      SITE_MAPS_DIR: ${PARITY_SITE_MAPS_DIR:-/data/site-maps}
+    # stack.sh: the old side's copy of parity/site-maps, mounted at the path the new api gets as SITE_MAPS_DIR
+    volumes:
+      - ${PARITY_OLD_SITE_MAPS:-./tmp/parity/site-maps-old}:${PARITY_SITE_MAPS_DIR:-/data/site-maps}
     ports:
       - "127.0.0.1:${PARITY_OLD_WEB_PORT:-3291}:3200"
 

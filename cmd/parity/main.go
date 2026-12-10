@@ -265,7 +265,7 @@ func compare(args []string) error {
 func sideEffectsNote(haveDB, haveRedis bool) string {
 	switch {
 	case haveDB && haveRedis:
-		return "Efek samping: dibandingkan (evt:ops, pub/sub, key Redis, tabel)"
+		return "Efek samping: dibandingkan (evt:ops, mapconv:jobs, pub/sub, key Redis, tabel)"
 	case haveRedis:
 		return "Efek samping: hanya Redis dibandingkan, tabel tidak dibandingkan"
 	case haveDB:

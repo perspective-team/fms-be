@@ -86,7 +86,7 @@ redis_keys: ["tablet:seen:*"]   # nilai key yang cocok dibandingkan
 
 **Efek samping.** Kalau `--old-db/--new-db` dan `--old-redis/--new-redis` diberikan (lihat Cara jalan), tiap case juga membandingkan apa yang diubahnya, mulai dari sesudah login role:
 
-- `evt:ops`: entri baru sesudah id terakhir sebelum case, dibandingkan sebagai JSON dari field `d` (field `d`, konstanta `StreamDataField` di `internal/realtime/channels.go`).
+- Stream `evt:ops` dan `mapconv:jobs`: entri baru sesudah id terakhir sebelum case, per stream, dibandingkan sebagai JSON dari field `d` (konstanta `StreamDataField` di `internal/realtime/channels.go`). `mapconv:jobs` diisi `POST /api/site/basemaps/{id}/complete` (`{"basemapId":"BM-0001"}`); tidak ada mapconv di stack parity, jadi job tidak diproses. Path beda: `redis:evt:ops $[0].type`, `redis:mapconv:jobs $[0].basemapId`.
 - Pesan di `ui:events`, `ui:unit:*`, `cmd:sim` dan `cmd:worker`: satu PSUBSCRIBE per sisi, dibuka sebelum case pertama, dibandingkan per channel sesuai urutan sebagai JSON. Untuk `cmd:worker` (D-P5-6) harness jadi satu-satunya penerima, jadi `POST /api/settings/site-profile` sampai ke jalur 2xx di kedua sisi; tidak ada worker, jadi job yang antre tidak diproses.
 - Nilai key di `redis_keys` (string, hash, list, set; TTL tidak dibandingkan).
 - `tables: [nama]`: isi tabel (semua kolom kecuali yang tertulis untuk tabel itu di `parity/tables.yaml` beserta alasannya, urut primary key, waktu dalam UTC) dibandingkan lama lawan baru. Tabel yang tidak ada adalah error, bukan "kosong sama kosong". Kolom yang berisi `now()` dan tidak bisa sama dicatat per tabel di `parity/tables.yaml` dengan alasan. Sekarang: `audit_log.ts`, `app_user.created_at` (user yang dimasukkan `setup_sql` case `auth-session-*`), `dispatch_order.created_at`, `site_setting.updated_at`, `unit.created_at`, `unit.updated_at`, `operator.updated_at`, `operator.photo_updated_at`, `operator.pin_hash` (bcrypt dengan salt acak, jadi dua hash dari PIN yang sama tidak pernah sama), lalu dari gelombang 3 Fase 5: `route.created_at`, `role.updated_at`, serta `created_at` dan `updated_at` di `road_segment`, `road_node` dan `road_point` (baris seed dibuat di detik yang beda di dua database). Semuanya disetujui Abel 7 Des.
@@ -136,7 +136,7 @@ multipart:                  # satu part file per field; nama file part = nama da
 expect_status: 200
 ```
 
-- `body_file: <path>`: isi file dikirim apa adanya sebagai body. `Content-Type` hanya dari `headers` (tidak ditebak), mis. `headers: { Content-Type: application/dxf }`.
+- `body_file: <path>`: isi file dikirim apa adanya sebagai body (juga biner, lihat bagian peta dasar). `Content-Type` hanya dari `headers` (tidak ditebak), mis. `headers: { Content-Type: application/dxf }`.
 - `multipart: {<field>: <path>}`: body `multipart/form-data`, urutan part menurut nama field. `Content-Type` part dari ekstensi: `.xlsx` tipe spreadsheet (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`), `.dxf` `application/dxf`, selain itu `application/octet-stream`. `Content-Type` request (dengan boundary) dibuat otomatis.
 - Semua path relatif ke `parity/cases/data/` (lihat `parity/cases/data/README.md`). Path yang keluar dari folder itu (`..`, path absolut) atau file yang tidak ada membuat load gagal, nama filenya disebut. Folder `data/` tidak dibaca sebagai folder case.
 
@@ -145,6 +145,39 @@ expect_status: 200
 **Header unduhan.** `Content-Disposition` ikut dibandingkan (nama file Excel).
 
 **Cek offline.** `go run ./cmd/parity check [--cases dir]` memuat roles, handlers, tables, allow list dan semua case beserta file datanya tanpa jaringan dan tanpa stack. Gagal kalau ada case yang tidak cocok handler mana pun, role tidak dikenal, file data hilang, atau dua jenis body. Hasilnya satu baris per handler yang punya case: jumlah case dan mana dari `2xx`, `401`, `403`, `400` yang diharapkan case-case itu (`y` ada, `-` tidak), lalu ringkasan `N case(s) ok, M of 168 handler(s) have a case` (8 Des: 906 case, 135 dari 168). Pakai ini sebelum menyerahkan case baru; yang menjalankan `make parity` tetap controller.
+
+## Peta dasar: upload biner, tile, body kosong (C5)
+
+**Upload potongan biner.** `body_file` mengirim byte file apa adanya (boleh bukan UTF-8), `Content-Type` dari `headers`. Satu upload penuh adalah satu case `steps`; id (`BM-0001`, ...) sama di kedua sisi karena reset mengosongkan `site_basemap` dan mengulang sequence-nya.
+
+```yaml
+name: site-basemaps-upload-ok
+role: admin
+steps:
+  - method: POST
+    path: /api/site/basemaps
+    body: { name: Pit utara, sourceName: pit.tif, sourceBytes: 1234 }
+    expect_status: 200
+  - method: PUT
+    path: /api/site/basemaps/BM-0001/parts/1
+    body_file: site-maps/pit.tif          # parity/cases/data/site-maps/pit.tif
+    headers: { Content-Type: application/octet-stream }
+    expect_status: 200
+  - method: POST
+    path: /api/site/basemaps/BM-0001/complete
+    expect_status: 200                    # XADD mapconv:jobs ikut dibandingkan (efek samping)
+tables: [site_basemap, audit_log]
+```
+
+Body di atas hanya contoh bentuk; field dan status asli ikut kode lama. Potongan lebih dari 8 MiB untuk `PART_TOO_BIG` adalah file data juga (jangan di-commit kalau besar; pertimbangkan cek `Content-Length` lewat `headers`).
+
+**Jawaban biner.** Body dianggap biner kalau `Content-Type` `image/*` (tile `image/webp`) atau `application/octet-stream`, atau byte-nya bukan UTF-8 di salah satu sisi. Body biner dibandingkan lewat SHA-256: beda ditulis di path `body` sebagai `sha256:<hex> (<n> bytes)`, byte-nya tidak pernah dicetak, dan `record` menyimpan teks yang sama. `Content-Type` tetap dibandingkan sebagai header sendiri (`header.Content-Type`). Allow list tidak berlaku untuk body biner. Tile satu sisi, JSON error sisi lain: beda `header.Content-Type` dan `body` (JSON ditulis sebagai teks).
+
+**Body kosong.** 204, dan 401/404 tile tanpa body, sama kalau kedua sisi kosong (spasi saja dihitung kosong). Kosong di satu sisi saja: beda `body` dengan `<empty>` dan alasan `body empty on one side only`.
+
+**Folder peta.** Tile fixture ditaruh di `parity/site-maps/tiles/<id>.mbtiles` (lihat `parity/site-maps/README.md`), baris `site_basemap`-nya dibuat `setup_sql` case. Tiap sisi punya salinan sendiri dengan `SITE_MAPS_DIR` yang sama (`tools/parity/README.md`).
+
+**Cek offline.** `go run ./cmd/parity check [--cases dir]` memuat roles, handlers, tables, allow list dan semua case beserta file datanya tanpa jaringan dan tanpa stack. Gagal kalau ada case yang tidak cocok handler mana pun, role tidak dikenal, file data hilang, atau dua jenis body. Hasilnya satu baris per handler yang punya case: jumlah case dan mana dari `2xx`, `401`, `403`, `400` yang diharapkan case-case itu (`y` ada, `-` tidak), lalu ringkasan `N case ok, M dari 168 handler punya case`. Pakai ini sebelum menyerahkan case baru; yang menjalankan `make parity` tetap controller.
 
 ## Menjalankan dengan efek samping
 
@@ -187,7 +220,7 @@ Beda yang memang wajar (waktu server, id acak) ditulis di `parity/allow.yaml`, s
 | `uuid` | kedua nilai harus UUID yang sah dengan huruf besar atau kecil yang sama |
 | `prefix-until-colon` | teks sebelum `:` pertama harus sama (untuk pesan `VALIDATION`: `Data yang dikirim tidak valid (name): ...`) |
 
-Entri punya field `source` (`body` default, `redis` untuk `evt:ops`, pesan pub/sub dan key, `table` untuk isi tabel) dan `channel` (wajib kalau source `redis` atau `table`, supaya satu entri tidak diam-diam berlaku untuk semuanya; untuk `redis`: nama stream, channel, atau key, mis. `evt:ops`, `ui:events`; untuk `table`: nama tabel). Path `redis` dan `table` dihitung dari array untuk `evt:ops`, pesan pub/sub dan tabel: `$[0].n` untuk pesan pertama, `$[*].ts` untuk kolom `ts` semua baris. Untuk key dari `redis_keys`, `channel` adalah nama key dan path dihitung dari nilai key itu sendiri (hash: `$.field`, list: `$[0]`). Item SSE ikut `body`.
+Entri punya field `source` (`body` default, `redis` untuk stream `evt:ops` dan `mapconv:jobs`, pesan pub/sub dan key, `table` untuk isi tabel) dan `channel` (wajib kalau source `redis` atau `table`, supaya satu entri tidak diam-diam berlaku untuk semuanya; untuk `redis`: nama stream, channel, atau key, mis. `evt:ops`, `ui:events`; untuk `table`: nama tabel). Path `redis` dan `table` dihitung dari array untuk `evt:ops`, pesan pub/sub dan tabel: `$[0].n` untuk pesan pertama, `$[*].ts` untuk kolom `ts` semua baris. Untuk key dari `redis_keys`, `channel` adalah nama key dan path dihitung dari nilai key itu sendiri (hash: `$.field`, list: `$[0]`). Item SSE ikut `body`.
 
 Path tanpa `[*]` yang tidak ada di kedua sisi dihitung beda, supaya aturan basi tidak lolos diam-diam. Key yang mengandung titik belum didukung di `json_path`. Kalau ada entri yang `case_glob`-nya tidak cocok dengan case mana pun di run itu, harness menulis peringatan.
 
