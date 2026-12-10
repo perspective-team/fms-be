@@ -1,0 +1,9 @@
+# The stop point of GF-LZ-06 back to automatic (nodeId null: the admin's mark goes, the nearest node is picked again)
+# and a speed limit set.
+name: geofences-front-3-save
+role: dispatcher
+method: PATCH
+path: /api/site/geofences/GF-LZ-06
+body: { nodeId: null, speedLimitKmh: 20 }
+expect_status: 200
+tables: [geofence, audit_log]

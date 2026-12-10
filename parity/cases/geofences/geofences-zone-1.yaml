@@ -1,0 +1,13 @@
+# geofences-zone-1 to -4 run in path order on one area. A restricted zone drawn on free land far from every road (the
+# seed's restricted ids are not numbers, so it is GF-RZ-01); a save with an old version is refused (GEOFENCE_STALE,
+# nothing written). -2 and -3 save it (one save per case: the answer's updatedAt is now() of each database), -4 lists
+# and deletes it, so the tables end as they began.
+name: geofences-zone-1
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/geofences
+    body: { name: " Zona uji ", type: restricted, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 201
+  - { method: PATCH, path: /api/site/geofences/GF-RZ-01, body: { name: Zona lama, expectUpdatedAt: "2020-01-01T00:00:00.000Z" }, expect_status: 409 }
+tables: [geofence, audit_log]

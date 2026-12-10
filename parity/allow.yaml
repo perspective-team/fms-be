@@ -64,3 +64,20 @@
   json_path: $[*].data.batch
   rule: ignore-value
   reason: the batch name (wall clock of each backend) is in the audit row of the import
+# Task 25
+- case_glob: geofences-*-save
+  json_path: $.data.updatedAt
+  rule: iso-time
+  reason: now() of each database at the save, never equal between two calls
+- case_glob: geofences-front-1
+  json_path: $.data.features[*].properties.updatedAt
+  rule: iso-time
+  reason: now() of each database when the row was seeded or saved, never equal between two databases
+- case_glob: geofences-zone-4
+  json_path: $.data.features[*].properties.updatedAt
+  rule: iso-time
+  reason: now() of each database when the row was seeded or saved, never equal between two databases
+- case_glob: geofences-list
+  json_path: $.data.features[*].properties.updatedAt
+  rule: iso-time
+  reason: now() of each database when the seed wrote the row, never equal between two databases

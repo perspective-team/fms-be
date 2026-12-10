@@ -1,0 +1,8 @@
+# GF-RZ-01 (geofences-zone-1 to -3) listed, then deleted; a second delete is 404.
+name: geofences-zone-4
+role: dispatcher
+steps:
+  - { method: GET, path: /api/site/geofences, expect_status: 200 }
+  - { method: DELETE, path: /api/site/geofences/GF-RZ-01, expect_status: 200 }
+  - { method: DELETE, path: /api/site/geofences/GF-RZ-01, expect_status: 404 }
+tables: [geofence, audit_log]

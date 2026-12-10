@@ -53,3 +53,10 @@ road_point:
     reason: filled by now() when a point is made (a manual STA, a sign, the DXF import of Task 22), the database wall clock at the moment of the call
   - column: updated_at
     reason: filled by now() on create, update and when a split moves the point, or when a sign is made or changed, the database wall clock
+# Task 25 (site editor: geofences). The seeded rows carry the now() of each seed too, so the columns are left out for
+# the whole table.
+geofence:
+  - column: created_at
+    reason: filled by now() when the row is made (the seed of each database, or the editor), the database wall clock
+  - column: updated_at
+    reason: set to now() on create and on every save of an area or its destination box, the database wall clock at the moment of the call

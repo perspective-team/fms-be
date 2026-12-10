@@ -93,8 +93,8 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	// A route is sent as follow_route orders; route cannot import dispatch (dispatch reads routes), so it gets this function.
 	route.RegisterRoutes(api, route.NewHandler(route.NewService(d.pool, d.rdb, d.roads, dispatchSvc.FollowRoute())), d.store)
 	chat.RegisterRoutes(api, chat.NewHandler(chat.NewService(d.pool, d.rdb)), d.store)
-	fleet.RegisterRoutes(api, fleet.NewHandler(fleet.NewService(d.pool, d.rdb, dispatchSvc, d.roads)),
-		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
+	fleetSvc := fleet.NewService(d.pool, d.rdb, dispatchSvc, d.roads) // shared with the geofence editor (stop points)
+	fleet.RegisterRoutes(api, fleet.NewHandler(fleetSvc), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
 	alert.RegisterRoutes(api, alert.NewHandler(alert.NewService(d.pool, d.rdb, breakdowns.ForAlerts())), d.store)
 	corrective.RegisterRoutes(api, corrective.NewHandler(corrective.NewService(d.pool, reportRepo), d.rdb), d.store)
 	road.RegisterSignRoutes(api, road.NewSignHandler(road.NewSignService(d.pool, d.rdb, d.roads)), d.store) // Task 22: signs and DXF import
@@ -117,6 +117,10 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	// Site editor: roads and road points (any login reads, `site_editor` writes).
 	road.RegisterEditorRoutes(api, road.NewEditorHandler(road.NewEditorService(d.pool, d.rdb, d.roads)),
 		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeySiteEditor))
+
+	// Site editor: geofences and destination boxes (any login reads, `site_editor` or `master` writes).
+	geofence.RegisterEditorRoutes(api, geofence.NewEditorHandler(geofence.NewEditorService(d.pool, d.rdb, d.roads, fleetSvc)),
+		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeySiteEditor, access.KeyMaster))
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())
