@@ -96,8 +96,8 @@ punya dua key itu.
   untuk request tile. Semua jawaban selain 200 tanpa body: 204 kalau tile itu kosong, 404 kalau peta atau nomor tile
   salah, 401 kalau tanpa sesi.
 - Ambil ulang `GET /api/tablet/map` kalau datang `site_changed` dengan `kind` `basemap` atau `overlay` (lihat
-  bagian 4). Catatan: stream tablet baru meneruskan dua jenis itu sesudah task C2 masuk; sampai itu ambil ulang
-  peta saat sambung ulang stream.
+  bagian 4). Stream tablet meneruskan dua jenis itu (task C2, sudah masuk 10 Des). Ambil ulang peta juga saat
+  sambung ulang stream, karena event yang lewat selama putus tidak dikirim ulang.
 
 Logout teknis (bukan Shift selesai, misalnya ganti operator sebelum mulai kerja): `POST /api/tablet/logout` dengan
 Bearer. Jawabannya selalu `{"data": {"loggedOut": true}}`, jadi aman diulang. Sesudah itu hapus token dari perangkat.
@@ -142,7 +142,7 @@ data: {"type":"units","data":[{"id":"DT-101","lat":-0.51,"lon":117.12,"spd":24.5
 | `cycle` | `{unitId, rit, status, ...}` | `status` `valid` untuk unit ini: ritase bertambah. |
 | `zone` | `{unitId, geofenceId, kind: "enter" atau "exit", ts}` | Tampilkan banner zona (nama dan tipe dari `/api/tablet/geofences`). |
 | `alert`, `alert_updated` | Alert unit ini | Boleh diabaikan di tablet. |
-| `site_changed` | `{kind: "road"}`, `{kind: "timezone"}`, nanti juga `{kind: "basemap"}` dan `{kind: "overlay", id}` (sesudah task C2) | `road`: ambil ulang `/api/tablet/roads`. `timezone`: gambar ulang jam. `basemap`, `overlay`: ambil ulang `/api/tablet/map`. |
+| `site_changed` | `{kind: "road"}`, `{kind: "timezone"}`, `{kind: "basemap"}`, `{kind: "overlay", id}` | `road`: ambil ulang `/api/tablet/roads`. `timezone`: gambar ulang jam. `basemap`, `overlay`: ambil ulang `/api/tablet/map`. |
 
 Jenis lain yang belum dikenal: abaikan saja, jangan crash. Server bisa menambah jenis baru nanti.
 

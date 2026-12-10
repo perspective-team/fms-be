@@ -15,11 +15,15 @@ Sumber: `docs/DESIGN.md` bagian 12. Bug yang ketemu di backend lama juga dicatat
 - Q-P3-5: wbn baru direkam 2 jam (ukuran file). Perlu satu shift penuh sebelum PoC? Sementara: 2 jam sekarang, rekaman penuh masuk `docs/TODO.md`. Kalau perlu: rekam `tools/replay/record.sh <repo lama> wbn` tanpa `--hours` (file jauh lebih besar, replay sekitar 2 jam per sisi).
 - Q-P4-1: Android memakai header `X-FMS-Client: android` supaya token ikut di body login (D-P4-3). Bang Kholil harus tahu (sudah ada di `docs/api/tablet-android.md`). Pilihan lain: jalur terpisah `POST /api/tablet/token`. Sementara: header, karena body login web tetap sama persis dengan lama. Kalau salah: satu jalur baru.
 - Q-P4-2: Request Bearer memilih bahasa lewat `Accept-Language` (D-P4-5). Pilihan lain: setelan bahasa per operator. Sementara: header.
-- Q-P4-3: Target 14 Des: Fase 4 sendiri sekitar 15 task, Fase 5 sampai 7 masih ada. Saran: 14 Des jadi tanggal Fase 4 (tablet dan auth bisa dipakai Android), tanggal baru untuk Fase 5 sampai 7 dirundingkan.
-- Q-P4-4 (butuh Abel): layar login Android mendapat pesan error Bahasa Indonesia, karena sebelum login belum ada Bearer, jadi `Accept-Language` tidak dibaca (aturan D-P4-5). Sementara: panduan menyuruh Kholil mengirim `Cookie: fms_lang=en` kalau mau Inggris, dan tidak mengirim header `Authorization` sama sekali saat login. Saran: baca `Accept-Language` juga kalau ada `X-FMS-Client: android`. Itu tambahan kontrak, jadi butuh keputusan. Kalau setuju: satu aturan di `httpx.Locale`, panduan dan `openapi.json` disesuaikan.
-- Q-P4-5 (butuh Abel): `make parity` keluar dengan kode 1 selama 8 case contoh dari handler yang belum diport (units, alerts, materials, master, access) beda (Go menjawab 404). Gerbang Fase 4 sendiri lulus. Pilihan: terima sampai Fase 5, atau ubah harness supaya kode keluar mengikuti `--gate` kalau diberikan. Saran: kode keluar mengikuti `--gate`, supaya CI bisa memakainya.
+- Q-P5-2: Demo Panel ikut di `fms-be` (5 handler `/api/demo`), dinyalakan lewat `DEMO_PANEL_ENABLED`. Bawaannya `true` (kosong juga `true`), sama seperti app lama; rencana awal menulis bawaan `false`. Saran: biarkan `true` untuk demo, isi `false` di server klien sungguhan.
+- Q-P5-3: parity Excel membandingkan nilai sel, bukan gaya (D-P5-3). Gaya, lebar kolom, merge dan format angka dikunci tes unit `internal/xlsx`. Saran: nilai saja.
 
 ## Sudah dijawab
+
+- Q-P4-3 (6 Des): target 14 Des hanya untuk Fase 4. Untuk Fase 5 sampai 7 Abel: kerjakan sebanyak mungkin, tanpa tanggal (Q-P5-1).
+- Q-P4-4 (6 Des): Abel pilih cara yang proper. `httpx.Locale` membaca `Accept-Language` juga kalau ada `X-FMS-Client: android` (tanpa cookie `fms_lang`; cookie tetap menang), jadi layar login Android bisa Inggris. `docs/api/tablet-android.md` dan `openapi.json` sudah disesuaikan (Task 2 Fase 5).
+- Q-P4-5 (6 Des): Abel oke, kode keluar `make parity` dibiarkan. Hilang sendiri di gelombang 3 Fase 5: handler units, alerts dan access sudah diport dan case contohnya diganti. Gerbang akhir (10 Des) 0 beda.
+- Q-P5-1 (6 Des): tanggal Fase 5: tidak ada tanggal, kerjakan sebanyak mungkin (sama dengan Q-P4-3).
 
 - Q-3 (diputuskan 2 Des): Android memakai `Authorization: Bearer`, web tetap pakai cookie, tabel sesi sama (aturan 14). Bang Kholil perlu diberi tahu. Panduannya sudah ada: `docs/api/tablet-android.md`; daftar endpoint: `docs/api/openapi.json` (belum dikirim ke Kholil).
 
@@ -96,6 +100,17 @@ Tahap 5 (8 Des):
   - Image simulator dan mapconv dibangun ulang dari `09a6923`.
   - Deploy mapconv (C7, 10 Des): compose memakai `pull_policy: never` supaya image lokal tidak diam-diam ditimpa; di server isi `MAPCONV_PULL_POLICY=missing` supaya image ditarik kalau belum ada. Image lokal dibangun dengan `make mapconv-build`.
 
+Tahap 5 (rencana 6 Des, keputusan di `docs/superpowers/plans/2026-12-06-phase-5-domains.md`). Nomor D-P5-1 dan D-P5-2 di rencana sudah terpakai di atas, jadi di sini jadi D-P5-13 dan D-P5-14; D-P5-3 sampai 9 sama dengan rencana (dirujuk di kode):
+- D-P5-13 (rencana D-P5-1) Kamus pesan: seluruh kamus lama (`EN`, `EN_DATA`, `EN_PATTERNS`) dibuang ke `internal/i18n/data/en.json` oleh script (`tools/i18n/sync.sh`), bukan disalin tangan per handler. `internal/i18n/en.go` hanya teks khusus fms-be. Alasan: 21 task domain akan mengedit satu map dan ada teks yang terlewat.
+- D-P5-14 (rencana D-P5-2) Semua kode error Fase 5 (72) ditambah sekaligus di Task 2, dengan status sesuai panggilan `AppError` lama.
+- D-P5-3 Parity Excel membandingkan nama dan urutan sheet, nilai mentah dan tipe tiap sel, `Content-Type` dan `Content-Disposition`. Gaya, lebar, font, merge, freeze pane dan metadata tidak dibandingkan; dikunci tes unit `internal/xlsx`.
+- D-P5-4 DXF: lama pakai npm `dxf-parser`; Go menulis pembaca sendiri untuk bagian yang dibaca (`INSERT`, `POINT`, `TEXT`, `MTEXT`), dibuktikan vector `dxf` dari `parseDxf` lama.
+- D-P5-5 Upload dibaca sebagai `RawBody` plus `mime/multipart` stdlib, supaya semua kode dan teks error ukuran dan file lama tetap sama.
+- D-P5-6 Ganti profil site di parity: harness juga subscribe `cmd:worker`, jadi `POST /api/settings/site-profile` sampai jalur 2xx di dua sisi. `503 WORKER_OFFLINE` hanya dites di Go. Tanpa worker job tetap antre, case berikutnya dapat `SITE_PROFILE_BUSY` (sama di dua sisi).
+- D-P5-7 Case demo di `parity/cases/zz-demo/`, jalan paling akhir, karena reset demo menulis ulang baris yang dibaca case lain.
+- D-P5-8 Gerbang per gelombang: implementer tidak menjalankan stack parity (satu stack, port tetap). Controller menggabung, menjalankan gerbang, dan mengembalikan beda ke task pemilik handler.
+- D-P5-9 `GET /api/units` dan `/api/units/{id}` membaca key `live:*` yang sama dengan lama; stack parity mendapatnya dari `parity/live-fixture.json`, jadi nilai live sama dengan sendirinya.
+
 ## Butuh keputusan Abel (catch-up, 8 Des)
 
 - Q-P5-4: bekukan backend lama selama port? Saran: ya, beku lunak sampai gerbang Task 29 untuk route API, `server/modules`, worker, `packages/{shared,domain,db}`, migrasi, seed. Kerja UI tetap bebas. Perubahan backend yang tidak bisa menunggu dicatat di antrean port dengan id commit. Alasan: perubahan 2 hari di repo lama (2 sampai 7 Des) jadi sekitar 2 minggu kerja agen (port, image parity baru, rekam ulang replay).
@@ -144,9 +159,165 @@ Disalin apa adanya (parity dulu), tidak diperbaiki sebelum lu putuskan. "Kalau s
 - Body tablet: teks khusus `hm` ("Isi horse meter awal dulu" dan "... akhir dulu") hanya ada dalam Bahasa Indonesia; Inggris memakai teks bawaan zod.
 - `POST /api/auth/logout` tanpa sesi control yang hidup menjawab 401 UNAUTHORIZED tanpa cookie (proxy lama). Bearer tablet yang dikirim ke sini dibiarkan dan juga dapat 401.
 
-## Bug backend lama yang disalin di Tahap 5 catch-up
+## Bug backend lama yang disalin di Tahap 5
 
-Dari laporan task C0, C1, C4a, C4b, T24, T25, T27 (8 sampai 10 Des). Disalin apa adanya sampai lu putuskan.
+Dari laporan task T1 sampai T27 dan catch-up C0 sampai C7 (6 sampai 10 Des). Disalin apa adanya sampai lu putuskan. T1, T2, T4, C5, C6 dan C7 tidak mencatat bug lama.
+
+T3 (periode laporan):
+- Query dibaca seperti `Object.fromEntries(searchParams)`: key dobel, yang terakhir menang; nilai kosong tetap dihitung nilai (`?period=` dan `?from=` jadi error validasi).
+- Teks refine bilang "92 hari", padahal aturannya `0 <= days < 92`, jadi jarak from ke to paling jauh 91 hari.
+
+T5 (dispatch board dan order):
+- `GET /api/dispatch/orders` mengembalikan board, bukan daftar order.
+- Tolak saran jalan sebagai dua statement tanpa transaksi (putuskan dulu, baru alert-nya di-resolve).
+- `fleetId: null` pada `assign_fleet` untuk truk yang tidak punya fleet dijawab 409 "sudah di fleet itu".
+- `nodeId: ""` tidak disimpan di `target`, tapi tetap dikirim ke simulator sebagai `""`.
+- Di set fleet, truk yang ditolak zod dilewati dengan teks generik.
+- Id order dibaca dengan aturan JS `Number`, jadi `1e3` dan ` 42 ` diterima.
+
+T6 (laporan produksi, BBM, safety, statistik breakdown):
+- `productionHourly` dan `ritaseHourlyByFleet` cuma `ORDER BY 1`, jadi urutan baris di jam yang sama ikut rencana query.
+- Urutan key objek status dan `seconds` ikut urutan baris dari database (hash aggregate).
+- `GET /api/production/cycles` tanpa `unit` berkata "received null" (Inggris selalu "received undefined"); `unit` dicek sebelum periode.
+- `stripRatio` dan `fuelRatio` menghitung semua material non-waste sebagai produk.
+- Patch overspeed: catatan yang kosong sesudah di-trim disimpan `''` (bukan null), dan `''` juga jadi catatan alert-nya.
+- Publish yang gagal sesudah commit tetap dijawab 500, padahal data sudah tersimpan.
+
+T7 (operator, foto, absensi):
+- Tipe foto dibandingkan peka huruf besar kecil, dipotong di `;`, lalu di-trim; panjang yang dideklarasikan dicek sebelum ukuran asli.
+- `NIK_TAKEN` hanya dari error saat tulis, jadi 404 operator yang tidak ada menang duluan.
+- `attendanceRaw` tanpa `ORDER BY`, jadi baris dengan unit dan nama sama ikut urutan database.
+- `shiftByDate` untuk tanggal yang shift-nya tidak ada di jadwal jadi 500.
+
+T8 (breakdown control room):
+- `resolve` tidak menyentuh barisnya (yang menutup worker), dan `note` saat resolve divalidasi lalu diabaikan.
+- `start_repair` juga menulis aktivitas alert `assigned` (tanpa catatan).
+- Resolve breakdown yang sudah resolved dijawab 409, tapi resolve kedua untuk baris `in_repair` publish lagi.
+- Catatan kosong atau cuma spasi disimpan `''`, bukan null.
+- Id gaya `Number("0x10")` diterima (`z.coerce.number()`).
+
+T9 (chat control room dan broadcast):
+- `POST /api/conversations/{id}/read` tidak cek percakapan ada, jadi id yang tidak ada dijawab `{read: 0}`.
+- Broadcast membaca penerima sebelum insert, di luar transaksi.
+- Kirim ulang broadcast dengan `clientId` sama mengembalikan pesan lama plus jumlah penerima sekarang, tanpa publish.
+- Query target broadcast tanpa `ORDER BY`, jadi urutan publish ke unit ikut database.
+
+T10 (settings, site profile, layout, cuaca):
+- `GET /api/map/layout` terbuka tanpa login (daftar publik `proxy.ts`).
+- Jendela sibuk 30 menit ganti profil pakai jam dinding (`Date.now()`), bukan jam simulasi.
+- `RequestSwitch` tidak atomik (GET job, cek sibuk, SET job, PUBLISH terpisah), jadi dua developer yang klik bersamaan bisa sama-sama lolos.
+
+T11 (jadwal shift):
+- Teks "Format jam HH:MM, contoh 06:00." dapat titik tambahan dari template, jadi berakhir `..` (ID dan EN).
+- Kalau `afterChange` gagal membaca jadwal, jawabannya 500 padahal sudah commit.
+
+T12 (material):
+- Pesan zod yang sudah berakhir titik dapat titik kedua dari template ("diawali huruf..").
+- Katalog Inggris menulis jamak yang salah ("1 fleets", "2 loads").
+- Create dengan kode yang dibuat request lain di antara cek `exists` dan INSERT kena PK (500); payload yang dibulatkan jadi 0.00 kena CHECK (500).
+- Densitas lebih dari 3 desimal dibulatkan diam-diam.
+- `usageOf` menjalankan query pemakaian semua material hanya untuk membaca satu.
+- `modelsWithPayload` sebelum dan sesudah tidak dikunci, jadi dua edit bersamaan bisa sama-sama lolos cek payload terakhir.
+- Daftar mengurutkan payload pakai `localeCompare`, tapi `nominalPayload` pakai urutan SQL (model, sort, code).
+
+T13 (master data):
+- Pesan kustom yang berakhir titik dapat titik kedua ("Pilih kategori..").
+- Create key yang dibuat request lain di antara cek `exists` dan INSERT jadi 500; `hm_start` dibulatkan diam-diam oleh `numeric(10,1)`.
+- `expectUpdatedAt` yang lolos regex ISO tapi tidak bisa dibaca JS jadi 409 `MASTER_STALE`.
+- `overview` dan semua daftar tanpa pagination; `devices` tetap membawa key lama yang tidak dikenal.
+- Unit dengan beberapa `fleet_assignment` terbuka muncul berkali-kali di `unitsDetail`.
+- Hapus id bawaan dijawab 409 sebelum cek ada, jadi id bawaan yang tidak ada tetap 409, bukan 404.
+- `quick_message` tanpa foreign key, jadi selalu bisa dihapus walau kodenya masih dipakai di chat lama.
+
+T14 (gerbang gelombang 2):
+- Id rute seed yang pakai `_` (`R-DP_B1-FS`, semua `R-DP_*`) tidak bisa di-order karena regex `routeId` `/^R-[A-Z0-9-]+$/` menolaknya (400).
+- `GET /api/production/cycles?unit=<salah>` dalam bahasa Inggris menjawab teks pola mentah zod, bukan "Invalid unit code" (`tr()` dipanggil saat skema dibangun).
+
+T15 (setting fleet):
+- `updateFleetSchema` adalah `.partial()` yang tetap memakai default, jadi PATCH tanpa `truckIds` mengeluarkan semua truk dan menyalakan fleet; `{}` juga diterima, jadi refine "Tidak ada yang diubah." tidak pernah jalan.
+- "Nama fleet maksimal 60 huruf." dan "Material tidak valid" tidak ada di kamus, jadi Inggris memakai teks zod.
+- `edges` rute tersimpan dikirim urut key jsonb (`dir` dulu), rute baru `edge` dulu.
+- Announce yang gagal sesudah commit (Redis mati) dijawab 500 padahal fleet sudah tersimpan.
+- Cek nama di domain pakai panjang UTF-16 (`<3`), zod pakai code point.
+
+T16 (rute custom):
+- `nextId` meng-cast angka ke int, jadi id `R-C-<lebih dari 2^31>` membuat semua create gagal (500).
+- Hapus yang keduluan fleet atau order yang menunjuk rute itu kena foreign key (500).
+- Send berhenti di tengah kalau ada error, dan order yang sudah terkirim tetap ada (tanpa transaksi).
+- Teks 404 Inggris "Routes not found. Reload the page, then try again." ("Rute" diterjemahkan jadi "Routes").
+- `note` kosong atau cuma spasi disimpan string kosong dan diteruskan jadi catatan order.
+- Rute dengan awal dan akhir sama tapi punya waypoint boleh (loop); jumlah waypoint dicek sebelum formatnya.
+- Angka jsonb di daftar (`geometry`, `waypoints`) dikirim persis seperti yang disimpan Postgres.
+
+T17 (unit dan trail):
+- `GET /api/units/{id}/track` tidak cek unit ada, jadi unit tidak dikenal dijawab 200 dengan list kosong.
+- `GET /api/units/{id}` untuk unit nonaktif dijawab 200 dengan `hmLast: null`.
+- `days=''` jadi 0 dan kena "Terlalu kecil >=1", sedangkan `offset=''` jadi 0 dan valid.
+- `reliability.count` di tab maintenance hanya menghitung breakdown yang dilaporkan di periode itu, padahal `breakdowns` juga menampilkan yang terbuka dari sebelumnya.
+- Unit dengan beberapa `fleet_assignment` terbuka, atau sesi dengan beberapa fit check, bisa muncul dua kali.
+- `GET /api/units` dan `/api/units/{id}` cukup sesi, jadi role tanpa key apa pun bisa membaca seluruh armada.
+
+T18 (alert dan tindakan korektif):
+- `dismiss` alert yang sudah resolved (dan sebaliknya) jadi 409 "Alert ini sudah selesai", sedangkan aksi final yang sama diulang dijawab dengan detail sebelumnya.
+- `resolve` lewat alur breakdown tidak menyentuh breakdown maupun alert (worker yang menutup); resolve kedua publish `evt:ops` dan `cmd:sim` lagi dan menutup sesi lagi.
+- `ack` alert breakdown yang breakdown-nya sudah di-acknowledge menulis aktivitas `acknowledged` lagi.
+- `assign` alert breakdown memakai catatan alur breakdown ("Mekanik LV-02 ditugaskan"), catatan yang diketik dibuang, dan "Ditugaskan ke ..." tidak diterjemahkan.
+- Catatan kosong saat `ack`/`resolve` disimpan `''`; body yang ditolak zod (atau kosong) dianggap `{}`, jadi bagian yang valid ikut hilang.
+- `act` membaca lalu menulis alert tanpa lock, jadi bisa balapan.
+- `GET /api/alerts` hanya diurut `created_at DESC`, dan `open` menghitung semua alert terbuka milik role tanpa peduli window dan filter.
+- Daftar korektif memanggil report repository sekali per tindakan (sampai 100 query); `description: ""` jadi NULL.
+
+T19 (overview dan Excel laporan):
+- Preview JSON `{type}` mengembalikan objek utuh per baris (`actual`, `planPerHour` tetap ada); nama sheet ditulis penuh (baru dipotong 31 karakter di workbook).
+- Teks Inggris di sel diterjemahkan dua kali (di builder dan di `xlsx.Build`).
+- Dua sheet dengan nama sama (misal dua material bernama sama) membuat `xlsx.Build` gagal (500).
+- Nama file dari judul yang sudah diterjemahkan, jadi berubah ikut bahasa.
+- `overview` bisa dibuka dengan `overview` atau `reports`, tapi `{type}` hanya `reports` (role yang cuma punya `production` tidak bisa unduh Excel produksi).
+- `format=` hanya dibaca nilai pertamanya, dan `format=XLSX` dianggap preview JSON.
+
+T20 (hak akses dan log aktivitas):
+- Key yang ditulis dua kali dalam satu role di `PUT /api/access` jadi 500 (primary key `role_access`).
+- `role.updated_by` foreign key ke `app_user`, jadi simpan oleh aktor yang sudah tidak ada jadi 500.
+- Baris aktivitas tablet ditulis dengan jam simulator, layar aktivitas pakai jam asli (`new Date()`).
+- `ROLE_LABEL` dibungkus `localized` tiga kali.
+
+T21 (editor jalan dan titik jalan):
+- Klik kedua di titik STA yang sama dijawab 201 dengan STA lama walau tidak ada yang dibuat.
+- `rebuildRouteGeom` menaruh `ST_LineMerge(...)` ke kolom `geometry(LineString)`, jadi rute yang potongannya tidak menyambung gagal UPDATE (500), bukan dihitung rusak.
+- Sesudah split, rambu speed yang disalin dapat `carried_from` dari rambu sumber, jadi split berikutnya menyalin salinan (berantai).
+- `ROAD_CODE_EXISTS` membandingkan kode yang sudah di-upper-case; `ROAD_USED` hanya melihat `route.edges` (order dan fleet yang memegang id rute tidak dicek).
+- Menutup jalan hanya dicek terhadap node kunci; membuka jalan dan field lain tidak dicek.
+- `roadsGeo` membaca empat list terpisah, jadi jawaban bisa campuran dua kondisi jalan.
+- `fields` audit patch ikut urutan skema, bukan urutan body.
+
+T22 (rambu jalan dan impor DXF):
+- `DXF_ROW_INVALID` untuk error aturan berakhir dua titik ("... (5 sampai 80 km/jam).. Pratinjau ulang lalu simpan.").
+- File DXF kosong atau cuma spasi jadi `DXF_INVALID`, bukan `DXF_EMPTY`; file tanpa grup penutup `0 / EOF` juga `DXF_INVALID`.
+- Cek radius site dan chainage STA selalu pakai `SITE_ORIGIN` bka, juga untuk wbn.
+- Impor kedua dengan baris sama tidak menyimpan apa-apa, tapi tetap menulis audit dengan `entity_id` `''` dan publish `road_changed` dengan `segmentIds: []`.
+- Nama batch `DXF-yyyyMMddHHmmss` pakai jam dinding, bukan jam simulasi (3 entri allow, disetujui 7 Des).
+- Tipe rambu tanpa batas membuang batas yang dikirim tanpa pemberitahuan; patch jadi `text` dengan label lama yang cuma spasi ditolak `SIGN_TEXT_REQUIRED`.
+- Perilaku `dxf-parser` ditiru: TEXT kosong dihitung dilewati, label kosong terdekat menutupi label asli yang lebih jauh, dari dua teks yang sama dekat yang pertama menang.
+
+T26 (pengganti loader dan truk):
+- `InsertOrder` membatalkan order `next_dump`/`next_load` tertunda milik unit pengganti.
+- Tampilan loader mengambil model truk dari baris truk yang tidak memuat truk dengan order pindah tertunda, jadi model itu bisa hilang dari `passes`.
+- Unit tidak dikenal dijawab `notFound(tr('Unit {0}'))` dengan teks lama.
+
+C2 (tablet):
+- Override dump hanya berlaku kalau fleet punya rute haul dengan node awal; fleet tanpa rute haul tetap memakai `dumpName`-nya sendiri walau override diset.
+- Kalau tidak ada jalur di salah satu arah (atau graf gagal dimuat), `dumpName` tetap dump fleet padahal `assignment.dumpOverridden` true.
+- `retSteps` dari override mulai di node dump, bukan di awal rute pulang fleet.
+
+C3 (worker assign unit):
+- `OnDumped` juga jalan untuk ritase `suspect` (selain `load_without_dump`): override dihapus walau ritase tidak valid.
+- `next_load` berlaku di ritase valid apa pun sesudah diterima, tanpa cek fleet atau excavator.
+- Muatan pertama sesudah restart worker cuma dicatat, jadi `next_dump` yang diterima saat truk kosong lalu worker restart menunggu satu siklus muat tambahan.
+- Memori (`ctx.units`) diubah di dalam job writer sebelum commit.
+- `order_created` membuang pantauan `next_dump`/`next_load` untuk perintah baru apa pun.
+- `DispatchWaitingOrders` mengambil yang paling baru dari tiga jenis Assign per unit, jadi `next_dump` lama tetap dipantau walau sesudahnya ada `go_to` yang diterima.
+
+Catatan untuk T6, T11, T12, T13, T17, T21 dan C4b: teks Inggris `invalid_type` zod selalu "received undefined" (sudah dicatat di Tahap 4).
 
 C0 (kontrak):
 - `fuelLevelL: -1` (atau null, atau bukan angka) membuang seluruh sampel telemetri, bukan cuma field itu (zod lama).
@@ -220,5 +391,6 @@ Risiko parity yang diketahui (10 Des, hanya dicatat):
 - B-13 (5 Des, Task 7a): `unitops.PublishOps` dengan event tidak valid menjawab 400 VALIDATION dengan teks tetap "cek isian" (lama: `opsEventSchema.parse` melempar error zod, teksnya berisi isu zod yang asli). Tidak terjangkau dengan klien asli, karena event dibentuk oleh kode sendiri.
 - B-14 (6 Des, review akhir Fase 4, bug lama yang diperbaiki): token tablet hanya berlaku kalau `operator_session` yang terbuka juga cocok unit dan operatornya (lama cuma cocok id). Sesudah `make seed` atau reset, id sesi mulai lagi dari 1, jadi cookie atau token lama bisa nyantol ke sesi baru orang lain. Seed sekarang juga mengosongkan `auth_session`, jadi semua orang (tablet dan control room) harus login lagi sesudah seed. Lama: cookie control room tetap hidup sesudah seed. Klien biasa tidak melihat bedanya. Kalau salah: balikkan join ke id saja.
 - B-15 (6 Des, review akhir Fase 4, bug lama yang diperbaiki): batas PIN tablet tahan request paralel. Lama: baca counter, bcrypt, baru `INCR`, jadi 10 PIN salah yang dikirim bersamaan semuanya dicek bcrypt (tebakan ke-6 sampai ke-10 bisa lolos). Sekarang percobaan dihitung (`INCR` plus `EXPIRE` yang sama) sebelum bcrypt; hitungan di atas 5 langsung `PIN_COOLDOWN` tanpa bcrypt. Request satu per satu tetap dapat jawaban, pesan dan isi Redis yang sama. Tes: 10 PIN salah paralel, bcrypt 5 kali, 4 `INVALID_PIN`, 6 `PIN_COOLDOWN`. Kalau salah: kembalikan urutan lama.
-
+- B-16 (Tahap 5, T21, T22, T24, C4a, C4b): batas ukuran body dari Huma. Editor jalan 1 MiB (413), rambu dan DXF 8 MiB, impor fleet 8 MiB. Di bawah batas itu kode lama tetap menjawab (`DXF_TOO_BIG` di atas 5 MB, `FLEET_IMPORT_TOO_BIG` di atas 2 MiB, `PART_TOO_BIG`). Di atasnya, atau body chunked tanpa `Content-Length`, Huma menjawab 413 dengan kode `BAD_REQUEST`, bukan kode lama. Browser selalu mengirim panjang, jadi aman sekarang. Kalau salah: baca body sendiri tanpa batas Huma.
+- B-17 (Tahap 5, T22): pembaca DXF Go melewati bagian HEADER, TABLES dan BLOCKS tanpa parse. File dengan header rusak tapi ENTITIES benar: lama `DXF_INVALID`, Go diterima. Kalau salah: parse bagian itu juga.
 Catatan: perbaikan C1 (6 Des) bukan beda, justru mengembalikan perilaku lama. Request selain GET dan HEAD tetap jalan sampai selesai walau klien putus (Next.js lama juga begitu); sebelumnya Go berhenti di tengah, misal sesi sudah tersimpan tapi event belum terkirim. Batasnya 30 detik per request (`httpx.detachWrites`).

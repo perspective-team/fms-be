@@ -76,7 +76,7 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 - [ ] Lapisan respons: waktu dikirim UTC dengan tepat 3 digit milidetik dan `Z`, seperti `toISOString` JS (`t.UTC().Format("2006-01-02T15:04:05.000Z")`). pgx mengembalikan `timestamptz` di zona lokal proses, dan `time.Time` Go menulis `RFC3339Nano` (`...T10:00:00Z`, tanpa `.000`). `shift.Info` sudah punya `MarshalJSON` yang melakukannya (dites); `shift.VersionWire` sudah berupa string; tipe lain pakai encoder respons.
 - [ ] Lapisan respons: normalisasi float `-0` jadi `0` dan `NaN`/`Infinity` jadi `null` di mana-mana (Go menulis `-0` dan gagal meng-encode NaN, JS menulis `0` dan `null`). `pgnum.Real` (kolom `float4`) sudah melakukannya; kolom `numeric` dipetakan ke `float64` biasa oleh sqlc, jadi `numeric` NaN/Infinity harus di-encode sebagai `null` di sini. Float di struct domain (`mining`, `geo`) belum.
 - [x] Lapisan respons: `shift.Plan.Field` kosong (`""`) harus jadi JSON `null`, bukan string kosong. Selesai di Task 11 Fase 5: `internal/shiftplan/handler.go` mengubah `""` jadi `null`.
-- [ ] Lapisan respons: `-infinity` dari Postgres (misal `shift_schedule.effective_from`) dipetakan ke nilai yang dikirim endpoint lama (kemungkinan `null`; cek di backend lama). `pgnum.Date` menolak tanggal tak hingga, jadi jangan lewat `pgnum.Date`.
+- [x] Lapisan respons: `-infinity` dari Postgres (misal `shift_schedule.effective_from`) dipetakan ke nilai yang dikirim endpoint lama. Selesai di Task 11 Fase 5: `internal/shiftplan` mengirim `null` untuk versi pertama, seperti SQL lama (`TestOverviewInfinityIsNull`).
 - [x] Loader jadwal shift (repository): potong waktu versi (`effective_from`, `transition_start`) ke milidetik sebelum membangun `shift.Version` (Postgres punya mikrodetik, `Date` JS hanya milidetik), dan petakan `-infinity` pgx ke `shift.Origin`. Selesai di Fase 4 Task 3: `sitectx.ShiftSchedule` memotong ke milidetik dan memetakan `-infinity` ke `shift.Origin`; worker dan api memakainya bersama.
 - [ ] Data tanggal di dalam JSON (misal `operator_session.p2h.at`) tidak digeser oleh `fmsctl seed`: hanya kolom `timestamp`, `timestamptz`, dan `date` yang geser. Tidak ada pembaca yang memakainya sekarang; cek lagi kalau endpoint P2H mulai membaca `p2h.at`.
 - [ ] Sesudah seed, data terbaru bisa berumur sampai 24 jam (hanya kelipatan hari penuh yang digeser supaya baris tetap di shift yang sama). Kalau layar "hari ini" butuh data jam ini, putuskan: seed ulang tiap hari atau geser per jam.
@@ -91,7 +91,7 @@ Aturan untuk lapisan respons dan loader (dari task 3, 9, 11 Fase 2). Tiap aturan
 - [x] `tables`: bandingkan isi tabel sesudah request yang mengubah data, dibutuhkan begitu endpoint tulis diport. Selesai di Fase 4 Task 2 (`internal/parity/sidefx.go`).
 - [x] Laporan per handler, bukan per case, supaya gerbang "150 dari 150 handler" bisa dihitung langsung. Selesai di Fase 4 Task 2 (`WriteHandlerReport` dan `Gate`).
 - [ ] `parity/allow.yaml` dan `internal/parity/compare.go`: aturan allow di level body untuk B-1 (backend lama menjawab 404 HTML, `fms-be` menjawab JSON), karena sekarang aturan hanya bisa menunjuk field JSON.
-- [x] `Locale`: Android memilih bahasa lewat `Accept-Language` pada request Bearer kalau cookie `fms_lang` tidak ada (D-P4-5, `httpx.Locale`). Kalau nanti mau setelan per akun, itu Q-P4-2.
+- [x] `Locale`: Android memilih bahasa lewat `Accept-Language` pada request Bearer atau dengan header `X-FMS-Client: android` (layar login, Q-P4-4, Task 2 Fase 5) kalau cookie `fms_lang` tidak ada (D-P4-5, `httpx.Locale`). Kalau nanti mau setelan per akun, itu Q-P4-2.
 - [ ] `internal/platform/httpx/fallback.go:42`: jawaban 405 memakai kode `BAD_REQUEST` karena backend lama tidak punya kode khusus untuk metode salah dan fms-be tidak menambah kode baru di luar kontrak; Android harus membaca status HTTP, bukan kodenya.
 - [x] Urutan validasi: auth dan cek role sebagai middleware operasi Huma (sebelum input dibaca). Selesai di Fase 4: `RequireUser` terpasang di `/api/auth/me`, `RequireTablet` di semua route tablet, dan logout memeriksa sesi di handler. `RequireAccess` sekarang dipakai semua route control room gelombang 2 Fase 5; `RequireRole` (baru, cek role di luar peta akses) dipakai `siteprofile`.
 - [ ] `getBreakdown` (`internal/breakdown/api_repository.go`) ditulis pgx tangan. Kalau sqlc nanti bisa mengetik kolomnya (PostGIS, range, nullability sub-select), pindahkan ke `db/queries/breakdown_api.sql`.
@@ -127,11 +127,12 @@ Sisa dari Task 11 sampai 14 (belum dikerjakan):
 
 ## Fase 5 (domain control room)
 
-Gelombang 1 dan 2 (T1 sampai T13) ada di draft PR #4, `make check` lulus. Gelombang 3 (T15 sampai T22) dan gerbang gelombang 2 (T14) digabung di `feat/p5-wave3-int` (7 dan 8 Des). Sisa:
+Semua gelombang (T1 sampai T27), catch-up C0 sampai C7 dan gerbang T28/T29 ada di `feat/phase-5` (`7e1fb86`, draft PR #4), `make check` lulus. Sisa:
 
 - [x] Gerbang parity gelombang 2 (Task 14, 7 Des): 621 case, gate `Lulus` untuk 86 handler dua kali dari reset segar, tanpa entri allow baru.
 - [x] Catch-up `dev` lama (`f185bc0..09a6923`), task C0 sampai C7 (`docs/QUESTIONS.md` D-P5-10). Gerbang gelombang 3 (Task 23, 8 Des, image lama `09a6923`) sudah jalan: 906 case, 13 beda semuanya milik catch-up C1/C2, gate lulus sesudah handler itu dan `GET /api/tablet/map` dikeluarkan. Semua sudah digabung di `feat/p5-catchup-int` (10 Des): C0 sampai C7 dan T24 sampai T27, 168 dari 168 handler. Gate parity glob penuh sesudah C2 (T28/T29, 10 Des): 1015 case, 0 beda, 168 dari 168 handler.
-- [ ] Gelombang 4 dan 5 (lihat `docs/PLAN.md`). Target gerbang akhir 168 handler, bukan 150. T24 sampai T27 selesai dan digabung. Gerbang T28/T29 selesai (10 Des: 168 dari 168, 1015 case, 0 beda). Sisa: docs T30, review akhir T31, plus keputusan Abel Q-P5-4 sampai Q-P5-8 (`docs/QUESTIONS.md`).
+- [x] Gelombang 4 (T24 sampai T27) dan gerbang T28/T29 (10 Des: 168 dari 168, 1015 case, 0 beda). Docs T30 selesai (10 Des).
+- [ ] Review akhir seluruh cabang (T31), lalu push dan tandai PR #4 siap. Keputusan Abel Q-P5-4 sampai Q-P5-8 (`docs/QUESTIONS.md`).
 - [ ] `sitemap.NoOverlays` (`internal/sitemap/service.go`) sekarang hanya dipakai `sitemap_test.go`; route sudah memakai `cmd/api/overlay_source.go`. Pindahkan ke file tes atau hapus.
 - [ ] Batas body yang dicek lewat `Content-Length` (potongan basemap 8 MiB, preview dan simpan overlay sekitar 20 MiB): body chunked tanpa `Content-Length` di atas batas dapat 413 `BAD_REQUEST` dari Huma, bukan kode lama (`PART_TOO_BIG`, `DXF_TOO_BIG`). Browser selalu mengirim panjang, jadi aman sekarang (komentar `shortcut:` di kode).
 - [ ] `internal/sitemap` tiles: batas 8 handle MBTiles terbuka dan 4 koneksi per file belum diukur di data asli; cek kalau banyak basemap aktif bersamaan. Cache sesi tile cold belum pakai singleflight.
@@ -150,20 +151,20 @@ Belum dikerjakan. Tidak ada yang mengubah jawaban API dengan data asli, kecuali 
 - [ ] SQL jalan dobel antara editor (T21) dan rambu (T22): kunci, segmen terdekat, titik sama, id berikut, audit, insert STA, announce. Satukan.
 - [ ] Bentuk SQL beda dari lama (angka sama): `db/queries/trail.sql` (bagian mentah dan rollup jadi dua query, dijumlah di Go; lama satu UNION ALL) dan `db/queries/alert_list.sql` (filter lewat penjaga NULL dan `cardinality`, bukan SQL yang dirangkai).
 - [ ] `road-signs-zzz-cleanup` menghapus semua rambu. Persempit ke rambu yang dibuat case (seed sekarang tidak punya rambu, jadi aman untuk sementara).
-- [ ] Batas body Huma beda dari lama: editor jalan 1 MiB (413), rambu dan DXF 8 MiB (413 sebagai `BAD_REQUEST`, lama `DXF_TOO_BIG` di atas 5 MB). Catat di `docs/QUESTIONS.md`.
-- [ ] `internal/road/dxf.go` melewati HEADER, TABLES dan BLOCKS tanpa parse. File dengan header rusak tapi ENTITIES benar: lama `DXF_INVALID`, Go diterima. Catat di `docs/QUESTIONS.md`.
+- [ ] Batas body Huma beda dari lama: editor jalan 1 MiB (413), rambu dan DXF 8 MiB (413 sebagai `BAD_REQUEST`, lama `DXF_TOO_BIG` di atas 5 MB). Sudah dicatat di `docs/QUESTIONS.md` (beda yang disengaja Tahap 5).
+- [ ] `internal/road/dxf.go` melewati HEADER, TABLES dan BLOCKS tanpa parse. File dengan header rusak tapi ENTITIES benar: lama `DXF_INVALID`, Go diterima. Sudah dicatat di `docs/QUESTIONS.md` (beda yang disengaja Tahap 5).
 - [x] Cek di gerbang: `createdAt` rute custom `R-C-01` (now()) di `GET /api/site/routes`. Tidak beda di gerbang Task 23 (dua run), tidak perlu entri allow.
 - [x] Task 24: case impor fleet tidak boleh meninggalkan fleet (case `fleets-lifecycle` mengandalkan id berikutnya F6). Selesai: `fleet-import-lifecycle` menghapus F6 lagi, folder `fleet-import/` jalan sebelum `fleets/`.
 - [ ] Dua tes lama `road-signs.test.ts` yang butuh `createRoad` T21 ("rambu ikut pindah saat ruas dipecah", "ruas dipecah: batas speed tetap berlaku") belum diport sesudah merge. `TestEditorSplitCarriesPointsAndSpeedSigns` sudah menutup sebagian.
 - [ ] Tes `internal/fleet` (sekitar 1.076 dtk di mesin sibuk) dan `internal/tablet` (sekitar 457 dtk) lewat batas bawaan 10 menit `go test`. Sementara jalankan `make check` dengan `GOFLAGS=-timeout=60m`; perbaikan sebenarnya: template database termigrasi (lihat TODO `migratetest.FreshDB`).
-- [ ] Keanehan lama yang disalin di gelombang 3 (fleet 5, rute 9, unit 7, alert dan korektif 12, laporan 6, hak akses 4, editor jalan 8, rambu dan DXF 9, daftar di laporan task `task-15..22-report.md`) belum dipindah ke `docs/QUESTIONS.md`. Keanehan dari catch-up (C0, C1, C4a, C4b, T24, T25, T27) sudah dicatat di `docs/QUESTIONS.md` bagian "Bug backend lama yang disalin di Tahap 5 catch-up".
+- [x] Keanehan lama yang disalin di gelombang 1 sampai 4 dan catch-up sudah dipindah ke `docs/QUESTIONS.md` (bagian "Bug backend lama yang disalin di Tahap 5", T30, 10 Des).
 - [x] Keputusan Abel: entri `parity/allow.yaml` dari T7 (`photoUpdatedAt` iso-time) dan T10 (3 entri), pengecualian `tables.yaml` dari T13 (`unit` created_at/updated_at, `operator` updated_at/pin_hash). Disetujui Abel 7 Des (semua kolom jam atau hash acak; PIN tetap dicek tes unit bcrypt T13).
 
 ## Rumah tangga
 
 - [x] Hapus worktree `../fms-be-p5-t5` sampai `-t13`, `../fms-be-p5-int` dan branch `feat/p5-t*`, `feat/p5-wave2-int` (sudah masuk `feat/phase-5`), container `fms-be-test-redis-1..9` (dibuat lagi oleh `make test-env N=...`) dan `fms-be-redis-replay-*`, cache build Docker 4,4 GB. 6 Des malam.
 - [x] Hapus 65 branch lokal yang sudah masuk `feat/phase-4` (dihapus Abel 6 Des).
-- [ ] Sesudah `feat/phase-5` di-fast-forward ke `feat/p5-wave3-int`: hapus worktree `../fms-be-p5-t15` sampai `-t22`, `../fms-be-p5-gate2`, `../fms-be-p5-int3` beserta branch-nya, dan stack parity yang masih menyala dari Task 14.
+- [x] Hapus worktree `../fms-be-p5-t15` sampai `-t22`, `../fms-be-p5-gate2`, `../fms-be-p5-int3` (10 Des: `git worktree list` tinggal `fms-be` dan `fms-be-p5`). Branch lokal `feat/p5-*` dan stack parity belum dicek.
 
 ## Fase 7 (operasi)
 
