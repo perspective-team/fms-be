@@ -36,7 +36,7 @@ make mapconv-build
 make mapconv
 ```
 
-Peta dasar upload (GeoPDF/GeoTIFF) diubah jadi tile oleh service `mapconv`. Service ini tidak diport ke Go: yang jalan adalah image worker repo lama dengan perintah `dist/mapconv.js` (keputusan D-P5-10 di `docs/QUESTIONS.md`). `make mapconv-build` membangun image `fms-mapconv:current` dari `git archive dev` repo lama (`OLD_REPO`, bawaan `../perspective-fms`; beberapa menit, dilewati kalau commit itu sudah pernah dibangun, repo lama tidak disentuh). `make mapconv` menyalakannya di samping Postgres dan Redis. Container ini cuma ada di network `internal` tanpa internet (file upload yang jahat tidak bisa menghubungi luar) dan tidak membaca `.env` (secret tidak masuk). Folder petanya `data/local/site-maps`, sama dengan `SITE_MAPS_DIR` bawaan api. Status upload berubah `queued`, `processing`, lalu `ready` atau `failed`. Matikan dengan `docker compose --profile mapconv down mapconv`. Pertama kali setelah perubahan ini, `make infra` atau `make mapconv` membuat ulang container Postgres dan Redis sekali (masuk network `internal`); datanya tetap di volume.
+Peta dasar upload (GeoPDF/GeoTIFF) diubah jadi tile oleh service `mapconv`. Service ini tidak diport ke Go: yang jalan adalah image worker repo lama dengan perintah `dist/mapconv.js` (keputusan D-P5-10 di `docs/QUESTIONS.md`). `make mapconv-build` membangun image `fms-mapconv:current` dari `git archive dev` repo lama (`OLD_REPO`, bawaan `../perspective-fms`; beberapa menit, dilewati kalau commit itu sudah pernah dibangun, repo lama tidak disentuh). `make mapconv` menyalakannya di samping Postgres dan Redis (jalankan `make infra` dulu; `make mapconv` tidak menyentuh container db/redis). Container ini cuma ada di network `internal` tanpa internet (file upload yang jahat tidak bisa menghubungi luar) dan tidak membaca `.env` (secret tidak masuk). Folder petanya `data/local/site-maps`, sama dengan `SITE_MAPS_DIR` bawaan api. Status upload berubah `queued`, `processing`, lalu `ready` atau `failed`. Matikan dengan `docker compose --profile mapconv down mapconv`; `make down` ikut mematikannya. Pertama kali setelah perubahan ini, `make infra` membuat ulang container Postgres dan Redis sekali, jadi koneksi `make dev`, tes, dan stack parity yang sedang jalan putus (masuk network `internal`); datanya tetap di volume.
 
 Di server: jangan build, kunci image worker lama di GHCR lewat digest, lalu isi alamat database dan Redis milik api (dilihat dari network `internal`) dan folder peta yang sama dengan api. Contoh isi `.env` server (digest diambil dengan `docker buildx imagetools inspect ghcr.io/perspective-team/perspective-fms-worker:<tag build 09a6923>`):
 
@@ -45,6 +45,7 @@ MAPCONV_IMAGE=ghcr.io/perspective-team/perspective-fms-worker@sha256:<digest>
 MAPCONV_DATABASE_URL=postgres://<user>:<password>@db:5432/fms?sslmode=disable
 MAPCONV_REDIS_URL=redis://redis:6379/0
 MAPCONV_SITE_MAPS=site_maps
+MAPCONV_PULL_POLICY=missing
 ```
 
 `MAPCONV_SITE_MAPS=site_maps` memakai volume bernama `site_maps`; mount volume itu juga ke container api di path `SITE_MAPS_DIR`-nya. Kalau berupa folder di host, folder itu harus bisa ditulis uid 1000 (`node`). Image dibangun ulang hanya kalau mapconv di repo lama berubah.

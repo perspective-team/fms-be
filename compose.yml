@@ -112,6 +112,7 @@ services:
   # cannot reach the internet. No .env file: secrets stay out of the container that opens uploaded files.
   mapconv:
     image: ${MAPCONV_IMAGE:-fms-mapconv:current}
+    pull_policy: ${MAPCONV_PULL_POLICY:-never}
     profiles: [mapconv]
     command: ["node", "--enable-source-maps", "dist/mapconv.js"]
     restart: unless-stopped

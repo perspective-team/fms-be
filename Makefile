@@ -85,9 +85,9 @@ test-env: ## Test slot N=1..9: database fms_test_sN and Redis fms-be-test-redis-
 mapconv-build: ## Build the old mapconv image fms-mapconv:current from `git archive dev` of OLD_REPO (skipped when built)
 	tools/mapconv/build.sh $(OLD_REPO)
 
-mapconv: ## Start mapconv (basemap conversion, old image MAPCONV_IMAGE) next to db and redis; maps in data/local/site-maps
+mapconv: ## Start mapconv (basemap conversion, old image MAPCONV_IMAGE) next to db and redis (run make infra first); maps in data/local/site-maps
 	@mkdir -p data/local/site-maps
-	docker compose --profile mapconv up -d --wait mapconv
+	docker compose --profile mapconv up -d --wait --no-deps mapconv
 
 parity-build-old: ## Build the old web image from `git archive dev` of OLD_REPO (skipped when that commit is already built)
 	tools/parity/build-old.sh $(OLD_REPO)
@@ -108,7 +108,7 @@ parity: parity-reset ## Reset the parity stack, then compare old and new over pa
 		--old-redis redis://127.0.0.1:6393/0 --new-redis redis://127.0.0.1:6394/0 $(if $(PARITY_GATE),--gate "$(PARITY_GATE)")
 
 down: ## Stop the containers (data stays in the volumes)
-	docker compose down
+	docker compose --profile mapconv down
 
 migrate-new: ## Create a migration file: make migrate-new name=add_something
 	@echo "$$name" | grep -Eq '^[a-z0-9_]+$$' || { echo "Pakai: make migrate-new name=nama_migrasi (huruf kecil, angka, garis bawah)"; exit 1; }

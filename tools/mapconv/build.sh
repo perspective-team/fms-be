@@ -14,6 +14,7 @@ set -euo pipefail
 }
 old=$(cd "$1" && pwd)
 ref=${2:-dev}
+case $ref in -*) echo "refusing: ref $ref" >&2; exit 1 ;; esac
 git -C "$old" rev-parse --git-dir >/dev/null 2>&1 || {
 	echo "refusing: $old bukan repo git" >&2
 	exit 1
