@@ -8,8 +8,8 @@
 # profile dir of SITE_PROFILE_DIRS (shared/site-profile.ts): site.json and units.json (plus commodity-profiles.json for
 # the API's profile list). Profiles: bka, wbn only.
 # Plus data/master/breakdown-categories.json for the API (internal/master/data), the master files of Master Data and the
-# map layout (site-layout.geojson: internal/siteconfig/data for GET /api/map/layout, internal/dispatch/data for the pit
-# name of the Dispatch board).
+# map layout (site-layout.geojson in internal/siteconfig/data, read through siteconfig.Layout by GET /api/map/layout and
+# the pit name of the Dispatch board).
 # A profile file missing in <ref> is not copied (the old loader then falls back to the bka file; siteconfig.Load does too).
 # Destination: the old path without its leading "data/" (data/master/site.json -> internal/siteconfig/data/master/site.json).
 # Contents come from `git show <ref>:<path>`, never from the old working tree, which can hold another branch.
@@ -88,11 +88,6 @@ for n in operators.json delay-codes.json quick-messages.json; do
 	sync_one "data/master/$n" "$root/internal/master/data/$n"
 	sync_one "data/profiles/wbn/$n" "$root/internal/master/data/wbn/$n"
 done
-
-# Also read by the API: the pit layer of the map layout (siteFiles.layout(), the pit name on the Dispatch board). bka is
-# data/site, copied flat into internal/dispatch/data; wbn is data/profiles/wbn/site, copied to data/wbn.
-sync_one data/site/site-layout.geojson "$root/internal/dispatch/data/site-layout.geojson"
-sync_one data/profiles/wbn/site/site-layout.geojson "$root/internal/dispatch/data/wbn/site-layout.geojson"
 
 # Also read by the API: the seed fleets (masterFiles.fleets(), only the ids: Setting fleet cannot delete a seed fleet).
 # bka is data/master, copied flat into internal/fleet/data; wbn is data/profiles/wbn, copied to data/wbn.

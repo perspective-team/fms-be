@@ -1,22 +1,14 @@
 package dispatch
 
 import (
-	"embed"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
-	"path"
 	"sync"
 
 	"github.com/perspective-team/fms-be/internal/geo"
+	"github.com/perspective-team/fms-be/internal/siteconfig"
 )
-
-// layoutFS holds the map layout files copied from the old repo by tools/sitedata/sync.sh: bka (data/site) flat in data/,
-// wbn (data/profiles/wbn/site) in data/wbn/.
-//
-//go:embed data
-var layoutFS embed.FS
 
 const (
 	layoutFile     = "site-layout.geojson"
@@ -38,9 +30,9 @@ func (c *pitCache) pitsOf(profile string) ([]geo.PitArea, error) {
 	if p, ok := c.byID[profile]; ok {
 		return p, nil
 	}
-	b, err := fs.ReadFile(layoutFS, path.Join("data", profile, layoutFile))
-	if profile == defaultProfile || errors.Is(err, fs.ErrNotExist) {
-		b, err = fs.ReadFile(layoutFS, path.Join("data", layoutFile))
+	b, err := siteconfig.Layout(profile)
+	if errors.Is(err, siteconfig.ErrUnknownProfile) {
+		b, err = siteconfig.Layout(defaultProfile)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("dispatch: %s: %w", layoutFile, err)

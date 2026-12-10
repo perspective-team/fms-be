@@ -140,7 +140,7 @@ Semua gelombang (T1 sampai T27), catch-up C0 sampai C7 dan gerbang T28/T29 ada d
 - [ ] `internal/sitemap` tiles: batas 8 handle MBTiles terbuka dan 4 koneksi per file belum diukur di data asli; cek kalau banyak basemap aktif bersamaan. Cache sesi tile cold belum pakai singleflight.
 - [ ] `make parity-reset` pertama sesudah merge catch-up adalah tes sebenarnya untuk folder peta (mount `tmp/parity/site-maps-old`, salin fixture, kosongkan tabel). Web lama jalan sebagai user `node`: di Mac butuh file sharing Docker Desktop, di Linux folder itu harus milik uid 1000.
 - [x] Parity shifts (T11): `tables`/`redis_keys` di 14 case dan komentar `PARITY_NOW` di `shifts-99-restore`. Selesai di Task 14.
-- [ ] `site-layout.geojson` tersalin dua kali (`internal/siteconfig/data` dan `internal/dispatch/data`): sisakan satu.
+- [x] `site-layout.geojson` tersalin dua kali: sisa satu di `internal/siteconfig/data`; dispatch membacanya lewat `siteconfig.Layout`, `tools/sitedata/sync.sh` tidak menyalin ke dispatch lagi.
 - [ ] Helper zod tersalin di `material`, `master`, `dispatch`, `tablet`, `breakdown`, `report`: pindahkan ke `internal/zodx` (dibuat T18, dipakai `alert` dan `corrective`). Salinan `localeCompare` di `material` pindah ke `jsstr.LocaleCompare`.
 
 ### Gelombang 3: beda dan sisa dari review akhir (8 Des)
