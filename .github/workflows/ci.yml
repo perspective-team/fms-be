@@ -54,6 +54,11 @@ jobs:
           cache-dependency-path: |
             go.sum
             tools/go.sum
+      # The runner's ~14 GB free ran out in fma-check (arm64 build next to the race test cache) since 7 Dec.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
       - name: Create the test database
         run: psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U fms -d fms -f infra/db/init/01-test-db.sql
         env:
