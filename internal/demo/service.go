@@ -377,7 +377,7 @@ func (s *Service) Reset(ctx context.Context, actor string) (int, error) {
 		if err != nil {
 			return err
 		}
-		if err := restoreSeedFleets(txCtx, tx, seed, repairRoutes(g, seed.routes), nil, at); err != nil {
+		if err := restoreSeedFleets(txCtx, tx, seed, repairRoutes(g, seed.routes), nil, at, road.RebuildRouteGeom); err != nil {
 			return err
 		}
 		return closeOpenWork(txCtx, tx, at, actor)

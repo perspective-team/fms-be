@@ -12,11 +12,13 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/dbgen"
 	"github.com/perspective-team/fms-be/internal/jsstr"
-	"github.com/perspective-team/fms-be/internal/road"
 )
 
 // DBTX is a pool or a transaction.
 type DBTX = dbgen.DBTX
+
+// rebuildGeomFunc rebuilds route.geom of the given routes inside db and returns how many stay broken.
+type rebuildGeomFunc func(ctx context.Context, db DBTX, ids []string) (int, error)
 
 func setGeofenceActive(ctx context.Context, db DBTX, id string, active bool) error {
 	return dbgen.New(db).DemoSetGeofenceActive(ctx, dbgen.DemoSetGeofenceActiveParams{Active: active, ID: id})
@@ -76,7 +78,11 @@ func reopenSiteRoads(ctx context.Context, db DBTX) ([]string, error) {
 // restoreSeedFleets is restoreSeedFleets (DB:fleets.ts:284): F1 to F5 back exactly as seeded (fleet, routes, loading
 // area material, conversation); fleets made by a dispatcher are switched off and the ones that use a seed name get
 // their id as suffix. actor nil is the system. The ids it returns are not used by the demo reset.
-func restoreSeedFleets(ctx context.Context, db DBTX, d seedData, routes []seedRoute, actor *string, at time.Time) error {
+//
+// rebuildGeom is road.RebuildRouteGeom, passed in by the service so this file does not call another domain's code.
+func restoreSeedFleets(
+	ctx context.Context, db DBTX, d seedData, routes []seedRoute, actor *string, at time.Time, rebuildGeom rebuildGeomFunc,
+) error {
 	q := dbgen.New(db)
 	seedIDs := make([]string, len(d.fleets))
 	seedNames := make([]string, len(d.fleets))
@@ -97,14 +103,14 @@ func restoreSeedFleets(ctx context.Context, db DBTX, d seedData, routes []seedRo
 	if err := q.DemoTempSeedNames(ctx, seedIDs); err != nil {
 		return err
 	}
-	if err := upsertSeedRoutes(ctx, db, routes); err != nil {
+	if err := upsertSeedRoutes(ctx, db, routes, rebuildGeom); err != nil {
 		return err
 	}
 	return upsertSeedFleets(ctx, q, d, actor, at)
 }
 
 // upsertSeedRoutes writes the seed routes that belong to a fleet back and rebuilds their geometry.
-func upsertSeedRoutes(ctx context.Context, db DBTX, routes []seedRoute) error {
+func upsertSeedRoutes(ctx context.Context, db DBTX, routes []seedRoute, rebuildGeom rebuildGeomFunc) error {
 	q := dbgen.New(db)
 	var fleetRoutes []string
 	for _, r := range routes {
@@ -125,7 +131,7 @@ func upsertSeedRoutes(ctx context.Context, db DBTX, routes []seedRoute) error {
 		}
 		fleetRoutes = append(fleetRoutes, r.ID)
 	}
-	broken, err := road.RebuildRouteGeom(ctx, db, nonNil(fleetRoutes))
+	broken, err := rebuildGeom(ctx, db, nonNil(fleetRoutes))
 	if err != nil {
 		return err
 	}

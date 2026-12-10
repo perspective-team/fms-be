@@ -447,13 +447,9 @@ func insertSign(ctx context.Context, db dbgen.DBTX, p signWrite) error {
 	return nil
 }
 
-// BuildGraph is buildRoadGraph(tx) of M:routes/road-graph.ts: the road graph read from db (a transaction too), not
-// cached. The demo reset builds it inside its transaction to reconnect the seed routes.
-func BuildGraph(ctx context.Context, db DBTX) (*geo.RoadGraph, error) { return buildGraph(ctx, db) }
-
-// RebuildRouteGeom is rebuildRouteGeom: route.geom from the segments of route.edges, for the given routes (all
+// rebuildRouteGeom is rebuildRouteGeom: route.geom from the segments of route.edges, for the given routes (all
 // routes when ids is nil). It returns how many of them are not a whole LineString afterwards.
-func RebuildRouteGeom(ctx context.Context, db DBTX, ids []string) (int, error) {
+func rebuildRouteGeom(ctx context.Context, db DBTX, ids []string) (int, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
 	q := dbgen.New(db)
