@@ -1,5 +1,5 @@
 name: demo-z-reset
-# last case of the run (D-P5-7): rewrites rows other cases read. Seed assignments and fleets back (F5 off again after
+# last demo case before demo-zz-restore (D-P5-7): rewrites rows other cases read. Seed assignments and fleets back (F5 off again after
 # demo-i), blasting zone off, open orders, suggestions and alerts closed, open breakdowns announced resolved.
 role: dispatcher
 method: POST

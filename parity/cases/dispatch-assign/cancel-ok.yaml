@@ -4,7 +4,7 @@ role: dispatcher
 # unit_assign_cancel, ops order_cancelled, ui order_updated, cmd:sim cancel_order), the second cancel 409
 setup_sql:
   - >-
-    INSERT INTO dispatch_order (id, unit_id, kind, fleet_id, target, status, created_by, created_at)
+    INSERT INTO dispatch_order (id, unit_id, kind, fleet_id, target, status, created_by, created_at) OVERRIDING SYSTEM VALUE
     VALUES (990001, 'DT-107', 'next_load', 'F2', '{"label": "Fleet EX-02", "loaderUnitId": "EX-02"}', 'in_progress',
     'dispatcher', '2026-12-03 01:00:00+00') ON CONFLICT DO NOTHING
 steps:

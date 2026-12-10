@@ -1,6 +1,6 @@
 name: demo-i-run-fleet
-# SCN-06: F5 on and assign_fleet orders for DT-305 and DT-306; the second run is 409 (EX-05 already active) until the
-# reset case puts F5 back off.
+# SCN-06: F5 on and assign_fleet orders for DT-305 and DT-306. A second run is 200 too: F5 is already on, so the old
+# setFleet skips the loader check (the 409 needs another active fleet on EX-05, see demo-i2-run-fleet-in-use).
 role: dispatcher
 steps:
   - method: POST
@@ -8,5 +8,5 @@ steps:
     expect_status: 200
   - method: POST
     path: /api/demo/scenarios/SCN-06/run
-    expect_status: 409
+    expect_status: 200
 tables: [fleet, dispatch_order]

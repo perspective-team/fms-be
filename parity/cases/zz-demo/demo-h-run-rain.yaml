@@ -1,7 +1,10 @@
 name: demo-h-run-rain
-# SCN-04: broadcast BC01 to all, heavy rain. The clear weather and BC06 come 180 s of site time later (a late effect;
-# the reset case ends the run before or after it, on both sides alike).
+# SCN-04: broadcast BC01 to all, heavy rain. The clear weather and BC06 come 180 s of site time later (a late effect).
+# Speed 0.0002 (set here, back to 1 in demo-zz-restore) puts that effect and the blast end of demo-j ~10 days out, so no
+# wall-clock write lands in a later case (the stack restarts on the next reset).
 role: dispatcher
+redis_setup:
+  - [HSET, "sim:clock", speed, "0.0002"]
 method: POST
 path: /api/demo/scenarios/SCN-04/run
 expect_status: 200
