@@ -89,7 +89,7 @@ func TestAssignmentForTruckWithFleet(t *testing.T) {
 	assign(t, pool, "DT-103", ptr("F1"), at("06:00"))
 	// no operator on EX-01: loader.operatorName null; ritase is Math.round(20.4)
 	eq(t, assignmentJSON(t, pool, "DT-103"), `{"kind":"fleet","fleetId":"F1","fleetName":"`+apiNote+`","loader":{"unitId":"EX-01","operatorName":null},`+
-		places+`,"target":{"ritase":20},"assignedBy":null,"assignedAt":"2030-03-02T06:00:00.000Z","acknowledgedAt":null}`)
+		places+`,"dumpOverridden":false,"pending":null,"target":{"ritase":20},"assignedBy":null,"assignedAt":"2030-03-02T06:00:00.000Z","acknowledgedAt":null}`)
 }
 
 func TestAssignmentForLoaderOperatorName(t *testing.T) {

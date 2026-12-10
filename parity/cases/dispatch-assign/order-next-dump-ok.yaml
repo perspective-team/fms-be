@@ -1,0 +1,13 @@
+name: dispatch-assign-order-next-dump-ok
+role: dispatcher
+# DT-102 (F1, dump GF-DZ-T1) gets Next to dump GF-DZ-B1: target with dumpName/dumpNode, audit unit_assign, cmd:sim
+# dumpNode; the assign read then shows it as pending. Orders left open are cancelled by zz-cleanup.yaml.
+steps:
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-102, kind: next_dump, dumpGeofenceId: GF-DZ-B1 }
+    expect_status: 201
+  - method: GET
+    path: /api/dispatch/assign/DT-102
+    expect_status: 200
+tables: [dispatch_order, audit_log]

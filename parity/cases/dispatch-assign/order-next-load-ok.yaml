@@ -1,0 +1,13 @@
+name: dispatch-assign-order-next-load-ok
+role: dispatcher
+# DT-103 (F1) gets Next to load F2 (loaderUnitId, label); a second order cancels it (replaced in the audit data)
+steps:
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-103, kind: next_load, fleetId: F2, note: Habis buang ke F2 }
+    expect_status: 201
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-103, kind: next_dump, dumpGeofenceId: GF-DZ-B1 }
+    expect_status: 201
+tables: [dispatch_order, audit_log]

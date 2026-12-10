@@ -51,6 +51,42 @@ func (h *Handler) CreateOrder(ctx context.Context, in *CreateOrderRequest) (*Cre
 	return out, nil
 }
 
+// CancelOrderOutput is `ok(cancelAssign(...))`.
+type CancelOrderOutput struct {
+	Body struct {
+		Data OrderDTO `json:"data"`
+	}
+}
+
+// CancelOrder is POST /api/dispatch/orders/{id}/cancel.
+func (h *Handler) CancelOrder(ctx context.Context, in *CancelOrderInput) (*CancelOrderOutput, error) {
+	o, err := h.svc.CancelAssign(ctx, in.id, auth.UserFrom(ctx).UserID)
+	if err != nil {
+		return nil, err
+	}
+	out := &CancelOrderOutput{}
+	out.Body.Data = o
+	return out, nil
+}
+
+// UnitAssignOutput is `ok(unitAssign(...))`.
+type UnitAssignOutput struct {
+	Body struct {
+		Data UnitAssignDTO `json:"data"`
+	}
+}
+
+// UnitAssign is GET /api/dispatch/assign/{unitId}.
+func (h *Handler) UnitAssign(ctx context.Context, in *UnitAssignInput) (*UnitAssignOutput, error) {
+	a, err := h.svc.UnitAssign(ctx, in.UnitID)
+	if err != nil {
+		return nil, err
+	}
+	out := &UnitAssignOutput{}
+	out.Body.Data = a
+	return out, nil
+}
+
 // PreviewOutput is `ok(previewMove(...))`.
 type PreviewOutput struct {
 	Body struct {

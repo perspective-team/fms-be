@@ -1,0 +1,6 @@
+name: dispatch-assign-get-unknown
+role: dispatcher
+# an unknown unit is the empty card, not a 404
+method: GET
+path: /api/dispatch/assign/DT-999
+expect_status: 200

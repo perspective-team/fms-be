@@ -1,0 +1,8 @@
+name: dispatch-assign-order-dump-now-ok
+role: dispatcher
+# DT-101 is loaded in the live fixture (ld true): Dumping now at GF-DZ-B1 is allowed
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-101, kind: dump_now, dumpGeofenceId: GF-DZ-B1 }
+expect_status: 201
+tables: [dispatch_order, audit_log]

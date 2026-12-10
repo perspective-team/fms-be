@@ -1,0 +1,5 @@
+name: dispatch-assign-get-bad-unit
+role: dispatcher
+method: GET
+path: /api/dispatch/assign/dt-1
+expect_status: 400

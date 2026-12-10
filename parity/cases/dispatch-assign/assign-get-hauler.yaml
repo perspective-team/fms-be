@@ -1,0 +1,6 @@
+name: dispatch-assign-get-hauler
+role: dispatcher
+# truck in F1: assignment with dumpOverridden false and pending null, the dumping areas joined to the road, active fleets
+method: GET
+path: /api/dispatch/assign/DT-101
+expect_status: 200

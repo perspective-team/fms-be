@@ -1,0 +1,7 @@
+name: dispatch-assign-order-not-a-truck
+role: dispatcher
+method: POST
+path: /api/dispatch/orders
+body: { unitId: EX-01, kind: next_dump, dumpGeofenceId: GF-DZ-B1 }
+expect_status: 400
+tables: [dispatch_order]

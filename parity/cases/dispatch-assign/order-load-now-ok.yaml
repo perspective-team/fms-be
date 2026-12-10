@@ -1,0 +1,8 @@
+name: dispatch-assign-order-load-now-ok
+role: dispatcher
+# DT-105 is empty in the live fixture (ld false): Loading now to F2 is allowed
+method: POST
+path: /api/dispatch/orders
+body: { unitId: DT-105, kind: load_now, fleetId: F2 }
+expect_status: 201
+tables: [dispatch_order, audit_log]

@@ -1,0 +1,28 @@
+name: dispatch-assign-order-refused-409
+role: dispatcher
+# the other 409s of assignTarget on DT-106 (F1, dump GF-DZ-T1) and DT-108 (no fleet); GF-DZ-PARITY is a dumping area
+# without a road node (made here, deleted by zz-cleanup.yaml). Nothing is saved.
+setup_sql:
+  - INSERT INTO geofence (id, name, type, geom) SELECT 'GF-DZ-PARITY', 'Dumping Parity', 'dumping', geom FROM geofence WHERE id = 'GF-DZ-T1' ON CONFLICT DO NOTHING
+steps:
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-106, kind: next_dump, dumpGeofenceId: GF-DZ-T1 }
+    expect_status: 409
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-106, kind: next_load, fleetId: F1 }
+    expect_status: 409
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-106, kind: next_load, fleetId: F5 }
+    expect_status: 409
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-106, kind: next_dump, dumpGeofenceId: GF-DZ-PARITY }
+    expect_status: 409
+  - method: POST
+    path: /api/dispatch/orders
+    body: { unitId: DT-108, kind: next_dump, dumpGeofenceId: GF-DZ-B1 }
+    expect_status: 409
+tables: [dispatch_order, audit_log]

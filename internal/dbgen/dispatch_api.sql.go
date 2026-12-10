@@ -194,9 +194,11 @@ func (q *Queries) DispatchApiLoaderOperator(ctx context.Context, unitID string) 
 }
 
 const dispatchApiOpenAssignment = `-- name: DispatchApiOpenAssignment :one
-SELECT fa.fleet_id, fa.started_at, fa.assigned_by, au.full_name AS assigned_by_name, fa.acknowledged_at
+SELECT fa.fleet_id, fa.started_at, fa.assigned_by, au.full_name AS assigned_by_name, fa.acknowledged_at,
+       og.id AS dump_id, og.name AS dump_name
 FROM fleet_assignment fa
 LEFT JOIN app_user au ON au.id = fa.assigned_by
+LEFT JOIN geofence og ON og.id = fa.dump_geofence_id
 WHERE fa.unit_id = $1 AND fa.ended_at IS NULL
 `
 
@@ -206,6 +208,8 @@ type DispatchApiOpenAssignmentRow struct {
 	AssignedBy     *string
 	AssignedByName *string
 	AcknowledgedAt *time.Time
+	DumpID         *string
+	DumpName       *string
 }
 
 func (q *Queries) DispatchApiOpenAssignment(ctx context.Context, unitID string) (DispatchApiOpenAssignmentRow, error) {
@@ -217,6 +221,8 @@ func (q *Queries) DispatchApiOpenAssignment(ctx context.Context, unitID string) 
 		&i.AssignedBy,
 		&i.AssignedByName,
 		&i.AcknowledgedAt,
+		&i.DumpID,
+		&i.DumpName,
 	)
 	return i, err
 }

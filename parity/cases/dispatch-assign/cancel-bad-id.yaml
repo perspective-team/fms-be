@@ -1,0 +1,5 @@
+name: dispatch-assign-cancel-bad-id
+role: dispatcher
+method: POST
+path: /api/dispatch/orders/abc/cancel
+expect_status: 400

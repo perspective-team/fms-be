@@ -1,0 +1,6 @@
+name: dispatch-assign-get-any-role
+# requireAccess() without a key: a role without `dispatch` still reads it
+role: safety
+method: GET
+path: /api/dispatch/assign/DT-101
+expect_status: 200

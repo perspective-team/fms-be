@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "source": "perspective-fms dev@09a6923422758bbda8b7e15cc9343d47e8c354ec",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -24,9 +24,607 @@
           "standby",
           "resume",
           "go_to_workshop",
-          "refuel"
+          "refuel",
+          "next_dump",
+          "next_load",
+          "load_now",
+          "dump_now"
+        ],
+        "UNIT_ASSIGN_KINDS": [
+          "next_dump",
+          "next_load",
+          "load_now",
+          "dump_now"
         ]
       }
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: test assign_fleet true",
+      "in": {
+        "kind": "assign_fleet",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: test assign_fleet false",
+      "in": {
+        "kind": "assign_fleet",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: test assign_fleet",
+      "in": {
+        "kind": "assign_fleet"
+      },
+      "out": false
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: test assign_fleet",
+      "in": {
+        "kind": "assign_fleet"
+      },
+      "out": false
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: test assign_fleet",
+      "in": {
+        "kind": "assign_fleet"
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen go_to true",
+      "in": {
+        "kind": "go_to",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen go_to false",
+      "in": {
+        "kind": "go_to",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: gen go_to",
+      "in": {
+        "kind": "go_to"
+      },
+      "out": false
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: gen go_to",
+      "in": {
+        "kind": "go_to"
+      },
+      "out": false
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: gen go_to",
+      "in": {
+        "kind": "go_to"
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen follow_route true",
+      "in": {
+        "kind": "follow_route",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen follow_route false",
+      "in": {
+        "kind": "follow_route",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: gen follow_route",
+      "in": {
+        "kind": "follow_route"
+      },
+      "out": false
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: gen follow_route",
+      "in": {
+        "kind": "follow_route"
+      },
+      "out": false
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: gen follow_route",
+      "in": {
+        "kind": "follow_route"
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen standby true",
+      "in": {
+        "kind": "standby",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen standby false",
+      "in": {
+        "kind": "standby",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: gen standby",
+      "in": {
+        "kind": "standby"
+      },
+      "out": false
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: gen standby",
+      "in": {
+        "kind": "standby"
+      },
+      "out": false
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: gen standby",
+      "in": {
+        "kind": "standby"
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen resume true",
+      "in": {
+        "kind": "resume",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen resume false",
+      "in": {
+        "kind": "resume",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: gen resume",
+      "in": {
+        "kind": "resume"
+      },
+      "out": false
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: gen resume",
+      "in": {
+        "kind": "resume"
+      },
+      "out": false
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: gen resume",
+      "in": {
+        "kind": "resume"
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen go_to_workshop true",
+      "in": {
+        "kind": "go_to_workshop",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen go_to_workshop false",
+      "in": {
+        "kind": "go_to_workshop",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: gen go_to_workshop",
+      "in": {
+        "kind": "go_to_workshop"
+      },
+      "out": false
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: gen go_to_workshop",
+      "in": {
+        "kind": "go_to_workshop"
+      },
+      "out": false
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: gen go_to_workshop",
+      "in": {
+        "kind": "go_to_workshop"
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen refuel true",
+      "in": {
+        "kind": "refuel",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen refuel false",
+      "in": {
+        "kind": "refuel",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: gen refuel",
+      "in": {
+        "kind": "refuel"
+      },
+      "out": false
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: gen refuel",
+      "in": {
+        "kind": "refuel"
+      },
+      "out": false
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: gen refuel",
+      "in": {
+        "kind": "refuel"
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: test next_dump true",
+      "in": {
+        "kind": "next_dump",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: test next_dump false",
+      "in": {
+        "kind": "next_dump",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: test next_dump",
+      "in": {
+        "kind": "next_dump"
+      },
+      "out": true
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: test next_dump",
+      "in": {
+        "kind": "next_dump"
+      },
+      "out": true
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: test next_dump",
+      "in": {
+        "kind": "next_dump"
+      },
+      "out": "load_complete"
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: test next_load true",
+      "in": {
+        "kind": "next_load",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: test next_load false",
+      "in": {
+        "kind": "next_load",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: test next_load",
+      "in": {
+        "kind": "next_load"
+      },
+      "out": true
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: test next_load",
+      "in": {
+        "kind": "next_load"
+      },
+      "out": false
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: test next_load",
+      "in": {
+        "kind": "next_load"
+      },
+      "out": "dump_complete"
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: test load_now true",
+      "in": {
+        "kind": "load_now",
+        "loaded": true
+      },
+      "out": "loaded"
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: test load_now false",
+      "in": {
+        "kind": "load_now",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: test load_now",
+      "in": {
+        "kind": "load_now"
+      },
+      "out": false
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: test load_now",
+      "in": {
+        "kind": "load_now"
+      },
+      "out": false
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: test load_now",
+      "in": {
+        "kind": "load_now"
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: test dump_now true",
+      "in": {
+        "kind": "dump_now",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: test dump_now false",
+      "in": {
+        "kind": "dump_now",
+        "loaded": false
+      },
+      "out": "empty"
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: test dump_now",
+      "in": {
+        "kind": "dump_now"
+      },
+      "out": false
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: test dump_now",
+      "in": {
+        "kind": "dump_now"
+      },
+      "out": true
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: test dump_now",
+      "in": {
+        "kind": "dump_now"
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen bogus true",
+      "in": {
+        "kind": "bogus",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen bogus false",
+      "in": {
+        "kind": "bogus",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: gen bogus",
+      "in": {
+        "kind": "bogus"
+      },
+      "out": false
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: gen bogus",
+      "in": {
+        "kind": "bogus"
+      },
+      "out": false
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: gen bogus",
+      "in": {
+        "kind": "bogus"
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen kosong true",
+      "in": {
+        "kind": "",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen kosong false",
+      "in": {
+        "kind": "",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: gen kosong",
+      "in": {
+        "kind": ""
+      },
+      "out": false
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: gen kosong",
+      "in": {
+        "kind": ""
+      },
+      "out": false
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: gen kosong",
+      "in": {
+        "kind": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen NEXT_DUMP true",
+      "in": {
+        "kind": "NEXT_DUMP",
+        "loaded": true
+      },
+      "out": null
+    },
+    {
+      "fn": "assignBlocked",
+      "name": "assignBlocked: gen NEXT_DUMP false",
+      "in": {
+        "kind": "NEXT_DUMP",
+        "loaded": false
+      },
+      "out": null
+    },
+    {
+      "fn": "isDeferredOrder",
+      "name": "isDeferredOrder: gen NEXT_DUMP",
+      "in": {
+        "kind": "NEXT_DUMP"
+      },
+      "out": false
+    },
+    {
+      "fn": "isDumpAssign",
+      "name": "isDumpAssign: gen NEXT_DUMP",
+      "in": {
+        "kind": "NEXT_DUMP"
+      },
+      "out": false
+    },
+    {
+      "fn": "deferredTrigger",
+      "name": "deferredTrigger: gen NEXT_DUMP",
+      "in": {
+        "kind": "NEXT_DUMP"
+      },
+      "out": null
     },
     {
       "fn": "supportTaskLabel",
@@ -13280,6 +13878,609 @@
     },
     {
       "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump null absent",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump null null",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": null,
+        "reasonCode": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump null \"S12\"",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": null,
+        "reasonCode": "S12"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump null \"\"",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": null,
+        "reasonCode": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump null \"S06\"",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": null,
+        "reasonCode": "S06"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump \"\" absent",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump \"\" null",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": "",
+        "reasonCode": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump \"\" \"S12\"",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": "",
+        "reasonCode": "S12"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump \"\" \"\"",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": "",
+        "reasonCode": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump \"\" \"S06\"",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": "",
+        "reasonCode": "S06"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump \"F2\" absent",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": "F2"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump \"F2\" null",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": "F2",
+        "reasonCode": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump \"F2\" \"S12\"",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": "F2",
+        "reasonCode": "S12"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump \"F2\" \"\"",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": "F2",
+        "reasonCode": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_dump \"F2\" \"S06\"",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": "F2",
+        "reasonCode": "S06"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load null absent",
+      "in": {
+        "kind": "next_load",
+        "fleetId": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load null null",
+      "in": {
+        "kind": "next_load",
+        "fleetId": null,
+        "reasonCode": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load null \"S12\"",
+      "in": {
+        "kind": "next_load",
+        "fleetId": null,
+        "reasonCode": "S12"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load null \"\"",
+      "in": {
+        "kind": "next_load",
+        "fleetId": null,
+        "reasonCode": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load null \"S06\"",
+      "in": {
+        "kind": "next_load",
+        "fleetId": null,
+        "reasonCode": "S06"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load \"\" absent",
+      "in": {
+        "kind": "next_load",
+        "fleetId": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load \"\" null",
+      "in": {
+        "kind": "next_load",
+        "fleetId": "",
+        "reasonCode": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load \"\" \"S12\"",
+      "in": {
+        "kind": "next_load",
+        "fleetId": "",
+        "reasonCode": "S12"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load \"\" \"\"",
+      "in": {
+        "kind": "next_load",
+        "fleetId": "",
+        "reasonCode": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load \"\" \"S06\"",
+      "in": {
+        "kind": "next_load",
+        "fleetId": "",
+        "reasonCode": "S06"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load \"F2\" absent",
+      "in": {
+        "kind": "next_load",
+        "fleetId": "F2"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load \"F2\" null",
+      "in": {
+        "kind": "next_load",
+        "fleetId": "F2",
+        "reasonCode": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load \"F2\" \"S12\"",
+      "in": {
+        "kind": "next_load",
+        "fleetId": "F2",
+        "reasonCode": "S12"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load \"F2\" \"\"",
+      "in": {
+        "kind": "next_load",
+        "fleetId": "F2",
+        "reasonCode": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen next_load \"F2\" \"S06\"",
+      "in": {
+        "kind": "next_load",
+        "fleetId": "F2",
+        "reasonCode": "S06"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now null absent",
+      "in": {
+        "kind": "load_now",
+        "fleetId": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now null null",
+      "in": {
+        "kind": "load_now",
+        "fleetId": null,
+        "reasonCode": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now null \"S12\"",
+      "in": {
+        "kind": "load_now",
+        "fleetId": null,
+        "reasonCode": "S12"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now null \"\"",
+      "in": {
+        "kind": "load_now",
+        "fleetId": null,
+        "reasonCode": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now null \"S06\"",
+      "in": {
+        "kind": "load_now",
+        "fleetId": null,
+        "reasonCode": "S06"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now \"\" absent",
+      "in": {
+        "kind": "load_now",
+        "fleetId": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now \"\" null",
+      "in": {
+        "kind": "load_now",
+        "fleetId": "",
+        "reasonCode": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now \"\" \"S12\"",
+      "in": {
+        "kind": "load_now",
+        "fleetId": "",
+        "reasonCode": "S12"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now \"\" \"\"",
+      "in": {
+        "kind": "load_now",
+        "fleetId": "",
+        "reasonCode": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now \"\" \"S06\"",
+      "in": {
+        "kind": "load_now",
+        "fleetId": "",
+        "reasonCode": "S06"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now \"F2\" absent",
+      "in": {
+        "kind": "load_now",
+        "fleetId": "F2"
+      },
+      "out": {
+        "status": "operating",
+        "reasonCode": null
+      }
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now \"F2\" null",
+      "in": {
+        "kind": "load_now",
+        "fleetId": "F2",
+        "reasonCode": null
+      },
+      "out": {
+        "status": "operating",
+        "reasonCode": null
+      }
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now \"F2\" \"S12\"",
+      "in": {
+        "kind": "load_now",
+        "fleetId": "F2",
+        "reasonCode": "S12"
+      },
+      "out": {
+        "status": "operating",
+        "reasonCode": null
+      }
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now \"F2\" \"\"",
+      "in": {
+        "kind": "load_now",
+        "fleetId": "F2",
+        "reasonCode": ""
+      },
+      "out": {
+        "status": "operating",
+        "reasonCode": null
+      }
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen load_now \"F2\" \"S06\"",
+      "in": {
+        "kind": "load_now",
+        "fleetId": "F2",
+        "reasonCode": "S06"
+      },
+      "out": {
+        "status": "operating",
+        "reasonCode": null
+      }
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now null absent",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now null null",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": null,
+        "reasonCode": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now null \"S12\"",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": null,
+        "reasonCode": "S12"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now null \"\"",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": null,
+        "reasonCode": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now null \"S06\"",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": null,
+        "reasonCode": "S06"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now \"\" absent",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now \"\" null",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": "",
+        "reasonCode": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now \"\" \"S12\"",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": "",
+        "reasonCode": "S12"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now \"\" \"\"",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": "",
+        "reasonCode": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now \"\" \"S06\"",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": "",
+        "reasonCode": "S06"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now \"F2\" absent",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": "F2"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now \"F2\" null",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": "F2",
+        "reasonCode": null
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now \"F2\" \"S12\"",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": "F2",
+        "reasonCode": "S12"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now \"F2\" \"\"",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": "F2",
+        "reasonCode": ""
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: gen dump_now \"F2\" \"S06\"",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": "F2",
+        "reasonCode": "S06"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
       "name": "statusOnAck: gen bogus null absent",
       "in": {
         "kind": "bogus",
@@ -13608,6 +14809,45 @@
         "status": "standby",
         "reasonCode": "S06"
       }
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: test load_now F2",
+      "in": {
+        "kind": "load_now",
+        "fleetId": "F2"
+      },
+      "out": {
+        "status": "operating",
+        "reasonCode": null
+      }
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: test next_load F2",
+      "in": {
+        "kind": "next_load",
+        "fleetId": "F2"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: test next_dump F1",
+      "in": {
+        "kind": "next_dump",
+        "fleetId": "F1"
+      },
+      "out": null
+    },
+    {
+      "fn": "statusOnAck",
+      "name": "statusOnAck: test dump_now F1",
+      "in": {
+        "kind": "dump_now",
+        "fleetId": "F1"
+      },
+      "out": null
     },
     {
       "fn": "assignmentAcknowledged",

@@ -12,8 +12,9 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 )
 
-// RegisterRoutes adds the control-room dispatch routes (R:dispatch/**, R:fleets/[id]/[action]). Every route is behind
-// `requireAccess('dispatch')` (dispatch.controller.ts), as middleware so it runs before the input is read.
+// RegisterRoutes adds the control-room dispatch routes (R:dispatch/**, R:fleets/[id]/[action]). Every route but the
+// unit assign read is behind `requireAccess('dispatch')` (dispatch.controller.ts), as middleware so it runs before the
+// input is read.
 func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 	guard := huma.Middlewares{auth.RequireAccess(store, access.KeyDispatch)}
 	tags := []string{"dispatch"}
@@ -29,6 +30,16 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 		OperationID: "dispatch-order-create", Method: http.MethodPost, Path: "/api/dispatch/orders", Tags: tags,
 		Summary: "Give a unit an order", DefaultStatus: http.StatusCreated, Middlewares: guard,
 	}, h.CreateOrder)
+	huma.Register(api, huma.Operation{
+		OperationID: "dispatch-order-cancel", Method: http.MethodPost, Path: "/api/dispatch/orders/{id}/cancel", Tags: tags,
+		Summary: "Cancel a Next to dump or Next to load order that has not applied yet", Middlewares: guard,
+	}, h.CancelOrder)
+	huma.Register(api, huma.Operation{
+		OperationID: "dispatch-unit-assign", Method: http.MethodGet, Path: "/api/dispatch/assign/{unitId}", Tags: tags,
+		Summary: "A dump truck's assignment and the choices of the Assign dialog",
+		// `requireAccess()` without a key (dispatch.controller.ts unitAssignController): any signed-in user
+		Middlewares: huma.Middlewares{auth.RequireAccess(store)},
+	}, h.UnitAssign)
 	huma.Register(api, huma.Operation{
 		OperationID: "dispatch-preview", Method: http.MethodGet, Path: "/api/dispatch/preview", Tags: tags,
 		Summary: "Estimated effect of moving a truck to another fleet", Middlewares: guard,
