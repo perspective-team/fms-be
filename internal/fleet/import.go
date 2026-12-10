@@ -55,13 +55,16 @@ func (r *rawRow) cells() [len(importColumns)]*string {
 // norm is `s.trim().toLowerCase()`.
 // shortcut: strings.ToLower/ToUpper miss the few JS special casings (ß, dotted İ); they only matter for such letters
 // in a code, which no site uses.
+// importUnzipLimit caps the unzipped xlsx: the 2 MiB upload check is on the zip, so a zip bomb could exhaust memory in GetRows.
+const importUnzipLimit = 64 << 20
+
 func norm(s string) string { return strings.ToLower(jsstr.Trim(s)) }
 
 // readFleetSheet is readFleetSheet: the "Fleet" sheet (or the first), the header row found by its content, empty rows
 // skipped. The second result is the message of a file that cannot be used (empty when the rows are good).
 func readFleetSheet(ctx context.Context, file []byte) ([]rawRow, string) {
 	notExcel := i18n.Tr(ctx, "File bukan Excel (.xlsx) yang valid. Unduh template lalu isi ulang.")
-	f, err := excelize.OpenReader(bytes.NewReader(file))
+	f, err := excelize.OpenReader(bytes.NewReader(file), excelize.Options{UnzipSizeLimit: importUnzipLimit})
 	if err != nil {
 		return nil, notExcel
 	}

@@ -263,8 +263,11 @@ func (s *Service) CreateMany(ctx context.Context, items []ImportItem, actor stri
 	if err != nil {
 		return ImportResult{}, err
 	}
+	// The fleets are committed: give every truck its order even past httpx.detachWrites' 30 s cap, a retry skips
+	// existing names and would never move them.
+	after := context.WithoutCancel(ctx)
 	for i, c := range todo {
-		moved, err := s.afterCreate(ctx, ids[i], c, actor, at)
+		moved, err := s.afterCreate(after, ids[i], c, actor, at)
 		if err != nil {
 			return ImportResult{}, err
 		}

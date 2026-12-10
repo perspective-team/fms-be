@@ -267,7 +267,8 @@ func (s *Service) PutPart(ctx context.Context, id string, n int, body []byte) ([
 // commit (before it mapconv could see the row still uploading and skip the job); a lost XADD is fine, mapconv also sweeps
 // queued rows from the DB.
 func (s *Service) CompleteUpload(ctx context.Context, id, actor string) error {
-	err := s.txFor(ctx, completeTxTimeout, func(ctx context.Context, tx pgx.Tx) error {
+	// WithoutCancel drops httpx.detachWrites' 30 s cap, which would otherwise override completeTxTimeout.
+	err := s.txFor(context.WithoutCancel(ctx), completeTxTimeout, func(ctx context.Context, tx pgx.Tx) error {
 		row, err := findForUpdate(ctx, tx, id)
 		if err != nil {
 			return err

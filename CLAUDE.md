@@ -135,7 +135,7 @@ Rules for api code:
 - `DEMO_PANEL_ENABLED` (`config.DemoPanelEnabled`, T27): only `true` or `false`; empty means `true` (the default). With `false` the 5 `/api/demo` routes answer 404 before the session check (`demo.Enabled` runs first).
 - `SITE_MAPS_DIR` (`config.SiteMapsDir`, C4a): folder of uploaded base maps (`uploads/`, `tiles/`); empty means `data/local/site-maps` (git-ignored). The mapconv container shares the same folder.
 - API "now" comes from `siteclock.Now`; a Redis call that must not hold a request goes through `redisx.Race`.
-- A non-GET handler never sees the client's cancel: `httpx.detachWrites` gives it a detached context with a 30 s bound, so a commit and the publishes after it always both run (old behaviour). Do not re-attach the request context in a handler or service, and do not rely on `ctx.Done()` to notice a client that left. GET and HEAD keep the request context (SSE routes are plain mux handlers, outside Huma).
+- A non-GET handler never sees the client's cancel: `httpx.detachWrites` gives it a detached context with a 30 s bound, so a commit and the publishes after it always both run (old behaviour). Do not re-attach the request context in a handler or service, and do not rely on `ctx.Done()` to notice a client that left. Work that needs longer than 30 s wraps `context.WithoutCancel(ctx)` itself (basemap `CompleteUpload` with its 10 min tx, the post-commit order loop in `fleet.CreateMany`). GET and HEAD keep the request context (SSE routes are plain mux handlers, outside Huma).
 
 ## Control room API (Phase 5, wave 2): packages
 
@@ -154,7 +154,7 @@ Wave 2 added 62 handlers (87 ported with Phase 4 and health, of the 150 the plan
 
 ## Control room API (Phase 5, wave 3): packages
 
-Wave 3 (Tasks 15 to 22, merged on `feat/p5-wave3-int` 7 and 8 Dec) added 48 handlers. The catch-up branch `feat/p5-catchup-int` then merged C0, C1, C2, C3, C4a, C4b, C5, C6, C7, T24, T25, T26 and T27, so all 168 handlers in `parity/handlers.yaml` have Go code and parity cases (`docs/api/openapi.json` has 168 operationIds). T26 (replacements) is merged. The full parity run before the C2 merge gave `1010 case(s), 0 with diffs` (10 Dec); the T28/T29 gate after C2 is done (10 Dec: 1015 cases, 0 diffs, 168 of 168 handlers). T30 docs are done (10 Dec). Left: the T31 final review and Abel's decisions Q-P5-4 to Q-P5-8.
+Wave 3 (Tasks 15 to 22, merged on `feat/p5-wave3-int` 7 and 8 Dec) added 48 handlers. The catch-up branch `feat/p5-catchup-int` then merged C0, C1, C2, C3, C4a, C4b, C5, C6, C7, T24, T25, T26 and T27, so all 168 handlers in `parity/handlers.yaml` have Go code and parity cases (`docs/api/openapi.json` has 168 operationIds). T26 (replacements) is merged. The full parity run before the C2 merge gave `1010 case(s), 0 with diffs` (10 Dec); the T28/T29 gate after C2 is done (10 Dec: 1015 cases, 0 diffs, 168 of 168 handlers). T30 docs are done (10 Dec). The T31 final review (10 Dec) found no blocker; its two fixes are in. Left: Abel's decisions Q-P5-4 to Q-P5-8.
 
 | Package | What lives there |
 | --- | --- |
