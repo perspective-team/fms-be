@@ -51,6 +51,8 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 ## Catatan sesi
 
+- 11 Des 2026: **Temuan kecil T31 digabung, gerbang ulang lulus.** M1 (`zodx`, `jsstr.LocaleCompare`, `jsstr.ToNumber`), M2 (`site-layout.geojson` satu salinan, `NoOverlays` ke tes, demo lewat fungsi service road), M3 (SQL editor jalan dan rambu dipakai bersama, cleanup rambu hanya `source='dxf'`, 2 tes rambu dipecah) digabung ke `feat/phase-5`. `make check` slot 1 exit 0 (lint 0 issues, govulncheck bersih) di `fbe667c`; `make parity PARITY_GATE='* /api/*'`: 1015 case, 0 beda, 168 dari 168 handler. CI job `check` merah sejak 7 Des karena disk runner habis di `fma-check`; langkah "Free disk space" ditambah (`867205f`).
+
 - 10 Des 2026: **Fase 5 Task 30 (docs gerbang)**. `feat/phase-5` di-fast-forward ke `feat/p5-catchup-int` dan sudah di-push (`7e1fb86`, draft PR #4). Docs dicocokkan dengan kode di `7e1fb86`.
   - Bukti offline: `go run ./cmd/parity check`: `1015 case(s) ok, 168 of 168 handler(s) have a case`; `docs/api/openapi.json` 168 `operationId`. Bukti gerbang (parity dan `make check`) ada di catatan 10 Des di bawah.
   - `docs/QUESTIONS.md`: keputusan rencana Fase 5 (D-P5-3 sampai 9, plus D-P5-13 dan 14 yang di rencana bernomor 1 dan 2), Q-P5-1 sampai 3, Q-P4-3/4/5 pindah ke "Sudah dijawab", bug lama yang disalin T3 sampai T26 dan C2, C3, beda disengaja B-16 (batas body Huma) dan B-17 (header DXF).

@@ -173,8 +173,8 @@ Belum dikerjakan. Tidak ada yang mengubah jawaban API dengan data asli, kecuali 
 
 - [ ] `internal/platform/config/config.go:22`: `SHUTDOWN_TIMEOUT` 15 detik lebih panjang dari waktu tunggu `docker stop` (10 detik), jadi di compose deploy set `stop_grace_period: 20s`.
 - [ ] `Dockerfile`: tambah `HEALTHCHECK`; image distroless tidak punya shell atau curl, jadi tambah subperintah `fmsctl health` yang memanggil `/api/health`.
-- [ ] `Makefile:1` dan `.github/workflows/ci.yml:64`: versi golangci-lint ditulis di dua tempat; jadikan satu sumber.
-- [ ] `.github/workflows/ci.yml:103`: cek atribusi commit harus gagal kalau `git log` sendiri gagal (sekarang gagal diam-diam dianggap bersih).
+- [ ] `Makefile:1` dan `.github/workflows/ci.yml` (step `golangci-lint-action`): versi golangci-lint ditulis di dua tempat; jadikan satu sumber.
+- [ ] `.github/workflows/ci.yml` (job `commit-messages`): cek atribusi commit harus gagal kalau `git log` sendiri gagal (sekarang gagal diam-diam dianggap bersih).
 - [ ] `.github/workflows/ci.yml` (job `image`): tambah provenance GHCR dan cache build.
 
 Catatan cutover TimescaleDB (dari Task 1 Fase 2). Latih sekali di salinan data server sebelum hari H, karena yang dites baru tabel kosong dan 10 baris:

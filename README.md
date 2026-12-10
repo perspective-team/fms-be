@@ -251,7 +251,7 @@ Catatan deploy worker:
 - Setelah ganti profil site, worker keluar dengan kode 0 dan mengandalkan Docker untuk menyalakannya lagi. Pakai `restart: unless-stopped` atau `always`, jangan `on-failure` (kode 0 tidak dianggap gagal, worker tidak nyala lagi).
 - Batas login memakai perintah Redis `EXPIRE ... NX`, jadi Redis server harus versi 7.0 atau lebih baru (compose dan CI memakai 8.4). Di Redis 6 login tetap jalan, tetapi batasnya dilewati dengan peringatan di log.
 
-CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): `make gen-check`, `make openapi-check`, cek format dan lint, `make fma-check`, tes dengan `-race`, govulncheck, job `worker-replay` (worker Go lawan golden), uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Gerbang parity tidak ada di CI (Task 12 tidak menambahkannya; butuh repo lama dan Docker). Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
+CI ada di `.github/workflows/ci.yml` (jalan di PR dan di push ke `main`): job `check` mengosongkan disk runner dulu (sejak 7 Des `make fma-check` kehabisan disk), lalu `make gen-check`, `make openapi-check`, cek format dan lint, `make fma-check`, tes dengan `-race`, govulncheck, job `worker-replay` (worker Go lawan golden), uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Gerbang parity tidak ada di CI (Task 12 tidak menambahkannya; butuh repo lama dan Docker). Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
 
 ## Aturan kerja
 
