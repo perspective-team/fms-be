@@ -7,73 +7,7 @@ package dbgen
 
 import (
 	"context"
-	"encoding/json"
 )
-
-const roadSignAudit = `-- name: RoadSignAudit :exec
-INSERT INTO audit_log (actor, action, entity, entity_id, data)
-VALUES ($1::text, $2::text, 'road_segment', $3::text, $4::jsonb)
-`
-
-type RoadSignAuditParams struct {
-	Actor    string
-	Action   string
-	EntityID string
-	Data     json.RawMessage
-}
-
-func (q *Queries) RoadSignAudit(ctx context.Context, arg RoadSignAuditParams) error {
-	_, err := q.db.Exec(ctx, roadSignAudit,
-		arg.Actor,
-		arg.Action,
-		arg.EntityID,
-		arg.Data,
-	)
-	return err
-}
-
-const roadSignChainSegments = `-- name: RoadSignChainSegments :many
-SELECT id, road_code AS road, from_node, to_node, is_active AS active,
-       ((ST_AsGeoJSON(geom)::jsonb)->'coordinates')::jsonb AS coordinates
-FROM road_segment WHERE road_code = $1
-`
-
-type RoadSignChainSegmentsRow struct {
-	ID          string
-	Road        string
-	FromNode    string
-	ToNode      string
-	Active      bool
-	Coordinates json.RawMessage
-}
-
-// roadChainSegments: the segments of one road code, for the chainage (STA label) of an imported point.
-func (q *Queries) RoadSignChainSegments(ctx context.Context, roadCode string) ([]RoadSignChainSegmentsRow, error) {
-	rows, err := q.db.Query(ctx, roadSignChainSegments, roadCode)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []RoadSignChainSegmentsRow
-	for rows.Next() {
-		var i RoadSignChainSegmentsRow
-		if err := rows.Scan(
-			&i.ID,
-			&i.Road,
-			&i.FromNode,
-			&i.ToNode,
-			&i.Active,
-			&i.Coordinates,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
 
 const roadSignDelete = `-- name: RoadSignDelete :exec
 DELETE FROM road_point WHERE id = $1 AND kind = 'sign'
@@ -117,6 +51,7 @@ func (q *Queries) RoadSignDxfBlockMappings(ctx context.Context) ([]RoadSignDxfBl
 }
 
 const roadSignForUpdate = `-- name: RoadSignForUpdate :one
+
 SELECT segment_id, sign_type, speed_limit_kmh, label
 FROM road_point WHERE id = $1 AND kind = 'sign' FOR UPDATE
 `
@@ -128,6 +63,12 @@ type RoadSignForUpdateRow struct {
 	Label         *string
 }
 
+// Road signs and the DXF import (A:modules/roads/roads.repository.ts, the sign half). Names carry RoadSign because
+// sqlc names are global and the site editor roads and points (internal/road) have their own queries.
+// Shared with the editor (road_editor.sql, used by the sign service too): lock ids, next id, nearest segment, same
+// point, insert sign, insert STA, chain segments and audit. They were the same statement twice; only these are left here.
+// Two statements of the import are hand-written pgx in internal/road/signs_repository.go because sqlc cannot parse a
+// many-argument unnest: toWgs84 and the batch form of nearestSegment used by the preview.
 func (q *Queries) RoadSignForUpdate(ctx context.Context, id string) (RoadSignForUpdateRow, error) {
 	row := q.db.QueryRow(ctx, roadSignForUpdate, id)
 	var i RoadSignForUpdateRow
@@ -137,186 +78,6 @@ func (q *Queries) RoadSignForUpdate(ctx context.Context, id string) (RoadSignFor
 		&i.SpeedLimitKmh,
 		&i.Label,
 	)
-	return i, err
-}
-
-const roadSignInsert = `-- name: RoadSignInsert :exec
-INSERT INTO road_point (id, kind, segment_id, offset_m, direction, sign_type, speed_limit_kmh, label, source, props,
-                        created_by, geom)
-VALUES ($1::text, 'sign', $2::text, $3::numeric, $4::text, $5::text,
-        $6::smallint, $7::text, $8::text, $9::jsonb, $10::text,
-        ST_SetSRID(ST_MakePoint($11::float8, $12::float8), 4326))
-`
-
-type RoadSignInsertParams struct {
-	ID            string
-	SegmentID     string
-	OffsetM       float64
-	Direction     string
-	SignType      string
-	SpeedLimitKmh *int16
-	Label         *string
-	Source        string
-	Props         json.RawMessage
-	Actor         string
-	Lon           float64
-	Lat           float64
-}
-
-func (q *Queries) RoadSignInsert(ctx context.Context, arg RoadSignInsertParams) error {
-	_, err := q.db.Exec(ctx, roadSignInsert,
-		arg.ID,
-		arg.SegmentID,
-		arg.OffsetM,
-		arg.Direction,
-		arg.SignType,
-		arg.SpeedLimitKmh,
-		arg.Label,
-		arg.Source,
-		arg.Props,
-		arg.Actor,
-		arg.Lon,
-		arg.Lat,
-	)
-	return err
-}
-
-const roadSignInsertSta = `-- name: RoadSignInsertSta :exec
-INSERT INTO road_point (id, kind, segment_id, offset_m, direction, label, source, props, created_by, geom)
-VALUES ($1::text, 'sta', $2::text, $3::numeric, 'both', $4::text, 'dxf', $5::jsonb,
-        $6::text, ST_SetSRID(ST_MakePoint($7::float8, $8::float8), 4326))
-`
-
-type RoadSignInsertStaParams struct {
-	ID        string
-	SegmentID string
-	OffsetM   float64
-	Label     string
-	Props     json.RawMessage
-	Actor     string
-	Lon       float64
-	Lat       float64
-}
-
-// insertSta with source 'dxf' (the import writes STA points too).
-func (q *Queries) RoadSignInsertSta(ctx context.Context, arg RoadSignInsertStaParams) error {
-	_, err := q.db.Exec(ctx, roadSignInsertSta,
-		arg.ID,
-		arg.SegmentID,
-		arg.OffsetM,
-		arg.Label,
-		arg.Props,
-		arg.Actor,
-		arg.Lon,
-		arg.Lat,
-	)
-	return err
-}
-
-const roadSignLockIDs = `-- name: RoadSignLockIDs :exec
-
-SELECT pg_advisory_xact_lock(hashtext('road_id'))
-`
-
-// Road signs and the DXF import (A:modules/roads/roads.repository.ts, the sign half). Names carry RoadSign because
-// sqlc names are global and the site editor roads and points (internal/road) have their own queries.
-// Two statements of the import are hand-written pgx in internal/road/signs_repository.go because sqlc cannot parse a
-// many-argument unnest: toWgs84 and the batch form of nearestSegment used by the preview.
-// lockIds: editor ids are made in sequence, so ids are taken under one lock until the transaction ends. The key is the
-// one the roads and points use.
-func (q *Queries) RoadSignLockIDs(ctx context.Context) error {
-	_, err := q.db.Exec(ctx, roadSignLockIDs)
-	return err
-}
-
-const roadSignNearestSegment = `-- name: RoadSignNearestSegment :one
-WITH p AS (SELECT ST_SetSRID(ST_MakePoint($1::float8, $2::float8), 4326) AS g),
-s AS (
-  SELECT s.id, s.road_code, s.length_m, s.geom, ST_LineLocatePoint(s.geom, p.g) AS f,
-         ST_Distance(s.geom::geography, p.g::geography) AS d
-  FROM road_segment s, p
-  WHERE s.is_active AND ST_DWithin(s.geom::geography, p.g::geography, $3::float8)
-  ORDER BY d, s.id LIMIT 1
-)
-SELECT id AS segment_id, road_code, round((f * length_m)::numeric, 1)::float8 AS offset_m,
-       ST_X(ST_LineInterpolatePoint(geom, f))::float8 AS lon, ST_Y(ST_LineInterpolatePoint(geom, f))::float8 AS lat,
-       d::float8 AS dist_m
-FROM s
-`
-
-type RoadSignNearestSegmentParams struct {
-	Lon  float64
-	Lat  float64
-	MaxM float64
-}
-
-type RoadSignNearestSegmentRow struct {
-	SegmentID string
-	RoadCode  string
-	OffsetM   float64
-	Lon       float64
-	Lat       float64
-	DistM     float64
-}
-
-// nearestSegment: the nearest active segment within max_m of the point, the attach position on it and its distance.
-func (q *Queries) RoadSignNearestSegment(ctx context.Context, arg RoadSignNearestSegmentParams) (RoadSignNearestSegmentRow, error) {
-	row := q.db.QueryRow(ctx, roadSignNearestSegment, arg.Lon, arg.Lat, arg.MaxM)
-	var i RoadSignNearestSegmentRow
-	err := row.Scan(
-		&i.SegmentID,
-		&i.RoadCode,
-		&i.OffsetM,
-		&i.Lon,
-		&i.Lat,
-		&i.DistM,
-	)
-	return i, err
-}
-
-const roadSignNextID = `-- name: RoadSignNextID :one
-SELECT (coalesce(max(substring(id FROM $1::text)::int), 0) + 1)::int AS n
-FROM road_point WHERE id ~ $1::text
-`
-
-// nextId('road_point', 'RS', 4): the highest RS number plus one (the caller pads it). The pattern is ^RS-(\d+)$.
-func (q *Queries) RoadSignNextID(ctx context.Context, re string) (int32, error) {
-	row := q.db.QueryRow(ctx, roadSignNextID, re)
-	var n int32
-	err := row.Scan(&n)
-	return n, err
-}
-
-const roadSignSameAt = `-- name: RoadSignSameAt :one
-SELECT id, label FROM road_point
-WHERE segment_id = $1 AND kind = $2 AND is_active
-  AND sign_type IS NOT DISTINCT FROM $3::text AND abs(offset_m - $4::numeric) <= 1
-ORDER BY abs(offset_m - $4::numeric), id LIMIT 1
-`
-
-type RoadSignSameAtParams struct {
-	SegmentID string
-	Kind      string
-	SignType  *string
-	OffsetM   float64
-}
-
-type RoadSignSameAtRow struct {
-	ID    string
-	Label *string
-}
-
-// samePointAt: the active point of the same kind (and the same sign type) on the same segment within 1 m. Called under
-// RoadSignLockIDs, so a retry or a second import of the same file finds the first one.
-func (q *Queries) RoadSignSameAt(ctx context.Context, arg RoadSignSameAtParams) (RoadSignSameAtRow, error) {
-	row := q.db.QueryRow(ctx, roadSignSameAt,
-		arg.SegmentID,
-		arg.Kind,
-		arg.SignType,
-		arg.OffsetM,
-	)
-	var i RoadSignSameAtRow
-	err := row.Scan(&i.ID, &i.Label)
 	return i, err
 }
 

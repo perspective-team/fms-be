@@ -6,8 +6,9 @@ package road
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
-	"log/slog"
+	"fmt"
 	"math"
 	"slices"
 	"time"
@@ -22,12 +23,8 @@ import (
 	"github.com/perspective-team/fms-be/internal/format"
 	"github.com/perspective-team/fms-be/internal/geo"
 	"github.com/perspective-team/fms-be/internal/i18n"
-	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/jsmath"
 	"github.com/perspective-team/fms-be/internal/jsstr"
-	"github.com/perspective-team/fms-be/internal/platform/redisx"
-	"github.com/perspective-team/fms-be/internal/realtime"
-	"github.com/perspective-team/fms-be/internal/siteclock"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
@@ -39,24 +36,16 @@ const (
 
 	signTxTimeout     = 10 * time.Second
 	signImportTimeout = 25 * time.Second // up to 500 rows, each with its own lookups under the lock
-	// signAfterCommit is afterCommit's default: the announce waits at most this long, then only logs.
-	signAfterCommit = time.Second
 
 	signRound7Scale = 1e7
 	signRound1Scale = 10
 
-	signSourceEditor = "editor"
-	signSourceDxf    = "dxf"
+	signSourceDxf = "dxf"
 
 	auditSignCreate = "road_sign_create"
 	auditSignUpdate = "road_sign_update"
 	auditSignDelete = "road_sign_delete"
 	auditDxfImport  = "road_dxf_import"
-
-	signOpsRoadChanged  = "road_changed"
-	signUISiteChanged   = "site_changed"
-	signSiteKindRoad    = "road"
-	signSimRoadsChanged = "roads_changed"
 
 	// Statuses of a preview row.
 	DxfStatusOK      = "ok"
@@ -122,40 +111,21 @@ func signNoRoad(ctx context.Context) *apperr.Error {
 	return apperr.New(apperr.CodeSignNoRoad, i18n.Tr(ctx, "Rambu lebih dari 30 m dari road. Klik lebih dekat ke road."), nil)
 }
 
-// signSiteMessage is the data of the UI event site_changed of a road edit: only the kind.
-type signSiteMessage struct {
-	Kind string `json:"kind"`
-}
-
-// signSimCommand is `{cmd:'roads_changed'}` of simCommandSchema.
-type signSimCommand struct {
-	Cmd string `json:"cmd"`
-}
-
-// announce is announce(): the road graph is dropped at once; then the worker (evt:ops road_changed), every screen
-// (ui:events site_changed) and the simulator (cmd:sim roads_changed) are told. That part waits at most one second
-// and only logs a failure, because the data is saved (afterCommit).
+// announce is announce(): the same one as the editor's (announceRoads).
 func (s *SignService) announce(ctx context.Context, segmentIDs []string, actor string) {
-	s.graph.Reset()
-	if segmentIDs == nil {
-		segmentIDs = []string{} // a list that is empty is `[]` on the wire
-	}
-	_, err := redisx.Race(ctx, signAfterCommit, func(ctx context.Context) (struct{}, error) {
-		ev := realtime.OpsRoadChanged{
-			OpsBase:    realtime.OpsBase{TS: jsjson.ISO(siteclock.Now(ctx, s.rdb)), Actor: actor, Type: signOpsRoadChanged},
-			SegmentIDs: segmentIDs,
-		}
-		if err := realtime.PublishOps(ctx, s.rdb, ev); err != nil {
-			return struct{}{}, err
-		}
-		if err := realtime.Publish(ctx, s.rdb, realtime.Event{Type: signUISiteChanged, Data: signSiteMessage{Kind: signSiteKindRoad}}, ""); err != nil {
-			return struct{}{}, err
-		}
-		return struct{}{}, realtime.PublishSim(ctx, s.rdb, signSimCommand{Cmd: signSimRoadsChanged})
-	})
+	announceRoads(ctx, s.rdb, s.graph, segmentIDs, actor)
+}
+
+// signWriteOf is the row insertSign writes for a checked sign; props is the `props` object of the row.
+func signWriteOf(id string, at *nearest, rule signRule, direction, source string, props map[string]any, actor string) (signWrite, error) {
+	raw, err := json.Marshal(props)
 	if err != nil {
-		slog.WarnContext(ctx, "road saved, notification failed", "err", err)
+		return signWrite{}, fmt.Errorf("road: sign props: %w", err)
 	}
+	return signWrite{
+		ID: id, SegmentID: at.SegmentID, SignType: rule.SignType, Direction: direction, Source: source, Actor: actor,
+		OffsetM: at.OffsetM, SpeedLimitKmh: rule.limit16(), Label: rule.Label, Props: raw, LonLat: geo.LonLat{at.Lon, at.Lat},
+	}, nil
 }
 
 // tx runs fn in one transaction bounded by d (the old db().begin).
@@ -183,10 +153,10 @@ func (s *SignService) Create(ctx context.Context, in signCreate, actor string) (
 	var out SignCreated
 	fresh := false
 	err := s.tx(ctx, signTxTimeout, func(ctx context.Context, tx pgx.Tx) error {
-		if err := signLockIDs(ctx, tx); err != nil {
+		if err := lockIDs(ctx, tx); err != nil {
 			return err
 		}
-		at, err := signNearest(ctx, tx, in.Lon, in.Lat, SignSnapM)
+		at, err := nearestSegment(ctx, tx, in.Lon, in.Lat, SignSnapM)
 		if err != nil {
 			return err
 		}
@@ -194,26 +164,26 @@ func (s *SignService) Create(ctx context.Context, in signCreate, actor string) (
 			return signNoRoad(ctx)
 		}
 		out = SignCreated{SegmentID: at.SegmentID, OffsetM: at.OffsetM}
-		same, err := signSame(ctx, tx, at.SegmentID, "sign", &rule.SignType, at.OffsetM)
+		same, err := samePointAt(ctx, tx, samePointKey{SegmentID: at.SegmentID, Kind: DxfKindSign, SignType: &rule.SignType, OffsetM: at.OffsetM})
 		if err != nil {
 			return err
 		}
 		if same != nil {
-			out.ID = *same
+			out.ID = same.ID
 			return nil
 		}
-		if out.ID, err = signNextID(ctx, tx, signIDPrefix); err != nil {
+		if out.ID, err = nextSignID(ctx, tx); err != nil {
 			return err
 		}
-		err = signInsert(ctx, tx, signRow{
-			ID: out.ID, SegmentID: at.SegmentID, OffsetM: at.OffsetM, Rule: rule, Direction: in.Direction, Source: signSourceEditor,
-			Props: map[string]any{}, Lon: at.Lon, Lat: at.Lat, Actor: actor,
-		})
+		w, err := signWriteOf(out.ID, at, rule, in.Direction, sourceEditor, map[string]any{}, actor)
 		if err != nil {
 			return err
 		}
+		if err = insertSign(ctx, tx, w); err != nil {
+			return err
+		}
 		fresh = true
-		return signAudit(ctx, tx, actor, auditSignCreate, at.SegmentID, map[string]any{"id": out.ID, signKeySignType: rule.SignType})
+		return audit(ctx, tx, actor, auditSignCreate, at.SegmentID, map[string]any{"id": out.ID, signKeySignType: rule.SignType})
 	})
 	if err != nil {
 		return SignCreated{}, err
@@ -267,7 +237,7 @@ func (s *SignService) Update(ctx context.Context, id string, p signPatch, actor 
 			return err
 		}
 		segmentID = cur.SegmentID
-		return signAudit(ctx, tx, actor, auditSignUpdate, cur.SegmentID, map[string]any{"id": id, "fields": p.Keys})
+		return audit(ctx, tx, actor, auditSignUpdate, cur.SegmentID, map[string]any{"id": id, "fields": p.Keys})
 	})
 	if err != nil {
 		return err
@@ -291,7 +261,7 @@ func (s *SignService) Remove(ctx context.Context, id, actor string) error {
 			return err
 		}
 		segmentID = cur.SegmentID
-		return signAudit(ctx, tx, actor, auditSignDelete, cur.SegmentID, map[string]any{"id": id})
+		return audit(ctx, tx, actor, auditSignDelete, cur.SegmentID, map[string]any{"id": id})
 	})
 	if err != nil {
 		return err
@@ -398,7 +368,7 @@ func (s *SignService) PreviewDxf(ctx context.Context, text string, epsg int) (Dx
 }
 
 // previewRows builds the rows, the block list and the outside flag from the lookups.
-func (s *SignService) previewRows(res DxfResult, pts []signLonLat, near []*signAt, memory map[string]string) DxfPreview {
+func (s *SignService) previewRows(res DxfResult, pts []signLonLat, near []*nearest, memory map[string]string) DxfPreview {
 	out := DxfPreview{Rows: make([]DxfPreviewRow, 0, len(res.Candidates)), Blocks: []DxfBlock{}}
 	inside := false
 	for i, c := range res.Candidates {
@@ -427,7 +397,7 @@ func blockSignType(c DxfCandidate, memory map[string]string) *string {
 }
 
 // previewRow is one row of the preview: n is its number from 1.
-func previewRow(n int, c DxfCandidate, p signLonLat, near *signAt, memory map[string]string) DxfPreviewRow {
+func previewRow(n int, c DxfCandidate, p signLonLat, near *nearest, memory map[string]string) DxfPreviewRow {
 	signType := blockSignType(c, memory)
 	isSpeed := signType != nil && *signType == signSpeedLimit
 	var speed *int
@@ -453,7 +423,7 @@ func previewRow(n int, c DxfCandidate, p signLonLat, near *signAt, memory map[st
 
 // previewStatus: far = more than 30 m from an active road, unmapped = a block without a type, no_limit = a speed limit
 // without a number.
-func previewStatus(near *signAt, kind string, signType *string, speed *int) string {
+func previewStatus(near *nearest, kind string, signType *string, speed *int) string {
 	switch {
 	case near == nil || near.DistM > SignSnapM:
 		return DxfStatusFar
@@ -519,7 +489,7 @@ func (s *SignService) ImportDxf(ctx context.Context, items []importItem, actor s
 	ids := []string{}
 	var segments []string
 	err := s.tx(ctx, signImportTimeout, func(ctx context.Context, tx pgx.Tx) error {
-		if err := signLockIDs(ctx, tx); err != nil {
+		if err := lockIDs(ctx, tx); err != nil {
 			return err
 		}
 		seen := map[string]bool{}
@@ -540,7 +510,7 @@ func (s *SignService) ImportDxf(ctx context.Context, items []importItem, actor s
 		if len(segments) > 0 {
 			first = segments[0]
 		}
-		return signAudit(ctx, tx, actor, auditDxfImport, first, map[string]any{"batch": batch, "count": len(ids), "ids": ids})
+		return audit(ctx, tx, actor, auditDxfImport, first, map[string]any{"batch": batch, "count": len(ids), "ids": ids})
 	})
 	if err != nil {
 		return DxfImported{}, err
@@ -558,7 +528,7 @@ func dxfRowInvalid(ctx context.Context, i int, why string) *apperr.Error {
 // importRow saves one row and returns the id and the segment it is on; the segment is "" for a row that already
 // existed (the old code did not announce those).
 func (s *SignService) importRow(ctx context.Context, tx DBTX, i int, it importItem, batch, actor string) (id, segment string, err error) {
-	at, err := signNearest(ctx, tx, it.Lon, it.Lat, SignSnapM)
+	at, err := nearestSegment(ctx, tx, it.Lon, it.Lat, SignSnapM)
 	if err != nil {
 		return "", "", err
 	}
@@ -573,7 +543,7 @@ func (s *SignService) importRow(ctx context.Context, tx DBTX, i int, it importIt
 }
 
 // importSign saves a sign row: the type and the rule are checked again, a sign of that type within 1 m is reused.
-func (s *SignService) importSign(ctx context.Context, tx DBTX, i int, it importItem, at *signAt, props map[string]any, actor string) (id, segment string, err error) {
+func (s *SignService) importSign(ctx context.Context, tx DBTX, i int, it importItem, at *nearest, props map[string]any, actor string) (id, segment string, err error) {
 	if it.SignType == nil {
 		return "", "", dxfRowInvalid(ctx, i, i18n.Tr(ctx, "jenis rambu belum dipilih"))
 	}
@@ -581,27 +551,36 @@ func (s *SignService) importSign(ctx context.Context, tx DBTX, i int, it importI
 	if apiErr != nil {
 		return "", "", dxfRowInvalid(ctx, i, apiErr.Message)
 	}
-	if same, err := signSame(ctx, tx, at.SegmentID, DxfKindSign, &rule.SignType, at.OffsetM); err != nil || same != nil {
-		return signDeref(same), "", err // an existing sign is used, not made twice
-	}
-	if id, err = signNextID(ctx, tx, signIDPrefix); err != nil {
+	same, err := samePointAt(ctx, tx, samePointKey{SegmentID: at.SegmentID, Kind: DxfKindSign, SignType: &rule.SignType, OffsetM: at.OffsetM})
+	if err != nil {
 		return "", "", err
 	}
-	err = signInsert(ctx, tx, signRow{
-		ID: id, SegmentID: at.SegmentID, OffsetM: at.OffsetM, Rule: rule, Direction: signDirBoth, Source: signSourceDxf,
-		Props: props, Lon: at.Lon, Lat: at.Lat, Actor: actor,
-	})
+	if same != nil { // an existing sign is used, not made twice
+		return same.ID, "", nil
+	}
+	if id, err = nextSignID(ctx, tx); err != nil {
+		return "", "", err
+	}
+	w, err := signWriteOf(id, at, rule, signDirBoth, signSourceDxf, props, actor)
+	if err != nil {
+		return "", "", err
+	}
+	err = insertSign(ctx, tx, w)
 	return id, at.SegmentID, err
 }
 
 // importSta saves a STA row: the label is the given one, else the chainage of the point on its road (STA 0+450).
-func (s *SignService) importSta(ctx context.Context, tx DBTX, it importItem, at *signAt, props map[string]any, actor string) (id, segment string, err error) {
-	if same, err := signSame(ctx, tx, at.SegmentID, DxfKindSta, nil, at.OffsetM); err != nil || same != nil {
-		return signDeref(same), "", err
+func (s *SignService) importSta(ctx context.Context, tx DBTX, it importItem, at *nearest, props map[string]any, actor string) (id, segment string, err error) {
+	same, err := samePointAt(ctx, tx, samePointKey{SegmentID: at.SegmentID, Kind: DxfKindSta, OffsetM: at.OffsetM})
+	if err != nil {
+		return "", "", err
+	}
+	if same != nil {
+		return same.ID, "", nil
 	}
 	label := signDeref(it.Label)
 	if label == "" { // `it.label || formatSta(m ?? at.offsetM)`
-		chain, err := signChainSegments(ctx, tx, at.RoadCode)
+		chain, err := roadChainSegments(ctx, tx, at.RoadCode)
 		if err != nil {
 			return "", "", err
 		}
@@ -611,11 +590,15 @@ func (s *SignService) importSta(ctx context.Context, tx DBTX, it importItem, at 
 		}
 		label = format.Sta(m)
 	}
-	if id, err = signNextID(ctx, tx, signStaIDPrefix); err != nil {
+	if id, err = nextStaID(ctx, tx); err != nil {
 		return "", "", err
 	}
-	err = signInsertSta(ctx, tx, signStaRow{
-		ID: id, SegmentID: at.SegmentID, OffsetM: at.OffsetM, Label: label, Props: props, Lon: at.Lon, Lat: at.Lat, Actor: actor,
+	raw, err := json.Marshal(props)
+	if err != nil {
+		return "", "", fmt.Errorf("road: sta props: %w", err)
+	}
+	err = insertSta(ctx, tx, staWrite{
+		ID: id, SegmentID: at.SegmentID, OffsetM: at.OffsetM, Label: label, Source: signSourceDxf, Props: raw, Lon: at.Lon, Lat: at.Lat, Actor: actor,
 	})
 	return id, at.SegmentID, err
 }

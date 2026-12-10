@@ -14,10 +14,11 @@ import (
 	"github.com/perspective-team/fms-be/internal/geo"
 )
 
-// nearest is the result of nearestSegment: where a point sticks on the closest active segment.
+// nearest is the result of nearestSegment: where a point sticks on the closest active segment, and how far it was (m).
 type nearest struct {
 	SegmentID, RoadCode string
 	OffsetM, Lon, Lat   float64
+	DistM               float64
 }
 
 // nearestSegment is the active segment closest to the point within maxM metres; nil when there is none.
@@ -31,7 +32,7 @@ func nearestSegment(ctx context.Context, db dbgen.DBTX, lon, lat, maxM float64) 
 	if err != nil {
 		return nil, fmt.Errorf("road: nearest segment: %w", err)
 	}
-	return &nearest{SegmentID: r.SegmentID, RoadCode: r.RoadCode, OffsetM: r.OffsetM, Lon: r.Lon, Lat: r.Lat}, nil
+	return &nearest{SegmentID: r.SegmentID, RoadCode: r.RoadCode, OffsetM: r.OffsetM, Lon: r.Lon, Lat: r.Lat, DistM: r.DistM}, nil
 }
 
 // roadChainSegments are the segments of one road code in the shape the domain chains.

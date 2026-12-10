@@ -90,22 +90,28 @@ type editorSiteChanged struct {
 // saved, a resend of the form would only double it. The three messages go one after another, the first failure stops
 // the rest.
 func (s *EditorService) Announce(ctx context.Context, segmentIDs []string, actor string) {
-	s.roads.Reset()
+	announceRoads(ctx, s.rdb, s.roads, segmentIDs, actor)
+}
+
+// announceRoads is Announce for both services of the editor (roads and points, signs): one body, so the order of the
+// three messages cannot drift between them.
+func announceRoads(ctx context.Context, rdb redis.Cmdable, roads *GraphCache, segmentIDs []string, actor string) {
+	roads.Reset()
 	if segmentIDs == nil {
 		segmentIDs = []string{}
 	}
 	_, err := redisx.Race(ctx, announceTimeout, func(ctx context.Context) (struct{}, error) {
 		ev := realtime.OpsRoadChanged{
-			OpsBase:    realtime.OpsBase{TS: jsjson.ISO(siteclock.Now(ctx, s.rdb)), Actor: actor, Type: opsRoadChanged},
+			OpsBase:    realtime.OpsBase{TS: jsjson.ISO(siteclock.Now(ctx, rdb)), Actor: actor, Type: opsRoadChanged},
 			SegmentIDs: segmentIDs,
 		}
-		if err := realtime.PublishOps(ctx, s.rdb, ev); err != nil {
+		if err := realtime.PublishOps(ctx, rdb, ev); err != nil {
 			return struct{}{}, err
 		}
-		if err := realtime.Publish(ctx, s.rdb, realtime.Event{Type: uiSiteChanged, Data: editorSiteChanged{Kind: siteKindRoad}}, ""); err != nil {
+		if err := realtime.Publish(ctx, rdb, realtime.Event{Type: uiSiteChanged, Data: editorSiteChanged{Kind: siteKindRoad}}, ""); err != nil {
 			return struct{}{}, err
 		}
-		return struct{}{}, unitops.SendSim(ctx, s.rdb, editorSimCmd{Cmd: simRoadsChanged})
+		return struct{}{}, unitops.SendSim(ctx, rdb, editorSimCmd{Cmd: simRoadsChanged})
 	})
 	if err != nil {
 		slog.WarnContext(ctx, "kabar jalan gagal, data sudah tersimpan", "err", err)
