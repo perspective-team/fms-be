@@ -144,6 +144,9 @@ create_dbs() {
 		# statement to a generic plan after 5 runs, which reorders them mid-run (Task 23, reports-stats-mtd). Custom
 		# plans on both sides keep the order a function of the data. Applies to connections opened after this.
 		docker compose exec -T db psql -U fms -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$name\" SET plan_cache_mode = force_custom_plan" >/dev/null
+		# A parallel plan (picked or not depending on load, e.g. make check on the same Postgres) changes row order, and
+		# with it float sums and tied rows (reports-overview-30d, reports-stats-30d on 10 Dec). Serial plans keep it stable.
+		docker compose exec -T db psql -U fms -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$name\" SET max_parallel_workers_per_gather = 0" >/dev/null
 	done
 }
 

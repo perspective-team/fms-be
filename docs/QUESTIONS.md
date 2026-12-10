@@ -94,6 +94,7 @@ Tahap 5 (8 Des):
   - Tile peta: cek sesi ke database plus cache 30 detik. Lama cuma membuka segel cookie, jadi sesi yang sudah logout masih bisa ambil tile sampai 13 jam; di Go dapat 401 sesudah jendela cache. Beda yang disengaja ini ditulis sebagai komentar di akhir `parity/allow.yaml`, bukan entri: allow list tidak bisa menyatakan beda status, dan tidak ada case yang memicunya. Hanya cookie seperti lama, Bearer menyusul.
   - Keanehan lama disalin apa adanya: `GET /api/site/basemaps` menulis status `MISSING_FILE` dan publish saat dibaca, order baru diam-diam membatalkan `next_dump` yang sedang menunggu.
   - Image simulator dan mapconv dibangun ulang dari `09a6923`.
+  - Deploy mapconv (C7, 10 Des): compose memakai `pull_policy: never` supaya image lokal tidak diam-diam ditimpa; di server isi `MAPCONV_PULL_POLICY=missing` supaya image ditarik kalau belum ada. Image lokal dibangun dengan `make mapconv-build`.
 
 ## Butuh keputusan Abel (catch-up, 8 Des)
 
@@ -154,7 +155,7 @@ C0 (kontrak):
 
 C1 (assign unit):
 - Order apa pun yang dikirim ke unit (standby, setujui saran, pengganti loader, demo) diam-diam membatalkan `next_dump`/`next_load` yang sudah diterima tapi belum berlaku.
-- Teks "Pilih front loading tujuan" dan "Pilih area dumping tujuan" tidak ada di kamus lama, jadi bahasa Inggris menampilkan "Invalid input" (teks bawaan zod), bukan teks yang jelas.
+- Teks "Pilih front loading tujuan" dan "Pilih area dumping tujuan" tidak ada di kamus lama, jadi bahasa Inggris menampilkan "Invalid input" (teks bawaan zod), bukan teks yang jelas (Go `refineIssue` menyalin ini sejak `ba89b7b`: pesan refine dispatch yang tidak ada di kamus menjadi "Invalid input").
 - "Fleet tidak ditemukan" tidak diterjemahkan, "Area dumping" diterjemahkan.
 - `next_dump` ke area dump fleet sendiri yang tidak punya node jalan dijawab "tidak aktif atau belum tersambung jalan", sebelum cek "sudah dumping ke".
 - `GET /api/dispatch/assign/{unitId}` cukup login (role apa pun); unit yang tidak ada dijawab kartu kosong 200.
@@ -196,6 +197,11 @@ T27 (Demo Panel):
 - `length_m` rute seed ditulis apa adanya, tidak dihitung ulang sesudah perbaikan edge.
 - `restoreSeedFleets` menjalankan satu query per rute, fleet, area dan percakapan di dalam loop.
 - Bahasa `fmtTime` di teks broadcast SCN-09 ikut bahasa request.
+
+Risiko parity yang diketahui (10 Des, hanya dicatat):
+- Query laporan lama (`reports-safety-*`, `reports-type-overspeed-*`) tidak punya pemecah seri untuk operator dengan skor sama, jadi urutan operator yang seri bisa beda antar run dan case bisa gagal acak. Sudah lulus saat diulang. Perbaikannya butuh `ORDER BY` pemecah seri di dua sisi, dan sisi lama tidak boleh diubah, jadi cuma dicatat.
+- Rencana query paralel Postgres mengubah urutan baris seri dan urutan penjumlahan angka desimal (digit terakhir bisa beda). Terjadi 10 Des di `reports-overview-30d` dan `reports-stats-30d` waktu `make check` jalan di Postgres yang sama. Ditutup: `tools/parity/stack.sh` mengatur `max_parallel_workers_per_gather = 0` di kedua database parity.
+- `parity/handlers.yaml` menulis `GET /api/dispatch/replacements` dengan `query: false`, padahal route lama membaca `?unitId=`. Ini salah baca generator. Kalau diubah jadi `true`, gerbang mewajibkan case 400 untuk query. `handlers.yaml` sengaja tidak diubah.
 
 ## Beda yang disengaja dengan backend lama
 
