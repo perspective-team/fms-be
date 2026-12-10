@@ -29,6 +29,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/operator"
 	"github.com/perspective-team/fms-be/internal/overlay"
 	"github.com/perspective-team/fms-be/internal/platform/config"
+	"github.com/perspective-team/fms-be/internal/replacement"
 	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/route"
@@ -99,8 +100,9 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	// A route is sent as follow_route orders; route cannot import dispatch (dispatch reads routes), so it gets this function.
 	route.RegisterRoutes(api, route.NewHandler(route.NewService(d.pool, d.rdb, d.roads, dispatchSvc.FollowRoute())), d.store)
 	chat.RegisterRoutes(api, chat.NewHandler(chat.NewService(d.pool, d.rdb)), d.store)
-	fleetSvc := fleet.NewService(d.pool, d.rdb, dispatchSvc, d.roads) // shared with the geofence editor (stop points)
+	fleetSvc := fleet.NewService(d.pool, d.rdb, dispatchSvc, d.roads) // shared with the geofence editor (stop points) and Cari pengganti
 	fleet.RegisterRoutes(api, fleet.NewHandler(fleetSvc), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
+	replacement.RegisterRoutes(api, replacement.NewHandler(replacement.NewService(d.pool, d.rdb, dispatchSvc, fleetSvc, d.roads, breakdowns.OpenForUnit)), d.store)
 	alert.RegisterRoutes(api, alert.NewHandler(alert.NewService(d.pool, d.rdb, breakdowns.ForAlerts())), d.store)
 	corrective.RegisterRoutes(api, corrective.NewHandler(corrective.NewService(d.pool, reportRepo), d.rdb), d.store)
 	road.RegisterSignRoutes(api, road.NewSignHandler(road.NewSignService(d.pool, d.rdb, d.roads)), d.store) // Task 22: signs and DXF import

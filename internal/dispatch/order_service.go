@@ -367,6 +367,12 @@ func (s *APIService) insertOrder(ctx context.Context, p PreparedOrder, actor str
 	return out, err
 }
 
+// InsertPrepared saves a prepared order inside the caller's transaction (old `insertOrder(p.row, tx)` of Cari
+// pengganti); the caller announces it with AnnounceOrder after the commit.
+func (s *APIService) InsertPrepared(ctx context.Context, tx pgx.Tx, p PreparedOrder) (InsertedOrder, error) {
+	return InsertOrder(ctx, tx, p.Row)
+}
+
 // CreateOrder checks, saves and announces an order and returns the saved row (old createOrder).
 func (s *APIService) CreateOrder(ctx context.Context, in CreateOrderInput, actor string, opts ...CreateOrderOpts) (OrderDTO, error) {
 	p, err := s.PrepareOrder(ctx, in, actor, opts...)

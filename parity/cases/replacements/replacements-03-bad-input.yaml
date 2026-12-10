@@ -1,0 +1,46 @@
+# The zod issues of the three inputs, one field wrong per step (the first issue in key order is the answer).
+name: replacements-03-bad-input
+role: dispatcher
+steps:
+  - method: GET
+    path: /api/dispatch/replacements
+    expect_status: 400
+  - method: GET
+    path: /api/dispatch/replacements
+    query: { unitId: x }
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/replace
+    body: { brokenUnitId: DT-204 }
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/replace
+    body: { brokenUnitId: 5, replacementUnitId: x }
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/replace
+    body: { brokenUnitId: DT-204, replacementUnitId: dt-107 }
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/replace
+    body: []
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/replace
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/replace/return
+    body: {}
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/replace/return
+    body: { breakdownId: 1.5 }
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/replace/return
+    body: { breakdownId: 0 }
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/replace/return
+    body: { breakdownId: "1" }
+    expect_status: 400

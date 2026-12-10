@@ -1,0 +1,16 @@
+# safety has no `dispatch` access: 403 comes before the query or body is parsed (each input here is invalid).
+name: replacements-02-forbidden
+role: safety
+steps:
+  - method: GET
+    path: /api/dispatch/replacements
+    query: { unitId: bad }
+    expect_status: 403
+  - method: POST
+    path: /api/dispatch/replace
+    body: { brokenUnitId: 5 }
+    expect_status: 403
+  - method: POST
+    path: /api/dispatch/replace/return
+    body: { breakdownId: x }
+    expect_status: 403

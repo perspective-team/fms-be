@@ -1,0 +1,31 @@
+# DT-204 (F2) in breakdown 900261 (made here, other open breakdowns of DT-204 resolved): the candidates, DT-305 refused
+# (FMX cannot be loaded by EX-02), DT-107 assigned (DT-204 leaves F2, DT-107 gets assign_fleet; ops fleet_assigned, cmd:sim
+# assign_fleet null, the order announce, ui site_changed fleets), the second request 409 REPLACE_NO_FLEET, then the view
+# says replaced.
+name: replacements-10-truck
+role: dispatcher
+setup_sql:
+  - "UPDATE breakdown SET status = 'resolved', resolved_at = '2026-12-03T00:00:00Z' WHERE unit_id = 'DT-204' AND status <> 'resolved'"
+  - "INSERT INTO breakdown (id, unit_id, category_code, source, location_label, reported_at) OVERRIDING SYSTEM VALUE VALUES (900261, 'DT-204', 'B01', 'tablet', 'HR-01 KM 5,0', '2026-12-03T00:00:00Z') ON CONFLICT DO NOTHING"
+steps:
+  - method: GET
+    path: /api/dispatch/replacements
+    query: { unitId: DT-204 }
+    expect_status: 200
+  - method: POST
+    path: /api/dispatch/replace
+    body: { brokenUnitId: DT-204, replacementUnitId: DT-305 }
+    expect_status: 409
+  - method: POST
+    path: /api/dispatch/replace
+    body: { brokenUnitId: DT-204, replacementUnitId: DT-107 }
+    expect_status: 200
+  - method: POST
+    path: /api/dispatch/replace
+    body: { brokenUnitId: DT-204, replacementUnitId: DT-107 }
+    expect_status: 409
+  - method: GET
+    path: /api/dispatch/replacements
+    query: { unitId: DT-204 }
+    expect_status: 200
+tables: [fleet_assignment, dispatch_order, audit_log, breakdown]
