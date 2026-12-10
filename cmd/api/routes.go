@@ -62,8 +62,8 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	health.RegisterRoutes(api, health.NewHandler(d.pool.Ping, func(ctx context.Context) error { return d.rdb.Ping(ctx).Err() }))
 	live.RegisterRoutes(mux, live.NewHandler(d.store, d.hub, d.rdb)) // plain SSE handler, outside handle() like the old route
 	tablet.RegisterStream(mux, tablet.NewStreamHandler(d.pool, d.rdb, d.store, d.hub))
-	// shortcut: wire overlay.Service after C4b merge
-	siteMaps := sitemap.NewService(d.pool, d.rdb, d.cfg.SiteMapsDir, sitemap.NoOverlays{})
+	overlaySvc := overlay.NewService(d.pool, d.rdb)
+	siteMaps := sitemap.NewService(d.pool, d.rdb, d.cfg.SiteMapsDir, overlaySource{overlaySvc})
 	sitemap.RegisterTileRoute(api, sitemap.NewTileHandler(siteMaps, d.store)) // outside handle() like the old tile route
 
 	api.UseMiddleware(sitestate.Middleware(d.site))
@@ -104,7 +104,7 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	alert.RegisterRoutes(api, alert.NewHandler(alert.NewService(d.pool, d.rdb, breakdowns.ForAlerts())), d.store)
 	corrective.RegisterRoutes(api, corrective.NewHandler(corrective.NewService(d.pool, reportRepo), d.rdb), d.store)
 	road.RegisterSignRoutes(api, road.NewSignHandler(road.NewSignService(d.pool, d.rdb, d.roads)), d.store) // Task 22: signs and DXF import
-	overlay.RegisterRoutes(api, overlay.NewHandler(overlay.NewService(d.pool, d.rdb)), d.store)             // C4b: pit design overlays
+	overlay.RegisterRoutes(api, overlay.NewHandler(overlaySvc), d.store)                                    // C4b: pit design overlays
 
 	// Pengaturan, site profile (developer only), the map layer (open) and weather.
 	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc), auth.RequireAccess(d.store, access.KeySettings))
