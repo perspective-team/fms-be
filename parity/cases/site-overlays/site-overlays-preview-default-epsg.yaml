@@ -1,0 +1,9 @@
+# No epsg field: the default 52S moves the 50S design 12 degrees east, still Indonesia but outside the site, so the
+# preview answers 200 with outsideSite true and suggestedEpsg 32750.
+name: site-overlays-preview-default-epsg
+role: dispatcher
+method: POST
+path: /api/site/overlays/preview
+multipart:
+  file: overlay-design-sample.dxf
+expect_status: 200

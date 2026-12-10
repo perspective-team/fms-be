@@ -1,0 +1,23 @@
+# The safety role has no `site_editor` access. Every input would be a 400 (or a 404), so a 400 would show the input was
+# read before the access check.
+name: site-overlays-forbidden
+role: safety
+steps:
+  - { method: GET, path: /api/site/overlays, expect_status: 403 }
+  - method: POST
+    path: /api/site/overlays
+    body_file: json-broken.txt
+    headers: { Content-Type: application/json }
+    expect_status: 403
+  - { method: POST, path: /api/site/overlays/preview, expect_status: 403 }
+  - method: PATCH
+    path: /api/site/overlays/nope
+    body_file: json-broken.txt
+    headers: { Content-Type: application/json }
+    expect_status: 403
+  - { method: DELETE, path: /api/site/overlays/OV-9999, expect_status: 403 }
+  - method: DELETE
+    path: /api/site/overlays/nope
+    headers: { Cookie: fms_lang=en }
+    expect_status: 403
+tables: [site_overlay, audit_log]

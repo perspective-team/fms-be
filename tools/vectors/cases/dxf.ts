@@ -1,4 +1,5 @@
-// DXF reader of the road sign import (M:roads/dxf-import.ts): parseDxf and guessSignType.
+// DXF readers of M:roads/dxf-import.ts: parseDxf and guessSignType (road sign import), parseDxfDesign (pit design
+// overlay; parseDxfDesignCount only counts the result of the vertex limit cases, whose text is built from a spec).
 // The old file imports server-only, the app's tr() and AppError, which cannot load outside Next; its text is read
 // from <ref> with git show, those three imports are replaced by stubs, and the rest runs unchanged over the real
 // npm package dxf-parser 1.1.2 (resolved from the old repo's apps/web). A failure is recorded as { error: { status,
@@ -14,7 +15,12 @@ import { pathToFileURL } from 'node:url';
 import type { Ctx } from '../export.ts';
 
 type Parsed = { candidates: unknown[]; skipped: number };
-type Mod = { parseDxf: (t: string) => Parsed; guessSignType: (b: string) => string | null };
+type Design = { lines: unknown[]; points: unknown[] };
+type Mod = {
+  parseDxf: (t: string) => Parsed;
+  guessSignType: (b: string) => string | null;
+  parseDxfDesign: (t: string) => Design;
+};
 
 const SRC = 'apps/web/src/server/modules/roads/dxf-import.ts';
 
@@ -259,6 +265,139 @@ export async function build(ctx: Ctx): Promise<void> {
   // text and block names with non ASCII
   parse('gen unicode block and text', file(entities(insert('RAMBU_ÜBER', 1, 1) + text(2, 1, 'Awas — longsor \u{1F6A7}'))));
   parse('gen name with spaces and lower case', file(entities(insert(' rambu batas ', 1, 1))));
+
+  // parseDxfDesign (pit design overlay): dxf-design.test.ts, then generated shapes
+  const design = (label: string, t: string) =>
+    ctx.case('parseDxfDesign', `parseDxfDesign ${label}`, { text: t }, () => {
+      try {
+        return mod.parseDxfDesign(t);
+      } catch (e) {
+        const err = e as { status?: number; code?: string };
+        if (typeof err.status === 'number') return { error: { status: err.status, code: err.code } };
+        throw e;
+      }
+    });
+  design('test design-sample.dxf', show('e2e/fixtures/maps/design-sample.dxf'));
+  design(
+    'test polyline z differs',
+    [
+      '0\nSECTION\n2\nENTITIES',
+      '0\nPOLYLINE\n8\nA\n66\n1\n70\n8',
+      '0\nVERTEX\n8\nA\n10\n1\n20\n1\n30\n5',
+      '0\nVERTEX\n8\nA\n10\n2\n20\n2\n30\n6',
+      '0\nSEQEND\n8\nA',
+      '0\nENDSEC\n0\nEOF',
+    ].join('\n'),
+  );
+  design('test only text', '0\nSECTION\n2\nENTITIES\n0\nTEXT\n8\n0\n10\n1\n20\n1\n40\n2\n1\nhalo\n0\nENDSEC\n0\nEOF\n');
+  design('test not a dxf', 'ini bukan file dxf\nsama sekali');
+  const vtx = (x: number | string, y: number | string, z?: number | string, layer = 'P'): string =>
+    g(0, 'VERTEX') + g(8, layer) + g(10, x) + g(20, y) + (z === undefined ? '' : g(30, z));
+  const poly = (flags: number | string | null, vs: string, layer: string | null = 'P'): string =>
+    g(0, 'POLYLINE') + (layer === null ? '' : g(8, layer)) + g(66, 1) + xyz(10, 0, 0) +
+    (flags === null ? '' : g(70, flags)) + vs + g(0, 'SEQEND') + g(8, 'P');
+  design('gen polyline closed same z', file(entities(poly(1, vtx(1, 1, 5) + vtx(2, 2, 5) + vtx(3, 1, 5)))));
+  design('gen polyline 3d flag not closed', file(entities(poly(8, vtx(1, 1, 5) + vtx(2, 2, 5)))));
+  design('gen polyline flag 9', file(entities(poly(9, vtx(1, 1, 0) + vtx(2, 2, 0)))));
+  design('gen polyline flag text', file(entities(poly('abc', vtx(1, 1) + vtx(2, 2)))));
+  design('gen polyline flag odd huge', file(entities(poly('4294967297', vtx(1, 1) + vtx(2, 2)))));
+  design('gen polyline flag minus one', file(entities(poly(-1, vtx(1, 1) + vtx(2, 2)))));
+  design('gen polyline no flag', file(entities(poly(null, vtx(1, 1) + vtx(2, 2)))));
+  design('gen polyline no z', file(entities(poly(0, vtx(1, 1) + vtx(2, 2)))));
+  design('gen polyline one z missing', file(entities(poly(0, vtx(1, 1, 4) + vtx(2, 2)))));
+  design('gen polyline first z missing', file(entities(poly(0, vtx(1, 1) + vtx(2, 2, 4)))));
+  design('gen polyline z text', file(entities(poly(0, vtx(1, 1, 'abc') + vtx(2, 2, 'abc')))));
+  design('gen polyline z zero', file(entities(poly(0, vtx(1, 1, 0) + vtx(2, 2, '-0')))));
+  design('gen polyline vertex without y', file(entities(poly(0, g(0, 'VERTEX') + g(10, 5) + vtx(1, 1, 3) + vtx(2, 2, 3)))));
+  design('gen polyline one valid vertex', file(entities(point(0, 0) + poly(0, vtx(1, 1) + vtx('x', 2)))));
+  design('gen polyline no vertices', file(entities(point(0, 0) + poly(0, ''))));
+  design('gen polyline no layer', file(entities(poly(0, vtx(1, 1) + vtx(2, 2), null))));
+  design('gen polyline empty layer', file(entities(poly(0, vtx(1, 1) + vtx(2, 2), ''))));
+  design('gen polyline layer on vertices only', file(entities(poly(0, vtx(1, 1, 1, 'V') + vtx(2, 2, 1, 'V'), null))));
+  design('gen polyline vertex widths and bulge', file(entities(poly(0, vtx(1, 1, 2) + g(40, 1) + g(41, 1) + g(42, 0.5) + g(70, 32) + vtx(2, 2, 2)))));
+  design('gen polyline embedded object in vertex', file(entities(poly(0, vtx(1, 1) + g(101, 'Embedded Object') + g(10, 99) + vtx(2, 2)))));
+  design('gen polyline ends at EOF', `${g(0, 'SECTION')}${g(2, 'ENTITIES')}${g(0, 'POLYLINE')}${g(70, 0)}${vtx(1, 1)}${vtx(2, 2)}${g(0, 'EOF')}`);
+  design('gen polyline extrusion', file(entities(g(0, 'POLYLINE') + g(70, 1) + xyz(210, 0, 0, 1) + vtx(1, 1) + vtx(2, 2) + g(0, 'SEQEND'))));
+  design('gen polyline broken extrusion', file(entities(g(0, 'POLYLINE') + g(210, 0) + g(70, 1) + vtx(1, 1) + vtx(2, 2) + g(0, 'SEQEND'))));
+  design('gen stray vertex and seqend', file(entities(vtx(1, 1) + g(0, 'SEQEND') + point(3, 3))));
+  const lw = (head: string, verts: string, tail = ''): string => g(0, 'LWPOLYLINE') + g(8, 'L') + head + verts + tail;
+  const v2 = (x: number | string, y: number | string): string => g(10, x) + g(20, y);
+  design('gen lwpolyline elevation closed', file(entities(lw(g(90, 3) + g(70, 1) + g(38, 270), v2(1, 1) + v2(2, 2) + v2(3, 1)))));
+  design('gen lwpolyline no elevation', file(entities(lw(g(90, 2), v2(1, 1) + v2(2, 2)))));
+  design('gen lwpolyline elevation text', file(entities(lw(g(90, 2) + g(38, 'abc'), v2(1, 1) + v2(2, 2)))));
+  design('gen lwpolyline flag 128', file(entities(lw(g(90, 2) + g(70, 128), v2(1, 1) + v2(2, 2)))));
+  design('gen lwpolyline flag 129', file(entities(lw(g(90, 2) + g(70, 129), v2(1, 1) + v2(2, 2)))));
+  design('gen lwpolyline count above vertices', file(entities(lw(g(90, 5), v2(1, 1) + v2(2, 2) + v2(3, 3)))));
+  design('gen lwpolyline count below vertices', file(entities(lw(g(90, 2), v2(1, 1) + v2(2, 2) + v2(3, 3)))));
+  design('gen lwpolyline count below vertices by 2', file(entities(lw(g(90, 2), v2(1, 1) + v2(2, 2) + v2(3, 3) + v2(4, 4) + v2(5, 5)))));
+  design('gen lwpolyline widths', file(entities(lw(g(90, 2) + g(43, 0.5), v2(1, 1) + g(40, 1) + g(41, 2) + g(42, 0.3) + v2(2, 2)))));
+  design('gen lwpolyline vertex z', file(entities(lw(g(90, 2), v2(1, 1) + g(30, 9) + v2(2, 2) + g(30, 9)))));
+  design('gen lwpolyline extrusion after', file(entities(lw(g(90, 2), v2(1, 1) + v2(2, 2), g(210, 0) + g(220, 0) + g(230, 1)))));
+  design('gen lwpolyline layer after', file(entities(g(0, 'LWPOLYLINE') + g(90, 2) + v2(1, 1) + v2(2, 2) + g(8, 'LATE'))));
+  design('gen lwpolyline no count', file(entities(lw('', v2(1, 1) + v2(2, 2)))));
+  design('gen lwpolyline zero count', file(entities(lw(g(90, 0), v2(1, 1) + v2(2, 2)))));
+  design('gen lwpolyline one vertex', file(entities(point(0, 0) + lw(g(90, 1), v2(1, 1)))));
+  design('gen lwpolyline vertex without y', file(entities(lw(g(90, 3), g(10, 7) + v2(1, 1) + v2(2, 2)))));
+  design('gen lwpolyline y before x', file(entities(lw(g(90, 2), g(20, 7) + v2(1, 1) + v2(2, 2)))));
+  const ln = (body: string): string => g(0, 'LINE') + g(8, 'A') + body;
+  design('gen line 3d', file(entities(ln(xyz(10, 1, 1, 5) + xyz(11, 2, 2, 5)))));
+  design('gen line 2d', file(entities(ln(v2(1, 1) + g(11, 2) + g(21, 2)))));
+  design('gen line end before start', file(entities(ln(xyz(11, 2, 2) + xyz(10, 1, 1)))));
+  design('gen line two ends', file(entities(ln(xyz(10, 1, 1) + xyz(11, 2, 2) + xyz(11, 3, 3)))));
+  design('gen line two starts', file(entities(ln(xyz(10, 1, 1) + xyz(10, 0, 0) + xyz(11, 2, 2)))));
+  design('gen line start only', file(entities(point(0, 0) + ln(xyz(10, 1, 1)))));
+  design('gen line broken point', file(entities(point(0, 0) + ln(g(10, 1) + g(40, 2)))));
+  design('gen line extrusion and subclass', file(entities(ln(g(100, 'AcDbLine') + xyz(10, 1, 1) + xyz(11, 2, 2) + xyz(210, 0, 0, 1)))));
+  design('gen line coordinate text', file(entities(point(0, 0) + ln(xyz(10, 'a', 1) + xyz(11, 2, 2)))));
+  design('gen point 3d', file(entities(g(0, 'POINT') + g(8, 'S') + xyz(10, 1, 2, 3.5))));
+  design('gen point 2d', file(entities(g(0, 'POINT') + v2(1, 2))));
+  design('gen point z text', file(entities(g(0, 'POINT') + xyz(10, 1, 2, 'abc'))));
+  design('gen point x text only', file(entities(g(0, 'POINT') + xyz(10, 'abc', 2))));
+  design('gen point infinity', file(entities(g(0, 'POINT') + xyz(10, 'Infinity', 2) + point(1, 1))));
+  design('gen point z infinity', file(entities(g(0, 'POINT') + xyz(10, 1, 2, '-Infinity'))));
+  design('gen point thickness extrusion', file(entities(g(0, 'POINT') + g(39, 2) + xyz(10, 1, 2, 3) + xyz(210, 0, 0, 1))));
+  design('gen point without position', file(entities(g(0, 'POINT') + g(8, 'S') + point(1, 1))));
+  design('gen point embedded object', file(entities(g(0, 'POINT') + g(101, 'Embedded Object') + g(10, 5) + point(1, 2))));
+  design('gen other entities ignored', file(entities(insert('A', 1, 1) + text(1, 1, 'x') + circle() + point(5, 5) + g(0, 'HATCH') + g(8, 'H'))));
+  design('gen broken circle', file(entities(point(0, 0) + g(0, 'CIRCLE') + g(10, 1) + g(30, 2))));
+  design('gen only inserts', file(entities(insert('A', 1, 1))));
+  design('gen sections around', file(section('HEADER', g(9, '$ACADVER') + g(1, 'AC1027')), entities(point(1, 1)), section('OBJECTS', g(0, 'DICTIONARY'))));
+  design('gen ENTITIES twice', file(entities(point(1, 1)), entities(ln(xyz(10, 1, 1) + xyz(11, 2, 2)))));
+  design('gen CRLF', file(entities(poly(1, vtx(1, 1, 2) + vtx(2, 2, 2)) + point(3, 3))).replaceAll('\n', '\r\n'));
+  design('gen BOM first', `﻿${file(entities(point(1, 1)))}`);
+  design('gen empty file', '');
+  design('gen no ENTITIES', file(section('HEADER', g(9, '$ACADVER') + g(1, 'AC1027'))));
+  design('gen numbers', file(entities(point(' 1.5e2 ', '+7') + point('.5', '5.') + point(123456789012345680000, 1e-7) + point('12abc', '-0'))));
+  design('gen mixed order', file(entities(point(9, 9) + ln(xyz(10, 1, 1) + xyz(11, 2, 2)) + lw(g(90, 2) + g(38, 1), v2(1, 1) + v2(2, 2)) + poly(1, vtx(1, 1, 3) + vtx(2, 2, 3)))));
+
+  // vertex limit: the text is built from a spec (the files are megabytes); the result is only counted
+  const pts = (n: number, from = 0): string =>
+    Array.from({ length: n }, (_, i) => `0\nPOINT\n10\n${from + i}\n20\n0\n`).join('');
+  const lwN = (n: number): string => `0\nLWPOLYLINE\n90\n${n}\n${Array.from({ length: n }, (_, i) => `10\n${i}\n20\n1\n`).join('')}`;
+  const nan = (n: number): string => Array.from({ length: n }, () => '0\nPOINT\n10\nx\n20\n0\n').join('');
+  const builders: Record<string, (n: number) => string> = {
+    points: (n) => pts(n),
+    lwpolyline: (n) => lwN(n),
+    'points-and-nan': (n) => pts(n) + nan(5),
+    'closed-lw-and-points': (n) => `0\nLWPOLYLINE\n90\n3\n70\n1\n10\n0\n20\n0\n10\n1\n20\n0\n10\n1\n20\n1\n${pts(n)}`,
+  };
+  const count = (kind: string, n: number) =>
+    ctx.case('parseDxfDesignCount', `parseDxfDesignCount ${kind} ${n}`, { kind, n }, () => {
+      const t = `0\nSECTION\n2\nENTITIES\n${builders[kind]?.(n)}0\nENDSEC\n0\nEOF\n`;
+      try {
+        const r = mod.parseDxfDesign(t);
+        return { lines: r.lines.length, points: r.points.length };
+      } catch (e) {
+        return { error: { code: (e as { code?: string }).code } };
+      }
+    });
+  count('points', 100_000);
+  count('points', 100_001);
+  count('lwpolyline', 100_000);
+  count('lwpolyline', 100_001);
+  count('points-and-nan', 100_000);
+  count('closed-lw-and-points', 99_997);
+  count('closed-lw-and-points', 99_998);
 
   // guessSignType over block names
   for (const b of [

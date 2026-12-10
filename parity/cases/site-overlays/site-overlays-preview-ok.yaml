@@ -1,0 +1,10 @@
+# design-sample.dxf of the old e2e fixtures (benches, a ramp, spot heights) drawn in UTM 50S: inside the site, the
+# features through ST_Transform, layers sorted, nothing written.
+name: site-overlays-preview-ok
+role: dispatcher
+method: POST
+path: /api/site/overlays/preview
+headers: { Content-Type: "multipart/form-data; boundary=parityb" }
+body_file: overlay-form-epsg-32750.multipart
+expect_status: 200
+tables: [site_overlay, audit_log]

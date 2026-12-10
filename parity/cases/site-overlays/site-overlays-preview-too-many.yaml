@@ -1,0 +1,8 @@
+# One LWPOLYLINE of 100001 vertices (about 1 MB, under the 20 MB limit): DXF_TOO_MANY before any transform.
+name: site-overlays-preview-too-many
+role: dispatcher
+method: POST
+path: /api/site/overlays/preview
+multipart:
+  file: overlay-too-many.dxf
+expect_status: 400

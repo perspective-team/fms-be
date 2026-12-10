@@ -5489,6 +5489,300 @@
         ],
         "type": "object"
       },
+      "OverlayDataDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/OverlayFeatureDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "enum": [
+              "FeatureCollection"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "features"
+        ],
+        "type": "object"
+      },
+      "OverlayElevDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "elev": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "elev"
+        ],
+        "type": "object"
+      },
+      "OverlayFeatureDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/OverlayGeometryDTO"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/OverlayElevDTO"
+          },
+          "type": {
+            "enum": [
+              "Feature"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "properties",
+          "geometry"
+        ],
+        "type": "object"
+      },
+      "OverlayGeometryDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "coordinates": {},
+          "type": {
+            "enum": [
+              "LineString",
+              "Point"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "type": "object"
+      },
+      "OverlayIDDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "OverlayIDOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OverlayIDDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "OverlayListOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OverlayRowDTO"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "OverlayPreviewDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "bounds": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/OverlayDataDTO"
+          },
+          "elevMax": {
+            "format": "double",
+            "type": "number"
+          },
+          "elevMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "epsg": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "layers": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "lineCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "outsideSite": {
+            "type": "boolean"
+          },
+          "pointCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "suggestedEpsg": {
+            "description": "Another UTM zone that puts the design inside the site, set only when outsideSite.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "epsg",
+          "lineCount",
+          "pointCount",
+          "elevMin",
+          "elevMax",
+          "bounds",
+          "layers",
+          "outsideSite",
+          "suggestedEpsg",
+          "data"
+        ],
+        "type": "object"
+      },
+      "OverlayPreviewOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OverlayPreviewDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "OverlayRowDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "bounds": {
+            "description": "[west, south, east, north]",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "elevMax": {
+            "format": "double",
+            "type": "number"
+          },
+          "elevMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "epsg": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "lineCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pointCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sourceName",
+          "epsg",
+          "lineCount",
+          "pointCount",
+          "elevMin",
+          "elevMax",
+          "bounds",
+          "isVisible",
+          "createdBy",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "OverlayRowOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OverlayRowDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "OverspeedPatchBody": {
         "additionalProperties": true,
         "properties": {
@@ -18551,6 +18845,327 @@
         "summary": "Rebuild the destination box of a work area from the road that enters it",
         "tags": [
           "geofences"
+        ]
+      }
+    },
+    "/api/site/overlays": {
+      "get": {
+        "operationId": "site-overlays-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverlayListOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List the pit design overlays (without features)",
+        "tags": [
+          "site-editor"
+        ]
+      },
+      "post": {
+        "description": "JSON body { name (1 to 80), epsg (32650..32653, 32750..32753, default 32752), fileName (1 to 255), data (the preview's FeatureCollection of LineString and Point features, properties { elev }) }. The vertex count (100000) and the Indonesia box are checked again.",
+        "operationId": "site-overlays-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverlayRowOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Save a previewed pit design",
+        "tags": [
+          "site-editor"
+        ]
+      }
+    },
+    "/api/site/overlays/preview": {
+      "post": {
+        "description": "Multipart body with the field file (a text DXF up to 20 MB) and epsg (default 32752). OUT_OF_REGION carries suggestedEpsg (a zone that puts the design inside the site, or null).",
+        "operationId": "site-overlays-preview",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverlayPreviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Preview a pit design DXF (writes nothing)",
+        "tags": [
+          "site-editor"
+        ]
+      }
+    },
+    "/api/site/overlays/{id}": {
+      "delete": {
+        "operationId": "site-overlays-delete",
+        "parameters": [
+          {
+            "description": "Overlay id, OV- and at least four digits.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Overlay id, OV- and at least four digits.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverlayIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a pit design overlay for good",
+        "tags": [
+          "site-editor"
+        ]
+      },
+      "patch": {
+        "description": "JSON body { isVisible: boolean }.",
+        "operationId": "site-overlays-update",
+        "parameters": [
+          {
+            "description": "Overlay id, OV- and at least four digits.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Overlay id, OV- and at least four digits.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverlayIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Show or hide a pit design overlay",
+        "tags": [
+          "site-editor"
         ]
       }
     },

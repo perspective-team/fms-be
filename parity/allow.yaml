@@ -81,3 +81,12 @@
   json_path: $.data.features[*].properties.updatedAt
   rule: iso-time
   reason: now() of each database when the seed wrote the row, never equal between two databases
+# C4b
+- case_glob: site-overlays-lifecycle-a-create
+  json_path: $.data.createdAt
+  rule: iso-time
+  reason: now() of each database when the design is saved, never equal between two calls
+- case_glob: site-overlays-lifecycle-b
+  json_path: $.data[*].createdAt
+  rule: iso-time
+  reason: the same saved time, listed back

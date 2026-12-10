@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "source": "perspective-fms dev@09a6923422758bbda8b7e15cc9343d47e8c354ec",
     "node": "v24.23.0",
     "icu": "79.1"
   },
@@ -5548,6 +5548,1981 @@
           }
         ],
         "skipped": 0
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign test design-sample.dxf",
+      "in": {
+        "text": "999\nContoh desain pit Site Bukit Arang, UTM 50S (EPSG:32750), dibuat scripts/make-design-dxf.ts\n0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1015\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nBENCH_300\n66\n1\n10\n0.000\n20\n0.000\n30\n0.000\n70\n9\n0\nVERTEX\n8\nBENCH_300\n10\n483190.386\n20\n9931622.089\n30\n300.000\n70\n32\n0\nVERTEX\n8\nBENCH_300\n10\n483350.322\n20\n9931622.094\n30\n300.000\n70\n32\n0\nVERTEX\n8\nBENCH_300\n10\n483350.317\n20\n9931782.031\n30\n300.000\n70\n32\n0\nVERTEX\n8\nBENCH_300\n10\n483190.382\n20\n9931782.027\n30\n300.000\n70\n32\n0\nVERTEX\n8\nBENCH_300\n10\n483180.388\n20\n9931702.058\n30\n300.000\n70\n32\n0\nSEQEND\n8\nBENCH_300\n0\nPOLYLINE\n8\nBENCH_290\n66\n1\n10\n0.000\n20\n0.000\n30\n0.000\n70\n9\n0\nVERTEX\n8\nBENCH_290\n10\n483210.377\n20\n9931642.082\n30\n290.000\n70\n32\n0\nVERTEX\n8\nBENCH_290\n10\n483330.329\n20\n9931642.086\n30\n290.000\n70\n32\n0\nVERTEX\n8\nBENCH_290\n10\n483330.326\n20\n9931762.038\n30\n290.000\n70\n32\n0\nVERTEX\n8\nBENCH_290\n10\n483210.374\n20\n9931762.035\n30\n290.000\n70\n32\n0\nVERTEX\n8\nBENCH_290\n10\n483200.380\n20\n9931702.058\n30\n290.000\n70\n32\n0\nSEQEND\n8\nBENCH_290\n0\nPOLYLINE\n8\nBENCH_280\n66\n1\n10\n0.000\n20\n0.000\n30\n0.000\n70\n9\n0\nVERTEX\n8\nBENCH_280\n10\n483230.369\n20\n9931662.075\n30\n280.000\n70\n32\n0\nVERTEX\n8\nBENCH_280\n10\n483310.337\n20\n9931662.077\n30\n280.000\n70\n32\n0\nVERTEX\n8\nBENCH_280\n10\n483310.335\n20\n9931742.046\n30\n280.000\n70\n32\n0\nVERTEX\n8\nBENCH_280\n10\n483230.367\n20\n9931742.043\n30\n280.000\n70\n32\n0\nVERTEX\n8\nBENCH_280\n10\n483220.372\n20\n9931702.059\n30\n280.000\n70\n32\n0\nSEQEND\n8\nBENCH_280\n0\nLWPOLYLINE\n8\nFLOOR_270\n90\n5\n70\n1\n38\n270.000\n10\n483245.362\n20\n9931677.069\n10\n483295.342\n20\n9931677.071\n10\n483295.341\n20\n9931727.051\n10\n483245.361\n20\n9931727.050\n10\n483235.366\n20\n9931702.059\n0\nLWPOLYLINE\n8\nFLOOR_260\n90\n5\n70\n1\n38\n260.000\n10\n483260.356\n20\n9931692.064\n10\n483280.348\n20\n9931692.065\n10\n483280.347\n20\n9931712.057\n10\n483260.355\n20\n9931712.056\n10\n483250.360\n20\n9931702.060\n0\nLINE\n8\nACCESS\n10\n483190.384\n20\n9931702.058\n30\n0.000\n11\n483350.320\n21\n9931702.063\n31\n0.000\n0\nPOINT\n8\nSURVEY\n10\n483270.352\n20\n9931702.060\n30\n305.200\n0\nPOINT\n8\nSURVEY\n10\n483290.343\n20\n9931712.057\n30\n301.500\n0\nPOINT\n8\nSURVEY\n10\n483250.360\n20\n9931692.064\n30\n295.750\n0\nPOINT\n8\nSURVEY\n10\n483230.367\n20\n9931722.051\n30\n288.400\n0\nPOINT\n8\nSURVEY\n10\n483310.336\n20\n9931682.069\n30\n275.000\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "BENCH_300",
+            "coords": [
+              [
+                483190.386,
+                9931622.089
+              ],
+              [
+                483350.322,
+                9931622.094
+              ],
+              [
+                483350.317,
+                9931782.031
+              ],
+              [
+                483190.382,
+                9931782.027
+              ],
+              [
+                483180.388,
+                9931702.058
+              ]
+            ],
+            "elev": 300,
+            "closed": true
+          },
+          {
+            "layer": "BENCH_290",
+            "coords": [
+              [
+                483210.377,
+                9931642.082
+              ],
+              [
+                483330.329,
+                9931642.086
+              ],
+              [
+                483330.326,
+                9931762.038
+              ],
+              [
+                483210.374,
+                9931762.035
+              ],
+              [
+                483200.38,
+                9931702.058
+              ]
+            ],
+            "elev": 290,
+            "closed": true
+          },
+          {
+            "layer": "BENCH_280",
+            "coords": [
+              [
+                483230.369,
+                9931662.075
+              ],
+              [
+                483310.337,
+                9931662.077
+              ],
+              [
+                483310.335,
+                9931742.046
+              ],
+              [
+                483230.367,
+                9931742.043
+              ],
+              [
+                483220.372,
+                9931702.059
+              ]
+            ],
+            "elev": 280,
+            "closed": true
+          },
+          {
+            "layer": "FLOOR_270",
+            "coords": [
+              [
+                483245.362,
+                9931677.069
+              ],
+              [
+                483295.342,
+                9931677.071
+              ],
+              [
+                483295.341,
+                9931727.051
+              ],
+              [
+                483245.361,
+                9931727.05
+              ],
+              [
+                483235.366,
+                9931702.059
+              ]
+            ],
+            "elev": 270,
+            "closed": true
+          },
+          {
+            "layer": "FLOOR_260",
+            "coords": [
+              [
+                483260.356,
+                9931692.064
+              ],
+              [
+                483280.348,
+                9931692.065
+              ],
+              [
+                483280.347,
+                9931712.057
+              ],
+              [
+                483260.355,
+                9931712.056
+              ],
+              [
+                483250.36,
+                9931702.06
+              ]
+            ],
+            "elev": 260,
+            "closed": true
+          },
+          {
+            "layer": "ACCESS",
+            "coords": [
+              [
+                483190.384,
+                9931702.058
+              ],
+              [
+                483350.32,
+                9931702.063
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": [
+          {
+            "layer": "SURVEY",
+            "x": 483270.352,
+            "y": 9931702.06,
+            "elev": 305.2
+          },
+          {
+            "layer": "SURVEY",
+            "x": 483290.343,
+            "y": 9931712.057,
+            "elev": 301.5
+          },
+          {
+            "layer": "SURVEY",
+            "x": 483250.36,
+            "y": 9931692.064,
+            "elev": 295.75
+          },
+          {
+            "layer": "SURVEY",
+            "x": 483230.367,
+            "y": 9931722.051,
+            "elev": 288.4
+          },
+          {
+            "layer": "SURVEY",
+            "x": 483310.336,
+            "y": 9931682.069,
+            "elev": 275
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign test polyline z differs",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nA\n66\n1\n70\n8\n0\nVERTEX\n8\nA\n10\n1\n20\n1\n30\n5\n0\nVERTEX\n8\nA\n10\n2\n20\n2\n30\n6\n0\nSEQEND\n8\nA\n0\nENDSEC\n0\nEOF"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "A",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign test only text",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nTEXT\n8\n0\n10\n1\n20\n1\n40\n2\n1\nhalo\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_EMPTY"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign test not a dxf",
+      "in": {
+        "text": "ini bukan file dxf\nsama sekali"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_INVALID"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline closed same z",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n1\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n30\n5\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n30\n5\n0\nVERTEX\n8\nP\n10\n3\n20\n1\n30\n5\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "elev": 5,
+            "closed": true
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline 3d flag not closed",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n8\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n30\n5\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n30\n5\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": 5,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline flag 9",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n9\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n30\n0\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n30\n0\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": 0,
+            "closed": true
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline flag text",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\nabc\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline flag odd huge",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n4294967297\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": true
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline flag minus one",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n-1\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": true
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline no flag",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline no z",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline one z missing",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n30\n4\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline first z missing",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n30\n4\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline z text",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n30\nabc\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n30\nabc\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline z zero",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n30\n0\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n30\n-0\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": 0,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline vertex without y",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nVERTEX\n10\n5\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n30\n3\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n30\n3\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": 3,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline one valid vertex",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nSTA\n10\n0\n20\n0\n30\n0\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nVERTEX\n8\nP\n10\nx\n20\n2\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 0,
+            "y": 0,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline no vertices",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nSTA\n10\n0\n20\n0\n30\n0\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 0,
+            "y": 0,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline no layer",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "0",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline empty layer",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\n\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline layer on vertices only",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nVERTEX\n8\nV\n10\n1\n20\n1\n30\n1\n0\nVERTEX\n8\nV\n10\n2\n20\n2\n30\n1\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "0",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": 1,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline vertex widths and bulge",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n30\n2\n40\n1\n41\n1\n42\n0.5\n70\n32\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n30\n2\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": 2,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline embedded object in vertex",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n0\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n101\nEmbedded Object\n10\n99\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline ends at EOF",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n70\n0\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n0\nEOF\n"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_INVALID"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline extrusion",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n70\n1\n210\n0\n220\n0\n230\n1\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n0\nSEQEND\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "0",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": true
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen polyline broken extrusion",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n210\n0\n70\n1\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n0\nSEQEND\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_INVALID"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen stray vertex and seqend",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n0\nSEQEND\n0\nPOINT\n8\nSTA\n10\n3\n20\n3\n30\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 3,
+            "y": 3,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline elevation closed",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n3\n70\n1\n38\n270\n10\n1\n20\n1\n10\n2\n20\n2\n10\n3\n20\n1\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "L",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "elev": 270,
+            "closed": true
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline no elevation",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n2\n10\n1\n20\n1\n10\n2\n20\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "L",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline elevation text",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n2\n38\nabc\n10\n1\n20\n1\n10\n2\n20\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "L",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline flag 128",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n2\n70\n128\n10\n1\n20\n1\n10\n2\n20\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "L",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline flag 129",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n2\n70\n129\n10\n1\n20\n1\n10\n2\n20\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "L",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": true
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline count above vertices",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n5\n10\n1\n20\n1\n10\n2\n20\n2\n10\n3\n20\n3\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "L",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                3
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline count below vertices",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n2\n10\n1\n20\n1\n10\n2\n20\n2\n10\n3\n20\n3\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_EMPTY"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline count below vertices by 2",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n2\n10\n1\n20\n1\n10\n2\n20\n2\n10\n3\n20\n3\n10\n4\n20\n4\n10\n5\n20\n5\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_EMPTY"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline widths",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n2\n43\n0.5\n10\n1\n20\n1\n40\n1\n41\n2\n42\n0.3\n10\n2\n20\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "L",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline vertex z",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n2\n10\n1\n20\n1\n30\n9\n10\n2\n20\n2\n30\n9\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "L",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline extrusion after",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n2\n10\n1\n20\n1\n10\n2\n20\n2\n210\n0\n220\n0\n230\n1\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "L",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline layer after",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n90\n2\n10\n1\n20\n1\n10\n2\n20\n2\n8\nLATE\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "LATE",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline no count",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n10\n1\n20\n1\n10\n2\n20\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_INVALID"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline zero count",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n0\n10\n1\n20\n1\n10\n2\n20\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_INVALID"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline one vertex",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nSTA\n10\n0\n20\n0\n30\n0\n0\nLWPOLYLINE\n8\nL\n90\n1\n10\n1\n20\n1\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 0,
+            "y": 0,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline vertex without y",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n3\n10\n7\n10\n1\n20\n1\n10\n2\n20\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "L",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen lwpolyline y before x",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nL\n90\n2\n20\n7\n10\n1\n20\n1\n10\n2\n20\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "L",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen line 3d",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nA\n10\n1\n20\n1\n30\n5\n11\n2\n21\n2\n31\n5\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "A",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen line 2d",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nA\n10\n1\n20\n1\n11\n2\n21\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "A",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen line end before start",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nA\n11\n2\n21\n2\n31\n0\n10\n1\n20\n1\n30\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "A",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen line two ends",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nA\n10\n1\n20\n1\n30\n0\n11\n2\n21\n2\n31\n0\n11\n3\n21\n3\n31\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "A",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                3
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen line two starts",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nA\n10\n1\n20\n1\n30\n0\n10\n0\n20\n0\n30\n0\n11\n2\n21\n2\n31\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "A",
+            "coords": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen line start only",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nSTA\n10\n0\n20\n0\n30\n0\n0\nLINE\n8\nA\n10\n1\n20\n1\n30\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 0,
+            "y": 0,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen line broken point",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nSTA\n10\n0\n20\n0\n30\n0\n0\nLINE\n8\nA\n10\n1\n40\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_INVALID"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen line extrusion and subclass",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nA\n100\nAcDbLine\n10\n1\n20\n1\n30\n0\n11\n2\n21\n2\n31\n0\n210\n0\n220\n0\n230\n1\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "A",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen line coordinate text",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nSTA\n10\n0\n20\n0\n30\n0\n0\nLINE\n8\nA\n10\na\n20\n1\n30\n0\n11\n2\n21\n2\n31\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 0,
+            "y": 0,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen point 3d",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nS\n10\n1\n20\n2\n30\n3.5\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "S",
+            "x": 1,
+            "y": 2,
+            "elev": 3.5
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen point 2d",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n10\n1\n20\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "0",
+            "x": 1,
+            "y": 2,
+            "elev": null
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen point z text",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n10\n1\n20\n2\n30\nabc\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "0",
+            "x": 1,
+            "y": 2,
+            "elev": null
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen point x text only",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n10\nabc\n20\n2\n30\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_EMPTY"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen point infinity",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n10\nInfinity\n20\n2\n30\n0\n0\nPOINT\n8\nSTA\n10\n1\n20\n1\n30\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 1,
+            "y": 1,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen point z infinity",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n10\n1\n20\n2\n30\n-Infinity\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "0",
+            "x": 1,
+            "y": 2,
+            "elev": null
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen point thickness extrusion",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n39\n2\n10\n1\n20\n2\n30\n3\n210\n0\n220\n0\n230\n1\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "0",
+            "x": 1,
+            "y": 2,
+            "elev": 3
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen point without position",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nS\n0\nPOINT\n8\nSTA\n10\n1\n20\n1\n30\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 1,
+            "y": 1,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen point embedded object",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n101\nEmbedded Object\n10\n5\n0\nPOINT\n8\nSTA\n10\n1\n20\n2\n30\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 1,
+            "y": 2,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen other entities ignored",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nINSERT\n8\nRAMBU\n2\nA\n10\n1\n20\n1\n30\n0\n0\nTEXT\n8\nT\n10\n1\n20\n1\n30\n0\n40\n2.5\n1\nx\n0\nCIRCLE\n8\nC\n10\n1\n20\n1\n30\n0\n40\n3\n0\nPOINT\n8\nSTA\n10\n5\n20\n5\n30\n0\n0\nHATCH\n8\nH\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 5,
+            "y": 5,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen broken circle",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nSTA\n10\n0\n20\n0\n30\n0\n0\nCIRCLE\n10\n1\n30\n2\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_INVALID"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen only inserts",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nINSERT\n8\nRAMBU\n2\nA\n10\n1\n20\n1\n30\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_EMPTY"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen sections around",
+      "in": {
+        "text": "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1027\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nSTA\n10\n1\n20\n1\n30\n0\n0\nENDSEC\n0\nSECTION\n2\nOBJECTS\n0\nDICTIONARY\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 1,
+            "y": 1,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen ENTITIES twice",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nSTA\n10\n1\n20\n1\n30\n0\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nA\n10\n1\n20\n1\n30\n0\n11\n2\n21\n2\n31\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "A",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen CRLF",
+      "in": {
+        "text": "0\r\nSECTION\r\n2\r\nENTITIES\r\n0\r\nPOLYLINE\r\n8\r\nP\r\n66\r\n1\r\n10\r\n0\r\n20\r\n0\r\n30\r\n0\r\n70\r\n1\r\n0\r\nVERTEX\r\n8\r\nP\r\n10\r\n1\r\n20\r\n1\r\n30\r\n2\r\n0\r\nVERTEX\r\n8\r\nP\r\n10\r\n2\r\n20\r\n2\r\n30\r\n2\r\n0\r\nSEQEND\r\n8\r\nP\r\n0\r\nPOINT\r\n8\r\nSTA\r\n10\r\n3\r\n20\r\n3\r\n30\r\n0\r\n0\r\nENDSEC\r\n0\r\nEOF\r\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": 2,
+            "closed": true
+          }
+        ],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 3,
+            "y": 3,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen BOM first",
+      "in": {
+        "text": "﻿0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nSTA\n10\n1\n20\n1\n30\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 1,
+            "y": 1,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen empty file",
+      "in": {
+        "text": ""
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_INVALID"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen no ENTITIES",
+      "in": {
+        "text": "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1027\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "error": {
+          "status": 400,
+          "code": "DXF_INVALID"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen numbers",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nSTA\n10\n 1.5e2 \n20\n+7\n30\n0\n0\nPOINT\n8\nSTA\n10\n.5\n20\n5.\n30\n0\n0\nPOINT\n8\nSTA\n10\n123456789012345680000\n20\n1e-7\n30\n0\n0\nPOINT\n8\nSTA\n10\n12abc\n20\n-0\n30\n0\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 150,
+            "y": 7,
+            "elev": 0
+          },
+          {
+            "layer": "STA",
+            "x": 0.5,
+            "y": 5,
+            "elev": 0
+          },
+          {
+            "layer": "STA",
+            "x": 123456789012345680000,
+            "y": 1e-7,
+            "elev": 0
+          },
+          {
+            "layer": "STA",
+            "x": 12,
+            "y": "-0",
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesign",
+      "name": "parseDxfDesign gen mixed order",
+      "in": {
+        "text": "0\nSECTION\n2\nENTITIES\n0\nPOINT\n8\nSTA\n10\n9\n20\n9\n30\n0\n0\nLINE\n8\nA\n10\n1\n20\n1\n30\n0\n11\n2\n21\n2\n31\n0\n0\nLWPOLYLINE\n8\nL\n90\n2\n38\n1\n10\n1\n20\n1\n10\n2\n20\n2\n0\nPOLYLINE\n8\nP\n66\n1\n10\n0\n20\n0\n30\n0\n70\n1\n0\nVERTEX\n8\nP\n10\n1\n20\n1\n30\n3\n0\nVERTEX\n8\nP\n10\n2\n20\n2\n30\n3\n0\nSEQEND\n8\nP\n0\nENDSEC\n0\nEOF\n"
+      },
+      "out": {
+        "lines": [
+          {
+            "layer": "A",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": null,
+            "closed": false
+          },
+          {
+            "layer": "L",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": 1,
+            "closed": false
+          },
+          {
+            "layer": "P",
+            "coords": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "elev": 3,
+            "closed": true
+          }
+        ],
+        "points": [
+          {
+            "layer": "STA",
+            "x": 9,
+            "y": 9,
+            "elev": 0
+          }
+        ]
+      }
+    },
+    {
+      "fn": "parseDxfDesignCount",
+      "name": "parseDxfDesignCount points 100000",
+      "in": {
+        "kind": "points",
+        "n": 100000
+      },
+      "out": {
+        "lines": 0,
+        "points": 100000
+      }
+    },
+    {
+      "fn": "parseDxfDesignCount",
+      "name": "parseDxfDesignCount points 100001",
+      "in": {
+        "kind": "points",
+        "n": 100001
+      },
+      "out": {
+        "error": {
+          "code": "DXF_TOO_MANY"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesignCount",
+      "name": "parseDxfDesignCount lwpolyline 100000",
+      "in": {
+        "kind": "lwpolyline",
+        "n": 100000
+      },
+      "out": {
+        "lines": 1,
+        "points": 0
+      }
+    },
+    {
+      "fn": "parseDxfDesignCount",
+      "name": "parseDxfDesignCount lwpolyline 100001",
+      "in": {
+        "kind": "lwpolyline",
+        "n": 100001
+      },
+      "out": {
+        "error": {
+          "code": "DXF_TOO_MANY"
+        }
+      }
+    },
+    {
+      "fn": "parseDxfDesignCount",
+      "name": "parseDxfDesignCount points-and-nan 100000",
+      "in": {
+        "kind": "points-and-nan",
+        "n": 100000
+      },
+      "out": {
+        "lines": 0,
+        "points": 100000
+      }
+    },
+    {
+      "fn": "parseDxfDesignCount",
+      "name": "parseDxfDesignCount closed-lw-and-points 99997",
+      "in": {
+        "kind": "closed-lw-and-points",
+        "n": 99997
+      },
+      "out": {
+        "lines": 1,
+        "points": 99997
+      }
+    },
+    {
+      "fn": "parseDxfDesignCount",
+      "name": "parseDxfDesignCount closed-lw-and-points 99998",
+      "in": {
+        "kind": "closed-lw-and-points",
+        "n": 99998
+      },
+      "out": {
+        "error": {
+          "code": "DXF_TOO_MANY"
+        }
       }
     },
     {

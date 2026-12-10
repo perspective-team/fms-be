@@ -26,6 +26,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/master"
 	"github.com/perspective-team/fms-be/internal/material"
 	"github.com/perspective-team/fms-be/internal/operator"
+	"github.com/perspective-team/fms-be/internal/overlay"
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/road"
@@ -98,6 +99,7 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	alert.RegisterRoutes(api, alert.NewHandler(alert.NewService(d.pool, d.rdb, breakdowns.ForAlerts())), d.store)
 	corrective.RegisterRoutes(api, corrective.NewHandler(corrective.NewService(d.pool, reportRepo), d.rdb), d.store)
 	road.RegisterSignRoutes(api, road.NewSignHandler(road.NewSignService(d.pool, d.rdb, d.roads)), d.store) // Task 22: signs and DXF import
+	overlay.RegisterRoutes(api, overlay.NewHandler(overlay.NewService(d.pool, d.rdb)), d.store)             // C4b: pit design overlays
 
 	// Pengaturan, site profile (developer only), the map layer (open) and weather.
 	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc), auth.RequireAccess(d.store, access.KeySettings))

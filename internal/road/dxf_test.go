@@ -174,6 +174,8 @@ func samePtr(a, b *string) bool { return (a == nil) == (b == nil) && (a == nil |
 // numbers and take hypot.
 func TestDxfVectors(t *testing.T) {
 	testvec.Run(t, "dxf", map[string]testvec.Handler{
+		"parseDxfDesign":      vecParseDxfDesign,
+		"parseDxfDesignCount": vecParseDxfDesignCount,
 		"parseDxf": func(t *testing.T, in, out json.RawMessage) {
 			var v struct {
 				Text string `json:"text"`

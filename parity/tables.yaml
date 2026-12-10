@@ -60,3 +60,7 @@ geofence:
     reason: filled by now() when the row is made (the seed of each database, or the editor), the database wall clock
   - column: updated_at
     reason: set to now() on create and on every save of an area or its destination box, the database wall clock at the moment of the call
+# C4b (pit design overlays)
+site_overlay:
+  - column: created_at
+    reason: filled by now() when a design is saved (POST /api/site/overlays), the database wall clock at the moment of the call
