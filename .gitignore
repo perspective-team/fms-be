@@ -1,6 +1,8 @@
 .env
 bin/
 tmp/
+# uploaded basemaps and tiles (SITE_MAPS_DIR default, shared with the mapconv container)
+data/local/
 coverage.out
 parity/out/
 # uploaded base maps (SITE_MAPS_DIR default), shared with the mapconv container

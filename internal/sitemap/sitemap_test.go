@@ -350,6 +350,33 @@ func TestCompleteXaddAfterCommit(t *testing.T) {
 	}
 }
 
+// TestMapconvJobContract pins the entry the reused old mapconv container reads (jobs.ts consumeStep): field "d" holds
+// JSON {"basemapId":"BM-0001"}. Literals on purpose: a renamed constant on our side must fail here, not pass silently.
+func TestMapconvJobContract(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	u, err := e.svc.CreateUpload(ctx, CreateInput{Name: "Ortho", FileName: "a.pdf", Bytes: 100}, actor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u.ID != "BM-0001" {
+		t.Fatalf("first id %q, want BM-0001 (fresh database)", u.ID)
+	}
+	if _, err := e.svc.PutPart(ctx, u.ID, 1, part(100, true)); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, body := e.do(t, req{method: http.MethodPost, path: "/api/site/basemaps/BM-0001/complete", cookie: control(e.dispatch)}); code != http.StatusOK {
+		t.Fatalf("complete: %d %s", code, body)
+	}
+	msgs, err := e.rdb.XRange(ctx, "mapconv:jobs", "-", "+").Result()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(msgs) != 1 || !reflect.DeepEqual(msgs[0].Values, map[string]any{"d": `{"basemapId":"BM-0001"}`}) {
+		t.Errorf("mapconv:jobs entries %v, want one {d: {\"basemapId\":\"BM-0001\"}}", msgs)
+	}
+}
+
 func TestDeleteWhileProcessingRefused(t *testing.T) {
 	e := newEnv(t)
 	insert(t, e.pool, "BM-9001", StatusProcessing, false)
