@@ -5588,6 +5588,175 @@
         ],
         "type": "object"
       },
+      "ReplaceResultDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "breakdownId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "truck",
+              "loader"
+            ],
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/OrderDTO"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/FleetOrderRefDTO"
+            },
+            "type": "array"
+          },
+          "replacementUnitId": {
+            "type": "string"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/FleetSkippedDTO"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "breakdownId"
+        ],
+        "type": "object"
+      },
+      "ReplaceResultOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReplaceResultDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "ReplaceReturnOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FleetIDDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "ReplacementFleetDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "loadMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "loaderUnitId": {
+            "type": "string"
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "materialName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "truckIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "loaderUnitId",
+          "materialCode",
+          "materialName"
+        ],
+        "type": "object"
+      },
+      "ReplacementViewDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "breakdownId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "fleet": {
+            "$ref": "#/components/schemas/ReplacementFleetDTO"
+          },
+          "kind": {
+            "enum": [
+              "loader",
+              "not_needed",
+              "replaced",
+              "truck"
+            ],
+            "type": "string"
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "orderStatus": {
+            "description": "Status of the replacement truck's order; null for an excavator.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plan": {
+            "description": "ReplacementTruckPlanDTO (truck) or ReplacementLoaderPlanDTO (loader)."
+          },
+          "reason": {
+            "enum": [
+              "not_in_breakdown",
+              "no_fleet",
+              "unsupported"
+            ],
+            "type": "string"
+          },
+          "replacementUnitId": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "unitId"
+        ],
+        "type": "object"
+      },
+      "ReplacementViewOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReplacementViewDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "ReportAvailabilityDTO": {
         "additionalProperties": true,
         "properties": {
@@ -14168,6 +14337,202 @@
           }
         },
         "summary": "Estimated effect of moving a truck to another fleet",
+        "tags": [
+          "dispatch"
+        ]
+      }
+    },
+    "/api/dispatch/replace": {
+      "post": {
+        "operationId": "dispatch-replace",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplaceResultOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Replace a truck or excavator in breakdown with a candidate",
+        "tags": [
+          "dispatch"
+        ]
+      }
+    },
+    "/api/dispatch/replace/return": {
+      "post": {
+        "operationId": "dispatch-replace-return",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplaceReturnOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Give the excavator back to its fleet after the repair",
+        "tags": [
+          "dispatch"
+        ]
+      }
+    },
+    "/api/dispatch/replacements": {
+      "get": {
+        "operationId": "dispatch-replacements",
+        "parameters": [
+          {
+            "description": "Unit code of the unit in breakdown, for example DT-204.",
+            "explode": false,
+            "in": "query",
+            "name": "unitId",
+            "schema": {
+              "description": "Unit code of the unit in breakdown, for example DT-204.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplacementViewOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Cari pengganti: candidates for a truck or excavator in breakdown",
         "tags": [
           "dispatch"
         ]
