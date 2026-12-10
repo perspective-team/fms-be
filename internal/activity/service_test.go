@@ -173,7 +173,9 @@ func TestLoginRowsShowUp(t *testing.T) { //nolint:cyclop // one scenario, many i
 	if _, err := svc.Login(t.Context(), "admin", "benar", "10.7.7.9", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/131.0 Safari/537.36"); err != nil {
 		t.Fatal(err)
 	}
-	e.clock = time.Now() // the real clock, after the rows
+	// The real clock, after the rows: "today" ends at this time and the rows carry Postgres now(), which can run a few
+	// ms ahead of the Go clock (CI service container), so give it slack.
+	e.clock = time.Now().Add(2 * time.Second)
 	h := e.server()
 	d := e.get(t, h, "period=today&kind=failed&q="+name)
 	if len(d.Items) != 1 || d.Items[0].Actor != nil || *d.Items[0].IP != "10.7.7.7" || d.Items[0].Data["reason"] != "unknown_user" || *d.Items[0].UA != "curl/8" {
