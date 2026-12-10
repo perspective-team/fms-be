@@ -141,7 +141,8 @@ Semua gelombang (T1 sampai T27), catch-up C0 sampai C7 dan gerbang T28/T29 ada d
 - [ ] `make parity-reset` pertama sesudah merge catch-up adalah tes sebenarnya untuk folder peta (mount `tmp/parity/site-maps-old`, salin fixture, kosongkan tabel). Web lama jalan sebagai user `node`: di Mac butuh file sharing Docker Desktop, di Linux folder itu harus milik uid 1000.
 - [x] Parity shifts (T11): `tables`/`redis_keys` di 14 case dan komentar `PARITY_NOW` di `shifts-99-restore`. Selesai di Task 14.
 - [ ] `site-layout.geojson` tersalin dua kali (`internal/siteconfig/data` dan `internal/dispatch/data`): sisakan satu.
-- [ ] Helper zod tersalin di `material`, `master`, `dispatch`, `tablet`, `breakdown`, `report`: pindahkan ke `internal/zodx` (dibuat T18, dipakai `alert` dan `corrective`). Salinan `localeCompare` di `material` pindah ke `jsstr.LocaleCompare`.
+- [x] Helper zod tersalin di `material`, `master`, `dispatch`, `tablet`, `breakdown`, `report`: pindah ke `internal/zodx` (teks issue, `FirstIssue`, `StringRule`, `QueryValue`, `BodyIssue`, `PositiveID`, `Received`). Salinan `localeCompare` di `material` dan `sitectx` pindah ke `jsstr.LocaleCompare`.
+- [ ] Paket lain masih punya salinan helper zod sendiri (struct `zod` dengan `issue`, `bound`, `invalidType`): `road` (editor dan rambu), `overlay`, `fleet`, `route`, `settings`, `unit`, `accessadmin`, `activity`, `shiftplan`, `geofence`, `replacement` (sebagian). Pindahkan ke `zodx` dengan cara yang sama; cek per paket bahwa teksnya sama persis.
 
 ### Gelombang 3: beda dan sisa dari review akhir (8 Des)
 
@@ -149,7 +150,7 @@ Belum dikerjakan. Tidak ada yang mengubah jawaban API dengan data asli, kecuali 
 
 - [x] `parity/allow.yaml`: tiga entri nama batch impor DXF (jam dinding tiap backend) untuk `road-signs-import-rows` dan `road-signs-zy-block-memory-import` (`$.data.batch`; tabel `road_point` `$[*].props.batch`; tabel `audit_log` `$[*].data.batch`). Disetujui Abel 7 Des, ditulis di gerbang Task 23 (8 Des).
 - [x] `redisx.Race` di publisher sesudah commit (settings, route, accessadmin, shiftplan, master, editor jalan, rambu) memakai context request. Bukan bug (T31): semuanya non-GET, jadi `httpx.detachWrites` sudah melepas cancel klien; `WithoutCancel` tambahan malah lepas dari batas 30 detik.
-- [ ] Dua port JS `Number()`: `zodx.JSNumber` dan `jsstr.ToNumber`. Sisakan satu.
+- [x] Dua port JS `Number()`: `zodx.JSNumber` dihapus, semua pemanggil (`zodx.CoerceInt`, `demo`, `sitemap`, dan salinan ketiga `road.signJSNumber`) memakai `jsstr.ToNumber`. Tes `JSNumber` pindah ke `jsstr_test.go`.
 - [ ] SQL jalan dobel antara editor (T21) dan rambu (T22): kunci, segmen terdekat, titik sama, id berikut, audit, insert STA, announce. Satukan.
 - [ ] Bentuk SQL beda dari lama (angka sama): `db/queries/trail.sql` (bagian mentah dan rollup jadi dua query, dijumlah di Go; lama satu UNION ALL) dan `db/queries/alert_list.sql` (filter lewat penjaga NULL dan `cardinality`, bukan SQL yang dirangkai).
 - [ ] `road-signs-zzz-cleanup` menghapus semua rambu. Persempit ke rambu yang dibuat case (seed sekarang tidak punya rambu, jadi aman untuk sementara).
