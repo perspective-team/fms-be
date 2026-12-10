@@ -1,4 +1,4 @@
-package material
+package jsstr
 
 import (
 	"cmp"
@@ -31,12 +31,12 @@ func primaryRank(r rune) int {
 	return otherRank + int(r)
 }
 
-// localeCompare is JS `a.localeCompare(b)` (ICU root collation) for the ASCII model ids: punctuation, then digits, then
-// letters ignoring case, and on a tie lowercase before uppercase. The payload list of a material is sorted with it
-// (materials.service.ts:35).
-// shortcut: same copy as internal/sitectx (which keeps its own unexported); exact only for ASCII, upgrade both with
-// golang.org/x/text/collate if a model id ever has accents.
-func localeCompare(a, b string) int {
+// LocaleCompare is JS `a.localeCompare(b)` (ICU root collation) for ASCII codes and ids: punctuation, then digits, then
+// letters ignoring case, and on a tie lowercase before uppercase. Used for the payload list of a material (model ids) and
+// the material code fallback of the site context.
+// shortcut: exact only for ASCII; accents and other scripts compare by code point after the letters, upgrade with
+// golang.org/x/text/collate if an id or code ever needs it.
+func LocaleCompare(a, b string) int {
 	ra, rb := []rune(a), []rune(b)
 	for i := range min(len(ra), len(rb)) {
 		if d := cmp.Compare(primaryRank(ra[i]), primaryRank(rb[i])); d != 0 {
