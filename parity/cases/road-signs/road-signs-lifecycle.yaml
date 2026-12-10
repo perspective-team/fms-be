@@ -1,10 +1,10 @@
 # A sign made (twice at one point: the same sign again), changed and deleted in one case: the table ends as it began,
-# so no other case sees it. The seed has no signs and the setup clears this directory's leftovers, so the first sign is
-# RS-0001 on both sides.
+# so no other case sees it. The seed has no signs and the setup clears the DXF points the import cases leave, so the
+# first sign is RS-0001 on both sides.
 name: road-signs-lifecycle
 role: dispatcher
 setup_sql:
-  - "DELETE FROM road_point WHERE kind = 'sign' OR source = 'dxf'"
+  - "DELETE FROM road_point WHERE source = 'dxf'"
   # the import audit row of road-signs-import-rows names its batch by each backend's wall clock (see zzz-cleanup)
   - "DELETE FROM audit_log WHERE action = 'road_dxf_import'"
 steps:

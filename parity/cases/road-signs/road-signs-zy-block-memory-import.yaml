@@ -5,7 +5,7 @@
 name: road-signs-zy-block-memory-import
 role: dispatcher
 setup_sql:
-  - "DELETE FROM road_point WHERE kind = 'sign' OR source = 'dxf'"
+  - "DELETE FROM road_point WHERE source = 'dxf'"
 method: POST
 path: /api/site/road-signs/import
 body:
