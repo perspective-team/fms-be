@@ -1,0 +1,18 @@
+name: tablet-assign-stream-basemap-overlay
+role: tablet-a
+# site_changed basemap and overlay reach the tablet (it fetches /api/tablet/map again, old 2d514bd); basemap_status
+# does not. Read: snapshot, clock, basemap, overlay, clock.
+expect_status: 200
+sse:
+  path: /api/tablet/stream
+  read_events: 5
+  read_events_before_publish: 2
+  publish:
+    - channel: ui:events
+      message: '{"type":"site_changed","data":{"kind":"basemap_status","id":"BM-0001"}}'
+    - channel: ui:events
+      message: '{"type":"site_changed","data":{"kind":"basemap"}}'
+    - channel: ui:events
+      message: '{"type":"site_changed","data":{"kind":"overlay","id":"OV-0001"}}'
+    - channel: ui:events
+      message: '{"type":"clock","data":{"simTime":"2026-12-03T02:00:01.000Z","speed":1,"paused":true}}'

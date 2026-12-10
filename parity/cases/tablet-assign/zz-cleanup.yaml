@@ -1,0 +1,11 @@
+name: tablet-assign-zz-cleanup
+role: tablet-a
+# last tablet-assign-* case by name (cases run sorted by name, not path), still before tablet-breakdown-* and the other
+# tablet-* cases: removes the orders made by the tablet-assign cases and the dump override of DT-101, so those cases see
+# the seed again; the state shows the fleet's own dump and route
+setup_sql:
+  - "DELETE FROM dispatch_order WHERE id IN (990101, 990102, 990103)"
+  - "UPDATE fleet_assignment SET dump_geofence_id = NULL WHERE unit_id = 'DT-101' AND ended_at IS NULL"
+method: GET
+path: /api/tablet/state
+expect_status: 200

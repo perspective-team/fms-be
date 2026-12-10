@@ -233,7 +233,7 @@ func tabletContext(ctx context.Context, db DBTX, unitID, operatorID string) (Tab
 		return out, wrap("context operator", err)
 	}
 	if out.Unit != nil && out.Unit.FleetID != nil {
-		if out.Fleet, err = one(q.TabletContextFleet(ctx, *out.Unit.FleetID)); err != nil {
+		if out.Fleet, err = one(q.TabletContextFleet(ctx, dbgen.TabletContextFleetParams{UnitID: unitID, FleetID: *out.Unit.FleetID})); err != nil {
 			return out, wrap("context fleet", err)
 		}
 	}
