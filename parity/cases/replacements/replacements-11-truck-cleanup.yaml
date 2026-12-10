@@ -1,0 +1,13 @@
+# Puts the seed back after replacements-10: DT-107's replacement order cancelled, DT-204's detached assignment removed
+# and its F2 assignment open again, breakdown 900261 resolved. The view then says not_in_breakdown.
+name: replacements-11-truck-cleanup
+role: dispatcher
+setup_sql:
+  - "UPDATE dispatch_order SET status = 'cancelled' WHERE unit_id = 'DT-107' AND kind = 'assign_fleet' AND status IN ('sent', 'in_progress') AND target->>'breakdownId' = '900261'"
+  - "DELETE FROM fleet_assignment WHERE unit_id = 'DT-204' AND breakdown_id = 900261"
+  - "UPDATE fleet_assignment SET ended_at = NULL WHERE id = (SELECT id FROM fleet_assignment WHERE unit_id = 'DT-204' AND fleet_id = 'F2' AND NOT EXISTS (SELECT 1 FROM fleet_assignment o WHERE o.unit_id = 'DT-204' AND o.ended_at IS NULL) ORDER BY ended_at DESC NULLS FIRST, id DESC LIMIT 1)"
+  - "UPDATE breakdown SET status = 'resolved', resolved_at = '2026-12-03T00:30:00Z' WHERE id = 900261"
+method: GET
+path: /api/dispatch/replacements
+query: { unitId: DT-204 }
+expect_status: 200

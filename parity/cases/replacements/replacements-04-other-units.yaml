@@ -1,0 +1,26 @@
+# A unit that is no hauler or loader (DZ-01): the view says unsupported and a replace is 400. An unknown unit is 404, an
+# unknown excavator replacement too. English once for the unsupported 400.
+name: replacements-04-other-units
+role: dispatcher
+steps:
+  - method: GET
+    path: /api/dispatch/replacements
+    query: { unitId: DZ-01 }
+    expect_status: 200
+  - method: GET
+    path: /api/dispatch/replacements
+    query: { unitId: XX-99 }
+    expect_status: 404
+  - method: POST
+    path: /api/dispatch/replace
+    body: { brokenUnitId: DZ-01, replacementUnitId: DT-107 }
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/replace
+    headers: { Cookie: fms_lang=en }
+    body: { brokenUnitId: DZ-01, replacementUnitId: DT-107 }
+    expect_status: 400
+  - method: POST
+    path: /api/dispatch/replace/return
+    body: { breakdownId: 999999 }
+    expect_status: 404
