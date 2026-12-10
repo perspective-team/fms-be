@@ -1,0 +1,6 @@
+name: demo-a-scenarios
+# the list only needs a login (guard = requireUser): safety has no dispatch key and still gets it
+role: safety
+method: GET
+path: /api/demo/scenarios
+expect_status: 200

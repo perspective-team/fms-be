@@ -23,6 +23,7 @@ func TestLoadDefaults(t *testing.T) {
 	for _, k := range []string{
 		"HTTP_ADDR", "SITE_TZ", "LOG_LEVEL", "SHUTDOWN_TIMEOUT", "TELEMETRY_RETENTION_DAYS",
 		"TELEMETRY_SAVE_INTERVAL_S", "WORKER_CONSUMER", "WORKER_LOCK_RETRY", "COOKIE_SECURE", "TRUST_PROXY",
+		"DEMO_PANEL_ENABLED",
 	} {
 		t.Setenv(k, "")
 	}
@@ -45,6 +46,7 @@ func TestLoadDefaults(t *testing.T) {
 		WorkerLockRetry:        5 * time.Second,
 		CookieSecure:           false,
 		TrustProxy:             false,
+		DemoPanelEnabled:       true, // A:server/env.ts:26 default('true')
 	}
 	if got != want {
 		t.Errorf("Load() = %+v, want %+v", got, want)
@@ -54,14 +56,19 @@ func TestLoadDefaults(t *testing.T) {
 // COOKIE_SECURE and TRUST_PROXY take only true or false, like the old z.enum(['true','false']) (A:server/env.ts:18-25).
 func TestLoadBoolFlags(t *testing.T) {
 	for key, get := range map[string]func(Config) bool{
-		"COOKIE_SECURE": func(c Config) bool { return c.CookieSecure },
-		"TRUST_PROXY":   func(c Config) bool { return c.TrustProxy },
+		"COOKIE_SECURE":      func(c Config) bool { return c.CookieSecure },
+		"TRUST_PROXY":        func(c Config) bool { return c.TrustProxy },
+		"DEMO_PANEL_ENABLED": func(c Config) bool { return c.DemoPanelEnabled },
 	} {
 		t.Run(key, func(t *testing.T) {
 			setRequired(t)
 			t.Setenv(key, "true")
 			if got, err := Load(); err != nil || !get(got) {
 				t.Fatalf("%s=true: %+v, %v", key, get(got), err)
+			}
+			t.Setenv(key, "false")
+			if got, err := Load(); err != nil || get(got) {
+				t.Fatalf("%s=false: %+v, %v", key, get(got), err)
 			}
 			for _, bad := range []string{"1", "yes", "TRUE"} {
 				t.Setenv(key, bad)

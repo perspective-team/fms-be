@@ -2338,6 +2338,138 @@
         ],
         "type": "object"
       },
+      "DemoResetDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "breakdowns": {
+            "description": "Open breakdowns announced as resolved.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reset": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reset",
+          "breakdowns"
+        ],
+        "type": "object"
+      },
+      "DemoResetOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DemoResetDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "DemoRunDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "started": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "started"
+        ],
+        "type": "object"
+      },
+      "DemoRunOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DemoRunDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "DemoScenariosOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "description": "The demo scenarios of the site profile, as in demo-scenarios.json.",
+            "items": {},
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "DemoSpeedDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "paused": {
+            "type": "boolean"
+          },
+          "speed": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "DemoSpeedOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DemoSpeedDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "DemoWeatherDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "condition": {
+            "enum": [
+              "cerah",
+              "berawan",
+              "hujan_ringan",
+              "hujan_lebat",
+              "kabut"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "condition"
+        ],
+        "type": "object"
+      },
+      "DemoWeatherOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DemoWeatherDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "DetailOutputBody": {
         "additionalProperties": true,
         "properties": {
@@ -14580,6 +14712,295 @@
         "summary": "Change the sent fields of a corrective action",
         "tags": [
           "corrective-actions"
+        ]
+      }
+    },
+    "/api/demo/reset": {
+      "post": {
+        "operationId": "demo-reset",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoResetOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Reset the demo to the seeded state",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/demo/scenarios": {
+      "get": {
+        "operationId": "demo-scenarios",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoScenariosOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Demo scenarios of the site profile",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/demo/scenarios/{id}/run": {
+      "post": {
+        "operationId": "demo-run",
+        "parameters": [
+          {
+            "description": "Scenario id, SCN- and two digits.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Scenario id, SCN- and two digits.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoRunOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Run a demo scenario",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/demo/speed": {
+      "post": {
+        "operationId": "demo-speed",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoSpeedOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Pause, resume or set the simulation speed",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/demo/weather": {
+      "post": {
+        "operationId": "demo-weather",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeatherSetBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoWeatherOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Set the weather from the Demo Panel",
+        "tags": [
+          "demo"
         ]
       }
     },

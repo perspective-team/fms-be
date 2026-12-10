@@ -99,6 +99,17 @@ sync_one data/profiles/wbn/site/site-layout.geojson "$root/internal/dispatch/dat
 sync_one data/master/fleets.json "$root/internal/fleet/data/fleets.json"
 sync_one data/profiles/wbn/fleets.json "$root/internal/fleet/data/wbn/fleets.json"
 
+# Also read by the API: the Demo Panel (masterFiles.demoScenarios(), fleets(), units(), quickMessages() and
+# siteFiles.routes(), geofences() of M:demo/demo.service.ts). bka copied flat into internal/demo/data, wbn to data/wbn.
+for n in demo-scenarios.json fleets.json units.json quick-messages.json; do
+	sync_one "data/master/$n" "$root/internal/demo/data/$n"
+	sync_one "data/profiles/wbn/$n" "$root/internal/demo/data/wbn/$n"
+done
+for n in routes.json geofences.geojson; do
+	sync_one "data/site/$n" "$root/internal/demo/data/$n"
+	sync_one "data/profiles/wbn/site/$n" "$root/internal/demo/data/wbn/$n"
+done
+
 if [ "$fail" -eq 0 ]; then
 	if [ "$check" -eq 1 ]; then
 		echo "OK: $count site data files match $ref of $old"

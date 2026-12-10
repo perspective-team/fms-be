@@ -35,6 +35,9 @@ type Config struct {
 	// TrustProxy makes the login rate limit read the client IP from the right-most X-Forwarded-For entry
 	// (TRUST_PROXY, same rules as COOKIE_SECURE, A:server/env.ts:22). Off: every client counts as "direct".
 	TrustProxy bool `env:"-"`
+	// DemoPanelEnabled serves the /api/demo routes (DEMO_PANEL_ENABLED, only "true" or "false", default true like
+	// A:server/env.ts:26); false answers them 404 before the session check.
+	DemoPanelEnabled bool `env:"-"`
 }
 
 const (
@@ -66,19 +69,24 @@ func Load() (Config, error) {
 	if cfg.WorkerLockRetry <= 0 {
 		return Config{}, fmt.Errorf("config: WORKER_LOCK_RETRY %v must be greater than zero", cfg.WorkerLockRetry)
 	}
-	if cfg.CookieSecure, err = boolEnv("COOKIE_SECURE"); err != nil {
+	if cfg.CookieSecure, err = boolEnv("COOKIE_SECURE", false); err != nil {
 		return Config{}, err
 	}
-	if cfg.TrustProxy, err = boolEnv("TRUST_PROXY"); err != nil {
+	if cfg.TrustProxy, err = boolEnv("TRUST_PROXY", false); err != nil {
+		return Config{}, err
+	}
+	if cfg.DemoPanelEnabled, err = boolEnv("DEMO_PANEL_ENABLED", true); err != nil {
 		return Config{}, err
 	}
 	return cfg, nil
 }
 
-// boolEnv is the old z.enum(['true','false']).default('false'): only those two words, empty is false.
-func boolEnv(key string) (bool, error) {
+// boolEnv is the old z.enum(['true','false']).default(def): only those two words, empty is def.
+func boolEnv(key string, def bool) (bool, error) {
 	switch v := os.Getenv(key); v {
-	case "", "false":
+	case "":
+		return def, nil
+	case "false":
 		return false, nil
 	case "true":
 		return true, nil

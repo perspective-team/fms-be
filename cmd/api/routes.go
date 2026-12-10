@@ -18,6 +18,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/chat"
 	"github.com/perspective-team/fms-be/internal/corrective"
+	"github.com/perspective-team/fms-be/internal/demo"
 	"github.com/perspective-team/fms-be/internal/dispatch"
 	"github.com/perspective-team/fms-be/internal/fleet"
 	"github.com/perspective-team/fms-be/internal/geofence"
@@ -123,6 +124,9 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	// Site editor: geofences and destination boxes (any login reads, `site_editor` or `master` writes).
 	geofence.RegisterEditorRoutes(api, geofence.NewEditorHandler(geofence.NewEditorService(d.pool, d.rdb, d.roads, fleetSvc)),
 		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeySiteEditor, access.KeyMaster))
+	// Demo Panel: 404 when DEMO_PANEL_ENABLED is false, before the session check.
+	demo.RegisterRoutes(api, demo.NewHandler(demo.NewService(d.pool, d.rdb, dispatchSvc, chat.NewService(d.pool, d.rdb), weatherSvc, d.roads)),
+		demo.Enabled(d.cfg.DemoPanelEnabled), auth.RequireUser(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

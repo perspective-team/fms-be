@@ -1,0 +1,8 @@
+name: demo-z-reset
+# last case of the run (D-P5-7): rewrites rows other cases read. Seed assignments and fleets back (F5 off again after
+# demo-i), blasting zone off, open orders, suggestions and alerts closed, open breakdowns announced resolved.
+role: dispatcher
+method: POST
+path: /api/demo/reset
+expect_status: 200
+tables: [fleet, fleet_assignment, route, geofence, conversation, loader_replacement, dispatch_order, dispatch_suggestion, alert, road_segment]
