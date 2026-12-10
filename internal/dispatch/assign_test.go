@@ -253,7 +253,7 @@ func TestCreateAssignSchema(t *testing.T) {
 		}
 	}
 	code, body := e.do(t, ctlCall{method: http.MethodPost, path: "/api/dispatch/orders", token: e.dispatcher, lang: "en", body: `{"unitId":"DT-101","kind":"dump_now"}`})
-	eq2(t, code, body, http.StatusBadRequest, errBody("VALIDATION", "The submitted data is not valid (dumpGeofenceId): Pilih area dumping tujuan."))
+	eq2(t, code, body, http.StatusBadRequest, errBody("VALIDATION", "The submitted data is not valid (dumpGeofenceId): Invalid input."))
 }
 
 // Accepting load_now on the tablet sets Operating like a fleet move; next_dump carries the dump node to the simulator.

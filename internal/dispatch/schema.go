@@ -36,7 +36,7 @@ const (
 	msgPickFleet   = "Pilih fleet tujuan"
 	msgPickRoute   = "Pilih rute"
 	msgPickPoint   = "Pilih titik tujuan"
-	msgPickLoading = "Pilih front loading tujuan" // not in the old dictionary: English shows it as is
+	msgPickLoading = "Pilih front loading tujuan" // not in the old dictionary: English says "Invalid input" (refineIssue)
 	msgPickDumping = "Pilih area dumping tujuan"  // idem
 )
 
@@ -90,6 +90,15 @@ func firstIssue(ctx huma.Context, rules ...stringRule) []error {
 // issue is one zod issue at a body path with a custom message, the text through the dictionary.
 func issue(ctx huma.Context, path, text string) []error {
 	return []error{&huma.ErrorDetail{Location: "body." + path, Message: i18n.Tr(ctx.Context(), text)}}
+}
+
+// refineIssue is issue for a refine: the old zodMessage re-rendered a custom issue whose message is not in the dictionary
+// with zod's English locale, which says "Invalid input".
+func refineIssue(ctx huma.Context, path, text string) []error {
+	if i18n.LocaleFrom(ctx.Context()) == i18n.LocaleEN && i18n.Tr(ctx.Context(), text) == text {
+		return []error{&huma.ErrorDetail{Location: "body." + path, Message: "Invalid input"}}
+	}
+	return issue(ctx, path, text)
 }
 
 // queryValue is URLSearchParams.get: nil when the key is absent.
@@ -203,11 +212,11 @@ func assignRefine(ctx huma.Context, b *CreateOrderBody) []error {
 	switch *b.Kind {
 	case mining.OrderNextLoad, mining.OrderLoadNow:
 		if b.FleetID == nil { // `o.fleetId` falsy: absent or null ("" fails the fleet regex before)
-			return issue(ctx, "fleetId", msgPickLoading)
+			return refineIssue(ctx, "fleetId", msgPickLoading)
 		}
 	case mining.OrderNextDump, mining.OrderDumpNow:
 		if b.DumpGeofenceID == nil {
-			return issue(ctx, "dumpGeofenceId", msgPickDumping)
+			return refineIssue(ctx, "dumpGeofenceId", msgPickDumping)
 		}
 	}
 	return nil

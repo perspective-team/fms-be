@@ -154,7 +154,7 @@ C0 (kontrak):
 
 C1 (assign unit):
 - Order apa pun yang dikirim ke unit (standby, setujui saran, pengganti loader, demo) diam-diam membatalkan `next_dump`/`next_load` yang sudah diterima tapi belum berlaku.
-- Teks "Pilih front loading tujuan" dan "Pilih area dumping tujuan" tidak ada di kamus lama, jadi bahasa Inggris tetap menampilkan teks Indonesia.
+- Teks "Pilih front loading tujuan" dan "Pilih area dumping tujuan" tidak ada di kamus lama, jadi bahasa Inggris menampilkan "Invalid input" (teks bawaan zod), bukan teks yang jelas.
 - "Fleet tidak ditemukan" tidak diterjemahkan, "Area dumping" diterjemahkan.
 - `next_dump` ke area dump fleet sendiri yang tidak punya node jalan dijawab "tidak aktif atau belum tersambung jalan", sebelum cek "sudah dumping ke".
 - `GET /api/dispatch/assign/{unitId}` cukup login (role apa pun); unit yang tidak ada dijawab kartu kosong 200.
