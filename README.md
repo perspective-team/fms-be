@@ -90,7 +90,7 @@ Cek kode yang di-generate (`gen-check`), `openapi.json` (`openapi-check`), forma
 
 ## Kontrak API untuk Android
 
-`docs/api/openapi.json` adalah daftar lengkap endpoint (buka di Swagger Editor atau impor ke Postman). `docs/api/tablet-android.md` adalah panduan untuk Bang Kholil: login dengan header `X-FMS-Client: android`, token Bearer, bahasa pesan error, event live (SSE), cara menyambung ulang, dan kode error.
+`docs/api/openapi.json` adalah daftar lengkap endpoint (buka di Swagger Editor atau impor ke Postman). `docs/api/tablet-android.md` adalah panduan untuk Bang Kholil: login dengan header `X-FMS-Client: android`, token Bearer, bahasa pesan error, event live (SSE), cara menyambung ulang, dan kode error. Rencana integrasi data unit asli lewat McEasy (jalur data, jalur perintah, pertanyaan terbuka) ada di `docs/integrations/mceasy.md`.
 
 ```bash
 make openapi
