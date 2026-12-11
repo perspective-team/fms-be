@@ -70,14 +70,14 @@ Aturan: hasil tes hanya dari perintah yang benar-benar dijalankan. Tidak dijalan
 ### Fase 5: domain control room (6 sampai 11 Des 2026)
 
 - 4 gelombang (Task 1 sampai 27) plus catch-up `dev` lama C0 sampai C7 (basemap, overlay, tile, assign unit, mapconv), jadi 168 handler, bukan 150.
-- Bukti gerbang akhir T28/T29 (10 Des): `make parity PARITY_GATE='* /api/*'` 1015 case, 0 beda, 168 dari 168 handler; `docs/api/openapi.json` 168 `operationId`; `make check` hijau.
+- Bukti gerbang akhir T28/T29 (10 Des): `make parity PARITY_GATE='* /api/*'` 1015 case, 0 beda, 168 dari 168 handler; `docs/api/openapi.json` 168 `operationId` (10 Des; 169 sejak `GET /api/ui/context`, satu route khusus fms-be); `make check` hijau.
 - Review akhir T31: tanpa blocker; temuan kecil (helper `zodx`, `jsstr`, SQL jalan dan rambu bersama) digabung 11 Des, gerbang ulang tetap 1015/0.
 - Jawaban Abel untuk Q-P3 sampai Q-P5 masuk 11 Des (`docs/QUESTIONS.md`).
 - Masuk `main` lewat PR #4 (11 Des, `80017c2`).
 
 ### Fase 6 dan 7
 
-Belum mulai. Fase 6: `fms-fe` memakai `fms-be`. Fase 7: load test, backup, runbook, deploy (persiapan di issue #27, #29).
+Fase 6 sedang jalan (11 Des), rencana di repo `fms-fe` (`docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md`). fms-be menambah `GET /api/ui/context` (cabang `feat/ui-context`, PR #35): halaman Next lama membaca profil site, zona waktu, jadwal shift dan sesi langsung dari DB, `fms-fe` tidak punya DB, jadi satu route ini penggantinya. Tanpa pasangan di app lama, jadi tanpa case parity; tesnya `TestUIContext`. Fase 7: load test, backup, runbook, deploy (persiapan di issue #27, #29).
 
 ## Pustaka tambahan (aturan 9)
 
