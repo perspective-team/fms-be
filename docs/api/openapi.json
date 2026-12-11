@@ -11695,9 +11695,13 @@
             "description": "Active site profile id (bka, wbn).",
             "type": "string"
           },
+          "session": {
+            "$ref": "#/components/schemas/UISessionDTO",
+            "description": "The control room session of the request, null without a valid one."
+          },
           "shiftSchedule": {
             "$ref": "#/components/schemas/ShiftScheduleDTO",
-            "description": "Only the version in force now; scheduled changes need a session (GET /api/site/shift-schedule)."
+            "description": "Without a session only the version in force now; with one also the scheduled changes."
           },
           "siteTimeZone": {
             "description": "IANA zone of the site; shift hours are read in it.",
@@ -11708,7 +11712,8 @@
           "profile",
           "siteTimeZone",
           "displayTimeZone",
-          "shiftSchedule"
+          "shiftSchedule",
+          "session"
         ],
         "type": "object"
       },
@@ -11721,6 +11726,55 @@
         },
         "required": [
           "data"
+        ],
+        "type": "object"
+      },
+      "UISessionDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "access": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "home": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user": {
+            "$ref": "#/components/schemas/UIUserDTO"
+          }
+        },
+        "required": [
+          "user",
+          "access",
+          "home"
+        ],
+        "type": "object"
+      },
+      "UIUserDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
         ],
         "type": "object"
       },
@@ -25524,6 +25578,22 @@
     "/api/ui/context": {
       "get": {
         "operationId": "ui-context",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "fms_session",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -25566,7 +25636,7 @@
             "description": "Error"
           }
         },
-        "summary": "Site profile, zones and shift schedule every screen needs before it renders (no session)",
+        "summary": "Site profile, zones, shift schedule and the session of the request, for server-rendered screens (no session needed)",
         "tags": [
           "site"
         ]
