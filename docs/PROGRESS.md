@@ -51,6 +51,7 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 ## Catatan sesi
 
+- 11 Des 2026: toolchain Go go1.27.4 ke go1.27.5 (go.mod, tools/go.mod, Dockerfile `golang:1.27.5-bookworm` digest baru), x/net v0.63.0 ke v0.64.0, x/crypto v0.59.0 ke v0.60.0. Alasannya govulncheck merah: GO-2026-7052, 7051, 7049, 7039, 7038, 7037. Sesudahnya `No vulnerabilities found.`
 - 11 Des 2026: **Temuan kecil T31 digabung, gerbang ulang lulus.** M1 (`zodx`, `jsstr.LocaleCompare`, `jsstr.ToNumber`), M2 (`site-layout.geojson` satu salinan, `NoOverlays` ke tes, demo lewat fungsi service road), M3 (SQL editor jalan dan rambu dipakai bersama, cleanup rambu hanya `source='dxf'`, 2 tes rambu dipecah) digabung ke `feat/phase-5`. `make check` slot 1 exit 0 (lint 0 issues, govulncheck bersih) di `fbe667c`; `make parity PARITY_GATE='* /api/*'`: 1015 case, 0 beda, 168 dari 168 handler. CI job `check` merah sejak 7 Des karena disk runner habis di `fma-check`; langkah "Free disk space" ditambah (`867205f`).
 
 - 10 Des 2026: **Fase 5 Task 30 (docs gerbang)**. `feat/phase-5` di-fast-forward ke `feat/p5-catchup-int` dan sudah di-push (`7e1fb86`, draft PR #4). Docs dicocokkan dengan kode di `7e1fb86`.
