@@ -38,6 +38,6 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 	}, h.ClientSchedule)
 	huma.Register(api, huma.Operation{
 		OperationID: "ui-context", Method: http.MethodGet, Path: "/api/ui/context",
-		Summary: "Site profile, zones and shift schedule every screen needs before it renders (no session)", Tags: []string{"site"},
-	}, h.UIContext)
+		Summary: "Site profile, zones, shift schedule and the session of the request, for server-rendered screens (no session needed)", Tags: []string{"site"},
+	}, h.UIContext(store))
 }

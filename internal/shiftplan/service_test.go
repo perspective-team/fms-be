@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"reflect"
 	"regexp"
+	"slices"
 	"testing"
 )
 
@@ -373,16 +374,52 @@ func TestUIContext(t *testing.T) {
 	e := newEnv(t, nowDS)
 	h := e.server()
 	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK,
-		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","displayTimeZone":"","shiftSchedule":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}]}}}`)
+		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","displayTimeZone":"","shiftSchedule":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}]},"session":null}}`)
 	if _, err := e.pool.Exec(t.Context(),
 		`INSERT INTO site_setting (key, value) VALUES ('display', '{"timezone":"Asia/Jakarta"}')`); err != nil {
 		t.Fatal(err)
 	}
 	h = e.server() // fresh provider: the display zone cache (10 s) starts empty
 	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK,
-		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","displayTimeZone":"Asia/Jakarta","shiftSchedule":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}]}}}`)
+		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","displayTimeZone":"Asia/Jakarta","shiftSchedule":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}]},"session":null}}`)
 	// a scheduled change stays behind the session (GET /api/site/shift-schedule): only the version in force now
 	e.save(t, h, saveA)
+	cur := `{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}`
+	next := `{"effectiveFrom":"2026-11-07T23:00:00.000Z","transitionStart":"2026-11-07T10:00:00.000Z","dsStart":"07:00","nsStart":"19:00","dsIshomaStart":"12:30","nsIshomaStart":"00:30"}`
 	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK,
-		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","displayTimeZone":"Asia/Jakarta","shiftSchedule":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}]}}}`)
+		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","displayTimeZone":"Asia/Jakarta","shiftSchedule":{"versions":[`+cur+`]},"session":null}}`)
+	// with a control room session: the user, the role's keys and home page, and every version
+	w := do(t, h, call{method: http.MethodGet, path: "/api/ui/context", token: e.disp})
+	if w.Code != http.StatusOK {
+		t.Fatalf("got %d %s", w.Code, w.Body)
+	}
+	var got struct {
+		Data struct {
+			ShiftSchedule json.RawMessage `json:"shiftSchedule"`
+			Session       struct {
+				User   map[string]string `json:"user"`
+				Access []string          `json:"access"`
+				Home   *string           `json:"home"`
+			} `json:"session"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if s := string(got.Data.ShiftSchedule); s != `{"versions":[`+cur+`,`+next+`]}` {
+		t.Errorf("schedule with session = %s", s)
+	}
+	ses := got.Data.Session
+	if ses.User["id"] != "dispatcher" || ses.User["role"] != "dispatcher" || ses.User["name"] != "Rizky" {
+		t.Errorf("user = %v", ses.User)
+	}
+	if !slices.Contains(ses.Access, "dispatch") || slices.Contains(ses.Access, "shifts") {
+		t.Errorf("access = %v", ses.Access)
+	}
+	if ses.Home == nil || *ses.Home == "" {
+		t.Errorf("home = %v", ses.Home)
+	}
+	// an unknown token is no session, not an error
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context", token: "nope"}), http.StatusOK,
+		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","displayTimeZone":"Asia/Jakarta","shiftSchedule":{"versions":[`+cur+`]},"session":null}}`)
 }

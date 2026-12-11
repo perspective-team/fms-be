@@ -7,6 +7,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/sitestate"
@@ -202,13 +203,35 @@ func (h *Handler) ClientSchedule(ctx context.Context, _ *struct{}) (*ShiftSchedu
 	return out, nil
 }
 
-// UIContextDTO is what every screen needs before it renders. New in fms-be (fms-fe Phase 6): the old Next pages read
+// UIContextInput reads the control room token like every guarded route (cookie, or Bearer), but a missing or
+// unknown token is no error here: the login and tablet screens call this before any session exists.
+type UIContextInput struct {
+	Authorization string `header:"Authorization"`
+	Session       string `cookie:"fms_session"`
+}
+
+// UISessionDTO is the logged-in user, the menu keys of the role and the page after login (null: no page at all).
+type UISessionDTO struct {
+	User   UIUserDTO `json:"user"`
+	Access []string  `json:"access"`
+	Home   *string   `json:"home"`
+}
+
+// UIUserDTO is the user of UISessionDTO.
+type UIUserDTO struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Role string `json:"role"`
+}
+
+// UIContextDTO is what every server-rendered screen needs. New in fms-be (fms-fe Phase 6): the old Next pages read
 // it straight from the database, so it has no old counterpart and no parity case.
 type UIContextDTO struct {
 	Profile         string           `json:"profile" doc:"Active site profile id (bka, wbn)."`
 	SiteTimeZone    string           `json:"siteTimeZone" doc:"IANA zone of the site; shift hours are read in it."`
 	DisplayTimeZone string           `json:"displayTimeZone" doc:"Display zone chosen in Pengaturan > Umum, empty when none (then the site zone applies)."`
-	ShiftSchedule   ShiftScheduleDTO `json:"shiftSchedule" doc:"Only the version in force now; scheduled changes need a session (GET /api/site/shift-schedule)."`
+	ShiftSchedule   ShiftScheduleDTO `json:"shiftSchedule" doc:"Without a session only the version in force now; with one also the scheduled changes."`
+	Session         *UISessionDTO    `json:"session" doc:"The control room session of the request, null without a valid one."`
 }
 
 // UIContextOutput is `{ data: UIContextDTO }`.
@@ -218,19 +241,37 @@ type UIContextOutput struct {
 	}
 }
 
-// UIContext is GET /api/ui/context (no session: the login and tablet screens render before one; nothing secret).
-func (h *Handler) UIContext(ctx context.Context, _ *struct{}) (*UIContextOutput, error) {
-	s := sitestate.From(ctx)
-	sched, err := h.ClientSchedule(ctx, nil)
-	if err != nil {
-		return nil, err
+// UIContext returns the handler of GET /api/ui/context (no session needed; nothing secret without one).
+func (h *Handler) UIContext(store *auth.Store) func(context.Context, *UIContextInput) (*UIContextOutput, error) {
+	return func(ctx context.Context, in *UIContextInput) (*UIContextOutput, error) {
+		u, err := store.UserByToken(ctx, auth.PickToken(in.Authorization, in.Session))
+		if err != nil {
+			return nil, err
+		}
+		sched, err := h.ClientSchedule(ctx, nil)
+		if err != nil {
+			return nil, err
+		}
+		s := sitestate.From(ctx)
+		out := &UIContextOutput{}
+		d := &out.Body.Data
+		d.Profile, d.DisplayTimeZone, d.ShiftSchedule = s.Profile, s.DisplayTZ, sched.Body.Data
+		if s.Calendar.Loc != nil {
+			d.SiteTimeZone = s.Calendar.Loc.String()
+		}
+		if u == nil {
+			// scheduled changes stay behind the session (GET /api/site/shift-schedule)
+			d.ShiftSchedule.Versions = d.ShiftSchedule.Versions[:min(1, len(d.ShiftSchedule.Versions))]
+			return out, nil
+		}
+		m, err := store.Access().Get(ctx)
+		if err != nil {
+			return nil, err
+		}
+		d.Session = &UISessionDTO{User: UIUserDTO{ID: u.UserID, Name: u.Name, Role: u.Role}, Access: access.KeysOf(m, u.Role)}
+		if home, ok := access.HomeFor(m, u.Role); ok {
+			d.Session.Home = &home
+		}
+		return out, nil
 	}
-	// no session here: only the version in force now; scheduled changes stay behind GET /api/site/shift-schedule
-	sched.Body.Data.Versions = sched.Body.Data.Versions[:min(1, len(sched.Body.Data.Versions))]
-	out := &UIContextOutput{}
-	out.Body.Data = UIContextDTO{Profile: s.Profile, DisplayTimeZone: s.DisplayTZ, ShiftSchedule: sched.Body.Data}
-	if s.Calendar.Loc != nil {
-		out.Body.Data.SiteTimeZone = s.Calendar.Loc.String()
-	}
-	return out, nil
 }
