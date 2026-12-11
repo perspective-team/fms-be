@@ -381,4 +381,8 @@ func TestUIContext(t *testing.T) {
 	h = e.server() // fresh provider: the display zone cache (10 s) starts empty
 	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK,
 		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","displayTimeZone":"Asia/Jakarta","shiftSchedule":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}]}}}`)
+	// a scheduled change stays behind the session (GET /api/site/shift-schedule): only the version in force now
+	e.save(t, h, saveA)
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK,
+		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","displayTimeZone":"Asia/Jakarta","shiftSchedule":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}]}}}`)
 }

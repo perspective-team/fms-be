@@ -11696,7 +11696,8 @@
             "type": "string"
           },
           "shiftSchedule": {
-            "$ref": "#/components/schemas/ShiftScheduleDTO"
+            "$ref": "#/components/schemas/ShiftScheduleDTO",
+            "description": "Only the version in force now; scheduled changes need a session (GET /api/site/shift-schedule)."
           },
           "siteTimeZone": {
             "description": "IANA zone of the site; shift hours are read in it.",

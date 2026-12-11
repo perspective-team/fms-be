@@ -208,7 +208,7 @@ type UIContextDTO struct {
 	Profile         string           `json:"profile" doc:"Active site profile id (bka, wbn)."`
 	SiteTimeZone    string           `json:"siteTimeZone" doc:"IANA zone of the site; shift hours are read in it."`
 	DisplayTimeZone string           `json:"displayTimeZone" doc:"Display zone chosen in Pengaturan > Umum, empty when none (then the site zone applies)."`
-	ShiftSchedule   ShiftScheduleDTO `json:"shiftSchedule"`
+	ShiftSchedule   ShiftScheduleDTO `json:"shiftSchedule" doc:"Only the version in force now; scheduled changes need a session (GET /api/site/shift-schedule)."`
 }
 
 // UIContextOutput is `{ data: UIContextDTO }`.
@@ -225,6 +225,8 @@ func (h *Handler) UIContext(ctx context.Context, _ *struct{}) (*UIContextOutput,
 	if err != nil {
 		return nil, err
 	}
+	// no session here: only the version in force now; scheduled changes stay behind GET /api/site/shift-schedule
+	sched.Body.Data.Versions = sched.Body.Data.Versions[:min(1, len(sched.Body.Data.Versions))]
 	out := &UIContextOutput{}
 	out.Body.Data = UIContextDTO{Profile: s.Profile, DisplayTimeZone: s.DisplayTZ, ShiftSchedule: sched.Body.Data}
 	if s.Calendar.Loc != nil {
