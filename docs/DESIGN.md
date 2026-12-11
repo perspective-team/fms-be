@@ -66,7 +66,7 @@ As in the design artifact:
 
 ## 8a. Coding rules (agreed with Abel, 30 Nov and 2 Dec 2026)
 
-These go into `fms-be/CLAUDE.md` and are enforced by lint and CI where possible.
+These go into `fms-be/CLAUDE.md` (short) and `.claude/rules/` and are enforced by lint and CI where possible.
 
 1. Layers: route (`routes.go`) -> handler -> service -> repository, one package per domain. Auth and role checks run as Huma operation middleware, before the input is parsed (the old backend ran `requireAccess` before it read the body, so a wrong role gets 403 even with a bad body). Handler: input, response. Service: logic, transactions, publish. Repository: SQL only. Domains call each other through services, never another domain's repository (checked in review: service and repository share one package, so depguard cannot tell them apart; `depguard` does keep `internal/platform` free of domain imports).
 2. No hardcode. Error codes in one file `internal/apperr/codes.go` (`apperr.CodeNotFound`, value `"NOT_FOUND"`, same codes as the old backend). Other values by kind: Redis names in `internal/realtime/channels.go`, status enums in their domain, per-server settings in `.env` via `config.Config`, business rules in `site_setting`, user-facing text in the message catalogue, fixed technical numbers as named constants in the file that uses them. Lint: `goconst`, `mnd`.

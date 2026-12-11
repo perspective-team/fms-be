@@ -1,0 +1,33 @@
+name: Bug
+description: Ada yang salah di fms-be
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: kejadian
+    attributes:
+      label: Apa yang terjadi
+      description: Yang kamu lihat, termasuk pesan error.
+    validations:
+      required: true
+  - type: textarea
+    id: harusnya
+    attributes:
+      label: Harusnya
+      description: Yang seharusnya terjadi. Kalau mengikuti backend lama, tulis perilaku backend lama.
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Cara mengulang
+      description: Langkah, perintah, atau request yang bikin bug muncul.
+      value: |
+        1.
+    validations:
+      required: true
+  - type: input
+    id: lokasi
+    attributes:
+      label: Lokasi
+      description: File, endpoint, atau tes (kalau tahu).

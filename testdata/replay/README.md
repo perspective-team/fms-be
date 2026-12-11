@@ -9,7 +9,7 @@ random events and random weather off, `engine.advance(60)` per tick (the `apps/s
 Files over 25 MB are not committed: they live in the GitHub release `replay-2026-12-03`, with a committed
 `<file>.sha256` (`shasum -a 256 -c` from this directory). Since the 8 Dec re-record from `dev@09a6923` only
 `bka-2026-11-05-DS.interp.ndjson.gz` (27.9 MB) is over the limit; the bka stream and both wbn files are committed.
-Status: the repo is pushed, but the release is not published yet; the only copies are in Abel's local checkout (Q-P5-8 in `docs/QUESTIONS.md`).
+Status: release published 11 Dec 2026 (prerelease, asset `bka-2026-11-05-DS.interp.ndjson.gz`, SHA-256 checked); `make replay-data` downloads it.
 Once published: `gh release download replay-2026-12-03 -R perspective-team/fms-be -D testdata/replay`.
 The hash covers the gzip bytes, and Apple and GNU gzip can compress differently, so a re-record on Linux may fail
 the check even with identical content.

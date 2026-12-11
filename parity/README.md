@@ -232,4 +232,4 @@ Path tanpa `[*]` yang tidak ada di kedua sisi dihitung beda, supaya aturan basi 
 
 ## Persetujuan allow
 
-Setiap entri baru di `allow.yaml` wajib punya `reason` dan **direview Abel** sebelum merge. Aturannya: allow itu per field, bukan per case, dan bukan jalan pintas supaya hijau. Kalau beda itu sebenarnya bug di backend baru, perbaiki backend barunya. Kalau bug ada di backend lama, tulis di `docs/QUESTIONS.md` dan tiru dulu (aturan di `CLAUDE.md`).
+Setiap entri baru di `allow.yaml` wajib punya `reason` dan **direview Abel** sebelum merge. Aturannya: allow itu per field, bukan per case, dan bukan jalan pintas supaya hijau. Kalau beda itu sebenarnya bug di backend baru, perbaiki backend barunya. Kalau bug ada di backend lama, tulis sebagai issue berlabel `question` (skill `catat`) dan tiru dulu (aturan di `CLAUDE.md`, Definition of done).
