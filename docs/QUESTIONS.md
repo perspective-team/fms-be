@@ -4,21 +4,34 @@ Sumber: `docs/DESIGN.md` bagian 12. Bug yang ketemu di backend lama juga dicatat
 
 ## Terbuka
 
-- Q-1: tanggal PoC yang pasti dan modul apa saja yang wajib ada.
-- Q-2: merek dan protokol GPS. Dibutuhkan sekitar 15 Desember untuk `cmd/ingest`.
-- Q-4: data peta site asli dari klien.
-- Q-5: berapa lama data telemetri mentah disimpan. Bawaan: 12 bulan.
-- Q-P3-1: rekaman shift diambil 5 Nov (shift DS), tapi histori fixture bka berakhir di jangkarnya (3 Des), jadi harness menggeser rekaman maju kelipatan hari penuh supaya mulai sesudah jangkar. Pilihan lain: rekam langsung hari sesudah jangkar. Sementara: pakai geser, karena satu rekaman melayani vector interpreter, sim-check, dan replay worker. Kalau salah: rekam ulang di tanggal lain (`tools/replay/record.sh ... --date`), sekitar 4 menit per profil.
-- Q-P3-2: checkout repo lama sedang di branch `feat/wbn-adt-exc-only`, sedangkan perekam, runner worker lama, dan script vector butuh kode `dev`. Sementara: perekam dan runner jalan dari salinan `git archive dev` (seperti `seeddump`) dan hanya menjaga `pnpm-lock.yaml` dan `node_modules`; lu tidak perlu pindah branch. Kalau salah (mau ref lain): sebut refnya, argumen terakhir script menerima ref.
-- Q-P3-3: ganti profil site di worker Go memuat fixture, bukan menjalankan generator histori TS (DESIGN 12a). Langkah progresnya sama, tapi `master` dan `history` selesai dalam satu transaksi, dan datanya beda dari histori TS yang dibuat ulang (jumlah sama). Cukup untuk demo? Butuh keputusan Abel. Kalau salah: port generator histori ke Go (pekerjaan besar).
-- Q-P3-4: alert tanpa kunci dedupe (idle, BBM tamper, pelanggaran geofence, offline, hm_missing) dobel kalau satu batch diulang sesudah crash. Itu perilaku worker lama, disalin apa adanya. Perbaikan menunggu keputusan Abel sesudah parity. Kalau mau diperbaiki: tambah kunci dedupe per jenis alert (perubahan perilaku, jadi lewat persetujuan).
-- Q-P3-5: wbn baru direkam 2 jam (ukuran file). Perlu satu shift penuh sebelum PoC? Sementara: 2 jam sekarang, rekaman penuh masuk `docs/TODO.md`. Kalau perlu: rekam `tools/replay/record.sh <repo lama> wbn` tanpa `--hours` (file jauh lebih besar, replay sekitar 2 jam per sisi).
-- Q-P4-1: Android memakai header `X-FMS-Client: android` supaya token ikut di body login (D-P4-3). Bang Kholil harus tahu (sudah ada di `docs/api/tablet-android.md`). Pilihan lain: jalur terpisah `POST /api/tablet/token`. Sementara: header, karena body login web tetap sama persis dengan lama. Kalau salah: satu jalur baru.
-- Q-P4-2: Request Bearer memilih bahasa lewat `Accept-Language` (D-P4-5). Pilihan lain: setelan bahasa per operator. Sementara: header.
-- Q-P5-2: Demo Panel ikut di `fms-be` (5 handler `/api/demo`), dinyalakan lewat `DEMO_PANEL_ENABLED`. Bawaannya `true` (kosong juga `true`), sama seperti app lama; rencana awal menulis bawaan `false`. Saran: biarkan `true` untuk demo, isi `false` di server klien sungguhan.
-- Q-P5-3: parity Excel membandingkan nilai sel, bukan gaya (D-P5-3). Gaya, lebar kolom, merge dan format angka dikunci tes unit `internal/xlsx`. Saran: nilai saja.
+Pertanyaan terbuka sekarang ada di GitHub issues, label `question`: https://github.com/perspective-team/fms-be/issues?q=label%3Aquestion. Pertanyaan baru langsung dibuat sebagai issue, tidak ditulis di sini.
+
+- Q-1 -> #5 (tanggal PoC dan modul wajib)
+- Q-2 -> #6 (merek dan protokol GPS)
+- Q-4 -> #7 (peta site asli)
+- Q-5 -> #8 (lama simpan telemetri)
 
 ## Sudah dijawab
+
+Jawaban Abel 11 Des 2026:
+
+- Q-1, Q-2, Q-4, Q-5: masih terbuka (belum diketahui, peta menyusul). Dipindah ke issue #5 sampai #8.
+- Q-P3-1: setuju saran. Rekaman 5 Nov tetap digeser kelipatan hari penuh ke sesudah jangkar fixture.
+- Q-P3-2: setuju saran. Perekam dan runner worker lama jalan dari salinan `git archive dev`.
+- Q-P3-3: oke apa adanya. Ganti profil site di worker Go memuat fixture, generator histori TS tidak diport.
+- Q-P3-4: perbaikan disetujui. Kunci dedupe per jenis alert dikerjakan di branch `fix/alert-dedupe` (PR terpisah).
+- Q-P3-5: setuju saran. wbn 2 jam dulu, satu shift penuh sebelum PoC: issue #13.
+- Q-P4-1: setuju saran. Android pakai header `X-FMS-Client: android` (D-P4-3). Kirim panduan ke Bang Kholil: issue #26.
+- Q-P4-2: setuju saran. Request Bearer memilih bahasa lewat `Accept-Language` (D-P4-5).
+- Q-P5-2: setuju saran. `DEMO_PANEL_ENABLED` bawaan `true` untuk demo, isi `false` di server klien sungguhan: issue #27.
+- Q-P5-3: setuju saran. Parity Excel membandingkan nilai sel saja (D-P5-3).
+- Q-P5-4: setuju saran. Backend lama beku lunak sampai gerbang Task 29 (route API, `server/modules`, worker, `packages/{shared,domain,db}`, migrasi, seed); kerja UI bebas. Gerbang itu sudah lulus 10 Des.
+- Q-P5-5: setuju. Entri baru `parity/allow.yaml` dari T25 (`updatedAt` geofence), C4b (2 `createdAt` overlay), T27 (`ui:events` `$[*].data.ts` di `demo-j-run-blast`).
+- Q-P5-6: setuju. Pengecualian `parity/tables.yaml`: `geofence.created_at`, `geofence.updated_at`, `site_overlay.created_at`, `site_basemap.created_at`, `site_basemap.updated_at`.
+- Q-P5-7: setuju saran. `PARITY_NOW` dibiarkan sampai gerbang Task 29; gerbang sudah lulus, jadi pindah jam parity sekarang issue #25.
+- Q-P5-8: setuju saran. Release `replay-2026-12-03` belum ada, jadi dibuat 11 Des (prerelease, bukan latest, target `main`) dengan aset `bka-2026-11-05-DS.interp.ndjson.gz` (SHA-256 cocok dengan `.sha256`). `make replay-data` lulus.
+
+Sebelumnya:
 
 - Q-P4-3 (6 Des): target 14 Des hanya untuk Fase 4. Untuk Fase 5 sampai 7 Abel: kerjakan sebanyak mungkin, tanpa tanggal (Q-P5-1).
 - Q-P4-4 (6 Des): Abel pilih cara yang proper. `httpx.Locale` membaca `Accept-Language` juga kalau ada `X-FMS-Client: android` (tanpa cookie `fms_lang`; cookie tetap menang), jadi layar login Android bisa Inggris. `docs/api/tablet-android.md` dan `openapi.json` sudah disesuaikan (Task 2 Fase 5).
@@ -80,7 +93,7 @@ Tahap 3 (3 Des, saat pengerjaan, keputusan pengendali):
 - Beda kecil worker Go dari TS yang dicatat saat review: waktu simulasi dibaca hanya sebagai RFC3339 (simulator hanya menulis itu); entri stream tanpa field `d` dianggap rusak (TS memakai field pertama); error di kelanjutan timer offline dan dispatch dicatat di log (TS jadi unhandled rejection); `cmd:worker` baru dilayani sesudah retry flush selesai; `PUBLISH` menunggu balasan maksimal 5 detik (TS tidak menunggu) dan hanya mencatat gagal. Kalau salah: ubah satu per satu, tidak ada yang mengubah angka.
 - Rollup (ringkasan status harian dan jejak per jam) dan retensi (hapus telemetri lama lalu `ANALYZE`) di jam dinding (produksi) jalan di goroutine sendiri, seperti `void` di TS, supaya loop konsumsi tidak berhenti. Diukur 4 Des di database dev (fixture bka 30 hari plus 2.764.800 baris telemetri sintetis, 40 unit tiap 5 detik selama 4 hari): rollup pertama 19,2 detik (`RefreshStateDaily` 0,56 detik, `RefreshTrailHourly` 26 jam 18,6 detik), rollup berikutnya 0,11 detik; retensi pertama 14,6 detik (hapus 691.160 baris), retensi per jam 10,3 detik (hapus 28.800 baris); KPI 0,18 sampai 0,46 detik, jadi KPI tetap di loop. Penjaga `rolling` tetap dipasang dan dilepas di goroutine worker. Jam manual (replay) tidak berubah, semua tetap berurutan. Kalau salah: kembalikan ke loop, worker berhenti memproses telemetri belasan detik tiap jam.
 - Beda kecil tambahan dari review akhir: id yang memuat surrogate UTF-16 tunggal (misal `\ud800` di JSON) dibaca jadi U+FFFD, sama seperti UTF-8 rusak; JS menyimpan surrogate itu apa adanya. Tidak ada id seperti itu di data asli.
-- Untuk daftar sisa kecil per paket lihat `docs/TODO.md` bagian Fase 3.
+- Untuk daftar sisa kecil per paket lihat issue #16 dan #17.
 
 Tahap 4 (5 Des):
 - D-P4-1 Sesi: satu tabel baru `auth_session`. Token = 32 byte acak, base64url, disimpan sebagai SHA-256. Berlaku 13 jam. Sesi tablet juga butuh `operator_session` yang masih terbuka; sesi control membaca role dan `is_active` dari `app_user` di tiap request, seperti lama. Kalau salah: ganti ke cookie tersegel seperti iron-session (butuh `SESSION_SECRET` lagi).
@@ -111,21 +124,14 @@ Tahap 5 (rencana 6 Des, keputusan di `docs/superpowers/plans/2026-12-06-phase-5-
 - D-P5-8 Gerbang per gelombang: implementer tidak menjalankan stack parity (satu stack, port tetap). Controller menggabung, menjalankan gerbang, dan mengembalikan beda ke task pemilik handler.
 - D-P5-9 `GET /api/units` dan `/api/units/{id}` membaca key `live:*` yang sama dengan lama; stack parity mendapatnya dari `parity/live-fixture.json`, jadi nilai live sama dengan sendirinya.
 
-## Butuh keputusan Abel (catch-up, 8 Des)
-
-- Q-P5-4: bekukan backend lama selama port? Saran: ya, beku lunak sampai gerbang Task 29 untuk route API, `server/modules`, worker, `packages/{shared,domain,db}`, migrasi, seed. Kerja UI tetap bebas. Perubahan backend yang tidak bisa menunggu dicatat di antrean port dengan id commit. Alasan: perubahan 2 hari di repo lama (2 sampai 7 Des) jadi sekitar 2 minggu kerja agen (port, image parity baru, rekam ulang replay).
-- Q-P5-5: setujui entri baru di `parity/allow.yaml`. T25 editor geofence: `$.data.updatedAt` di case `geofences-*-save` dan `features[*].properties.updatedAt` di `geofences-list`, `geofences-front-1`, `geofences-zone-4` (iso-time). C4b overlay: 2 entri `createdAt` (iso-time). T27 Demo Panel: `demo-j-run-blast`, `ui:events` `$[*].data.ts` (event `zone` memakai jam dinding, bukan jam site). Semuanya kolom jam yang tidak bisa sama di dua sisi. Saran: setujui.
-- Q-P5-6: setujui pengecualian kolom di `parity/tables.yaml`: `geofence.created_at` dan `geofence.updated_at` (T25, T27), `site_overlay.created_at` (C4b), `site_basemap.created_at` dan `site_basemap.updated_at` (C4a). Semuanya `now()` database. Saran: setujui.
-- Q-P5-7: `PARITY_NOW` masih `2026-12-03T02:00:00Z`, padahal jangkar fixture baru (C6) 7 Des 19:14Z. Akibatnya di database parity histori seed sampai sekitar 4,7 hari "di masa depan" dari jam parity. Dua sisi tetap dapat data sama, jadi gerbang masih adil, tapi query "hari ini" bisa melihat data masa depan. Pindah ke 8 Des berarti mengubah sekitar 70 case yang menulis tanggal `2026-12-03`, plus Makefile, README, CLAUDE.md dan `live-fixture.sh` ulang. Saran: biarkan sampai gerbang Task 29.
-- Q-P5-8: rekaman `bka-2026-11-05-DS.interp.ndjson.gz` (27,9 MB) isinya sama dengan file lama. Upload ke release `replay-2026-12-03` hanya kalau file itu belum ada di sana. Saran: cek release dulu, upload kalau belum ada.
-
+Tahap 4 (stack parity):
 - D-P4-6 Stack parity: dua backend di database yang di-seed dari fixture sama dengan `--now` sama, `sim:clock` dikunci (`paused=1`), key `live:*` sama dari fixture, tanpa worker dan simulator. Event tablet ke `evt:ops` tidak diproses di kedua sisi, jadi sama dengan sendirinya; sisi worker sudah dijaga replay gate Fase 3. Kalau salah: jalankan worker di kedua sisi (jauh lebih berat dan sulit dibuat sama).
 
 ## Bug backend lama yang disalin di Tahap 3
 
 Disalin apa adanya (parity dulu), tidak diperbaiki sebelum lu putuskan. "Kalau salah" berarti: kalau lu mau diperbaiki, ini langkahnya.
 
-- Alert tanpa kunci dedupe dobel kalau batch diulang sesudah crash (Q-P3-4). Kalau salah: kunci dedupe per jenis alert.
+- Alert tanpa kunci dedupe dobel kalau batch diulang sesudah crash (Q-P3-4). Abel setuju diperbaiki (11 Des): kunci dedupe per jenis alert, branch `fix/alert-dedupe`.
 - Siklus yang diulang sesudah crash: baris sudah ada (`ON CONFLICT DO NOTHING`), tapi `rit` di memori naik lagi dan `dispatch.onCycle` dipanggil lagi, sedangkan event dan `lastCycleId` dilewati. `rit` dan state dispatch menghitung siklus itu dua kali. Kalau salah: naikkan `rit` hanya kalau baris benar-benar baru.
 - Entri tetap pending dan dibaca ulang saat worker dimulai ulang, sama seperti `main.ts` lama, kalau: konfirmasi (XACK dan `worker:state` dalam satu MULTI) gagal sesudah flush berhasil, membaca jam simulasi (`siteClock`) gagal, atau `HandleOps` gagal di tengah batch (sebagian batch sudah diproses di memori). Kalau salah: coba ulang MULTI sebelum membaca batch berikutnya dan proses ulang batch yang gagal di tempat.
 - Pindah kunci worker: worker yang kehilangan kunci baru tahu di ping berikutnya (tiap 1 detik, sampai sekitar 6 detik kalau ping menggantung). Di jendela itu worker cadangan sudah bisa membaca ulang entri pending, jadi satu batch bisa diproses dua kali. Akibatnya sama dengan kelas duplikat crash replay di atas (alert tanpa kunci dedupe, `fuel_hourly`, `rit`). Kalau salah: cek kunci sebelum tiap tulis (lebih lambat) atau perbaiki kelas duplikat itu.
