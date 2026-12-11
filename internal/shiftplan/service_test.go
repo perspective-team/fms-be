@@ -366,3 +366,19 @@ func TestClientScheduleTrimmed(t *testing.T) {
 	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/site/shift-schedule", token: e.admin}), http.StatusOK,
 		`{"data":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"07:00","nsStart":"19:00","dsIshomaStart":"12:30","nsIshomaStart":"00:30"}]}}`)
 }
+
+// GET /api/ui/context needs no session (login and tablet screens render before one) and carries the profile, the
+// zones and the trimmed schedule; a display zone chosen in Pengaturan > Umum replaces the site zone for display.
+func TestUIContext(t *testing.T) {
+	e := newEnv(t, nowDS)
+	h := e.server()
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK,
+		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","displayTimeZone":"","shiftSchedule":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}]}}}`)
+	if _, err := e.pool.Exec(t.Context(),
+		`INSERT INTO site_setting (key, value) VALUES ('display', '{"timezone":"Asia/Jakarta"}')`); err != nil {
+		t.Fatal(err)
+	}
+	h = e.server() // fresh provider: the display zone cache (10 s) starts empty
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK,
+		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","displayTimeZone":"Asia/Jakarta","shiftSchedule":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}]}}}`)
+}

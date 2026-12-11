@@ -11684,6 +11684,45 @@
         ],
         "type": "object"
       },
+      "UIContextDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "displayTimeZone": {
+            "description": "Display zone chosen in Pengaturan > Umum, empty when none (then the site zone applies).",
+            "type": "string"
+          },
+          "profile": {
+            "description": "Active site profile id (bka, wbn).",
+            "type": "string"
+          },
+          "shiftSchedule": {
+            "$ref": "#/components/schemas/ShiftScheduleDTO"
+          },
+          "siteTimeZone": {
+            "description": "IANA zone of the site; shift hours are read in it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "siteTimeZone",
+          "displayTimeZone",
+          "shiftSchedule"
+        ],
+        "type": "object"
+      },
+      "UIContextOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UIContextDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "UnitAssignDTO": {
         "additionalProperties": true,
         "properties": {
@@ -25478,6 +25517,57 @@
         "summary": "Units that carry a tablet (unit picker)",
         "tags": [
           "tablet"
+        ]
+      }
+    },
+    "/api/ui/context": {
+      "get": {
+        "operationId": "ui-context",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UIContextOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Site profile, zones and shift schedule every screen needs before it renders (no session)",
+        "tags": [
+          "site"
         ]
       }
     },

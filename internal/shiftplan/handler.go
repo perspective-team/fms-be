@@ -9,6 +9,7 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 // Handler serves the shift schedule routes.
@@ -197,6 +198,37 @@ func (h *Handler) ClientSchedule(ctx context.Context, _ *struct{}) (*ShiftSchedu
 	out.Body.Data.Versions = make([]ShiftWireDTO, len(vs))
 	for i, v := range vs {
 		out.Body.Data.Versions[i] = ShiftWireDTO(v)
+	}
+	return out, nil
+}
+
+// UIContextDTO is what every screen needs before it renders. New in fms-be (fms-fe Phase 6): the old Next pages read
+// it straight from the database, so it has no old counterpart and no parity case.
+type UIContextDTO struct {
+	Profile         string           `json:"profile" doc:"Active site profile id (bka, wbn)."`
+	SiteTimeZone    string           `json:"siteTimeZone" doc:"IANA zone of the site; shift hours are read in it."`
+	DisplayTimeZone string           `json:"displayTimeZone" doc:"Display zone chosen in Pengaturan > Umum, empty when none (then the site zone applies)."`
+	ShiftSchedule   ShiftScheduleDTO `json:"shiftSchedule"`
+}
+
+// UIContextOutput is `{ data: UIContextDTO }`.
+type UIContextOutput struct {
+	Body struct {
+		Data UIContextDTO `json:"data"`
+	}
+}
+
+// UIContext is GET /api/ui/context (no session: the login and tablet screens render before one; nothing secret).
+func (h *Handler) UIContext(ctx context.Context, _ *struct{}) (*UIContextOutput, error) {
+	s := sitestate.From(ctx)
+	sched, err := h.ClientSchedule(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	out := &UIContextOutput{}
+	out.Body.Data = UIContextDTO{Profile: s.Profile, DisplayTimeZone: s.DisplayTZ, ShiftSchedule: sched.Body.Data}
+	if s.Calendar.Loc != nil {
+		out.Body.Data.SiteTimeZone = s.Calendar.Loc.String()
 	}
 	return out, nil
 }

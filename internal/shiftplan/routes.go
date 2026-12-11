@@ -36,4 +36,8 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 		Summary: "The schedule in force now and after, for the browser", Tags: []string{"site"},
 		Middlewares: huma.Middlewares{auth.RequireAccess(store)},
 	}, h.ClientSchedule)
+	huma.Register(api, huma.Operation{
+		OperationID: "ui-context", Method: http.MethodGet, Path: "/api/ui/context",
+		Summary: "Site profile, zones and shift schedule every screen needs before it renders (no session)", Tags: []string{"site"},
+	}, h.UIContext)
 }
