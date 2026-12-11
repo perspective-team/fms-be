@@ -3,7 +3,10 @@ name: ci
 on:
   push:
     branches: [main]
+  # Draft PRs run nothing (GitHub Free: 2,000 min a month, one full run is about 50 min); marking the PR
+  # ready starts the run.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -12,8 +15,18 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Path filters run inside each job (scripts/ci-changed.sh), so every check still reports. A push to main
+# always runs the tests; the image is built only when they pass.
+env:
+  DOCS_ONLY: '(\.md$|^\.claude/|^\.github/ISSUE_TEMPLATE/|^\.github/CODEOWNERS$|^\.github/pull_request_template\.md$)'
+  SETUP_FILES: '^(Makefile|compose[^/]*|scripts/|\.env\.example|go\.mod|tools/go\.mod|\.github/workflows/ci\.yml)'
+  BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+  HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+  GH_TOKEN: ${{ github.token }}
+
 jobs:
   check:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     # shortcut: make test runs packages one at a time (-p 1, shared test Redis db); Phase 5 (73 test packages) needs about an hour on 2 CPUs. Per-package Redis db would bring it back down
     timeout-minutes: 120
@@ -48,7 +61,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Skip when only docs changed
+        id: changes
+        run: scripts/ci-changed.sh "$DOCS_ONLY" --except
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         with:
           go-version-file: go.mod
           cache-dependency-path: |
@@ -56,36 +73,46 @@ jobs:
             tools/go.sum
       # The runner's ~14 GB free ran out in fma-check (arm64 build next to the race test cache) since 7 Dec.
       - name: Free disk space
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
           df -h /
       - name: Create the test database
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         run: psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U fms -d fms -f infra/db/init/01-test-db.sql
         env:
           PGPASSWORD: fms_dev_pw
       - name: Generated code is up to date
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         run: make gen-check
       - name: OpenAPI spec is up to date
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         run: make openapi-check
       - name: Format
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         run: make fmt-check
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         with:
           version: v2.15.0 # keep equal to GOLANGCI_LINT_VERSION in the Makefile
       - name: No fused multiply-add on arm64
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         run: make fma-check
       - name: Tests (race detector)
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         run: make test
         env:
           # fleet and tablet run past go test's 10 min per-package default
           GOFLAGS: -timeout=40m
       - name: govulncheck
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         run: make vuln
 
   # The Go worker on the first 2 h of the bka DS shift (recorded 22:00Z to 00:00Z) against the committed old-side
   # golden (make replay-golden), so CI needs neither the old repo nor Node. The ports are the harness defaults
   # (admin Postgres 5442, new-side replay Redis 6392), so no flags are needed.
   worker-replay:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     # 1 h of bka took about 125 s on a laptop (task 13), so 2 h about 4 min; a CI runner may be 3 to 5 times slower.
     timeout-minutes: 40
@@ -116,37 +143,52 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Skip when only docs changed
+        id: changes
+        run: scripts/ci-changed.sh "$DOCS_ONLY" --except
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         with:
           go-version-file: go.mod
           cache-dependency-path: |
             go.sum
             tools/go.sum
       - name: Replay the Go worker (first 2 h of bka)
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         # keep --until equal to GOLDEN_UNTIL in the Makefile
         run: go run ./cmd/replay run --side new --recording testdata/replay/bka-2026-11-05-DS.stream.ndjson.gz --until 2026-11-05T00:00:00Z --out "$RUNNER_TEMP/replay-new"
       - name: Diff against the golden
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         run: go run ./cmd/replay diff testdata/replay/golden/bka-2026-11-05-DS "$RUNNER_TEMP/replay-new" --allow parity/worker-allow.yaml
 
+  # Fresh-clone check of make setup: only when the files it depends on change (also on main).
   setup:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Skip unless setup files changed
+        id: changes
+        run: scripts/ci-changed.sh "$SETUP_FILES"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: steps.changes.outputs.run == 'true'
         with:
           go-version-file: go.mod
           cache-dependency-path: |
             go.sum
             tools/go.sum
       - name: Start infra
+        if: steps.changes.outputs.run == 'true'
         run: make infra
       - name: Fresh-clone check of make setup
+        if: steps.changes.outputs.run == 'true'
         run: scripts/setup-check.sh
 
   commit-messages:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -177,7 +219,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Skip when only docs changed
+        id: changes
+        run: scripts/ci-changed.sh "$DOCS_ONLY" --except
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         if: github.event_name == 'push'
         with:
@@ -186,6 +232,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       # Pull requests only build (to catch a broken Dockerfile); the push to GHCR happens on main.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        if: github.event_name == 'push' || steps.changes.outputs.run == 'true'
         with:
           context: .
           push: ${{ github.event_name == 'push' }}
