@@ -2,7 +2,7 @@ module github.com/perspective-team/fms-be/tools
 
 go 1.27
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 tool (
 	github.com/air-verse/air

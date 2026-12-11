@@ -104,4 +104,5 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 Catatan sesi baru ditulis di sini, yang terbaru di atas. Catatan lama (2 sampai 11 Des 2026) ada di git history.
 
+- 11 Des 2026: toolchain Go go1.27.4 ke go1.27.5 (go.mod, tools/go.mod, Dockerfile `golang:1.27.5-bookworm` digest baru), x/net v0.63.0 ke v0.64.0, x/crypto v0.59.0 ke v0.60.0. Alasannya govulncheck merah: GO-2026-7052, 7051, 7049, 7039, 7038, 7037. Sesudahnya `No vulnerabilities found.` (PR #33)
 - 11 Des 2026: TODO dan pertanyaan terbuka dipindah ke GitHub issues #5 sampai #29 (label `todo`, `question`, `bug`). Release `replay-2026-12-03` dibuat dengan aset `bka-2026-11-05-DS.interp.ndjson.gz`, `make replay-data` lulus. Jawaban Abel 11 Des dicatat di `docs/QUESTIONS.md`.
