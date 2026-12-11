@@ -340,26 +340,15 @@ const (
 	roleDispatcher = "dispatcher"
 )
 
-// alert queues an alert insert and publishes it. once: an alert without its own event table, which a replayed
-// batch must not duplicate (InsertOnce).
-func (p *Processor) alert(a alert.New, once bool) {
+// alert queues the insert of an alert without its own event table and publishes it. A replayed batch writes and
+// publishes nothing (InsertOnce; Q-P3-4, the old worker duplicated idle, tamper, geofence, offline and hm_missing).
+func (p *Processor) alert(a alert.New) {
 	p.w.Enqueue("alert", func(ctx context.Context, db dbwriter.DB) error {
-		var l *alert.Lite
-		if once {
-			var err error
-			if l, err = alert.InsertOnce(ctx, db, a); err != nil {
-				return err
-			}
-		} else {
-			v, err := alert.Insert(ctx, db, a)
-			if err != nil {
-				return err
-			}
-			l = &v
+		l, err := alert.InsertOnce(ctx, db, a)
+		if err != nil || l == nil {
+			return err
 		}
-		if l != nil {
-			p.publishAfterCommit(ctx, realtime.Event{Type: "alert", Data: *l}, deref(l.UnitID))
-		}
+		p.publishAfterCommit(ctx, realtime.Event{Type: "alert", Data: *l}, deref(l.UnitID))
 		return nil
 	})
 }

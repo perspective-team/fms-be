@@ -492,9 +492,12 @@ func TestPendingReplayAfterCrash(t *testing.T) {
 	if n := cycleEvents(e.rec.all()); n != 1 {
 		t.Errorf("cycle events = %d, want 1 (none for the replayed row)", n)
 	}
-	// old behaviour (ruling Q-P3-4): the idle alert has no dedupe key and is written again
-	if n := e.count(t, idleSinceQ, after); n != 2 {
-		t.Errorf("idle alerts = %d, want 2 (duplicated like the old worker)", n)
+	// Q-P3-4 (fixed, the old worker wrote it twice): the replayed idle alert hits the dedupe key, no row, no publish
+	if n := e.count(t, idleSinceQ, after); n != 1 {
+		t.Errorf("idle alerts = %d, want 1 (no duplicate after replay)", n)
+	}
+	if n := len(events(e.rec.all(), "alert")); n != 1 {
+		t.Errorf("alert events = %d, want 1 (none for the replayed alert)", n)
 	}
 	got := decodedState(t, e)
 	withoutReplayDrift(got)

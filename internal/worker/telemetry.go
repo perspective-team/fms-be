@@ -248,7 +248,7 @@ func (p *Processor) leftLoaded(u *LiveUnit, t realtime.Telemetry, r *interp.Inte
 			"dibuang di area yang benar."),
 		LocationLabel: label, Lon: ptr(t.Lon), Lat: ptr(t.Lat), TargetRoles: []string{roleDispatcher},
 		CreatedAt: time.UnixMilli(ll.ExitedAt), Payload: payload,
-	}, true)
+	})
 }
 
 // handleDms turns a dashcam event into a fatigue alert for the logged-in operator (Safety > Fatigue operator).
@@ -281,7 +281,7 @@ func (p *Processor) handleDms(u *LiveUnit, level string, lon, lat float64, ts in
 			Level      string  `json:"level"`
 			OperatorID *string `json:"operatorId"`
 		}{level, p.operatorFor(u.ID, ts)}),
-	}, true)
+	})
 }
 
 // idleAlert: idle only counts when the unit was on duty since before the idle started.
@@ -301,7 +301,7 @@ func (p *Processor) idleAlert(u *LiveUnit, t realtime.Telemetry, r *interp.Inter
 		TargetRoles: []string{roleDispatcher},
 		// new Date(x) truncates a fractional ms toward zero
 		CreatedAt: time.UnixMilli(int64(float64(r.Idle.Since) + float64(mm*msPerMin))),
-	}, false)
+	})
 }
 
 // tamperAlert: return flow almost equal to the inflow while the unit clearly works.
@@ -316,7 +316,7 @@ func (p *Processor) tamperAlert(u *LiveUnit, t realtime.Telemetry, ts int64) {
 		Message: ptr("Aliran balik hampir sama dengan aliran masuk saat unit bekerja. Cek flow meter, kemungkinan " +
 			"dimanipulasi."),
 		TargetRoles: []string{roleDispatcher, "maintenance"}, CreatedAt: time.UnixMilli(ts), Lon: ptr(t.Lon), Lat: ptr(t.Lat),
-	}, false)
+	})
 }
 
 // addBreakdownEngine adds engine seconds during a breakdown; each new whole minute is written to the open breakdown.

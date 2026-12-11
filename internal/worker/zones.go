@@ -54,7 +54,7 @@ func (p *Processor) handleZones(u *LiveUnit, r *interp.Interpretation) {
 				Payload: marshalPayload(struct {
 					GeofenceID string `json:"geofenceId"`
 				}{g.ID}),
-			}, false)
+			})
 		}
 	}
 }

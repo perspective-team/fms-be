@@ -3,8 +3,11 @@ package alert
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 
 	"github.com/perspective-team/fms-be/internal/dbgen"
 	"github.com/perspective-team/fms-be/internal/jsjson"
@@ -115,23 +118,17 @@ func insert(ctx context.Context, q *dbgen.Queries, a New) (Lite, error) {
 	return toLite(row(r))
 }
 
-// InsertOnce is Insert for alerts that have no event table of their own (fatigue, left dump loaded): a replayed
-// batch must not duplicate them, so the key is type, unit and created_at. It returns nil when the key exists.
-// Safe because the dbwriter runs jobs one at a time.
+// InsertOnce is Insert for the worker alerts that have no event table of their own (idle, offline, geofence
+// violation, hm_missing, fuel tamper, fatigue, left dump loaded): a replayed batch must not duplicate them. The key is
+// the unique index alert_worker_once_key (type, unit, created_at, ref_id, payload geofenceId; Q-P3-4). It returns nil
+// when the key exists, so the caller publishes nothing.
 func InsertOnce(ctx context.Context, db dbgen.DBTX, a New) (*Lite, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	q := dbgen.New(db)
-	dup, err := q.AlertExists(ctx, dbgen.AlertExistsParams{
-		Type: a.Type, UnitID: a.UnitID, CreatedAt: a.CreatedAt.Truncate(time.Millisecond),
-	})
-	if err != nil {
-		return nil, fmt.Errorf("alert: check duplicate: %w", err)
-	}
-	if dup {
+	l, err := insert(ctx, dbgen.New(db), a)
+	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
-	l, err := insert(ctx, q, a)
 	if err != nil {
 		return nil, err
 	}
