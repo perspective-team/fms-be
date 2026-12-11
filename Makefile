@@ -163,7 +163,7 @@ openapi: ## Write docs/api/openapi.json from the registered routes (no DB or Red
 openapi-check: ## Fail if docs/api/openapi.json is out of date with the routes
 	@go run ./cmd/api openapi | diff -u docs/api/openapi.json - || { echo "docs/api/openapi.json belum diperbarui. Jalankan: make openapi"; exit 1; }
 
-fma-check: ## Fail if the arm64 build of our code has a fused multiply-add (JS parity, see CLAUDE.md)
+fma-check: ## Fail if the arm64 build of our code has a fused multiply-add (JS parity, see .claude/rules/domain.md)
 	scripts/fma-check.sh
 
 gen: ## Generate Go code from db/queries with sqlc (writes internal/dbgen)

@@ -1,0 +1,28 @@
+name: Task
+description: Pekerjaan yang perlu dikerjakan
+title: "[Task] "
+labels: ["todo"]
+body:
+  - type: textarea
+    id: konteks
+    attributes:
+      label: Konteks
+      description: Kenapa ini perlu dikerjakan? Tulis singkat, sebut file atau endpoint kalau ada.
+    validations:
+      required: true
+  - type: textarea
+    id: kerjaan
+    attributes:
+      label: Yang perlu dikerjakan
+      description: Daftar langkah, satu baris satu langkah.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: selesai
+    attributes:
+      label: Selesai kalau
+      description: Hasil yang bisa dicek, misalnya "tes X lulus" atau "endpoint Y menjawab Z".
+    validations:
+      required: true

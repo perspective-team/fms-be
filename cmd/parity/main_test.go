@@ -161,7 +161,7 @@ func slotEnv(t *testing.T, name string) string {
 	t.Helper()
 	v := os.Getenv(name)
 	if v == "" {
-		t.Skipf("%s is not set: the gate needs slot A and slot B (see CLAUDE.md, test isolation)", name)
+		t.Skipf("%s is not set: the gate needs slot A and slot B (see CLAUDE.md, Tests: test slots)", name)
 	}
 	return v
 }

@@ -23,7 +23,7 @@ func slotEnv(t *testing.T, name string) string {
 	t.Helper()
 	v := os.Getenv(name)
 	if v == "" {
-		t.Skipf("%s is not set: the side effect tests need a slot A and a slot B (see CLAUDE.md, test isolation)", name)
+		t.Skipf("%s is not set: the side effect tests need a slot A and a slot B (see CLAUDE.md, Tests: test slots)", name)
 	}
 	return v
 }

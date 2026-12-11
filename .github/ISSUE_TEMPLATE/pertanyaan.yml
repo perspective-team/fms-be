@@ -1,0 +1,35 @@
+name: Pertanyaan
+description: Butuh keputusan Abel sebelum lanjut
+title: "[Tanya] "
+labels: ["question"]
+assignees: ["marcoabelz"]
+body:
+  - type: textarea
+    id: konteks
+    attributes:
+      label: Konteks
+      description: Apa yang ditemukan dan di mana. Tulis dengan bahasa biasa.
+    validations:
+      required: true
+  - type: textarea
+    id: pertanyaan
+    attributes:
+      label: Pertanyaan
+      description: Satu pertanyaan yang jelas, bisa dijawab singkat.
+    validations:
+      required: true
+  - type: textarea
+    id: pilihan
+    attributes:
+      label: Pilihan
+      description: 2 sampai 3 pilihan. Tandai satu dengan (saran) plus alasan satu kalimat.
+      value: |
+        1. (saran)
+        2.
+    validations:
+      required: true
+  - type: textarea
+    id: sementara
+    attributes:
+      label: Sementara dikerjakan dengan asumsi
+      description: Kalau kerjaan tetap jalan sambil menunggu jawaban, tulis asumsinya.

@@ -8,5 +8,9 @@ parity/out/
 # uploaded base maps (SITE_MAPS_DIR default), shared with the mapconv container
 data/local/
 .DS_Store
+# personal Claude Code files (team settings live in .claude/settings.json)
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
 # replay recordings over 25 MB: GitHub release asset replay-2026-12-03, verified by the committed .sha256
 testdata/replay/bka-2026-11-05-DS.interp.ndjson.gz
