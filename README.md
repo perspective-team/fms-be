@@ -261,7 +261,7 @@ Setting tim ada di repo (`.claude/settings.json`, `.claude/rules/`, `.claude/ski
 - Ketemu kerjaan lain, pertanyaan, atau bug: skill `catat` bikin GitHub issue. Daftar kerjaan tidak ditulis di `docs/` lagi.
 - Selesai: ketik `/selesai-task`. Claude menjalankan tes paket yang berubah, cek docs, review untuk PR besar, lalu buka PR dengan `Closes #n`.
 - Pengaman (hook, kodenya di `cmd/claudehook`): gofmt otomatis; push ke `main`, `--force`, `--no-verify`, edit migration lama dan edit `internal/dbgen` ditolak; `gh pr merge` cuma bisa kalau semua cek PR hijau, dan tetap minta persetujuan.
-- Hook butuh Go (sudah wajib untuk repo ini). Kalau Go tidak ada, hook gagal tanpa memblokir, jadi pastikan `make doctor` lulus.
+- Hook butuh Go (sudah wajib untuk repo ini). Kalau Go tidak ada atau build hook gagal, perintah shell dan edit file diblokir sampai Go beres, jadi pastikan `make doctor` lulus.
 - Cuma clone Abel yang boleh push langsung ke `main`: `git config fms.allowMainPush true` (setting lokal, tidak ikut di-commit).
 
 ## Aturan kerja

@@ -23,7 +23,7 @@ Read first: `docs/DESIGN.md` (decisions), `docs/PLAN.md` (phases), `docs/PROGRES
 3. Finish with `/selesai-task`: tests of the changed packages, docs, review for big PRs, PR with `Closes #n`. Merging is always a human decision (the hook asks).
 4. Something learned that the whole team needs (a rule, a trap)? Put it in the matching `.claude/rules/` file in the same PR, not here, so this file stays short. Personal preferences go in your own `CLAUDE.local.md` (gitignored).
 
-Hooks in `.claude/settings.json` (code in `cmd/claudehook`): gofmt after editing `.go`; refuse `git push` to main, `--force`, `--no-verify`, edits to `internal/dbgen` and to migrations already on main; `gh pr merge` only when all PR checks are green, and then it asks; short status at session start; docs reminder at stop. Only Abel's clone may push to main (`git config fms.allowMainPush true`, local, never committed).
+Hooks in `.claude/settings.json` (code in `cmd/claudehook`): gofmt after editing `.go`; refuse `git push` to main, force push (`--force`, `-f`, `--force-with-lease`, `+refspec`), `--no-verify`, edits to `internal/dbgen` and to migrations already on main; `gh pr merge` only when all PR checks are green, and then it asks; short status at session start; docs reminder at stop. If Go is missing or the hook cannot build, Bash and edit calls are blocked (fail closed): run `make doctor`. Only Abel's clone may push to main (`git config fms.allowMainPush true`, local, never committed).
 
 ## Coding rules (DESIGN section 8a)
 
