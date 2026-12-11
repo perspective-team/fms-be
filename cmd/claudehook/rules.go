@@ -92,8 +92,12 @@ func pushIsForce(args []string) bool {
 	if hasFlag(args, "--force", "-f", "--force-with-lease", "--force-if-includes", "--mirror") {
 		return true
 	}
-	for _, p := range positional(args) {
-		if strings.HasPrefix(p, "+") {
+	for _, a := range args {
+		// combined short flags such as -fu
+		if len(a) > 1 && a[0] == '-' && a[1] != '-' && strings.ContainsRune(a, 'f') {
+			return true
+		}
+		if strings.HasPrefix(a, "+") {
 			return true
 		}
 	}

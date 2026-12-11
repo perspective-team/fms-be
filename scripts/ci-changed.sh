@@ -20,7 +20,7 @@ decide() {
 if [ -z "${BASE//0/}" ]; then
 	decide true "no base commit"
 fi
-if ! files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" --jq '.files[].filename'); then
+if ! files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" --jq '.files[] | .filename, (.previous_filename // empty)'); then
 	decide true "compare API failed"
 fi
 count=$(printf '%s\n' "$files" | grep -c . || true)

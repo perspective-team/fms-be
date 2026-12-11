@@ -53,7 +53,7 @@
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && go build -o bin/claudehook ./cmd/claudehook && bin/claudehooksession-start", "timeout": 30 }
+          { "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && go build -o bin/claudehook ./cmd/claudehook && bin/claudehook session-start", "timeout": 30 }
         ]
       }
     ],
@@ -61,13 +61,13 @@
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && go build -o bin/claudehook ./cmd/claudehook && bin/claudehookpre-bash", "timeout": 30 }
+          { "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && go build -o bin/claudehook ./cmd/claudehook && bin/claudehook pre-bash || { echo 'Hook claudehook gagal jalan (butuh Go, cek make doctor). Perintah diblokir.' >&2; exit 2; }", "timeout": 30 }
         ]
       },
       {
         "matcher": "Edit|MultiEdit|Write",
         "hooks": [
-          { "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && go build -o bin/claudehook ./cmd/claudehook && bin/claudehookpre-edit", "timeout": 30 }
+          { "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && go build -o bin/claudehook ./cmd/claudehook && bin/claudehook pre-edit || { echo 'Hook claudehook gagal jalan (butuh Go, cek make doctor). Edit diblokir.' >&2; exit 2; }", "timeout": 30 }
         ]
       }
     ],
@@ -75,14 +75,14 @@
       {
         "matcher": "Edit|MultiEdit|Write",
         "hooks": [
-          { "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && go build -o bin/claudehook ./cmd/claudehook && bin/claudehookpost-edit", "timeout": 30 }
+          { "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && go build -o bin/claudehook ./cmd/claudehook && bin/claudehook post-edit", "timeout": 30 }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && go build -o bin/claudehook ./cmd/claudehook && bin/claudehookstop", "timeout": 30 }
+          { "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && go build -o bin/claudehook ./cmd/claudehook && bin/claudehook stop", "timeout": 30 }
         ]
       }
     ]

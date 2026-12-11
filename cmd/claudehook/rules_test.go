@@ -23,6 +23,7 @@ func TestPushRules(t *testing.T) {
 		{"git push --force origin feat/x", "feat/x", true, false},
 		{"git push --force-with-lease origin feat/x", "feat/x", true, false},
 		{"git push origin +feat/x", "feat/x", true, false},
+		{"git push -fu origin feat/x", "feat/x", true, false},
 		{"cd /tmp && rtk git -C . push origin main", "feat/x", false, true},
 		{"make check && git push origin main-docs", "feat/x", false, false},
 	}
