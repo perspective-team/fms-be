@@ -19,7 +19,7 @@ Jawaban Abel 11 Des 2026:
 - Q-P3-1: setuju saran. Rekaman 5 Nov tetap digeser kelipatan hari penuh ke sesudah jangkar fixture.
 - Q-P3-2: setuju saran. Perekam dan runner worker lama jalan dari salinan `git archive dev`.
 - Q-P3-3: oke apa adanya. Ganti profil site di worker Go memuat fixture, generator histori TS tidak diport.
-- Q-P3-4: perbaikan disetujui. Kunci dedupe per jenis alert dikerjakan di branch `fix/alert-dedupe` (PR terpisah).
+- Q-P3-4: perbaikan disetujui. Diperbaiki di PR #31 (`fix/alert-dedupe`): alert worker idle, BBM tamper, geofence, offline dan hm_missing ditulis sekali per jenis + unit + waktu kejadian (indeks unik `alert_worker_once_key`, migrasi `20261211083907_fmsbe_alert_dedupe`), ulangan batch tidak menulis dan tidak publish.
 - Q-P3-5: setuju saran. wbn 2 jam dulu, satu shift penuh sebelum PoC: issue #13.
 - Q-P4-1: setuju saran. Android pakai header `X-FMS-Client: android` (D-P4-3). Kirim panduan ke Bang Kholil: issue #26.
 - Q-P4-2: setuju saran. Request Bearer memilih bahasa lewat `Accept-Language` (D-P4-5).
@@ -131,7 +131,7 @@ Tahap 4 (stack parity):
 
 Disalin apa adanya (parity dulu), tidak diperbaiki sebelum lu putuskan. "Kalau salah" berarti: kalau lu mau diperbaiki, ini langkahnya.
 
-- Alert tanpa kunci dedupe dobel kalau batch diulang sesudah crash (Q-P3-4). Abel setuju diperbaiki (11 Des): kunci dedupe per jenis alert, branch `fix/alert-dedupe`.
+- Alert tanpa kunci dedupe dobel kalau batch diulang sesudah crash (Q-P3-4). Sudah diperbaiki 11 Des (lihat Q-P3-4 di Sudah dijawab).
 - Siklus yang diulang sesudah crash: baris sudah ada (`ON CONFLICT DO NOTHING`), tapi `rit` di memori naik lagi dan `dispatch.onCycle` dipanggil lagi, sedangkan event dan `lastCycleId` dilewati. `rit` dan state dispatch menghitung siklus itu dua kali. Kalau salah: naikkan `rit` hanya kalau baris benar-benar baru.
 - Entri tetap pending dan dibaca ulang saat worker dimulai ulang, sama seperti `main.ts` lama, kalau: konfirmasi (XACK dan `worker:state` dalam satu MULTI) gagal sesudah flush berhasil, membaca jam simulasi (`siteClock`) gagal, atau `HandleOps` gagal di tengah batch (sebagian batch sudah diproses di memori). Kalau salah: coba ulang MULTI sebelum membaca batch berikutnya dan proses ulang batch yang gagal di tempat.
 - Pindah kunci worker: worker yang kehilangan kunci baru tahu di ping berikutnya (tiap 1 detik, sampai sekitar 6 detik kalau ping menggantung). Di jendela itu worker cadangan sudah bisa membaca ulang entri pending, jadi satu batch bisa diproses dua kali. Akibatnya sama dengan kelas duplikat crash replay di atas (alert tanpa kunci dedupe, `fuel_hourly`, `rit`). Kalau salah: cek kunci sebelum tiap tulis (lebih lambat) atau perbaiki kelas duplikat itu.

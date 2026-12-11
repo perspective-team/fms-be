@@ -343,6 +343,7 @@ func TestWithBka(t *testing.T) {
 		{"SnapshotRoundTrip", testSnapshotRoundTrip},
 		{"OfflineAndRecovery", testOffline},
 		{"OverspeedOnce", testOverspeed},
+		{"AlertsOnce", testAlertsOnce},
 		{"ZoneEvents", testZones},
 		{"PublishAfterCommit", testPublishAfterCommit},
 		// W:sessions.test.ts processor halves (sessions_test.go)

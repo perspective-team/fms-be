@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/perspective-team/fms-be/internal/alert"
 	"github.com/perspective-team/fms-be/internal/dbwriter"
 	"github.com/perspective-team/fms-be/internal/detect"
 	"github.com/perspective-team/fms-be/internal/geo"
@@ -251,6 +252,42 @@ func testOverspeed(t *testing.T, e *env) {
 	}
 	if n := len(events(e.rec.take(), "alert")); n != 1 {
 		t.Errorf("alert events = %d", n)
+	}
+}
+
+// testAlertsOnce (Q-P3-4): each worker alert without its own event table, queued twice (a batch replayed after a
+// crash), gives one row and one publish. The old worker wrote idle, tamper, geofence, offline and hm_missing twice.
+func testAlertsOnce(t *testing.T, e *env) {
+	p, _ := newProc(t, e, procOpts{})
+	at := time.UnixMilli(tLate + 333_000)
+	unit, session := ptr("DT-108"), int64(987_654)
+	list := []alert.New{
+		{Type: "idle", Severity: sevInfo, UnitID: unit, Title: "idle", CreatedAt: at},
+		{Type: "fuel_anomaly", Severity: sevWarning, UnitID: unit, Title: "tamper", CreatedAt: at},
+		{
+			Type: "geofence_violation", Severity: sevCritical, UnitID: unit, RefTable: ptr("geofence"), Title: "gf",
+			CreatedAt: at, Payload: json.RawMessage(`{"geofenceId":"GF-X"}`),
+		},
+		{Type: "offline", Severity: sevWarning, UnitID: unit, Title: "offline", CreatedAt: at},
+		{
+			Type: "hm_missing", Severity: sevInfo, UnitID: unit, RefTable: ptr("operator_session"), RefID: &session,
+			Title: "hm", CreatedAt: at,
+		},
+	}
+	for range 2 {
+		for _, a := range list {
+			p.alert(a)
+		}
+		flush(t, p)
+	}
+	for _, a := range list {
+		if n := queryInt(t, e, `SELECT count(*) FROM alert WHERE type = $1 AND unit_id = $2 AND created_at = $3`,
+			a.Type, *unit, at); n != 1 {
+			t.Errorf("%s rows = %d, want 1", a.Type, n)
+		}
+	}
+	if n := len(events(e.rec.take(), "alert")); n != len(list) {
+		t.Errorf("alert events = %d, want %d (one per alert)", n, len(list))
 	}
 }
 

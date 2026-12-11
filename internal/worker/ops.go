@@ -355,6 +355,6 @@ func (p *Processor) handleTimedOutSession(ctx context.Context, s opsession.OpenS
 		Type: "hm_missing", Severity: sevInfo, UnitID: ptr(s.UnitID), RefTable: ptr("operator_session"), RefID: ptr(s.ID),
 		Title: "HM akhir " + s.UnitID + " belum diisi", Message: ptr(who + ", " + info.Name + " " + s.ShiftDate),
 		TargetRoles: []string{roleDispatcher}, CreatedAt: at,
-	}, false)
+	})
 	return nil
 }

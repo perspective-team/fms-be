@@ -26,6 +26,6 @@ func (p *Processor) CheckOffline(simNowMs int64) {
 				"akan masuk otomatis saat sinyal pulih."),
 			LocationLabel: ptr(p.sc.Locator.Describe(lon, lat).Label), Lon: &lon, Lat: &lat,
 			TargetRoles: []string{roleDispatcher}, CreatedAt: jsDate(float64(u.LastTs) + timeout),
-		}, false)
+		})
 	})
 }

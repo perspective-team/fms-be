@@ -11,25 +11,6 @@ import (
 	"time"
 )
 
-const alertExists = `-- name: AlertExists :one
-SELECT EXISTS (
-  SELECT 1 FROM alert WHERE type = $1 AND unit_id = $2 AND created_at = $3
-)
-`
-
-type AlertExistsParams struct {
-	Type      string
-	UnitID    *string
-	CreatedAt time.Time
-}
-
-func (q *Queries) AlertExists(ctx context.Context, arg AlertExistsParams) (bool, error) {
-	row := q.db.QueryRow(ctx, alertExists, arg.Type, arg.UnitID, arg.CreatedAt)
-	var exists bool
-	err := row.Scan(&exists)
-	return exists, err
-}
-
 const insertAlert = `-- name: InsertAlert :one
 
 INSERT INTO alert (type, severity, unit_id, ref_table, ref_id, title, message, location_label, geom,
@@ -38,6 +19,7 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8,
         CASE WHEN $9::float8 IS NOT NULL AND $10::float8 IS NOT NULL
              THEN ST_SetSRID(ST_MakePoint($9::float8, $10::float8), 4326) END,
         $11::text[], $12, $13::jsonb)
+ON CONFLICT DO NOTHING
 RETURNING id, type, severity, unit_id, title, message, location_label, status, created_at, target_roles,
   ST_X(geom) AS lon, ST_Y(geom) AS lat
 `
@@ -79,6 +61,8 @@ type InsertAlertRow struct {
 // and their rows come back ordered by id (the old UPDATE ... RETURNING had no order).
 // lon and lat come back as `any` (float64 or nil): a cast would make sqlc type them as a non-null float64, but geom can
 // be NULL. repository.go turns them into *float64.
+// InsertAlert returns no row when the worker dedupe key alert_worker_once_key already holds the alert (Q-P3-4, fms-be
+// only; the old insertAlertOnce checked with a SELECT first). Other alert types never conflict.
 func (q *Queries) InsertAlert(ctx context.Context, arg InsertAlertParams) (InsertAlertRow, error) {
 	row := q.db.QueryRow(ctx, insertAlert,
 		arg.Type,

@@ -223,6 +223,48 @@ func TestInsertOnce(t *testing.T) {
 	}
 }
 
+// TestInsertOnceKey (Q-P3-4): the dedupe index alert_worker_once_key also holds the session (ref_id) and the
+// geofence, and leaves the refuel deviation alert (fuel_anomaly with ref_table) and other types alone.
+func TestInsertOnceKey(t *testing.T) {
+	pool := newPool(t)
+	ctx := t.Context()
+	twice := func(name string, a, b New, wantSecond bool) {
+		t.Helper()
+		if got, err := InsertOnce(ctx, pool, a); err != nil || got == nil {
+			t.Fatalf("%s: first InsertOnce = %v, %v", name, got, err)
+		}
+		got, err := InsertOnce(ctx, pool, b)
+		if err != nil || (got != nil) != wantSecond {
+			t.Errorf("%s: second InsertOnce = %v, %v; want a row %v", name, got, err, wantSecond)
+		}
+	}
+	tamper := newAlert("fuel_anomaly", ptr(unitA), t0)
+	twice("tamper", tamper, tamper, false)
+	refuel := tamper
+	refuel.RefTable, refuel.RefID = ptr("refuel_event"), ptr(int64(1))
+	twice("refuel deviation", refuel, refuel, true)
+
+	gf := newAlert("geofence_violation", ptr(unitA), t0)
+	gf.Payload = json.RawMessage(`{"geofenceId":"GF-1"}`)
+	gf2 := gf
+	gf2.Payload = json.RawMessage(`{"geofenceId":"GF-2"}`)
+	twice("other geofence", gf, gf2, true)
+
+	hm := newAlert("hm_missing", ptr(unitA), t0)
+	hm.RefID = ptr(int64(1))
+	hm2 := hm
+	hm2.RefID = ptr(int64(2))
+	twice("other session", hm, hm2, true)
+
+	// Insert (api, tablet, other worker alerts) is unchanged for types outside the index.
+	bd := newAlert(typeBD, ptr(unitA), t0)
+	mustInsert(t, pool, bd)
+	mustInsert(t, pool, bd)
+	if n := count(t, pool, `SELECT count(*) FROM alert WHERE type = $1`, typeBD); n != 2 {
+		t.Errorf("breakdown rows = %d, want 2", n)
+	}
+}
+
 // refAlerts inserts five open alerts: three on ref (breakdown, 5), one on (breakdown, 6), one on (operator_session, 5).
 func refAlerts(t *testing.T, pool *pgxpool.Pool) (open, ack, done, otherID, otherTable Lite) {
 	t.Helper()
