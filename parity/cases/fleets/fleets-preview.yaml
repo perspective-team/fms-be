@@ -3,7 +3,7 @@ role: dispatcher
 method: POST
 path: /api/fleets/preview
 body:
-  loaderUnitId: EX-05
+  loadGeofenceId: GF-LZ-05
   materialCode: COAL
   dumpGeofenceId: GF-DZ-ROM
   truckIds: [DT-305, DT-306]

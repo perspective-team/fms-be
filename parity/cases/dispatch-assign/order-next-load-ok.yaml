@@ -1,6 +1,6 @@
 name: dispatch-assign-order-next-load-ok
 role: dispatcher
-# DT-103 (F1) gets Next to load F2 (loaderUnitId, label); a second order cancels it (replaced in the audit data)
+# DT-103 (F1) gets Next to load F2 (label = fleet name); a second order cancels it (replaced in the audit data)
 steps:
   - method: POST
     path: /api/dispatch/orders

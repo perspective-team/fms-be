@@ -2,6 +2,6 @@ name: fleets-create-name-taken
 role: dispatcher
 method: POST
 path: /api/fleets
-body: { name: " fleet ex-01 ", loaderUnitId: EX-05, materialCode: COAL, dumpGeofenceId: GF-DZ-ROM, isActive: false }
+body: { name: " fleet ex-01 ", loadGeofenceId: GF-LZ-05, materialCode: COAL, dumpGeofenceId: GF-DZ-ROM, isActive: false }
 expect_status: 400
 tables: [fleet, route, conversation, audit_log]

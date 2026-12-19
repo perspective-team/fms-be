@@ -5,5 +5,5 @@ method: POST
 path: /api/fleets/import
 body:
   items:
-    - { name: Fleet Impor Parity, loaderUnitId: EX-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, n: 2.5 }
+    - { name: Fleet Impor Parity, loadGeofenceId: GF-LZ-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, n: 2.5 }
 expect_status: 400

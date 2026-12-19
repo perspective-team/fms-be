@@ -4,5 +4,5 @@ method: POST
 path: /api/fleets
 headers:
   Cookie: fms_lang=en
-body: { name: Fleet Uji, loaderUnitId: EX-05, materialCode: x, dumpGeofenceId: GF-DZ-ROM }
+body: { name: Fleet Uji, loadGeofenceId: GF-LZ-05, materialCode: x, dumpGeofenceId: GF-DZ-ROM }
 expect_status: 400

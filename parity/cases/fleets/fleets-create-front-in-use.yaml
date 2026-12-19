@@ -1,8 +1,8 @@
-# EX-02 works for the active F2: FLEET_INVALID from the draft check, nothing is written.
-name: fleets-create-loader-in-use
+# Front GF-LZ-02 is used by the active F2: FLEET_INVALID from the draft check, nothing is written.
+name: fleets-create-front-in-use
 role: dispatcher
 method: POST
 path: /api/fleets
-body: { name: Fleet Uji, loaderUnitId: EX-02, materialCode: OB, dumpGeofenceId: GF-DZ-B1 }
+body: { name: Fleet Uji, loadGeofenceId: GF-LZ-02, materialCode: OB, dumpGeofenceId: GF-DZ-B1 }
 expect_status: 400
 tables: [fleet, route, conversation, audit_log]

@@ -4,7 +4,7 @@ role: dispatcher
 method: POST
 path: /api/fleets/preview
 body:
-  loaderUnitId: EX-02
+  loadGeofenceId: GF-LZ-02
   materialCode: OB
   dumpGeofenceId: GF-DZ-B1
   truckIds: [DT-201, DT-202]

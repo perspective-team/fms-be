@@ -112,7 +112,7 @@ sse:
 
 Stream dibuka di kedua sisi, lalu baris-barisnya dibandingkan: baris `retry:` dan komentar selain `: ping` apa adanya, isi `data:` sebagai JSON. `: ping` dibuang karena jumlahnya bergantung waktu. Hasilnya satu array (`$[0]` retry, dst.) yang bisa diberi allow seperti body.
 
-**Handler dan gate.** `parity/handlers.yaml` adalah daftar 168 handler repo lama (dibuat ulang dari `dev` lama `09a6923` pada 7 Des; rencana Fase 5 masih menghitung 150, selisih 18 adalah handler baru di `dev` lama, lihat `docs/QUESTIONS.md` D-P5-10) (`METHOD /api/path/{param}`) dengan tanda `session` (butuh login), `body` dan `query` (baca body atau punya query wajib). File ini dibuat, bukan ditulis tangan:
+**Handler dan gate.** `parity/handlers.yaml` adalah daftar 170 handler repo lama (dibuat ulang dari `dev` lama `cb54d43` pada 12 Des untuk kejar-ketinggalan ke `1b7ae31`: plus `POST /api/site/road-nodes` dan `PATCH /api/site/road-nodes/{id}`; sebelumnya 168 handler dari `09a6923` pada 7 Des; rencana Fase 5 masih menghitung 150, selisih 18 adalah handler baru di `dev` lama, lihat `docs/QUESTIONS.md` D-P5-10) (`METHOD /api/path/{param}`) dengan tanda `session` (butuh login), `body` dan `query` (baca body atau punya query wajib). File ini dibuat, bukan ditulis tangan:
 
 ```bash
 tools/parity/handlers.sh ../perspective-fms > parity/handlers.yaml

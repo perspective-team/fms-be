@@ -1,5 +1,5 @@
-# The old `.partial()` keeps the defaults, so a body without isActive means true; F5 is off and EX-05 is free: this
-# only checks a refused save (the draft names a truck that is not live-compatible: DT-101 cannot be loaded by EX-05).
+# The old `.partial()` keeps the defaults, so a body without isActive means true; F5 is off and its front is free: this
+# only checks a refused save (the draft names a truck that does not fit: DT-101 has no COAL payload).
 name: fleets-update-trucks-with-active-off
 role: dispatcher
 method: PATCH

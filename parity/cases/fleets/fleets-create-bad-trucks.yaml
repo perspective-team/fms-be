@@ -2,5 +2,5 @@ name: fleets-create-bad-trucks
 role: dispatcher
 method: POST
 path: /api/fleets
-body: { name: Fleet Uji, loaderUnitId: EX-05, materialCode: COAL, dumpGeofenceId: GF-DZ-ROM, truckIds: [DT-305, bad] }
+body: { name: Fleet Uji, loadGeofenceId: GF-LZ-05, materialCode: COAL, dumpGeofenceId: GF-DZ-ROM, truckIds: [DT-305, bad] }
 expect_status: 400

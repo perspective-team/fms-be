@@ -1,5 +1,5 @@
 # The windows the unit page uses (shift and today: 1 day, yesterday: 1 day offset 1, 7 and 30 days), the default (7 days),
-# a window that ends 2 days ago, and a loader and a support unit.
+# a window that ends 2 days ago, a dozer and a support unit (no excavators since old 9834d03).
 name: units-history-ok
 role: dispatcher
 steps:
@@ -10,5 +10,5 @@ steps:
   - { method: GET, path: /api/units/DT-101/history, query: { days: "30" }, expect_status: 200 }
   - { method: GET, path: /api/units/DT-101/history, query: { days: "3", offset: "2" }, expect_status: 200 }
   - { method: GET, path: /api/units/DT-101/history, query: { days: "30", offset: "30" }, expect_status: 200 }
-  - { method: GET, path: /api/units/EX-01/history, query: { days: "2" }, expect_status: 200 }
+  - { method: GET, path: /api/units/DZ-01/history, query: { days: "2" }, expect_status: 200 }
   - { method: GET, path: /api/units/GR-01/history, query: { days: "2" }, expect_status: 200 }
