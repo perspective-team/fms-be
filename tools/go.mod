@@ -24,7 +24,7 @@ require (
 	github.com/ClickHouse/ch-go v0.74.0 // indirect
 	github.com/ClickHouse/clickhouse-go/v2 v2.49.0 // indirect
 	github.com/air-verse/air v1.67.4 // indirect
-	github.com/amacneil/dbmate/v2 v2.38.2 // indirect
+	github.com/amacneil/dbmate/v2 v2.39.0 // indirect
 	github.com/andybalholm/brotli v1.2.8 // indirect
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
 	github.com/apache/arrow/go/v15 v15.0.2 // indirect
