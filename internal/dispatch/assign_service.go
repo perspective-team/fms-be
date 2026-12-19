@@ -95,7 +95,7 @@ func (s *APIService) loadTarget(ctx context.Context, in CreateOrderInput, place 
 	if mining.AssignBlocked(in.Kind, loaded) == mining.AssignBlockedLoaded {
 		return nil, apperr.New(apperr.CodeUnitLoaded, i18n.Tr(ctx, "Unit masih bermuatan. Dumping dulu atau pakai Next to load."), nil)
 	}
-	return map[string]any{"loaderUnitId": fl.LoaderUnitID, "label": fl.Name}, nil
+	return map[string]any{"label": fl.Name}, nil
 }
 
 // cancelAudit is the `data` of the unit_assign_cancel audit row (old `{ unitId, kind, target }`).
@@ -158,7 +158,7 @@ func (s *APIService) announceCancel(ctx context.Context, o OrderDTO, actor strin
 type AssignFleetDTO struct {
 	ID           string `json:"id"`
 	Name         string `json:"name"`
-	LoaderUnitID string `json:"loaderUnitId"`
+	LoadName     string `json:"loadName"`
 	MaterialName string `json:"materialName"`
 }
 
@@ -186,7 +186,7 @@ func (s *APIService) UnitAssign(ctx context.Context, unitID string) (UnitAssignD
 	out := UnitAssignDTO{Assignment: a, Dumps: dumps, Fleets: []AssignFleetDTO{}}
 	for _, f := range fleets {
 		if f.IsActive {
-			out.Fleets = append(out.Fleets, AssignFleetDTO{ID: f.ID, Name: f.Name, LoaderUnitID: f.LoaderUnitID, MaterialName: f.MaterialName})
+			out.Fleets = append(out.Fleets, AssignFleetDTO{ID: f.ID, Name: f.Name, LoadName: f.LoadName, MaterialName: f.MaterialName})
 		}
 	}
 	return out, nil

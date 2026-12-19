@@ -553,7 +553,13 @@ func (w *Worker) Snapshots() []mining.FleetSnapshot {
 		slices.Sort(ids) // shortcut: byte order equals JS sort (UTF-16) for the ASCII unit ids
 		working, _ := mining.SplitWorkingTrucks(ids, w.statusOf)
 		truckModel := f.Calibration.TruckModel
-		loader, _ := w.sc.Units.Get(f.LoaderUnitID)
+		// fleet keyed on a front (no excavator): every truck model may move here as long as the material matches
+		var accepts []string
+		if f.LoaderUnitID != nil {
+			if loader, ok := w.sc.Units.Get(*f.LoaderUnitID); ok {
+				accepts = passModels(loader.Specs.Passes)
+			}
+		}
 		movable := slices.Clone(working)
 		slices.Reverse(movable) // the last truck by code moves first (dispatch board convention)
 		snapshots = append(snapshots, mining.FleetSnapshot{
@@ -564,9 +570,9 @@ func (w *Worker) Snapshots() []mining.FleetSnapshot {
 			ID:                 f.ID,
 			MovableTruckIDs:    movable,
 			TruckModel:         truckModel,
-			AcceptsTruckModels: passModels(loader.Specs.Passes),
+			AcceptsTruckModels: accepts,
 			Material:           f.MaterialCode,
-			Active:             f.IsActive && !mining.IsOutOfService(w.statusOf(f.LoaderUnitID)),
+			Active:             f.IsActive && (f.LoaderUnitID == nil || !mining.IsOutOfService(w.statusOf(*f.LoaderUnitID))),
 		})
 	})
 	return snapshots
@@ -659,11 +665,11 @@ func (w *Worker) suggest(ctx context.Context, db dbwriter.DB, s *mining.Rebalanc
 func (w *Worker) create(ctx context.Context, db dbwriter.DB, s *mining.RebalanceSuggestion, units []string, now time.Time) error {
 	fromName, toName := s.FromFleetID, s.ToFleetID
 	if from, ok := w.sc.Fleets.Get(s.FromFleetID); ok {
-		fromName = from.LoaderUnitID
+		fromName = from.Name
 	}
 	unit := defaultUnit
 	if to, ok := w.sc.Fleets.Get(s.ToFleetID); ok {
-		toName = to.LoaderUnitID
+		toName = to.Name
 		if m, ok := w.sc.Materials.Get(to.MaterialCode); ok {
 			unit = mining.UnitLabel(m.Unit)
 		}

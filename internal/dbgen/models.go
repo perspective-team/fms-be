@@ -245,9 +245,9 @@ type FitCheck struct {
 type Fleet struct {
 	ID             string
 	Name           string
-	LoaderUnitID   string
+	LoaderUnitID   *string
 	MaterialCode   string
-	LoadGeofenceID *string
+	LoadGeofenceID string
 	DumpGeofenceID *string
 	HaulRouteID    *string
 	ReturnRouteID  *string

@@ -38,23 +38,20 @@ func (j DispatchJSON) MarshalJSON() ([]byte, error) {
 
 // BoardFleetDTO is a fleet of the board: the old FleetBoardRow with `pitName` (field order of the query, then pitName).
 type BoardFleetDTO struct {
-	ID              string       `json:"id"`
-	Name            string       `json:"name"`
-	LoaderUnitID    string       `json:"loaderUnitId"`
-	LoaderModel     string       `json:"loaderModel"`
-	MaterialCode    string       `json:"materialCode"`
-	MaterialName    string       `json:"materialName"`
-	MaterialUnit    string       `json:"materialUnit"`
-	IsActive        bool         `json:"isActive"`
-	LoadName        *string      `json:"loadName"`
-	DumpName        *string      `json:"dumpName"`
-	HaulKm          *jsjson.Num  `json:"haulKm"`
-	Calibration     DispatchJSON `json:"calibration"`
-	LoadLon         *jsjson.Num  `json:"loadLon"`
-	LoadLat         *jsjson.Num  `json:"loadLat"`
-	LoaderCrewAName *string      `json:"loaderCrewAName"`
-	LoaderCrewBName *string      `json:"loaderCrewBName"`
-	PitName         *string      `json:"pitName"`
+	ID             string       `json:"id"`
+	Name           string       `json:"name"`
+	MaterialCode   string       `json:"materialCode"`
+	MaterialName   string       `json:"materialName"`
+	MaterialUnit   string       `json:"materialUnit"`
+	IsActive       bool         `json:"isActive"`
+	LoadGeofenceID string       `json:"loadGeofenceId"`
+	LoadName       string       `json:"loadName"`
+	DumpName       *string      `json:"dumpName"`
+	HaulKm         *jsjson.Num  `json:"haulKm"`
+	Calibration    DispatchJSON `json:"calibration"`
+	LoadLon        *jsjson.Num  `json:"loadLon"`
+	LoadLat        *jsjson.Num  `json:"loadLat"`
+	PitName        *string      `json:"pitName"`
 }
 
 // BoardSessionDTO is the open tablet session of a truck (the Ready / Not accepted badge).
@@ -164,11 +161,10 @@ func (s *APIService) Board(ctx context.Context) (BoardDTO, error) {
 
 func fleetDTO(f fleetBoardRow, pits []geo.PitArea) BoardFleetDTO {
 	d := BoardFleetDTO{
-		ID: f.ID, Name: f.Name, LoaderUnitID: f.LoaderUnitID, LoaderModel: f.LoaderModel, MaterialCode: f.MaterialCode,
-		MaterialName: f.MaterialName, MaterialUnit: f.MaterialUnit, IsActive: f.IsActive, LoadName: f.LoadName,
+		ID: f.ID, Name: f.Name, MaterialCode: f.MaterialCode, MaterialName: f.MaterialName, MaterialUnit: f.MaterialUnit,
+		IsActive: f.IsActive, LoadGeofenceID: f.LoadGeofenceID, LoadName: f.LoadName,
 		DumpName: f.DumpName, HaulKm: numPtr(f.HaulKm), Calibration: DispatchJSON{f.Calibration},
-		LoadLon: numPtr(f.LoadLon), LoadLat: numPtr(f.LoadLat), LoaderCrewAName: f.LoaderCrewAName,
-		LoaderCrewBName: f.LoaderCrewBName,
+		LoadLon: numPtr(f.LoadLon), LoadLat: numPtr(f.LoadLat),
 	}
 	if f.LoadLon != nil && f.LoadLat != nil {
 		if name, ok := geo.PitAt(*f.LoadLon, *f.LoadLat, pits); ok {

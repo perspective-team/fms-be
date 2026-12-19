@@ -40,9 +40,8 @@ WHERE ref_table = 'dispatch_suggestion' AND ref_id = @ref_id AND status IN ('ope
 UPDATE fleet SET is_active = @active, updated_at = @at::timestamptz, updated_by = @by WHERE id = @id;
 
 -- name: DispatchBoardActiveFleetConflict :one
-SELECT o.id, o.name, o.loader_unit_id
-FROM fleet f JOIN fleet o ON o.id <> f.id AND o.is_active
-  AND (o.loader_unit_id = f.loader_unit_id OR (f.load_geofence_id IS NOT NULL AND o.load_geofence_id = f.load_geofence_id))
+SELECT o.id, o.name
+FROM fleet f JOIN fleet o ON o.id <> f.id AND o.is_active AND o.load_geofence_id = f.load_geofence_id
 WHERE f.id = @id LIMIT 1;
 
 -- name: DispatchBoardFleetTruckCount :one

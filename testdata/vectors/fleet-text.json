@@ -1,27 +1,27 @@
 {
   "meta": {
-    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
-    "node": "v24.23.0",
-    "icu": "79.1"
+    "source": "perspective-fms cb54d43@cb54d43a654074aa2e81b99a79a7c2f6668d5dcb",
+    "node": "v24.22.1",
+    "icu": "78.3"
   },
   "fixtures": {},
   "cases": [
     {
       "fn": "fleetIssueText",
-      "name": "id name_required loader=null ref=- units=-",
+      "name": "id name_required front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "name",
           "code": "name_required"
         },
-        "loader": null
+        "front": null
       },
       "out": "Isi nama fleet minimal 3 huruf."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_required loader=null ref=Fleet EX-02 units=0",
+      "name": "id name_required front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -30,13 +30,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Isi nama fleet minimal 3 huruf."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_required loader=null ref=OB units=1",
+      "name": "id name_required front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -47,13 +47,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Isi nama fleet minimal 3 huruf."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_required loader=null ref=GF-DZ-ROM units=2",
+      "name": "id name_required front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -65,26 +65,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Isi nama fleet minimal 3 huruf."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_required loader=EX-05 ref=- units=-",
+      "name": "id name_required front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "name",
           "code": "name_required"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Isi nama fleet minimal 3 huruf."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_required loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id name_required front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -93,13 +93,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Isi nama fleet minimal 3 huruf."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_required loader=EX-05 ref=OB units=1",
+      "name": "id name_required front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -110,13 +110,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Isi nama fleet minimal 3 huruf."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_required loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id name_required front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -128,26 +128,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Isi nama fleet minimal 3 huruf."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_taken loader=null ref=- units=-",
+      "name": "id name_taken front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "name",
           "code": "name_taken"
         },
-        "loader": null
+        "front": null
       },
       "out": "Nama  sudah dipakai fleet lain. Pakai nama lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_taken loader=null ref=Fleet EX-02 units=0",
+      "name": "id name_taken front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -156,13 +156,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Nama Fleet EX-02 sudah dipakai fleet lain. Pakai nama lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_taken loader=null ref=OB units=1",
+      "name": "id name_taken front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -173,13 +173,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Nama OB sudah dipakai fleet lain. Pakai nama lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_taken loader=null ref=GF-DZ-ROM units=2",
+      "name": "id name_taken front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -191,26 +191,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Nama GF-DZ-ROM sudah dipakai fleet lain. Pakai nama lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_taken loader=EX-05 ref=- units=-",
+      "name": "id name_taken front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "name",
           "code": "name_taken"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Nama  sudah dipakai fleet lain. Pakai nama lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_taken loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id name_taken front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -219,13 +219,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Nama Fleet EX-02 sudah dipakai fleet lain. Pakai nama lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_taken loader=EX-05 ref=OB units=1",
+      "name": "id name_taken front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -236,13 +236,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Nama OB sudah dipakai fleet lain. Pakai nama lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id name_taken loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id name_taken front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -254,440 +254,440 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Nama GF-DZ-ROM sudah dipakai fleet lain. Pakai nama lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_required loader=null ref=- units=-",
+      "name": "id front_required front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_required"
+          "field": "front",
+          "code": "front_required"
         },
-        "loader": null
+        "front": null
       },
-      "out": "Pilih alat muat."
+      "out": "Pilih front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_required loader=null ref=Fleet EX-02 units=0",
+      "name": "id front_required front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_required",
+          "field": "front",
+          "code": "front_required",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
-      "out": "Pilih alat muat."
+      "out": "Pilih front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_required loader=null ref=OB units=1",
+      "name": "id front_required front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_required",
+          "field": "front",
+          "code": "front_required",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Pilih alat muat."
+      "out": "Pilih front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_required loader=null ref=GF-DZ-ROM units=2",
+      "name": "id front_required front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_required",
+          "field": "front",
+          "code": "front_required",
           "ref": "GF-DZ-ROM",
           "unitIds": [
             "DT-101",
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Pilih alat muat."
+      "out": "Pilih front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_required loader=EX-05 ref=- units=-",
+      "name": "id front_required front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_required"
+          "field": "front",
+          "code": "front_required"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "Pilih alat muat."
+      "out": "Pilih front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_required loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id front_required front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_required",
+          "field": "front",
+          "code": "front_required",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "Pilih alat muat."
+      "out": "Pilih front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_required loader=EX-05 ref=OB units=1",
+      "name": "id front_required front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_required",
+          "field": "front",
+          "code": "front_required",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "Pilih alat muat."
+      "out": "Pilih front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_required loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id front_required front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_required",
+          "field": "front",
+          "code": "front_required",
           "ref": "GF-DZ-ROM",
           "unitIds": [
             "DT-101",
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "Pilih alat muat."
+      "out": "Pilih front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_in_use loader=null ref=- units=-",
+      "name": "id front_in_use front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use"
+          "field": "front",
+          "code": "front_in_use"
         },
-        "loader": null
+        "front": null
       },
-      "out": "Alat muat sedang dipakai  yang aktif. Nonaktifkan  dulu atau pilih excavator lain."
+      "out": "Front ini sedang dipakai  yang aktif. Nonaktifkan  dulu atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_in_use loader=null ref=Fleet EX-02 units=0",
+      "name": "id front_in_use front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use",
+          "field": "front",
+          "code": "front_in_use",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
-      "out": "Alat muat sedang dipakai Fleet EX-02 yang aktif. Nonaktifkan Fleet EX-02 dulu atau pilih excavator lain."
+      "out": "Front ini sedang dipakai Fleet EX-02 yang aktif. Nonaktifkan Fleet EX-02 dulu atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_in_use loader=null ref=OB units=1",
+      "name": "id front_in_use front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use",
+          "field": "front",
+          "code": "front_in_use",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Alat muat sedang dipakai OB yang aktif. Nonaktifkan OB dulu atau pilih excavator lain."
+      "out": "Front ini sedang dipakai OB yang aktif. Nonaktifkan OB dulu atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_in_use loader=null ref=GF-DZ-ROM units=2",
+      "name": "id front_in_use front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use",
+          "field": "front",
+          "code": "front_in_use",
           "ref": "GF-DZ-ROM",
           "unitIds": [
             "DT-101",
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Alat muat sedang dipakai GF-DZ-ROM yang aktif. Nonaktifkan GF-DZ-ROM dulu atau pilih excavator lain."
+      "out": "Front ini sedang dipakai GF-DZ-ROM yang aktif. Nonaktifkan GF-DZ-ROM dulu atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_in_use loader=EX-05 ref=- units=-",
+      "name": "id front_in_use front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use"
+          "field": "front",
+          "code": "front_in_use"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 sedang dipakai  yang aktif. Nonaktifkan  dulu atau pilih excavator lain."
+      "out": "Area Front EX-05 sedang dipakai  yang aktif. Nonaktifkan  dulu atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_in_use loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id front_in_use front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use",
+          "field": "front",
+          "code": "front_in_use",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 sedang dipakai Fleet EX-02 yang aktif. Nonaktifkan Fleet EX-02 dulu atau pilih excavator lain."
+      "out": "Area Front EX-05 sedang dipakai Fleet EX-02 yang aktif. Nonaktifkan Fleet EX-02 dulu atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_in_use loader=EX-05 ref=OB units=1",
+      "name": "id front_in_use front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use",
+          "field": "front",
+          "code": "front_in_use",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 sedang dipakai OB yang aktif. Nonaktifkan OB dulu atau pilih excavator lain."
+      "out": "Area Front EX-05 sedang dipakai OB yang aktif. Nonaktifkan OB dulu atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_in_use loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id front_in_use front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use",
+          "field": "front",
+          "code": "front_in_use",
           "ref": "GF-DZ-ROM",
           "unitIds": [
             "DT-101",
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 sedang dipakai GF-DZ-ROM yang aktif. Nonaktifkan GF-DZ-ROM dulu atau pilih excavator lain."
+      "out": "Area Front EX-05 sedang dipakai GF-DZ-ROM yang aktif. Nonaktifkan GF-DZ-ROM dulu atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_no_load_area loader=null ref=- units=-",
+      "name": "id front_inactive front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area"
+          "field": "front",
+          "code": "front_inactive"
         },
-        "loader": null
+        "front": null
       },
-      "out": "Alat muat belum punya area front aktif. Buat area front untuk Alat muat di Site Editor dulu."
+      "out": "Front ini nonaktif. Aktifkan di Site Editor atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_no_load_area loader=null ref=Fleet EX-02 units=0",
+      "name": "id front_inactive front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area",
+          "field": "front",
+          "code": "front_inactive",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
-      "out": "Alat muat belum punya area front aktif. Buat area front untuk Alat muat di Site Editor dulu."
+      "out": "Front ini nonaktif. Aktifkan di Site Editor atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_no_load_area loader=null ref=OB units=1",
+      "name": "id front_inactive front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area",
+          "field": "front",
+          "code": "front_inactive",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Alat muat belum punya area front aktif. Buat area front untuk Alat muat di Site Editor dulu."
+      "out": "Front ini nonaktif. Aktifkan di Site Editor atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_no_load_area loader=null ref=GF-DZ-ROM units=2",
+      "name": "id front_inactive front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area",
+          "field": "front",
+          "code": "front_inactive",
           "ref": "GF-DZ-ROM",
           "unitIds": [
             "DT-101",
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Alat muat belum punya area front aktif. Buat area front untuk Alat muat di Site Editor dulu."
+      "out": "Front ini nonaktif. Aktifkan di Site Editor atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_no_load_area loader=EX-05 ref=- units=-",
+      "name": "id front_inactive front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area"
+          "field": "front",
+          "code": "front_inactive"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 belum punya area front aktif. Buat area front untuk EX-05 di Site Editor dulu."
+      "out": "Area Front EX-05 nonaktif. Aktifkan di Site Editor atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_no_load_area loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id front_inactive front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area",
+          "field": "front",
+          "code": "front_inactive",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 belum punya area front aktif. Buat area front untuk EX-05 di Site Editor dulu."
+      "out": "Area Front EX-05 nonaktif. Aktifkan di Site Editor atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_no_load_area loader=EX-05 ref=OB units=1",
+      "name": "id front_inactive front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area",
+          "field": "front",
+          "code": "front_inactive",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 belum punya area front aktif. Buat area front untuk EX-05 di Site Editor dulu."
+      "out": "Area Front EX-05 nonaktif. Aktifkan di Site Editor atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id loader_no_load_area loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id front_inactive front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area",
+          "field": "front",
+          "code": "front_inactive",
           "ref": "GF-DZ-ROM",
           "unitIds": [
             "DT-101",
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 belum punya area front aktif. Buat area front untuk EX-05 di Site Editor dulu."
+      "out": "Area Front EX-05 nonaktif. Aktifkan di Site Editor atau pilih front lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id load_area_no_node loader=null ref=- units=-",
+      "name": "id load_area_no_node front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node"
         },
-        "loader": null
+        "front": null
       },
-      "out": "Area front Alat muat belum terhubung ke jalan. Perluas area front di Site Editor."
+      "out": "Front ini belum terhubung ke jalan. Perluas area front di Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id load_area_no_node loader=null ref=Fleet EX-02 units=0",
+      "name": "id load_area_no_node front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
-      "out": "Area front Alat muat belum terhubung ke jalan. Perluas area front di Site Editor."
+      "out": "Front ini belum terhubung ke jalan. Perluas area front di Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id load_area_no_node loader=null ref=OB units=1",
+      "name": "id load_area_no_node front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Area front Alat muat belum terhubung ke jalan. Perluas area front di Site Editor."
+      "out": "Front ini belum terhubung ke jalan. Perluas area front di Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id load_area_no_node loader=null ref=GF-DZ-ROM units=2",
+      "name": "id load_area_no_node front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node",
           "ref": "GF-DZ-ROM",
           "unitIds": [
@@ -695,62 +695,62 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Area front Alat muat belum terhubung ke jalan. Perluas area front di Site Editor."
+      "out": "Front ini belum terhubung ke jalan. Perluas area front di Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id load_area_no_node loader=EX-05 ref=- units=-",
+      "name": "id load_area_no_node front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "Area front EX-05 belum terhubung ke jalan. Perluas area front di Site Editor."
+      "out": "Area Front EX-05 belum terhubung ke jalan. Perluas area front di Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id load_area_no_node loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id load_area_no_node front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "Area front EX-05 belum terhubung ke jalan. Perluas area front di Site Editor."
+      "out": "Area Front EX-05 belum terhubung ke jalan. Perluas area front di Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id load_area_no_node loader=EX-05 ref=OB units=1",
+      "name": "id load_area_no_node front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "Area front EX-05 belum terhubung ke jalan. Perluas area front di Site Editor."
+      "out": "Area Front EX-05 belum terhubung ke jalan. Perluas area front di Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id load_area_no_node loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id load_area_no_node front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node",
           "ref": "GF-DZ-ROM",
           "unitIds": [
@@ -758,26 +758,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "Area front EX-05 belum terhubung ke jalan. Perluas area front di Site Editor."
+      "out": "Area Front EX-05 belum terhubung ke jalan. Perluas area front di Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_required loader=null ref=- units=-",
+      "name": "id material_required front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "material",
           "code": "material_required"
         },
-        "loader": null
+        "front": null
       },
       "out": "Pilih material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_required loader=null ref=Fleet EX-02 units=0",
+      "name": "id material_required front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -786,13 +786,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Pilih material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_required loader=null ref=OB units=1",
+      "name": "id material_required front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -803,13 +803,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Pilih material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_required loader=null ref=GF-DZ-ROM units=2",
+      "name": "id material_required front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -821,26 +821,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Pilih material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_required loader=EX-05 ref=- units=-",
+      "name": "id material_required front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "material",
           "code": "material_required"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pilih material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_required loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id material_required front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -849,13 +849,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pilih material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_required loader=EX-05 ref=OB units=1",
+      "name": "id material_required front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -866,13 +866,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pilih material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_required loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id material_required front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -884,26 +884,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pilih material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_inactive loader=null ref=- units=-",
+      "name": "id material_inactive front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "material",
           "code": "material_inactive"
         },
-        "loader": null
+        "front": null
       },
       "out": "Material  nonaktif. Pilih material yang aktif."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_inactive loader=null ref=Fleet EX-02 units=0",
+      "name": "id material_inactive front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -912,13 +912,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Material Fleet EX-02 nonaktif. Pilih material yang aktif."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_inactive loader=null ref=OB units=1",
+      "name": "id material_inactive front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -929,13 +929,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Material OB nonaktif. Pilih material yang aktif."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_inactive loader=null ref=GF-DZ-ROM units=2",
+      "name": "id material_inactive front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -947,26 +947,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Material GF-DZ-ROM nonaktif. Pilih material yang aktif."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_inactive loader=EX-05 ref=- units=-",
+      "name": "id material_inactive front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "material",
           "code": "material_inactive"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Material  nonaktif. Pilih material yang aktif."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_inactive loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id material_inactive front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -975,13 +975,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Material Fleet EX-02 nonaktif. Pilih material yang aktif."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_inactive loader=EX-05 ref=OB units=1",
+      "name": "id material_inactive front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -992,13 +992,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Material OB nonaktif. Pilih material yang aktif."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id material_inactive loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id material_inactive front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1010,26 +1010,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Material GF-DZ-ROM nonaktif. Pilih material yang aktif."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_required loader=null ref=- units=-",
+      "name": "id dump_required front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "dump",
           "code": "dump_required"
         },
-        "loader": null
+        "front": null
       },
       "out": "Pilih titik buang."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_required loader=null ref=Fleet EX-02 units=0",
+      "name": "id dump_required front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1038,13 +1038,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Pilih titik buang."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_required loader=null ref=OB units=1",
+      "name": "id dump_required front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1055,13 +1055,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Pilih titik buang."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_required loader=null ref=GF-DZ-ROM units=2",
+      "name": "id dump_required front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1073,26 +1073,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Pilih titik buang."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_required loader=EX-05 ref=- units=-",
+      "name": "id dump_required front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "dump",
           "code": "dump_required"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pilih titik buang."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_required loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id dump_required front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1101,13 +1101,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pilih titik buang."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_required loader=EX-05 ref=OB units=1",
+      "name": "id dump_required front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1118,13 +1118,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pilih titik buang."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_required loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id dump_required front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1136,26 +1136,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pilih titik buang."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_inactive loader=null ref=- units=-",
+      "name": "id dump_inactive front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "dump",
           "code": "dump_inactive"
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang ini nonaktif. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_inactive loader=null ref=Fleet EX-02 units=0",
+      "name": "id dump_inactive front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1164,13 +1164,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang ini nonaktif. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_inactive loader=null ref=OB units=1",
+      "name": "id dump_inactive front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1181,13 +1181,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang ini nonaktif. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_inactive loader=null ref=GF-DZ-ROM units=2",
+      "name": "id dump_inactive front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1199,26 +1199,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang ini nonaktif. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_inactive loader=EX-05 ref=- units=-",
+      "name": "id dump_inactive front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "dump",
           "code": "dump_inactive"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang ini nonaktif. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_inactive loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id dump_inactive front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1227,13 +1227,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang ini nonaktif. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_inactive loader=EX-05 ref=OB units=1",
+      "name": "id dump_inactive front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1244,13 +1244,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang ini nonaktif. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_inactive loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id dump_inactive front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1262,26 +1262,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang ini nonaktif. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_no_node loader=null ref=- units=-",
+      "name": "id dump_no_node front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "dump",
           "code": "dump_no_node"
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang ini belum terhubung ke jalan. Perluas areanya di Site Editor atau pilih titik lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_no_node loader=null ref=Fleet EX-02 units=0",
+      "name": "id dump_no_node front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1290,13 +1290,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang ini belum terhubung ke jalan. Perluas areanya di Site Editor atau pilih titik lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_no_node loader=null ref=OB units=1",
+      "name": "id dump_no_node front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1307,13 +1307,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang ini belum terhubung ke jalan. Perluas areanya di Site Editor atau pilih titik lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_no_node loader=null ref=GF-DZ-ROM units=2",
+      "name": "id dump_no_node front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1325,26 +1325,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang ini belum terhubung ke jalan. Perluas areanya di Site Editor atau pilih titik lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_no_node loader=EX-05 ref=- units=-",
+      "name": "id dump_no_node front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "dump",
           "code": "dump_no_node"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang ini belum terhubung ke jalan. Perluas areanya di Site Editor atau pilih titik lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_no_node loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id dump_no_node front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1353,13 +1353,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang ini belum terhubung ke jalan. Perluas areanya di Site Editor atau pilih titik lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_no_node loader=EX-05 ref=OB units=1",
+      "name": "id dump_no_node front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1370,13 +1370,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang ini belum terhubung ke jalan. Perluas areanya di Site Editor atau pilih titik lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_no_node loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id dump_no_node front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1388,26 +1388,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang ini belum terhubung ke jalan. Perluas areanya di Site Editor atau pilih titik lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_material_mismatch loader=null ref=- units=-",
+      "name": "id dump_material_mismatch front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "dump",
           "code": "dump_material_mismatch"
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang ini khusus material . Pilih titik buang yang cocok."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_material_mismatch loader=null ref=Fleet EX-02 units=0",
+      "name": "id dump_material_mismatch front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1416,13 +1416,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang ini khusus material Fleet EX-02. Pilih titik buang yang cocok."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_material_mismatch loader=null ref=OB units=1",
+      "name": "id dump_material_mismatch front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1433,13 +1433,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang ini khusus material OB. Pilih titik buang yang cocok."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_material_mismatch loader=null ref=GF-DZ-ROM units=2",
+      "name": "id dump_material_mismatch front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1451,26 +1451,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang ini khusus material GF-DZ-ROM. Pilih titik buang yang cocok."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_material_mismatch loader=EX-05 ref=- units=-",
+      "name": "id dump_material_mismatch front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "dump",
           "code": "dump_material_mismatch"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang ini khusus material . Pilih titik buang yang cocok."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_material_mismatch loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id dump_material_mismatch front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1479,13 +1479,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang ini khusus material Fleet EX-02. Pilih titik buang yang cocok."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_material_mismatch loader=EX-05 ref=OB units=1",
+      "name": "id dump_material_mismatch front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1496,13 +1496,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang ini khusus material OB. Pilih titik buang yang cocok."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_material_mismatch loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id dump_material_mismatch front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1514,26 +1514,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang ini khusus material GF-DZ-ROM. Pilih titik buang yang cocok."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_same_as_load loader=null ref=- units=-",
+      "name": "id dump_same_as_load front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "dump",
           "code": "dump_same_as_load"
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang sama dengan titik muat. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_same_as_load loader=null ref=Fleet EX-02 units=0",
+      "name": "id dump_same_as_load front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1542,13 +1542,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang sama dengan titik muat. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_same_as_load loader=null ref=OB units=1",
+      "name": "id dump_same_as_load front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1559,13 +1559,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang sama dengan titik muat. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_same_as_load loader=null ref=GF-DZ-ROM units=2",
+      "name": "id dump_same_as_load front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1577,26 +1577,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Titik buang sama dengan titik muat. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_same_as_load loader=EX-05 ref=- units=-",
+      "name": "id dump_same_as_load front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "dump",
           "code": "dump_same_as_load"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang sama dengan titik muat. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_same_as_load loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id dump_same_as_load front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1605,13 +1605,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang sama dengan titik muat. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_same_as_load loader=EX-05 ref=OB units=1",
+      "name": "id dump_same_as_load front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1622,13 +1622,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang sama dengan titik muat. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id dump_same_as_load loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id dump_same_as_load front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1640,26 +1640,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Titik buang sama dengan titik muat. Pilih titik buang lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_model_incompatible loader=null ref=- units=-",
+      "name": "id truck_model_incompatible front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "trucks",
           "code": "truck_model_incompatible"
         },
-        "loader": null
+        "front": null
       },
-      "out": " tidak bisa dimuat Alat muat. Pilih truk lain."
+      "out": " tidak dikenal atau bukan hauler. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_model_incompatible loader=null ref=Fleet EX-02 units=0",
+      "name": "id truck_model_incompatible front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1668,13 +1668,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
-      "out": " tidak bisa dimuat Alat muat. Pilih truk lain."
+      "out": " tidak dikenal atau bukan hauler. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_model_incompatible loader=null ref=OB units=1",
+      "name": "id truck_model_incompatible front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1685,13 +1685,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "DT-101 tidak bisa dimuat Alat muat. Pilih truk lain."
+      "out": "DT-101 tidak dikenal atau bukan hauler. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_model_incompatible loader=null ref=GF-DZ-ROM units=2",
+      "name": "id truck_model_incompatible front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1703,26 +1703,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "DT-101, DT-305 tidak bisa dimuat Alat muat. Pilih truk lain."
+      "out": "DT-101, DT-305 tidak dikenal atau bukan hauler. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_model_incompatible loader=EX-05 ref=- units=-",
+      "name": "id truck_model_incompatible front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "trucks",
           "code": "truck_model_incompatible"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": " tidak bisa dimuat EX-05. Pilih truk lain."
+      "out": " tidak dikenal atau bukan hauler. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_model_incompatible loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id truck_model_incompatible front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1731,13 +1731,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": " tidak bisa dimuat EX-05. Pilih truk lain."
+      "out": " tidak dikenal atau bukan hauler. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_model_incompatible loader=EX-05 ref=OB units=1",
+      "name": "id truck_model_incompatible front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1748,13 +1748,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "DT-101 tidak bisa dimuat EX-05. Pilih truk lain."
+      "out": "DT-101 tidak dikenal atau bukan hauler. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_model_incompatible loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id truck_model_incompatible front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1766,26 +1766,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "DT-101, DT-305 tidak bisa dimuat EX-05. Pilih truk lain."
+      "out": "DT-101, DT-305 tidak dikenal atau bukan hauler. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_no_payload loader=null ref=- units=-",
+      "name": "id truck_no_payload front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "trucks",
           "code": "truck_no_payload"
         },
-        "loader": null
+        "front": null
       },
       "out": "Payload  untuk material ini belum diisi. Isi di Master Data atau pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_no_payload loader=null ref=Fleet EX-02 units=0",
+      "name": "id truck_no_payload front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1794,13 +1794,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Payload  untuk material ini belum diisi. Isi di Master Data atau pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_no_payload loader=null ref=OB units=1",
+      "name": "id truck_no_payload front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1811,13 +1811,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Payload DT-101 untuk material ini belum diisi. Isi di Master Data atau pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_no_payload loader=null ref=GF-DZ-ROM units=2",
+      "name": "id truck_no_payload front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1829,26 +1829,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Payload DT-101, DT-305 untuk material ini belum diisi. Isi di Master Data atau pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_no_payload loader=EX-05 ref=- units=-",
+      "name": "id truck_no_payload front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "trucks",
           "code": "truck_no_payload"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Payload  untuk material ini belum diisi. Isi di Master Data atau pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_no_payload loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id truck_no_payload front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1857,13 +1857,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Payload  untuk material ini belum diisi. Isi di Master Data atau pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_no_payload loader=EX-05 ref=OB units=1",
+      "name": "id truck_no_payload front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1874,13 +1874,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Payload DT-101 untuk material ini belum diisi. Isi di Master Data atau pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_no_payload loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id truck_no_payload front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1892,26 +1892,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Payload DT-101, DT-305 untuk material ini belum diisi. Isi di Master Data atau pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_unavailable loader=null ref=- units=-",
+      "name": "id truck_unavailable front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "trucks",
           "code": "truck_unavailable"
         },
-        "loader": null
+        "front": null
       },
       "out": " sedang breakdown, offline, atau maintenance. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_unavailable loader=null ref=Fleet EX-02 units=0",
+      "name": "id truck_unavailable front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1920,13 +1920,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": " sedang breakdown, offline, atau maintenance. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_unavailable loader=null ref=OB units=1",
+      "name": "id truck_unavailable front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -1937,13 +1937,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "DT-101 sedang breakdown, offline, atau maintenance. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_unavailable loader=null ref=GF-DZ-ROM units=2",
+      "name": "id truck_unavailable front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -1955,26 +1955,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "DT-101, DT-305 sedang breakdown, offline, atau maintenance. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_unavailable loader=EX-05 ref=- units=-",
+      "name": "id truck_unavailable front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "trucks",
           "code": "truck_unavailable"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": " sedang breakdown, offline, atau maintenance. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_unavailable loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id truck_unavailable front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -1983,13 +1983,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": " sedang breakdown, offline, atau maintenance. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_unavailable loader=EX-05 ref=OB units=1",
+      "name": "id truck_unavailable front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -2000,13 +2000,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "DT-101 sedang breakdown, offline, atau maintenance. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id truck_unavailable loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id truck_unavailable front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -2018,26 +2018,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "DT-101, DT-305 sedang breakdown, offline, atau maintenance. Pilih truk lain."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id trucks_need_active loader=null ref=- units=-",
+      "name": "id trucks_need_active front=null ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "trucks",
           "code": "trucks_need_active"
         },
-        "loader": null
+        "front": null
       },
       "out": "Fleet nonaktif tidak boleh punya truk. Aktifkan fleet atau kosongkan pilihan truk."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id trucks_need_active loader=null ref=Fleet EX-02 units=0",
+      "name": "id trucks_need_active front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -2046,13 +2046,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Fleet nonaktif tidak boleh punya truk. Aktifkan fleet atau kosongkan pilihan truk."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id trucks_need_active loader=null ref=OB units=1",
+      "name": "id trucks_need_active front=null ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -2063,13 +2063,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Fleet nonaktif tidak boleh punya truk. Aktifkan fleet atau kosongkan pilihan truk."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id trucks_need_active loader=null ref=GF-DZ-ROM units=2",
+      "name": "id trucks_need_active front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -2081,26 +2081,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Fleet nonaktif tidak boleh punya truk. Aktifkan fleet atau kosongkan pilihan truk."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id trucks_need_active loader=EX-05 ref=- units=-",
+      "name": "id trucks_need_active front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "id",
         "issue": {
           "field": "trucks",
           "code": "trucks_need_active"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Fleet nonaktif tidak boleh punya truk. Aktifkan fleet atau kosongkan pilihan truk."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id trucks_need_active loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "id trucks_need_active front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "id",
         "issue": {
@@ -2109,13 +2109,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Fleet nonaktif tidak boleh punya truk. Aktifkan fleet atau kosongkan pilihan truk."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id trucks_need_active loader=EX-05 ref=OB units=1",
+      "name": "id trucks_need_active front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "id",
         "issue": {
@@ -2126,13 +2126,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Fleet nonaktif tidak boleh punya truk. Aktifkan fleet atau kosongkan pilihan truk."
     },
     {
       "fn": "fleetIssueText",
-      "name": "id trucks_need_active loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "id trucks_need_active front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "id",
         "issue": {
@@ -2144,26 +2144,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Fleet nonaktif tidak boleh punya truk. Aktifkan fleet atau kosongkan pilihan truk."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_required loader=null ref=- units=-",
+      "name": "en name_required front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "name",
           "code": "name_required"
         },
-        "loader": null
+        "front": null
       },
       "out": "Enter a fleet name of at least 3 characters."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_required loader=null ref=Fleet EX-02 units=0",
+      "name": "en name_required front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -2172,13 +2172,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Enter a fleet name of at least 3 characters."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_required loader=null ref=OB units=1",
+      "name": "en name_required front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -2189,13 +2189,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Enter a fleet name of at least 3 characters."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_required loader=null ref=GF-DZ-ROM units=2",
+      "name": "en name_required front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -2207,26 +2207,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Enter a fleet name of at least 3 characters."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_required loader=EX-05 ref=- units=-",
+      "name": "en name_required front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "name",
           "code": "name_required"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Enter a fleet name of at least 3 characters."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_required loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en name_required front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -2235,13 +2235,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Enter a fleet name of at least 3 characters."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_required loader=EX-05 ref=OB units=1",
+      "name": "en name_required front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -2252,13 +2252,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Enter a fleet name of at least 3 characters."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_required loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en name_required front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -2270,26 +2270,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Enter a fleet name of at least 3 characters."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_taken loader=null ref=- units=-",
+      "name": "en name_taken front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "name",
           "code": "name_taken"
         },
-        "loader": null
+        "front": null
       },
       "out": "The name  is already used by another fleet. Use another name."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_taken loader=null ref=Fleet EX-02 units=0",
+      "name": "en name_taken front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -2298,13 +2298,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "The name Fleet EX-02 is already used by another fleet. Use another name."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_taken loader=null ref=OB units=1",
+      "name": "en name_taken front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -2315,13 +2315,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "The name OB is already used by another fleet. Use another name."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_taken loader=null ref=GF-DZ-ROM units=2",
+      "name": "en name_taken front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -2333,26 +2333,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "The name GF-DZ-ROM is already used by another fleet. Use another name."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_taken loader=EX-05 ref=- units=-",
+      "name": "en name_taken front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "name",
           "code": "name_taken"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "The name  is already used by another fleet. Use another name."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_taken loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en name_taken front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -2361,13 +2361,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "The name Fleet EX-02 is already used by another fleet. Use another name."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_taken loader=EX-05 ref=OB units=1",
+      "name": "en name_taken front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -2378,13 +2378,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "The name OB is already used by another fleet. Use another name."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en name_taken loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en name_taken front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -2396,440 +2396,440 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "The name GF-DZ-ROM is already used by another fleet. Use another name."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_required loader=null ref=- units=-",
+      "name": "en front_required front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_required"
+          "field": "front",
+          "code": "front_required"
         },
-        "loader": null
+        "front": null
       },
-      "out": "Pick a loader."
+      "out": "Pick a front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_required loader=null ref=Fleet EX-02 units=0",
+      "name": "en front_required front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_required",
+          "field": "front",
+          "code": "front_required",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
-      "out": "Pick a loader."
+      "out": "Pick a front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_required loader=null ref=OB units=1",
+      "name": "en front_required front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_required",
+          "field": "front",
+          "code": "front_required",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Pick a loader."
+      "out": "Pick a front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_required loader=null ref=GF-DZ-ROM units=2",
+      "name": "en front_required front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_required",
+          "field": "front",
+          "code": "front_required",
           "ref": "GF-DZ-ROM",
           "unitIds": [
             "DT-101",
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Pick a loader."
+      "out": "Pick a front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_required loader=EX-05 ref=- units=-",
+      "name": "en front_required front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_required"
+          "field": "front",
+          "code": "front_required"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "Pick a loader."
+      "out": "Pick a front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_required loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en front_required front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_required",
+          "field": "front",
+          "code": "front_required",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "Pick a loader."
+      "out": "Pick a front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_required loader=EX-05 ref=OB units=1",
+      "name": "en front_required front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_required",
+          "field": "front",
+          "code": "front_required",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "Pick a loader."
+      "out": "Pick a front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_required loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en front_required front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_required",
+          "field": "front",
+          "code": "front_required",
           "ref": "GF-DZ-ROM",
           "unitIds": [
             "DT-101",
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "Pick a loader."
+      "out": "Pick a front loading."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_in_use loader=null ref=- units=-",
+      "name": "en front_in_use front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use"
+          "field": "front",
+          "code": "front_in_use"
         },
-        "loader": null
+        "front": null
       },
-      "out": "Loader is in use by the active . Deactivate  first or pick another excavator."
+      "out": "This front is used by active . Deactivate  first or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_in_use loader=null ref=Fleet EX-02 units=0",
+      "name": "en front_in_use front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use",
+          "field": "front",
+          "code": "front_in_use",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
-      "out": "Loader is in use by the active Fleet EX-02. Deactivate Fleet EX-02 first or pick another excavator."
+      "out": "This front is used by active Fleet EX-02. Deactivate Fleet EX-02 first or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_in_use loader=null ref=OB units=1",
+      "name": "en front_in_use front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use",
+          "field": "front",
+          "code": "front_in_use",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Loader is in use by the active OB. Deactivate OB first or pick another excavator."
+      "out": "This front is used by active OB. Deactivate OB first or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_in_use loader=null ref=GF-DZ-ROM units=2",
+      "name": "en front_in_use front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use",
+          "field": "front",
+          "code": "front_in_use",
           "ref": "GF-DZ-ROM",
           "unitIds": [
             "DT-101",
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Loader is in use by the active GF-DZ-ROM. Deactivate GF-DZ-ROM first or pick another excavator."
+      "out": "This front is used by active GF-DZ-ROM. Deactivate GF-DZ-ROM first or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_in_use loader=EX-05 ref=- units=-",
+      "name": "en front_in_use front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use"
+          "field": "front",
+          "code": "front_in_use"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 is in use by the active . Deactivate  first or pick another excavator."
+      "out": "Area Front EX-05 is used by active . Deactivate  first or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_in_use loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en front_in_use front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use",
+          "field": "front",
+          "code": "front_in_use",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 is in use by the active Fleet EX-02. Deactivate Fleet EX-02 first or pick another excavator."
+      "out": "Area Front EX-05 is used by active Fleet EX-02. Deactivate Fleet EX-02 first or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_in_use loader=EX-05 ref=OB units=1",
+      "name": "en front_in_use front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use",
+          "field": "front",
+          "code": "front_in_use",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 is in use by the active OB. Deactivate OB first or pick another excavator."
+      "out": "Area Front EX-05 is used by active OB. Deactivate OB first or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_in_use loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en front_in_use front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_in_use",
+          "field": "front",
+          "code": "front_in_use",
           "ref": "GF-DZ-ROM",
           "unitIds": [
             "DT-101",
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 is in use by the active GF-DZ-ROM. Deactivate GF-DZ-ROM first or pick another excavator."
+      "out": "Area Front EX-05 is used by active GF-DZ-ROM. Deactivate GF-DZ-ROM first or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_no_load_area loader=null ref=- units=-",
+      "name": "en front_inactive front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area"
+          "field": "front",
+          "code": "front_inactive"
         },
-        "loader": null
+        "front": null
       },
-      "out": "Loader has no active front area yet. Create a front area for Loader in Site Editor first."
+      "out": "This front is inactive. Activate it in the Site Editor or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_no_load_area loader=null ref=Fleet EX-02 units=0",
+      "name": "en front_inactive front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area",
+          "field": "front",
+          "code": "front_inactive",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
-      "out": "Loader has no active front area yet. Create a front area for Loader in Site Editor first."
+      "out": "This front is inactive. Activate it in the Site Editor or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_no_load_area loader=null ref=OB units=1",
+      "name": "en front_inactive front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area",
+          "field": "front",
+          "code": "front_inactive",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Loader has no active front area yet. Create a front area for Loader in Site Editor first."
+      "out": "This front is inactive. Activate it in the Site Editor or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_no_load_area loader=null ref=GF-DZ-ROM units=2",
+      "name": "en front_inactive front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area",
+          "field": "front",
+          "code": "front_inactive",
           "ref": "GF-DZ-ROM",
           "unitIds": [
             "DT-101",
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Loader has no active front area yet. Create a front area for Loader in Site Editor first."
+      "out": "This front is inactive. Activate it in the Site Editor or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_no_load_area loader=EX-05 ref=- units=-",
+      "name": "en front_inactive front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area"
+          "field": "front",
+          "code": "front_inactive"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 has no active front area yet. Create a front area for EX-05 in Site Editor first."
+      "out": "Area Front EX-05 is inactive. Activate it in the Site Editor or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_no_load_area loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en front_inactive front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area",
+          "field": "front",
+          "code": "front_inactive",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 has no active front area yet. Create a front area for EX-05 in Site Editor first."
+      "out": "Area Front EX-05 is inactive. Activate it in the Site Editor or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_no_load_area loader=EX-05 ref=OB units=1",
+      "name": "en front_inactive front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area",
+          "field": "front",
+          "code": "front_inactive",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 has no active front area yet. Create a front area for EX-05 in Site Editor first."
+      "out": "Area Front EX-05 is inactive. Activate it in the Site Editor or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en loader_no_load_area loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en front_inactive front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
-          "code": "loader_no_load_area",
+          "field": "front",
+          "code": "front_inactive",
           "ref": "GF-DZ-ROM",
           "unitIds": [
             "DT-101",
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 has no active front area yet. Create a front area for EX-05 in Site Editor first."
+      "out": "Area Front EX-05 is inactive. Activate it in the Site Editor or pick another front."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en load_area_no_node loader=null ref=- units=-",
+      "name": "en load_area_no_node front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node"
         },
-        "loader": null
+        "front": null
       },
-      "out": "The front area of Loader is not connected to the road yet. Enlarge it in Site Editor."
+      "out": "This front is not connected to a road yet. Widen the front area in the Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en load_area_no_node loader=null ref=Fleet EX-02 units=0",
+      "name": "en load_area_no_node front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
-      "out": "The front area of Loader is not connected to the road yet. Enlarge it in Site Editor."
+      "out": "This front is not connected to a road yet. Widen the front area in the Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en load_area_no_node loader=null ref=OB units=1",
+      "name": "en load_area_no_node front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "The front area of Loader is not connected to the road yet. Enlarge it in Site Editor."
+      "out": "This front is not connected to a road yet. Widen the front area in the Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en load_area_no_node loader=null ref=GF-DZ-ROM units=2",
+      "name": "en load_area_no_node front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node",
           "ref": "GF-DZ-ROM",
           "unitIds": [
@@ -2837,62 +2837,62 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "The front area of Loader is not connected to the road yet. Enlarge it in Site Editor."
+      "out": "This front is not connected to a road yet. Widen the front area in the Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en load_area_no_node loader=EX-05 ref=- units=-",
+      "name": "en load_area_no_node front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "The front area of EX-05 is not connected to the road yet. Enlarge it in Site Editor."
+      "out": "Area Front EX-05 is not connected to a road yet. Widen the front area in the Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en load_area_no_node loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en load_area_no_node front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node",
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "The front area of EX-05 is not connected to the road yet. Enlarge it in Site Editor."
+      "out": "Area Front EX-05 is not connected to a road yet. Widen the front area in the Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en load_area_no_node loader=EX-05 ref=OB units=1",
+      "name": "en load_area_no_node front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node",
           "ref": "OB",
           "unitIds": [
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "The front area of EX-05 is not connected to the road yet. Enlarge it in Site Editor."
+      "out": "Area Front EX-05 is not connected to a road yet. Widen the front area in the Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en load_area_no_node loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en load_area_no_node front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
-          "field": "loader",
+          "field": "front",
           "code": "load_area_no_node",
           "ref": "GF-DZ-ROM",
           "unitIds": [
@@ -2900,26 +2900,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "The front area of EX-05 is not connected to the road yet. Enlarge it in Site Editor."
+      "out": "Area Front EX-05 is not connected to a road yet. Widen the front area in the Site Editor."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_required loader=null ref=- units=-",
+      "name": "en material_required front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "material",
           "code": "material_required"
         },
-        "loader": null
+        "front": null
       },
       "out": "Pick a material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_required loader=null ref=Fleet EX-02 units=0",
+      "name": "en material_required front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -2928,13 +2928,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Pick a material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_required loader=null ref=OB units=1",
+      "name": "en material_required front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -2945,13 +2945,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Pick a material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_required loader=null ref=GF-DZ-ROM units=2",
+      "name": "en material_required front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -2963,26 +2963,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Pick a material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_required loader=EX-05 ref=- units=-",
+      "name": "en material_required front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "material",
           "code": "material_required"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pick a material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_required loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en material_required front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -2991,13 +2991,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pick a material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_required loader=EX-05 ref=OB units=1",
+      "name": "en material_required front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3008,13 +3008,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pick a material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_required loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en material_required front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3026,26 +3026,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pick a material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_inactive loader=null ref=- units=-",
+      "name": "en material_inactive front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "material",
           "code": "material_inactive"
         },
-        "loader": null
+        "front": null
       },
       "out": "Material  is inactive. Pick an active material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_inactive loader=null ref=Fleet EX-02 units=0",
+      "name": "en material_inactive front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3054,13 +3054,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Material Fleet EX-02 is inactive. Pick an active material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_inactive loader=null ref=OB units=1",
+      "name": "en material_inactive front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3071,13 +3071,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Material OB is inactive. Pick an active material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_inactive loader=null ref=GF-DZ-ROM units=2",
+      "name": "en material_inactive front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3089,26 +3089,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Material GF-DZ-ROM is inactive. Pick an active material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_inactive loader=EX-05 ref=- units=-",
+      "name": "en material_inactive front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "material",
           "code": "material_inactive"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Material  is inactive. Pick an active material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_inactive loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en material_inactive front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3117,13 +3117,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Material Fleet EX-02 is inactive. Pick an active material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_inactive loader=EX-05 ref=OB units=1",
+      "name": "en material_inactive front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3134,13 +3134,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Material OB is inactive. Pick an active material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en material_inactive loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en material_inactive front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3152,26 +3152,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Material GF-DZ-ROM is inactive. Pick an active material."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_required loader=null ref=- units=-",
+      "name": "en dump_required front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "dump",
           "code": "dump_required"
         },
-        "loader": null
+        "front": null
       },
       "out": "Pick a dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_required loader=null ref=Fleet EX-02 units=0",
+      "name": "en dump_required front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3180,13 +3180,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "Pick a dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_required loader=null ref=OB units=1",
+      "name": "en dump_required front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3197,13 +3197,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Pick a dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_required loader=null ref=GF-DZ-ROM units=2",
+      "name": "en dump_required front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3215,26 +3215,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "Pick a dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_required loader=EX-05 ref=- units=-",
+      "name": "en dump_required front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "dump",
           "code": "dump_required"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pick a dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_required loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en dump_required front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3243,13 +3243,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pick a dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_required loader=EX-05 ref=OB units=1",
+      "name": "en dump_required front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3260,13 +3260,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pick a dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_required loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en dump_required front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3278,26 +3278,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "Pick a dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_inactive loader=null ref=- units=-",
+      "name": "en dump_inactive front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "dump",
           "code": "dump_inactive"
         },
-        "loader": null
+        "front": null
       },
       "out": "This dump point is inactive. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_inactive loader=null ref=Fleet EX-02 units=0",
+      "name": "en dump_inactive front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3306,13 +3306,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "This dump point is inactive. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_inactive loader=null ref=OB units=1",
+      "name": "en dump_inactive front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3323,13 +3323,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "This dump point is inactive. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_inactive loader=null ref=GF-DZ-ROM units=2",
+      "name": "en dump_inactive front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3341,26 +3341,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "This dump point is inactive. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_inactive loader=EX-05 ref=- units=-",
+      "name": "en dump_inactive front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "dump",
           "code": "dump_inactive"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "This dump point is inactive. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_inactive loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en dump_inactive front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3369,13 +3369,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "This dump point is inactive. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_inactive loader=EX-05 ref=OB units=1",
+      "name": "en dump_inactive front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3386,13 +3386,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "This dump point is inactive. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_inactive loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en dump_inactive front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3404,26 +3404,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "This dump point is inactive. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_no_node loader=null ref=- units=-",
+      "name": "en dump_no_node front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "dump",
           "code": "dump_no_node"
         },
-        "loader": null
+        "front": null
       },
       "out": "This dump point is not connected to the road yet. Enlarge its area in Site Editor or pick another point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_no_node loader=null ref=Fleet EX-02 units=0",
+      "name": "en dump_no_node front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3432,13 +3432,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "This dump point is not connected to the road yet. Enlarge its area in Site Editor or pick another point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_no_node loader=null ref=OB units=1",
+      "name": "en dump_no_node front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3449,13 +3449,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "This dump point is not connected to the road yet. Enlarge its area in Site Editor or pick another point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_no_node loader=null ref=GF-DZ-ROM units=2",
+      "name": "en dump_no_node front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3467,26 +3467,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "This dump point is not connected to the road yet. Enlarge its area in Site Editor or pick another point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_no_node loader=EX-05 ref=- units=-",
+      "name": "en dump_no_node front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "dump",
           "code": "dump_no_node"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "This dump point is not connected to the road yet. Enlarge its area in Site Editor or pick another point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_no_node loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en dump_no_node front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3495,13 +3495,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "This dump point is not connected to the road yet. Enlarge its area in Site Editor or pick another point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_no_node loader=EX-05 ref=OB units=1",
+      "name": "en dump_no_node front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3512,13 +3512,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "This dump point is not connected to the road yet. Enlarge its area in Site Editor or pick another point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_no_node loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en dump_no_node front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3530,26 +3530,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "This dump point is not connected to the road yet. Enlarge its area in Site Editor or pick another point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_material_mismatch loader=null ref=- units=-",
+      "name": "en dump_material_mismatch front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "dump",
           "code": "dump_material_mismatch"
         },
-        "loader": null
+        "front": null
       },
       "out": "This dump point only takes . Pick a matching dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_material_mismatch loader=null ref=Fleet EX-02 units=0",
+      "name": "en dump_material_mismatch front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3558,13 +3558,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "This dump point only takes Fleet EX-02. Pick a matching dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_material_mismatch loader=null ref=OB units=1",
+      "name": "en dump_material_mismatch front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3575,13 +3575,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "This dump point only takes OB. Pick a matching dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_material_mismatch loader=null ref=GF-DZ-ROM units=2",
+      "name": "en dump_material_mismatch front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3593,26 +3593,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "This dump point only takes GF-DZ-ROM. Pick a matching dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_material_mismatch loader=EX-05 ref=- units=-",
+      "name": "en dump_material_mismatch front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "dump",
           "code": "dump_material_mismatch"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "This dump point only takes . Pick a matching dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_material_mismatch loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en dump_material_mismatch front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3621,13 +3621,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "This dump point only takes Fleet EX-02. Pick a matching dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_material_mismatch loader=EX-05 ref=OB units=1",
+      "name": "en dump_material_mismatch front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3638,13 +3638,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "This dump point only takes OB. Pick a matching dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_material_mismatch loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en dump_material_mismatch front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3656,26 +3656,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "This dump point only takes GF-DZ-ROM. Pick a matching dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_same_as_load loader=null ref=- units=-",
+      "name": "en dump_same_as_load front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "dump",
           "code": "dump_same_as_load"
         },
-        "loader": null
+        "front": null
       },
       "out": "The dump point is the same as the loading point. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_same_as_load loader=null ref=Fleet EX-02 units=0",
+      "name": "en dump_same_as_load front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3684,13 +3684,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "The dump point is the same as the loading point. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_same_as_load loader=null ref=OB units=1",
+      "name": "en dump_same_as_load front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3701,13 +3701,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "The dump point is the same as the loading point. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_same_as_load loader=null ref=GF-DZ-ROM units=2",
+      "name": "en dump_same_as_load front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3719,26 +3719,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "The dump point is the same as the loading point. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_same_as_load loader=EX-05 ref=- units=-",
+      "name": "en dump_same_as_load front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "dump",
           "code": "dump_same_as_load"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "The dump point is the same as the loading point. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_same_as_load loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en dump_same_as_load front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3747,13 +3747,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "The dump point is the same as the loading point. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_same_as_load loader=EX-05 ref=OB units=1",
+      "name": "en dump_same_as_load front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3764,13 +3764,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "The dump point is the same as the loading point. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en dump_same_as_load loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en dump_same_as_load front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3782,26 +3782,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "The dump point is the same as the loading point. Pick another dump point."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_model_incompatible loader=null ref=- units=-",
+      "name": "en truck_model_incompatible front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "trucks",
           "code": "truck_model_incompatible"
         },
-        "loader": null
+        "front": null
       },
-      "out": "Loader cannot load . Pick other trucks."
+      "out": " is unknown or not a hauler. Pick another truck."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_model_incompatible loader=null ref=Fleet EX-02 units=0",
+      "name": "en truck_model_incompatible front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3810,13 +3810,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
-      "out": "Loader cannot load . Pick other trucks."
+      "out": " is unknown or not a hauler. Pick another truck."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_model_incompatible loader=null ref=OB units=1",
+      "name": "en truck_model_incompatible front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3827,13 +3827,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Loader cannot load DT-101. Pick other trucks."
+      "out": "DT-101 is unknown or not a hauler. Pick another truck."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_model_incompatible loader=null ref=GF-DZ-ROM units=2",
+      "name": "en truck_model_incompatible front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3845,26 +3845,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
-      "out": "Loader cannot load DT-101, DT-305. Pick other trucks."
+      "out": "DT-101, DT-305 is unknown or not a hauler. Pick another truck."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_model_incompatible loader=EX-05 ref=- units=-",
+      "name": "en truck_model_incompatible front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "trucks",
           "code": "truck_model_incompatible"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 cannot load . Pick other trucks."
+      "out": " is unknown or not a hauler. Pick another truck."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_model_incompatible loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en truck_model_incompatible front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3873,13 +3873,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 cannot load . Pick other trucks."
+      "out": " is unknown or not a hauler. Pick another truck."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_model_incompatible loader=EX-05 ref=OB units=1",
+      "name": "en truck_model_incompatible front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3890,13 +3890,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 cannot load DT-101. Pick other trucks."
+      "out": "DT-101 is unknown or not a hauler. Pick another truck."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_model_incompatible loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en truck_model_incompatible front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3908,26 +3908,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
-      "out": "EX-05 cannot load DT-101, DT-305. Pick other trucks."
+      "out": "DT-101, DT-305 is unknown or not a hauler. Pick another truck."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_no_payload loader=null ref=- units=-",
+      "name": "en truck_no_payload front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "trucks",
           "code": "truck_no_payload"
         },
-        "loader": null
+        "front": null
       },
       "out": "The payload of  for this material is not set yet. Set it in Master Data or pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_no_payload loader=null ref=Fleet EX-02 units=0",
+      "name": "en truck_no_payload front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3936,13 +3936,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "The payload of  for this material is not set yet. Set it in Master Data or pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_no_payload loader=null ref=OB units=1",
+      "name": "en truck_no_payload front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -3953,13 +3953,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "The payload of DT-101 for this material is not set yet. Set it in Master Data or pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_no_payload loader=null ref=GF-DZ-ROM units=2",
+      "name": "en truck_no_payload front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -3971,26 +3971,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "The payload of DT-101, DT-305 for this material is not set yet. Set it in Master Data or pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_no_payload loader=EX-05 ref=- units=-",
+      "name": "en truck_no_payload front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "trucks",
           "code": "truck_no_payload"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "The payload of  for this material is not set yet. Set it in Master Data or pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_no_payload loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en truck_no_payload front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -3999,13 +3999,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "The payload of  for this material is not set yet. Set it in Master Data or pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_no_payload loader=EX-05 ref=OB units=1",
+      "name": "en truck_no_payload front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -4016,13 +4016,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "The payload of DT-101 for this material is not set yet. Set it in Master Data or pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_no_payload loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en truck_no_payload front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -4034,26 +4034,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "The payload of DT-101, DT-305 for this material is not set yet. Set it in Master Data or pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_unavailable loader=null ref=- units=-",
+      "name": "en truck_unavailable front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "trucks",
           "code": "truck_unavailable"
         },
-        "loader": null
+        "front": null
       },
       "out": " is in breakdown, offline, or maintenance. Pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_unavailable loader=null ref=Fleet EX-02 units=0",
+      "name": "en truck_unavailable front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -4062,13 +4062,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": " is in breakdown, offline, or maintenance. Pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_unavailable loader=null ref=OB units=1",
+      "name": "en truck_unavailable front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -4079,13 +4079,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "DT-101 is in breakdown, offline, or maintenance. Pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_unavailable loader=null ref=GF-DZ-ROM units=2",
+      "name": "en truck_unavailable front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -4097,26 +4097,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "DT-101, DT-305 is in breakdown, offline, or maintenance. Pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_unavailable loader=EX-05 ref=- units=-",
+      "name": "en truck_unavailable front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "trucks",
           "code": "truck_unavailable"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": " is in breakdown, offline, or maintenance. Pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_unavailable loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en truck_unavailable front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -4125,13 +4125,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": " is in breakdown, offline, or maintenance. Pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_unavailable loader=EX-05 ref=OB units=1",
+      "name": "en truck_unavailable front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -4142,13 +4142,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "DT-101 is in breakdown, offline, or maintenance. Pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en truck_unavailable loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en truck_unavailable front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -4160,26 +4160,26 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "DT-101, DT-305 is in breakdown, offline, or maintenance. Pick other trucks."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en trucks_need_active loader=null ref=- units=-",
+      "name": "en trucks_need_active front=null ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "trucks",
           "code": "trucks_need_active"
         },
-        "loader": null
+        "front": null
       },
       "out": "An inactive fleet cannot have trucks. Activate the fleet or clear the truck selection."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en trucks_need_active loader=null ref=Fleet EX-02 units=0",
+      "name": "en trucks_need_active front=null ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -4188,13 +4188,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": null
+        "front": null
       },
       "out": "An inactive fleet cannot have trucks. Activate the fleet or clear the truck selection."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en trucks_need_active loader=null ref=OB units=1",
+      "name": "en trucks_need_active front=null ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -4205,13 +4205,13 @@
             "DT-101"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "An inactive fleet cannot have trucks. Activate the fleet or clear the truck selection."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en trucks_need_active loader=null ref=GF-DZ-ROM units=2",
+      "name": "en trucks_need_active front=null ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -4223,26 +4223,26 @@
             "DT-305"
           ]
         },
-        "loader": null
+        "front": null
       },
       "out": "An inactive fleet cannot have trucks. Activate the fleet or clear the truck selection."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en trucks_need_active loader=EX-05 ref=- units=-",
+      "name": "en trucks_need_active front=Area Front EX-05 ref=- units=-",
       "in": {
         "locale": "en",
         "issue": {
           "field": "trucks",
           "code": "trucks_need_active"
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "An inactive fleet cannot have trucks. Activate the fleet or clear the truck selection."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en trucks_need_active loader=EX-05 ref=Fleet EX-02 units=0",
+      "name": "en trucks_need_active front=Area Front EX-05 ref=Fleet EX-02 units=0",
       "in": {
         "locale": "en",
         "issue": {
@@ -4251,13 +4251,13 @@
           "ref": "Fleet EX-02",
           "unitIds": []
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "An inactive fleet cannot have trucks. Activate the fleet or clear the truck selection."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en trucks_need_active loader=EX-05 ref=OB units=1",
+      "name": "en trucks_need_active front=Area Front EX-05 ref=OB units=1",
       "in": {
         "locale": "en",
         "issue": {
@@ -4268,13 +4268,13 @@
             "DT-101"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "An inactive fleet cannot have trucks. Activate the fleet or clear the truck selection."
     },
     {
       "fn": "fleetIssueText",
-      "name": "en trucks_need_active loader=EX-05 ref=GF-DZ-ROM units=2",
+      "name": "en trucks_need_active front=Area Front EX-05 ref=GF-DZ-ROM units=2",
       "in": {
         "locale": "en",
         "issue": {
@@ -4286,7 +4286,7 @@
             "DT-305"
           ]
         },
-        "loader": "EX-05"
+        "front": "Area Front EX-05"
       },
       "out": "An inactive fleet cannot have trucks. Activate the fleet or clear the truck selection."
     }

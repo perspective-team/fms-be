@@ -67,7 +67,7 @@ func findUnit(ctx context.Context, db DBTX, id string) (*unitInfo, error) {
 
 // activeFleetOfLoader is the active fleet the excavator loads, nil when none.
 func activeFleetOfLoader(ctx context.Context, db DBTX, unitID string) (*string, error) {
-	id, err := dbgen.New(db).ReplacementActiveFleetOfLoader(ctx, unitID)
+	id, err := dbgen.New(db).ReplacementActiveFleetOfLoader(ctx, &unitID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil //nolint:nilnil // no fleet (old null)
 	}
@@ -108,8 +108,8 @@ type fleetRow struct {
 	ID           string
 	Name         string
 	IsActive     bool
-	LoaderUnitID string
-	LoaderSpecs  modelSpecs
+	LoaderUnitID *string
+	LoaderSpecs  *modelSpecs // nil: fleet keyed on a front without an excavator
 	MaterialCode string
 	MaterialName string
 	Calibration  mining.FleetCalibration
@@ -123,8 +123,8 @@ const fleetRowsSQL = `
            coalesce((SELECT array_agg(fa.unit_id ORDER BY fa.unit_id) FROM fleet_assignment fa
                      WHERE fa.fleet_id = f.id AND fa.ended_at IS NULL), '{}') AS truck_ids
     FROM fleet f
-    JOIN unit u ON u.id = f.loader_unit_id
-    JOIN equipment_model m ON m.id = u.model_id
+    LEFT JOIN unit u ON u.id = f.loader_unit_id
+    LEFT JOIN equipment_model m ON m.id = u.model_id
     JOIN material mt ON mt.code = f.material_code
     LEFT JOIN geofence lg ON lg.id = f.load_geofence_id
     LEFT JOIN route r ON r.id = f.haul_route_id
@@ -145,8 +145,12 @@ func fleetRows(ctx context.Context, db DBTX) ([]fleetRow, error) {
 		if err != nil {
 			return nil, fmt.Errorf("replacement: scan fleets: %w", err)
 		}
-		if f.LoaderSpecs, err = decodeSpecs(specs); err != nil {
-			return nil, err
+		if specs != nil {
+			s, err := decodeSpecs(specs)
+			if err != nil {
+				return nil, err
+			}
+			f.LoaderSpecs = &s
 		}
 		_ = json.Unmarshal(cal, &f.Calibration) // jsonb is valid JSON; a field of another type stays 0 (old undefined)
 		out = append(out, f)

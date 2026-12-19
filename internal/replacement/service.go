@@ -286,8 +286,12 @@ func objectMap(o jsjson.Object[float64]) map[string]float64 {
 }
 
 func toReplacementFleet(f fleetRow) mining.ReplacementFleet {
+	var passes map[string]float64 // nil: fleet keyed on a front, any truck model
+	if f.LoaderSpecs != nil {
+		passes = f.LoaderSpecs.passesMap()
+	}
 	return mining.ReplacementFleet{
-		ID: f.ID, Name: f.Name, IsActive: f.IsActive, LoaderUnitID: f.LoaderUnitID, LoaderPasses: f.LoaderSpecs.passesMap(),
+		ID: f.ID, Name: f.Name, IsActive: f.IsActive, LoaderUnitID: f.LoaderUnitID, LoaderPasses: passes,
 		MaterialCode: f.MaterialCode, LoadMin: f.Calibration.LoadMin, CycleMinNoQueue: f.Calibration.CycleTimeMinNoQueue,
 		TruckIDs: f.TruckIDs,
 	}

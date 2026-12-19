@@ -61,7 +61,7 @@ func int32Ptr(f *float64) *int32 {
 func (p *Processor) cycleFleet(info sitectx.UnitInfo, c *detect.CycleRecord) (sitectx.FleetInfo, bool) {
 	owns := func(f sitectx.FleetInfo) bool {
 		if truthy(c.LoaderUnitID) {
-			return f.LoaderUnitID == *c.LoaderUnitID
+			return eqStr(f.LoaderUnitID, c.LoaderUnitID)
 		}
 		return eqStr(f.LoadGeofenceID, c.LoadGeofenceID)
 	}

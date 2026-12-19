@@ -12,22 +12,20 @@ import (
 )
 
 const dispatchBoardActiveFleetConflict = `-- name: DispatchBoardActiveFleetConflict :one
-SELECT o.id, o.name, o.loader_unit_id
-FROM fleet f JOIN fleet o ON o.id <> f.id AND o.is_active
-  AND (o.loader_unit_id = f.loader_unit_id OR (f.load_geofence_id IS NOT NULL AND o.load_geofence_id = f.load_geofence_id))
+SELECT o.id, o.name
+FROM fleet f JOIN fleet o ON o.id <> f.id AND o.is_active AND o.load_geofence_id = f.load_geofence_id
 WHERE f.id = $1 LIMIT 1
 `
 
 type DispatchBoardActiveFleetConflictRow struct {
-	ID           string
-	Name         string
-	LoaderUnitID string
+	ID   string
+	Name string
 }
 
 func (q *Queries) DispatchBoardActiveFleetConflict(ctx context.Context, id string) (DispatchBoardActiveFleetConflictRow, error) {
 	row := q.db.QueryRow(ctx, dispatchBoardActiveFleetConflict, id)
 	var i DispatchBoardActiveFleetConflictRow
-	err := row.Scan(&i.ID, &i.Name, &i.LoaderUnitID)
+	err := row.Scan(&i.ID, &i.Name)
 	return i, err
 }
 

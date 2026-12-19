@@ -155,7 +155,6 @@ func stringify(raw json.RawMessage) (json.RawMessage, error) {
 type seedFleet struct {
 	ID           string          `json:"id"`
 	Name         string          `json:"name"`
-	LoaderID     string          `json:"loader_id"`
 	Material     string          `json:"material"`
 	LoadGeofence string          `json:"load_geofence"`
 	DumpGeofence string          `json:"dump_geofence"`
@@ -178,11 +177,11 @@ type seedRoute struct {
 	LengthM  float64       `json:"length_m"`
 }
 
-// loadArea is one loading area of geofences.geojson (loadAreas of the old demo service).
+// loadArea is one loading area of geofences.geojson (loadAreas of the old demo service): its material; the reset
+// clears its excavator (fleets are keyed on a front).
 type loadArea struct {
 	ID           string
 	MaterialCode *string
-	LoaderUnitID *string
 }
 
 // seedData is everything the reset reads from the files of one profile.
@@ -251,7 +250,6 @@ func loadSeed(profile string) (seedData, error) {
 		}
 		d.loadAreas = append(d.loadAreas, loadArea{
 			ID: jsString(f.Properties["id"]), MaterialCode: strOrNil(f.Properties["material"]),
-			LoaderUnitID: strOrNil(f.Properties["loader_unit_id"]),
 		})
 	}
 	for _, u := range units.Units {

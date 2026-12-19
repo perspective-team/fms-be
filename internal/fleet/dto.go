@@ -29,52 +29,41 @@ func (j FleetJSON) MarshalJSON() ([]byte, error) {
 
 // FleetCardDTO is FleetCard (A:lib/fleet-setting.ts:10): one fleet card of the editor.
 type FleetCardDTO struct {
-	ID              string      `json:"id"`
-	Name            string      `json:"name"`
-	IsActive        bool        `json:"isActive"`
-	LoaderUnitID    string      `json:"loaderUnitId"`
-	LoaderModel     string      `json:"loaderModel"`
-	MaterialCode    string      `json:"materialCode"`
-	MaterialName    string      `json:"materialName"`
-	MaterialUnit    string      `json:"materialUnit"`
-	LoadGeofenceID  *string     `json:"loadGeofenceId"`
-	LoadName        *string     `json:"loadName"`
-	DumpGeofenceID  *string     `json:"dumpGeofenceId"`
-	DumpName        *string     `json:"dumpName"`
-	HaulKm          *jsjson.Num `json:"haulKm"`
-	LoaderCrewAName *string     `json:"loaderCrewAName"`
-	LoaderCrewBName *string     `json:"loaderCrewBName"`
-	TruckIDs        []string    `json:"truckIds"`
-	Calibration     FleetJSON   `json:"calibration"`
-	MfPlan          jsjson.Num  `json:"mfPlan"`
-	Seed            bool        `json:"seed"`
-	DeleteBlock     *string     `json:"deleteBlock"`
-	UpdatedAt       jsjson.Time `json:"updatedAt"`
-	UpdatedByName   *string     `json:"updatedByName"`
+	ID             string      `json:"id"`
+	Name           string      `json:"name"`
+	IsActive       bool        `json:"isActive"`
+	MaterialCode   string      `json:"materialCode"`
+	MaterialName   string      `json:"materialName"`
+	MaterialUnit   string      `json:"materialUnit"`
+	LoadGeofenceID string      `json:"loadGeofenceId"`
+	LoadName       string      `json:"loadName"`
+	DumpGeofenceID *string     `json:"dumpGeofenceId"`
+	DumpName       *string     `json:"dumpName"`
+	HaulKm         *jsjson.Num `json:"haulKm"`
+	TruckIDs       []string    `json:"truckIds"`
+	Calibration    FleetJSON   `json:"calibration"`
+	MfPlan         jsjson.Num  `json:"mfPlan"`
+	Seed           bool        `json:"seed"`
+	DeleteBlock    *string     `json:"deleteBlock"`
+	UpdatedAt      jsjson.Time `json:"updatedAt"`
+	UpdatedByName  *string     `json:"updatedByName"`
 }
 
-// FleetLoadAreaDTO is the loading area of a loader option.
-type FleetLoadAreaDTO struct {
-	ID           string  `json:"id"`
-	Name         string  `json:"name"`
-	NodeID       *string `json:"nodeId"`
-	IsActive     bool    `json:"isActive"`
-	MaterialCode *string `json:"materialCode"`
-}
-
-// FleetUsedByDTO is the active fleet that uses a loader.
+// FleetUsedByDTO is the active fleet that uses a front.
 type FleetUsedByDTO struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 }
 
-// FleetLoaderDTO is LoaderOption (A:lib/fleet-setting.ts:35).
-type FleetLoaderDTO struct {
-	UnitID   string                 `json:"unitId"`
-	ModelID  string                 `json:"modelId"`
-	Passes   jsjson.Object[float64] `json:"passes"`
-	LoadArea *FleetLoadAreaDTO      `json:"loadArea"`
-	UsedBy   *FleetUsedByDTO        `json:"usedBy"`
+// FleetFrontDTO is FrontOption (A:lib/fleet-setting.ts:35): a loading front that can key a fleet.
+type FleetFrontDTO struct {
+	ID           string          `json:"id"`
+	Name         string          `json:"name"`
+	NodeID       *string         `json:"nodeId"`
+	IsActive     bool            `json:"isActive"`
+	MaterialCode *string         `json:"materialCode"`
+	LoadMin      jsjson.Num      `json:"loadMin"`
+	UsedBy       *FleetUsedByDTO `json:"usedBy"`
 }
 
 // FleetDumpDTO is DumpOption: the columns of the old dumpRows query.
@@ -107,7 +96,7 @@ type FleetMaterialDTO struct {
 // FleetSettingDTO is FleetSetting (A:lib/fleet-setting.ts:70): everything the Setting fleet screen shows.
 type FleetSettingDTO struct {
 	Fleets    []FleetCardDTO     `json:"fleets"`
-	Loaders   []FleetLoaderDTO   `json:"loaders"`
+	Fronts    []FleetFrontDTO    `json:"fronts"`
 	Dumps     []FleetDumpDTO     `json:"dumps"`
 	Trucks    []FleetTruckDTO    `json:"trucks"`
 	Materials []FleetMaterialDTO `json:"materials"`
@@ -190,12 +179,12 @@ type FleetIDDTO struct {
 type FleetPlainDTO struct {
 	ID             string  `json:"id"`
 	Name           string  `json:"name"`
-	LoaderUnitID   string  `json:"loaderUnitId"`
+	LoaderUnitID   *string `json:"loaderUnitId"`
 	MaterialCode   string  `json:"materialCode"`
 	MaterialName   string  `json:"materialName"`
 	MaterialUnit   string  `json:"materialUnit"`
 	IsActive       bool    `json:"isActive"`
-	LoadGeofenceID *string `json:"loadGeofenceId"`
+	LoadGeofenceID string  `json:"loadGeofenceId"` // NOT NULL since fleet_front_key
 	DumpGeofenceID *string `json:"dumpGeofenceId"`
 	DumpName       *string `json:"dumpName"`
 	HaulRouteID    *string `json:"haulRouteId"`

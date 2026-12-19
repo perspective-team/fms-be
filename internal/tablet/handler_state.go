@@ -93,7 +93,7 @@ type StateOperatorDTO struct {
 type StateFleetDTO struct {
 	ID           string    `json:"id"`
 	Name         string    `json:"name"`
-	LoaderUnitID string    `json:"loaderUnitId"`
+	LoaderUnitID *string   `json:"loaderUnitId"` // null: fleet keyed on a front
 	MaterialCode string    `json:"materialCode"`
 	MaterialUnit string    `json:"materialUnit"`
 	LoadName     *string   `json:"loadName"`

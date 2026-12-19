@@ -314,6 +314,33 @@ export async function build(ctx: Ctx): Promise<void> {
         : { maxMove: 1 + Math.floor(r() * 5), minGainPerHour: Math.floor(r() * 40), band: [0.85, 1.15] };
     srCase(`gen rng7 #${i}`, set, opts);
   }
+  // fleets keyed on a front (dev cb54d43): acceptsTruckModels null = no excavator, any truck model may move there
+  const fronts = fleets.map((f) => ({ ...f, acceptsTruckModels: null }));
+  srCase('front SCN-05', fronts);
+  srCase('front F1 takes HD465', fronts.map((f) => (f.id === 'F1' ? { ...f, trucks: 1 } : f)));
+  srCase('front mixed', fleets.map((f) => (f.id === 'F4' ? { ...f, acceptsTruckModels: null } : f)));
+  const r9 = ctx.rng(9);
+  const pick9 = <T>(xs: readonly T[]): T => xs[Math.floor(r9() * xs.length)] as T;
+  for (let i = 0; i < 60; i++) {
+    const n = 2 + Math.floor(r9() * 4);
+    const set = Array.from({ length: n }, (_, j) => {
+      const truckModel = pick9(models);
+      const accepts = r9() < 0.6 ? null : models.filter((m) => m === truckModel || r9() < 0.5);
+      return {
+        id: `H${j}`,
+        trucks: Math.floor(r9() * 13),
+        loadMin: round1(2 + r9() * 2.5),
+        cycleMinNoQueue: round1(15 + r9() * 15),
+        payload: pick9([24, 30, 40, 27.5]),
+        truckModel,
+        acceptsTruckModels: accepts,
+        material: pick9(materials),
+        active: r9() < 0.9,
+        movableTruckIds: Array.from({ length: Math.floor(r9() * 5) }, (_, k) => `H${i}-${j}-${k}`),
+      };
+    });
+    srCase(`gen front rng9 #${i}`, set);
+  }
 
   // report
   type PIn = { label: string; key?: string; hours: number };

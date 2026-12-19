@@ -69,7 +69,9 @@ func newEnv(t *testing.T) *env {
 		   ('OPR-1001', 'Agus', 'A', 'operator', 'BKA-1001'), ('OPR-1002', 'Budi', 'B', 'operator', 'BKA-1002')`,
 		`INSERT INTO material (code, name, unit, kind, density_t_per_bcm, color, sort, is_active)
 		   VALUES ('OB', 'Overburden', 'BCM', 'waste', 2.35, 'chart-1', 1, true)`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code, is_active) VALUES ('F1', 'Fleet 1', 'EX-01', 'OB', true)`,
+		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Front 1', 'loading',
+		   ST_Multi(ST_GeomFromText('POLYGON((116.85 -0.62, 116.851 -0.62, 116.851 -0.621, 116.85 -0.621, 116.85 -0.62))', 4326)))`,
+		`INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, is_active) VALUES ('F1', 'Fleet 1', 'EX-01', 'OB', 'GF-LZ-01', true)`,
 		`DELETE FROM delay_code`,
 		`INSERT INTO delay_code (code, category, name) VALUES ('S01', 'standby', 'Tunggu muat'), ('S02', 'standby', 'Istirahat')`,
 		`DELETE FROM quick_message`, // migrations seed delay codes and quick messages: the tests want only their own

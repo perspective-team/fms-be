@@ -19,13 +19,13 @@ var stateKeys = []string{
 	"messages", "broadcasts", "breakdown", "rules", "orders", "orderRoute", "assignment", "p2h", "fitCheck", "loaders",
 }
 
-// seedFleet: fleet F1 (loader EX-01, material OB) with a haul route over E1 then E2 (a right turn at junction N2) and
+// seedFleet: fleet F1 (front GF-LZ-01 without an excavator, material OB) with a haul route over E1 then E2 (a right turn at junction N2) and
 // no return route; DT-101 is in it.
 func (e *env) seedFleet(t *testing.T) {
 	t.Helper()
 	exec(t, e.pool,
-		`INSERT INTO equipment_model (id, class, brand, model, icon) VALUES ('M-EX', 'excavator', 'Komatsu', 'PC2000', 'ex')`,
-		`INSERT INTO unit (id, model_id, class, devices) VALUES ('EX-01', 'M-EX', 'excavator', '{}')`,
+		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Front 1', 'loading',
+		   ST_Multi(ST_GeomFromText('POLYGON((116.85 -0.62, 116.851 -0.62, 116.851 -0.621, 116.85 -0.621, 116.85 -0.62))', 4326)))`,
 		`INSERT INTO material (code, name, kind, unit) VALUES ('OB', 'Overburden', 'waste', 'BCM') ON CONFLICT (code) DO NOTHING`,
 		`INSERT INTO road_node (id, kind, name, geom) VALUES
 		   ('N1', 'junction', 'N1', ST_SetSRID(ST_MakePoint(116.85, -0.62), 4326)),
@@ -39,8 +39,8 @@ func (e *env) seedFleet(t *testing.T) {
 		`INSERT INTO route (id, name, kind, from_node, to_node, edges, geom) VALUES ('R-HAUL', 'Haul F1', 'haul', 'N1', 'N3',
 		   '[{"edge":"E1","dir":"forward"},{"edge":"E2","dir":"forward"}]',
 		   ST_GeomFromText('LINESTRING(116.85 -0.62, 116.85 -0.61, 116.86 -0.61)', 4326))`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code, haul_route_id, calibration)
-		   VALUES ('F1', 'Fleet 1', 'EX-01', 'OB', 'R-HAUL', '{"ritase_per_truck_per_shift": 6}')`,
+		`INSERT INTO fleet (id, name, load_geofence_id, material_code, haul_route_id, calibration)
+		   VALUES ('F1', 'Fleet 1', 'GF-LZ-01', 'OB', 'R-HAUL', '{"ritase_per_truck_per_shift": 6}')`,
 		`INSERT INTO fleet_assignment (unit_id, fleet_id, started_at) VALUES ('DT-101', 'F1', '2026-11-07T00:00:00Z')`,
 	)
 }
@@ -175,7 +175,7 @@ func TestStateShapeAndOrder(t *testing.T) {
 	}
 	stKeys(t, stField(t, d, "p2h"), "done", "lastHm", "template")
 	stEqual(t, "fitCheck", stField(t, d, "fitCheck"), `{"done":false}`)
-	stEqual(t, "loaders", stField(t, d, "loaders"), `{"F1":"EX-01"}`)
+	stEqual(t, "loaders", stField(t, d, "loaders"), `{"F1":"Fleet 1"}`)
 }
 
 // TestStateDumpOverride: a truck with its own dump area (fleet_assignment.dump_geofence_id) gets the shortest road path

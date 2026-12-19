@@ -38,10 +38,13 @@ type ImportDump struct {
 // ImportTruck is a truck of the import lookups.
 type ImportTruck struct{ UnitID, ModelID string }
 
+// ImportFront is a loading front of the import lookups.
+type ImportFront struct{ ID, Name string }
+
 // ImportLookups is ImportLookups of fleet-import.ts: the codes of this site the template lists and the row parser maps
 // names to.
 type ImportLookups struct {
-	Loaders   []string
+	Fronts    []ImportFront
 	Materials []ImportMaterial
 	Dumps     []ImportDump
 	Trucks    []ImportTruck
@@ -62,8 +65,8 @@ func (s *Service) ImportContext(ctx context.Context) (*ImportCtx, error) {
 // Lookups is importLookups(d).
 func (c *ImportCtx) Lookups() ImportLookups {
 	var l ImportLookups
-	for _, x := range c.d.loaders {
-		l.Loaders = append(l.Loaders, x.UnitID)
+	for _, x := range c.d.fronts {
+		l.Fronts = append(l.Fronts, ImportFront{ID: x.ID, Name: x.Name})
 	}
 	for _, m := range c.d.materials {
 		if m.IsActive {
@@ -100,7 +103,7 @@ type ImportRowOut struct {
 
 func draftInputOf(d mining.FleetDraft) DraftInput {
 	return DraftInput{
-		Name: d.Name, LoaderUnitID: deref(d.LoaderUnitID), MaterialCode: deref(d.MaterialCode),
+		Name: d.Name, LoadGeofenceID: deref(d.LoadGeofenceID), MaterialCode: deref(d.MaterialCode),
 		DumpGeofenceID: deref(d.DumpGeofenceID), TruckIDs: d.TruckIDs, IsActive: d.IsActive,
 	}
 }
@@ -114,8 +117,8 @@ func deref(p *string) string {
 
 // CheckImport is checkImport: the status of every row, in file order. A fleet name that exists is skipped (importing
 // again is safe). The other rows go through the editor's own rules (every issue of ValidateFleetDraft) and the route
-// plan; a row that passes also becomes context for the next rows (name, excavator, loading area and trucks cannot be
-// used twice in one file).
+// plan; a row that passes also becomes context for the next rows (name, front and trucks cannot be used twice in one
+// file).
 func (s *Service) CheckImport(ctx context.Context, c *ImportCtx, rows []ImportRowIn) ([]ImportRowOut, error) {
 	d := c.d
 	dctx := d.draftContext(nil)
@@ -135,7 +138,7 @@ func (s *Service) CheckImport(ctx context.Context, c *ImportCtx, rows []ImportRo
 		row.Errors = append(row.Errors, r.Errors...)
 		if len(row.Errors) == 0 {
 			for _, i := range mining.ValidateFleetDraft(r.Draft, dctx) {
-				row.Errors = append(row.Errors, FleetIssueText(ctx, i, r.Draft.LoaderUnitID))
+				row.Errors = append(row.Errors, FleetIssueText(ctx, i, d.frontName(r.Draft.LoadGeofenceID)))
 			}
 			for _, t := range r.Draft.TruckIDs {
 				if at, used := truckRow[t]; used {
@@ -158,7 +161,7 @@ func (s *Service) CheckImport(ctx context.Context, c *ImportCtx, rows []ImportRo
 		if row.create != nil {
 			dctx.Fleets = append(dctx.Fleets, mining.DraftFleet{
 				ID: fmt.Sprintf("row-%d", r.N), Name: r.Draft.Name, IsActive: r.Draft.IsActive,
-				LoaderUnitID: deref(r.Draft.LoaderUnitID), LoadGeofenceID: &row.create.areaID,
+				LoadGeofenceID: row.create.areaID,
 			})
 			for _, t := range r.Draft.TruckIDs {
 				truckRow[t] = r.N
@@ -194,7 +197,7 @@ func sortRows(ctx context.Context, rows []ImportRowOut, res *ImportResult) ([]*c
 }
 
 // insertAll saves the fleets in one transaction and returns their new codes in order.
-func (s *Service) insertAll(ctx context.Context, todo []*createPlan, actor string, at time.Time) ([]string, error) {
+func (s *Service) insertAll(ctx context.Context, d *editorData, todo []*createPlan, actor string, at time.Time) ([]string, error) {
 	ids := make([]string, 0, len(todo))
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		ids = ids[:0]
@@ -208,11 +211,11 @@ func (s *Service) insertAll(ctx context.Context, todo []*createPlan, actor strin
 		return nil
 	})
 	if err != nil {
-		names, loaders := make([]string, len(todo)), make([]string, len(todo))
+		names, fronts := make([]string, len(todo)), make([]string, len(todo))
 		for i, c := range todo {
-			names[i], loaders[i] = c.input.Name, c.input.LoaderUnitID
+			names[i], fronts[i] = c.input.Name, deref(d.frontName(&c.input.LoadGeofenceID))
 		}
-		return nil, mapUnique(ctx, err, joinNames(names), strings.Join(loaders, ", "))
+		return nil, mapUnique(ctx, err, joinNames(names), strings.Join(fronts, ", "))
 	}
 	return ids, nil
 }
@@ -259,7 +262,7 @@ func (s *Service) CreateMany(ctx context.Context, items []ImportItem, actor stri
 		return res, nil
 	}
 	at := siteclock.Now(ctx, s.rdb)
-	ids, err := s.insertAll(ctx, todo, actor, at)
+	ids, err := s.insertAll(ctx, c.d, todo, actor, at)
 	if err != nil {
 		return ImportResult{}, err
 	}

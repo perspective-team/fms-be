@@ -219,11 +219,12 @@ func TestBoardShape(t *testing.T) {
 		t.Fatalf("board %d %s: %v", code, body, err)
 	}
 	// key order of the old object: query columns, then pitName
-	wantKeys := `{"id":"F1","name":"Fleet EX-01","loaderUnitId":"EX-01","loaderModel":"PC1250-8","materialCode":"OB",` +
-		`"materialName":"Overburden","materialUnit":"BCM","isActive":true,"loadName":"Loading 01","dumpName":"Dumping T1",` +
+	// fleet keyed on a front (9834d03): no loader columns, loadGeofenceId before loadName
+	wantKeys := `{"id":"F1","name":"Fleet EX-01","materialCode":"OB",` +
+		`"materialName":"Overburden","materialUnit":"BCM","isActive":true,"loadGeofenceId":"GF-LZ-01","loadName":"Loading 01","dumpName":"Dumping T1",` +
 		`"haulKm":null,"calibration":{"per_shift_est":5710,"ritase_per_truck_per_shift":20.4},"loadLon":110.0005,` +
-		`"loadLat":-3.0004999999999997,"loaderCrewAName":null,"loaderCrewBName":null,"pitName":null}`
-	if !strings.Contains(body, `"fleets":[`+wantKeys+`,{"id":"F5","name":"Fleet EX-05","loaderUnitId":"EX-05","loaderModel":"PC1250-8",`) {
+		`"loadLat":-3.0004999999999997,"pitName":null}`
+	if !strings.Contains(body, `"fleets":[`+wantKeys+`,{"id":"F5","name":"Fleet EX-05","materialCode":"OB",`) {
 		t.Errorf("fleet F1 not as expected:\n%s", body)
 	}
 	if !strings.Contains(body, `"loadName":"Loading Pit","dumpName":null,"haulKm":null,"calibration":{},`) ||
@@ -558,7 +559,7 @@ func TestSuggestionDecisionInput(t *testing.T) {
 // ---- fleet action ----
 
 // Activate: the fleet switches on, the worker and simulator are told, every truck gets an order, the refused ones are
-// skipped with their reason, and the loader's tablet is told to fetch the assignment again.
+// skipped with their reason, and the board is told (no loader tablet channel since the front key).
 func TestFleetActionToggles(t *testing.T) {
 	e := newCtlEnv(t)
 	e.rdb.Set(t.Context(), "live:snapshot", ctlLive, 0)
@@ -574,7 +575,7 @@ func TestFleetActionToggles(t *testing.T) {
 	}
 	want = append(want, orderLines(oid, "DT-305", order, `"kind":"assign_fleet","orderId":`+fmt.Sprint(oid)+`,"fleetId":"F5","reasonCode":null,`)...)
 	fleetEv := `{"type":"order_updated","data":{"kind":"fleet","fleetId":"F5","active":true}}`
-	want = append(want, "PUBLISH ui:events "+fleetEv, "PUBLISH ui:unit:EX-05 "+fleetEv)
+	want = append(want, "PUBLISH ui:events "+fleetEv)
 	e.lines(t, want...)
 	var active bool
 	var by, updatedAt string
@@ -596,7 +597,6 @@ func TestFleetActionToggles(t *testing.T) {
 		`XADD evt:ops {"ts":"`+ctlSim+`","actor":"dispatcher","type":"fleet_changed","fleetId":"F5","active":false}`,
 		`PUBLISH cmd:sim {"cmd":"fleet_active","fleetId":"F5","active":false}`,
 		`PUBLISH ui:events {"type":"order_updated","data":{"kind":"fleet","fleetId":"F5","active":false}}`,
-		`PUBLISH ui:unit:EX-05 {"type":"order_updated","data":{"kind":"fleet","fleetId":"F5","active":false}}`,
 	)
 }
 
@@ -626,10 +626,10 @@ func TestFleetActionRefused(t *testing.T) {
 	eq2(t, code, body, http.StatusNotFound, notFound("Fleet"))
 	code, body = e.as(t, http.MethodPost, "/api/fleets/x1/activate", "")
 	eq2(t, code, body, http.StatusBadRequest, validation(": Fleet tidak valid"))
-	// F6 shares EX-01 with the active F1
-	exec(t, e.pool, `INSERT INTO fleet (id, name, loader_unit_id, material_code, is_active, calibration) VALUES ('F6', 'Fleet 6', 'EX-01', 'OB', false, '{}')`)
+	// F6 shares the front GF-LZ-01 with the active F1
+	exec(t, e.pool, `INSERT INTO fleet (id, name, load_geofence_id, material_code, is_active, calibration) VALUES ('F6', 'Fleet 6', 'GF-LZ-01', 'OB', false, '{}')`)
 	code, body = e.as(t, http.MethodPost, "/api/fleets/F6/activate", "")
-	eq2(t, code, body, http.StatusConflict, errBody("FLEET_LOADER_IN_USE", "EX-01 sedang dipakai Fleet EX-01 yang aktif. Nonaktifkan Fleet EX-01 dulu."))
+	eq2(t, code, body, http.StatusConflict, errBody("FLEET_FRONT_IN_USE", "Loading 01 sedang dipakai Fleet EX-01 yang aktif. Nonaktifkan Fleet EX-01 dulu."))
 	e.lines(t)
 }
 

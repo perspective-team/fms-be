@@ -29,7 +29,7 @@ type Model = {
 };
 type Fleet = {
   id: string;
-  loader_id: string;
+  load_geofence: string;
   material: string;
   haul_route: string;
   return_route: string;
@@ -57,7 +57,7 @@ type PlanMod = {
   toCalibration: (b: Base, p: Plan, m: Record<string, unknown>) => Cal;
   dominantTruckModel: (
     m: string[],
-    passes: Record<string, number>,
+    passes: Record<string, number> | null,
     payloads: Record<string, Record<string, number>>,
     material: string,
   ) => string | null;
@@ -115,10 +115,14 @@ export async function build(root: Ctx): Promise<void> {
   const route = (id: string) => routes.find((r) => r.id === id) as Route;
   const fleets = gitJson('data/master/fleets.json').fleets as Fleet[];
   const models = new Map((gitJson('data/master/equipment-models.json').models as Model[]).map((m) => [m.id, m]));
-  const unitModel = new Map(
-    (gitJson('data/master/units.json').units as { id: string; model_id: string }[]).map((u) => [u.id, u.model_id]),
+  // load time per truck is set on the loading front (Site Editor), not taken from an excavator (dev cb54d43)
+  const loadMinOf = new Map(
+    (ctx.siteFile('geofences.geojson') as { features: F[] }).features.map((f) => [
+      String(f.properties.id),
+      f.properties.load_min as number | undefined,
+    ]),
   );
-  const rng = ctx.rng(20261207);
+  const rng = ctx.rng(20261209);
   const pick = <T>(xs: T[]): T => xs[Math.floor(rng() * xs.length)] as T;
   const between = (lo: number, hi: number, d = 1): number => Number((lo + rng() * (hi - lo)).toFixed(d));
 
@@ -178,12 +182,10 @@ export async function build(root: Ctx): Promise<void> {
   type Seed = { f: Fleet; base: Base; truckModel: string; payload: number; truckLph: number; loaderLph: number };
   const seeds: Seed[] = [];
   for (const f of fleets) {
-    const loader = models.get(unitModel.get(f.loader_id) ?? '') as Model;
     const truckModel = String(f.calibration.truck_model);
     const tm = models.get(truckModel) as Model;
     const input = {
-      passes: loader.passes?.[truckModel] ?? 6,
-      loaderCycleS: loader.cycle_s ?? 0,
+      loadMin: loadMinOf.get(f.load_geofence) as number,
       truckDumpS: tm.dump_s ?? 0,
       speeds: tm.speed,
       haul: plan.planSteps(g, route(f.haul_route).edges),
@@ -200,7 +202,7 @@ export async function build(root: Ctx): Promise<void> {
       truckModel,
       payload: tm.payload?.[f.material] ?? 0,
       truckLph: tm.fuel?.working_lph ?? 0,
-      loaderLph: loader.fuel?.working_lph ?? 0,
+      loaderLph: 0,
     });
   }
   for (let i = 0; i < 40; i++) {
@@ -211,14 +213,15 @@ export async function build(root: Ctx): Promise<void> {
         speedLimitKmh: pick([10, 15, 20, 25, 30, 40, 50, 60]),
         gradePct: between(-12, 14),
       }));
-    const input = {
-      passes: pick([3, 4, 5, 6, 8]),
-      loaderCycleS: pick([22, 26, 28, 30]),
+    const input: Record<string, unknown> = {
+      loadMin: between(1.5, 6, 2),
       truckDumpS: pick([45, 60, 75]),
       speeds: m.speed,
       haul: steps(1 + Math.floor(rng() * 7)),
       ret: steps(Math.floor(rng() * 7)),
     };
+    // passes is only kept for the history of old calibrations; most fleets leave it out (0)
+    if (rng() < 0.3) input.passes = pick([3, 4, 5, 6, 8]);
     ctx.case('fleetCycleBase', `gen ${i}`, input, () => plan.fleetCycleBase(input));
   }
 
@@ -278,7 +281,7 @@ export async function build(root: Ctx): Promise<void> {
   const payloads = Object.fromEntries(
     [...models.values()].filter((m) => m.payload).map((m) => [m.id, m.payload as Record<string, number>]),
   );
-  const dom = (name: string, truckModels: string[], passes: Record<string, number>, material: string) =>
+  const dom = (name: string, truckModels: string[], passes: Record<string, number> | null, material: string) =>
     ctx.case('dominantTruckModel', name, { truckModels, passes, payloads, material }, () =>
       plan.dominantTruckModel(truckModels, passes, payloads, material),
     );
@@ -292,6 +295,11 @@ export async function build(root: Ctx): Promise<void> {
   dom('no passes', [], {}, 'OB');
   dom('passes order decides', [], { 'FMX440-8x4': 8, 'HD465-7R': 6 }, 'OB');
   dom('passes order decides 2', [], { 'HD465-7R': 6, 'FMX440-8x4': 8 }, 'COAL');
+  // fleet keyed on a front (no excavator): the first model by code with a payload for the material
+  dom('test front COAL', [], null, 'COAL');
+  dom('test front OB', [], null, 'OB');
+  dom('front unknown material', [], null, 'XX');
+  dom('front majority still counts', ['HD785-7', 'HD785-7', 'HD465-7R'], null, 'OB');
 
   // ---- loaderSwapBase / loaderSwapCalibration: the F2 calibration of loader-replacement.test.ts, the seed ones, generated
   const CAL_F2: Cal = {

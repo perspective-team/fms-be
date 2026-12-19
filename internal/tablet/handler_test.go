@@ -301,7 +301,7 @@ func TestUnitsAndRosterShape(t *testing.T) {
 	exec(t, e.pool,
 		`INSERT INTO material (code, name, unit, kind) VALUES ('OB', 'Overburden', 'BCM', 'waste')`,
 		`INSERT INTO unit (id, model_id, class, devices, is_active) VALUES ('DT-109', 'M-DT', 'dump_truck', '{"tablet":"x"}', false)`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code) VALUES ('F1', 'Fleet 1', 'DT-105', 'OB')`,
+		fleetF1[0], fleetF1[1],
 		`INSERT INTO fleet_assignment (unit_id, fleet_id, started_at) VALUES ('DT-102', 'F1', now())`,
 		`UPDATE operator SET photo_updated_at = '2026-12-01T00:00:00.5Z' WHERE id = 'OPR-1001'`)
 	h := e.server()

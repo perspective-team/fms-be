@@ -18,9 +18,9 @@ FROM dispatch_order WHERE unit_id = @unit_id AND status = 'sent' ORDER BY create
 SELECT from_node, edges FROM route WHERE id = @id;
 
 -- name: DispatchApiFleetLoaders :many
-SELECT f.id, f.loader_unit_id
+SELECT f.id, f.name
 FROM fleet f
-JOIN unit u ON u.id = f.loader_unit_id
+JOIN geofence lg ON lg.id = f.load_geofence_id
 JOIN material m ON m.code = f.material_code
 ORDER BY f.id;
 

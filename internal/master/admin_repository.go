@@ -195,7 +195,7 @@ func deleteUnit(ctx context.Context, db dbtx, id string) (bool, error) {
 // activeFleetsOfLoader is the names of the active fleets that use the unit as their loader.
 func activeFleetsOfLoader(ctx context.Context, db dbtx, unitID string) ([]string, error) {
 	return timed(ctx, "fleets of "+unitID, func(ctx context.Context) ([]string, error) {
-		return dbgen.New(db).MasterAdminActiveFleetsOfLoader(ctx, unitID)
+		return dbgen.New(db).MasterAdminActiveFleetsOfLoader(ctx, &unitID)
 	})
 }
 

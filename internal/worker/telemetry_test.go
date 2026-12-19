@@ -62,7 +62,7 @@ func testCycleOnce(t *testing.T, e *env) {
 	end := tLate + 600_000
 	out := interpretation(end, geo.XY{})
 	out.Cycle = &cycleRecord{
-		Status: cycleValid, LoaderUnitID: ptr("EX-01"), LoadGeofenceID: ptr("GF-LZ-01"), DumpGeofenceID: ptr("GF-DZ-T1"),
+		Status: cycleValid, LoadGeofenceID: ptr("GF-LZ-01"), DumpGeofenceID: ptr("GF-DZ-T1"),
 		MaterialCode: ptr("OB"), LoadEndAt: end - 300_000, DumpEndAt: end, MeasuredPayload: ptr(91.256),
 	}
 	run := func(saved *State) (*Processor, []string) {

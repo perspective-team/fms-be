@@ -20,19 +20,19 @@ import (
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
-// flowEnv is newEnv at 10.00 UTC on the old test day plus fleet F1 (loader DT-105), the delay codes, the "Lainnya"
+// flowEnv is newEnv at 10.00 UTC on the old test day plus fleet F1 (fleetF1), the delay codes, the "Lainnya"
 // category and DT-101's conversation.
 func flowEnv(t *testing.T) *env {
 	t.Helper()
 	e := newEnv(t, iso(at("10:00")))
 	exec(t, e.pool,
 		`INSERT INTO material (code, name, unit, kind) VALUES ('OB', 'Overburden', 'BCM', 'waste')`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code) VALUES ('F1', 'Fleet 1', 'DT-105', 'OB')`,
 		`INSERT INTO delay_code (code, category, name) VALUES ('S06', 'standby', 'Menunggu perintah'),
 		  ('S12', 'standby', 'Istirahat'), ('D01', 'delay', 'Antre'), ('M01', 'maintenance', 'Servis') ON CONFLICT DO NOTHING`,
 		`INSERT INTO breakdown_category (code, name) VALUES ('B09', 'Lainnya')`,
 		`INSERT INTO conversation (id, kind, unit_id, title) VALUES ('unit:DT-101', 'unit', 'DT-101', 'DT-101')`,
 	)
+	exec(t, e.pool, fleetF1...)
 	for _, u := range []string{dt101, dt102} {
 		e.rdb.Del(t.Context(), realtime.KeyLiveUnit(u))
 		t.Cleanup(func() { e.rdb.Del(t.Context(), realtime.KeyLiveUnit(u)) })

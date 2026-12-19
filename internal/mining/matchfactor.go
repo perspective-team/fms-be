@@ -106,7 +106,7 @@ type FleetSnapshot struct {
 	// MovableTruckIDs is in priority order (best to move first).
 	MovableTruckIDs    []string `json:"movableTruckIds"`
 	TruckModel         string   `json:"truckModel"`
-	AcceptsTruckModels []string `json:"acceptsTruckModels"`
+	AcceptsTruckModels []string `json:"acceptsTruckModels"` // nil: no excavator (fleet keyed on a front), any model
 	Material           string   `json:"material"`
 	Active             bool     `json:"active"`
 }
@@ -159,7 +159,8 @@ func SuggestRebalance(fleets []FleetSnapshot, o RebalanceOptions) *RebalanceSugg
 			if to.ID == from.ID || !to.Active || MatchFactor(to.FleetLoadParams) >= o.Band[0] {
 				continue
 			}
-			if !slices.Contains(to.AcceptsTruckModels, from.TruckModel) || to.Material != from.Material {
+			// nil AcceptsTruckModels: a fleet keyed on a front without an excavator takes any model
+			if (to.AcceptsTruckModels != nil && !slices.Contains(to.AcceptsTruckModels, from.TruckModel)) || to.Material != from.Material {
 				continue
 			}
 			best = bestMove(from, to, o, best)

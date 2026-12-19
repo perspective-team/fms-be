@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms dev@09a6923422758bbda8b7e15cc9343d47e8c354ec",
+    "source": "perspective-fms cb54d43@cb54d43a654074aa2e81b99a79a7c2f6668d5dcb",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -1578,13 +1578,13 @@
         "type": "loading",
         "speedLimitKmh": 10,
         "materialCode": "OB",
-        "loaderUnitId": "EX-01",
+        "loaderUnitId": null,
         "nodeId": "LP01",
         "isActive": true,
         "parentId": null,
         "props": {
-          "follows_loader": true,
-          "radius_m": 70
+          "radius_m": 70,
+          "load_min": 3.1
         },
         "geometry": {
           "type": "MultiPolygon",
@@ -1798,13 +1798,13 @@
         "type": "loading",
         "speedLimitKmh": 10,
         "materialCode": "OB",
-        "loaderUnitId": "EX-02",
+        "loaderUnitId": null,
         "nodeId": "LP02",
         "isActive": true,
         "parentId": null,
         "props": {
-          "follows_loader": true,
-          "radius_m": 70
+          "radius_m": 70,
+          "load_min": 2.8
         },
         "geometry": {
           "type": "MultiPolygon",
@@ -2018,13 +2018,13 @@
         "type": "loading",
         "speedLimitKmh": 10,
         "materialCode": "COAL",
-        "loaderUnitId": "EX-03",
+        "loaderUnitId": null,
         "nodeId": "LP03",
         "isActive": true,
         "parentId": null,
         "props": {
-          "follows_loader": true,
-          "radius_m": 70
+          "radius_m": 70,
+          "load_min": 4
         },
         "geometry": {
           "type": "MultiPolygon",
@@ -2238,13 +2238,13 @@
         "type": "loading",
         "speedLimitKmh": 10,
         "materialCode": "OB",
-        "loaderUnitId": "EX-04",
+        "loaderUnitId": null,
         "nodeId": "LP04",
         "isActive": true,
         "parentId": null,
         "props": {
-          "follows_loader": true,
-          "radius_m": 70
+          "radius_m": 70,
+          "load_min": 2.8
         },
         "geometry": {
           "type": "MultiPolygon",
@@ -2458,13 +2458,13 @@
         "type": "loading",
         "speedLimitKmh": 10,
         "materialCode": "COAL",
-        "loaderUnitId": "EX-05",
+        "loaderUnitId": null,
         "nodeId": "LP05",
         "isActive": true,
         "parentId": null,
         "props": {
-          "follows_loader": true,
-          "radius_m": 70
+          "radius_m": 70,
+          "load_min": 4
         },
         "geometry": {
           "type": "MultiPolygon",

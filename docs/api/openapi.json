@@ -903,7 +903,7 @@
           "id": {
             "type": "string"
           },
-          "loaderUnitId": {
+          "loadName": {
             "type": "string"
           },
           "materialName": {
@@ -916,7 +916,7 @@
         "required": [
           "id",
           "name",
-          "loaderUnitId",
+          "loadName",
           "materialName"
         ],
         "type": "object"
@@ -1604,6 +1604,9 @@
           "isActive": {
             "type": "boolean"
           },
+          "loadGeofenceId": {
+            "type": "string"
+          },
           "loadLat": {
             "format": "double",
             "type": "number"
@@ -1613,27 +1616,6 @@
             "type": "number"
           },
           "loadName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loaderCrewAName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loaderCrewBName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loaderModel": {
-            "type": "string"
-          },
-          "loaderUnitId": {
             "type": "string"
           },
           "materialCode": {
@@ -1658,20 +1640,17 @@
         "required": [
           "id",
           "name",
-          "loaderUnitId",
-          "loaderModel",
           "materialCode",
           "materialName",
           "materialUnit",
           "isActive",
+          "loadGeofenceId",
           "loadName",
           "dumpName",
           "haulKm",
           "calibration",
           "loadLon",
           "loadLat",
-          "loaderCrewAName",
-          "loaderCrewBName",
           "pitName"
         ],
         "type": "object"
@@ -3371,33 +3350,9 @@
             "type": "boolean"
           },
           "loadGeofenceId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loadName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loaderCrewAName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loaderCrewBName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loaderModel": {
             "type": "string"
           },
-          "loaderUnitId": {
+          "loadName": {
             "type": "string"
           },
           "materialCode": {
@@ -3443,8 +3398,6 @@
           "id",
           "name",
           "isActive",
-          "loaderUnitId",
-          "loaderModel",
           "materialCode",
           "materialName",
           "materialUnit",
@@ -3453,8 +3406,6 @@
           "dumpGeofenceId",
           "dumpName",
           "haulKm",
-          "loaderCrewAName",
-          "loaderCrewBName",
           "truckIds",
           "calibration",
           "mfPlan",
@@ -3536,6 +3487,49 @@
           "prodPerHour",
           "queueMin",
           "hangMin"
+        ],
+        "type": "object"
+      },
+      "FleetFrontDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "loadMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "materialCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "nodeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "usedBy": {
+            "$ref": "#/components/schemas/FleetUsedByDTO"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nodeId",
+          "isActive",
+          "materialCode",
+          "loadMin",
+          "usedBy"
         ],
         "type": "object"
       },
@@ -3720,7 +3714,7 @@
           "isActive": {
             "type": "boolean"
           },
-          "loaderUnitId": {
+          "loadGeofenceId": {
             "type": [
               "string",
               "null"
@@ -3762,7 +3756,7 @@
         "required": [
           "n",
           "name",
-          "loaderUnitId",
+          "loadGeofenceId",
           "materialCode",
           "dumpGeofenceId",
           "truckIds",
@@ -3815,72 +3809,6 @@
         },
         "required": [
           "data"
-        ],
-        "type": "object"
-      },
-      "FleetLoadAreaDTO": {
-        "additionalProperties": true,
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "materialCode": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "name": {
-            "type": "string"
-          },
-          "nodeId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "nodeId",
-          "isActive",
-          "materialCode"
-        ],
-        "type": "object"
-      },
-      "FleetLoaderDTO": {
-        "additionalProperties": true,
-        "properties": {
-          "loadArea": {
-            "$ref": "#/components/schemas/FleetLoadAreaDTO"
-          },
-          "modelId": {
-            "type": "string"
-          },
-          "passes": {
-            "additionalProperties": {
-              "format": "double",
-              "type": "number"
-            },
-            "type": "object"
-          },
-          "unitId": {
-            "type": "string"
-          },
-          "usedBy": {
-            "$ref": "#/components/schemas/FleetUsedByDTO"
-          }
-        },
-        "required": [
-          "unitId",
-          "modelId",
-          "passes",
-          "loadArea",
-          "usedBy"
         ],
         "type": "object"
       },
@@ -3953,13 +3881,13 @@
             "type": "boolean"
           },
           "loadGeofenceId": {
+            "type": "string"
+          },
+          "loaderUnitId": {
             "type": [
               "string",
               "null"
             ]
-          },
-          "loaderUnitId": {
-            "type": "string"
           },
           "materialCode": {
             "type": "string"
@@ -4224,9 +4152,9 @@
               "null"
             ]
           },
-          "loaders": {
+          "fronts": {
             "items": {
-              "$ref": "#/components/schemas/FleetLoaderDTO"
+              "$ref": "#/components/schemas/FleetFrontDTO"
             },
             "type": [
               "array",
@@ -4254,7 +4182,7 @@
         },
         "required": [
           "fleets",
-          "loaders",
+          "fronts",
           "dumps",
           "trucks",
           "materials"
@@ -6851,7 +6779,10 @@
             "type": "number"
           },
           "loaderUnitId": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "materialCode": {
             "type": "string"
@@ -10856,7 +10787,10 @@
             ]
           },
           "loaderUnitId": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "materialCode": {
             "type": "string"

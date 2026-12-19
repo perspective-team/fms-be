@@ -56,7 +56,7 @@ type UnitCounts struct {
 type FleetLive struct {
 	ID              string     `json:"id"`
 	Name            string     `json:"name"`
-	LoaderID        string     `json:"loaderId"`
+	LoaderID        *string    `json:"loaderId"`
 	Material        string     `json:"material"`
 	Active          bool       `json:"active"`
 	Trucks          []string   `json:"trucks"`
@@ -268,7 +268,7 @@ func fleetLive(sc *sitectx.Ctx, log *slog.Logger, f sitectx.FleetInfo, cycles []
 	}
 	payload := sc.PayloadFor(modelID, f.MaterialCode, log)
 	n := 0
-	if f.IsActive && !mining.IsOutOfService(statusOf[f.LoaderUnitID]) {
+	if f.IsActive && (f.LoaderUnitID == nil || !mining.IsOutOfService(statusOf[*f.LoaderUnitID])) {
 		n = len(working)
 	}
 	fig := mining.Figures(mining.FleetLoadParams{

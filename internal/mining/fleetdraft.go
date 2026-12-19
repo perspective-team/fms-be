@@ -11,10 +11,11 @@ import (
 // Validation of the Setting fleet editor (packages/domain/src/fleet-draft.ts): one list of issues per draft, in the
 // order the old code finds them. The server runs it before every save; the texts are in package fleet.
 
-// FleetDraft is the fleet the editor asks to save. A nil pointer is the old null.
+// FleetDraft is the fleet the editor asks to save. A nil pointer is the old null. The key of a fleet is its loading
+// front (geofence), not an excavator, since 9 Dec 2026.
 type FleetDraft struct {
 	Name           string   `json:"name"`
-	LoaderUnitID   *string  `json:"loaderUnitId"`
+	LoadGeofenceID *string  `json:"loadGeofenceId"`
 	MaterialCode   *string  `json:"materialCode"`
 	DumpGeofenceID *string  `json:"dumpGeofenceId"`
 	TruckIDs       []string `json:"truckIds"`
@@ -23,25 +24,17 @@ type FleetDraft struct {
 
 // DraftFleet is an existing fleet as the validation sees it.
 type DraftFleet struct {
-	ID             string  `json:"id"`
-	Name           string  `json:"name"`
-	IsActive       bool    `json:"isActive"`
-	LoaderUnitID   string  `json:"loaderUnitId"`
-	LoadGeofenceID *string `json:"loadGeofenceId"`
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	IsActive       bool   `json:"isActive"`
+	LoadGeofenceID string `json:"loadGeofenceId"`
 }
 
-// DraftLoadArea is the loading area of a loader.
-type DraftLoadArea struct {
+// DraftFront is a loading front (geofence of type loading).
+type DraftFront struct {
 	ID       string  `json:"id"`
 	NodeID   *string `json:"nodeId"`
 	IsActive bool    `json:"isActive"`
-}
-
-// DraftLoader is a loader with the truck models it can load (passes per model) and its loading area.
-type DraftLoader struct {
-	UnitID   string             `json:"unitId"`
-	Passes   map[string]float64 `json:"passes"`
-	LoadArea *DraftLoadArea     `json:"loadArea"`
 }
 
 // DraftDump is a dumping area.
@@ -71,7 +64,7 @@ type DraftTruck struct {
 type FleetDraftContext struct {
 	EditingID *string         `json:"editingId"`
 	Fleets    []DraftFleet    `json:"fleets"`
-	Loaders   []DraftLoader   `json:"loaders"`
+	Fronts    []DraftFront    `json:"fronts"`
 	Dumps     []DraftDump     `json:"dumps"`
 	Materials []DraftMaterial `json:"materials"`
 	Trucks    []DraftTruck    `json:"trucks"`
@@ -83,7 +76,7 @@ type FleetIssueField string
 // Issue fields.
 const (
 	FieldName     FleetIssueField = "name"
-	FieldLoader   FleetIssueField = "loader"
+	FieldFront    FleetIssueField = "front"
 	FieldMaterial FleetIssueField = "material"
 	FieldDump     FleetIssueField = "dump"
 	FieldTrucks   FleetIssueField = "trucks"
@@ -96,9 +89,9 @@ type FleetIssueCode string
 const (
 	IssueNameRequired           FleetIssueCode = "name_required"
 	IssueNameTaken              FleetIssueCode = "name_taken"
-	IssueLoaderRequired         FleetIssueCode = "loader_required"
-	IssueLoaderInUse            FleetIssueCode = "loader_in_use"
-	IssueLoaderNoLoadArea       FleetIssueCode = "loader_no_load_area"
+	IssueFrontRequired          FleetIssueCode = "front_required"
+	IssueFrontInUse             FleetIssueCode = "front_in_use"
+	IssueFrontInactive          FleetIssueCode = "front_inactive"
 	IssueLoadAreaNoNode         FleetIssueCode = "load_area_no_node"
 	IssueMaterialRequired       FleetIssueCode = "material_required"
 	IssueMaterialInactive       FleetIssueCode = "material_inactive"
@@ -134,9 +127,10 @@ const (
 	TruckFitNoPayload         TruckFitResult = "no_payload"
 )
 
-// TruckFit checks that the loader can load the truck model (passes) and that the model has a payload for the material.
+// TruckFit checks that the model has a payload for the material. passes non-nil also checks that a loader can load
+// the model (the old Cari pengganti excavator flow); nil is a fleet keyed on a front, any model.
 func TruckFit(modelID string, payloads, passes map[string]float64, material string) TruckFitResult {
-	if !(passes[modelID] > 0) {
+	if passes != nil && !(passes[modelID] > 0) {
 		return TruckFitModelIncompatible
 	}
 	if !(payloads[material] > 0) {
@@ -155,7 +149,7 @@ func unavailable(s UnitStatus) bool {
 	return s == StatusBreakdown || s == StatusOffline || s == StatusMaintenance
 }
 
-// ValidateFleetDraft returns every issue of the draft in the old order: name, loader, material, dump, trucks.
+// ValidateFleetDraft returns every issue of the draft in the old order: name, front, material, dump, trucks.
 func ValidateFleetDraft(d FleetDraft, ctx FleetDraftContext) []FleetIssue {
 	out := []FleetIssue{}
 	others := make([]DraftFleet, 0, len(ctx.Fleets))
@@ -165,7 +159,7 @@ func ValidateFleetDraft(d FleetDraft, ctx FleetDraftContext) []FleetIssue {
 		}
 	}
 	out = append(out, nameIssues(d, others)...)
-	loader, loadNode, issues := loaderIssues(d, ctx, others)
+	loadNode, issues := frontIssues(d, ctx, others)
 	out = append(out, issues...)
 	material := ""
 	if d.MaterialCode != nil {
@@ -178,8 +172,8 @@ func ValidateFleetDraft(d FleetDraft, ctx FleetDraftContext) []FleetIssue {
 		out = append(out, FleetIssue{Field: FieldMaterial, Code: IssueMaterialInactive, Ref: material})
 	}
 	out = append(out, dumpIssues(d, ctx, material, loadNode)...)
-	if loader != nil && material != "" {
-		out = append(out, truckIssues(d, ctx, loader, material)...)
+	if material != "" {
+		out = append(out, truckIssues(d, ctx, material)...)
 	}
 	if len(d.TruckIDs) > 0 && !d.IsActive {
 		out = append(out, FleetIssue{Field: FieldTrucks, Code: IssueTrucksNeedActive})
@@ -198,34 +192,32 @@ func nameIssues(d FleetDraft, others []DraftFleet) []FleetIssue {
 	return nil
 }
 
-// loaderIssues also returns the loader found (nil when none) and the stop node of its loading area.
-func loaderIssues(d FleetDraft, ctx FleetDraftContext, others []DraftFleet) (*DraftLoader, string, []FleetIssue) {
-	var loader *DraftLoader
-	if d.LoaderUnitID != nil && *d.LoaderUnitID != "" {
-		if i := slices.IndexFunc(ctx.Loaders, func(l DraftLoader) bool { return l.UnitID == *d.LoaderUnitID }); i >= 0 {
-			loader = &ctx.Loaders[i]
+// frontIssues also returns the stop node of the front ("" when there is no usable one).
+func frontIssues(d FleetDraft, ctx FleetDraftContext, others []DraftFleet) (string, []FleetIssue) {
+	var front *DraftFront
+	// the old `d.loadGeofenceId ? find : undefined`: an empty id finds nothing
+	if d.LoadGeofenceID != nil && *d.LoadGeofenceID != "" {
+		if i := slices.IndexFunc(ctx.Fronts, func(f DraftFront) bool { return f.ID == *d.LoadGeofenceID }); i >= 0 {
+			front = &ctx.Fronts[i]
 		}
 	}
 	switch {
-	case loader == nil:
-		return nil, "", []FleetIssue{{Field: FieldLoader, Code: IssueLoaderRequired}}
-	case loader.LoadArea == nil || !loader.LoadArea.IsActive:
-		return loader, "", []FleetIssue{{Field: FieldLoader, Code: IssueLoaderNoLoadArea}}
-	case loader.LoadArea.NodeID == nil || *loader.LoadArea.NodeID == "":
-		return loader, "", []FleetIssue{{Field: FieldLoader, Code: IssueLoadAreaNoNode, Ref: loader.LoadArea.ID}}
+	case front == nil:
+		return "", []FleetIssue{{Field: FieldFront, Code: IssueFrontRequired}}
+	case !front.IsActive:
+		return "", []FleetIssue{{Field: FieldFront, Code: IssueFrontInactive, Ref: front.ID}}
+	case front.NodeID == nil || *front.NodeID == "":
+		return "", []FleetIssue{{Field: FieldFront, Code: IssueLoadAreaNoNode, Ref: front.ID}}
 	}
-	loadNode := *loader.LoadArea.NodeID
+	loadNode := *front.NodeID
 	if !d.IsActive {
-		return loader, loadNode, nil
+		return loadNode, nil
 	}
-	areaID := loader.LoadArea.ID
-	busy := slices.IndexFunc(others, func(f DraftFleet) bool {
-		return f.IsActive && (f.LoaderUnitID == loader.UnitID || (f.LoadGeofenceID != nil && *f.LoadGeofenceID == areaID))
-	})
+	busy := slices.IndexFunc(others, func(f DraftFleet) bool { return f.IsActive && f.LoadGeofenceID == front.ID })
 	if busy >= 0 {
-		return loader, loadNode, []FleetIssue{{Field: FieldLoader, Code: IssueLoaderInUse, Ref: others[busy].Name}}
+		return loadNode, []FleetIssue{{Field: FieldFront, Code: IssueFrontInUse, Ref: others[busy].Name}}
 	}
-	return loader, loadNode, nil
+	return loadNode, nil
 }
 
 func dumpIssues(d FleetDraft, ctx FleetDraftContext, material, loadNode string) []FleetIssue {
@@ -250,7 +242,7 @@ func dumpIssues(d FleetDraft, ctx FleetDraftContext, material, loadNode string) 
 	return nil
 }
 
-func truckIssues(d FleetDraft, ctx FleetDraftContext, loader *DraftLoader, material string) []FleetIssue {
+func truckIssues(d FleetDraft, ctx FleetDraftContext, material string) []FleetIssue {
 	var incompatible, noPayload, unavail []string
 	for _, id := range d.TruckIDs {
 		i := slices.IndexFunc(ctx.Trucks, func(x DraftTruck) bool { return x.UnitID == id })
@@ -259,7 +251,7 @@ func truckIssues(d FleetDraft, ctx FleetDraftContext, loader *DraftLoader, mater
 			continue
 		}
 		t := ctx.Trucks[i]
-		switch TruckFit(t.ModelID, t.Payloads, loader.Passes, material) {
+		switch TruckFit(t.ModelID, t.Payloads, nil, material) {
 		case TruckFitModelIncompatible:
 			incompatible = append(incompatible, id)
 		case TruckFitNoPayload:

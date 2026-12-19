@@ -68,7 +68,7 @@ const (
 	// 409: the data changed or is in use.
 	CodeFleetInUse             Code = "FLEET_IN_USE"
 	CodeFleetNameTaken         Code = "FLEET_NAME_TAKEN"
-	CodeFleetLoaderInUse       Code = "FLEET_LOADER_IN_USE"
+	CodeFleetFrontInUse        Code = "FLEET_FRONT_IN_USE"
 	CodeFleetRouteConfirm      Code = "FLEET_ROUTE_CONFIRM"
 	CodePayloadLast            Code = "PAYLOAD_LAST"
 	CodeMaterialExists         Code = "MATERIAL_EXISTS"
@@ -164,7 +164,7 @@ var statusOf = map[Code]int{
 	CodeConflict: http.StatusConflict, CodeP2HRequired: http.StatusConflict, CodeFitCheckDone: http.StatusConflict,
 	CodeUnitBreakdown: http.StatusConflict, CodeAlreadyOperating: http.StatusConflict, CodeNoAssignment: http.StatusConflict,
 	CodeFleetInUse: http.StatusConflict, CodeFleetNameTaken: http.StatusConflict,
-	CodeFleetLoaderInUse: http.StatusConflict, CodeFleetRouteConfirm: http.StatusConflict,
+	CodeFleetFrontInUse: http.StatusConflict, CodeFleetRouteConfirm: http.StatusConflict,
 	CodePayloadLast: http.StatusConflict, CodeMaterialExists: http.StatusConflict,
 	CodeMaterialLocked: http.StatusConflict, CodeMaterialInActiveFleet: http.StatusConflict,
 	CodeMaterialInUse: http.StatusConflict, CodeReplaceNoFleet: http.StatusConflict,

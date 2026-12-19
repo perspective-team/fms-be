@@ -11,9 +11,10 @@ func TestHandlerMatch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// 168: old dev 09a6923 (150 plus site map, overlays, dispatch assign/cancel, report detail; catch-up plan)
-	if len(hs) != 168 {
-		t.Fatalf("handlers.yaml has %d entries, want 168 (regenerate with tools/parity/handlers.sh)", len(hs))
+	// 168: old dev 09a6923 (150 plus site map, overlays, dispatch assign/cancel, report detail; catch-up plan);
+	// 170: old dev cb54d43 adds POST /api/site/road-nodes and PATCH /api/site/road-nodes/{id}
+	if len(hs) != 170 {
+		t.Fatalf("handlers.yaml has %d entries, want 170 (regenerate with tools/parity/handlers.sh)", len(hs))
 	}
 	for _, tc := range []struct{ method, path, want string }{
 		{"POST", "/api/tablet/orders/12/ack", "POST /api/tablet/orders/{id}/ack"},

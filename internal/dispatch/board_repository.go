@@ -39,40 +39,34 @@ func OrderLockKey(unitID string) string { return "order:" + unitID }
 
 // fleetBoardRow is the old FleetBoardRow; the fields are in the column order of the query.
 type fleetBoardRow struct {
-	ID              string
-	Name            string
-	LoaderUnitID    string
-	LoaderModel     string
-	MaterialCode    string
-	MaterialName    string
-	MaterialUnit    string
-	IsActive        bool
-	LoadName        *string
-	DumpName        *string
-	HaulKm          *float64
-	Calibration     json.RawMessage
-	LoadLon         *float64
-	LoadLat         *float64
-	LoaderCrewAName *string
-	LoaderCrewBName *string
+	ID             string
+	Name           string
+	MaterialCode   string
+	MaterialName   string
+	MaterialUnit   string
+	IsActive       bool
+	LoadGeofenceID string
+	LoadName       string
+	DumpName       *string
+	HaulKm         *float64
+	Calibration    json.RawMessage
+	LoadLon        *float64
+	LoadLat        *float64
 }
 
 const boardFleetsSQL = `
-SELECT f.id, f.name, f.loader_unit_id, u.model_id AS loader_model, f.material_code, m.name AS material_name,
-       m.unit AS material_unit, f.is_active, lg.name AS load_name, dg.name AS dump_name,
+SELECT f.id, f.name, f.material_code, m.name AS material_name,
+       m.unit AS material_unit, f.is_active, f.load_geofence_id, lg.name AS load_name, dg.name AS dump_name,
        round((r.length_m / 1000)::numeric, 2) AS haul_km, f.calibration,
-       ST_X(ST_Centroid(lg.geom))::float8 AS load_lon, ST_Y(ST_Centroid(lg.geom))::float8 AS load_lat,
-       (SELECT o.full_name FROM unit_roster ur JOIN operator o ON o.id = ur.operator_id WHERE ur.unit_id = f.loader_unit_id AND ur.crew = 'A') AS loader_crew_a_name,
-       (SELECT o.full_name FROM unit_roster ur JOIN operator o ON o.id = ur.operator_id WHERE ur.unit_id = f.loader_unit_id AND ur.crew = 'B') AS loader_crew_b_name
+       ST_X(ST_Centroid(lg.geom))::float8 AS load_lon, ST_Y(ST_Centroid(lg.geom))::float8 AS load_lat
 FROM fleet f
-JOIN unit u ON u.id = f.loader_unit_id
 JOIN material m ON m.code = f.material_code
-LEFT JOIN geofence lg ON lg.id = f.load_geofence_id
+JOIN geofence lg ON lg.id = f.load_geofence_id
 LEFT JOIN geofence dg ON dg.id = f.dump_geofence_id
 LEFT JOIN route r ON r.id = f.haul_route_id
 ORDER BY f.id`
 
-// boardFleets is the old fleets(): every fleet with its loader, material, areas and crews, in id order.
+// boardFleets is the old fleets(): every fleet with its front, material and areas, in id order.
 func boardFleets(ctx context.Context, db DBTX) ([]fleetBoardRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
@@ -206,10 +200,10 @@ func setFleetActive(ctx context.Context, db DBTX, id string, active bool, by str
 	return nil
 }
 
-// fleetConflict is another active fleet that uses the same excavator or loading area.
-type fleetConflict struct{ ID, Name, LoaderUnitID string }
+// fleetConflict is another active fleet that uses the same loading front.
+type fleetConflict struct{ ID, Name string }
 
-// activeFleetConflict is the other active fleet on the same excavator or loading area; nil when there is none.
+// activeFleetConflict is the other active fleet on the same loading front; nil when there is none.
 func activeFleetConflict(ctx context.Context, db DBTX, id string) (*fleetConflict, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
@@ -220,7 +214,7 @@ func activeFleetConflict(ctx context.Context, db DBTX, id string) (*fleetConflic
 	if err != nil {
 		return nil, fmt.Errorf("dispatch: fleet conflict of %s: %w", id, err)
 	}
-	return &fleetConflict{ID: r.ID, Name: r.Name, LoaderUnitID: r.LoaderUnitID}, nil
+	return &fleetConflict{ID: r.ID, Name: r.Name}, nil
 }
 
 // fleetTruckCount is the number of trucks with an open assignment to the fleet.

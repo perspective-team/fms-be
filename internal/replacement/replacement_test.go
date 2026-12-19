@@ -208,11 +208,6 @@ func (e *env) resolveAll(t *testing.T, unit string) {
 	e.exec(t, `UPDATE breakdown SET status = 'resolved', resolved_at = $2 WHERE unit_id = $1 AND status <> 'resolved'`, unit, simNow)
 }
 
-func (e *env) resolve(t *testing.T, id int64) {
-	t.Helper()
-	e.exec(t, `UPDATE breakdown SET status = 'resolved', resolved_at = $2 WHERE id = $1`, id, simNow)
-}
-
 func (e *env) card(t *testing.T, id int64) breakdown.BreakdownDTO {
 	t.Helper()
 	list, err := e.bds.List(t.Context(), breakdown.ListFilter{Since: time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)})
@@ -245,18 +240,9 @@ func truckPlan(t *testing.T, v ReplacementViewDTO) ReplacementTruckPlanDTO {
 	return p
 }
 
-func loaderPlan(t *testing.T, v ReplacementViewDTO) ReplacementLoaderPlanDTO {
-	t.Helper()
-	p, ok := v.Plan.(ReplacementLoaderPlanDTO)
-	if v.Kind != KindLoader || !ok {
-		t.Fatalf("kind %s", v.Kind)
-	}
-	return p
-}
-
 var dt204 = map[string]string{"DT-204": "breakdown"}
 
-// "kandidat untuk DT-204: konteks F2, kandidat dari F1, FMX tidak bisa dipakai"
+// "kandidat untuk DT-204: konteks F2, kandidat dari F1, FMX tanpa payload OB tidak bisa dipakai"
 func TestTruckCandidates(t *testing.T) {
 	e := newEnv(t, dt204)
 	e.openBreakdown(t, "DT-204")
@@ -269,7 +255,7 @@ func TestTruckCandidates(t *testing.T) {
 	ensure(t, len(p.Candidates) > 0 && p.Candidates[0].Group == "standby", "first candidate %+v", p.Candidates)
 	i := slices.IndexFunc(p.Candidates, func(c ReplacementTruckCandidateDTO) bool { return c.Group == "other_fleet" })
 	ensure(t, i >= 0 && p.Candidates[i].Source.FleetID == "F1" && p.Candidates[i].EtaMin != nil, "other fleet candidate %d", i)
-	ensure(t, slices.Contains(p.Unavailable, ReplacementUnavailableDTO{"DT-305", "FMX440-8x4", "model_incompatible"}), "unavailable %+v", p.Unavailable)
+	ensure(t, slices.Contains(p.Unavailable, ReplacementUnavailableDTO{"DT-305", "FMX440-8x4", "no_payload"}), "unavailable %+v", p.Unavailable)
 }
 
 // "tugaskan: truk rusak keluar dari fleet, pengganti dapat perintah, kedua kali ditolak"
@@ -314,12 +300,12 @@ func TestReplaceNotEligible(t *testing.T) {
 	e.openBreakdown(t, "DT-204")
 	_, err := e.svc.Replace(t.Context(), ReplaceInput{"DT-204", "DT-305"}, dispatcher)
 	ae := appErr(t, err, apperr.CodeReplaceNotEligible)
-	ensure(t, ae.GetStatus() == 409 && ae.Message == "DT-305 tidak bisa dipakai: model truk tidak bisa dimuat alat muat fleet ini. Pilih kandidat lain.", "%q", ae.Message)
+	ensure(t, ae.GetStatus() == 409 && ae.Message == "DT-305 tidak bisa dipakai: payload material fleet ini belum diisi. Pilih kandidat lain.", "%q", ae.Message)
 	ensure(t, e.text(t, `SELECT fleet_id FROM fleet_assignment WHERE unit_id = 'DT-204' AND ended_at IS NULL`) == "F2", "DT-204 left F2")
 	ensure(t, e.count(t, `SELECT count(*)::int FROM dispatch_order WHERE unit_id = 'DT-305' AND status = 'sent'`) == 0, "order sent")
-	_, err = e.svc.Replace(t.Context(), ReplaceInput{"DT-204", "EX-01"}, dispatcher)
+	_, err = e.svc.Replace(t.Context(), ReplaceInput{"DT-204", "DZ-01"}, dispatcher)
 	ae = appErr(t, err, apperr.CodeReplaceNotEligible)
-	ensure(t, ae.Message == "EX-01 bukan kandidat pengganti Fleet EX-02. Pilih kandidat dari daftar.", "%q", ae.Message)
+	ensure(t, ae.Message == "DZ-01 bukan kandidat pengganti Fleet EX-02. Pilih kandidat dari daftar.", "%q", ae.Message)
 }
 
 // "truk yang masih punya perintah pindah fleet belum diterima bukan kandidat"
@@ -340,9 +326,8 @@ func TestPendingMoveNotCandidate(t *testing.T) {
 // "jenis unit lain"
 func TestOtherUnitKinds(t *testing.T) {
 	e := newEnv(t, dt204)
-	e.resolveAll(t, "EX-02")
 	e.resolveAll(t, "DT-201")
-	for _, c := range []struct{ unit, reason string }{{"EX-02", ReasonNotInBd}, {"DZ-01", ReasonUnsupported}, {"DT-201", ReasonNotInBd}} {
+	for _, c := range []struct{ unit, reason string }{{"DZ-01", ReasonUnsupported}, {"DT-201", ReasonNotInBd}} {
 		v, err := e.svc.Replacements(t.Context(), c.unit)
 		mustOK(t, err)
 		ensure(t, v.Kind == KindNotNeeded && str(v.Reason) == c.reason, "%s: %+v", c.unit, v)
@@ -353,124 +338,6 @@ func TestOtherUnitKinds(t *testing.T) {
 	wantCode(t, err, apperr.CodeBadRequest)
 	_, err = e.svc.Replace(t.Context(), ReplaceInput{"DT-201", "DT-107"}, dispatcher)
 	wantCode(t, err, apperr.CodeReplaceNotBreakdown)
-}
-
-var ex02 = map[string]string{"EX-02": "breakdown"}
-
-func (e *env) fleetLoader(t *testing.T, id string) string {
-	t.Helper()
-	return e.text(t, `SELECT loader_unit_id FROM fleet WHERE id = $1`, id)
-}
-
-func (e *env) areaLoader(t *testing.T, id string) string {
-	t.Helper()
-	return e.text(t, `SELECT coalesce(loader_unit_id, '-') FROM geofence WHERE id = $1`, id)
-}
-
-// "kandidat EX-02: EX-05 bebas dulu, lalu dari fleet lain; PC2000 tidak bisa memuat HD465"
-func TestLoaderCandidates(t *testing.T) {
-	e := newEnv(t, ex02)
-	bd := e.openBreakdown(t, "EX-02")
-	v, err := e.svc.Replacements(t.Context(), "EX-02")
-	mustOK(t, err)
-	p := loaderPlan(t, v)
-	ensure(t, *v.BreakdownID == bd && v.Fleet.ID == "F2", "view %+v", v)
-	var ids []string
-	for _, c := range p.Candidates {
-		ids = append(ids, c.UnitID)
-	}
-	ensure(t, slices.Equal(ids, []string{"EX-05", "EX-03", "EX-04"}), "candidates %v", ids)
-	ensure(t, p.Candidates[0].Group == "idle" && p.Candidates[0].Source == nil && math.Abs(float64(p.Candidates[0].TargetMFAfter)-1.5) < 0.05, "first %+v", p.Candidates[0])
-	s := p.Candidates[2].Source
-	ensure(t, s != nil && s.FleetID == "F4" && s.FleetName != "" && s.Trucks == 4, "source %+v", s)
-	ensure(t, slices.Contains(p.Unavailable, ReplacementUnavailableDTO{"EX-01", "PC2000-8", "model_incompatible"}), "unavailable %+v", p.Unavailable)
-}
-
-// "ganti dengan EX-05, kedua kali ditolak, lalu kembalikan setelah selesai"
-func TestReplaceAndReturnLoader(t *testing.T) {
-	e := newEnv(t, ex02)
-	bd := e.openBreakdown(t, "EX-02")
-	seedCal := e.text(t, `SELECT calibration::text FROM fleet WHERE id = 'F2'`)
-	e.rec.Reset()
-	res, err := e.svc.Replace(t.Context(), ReplaceInput{"EX-02", "EX-05"}, dispatcher)
-	mustOK(t, err)
-	ensure(t, res.Kind == KindLoader && res.BreakdownID == bd && str(res.ReplacementUnitID) == "EX-05" && res.Orders != nil && len(*res.Orders) == 0, "result %+v", res)
-	ensure(t, e.fleetLoader(t, "F2") == "EX-05" && e.count(t, `SELECT count(*)::int FROM fleet WHERE id = 'F2' AND is_active`) == 1, "F2 loader")
-	ensure(t, e.text(t, `SELECT calibration->>'load_min' FROM fleet WHERE id = 'F2'`) == "3.2", "load_min")
-	ensure(t, e.areaLoader(t, "GF-LZ-02") == "EX-05" && e.areaLoader(t, "GF-LZ-05") == "-", "areas")
-	ensure(t, e.published(t, `PUBLISH cmd:sim {"cmd":"fleets_changed"}`) && e.published(t, `"type":"fleet_changed","fleetId":"F2"`), "publishes %q", e.rec.Lines())
-
-	_, err = e.svc.Replace(t.Context(), ReplaceInput{"EX-02", "EX-04"}, dispatcher)
-	ae := appErr(t, err, apperr.CodeReplaceAlready)
-	ensure(t, ae.Message == "EX-02 sudah diganti EX-05. Muat ulang panel.", "%q", ae.Message)
-	v, err := e.svc.Replacements(t.Context(), "EX-02")
-	mustOK(t, err)
-	ensure(t, v.Kind == KindReplaced && str(v.ReplacementUnitID) == "EX-05" && v.OrderStatus != nil && *v.OrderStatus == nil, "view %+v", v)
-	c := e.card(t, bd)
-	ensure(t, c.UnitClass == "excavator" && str(c.ReplacementUnitID) == "EX-05" && str(c.ReturnFleetID) == "F2", "card %+v", c)
-	e.checkReturn(t, bd, seedCal)
-}
-
-// checkReturn is the second half of TestReplaceAndReturnLoader: not ready while in breakdown, then back, then 404.
-func (e *env) checkReturn(t *testing.T, bd int64, seedCal string) {
-	t.Helper()
-	_, err := e.svc.ReturnLoader(t.Context(), bd, dispatcher)
-	wantCode(t, err, apperr.CodeReplaceReturnNotReady)
-	e.resolve(t, bd)
-	r, err := e.svc.ReturnLoader(t.Context(), bd, dispatcher)
-	mustOK(t, err)
-	ensure(t, r.ID == "F2", "return %+v", r)
-	ensure(t, e.fleetLoader(t, "F2") == "EX-02" && e.text(t, `SELECT calibration::text FROM fleet WHERE id = 'F2'`) == seedCal, "F2 not back")
-	ensure(t, e.areaLoader(t, "GF-LZ-02") == "EX-02" && e.areaLoader(t, "GF-LZ-05") == "EX-05", "areas not back")
-	c := e.card(t, bd)
-	ensure(t, str(c.ReplacementUnitID) == "EX-05" && c.ReturnFleetID == nil, "card after %+v", c)
-	_, err = e.svc.ReturnLoader(t.Context(), bd, dispatcher)
-	ae := appErr(t, err, apperr.CodeNotFound)
-	ensure(t, ae.GetStatus() == 404, "status %d", ae.GetStatus())
-}
-
-// "dari fleet lain: F4 nonaktif, truknya dapat perintah ke tanpa fleet, F4 tetap nonaktif setelah kembali"
-func TestReplaceLoaderFromOtherFleet(t *testing.T) {
-	e := newEnv(t, ex02)
-	bd := e.openBreakdown(t, "EX-02")
-	res, err := e.svc.Replace(t.Context(), ReplaceInput{"EX-02", "EX-04"}, dispatcher)
-	mustOK(t, err)
-	var units []string
-	for _, o := range *res.Orders {
-		units = append(units, o.UnitID)
-	}
-	slices.Sort(units)
-	ensure(t, slices.Equal(units, []string{"DT-210", "DT-211", "DT-212", "DT-213"}) && len(*res.Skipped) == 0, "orders %v skipped %v", units, *res.Skipped)
-	ensure(t, e.count(t, `SELECT count(*)::int FROM fleet WHERE id = 'F4' AND NOT is_active AND loader_unit_id = 'EX-04'`) == 1 && e.fleetLoader(t, "F2") == "EX-04", "fleets")
-	ensure(t, e.areaLoader(t, "GF-LZ-02") == "EX-04" && e.areaLoader(t, "GF-LZ-04") == "-", "areas")
-	ensure(t, e.count(t, `SELECT count(*)::int FROM dispatch_order WHERE unit_id = 'DT-210' AND kind = 'assign_fleet' AND status = 'sent' AND fleet_id IS NULL`) == 1, "DT-210 order")
-	e.resolve(t, bd)
-	_, err = e.svc.ReturnLoader(t.Context(), bd, dispatcher)
-	mustOK(t, err)
-	ensure(t, e.areaLoader(t, "GF-LZ-02") == "EX-02" && e.areaLoader(t, "GF-LZ-04") == "EX-04", "areas not back")
-	ensure(t, e.count(t, `SELECT count(*)::int FROM fleet WHERE id = 'F4' AND NOT is_active`) == 1, "F4 switched on")
-}
-
-// "kandidat tidak memenuhi syarat dan fleet yang sudah diubah lewat Setting fleet: 409" (the stale return writes nothing).
-func TestUpdateStaleReturn(t *testing.T) {
-	e := newEnv(t, ex02)
-	bd := e.openBreakdown(t, "EX-02")
-	_, err := e.svc.Replace(t.Context(), ReplaceInput{"EX-02", "EX-01"}, dispatcher)
-	ae := appErr(t, err, apperr.CodeReplaceNotEligible)
-	ensure(t, ae.Message == "EX-01 tidak bisa dipakai: tidak bisa memuat semua model truk di fleet ini. Pilih kandidat lain.", "%q", ae.Message)
-	ensure(t, e.fleetLoader(t, "F2") == "EX-02", "F2 changed")
-	_, err = e.svc.Replace(t.Context(), ReplaceInput{"EX-02", "EX-05"}, dispatcher)
-	mustOK(t, err)
-	e.resolve(t, bd)
-	e.exec(t, `UPDATE fleet SET loader_unit_id = 'EX-02' WHERE id = 'F2'`)
-	cal := e.text(t, `SELECT calibration::text FROM fleet WHERE id = 'F2'`)
-	e.rec.Reset()
-	_, err = e.svc.ReturnLoader(t.Context(), bd, dispatcher)
-	ae = appErr(t, err, apperr.CodeReplaceReturnChanged)
-	ensure(t, ae.GetStatus() == 409, "status %d", ae.GetStatus())
-	ensure(t, e.count(t, `SELECT count(*)::int FROM loader_replacement WHERE breakdown_id = $1 AND returned_at IS NULL`, bd) == 1, "replacement closed")
-	ensure(t, e.text(t, `SELECT calibration::text FROM fleet WHERE id = 'F2'`) == cal && e.areaLoader(t, "GF-LZ-05") == "-", "something was written")
-	ensure(t, len(e.rec.Lines()) == 0, "published %q", e.rec.Lines())
 }
 
 func errBody(code, msg string) string {

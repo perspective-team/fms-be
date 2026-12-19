@@ -1,7 +1,7 @@
 package fleet
 
 // Fleet import from Excel (F-4, M:fleets/fleet-import.ts): the template, reading the sheet, and turning the cells into
-// fleet drafts. The business rules (excavator in use, trucks that fit, routes) stay in CheckImport (bulk.go).
+// fleet drafts. The business rules (front in use, trucks that fit, routes) stay in CheckImport (bulk.go).
 
 import (
 	"bytes"
@@ -36,7 +36,7 @@ var importColumns = [...]struct {
 	header string
 	width  float64
 }{
-	{"Nama fleet", 24}, {"Excavator", 12}, {"Material", 12}, {"Titik buang", 24}, {"Truk", 40}, {"Aktif", 8},
+	{"Nama fleet", 24}, {"Front loading", 24}, {"Material", 12}, {"Titik buang", 24}, {"Truk", 40}, {"Aktif", 8},
 }
 
 // colActive is the index of Aktif, the only optional column.
@@ -44,12 +44,12 @@ const colActive = 5
 
 // rawRow is RawRow: the trimmed text of the six cells of one sheet row, N its Excel row number.
 type rawRow struct {
-	N                                            int
-	Name, Loader, Material, Dump, Trucks, Active string
+	N                                           int
+	Name, Front, Material, Dump, Trucks, Active string
 }
 
 func (r *rawRow) cells() [len(importColumns)]*string {
-	return [...]*string{&r.Name, &r.Loader, &r.Material, &r.Dump, &r.Trucks, &r.Active}
+	return [...]*string{&r.Name, &r.Front, &r.Material, &r.Dump, &r.Trucks, &r.Active}
 }
 
 // norm is `s.trim().toLowerCase()`.
@@ -122,7 +122,7 @@ func headerRow(cells []string) map[int]int {
 
 func checkSheet(ctx context.Context, cols map[int]int, rows []rawRow) ([]rawRow, string) {
 	if cols == nil {
-		return nil, i18n.Tr(ctx, "Judul kolom tidak cocok dengan template (Nama fleet, Excavator, Material, ...). Unduh template lalu isi ulang.")
+		return nil, i18n.Tr(ctx, "Judul kolom tidak cocok dengan template (Nama fleet, Front loading, Material, ...). Unduh template lalu isi ulang.")
 	}
 	var missing []string
 	for k, c := range importColumns {
@@ -197,15 +197,15 @@ func truckCodes(cell string, l ImportLookups) (trucks, unknown []string) {
 }
 
 // rowToDraft is rowToDraft: the cells as a fleet draft plus one message per wrong cell (empty, unknown code, Aktif not
-// Ya/Tidak). Codes may be lower case; material and dump may be a code/ID or a name.
+// Ya/Tidak). Codes may be lower case; front, material and dump may be a code/ID or a name.
 func rowToDraft(ctx context.Context, r rawRow, l ImportLookups) ImportRowIn {
 	errs := []string{}
-	loader := strings.ToUpper(r.Loader)
+	fi := slices.IndexFunc(l.Fronts, func(f ImportFront) bool { return codeOrName(r.Front, f.ID, f.Name) })
 	switch {
-	case loader == "":
-		errs = append(errs, i18n.Tr(ctx, "Kolom Excavator kosong. Isi kode excavator, mis. EX-01."))
-	case !slices.Contains(l.Loaders, loader):
-		errs = append(errs, i18n.Tr(ctx, "Excavator {0} tidak dikenal. Pakai kode dari sheet Petunjuk.", r.Loader))
+	case r.Front == "":
+		errs = append(errs, i18n.Tr(ctx, "Kolom Front loading kosong. Isi ID atau nama area front."))
+	case fi < 0:
+		errs = append(errs, i18n.Tr(ctx, "Front loading {0} tidak dikenal. Pakai ID atau nama dari sheet Petunjuk.", r.Front))
 	}
 
 	mi := slices.IndexFunc(l.Materials, func(m ImportMaterial) bool { return codeOrName(r.Material, m.Code, m.Name) })
@@ -237,8 +237,8 @@ func rowToDraft(ctx context.Context, r rawRow, l ImportLookups) ImportRowIn {
 	out := ImportRowIn{N: r.N, Errors: errs, Draft: mining.FleetDraft{
 		Name: jsstr.Trim(r.Name), TruckIDs: trucks, IsActive: !slices.Contains(activeNo, active),
 	}}
-	if loader != "" {
-		out.Draft.LoaderUnitID = &loader
+	if fi >= 0 {
+		out.Draft.LoadGeofenceID = &l.Fronts[fi].ID
 	}
 	if mi >= 0 {
 		out.Draft.MaterialCode = &l.Materials[mi].Code
@@ -261,11 +261,11 @@ func buildTemplate(ctx context.Context, l ImportLookups) ([]byte, error) {
 	help := xlsx.PlainSheet{Name: helpSheet, Widths: []float64{28, 36, 16}}
 	for _, line := range []string{
 		tr("Isi sheet Fleet mulai baris 2, satu baris satu fleet (maksimal {0}).", importMaxRows),
-		tr("Excavator: kode alat muat, mis. EX-05. Titik muat ikut area front excavator itu."),
+		tr("Front loading: ID atau nama area front, mis. GF-LZ-05. Titik muat ikut area front itu."),
 		tr("Material: kode atau nama material. Titik buang: ID atau nama area Processor."),
 		tr("Truk: kode dump truck dipisah koma, boleh kosong. Aktif: Ya atau Tidak (kosong = Ya)."),
 		tr("Nama fleet yang sudah ada dilewati, jadi file yang sama aman diimport ulang."),
-		tr("Contoh: Fleet EX-05 | EX-05 | COAL | GF-DZ-ROM | DT-305, DT-306 | Ya"),
+		tr("Contoh: Fleet EX-05 | GF-LZ-05 | COAL | GF-DZ-ROM | DT-305, DT-306 | Ya"),
 	} {
 		help.Rows = append(help.Rows, []string{line})
 	}
@@ -276,9 +276,9 @@ func buildTemplate(ctx context.Context, l ImportLookups) ([]byte, error) {
 		help.Header = append(help.Header, len(help.Rows))
 		help.Rows = append(help.Rows, rows...)
 	}
-	var loaders, materials, dumps, trucks [][]string
-	for _, x := range l.Loaders {
-		loaders = append(loaders, []string{x})
+	var fronts, materials, dumps, trucks [][]string
+	for _, x := range l.Fronts {
+		fronts = append(fronts, []string{x.ID, x.Name})
 	}
 	for _, m := range l.Materials {
 		materials = append(materials, []string{m.Code, m.Name})
@@ -293,7 +293,7 @@ func buildTemplate(ctx context.Context, l ImportLookups) ([]byte, error) {
 	for _, t := range l.Trucks {
 		trucks = append(trucks, []string{t.UnitID, t.ModelID})
 	}
-	table(tr("Excavator"), []string{tr("Kode")}, loaders)
+	table(tr("Front loading"), []string{"ID", tr("Nama")}, fronts)
 	table(tr("Material"), []string{tr("Kode"), tr("Nama")}, materials)
 	table(tr("Titik buang"), []string{"ID", tr("Nama"), tr("Material")}, dumps)
 	table(tr("Truk"), []string{tr("Kode"), tr("Model")}, trucks)

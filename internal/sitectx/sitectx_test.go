@@ -353,7 +353,7 @@ func checkSamples(t *testing.T, c *Ctx) {
 	if u.Roster.A == nil || u.Roster.B == nil || u.FleetID == nil {
 		t.Errorf("DT-101 roster/fleet = %+v %v", u.Roster, u.FleetID)
 	}
-	if f, ok := c.Fleets.Get("F1"); !ok || f.Calibration.TruckModel == "" || f.Calibration.LoadMin <= 0 || f.LoaderUnitID == "" {
+	if f, ok := c.Fleets.Get("F1"); !ok || f.Calibration.TruckModel == "" || f.Calibration.LoadMin <= 0 || f.LoadGeofenceID == nil || *f.LoadGeofenceID == "" {
 		t.Errorf("F1 = %+v", f)
 	}
 }

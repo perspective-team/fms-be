@@ -44,7 +44,7 @@ func TestCustomCodeStatusPhase5(t *testing.T) {
 
 		{apperr.CodeFleetInUse, "FLEET_IN_USE", http.StatusConflict},
 		{apperr.CodeFleetNameTaken, "FLEET_NAME_TAKEN", http.StatusConflict},
-		{apperr.CodeFleetLoaderInUse, "FLEET_LOADER_IN_USE", http.StatusConflict},
+		{apperr.CodeFleetFrontInUse, "FLEET_FRONT_IN_USE", http.StatusConflict},
 		{apperr.CodeFleetRouteConfirm, "FLEET_ROUTE_CONFIRM", http.StatusConflict},
 		{apperr.CodePayloadLast, "PAYLOAD_LAST", http.StatusConflict},
 		{apperr.CodeMaterialExists, "MATERIAL_EXISTS", http.StatusConflict},

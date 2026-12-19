@@ -79,7 +79,7 @@ type TabletContextFleetParams struct {
 type TabletContextFleetRow struct {
 	ID               string
 	Name             string
-	LoaderUnitID     string
+	LoaderUnitID     *string
 	MaterialCode     string
 	MaterialUnit     string
 	LoadName         *string

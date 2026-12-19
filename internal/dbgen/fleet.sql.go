@@ -127,20 +127,62 @@ func (q *Queries) FleetDumps(ctx context.Context) ([]FleetDumpsRow, error) {
 	return items, nil
 }
 
+const fleetFronts = `-- name: FleetFronts :many
+SELECT id, name, node_id, is_active, material_code, coalesce((props->>'load_min')::float8, 0)::float8 AS load_min
+FROM geofence WHERE type = 'loading' ORDER BY is_active DESC, id
+`
+
+type FleetFrontsRow struct {
+	ID           string
+	Name         string
+	NodeID       *string
+	IsActive     bool
+	MaterialCode *string
+	LoadMin      float64
+}
+
+// frontRows (M:fleets.repository.ts:94): the loading fronts, key of Setting fleet (not the queue boxes). load_min is
+// coalesced to 0 (sqlc types the cast as NOT NULL); the only reader, loadMinOf, treats null and 0 the same (default).
+func (q *Queries) FleetFronts(ctx context.Context) ([]FleetFrontsRow, error) {
+	rows, err := q.db.Query(ctx, fleetFronts)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []FleetFrontsRow
+	for rows.Next() {
+		var i FleetFrontsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.NodeID,
+			&i.IsActive,
+			&i.MaterialCode,
+			&i.LoadMin,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const fleetInsert = `-- name: FleetInsert :exec
-INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, dump_geofence_id, haul_route_id,
+INSERT INTO fleet (id, name, material_code, load_geofence_id, dump_geofence_id, haul_route_id,
                    return_route_id, is_active, calibration, created_at, created_by, updated_at, updated_by)
-VALUES ($1, $2, $3, $4, $5,
-        $6, $7, $8, $9,
-        $10, $11, $12, $11, $12)
+VALUES ($1, $2, $3, $4,
+        $5, $6, $7, $8,
+        $9, $10, $11, $10, $11)
 `
 
 type FleetInsertParams struct {
 	ID             string
 	Name           string
-	LoaderUnitID   string
 	MaterialCode   string
-	LoadGeofenceID *string
+	LoadGeofenceID string
 	DumpGeofenceID *string
 	HaulRouteID    *string
 	ReturnRouteID  *string
@@ -155,7 +197,6 @@ func (q *Queries) FleetInsert(ctx context.Context, arg FleetInsertParams) error 
 	_, err := q.db.Exec(ctx, fleetInsert,
 		arg.ID,
 		arg.Name,
-		arg.LoaderUnitID,
 		arg.MaterialCode,
 		arg.LoadGeofenceID,
 		arg.DumpGeofenceID,
@@ -218,12 +259,12 @@ ORDER BY f.id
 type FleetListPlainRow struct {
 	ID             string
 	Name           string
-	LoaderUnitID   string
+	LoaderUnitID   *string
 	MaterialCode   string
 	MaterialName   string
 	MaterialUnit   string
 	IsActive       bool
-	LoadGeofenceID *string
+	LoadGeofenceID string
 	DumpGeofenceID *string
 	DumpName       *string
 	HaulRouteID    *string
@@ -231,9 +272,9 @@ type FleetListPlainRow struct {
 }
 
 // Setting fleet (Task 15). Old text: M:fleets/fleets.repository.ts, DB:fleets.ts (haulRouteId .. deleteFleet),
-// DB:materials.ts and M:site/site.repository.ts (fleets). Only the placeholders change. fleetRows and loaderRows are
-// hand-written pgx in internal/fleet/repository.go: their scalar sub-selects and lateral join cannot be typed by sqlc
-// with the right nullability (CLAUDE.md rule 4).
+// DB:materials.ts and M:site/site.repository.ts (fleets). Only the placeholders change. fleetRows is hand-written pgx
+// in internal/fleet/repository.go: its scalar sub-selects cannot be typed by sqlc with the right nullability (CLAUDE.md
+// rule 4).
 // fleets() of M:site/site.repository.ts: GET /api/fleets, the plain list of the site pages.
 func (q *Queries) FleetListPlain(ctx context.Context) ([]FleetListPlainRow, error) {
 	rows, err := q.db.Query(ctx, fleetListPlain)
@@ -305,7 +346,7 @@ SELECT loader_unit_id, is_active FROM fleet WHERE id = $1 FOR UPDATE
 `
 
 type FleetLoaderForUpdateRow struct {
-	LoaderUnitID string
+	LoaderUnitID *string
 	IsActive     bool
 }
 
@@ -315,6 +356,18 @@ func (q *Queries) FleetLoaderForUpdate(ctx context.Context, id string) (FleetLoa
 	var i FleetLoaderForUpdateRow
 	err := row.Scan(&i.LoaderUnitID, &i.IsActive)
 	return i, err
+}
+
+const fleetLoaderSpecs = `-- name: FleetLoaderSpecs :one
+SELECT m.specs FROM unit u JOIN equipment_model m ON m.id = u.model_id WHERE u.id = $1
+`
+
+// loaderSpecs (M:fleets.repository.ts:203): the old Cari pengganti excavator flow.
+func (q *Queries) FleetLoaderSpecs(ctx context.Context, id string) (json.RawMessage, error) {
+	row := q.db.QueryRow(ctx, fleetLoaderSpecs, id)
+	var specs json.RawMessage
+	err := row.Scan(&specs)
+	return specs, err
 }
 
 const fleetLockID = `-- name: FleetLockID :exec

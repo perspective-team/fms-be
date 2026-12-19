@@ -50,16 +50,16 @@ func (q *Queries) DispatchApiAssignmentAckAt(ctx context.Context, unitID string)
 }
 
 const dispatchApiFleetLoaders = `-- name: DispatchApiFleetLoaders :many
-SELECT f.id, f.loader_unit_id
+SELECT f.id, f.name
 FROM fleet f
-JOIN unit u ON u.id = f.loader_unit_id
+JOIN geofence lg ON lg.id = f.load_geofence_id
 JOIN material m ON m.code = f.material_code
 ORDER BY f.id
 `
 
 type DispatchApiFleetLoadersRow struct {
-	ID           string
-	LoaderUnitID string
+	ID   string
+	Name string
 }
 
 func (q *Queries) DispatchApiFleetLoaders(ctx context.Context) ([]DispatchApiFleetLoadersRow, error) {
@@ -71,7 +71,7 @@ func (q *Queries) DispatchApiFleetLoaders(ctx context.Context) ([]DispatchApiFle
 	var items []DispatchApiFleetLoadersRow
 	for rows.Next() {
 		var i DispatchApiFleetLoadersRow
-		if err := rows.Scan(&i.ID, &i.LoaderUnitID); err != nil {
+		if err := rows.Scan(&i.ID, &i.Name); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -100,7 +100,7 @@ WHERE f.id = $1
 type DispatchApiFleetRowRow struct {
 	ID            string
 	Name          string
-	LoaderUnitID  string
+	LoaderUnitID  *string
 	IsActive      bool
 	RitaseRaw     string
 	PerShiftRaw   string
@@ -173,7 +173,7 @@ type DispatchApiLoaderFleetRow struct {
 	IsActive bool
 }
 
-func (q *Queries) DispatchApiLoaderFleet(ctx context.Context, unitID string) (DispatchApiLoaderFleetRow, error) {
+func (q *Queries) DispatchApiLoaderFleet(ctx context.Context, unitID *string) (DispatchApiLoaderFleetRow, error) {
 	row := q.db.QueryRow(ctx, dispatchApiLoaderFleet, unitID)
 	var i DispatchApiLoaderFleetRow
 	err := row.Scan(&i.ID, &i.IsActive)

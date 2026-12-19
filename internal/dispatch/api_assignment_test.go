@@ -21,9 +21,9 @@ const (
 	apiNote = "Fleet EX-01"
 )
 
-// apiPool is a migrated database with: trucks DT-103 and DT-305, loaders EX-01 (fleet F1, active) and EX-05 (fleet F5,
-// inactive), the grader GR-01 (support task), the user `dispatcher`, one operator and the loading and dumping
-// geofences of F1.
+// apiPool is a migrated database with: trucks DT-103 and DT-305, the excavators EX-01 and EX-05, fleets F1 (active,
+// front GF-LZ-01) and F5 (inactive, front GF-LZ-05) keyed on a loading front without an excavator (fleet_front_key),
+// the grader GR-01 (support task), the user `dispatcher`, one operator and the geofences.
 func apiPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 	pool := migratetest.Migrated(t)
@@ -38,11 +38,11 @@ func apiPool(t *testing.T) *pgxpool.Pool {
 		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('dispatcher', 'Dina Dispatcher', 'dispatcher', 'x')`,
 		`INSERT INTO operator (id, full_name, crew, role) VALUES ('OPR-1027', 'Joko Susilo', 'A', 'operator')`,
 		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Loading 01', 'loading', ` + geom + `),
-		   ('GF-DZ-T1', 'Dumping T1', 'dumping', ` + geom + `)`,
+		   ('GF-LZ-05', 'Area Front EX-05', 'loading', ` + geom + `), ('GF-DZ-T1', 'Dumping T1', 'dumping', ` + geom + `)`,
 		`INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, dump_geofence_id, is_active, calibration)
-		   VALUES ('F1', 'Fleet EX-01', 'EX-01', 'OB', 'GF-LZ-01', 'GF-DZ-T1', true,
+		   VALUES ('F1', 'Fleet EX-01', NULL, 'OB', 'GF-LZ-01', 'GF-DZ-T1', true,
 		           '{"ritase_per_truck_per_shift": 20.4, "per_shift_est": 5710}'),
-		          ('F5', 'Fleet EX-05', 'EX-05', 'OB', NULL, NULL, false, '{}')`,
+		          ('F5', 'Fleet EX-05', NULL, 'OB', 'GF-LZ-05', NULL, false, '{}')`,
 	} {
 		exec(t, pool, q)
 	}
@@ -87,20 +87,9 @@ const places = `"load":{"id":"GF-LZ-01","name":"Loading 01"},"dump":{"id":"GF-DZ
 func TestAssignmentForTruckWithFleet(t *testing.T) {
 	pool := apiPool(t)
 	assign(t, pool, "DT-103", ptr("F1"), at("06:00"))
-	// no operator on EX-01: loader.operatorName null; ritase is Math.round(20.4)
-	eq(t, assignmentJSON(t, pool, "DT-103"), `{"kind":"fleet","fleetId":"F1","fleetName":"`+apiNote+`","loader":{"unitId":"EX-01","operatorName":null},`+
+	// a fleet keyed on a front has no loader card; ritase is Math.round(20.4)
+	eq(t, assignmentJSON(t, pool, "DT-103"), `{"kind":"fleet","fleetId":"F1","fleetName":"`+apiNote+`","loader":null,`+
 		places+`,"dumpOverridden":false,"pending":null,"target":{"ritase":20},"assignedBy":null,"assignedAt":"2030-03-02T06:00:00.000Z","acknowledgedAt":null}`)
-}
-
-func TestAssignmentForLoaderOperatorName(t *testing.T) {
-	pool := apiPool(t)
-	assign(t, pool, "DT-103", ptr("F1"), at("06:00"))
-	openSession(t, pool, "EX-01", at("06:00"))
-	got := assignmentJSON(t, pool, "DT-103")
-	want := `"loader":{"unitId":"EX-01","operatorName":"Joko Susilo"}`
-	if !strings.Contains(got, want) {
-		t.Errorf("assignment %s lacks %s", got, want)
-	}
 }
 
 func TestAssignmentForAssignedByAndAck(t *testing.T) {
@@ -113,27 +102,6 @@ func TestAssignmentForAssignedByAndAck(t *testing.T) {
 			t.Errorf("assignment %s lacks %s", got, want)
 		}
 	}
-}
-
-func TestAssignmentForLoaderOfActiveFleet(t *testing.T) {
-	pool := apiPool(t)
-	assign(t, pool, "DT-103", ptr("F1"), at("06:00"))
-	assign(t, pool, "DT-305", ptr("F1"), at("06:00"))
-	// trucks sit between target and assignedBy, in unit id order; production is the fleet's per_shift_est
-	eq(t, assignmentJSON(t, pool, "EX-01"), `{"kind":"loader","fleetId":"F1","fleetName":"`+apiNote+`","loader":null,`+places+
-		`,"target":{"production":5710,"unit":"BCM"},"trucks":["DT-103","DT-305"],"assignedBy":null,"assignedAt":null,"acknowledgedAt":null}`)
-}
-
-func TestAssignmentForLoaderOfInactiveFleet(t *testing.T) {
-	pool := apiPool(t)
-	// none, but the fleet is still named so the card can say which one
-	eq(t, assignmentJSON(t, pool, "EX-05"), `{"kind":"none","fleetId":"F5","fleetName":"Fleet EX-05","loader":null,"load":null,"dump":null,`+
-		`"material":null,"target":null,"assignedBy":null,"assignedAt":null,"acknowledgedAt":null}`)
-	// switched on by a dispatcher at 07:30: loader card with no trucks yet and who/when
-	exec(t, pool, `UPDATE fleet SET is_active = true, updated_by = 'dispatcher', updated_at = $1 WHERE id = 'F5'`, at("07:30"))
-	eq(t, assignmentJSON(t, pool, "EX-05"), `{"kind":"loader","fleetId":"F5","fleetName":"Fleet EX-05","loader":null,"load":null,"dump":null,`+
-		`"material":{"code":"OB","name":"Overburden","unit":"BCM"},"target":null,"trucks":[],`+
-		`"assignedBy":{"id":"dispatcher","name":"Dina Dispatcher"},"assignedAt":"2030-03-02T07:30:00.000Z","acknowledgedAt":null}`)
 }
 
 func TestAssignmentForSupportNoneAndUnknown(t *testing.T) {
@@ -181,8 +149,8 @@ func TestAcknowledgeAssignmentIdempotentPerSession(t *testing.T) {
 	if got := ack("DT-305", l, t1); got != nil {
 		t.Errorf("truck without fleet ack = %v, want nil", got)
 	}
-	if got := ack("EX-01", l, t1); got != nil {
-		t.Errorf("loader ack = %v, want nil", got)
+	if got := ack("GR-01", l, t1); got != nil {
+		t.Errorf("support unit ack = %v, want nil", got)
 	}
 }
 

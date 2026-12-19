@@ -283,7 +283,7 @@ func LoadFleets(ctx context.Context, db dbgen.DBTX) ([]FleetInfo, error) {
 	for i, r := range rows {
 		f := FleetInfo{
 			ID: r.ID, Name: r.Name, LoaderUnitID: r.LoaderUnitID, MaterialCode: r.MaterialCode, IsActive: r.IsActive,
-			LoadGeofenceID: r.LoadGeofenceID, DumpGeofenceID: r.DumpGeofenceID,
+			LoadGeofenceID: &r.LoadGeofenceID, DumpGeofenceID: r.DumpGeofenceID,
 		}
 		if err := decodeLoose(r.Calibration, &f.Calibration); err != nil {
 			return nil, fmt.Errorf("sitectx: calibration of fleet %s: %w", r.ID, err)

@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"slices"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -29,12 +30,15 @@ import (
 // calibrationNote is the note of every calibration this module writes (the old CALIBRATION_NOTE, stored in Indonesian).
 const calibrationNote = "Dihitung otomatis dari rute dan batas kecepatan (Setting fleet)."
 
-// Defaults of the plan when the model has no value (the old `?? 6`, `?? 28`, `?? 60`).
+// Defaults of the plan when the model has no value (the old `?? 28`, `?? 60`). loaderCycleS is only for the old
+// Cari pengganti excavator flow.
 const (
-	defaultPasses       = 6
 	defaultLoaderCycleS = 28
 	defaultTruckDumpS   = 60
 )
+
+// loadMinTolerance (minutes): a front load time this close to the calibration counts as unchanged (the old `< 0.05`).
+const loadMinTolerance = 0.05
 
 // Service is Setting fleet.
 type Service struct {
@@ -53,7 +57,7 @@ func NewService(db *pgxpool.Pool, rdb redis.Cmdable, orders *dispatch.APIService
 // editorData is what the editor and the checks read: loadEditorData of the old service.
 type editorData struct {
 	fleets    []fleetRow
-	loaders   []loaderRow
+	fronts    []frontRow
 	dumps     []dumpRow
 	trucks    []truckRow
 	materials []materialRow
@@ -94,7 +98,7 @@ func (s *Service) loadEditorData(ctx context.Context, db DBTX) (*editorData, err
 	if d.fleets, err = fleetRows(ctx, db); err != nil {
 		return nil, err
 	}
-	if d.loaders, err = loaderRows(ctx, db); err != nil {
+	if d.fronts, err = frontRows(ctx, db); err != nil {
 		return nil, err
 	}
 	if d.dumps, err = dumpRows(ctx, db); err != nil {
@@ -134,11 +138,30 @@ func (d *editorData) fleet(id string) *fleetRow {
 	return nil
 }
 
-func (d *editorData) loader(unitID string) *loaderRow {
-	if i := slices.IndexFunc(d.loaders, func(l loaderRow) bool { return l.UnitID == unitID }); i >= 0 {
-		return &d.loaders[i]
+func (d *editorData) front(id string) *frontRow {
+	if i := slices.IndexFunc(d.fronts, func(f frontRow) bool { return f.ID == id }); i >= 0 {
+		return &d.fronts[i]
 	}
 	return nil
+}
+
+// frontName is the old frontName(d, draft): the name of the draft's front, else its id (nil stays nil).
+func (d *editorData) frontName(id *string) *string {
+	if id == nil {
+		return nil
+	}
+	if f := d.front(*id); f != nil {
+		return &f.Name
+	}
+	return id
+}
+
+// loadMinOf is the load time per truck of the front (minutes): DefaultLoadMin when the Site Editor left it empty.
+func loadMinOf(f *frontRow) float64 {
+	if f.LoadMin > 0 {
+		return f.LoadMin
+	}
+	return mining.DefaultLoadMin
 }
 
 func (d *editorData) dump(id string) *dumpRow {
@@ -167,15 +190,11 @@ func (d *editorData) draftContext(editingID *string) mining.FleetDraftContext {
 	c := mining.FleetDraftContext{EditingID: editingID}
 	for _, f := range d.fleets {
 		c.Fleets = append(c.Fleets, mining.DraftFleet{
-			ID: f.ID, Name: f.Name, IsActive: f.IsActive, LoaderUnitID: f.LoaderUnitID, LoadGeofenceID: f.LoadGeofenceID,
+			ID: f.ID, Name: f.Name, IsActive: f.IsActive, LoadGeofenceID: f.LoadGeofenceID,
 		})
 	}
-	for _, l := range d.loaders {
-		dl := mining.DraftLoader{UnitID: l.UnitID, Passes: l.Specs.passesMap()}
-		if l.AreaID != nil {
-			dl.LoadArea = &mining.DraftLoadArea{ID: *l.AreaID, NodeID: l.AreaNodeID, IsActive: l.AreaActive != nil && *l.AreaActive}
-		}
-		c.Loaders = append(c.Loaders, dl)
+	for _, f := range d.fronts {
+		c.Fronts = append(c.Fronts, mining.DraftFront{ID: f.ID, NodeID: f.NodeID, IsActive: f.IsActive})
 	}
 	for _, x := range d.dumps {
 		c.Dumps = append(c.Dumps, mining.DraftDump{ID: x.ID, NodeID: x.NodeID, MaterialCode: x.MaterialCode, IsActive: x.IsActive})
@@ -198,7 +217,7 @@ func validate(ctx context.Context, draft mining.FleetDraft, d *editorData, editi
 	if len(issues) == 0 {
 		return nil
 	}
-	return apperr.New(apperr.CodeFleetInvalid, FleetIssueText(ctx, issues[0], draft.LoaderUnitID), nil)
+	return apperr.New(apperr.CodeFleetInvalid, FleetIssueText(ctx, issues[0], d.frontName(draft.LoadGeofenceID)), nil)
 }
 
 func noRoute(ctx context.Context) error {
@@ -291,31 +310,33 @@ func baseFromCalibration(c mining.FleetCalibration) mining.FleetCycleBase {
 
 // planInput is the part of a draft the plan needs.
 type planInput struct {
-	loaderUnitID   string
+	loadGeofenceID string
 	materialCode   string
 	dumpGeofenceID string
 	truckIDs       []string
 }
 
-// computePlan is computePlan of the old service: the routes and the planning figures. An existing fleet whose loader,
-// loading area and dumping area did not change (and whose roads are all active) keeps its stored routes and base.
+// computePlan is computePlan of the old service: the routes and the planning figures. An existing fleet whose front and
+// dumping area did not change (and whose roads are all active) keeps its stored routes; its base is calculated again
+// only when the load time of the front changed in the Site Editor.
 func (s *Service) computePlan(ctx context.Context, d *editorData, p planInput, existing *fleetRow) (*plan, error) {
-	loader, dump := d.loader(p.loaderUnitID), d.dump(p.dumpGeofenceID)
-	if !hasStopPoints(loader, dump) {
+	front, dump := d.front(p.loadGeofenceID), d.dump(p.dumpGeofenceID)
+	if !hasStopPoints(front, dump) {
 		return nil, noRoute(ctx)
 	}
-	routeChanged, err := s.planRouteChanged(ctx, existing, p, loader, dump)
+	loadMin := loadMinOf(front)
+	routeChanged, err := s.planRouteChanged(ctx, existing, p, front, dump)
 	if err != nil {
 		return nil, err
 	}
 	models := d.truckModels(p.truckIDs)
-	truckModel, ok := mining.DominantTruckModel(models, loader.Specs.Passes.Keys(), d.byModel, p.materialCode)
+	truckModel, ok := mining.DominantTruckModel(models, nil, d.byModel, p.materialCode)
 	if !ok && existing != nil && !routeChanged {
 		truckModel = existing.calibration().TruckModel
 	}
 	if truckModel == "" {
 		return nil, apperr.New(apperr.CodeFleetInvalid, i18n.Tr(ctx,
-			"Belum ada model truk yang bisa dimuat {0} untuk material ini. Isi payload di Master Data.", p.loaderUnitID), nil)
+			"Belum ada model truk dengan payload material ini. Isi payload di Master Data."), nil)
 	}
 	specs, err := modelSpecsByID(ctx, s.db)
 	if err != nil {
@@ -324,16 +345,17 @@ func (s *Service) computePlan(ctx context.Context, d *editorData, p planInput, e
 	ts := specs[truckModel]
 	pl := &plan{routeChanged: routeChanged, truckModel: truckModel, mixedModels: len(uniq(models)) > 1}
 	if !routeChanged && hasRoutes(existing) {
-		err = s.storedPlan(ctx, existing, pl)
+		err = s.storedPlan(ctx, existing, pl, loadMin)
 	} else {
-		err = s.newPlan(ctx, loader, dump, ts, pl)
+		err = s.newPlan(ctx, front, dump, ts, pl, loadMin)
 	}
 	if err != nil {
 		return nil, err
 	}
 	pl.figures = mining.PlanFigures(pl.base, mining.PlanParams{
 		Trucks: float64(len(p.truckIDs)), Payload: d.byModel[truckModel][p.materialCode],
-		TruckWorkingLph: ts.workingLph(), LoaderWorkingLph: loader.Specs.workingLph(),
+		// the excavator is not tracked: its fuel is outside the fleet's fuel ratio
+		TruckWorkingLph: ts.workingLph(), LoaderWorkingLph: 0,
 	})
 	if m := d.material(p.materialCode); m != nil {
 		pl.unit = mining.UnitLabel(m.Unit)
@@ -341,22 +363,22 @@ func (s *Service) computePlan(ctx context.Context, d *editorData, p planInput, e
 	return pl, nil
 }
 
-// planRouteChanged: a new fleet always routes; an existing one only when its loader, loading area or dumping area changed,
-// a stop point moved, or a road of its saved routes is off.
-func (s *Service) planRouteChanged(ctx context.Context, existing *fleetRow, p planInput, loader *loaderRow, dump *dumpRow) (bool, error) {
+// planRouteChanged: a new fleet always routes; an existing one only when its front or dumping area changed, a stop point
+// moved, or a road of its saved routes is off.
+func (s *Service) planRouteChanged(ctx context.Context, existing *fleetRow, p planInput, front *frontRow, dump *dumpRow) (bool, error) {
 	if existing == nil {
 		return true, nil
 	}
-	if existing.LoaderUnitID != p.loaderUnitID || !eqStr(existing.LoadGeofenceID, loader.AreaID) ||
-		!eqStr(existing.DumpGeofenceID, &p.dumpGeofenceID) || stopMoved(existing, loader.AreaNodeID, dump.NodeID) {
+	if existing.LoadGeofenceID != front.ID || !eqStr(existing.DumpGeofenceID, &p.dumpGeofenceID) ||
+		stopMoved(existing, front.NodeID, dump.NodeID) {
 		return true, nil
 	}
 	return s.usesInactiveRoad(ctx, s.db, existing.HaulRouteID, existing.ReturnRouteID)
 }
 
-// hasStopPoints: the loader has a loading area with a stop point and the dumping area has one (`!loader?.areaNodeId`).
-func hasStopPoints(loader *loaderRow, dump *dumpRow) bool {
-	return loader != nil && loader.AreaNodeID != nil && *loader.AreaNodeID != "" &&
+// hasStopPoints: the front and the dumping area both have a stop point (`!front?.nodeId || !dump?.nodeId`).
+func hasStopPoints(front *frontRow, dump *dumpRow) bool {
+	return front != nil && front.NodeID != nil && *front.NodeID != "" &&
 		dump != nil && dump.NodeID != nil && *dump.NodeID != ""
 }
 
@@ -386,8 +408,9 @@ func uniq(xs []string) []string {
 	return out
 }
 
-// storedPlan fills the plan from the stored routes and calibration of the fleet.
-func (s *Service) storedPlan(ctx context.Context, existing *fleetRow, pl *plan) error {
+// storedPlan fills the plan from the stored routes and calibration of the fleet; a front load time that changed in the
+// Site Editor replaces the stored one in the cycle (the route stays).
+func (s *Service) storedPlan(ctx context.Context, existing *fleetRow, pl *plan, loadMin float64) error {
 	stored, err := storedRoutes(ctx, s.db, []string{*existing.HaulRouteID, *existing.ReturnRouteID})
 	if err != nil {
 		return err
@@ -415,6 +438,10 @@ func (s *Service) storedPlan(ctx context.Context, existing *fleetRow, pl *plan) 
 		return err
 	}
 	pl.base = baseFromCalibration(existing.calibration())
+	if math.Abs(pl.base.LoadMin-loadMin) >= loadMinTolerance {
+		pl.base.CycleMinNoQueue = pl.base.CycleMinNoQueue - pl.base.LoadMin + loadMin
+		pl.base.LoadMin = loadMin
+	}
 	return nil
 }
 
@@ -439,14 +466,14 @@ func storedCoordinates(r storedRoute, g *geo.RoadGraph) ([][2]float64, error) {
 	return [][2]float64{}, nil
 }
 
-// newPlan routes the fleet from the loading to the dumping stop point and back and calculates its cycle.
-func (s *Service) newPlan(ctx context.Context, loader *loaderRow, dump *dumpRow, ts modelSpecs, pl *plan) error {
+// newPlan routes the fleet from the front to the dumping stop point and back and calculates its cycle.
+func (s *Service) newPlan(ctx context.Context, front *frontRow, dump *dumpRow, ts modelSpecs, pl *plan, loadMin float64) error {
 	g, err := s.roads.Get(ctx)
 	if err != nil {
 		return fmt.Errorf("fleet: road graph: %w", err)
 	}
-	haul, okHaul := road.RouteBetween(g, *loader.AreaNodeID, *dump.NodeID)
-	ret, okRet := road.RouteBetween(g, *dump.NodeID, *loader.AreaNodeID)
+	haul, okHaul := road.RouteBetween(g, *front.NodeID, *dump.NodeID)
+	ret, okRet := road.RouteBetween(g, *dump.NodeID, *front.NodeID)
 	if !okHaul || !okRet {
 		return noRoute(ctx)
 	}
@@ -470,19 +497,11 @@ func (s *Service) newPlan(ctx context.Context, loader *loaderRow, dump *dumpRow,
 		speeds = *ts.Speed
 	}
 	pl.base = mining.NewFleetCycleBase(mining.CycleBaseParams{
-		Passes:       valueOr(loader.Specs.Passes, pl.truckModel, defaultPasses),
-		LoaderCycleS: ptrOr(loader.Specs.CycleS, defaultLoaderCycleS),
-		TruckDumpS:   ptrOr(ts.DumpS, defaultTruckDumpS),
-		Speeds:       speeds, Haul: haulSteps, Ret: retSteps,
+		LoadMin:    loadMin,
+		TruckDumpS: ptrOr(ts.DumpS, defaultTruckDumpS),
+		Speeds:     speeds, Haul: haulSteps, Ret: retSteps,
 	})
 	return nil
-}
-
-func valueOr(o jsjson.Object[float64], key string, def float64) float64 {
-	if v, ok := o.Get(key); ok {
-		return v
-	}
-	return def
 }
 
 func ptrOr(p *float64, def float64) float64 {
@@ -553,15 +572,15 @@ func (s *Service) Setting(ctx context.Context) (FleetSettingDTO, error) {
 		fleetName[f.ID] = f.Name
 	}
 	out := FleetSettingDTO{
-		Fleets: make([]FleetCardDTO, len(d.fleets)), Loaders: make([]FleetLoaderDTO, len(d.loaders)),
+		Fleets: make([]FleetCardDTO, len(d.fleets)), Fronts: make([]FleetFrontDTO, len(d.fronts)),
 		Dumps: make([]FleetDumpDTO, len(d.dumps)), Trucks: make([]FleetTruckDTO, len(d.trucks)),
 		Materials: make([]FleetMaterialDTO, len(d.materials)),
 	}
 	for i := range d.fleets {
 		out.Fleets[i] = d.card(&d.fleets[i], slices.Contains(seeds, d.fleets[i].ID))
 	}
-	for i, l := range d.loaders {
-		out.Loaders[i] = d.loaderDTO(l)
+	for i := range d.fronts {
+		out.Fronts[i] = d.frontDTO(&d.fronts[i])
 	}
 	for i, x := range d.dumps {
 		out.Dumps[i] = FleetDumpDTO{ID: x.ID, Name: x.Name, NodeID: x.NodeID, MaterialCode: x.MaterialCode, IsActive: x.IsActive}
@@ -585,10 +604,10 @@ func (d *editorData) card(f *fleetRow, seed bool) FleetCardDTO {
 		})
 	}
 	c := FleetCardDTO{
-		ID: f.ID, Name: f.Name, IsActive: f.IsActive, LoaderUnitID: f.LoaderUnitID, LoaderModel: f.LoaderModel,
+		ID: f.ID, Name: f.Name, IsActive: f.IsActive,
 		MaterialCode: f.MaterialCode, MaterialName: f.MaterialName, MaterialUnit: f.MaterialUnit,
 		LoadGeofenceID: f.LoadGeofenceID, LoadName: f.LoadName, DumpGeofenceID: f.DumpGeofenceID, DumpName: f.DumpName,
-		LoaderCrewAName: f.LoaderCrewAName, LoaderCrewBName: f.LoaderCrewBName, TruckIDs: f.TruckIDs,
+		TruckIDs:    f.TruckIDs,
 		Calibration: FleetJSON{raw: f.CalibrationRaw}, MfPlan: jsjson.Num(mf), Seed: seed,
 		UpdatedAt: jsjson.Time(f.UpdatedAt), UpdatedByName: f.UpdatedByName,
 	}
@@ -626,19 +645,12 @@ func deleteBlockOf(f *fleetRow, seed bool) *string {
 	return &b
 }
 
-func (d *editorData) loaderDTO(l loaderRow) FleetLoaderDTO {
-	out := FleetLoaderDTO{UnitID: l.UnitID, ModelID: l.ModelID, Passes: l.Specs.Passes}
-	if l.AreaID != nil {
-		name := *l.AreaID
-		if l.AreaName != nil {
-			name = *l.AreaName
-		}
-		out.LoadArea = &FleetLoadAreaDTO{
-			ID: *l.AreaID, Name: name, NodeID: l.AreaNodeID, IsActive: l.AreaActive != nil && *l.AreaActive,
-			MaterialCode: l.AreaMaterial,
-		}
+func (d *editorData) frontDTO(g *frontRow) FleetFrontDTO {
+	out := FleetFrontDTO{
+		ID: g.ID, Name: g.Name, NodeID: g.NodeID, IsActive: g.IsActive, MaterialCode: g.MaterialCode,
+		LoadMin: jsjson.Num(loadMinOf(g)),
 	}
-	if i := slices.IndexFunc(d.fleets, func(f fleetRow) bool { return f.IsActive && f.LoaderUnitID == l.UnitID }); i >= 0 {
+	if i := slices.IndexFunc(d.fleets, func(f fleetRow) bool { return f.IsActive && f.LoadGeofenceID == g.ID }); i >= 0 {
 		out.UsedBy = &FleetUsedByDTO{ID: d.fleets[i].ID, Name: d.fleets[i].Name}
 	}
 	return out
@@ -691,7 +703,7 @@ func (s *Service) Preview(ctx context.Context, in PreviewInput) (FleetPreviewDTO
 			return FleetPreviewDTO{}, apperr.NotFound(ctx, "Fleet")
 		}
 	}
-	pl, err := s.computePlan(ctx, d, planInput{in.LoaderUnitID, in.MaterialCode, in.DumpGeofenceID, in.TruckIDs}, existing)
+	pl, err := s.computePlan(ctx, d, planInput{in.LoadGeofenceID, in.MaterialCode, in.DumpGeofenceID, in.TruckIDs}, existing)
 	if err != nil {
 		return FleetPreviewDTO{}, err
 	}

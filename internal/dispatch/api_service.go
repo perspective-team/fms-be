@@ -110,7 +110,7 @@ func (s *APIService) OpenOrdersForUnit(ctx context.Context, unitID string) ([]Or
 	return openOrdersForUnit(ctx, s.db, unitID)
 }
 
-// FleetLoaders maps every fleet id to its loader unit, in the id order of the old fleets().
+// FleetLoaders maps every fleet id to its display name for order texts (was the loader unit), in the id order of the old fleets().
 func (s *APIService) FleetLoaders(ctx context.Context) (*jsjson.Object[*string], error) {
 	rows, err := fleetLoaders(ctx, s.db)
 	if err != nil {
@@ -118,7 +118,7 @@ func (s *APIService) FleetLoaders(ctx context.Context) (*jsjson.Object[*string],
 	}
 	out := &jsjson.Object[*string]{}
 	for _, r := range rows {
-		out.Set(r.ID, &r.LoaderUnitID)
+		out.Set(r.ID, &r.Name)
 	}
 	return out, nil
 }
@@ -466,14 +466,17 @@ func truckFleetAssignment(ctx context.Context, db DBTX, unitID string, open open
 	if err != nil || !ok {
 		return emptyAssignment(), err
 	}
-	opName, hasOp, err := loaderOperatorName(ctx, db, f.LoaderUnitID)
-	if err != nil {
-		return emptyAssignment(), err
-	}
 	a := TabletAssignment{Kind: mining.KindFleet, FleetID: &f.ID, FleetName: &f.Name}
-	a.Loader = &AssignmentLoader{UnitID: f.LoaderUnitID}
-	if hasOp {
-		a.Loader.OperatorName = &opName
+	// fleet keyed on a front: the excavator is not tracked, the loader card is only for old fleets with a unit
+	if f.LoaderUnitID != nil {
+		opName, hasOp, err := loaderOperatorName(ctx, db, *f.LoaderUnitID)
+		if err != nil {
+			return emptyAssignment(), err
+		}
+		a.Loader = &AssignmentLoader{UnitID: *f.LoaderUnitID}
+		if hasOp {
+			a.Loader.OperatorName = &opName
+		}
 	}
 	a.Load, a.Dump, a.Material = fleetPlace(f)
 	// the truck's own dumping area (Assign) replaces the fleet's

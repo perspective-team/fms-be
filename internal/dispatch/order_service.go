@@ -492,13 +492,13 @@ type FleetResult struct {
 	Skipped []SkippedOrder `json:"skipped"`
 }
 
-func loaderInUse(ctx context.Context, loader, other string) *apperr.Error {
-	return apperr.New(apperr.CodeFleetLoaderInUse,
-		i18n.Tr(ctx, "{0} sedang dipakai {1} yang aktif. Nonaktifkan {1} dulu.", loader, other), nil)
+func frontInUse(ctx context.Context, front, other string) *apperr.Error {
+	return apperr.New(apperr.CodeFleetFrontInUse,
+		i18n.Tr(ctx, "{0} sedang dipakai {1} yang aktif. Nonaktifkan {1} dulu.", front, other), nil)
 }
 
 // SetFleet switches a fleet on or off (old setFleet). A fleet with trucks cannot be switched off, and one whose
-// excavator or loading area another active fleet uses cannot be switched on (the partial unique index also stops two
+// loading front another active fleet uses cannot be switched on (the partial unique index also stops two
 // dispatchers at once). On `active`, every truck in unitIDs gets an assign_fleet order; a truck the order is refused
 // for (breakdown, ...) is skipped with its reason, the others still get theirs.
 func (s *APIService) SetFleet(ctx context.Context, fleetID string, active bool, actor string, unitIDs []string) (FleetResult, error) {
@@ -510,7 +510,7 @@ func (s *APIService) SetFleet(ctx context.Context, fleetID string, active bool, 
 	if err := setFleetActive(ctx, s.db, fleetID, active, actor, at); err != nil {
 		// two dispatchers at once: the partial unique index refuses the second
 		if IsUniqueViolation(err) {
-			return FleetResult{}, loaderInUse(ctx, f.LoaderUnitID, i18n.Tr(ctx, "fleet lain"))
+			return FleetResult{}, frontInUse(ctx, f.LoadName, i18n.Tr(ctx, "fleet lain"))
 		}
 		return FleetResult{}, err
 	}
@@ -533,9 +533,9 @@ func (s *APIService) SetFleet(ctx context.Context, fleetID string, active bool, 
 		}
 		res.Skipped = append(res.Skipped, SkippedOrder{UnitID: unitID, Reason: skipReason(ctx, err, unitID)})
 	}
-	// global (the board) and the channel of this fleet's loader tablet (the assignment card fetches again)
+	// the dispatch board (global); the excavator is not tracked, so there is no loader tablet channel
 	ev := realtime.Event{Type: eventOrderUpdate, Data: fleetUpdate{Kind: kindFleet, FleetID: fleetID, Active: active}}
-	if err := realtime.Publish(ctx, s.rdb, ev, f.LoaderUnitID); err != nil {
+	if err := realtime.Publish(ctx, s.rdb, ev, ""); err != nil {
 		return FleetResult{}, fmt.Errorf("dispatch: order_updated of fleet %s: %w", fleetID, err)
 	}
 	return res, nil
@@ -553,7 +553,7 @@ func skipReason(ctx context.Context, err error, unitID string) string {
 }
 
 // guardFleetSwitch finds the fleet and refuses a switch off while trucks are in it and a switch on while another active
-// fleet uses its excavator or loading area.
+// fleet uses its loading front.
 func (s *APIService) guardFleetSwitch(ctx context.Context, fleetID string, active bool) (*fleetBoardRow, error) {
 	fleets, err := boardFleets(ctx, s.db)
 	if err != nil {
@@ -584,7 +584,7 @@ func (s *APIService) guardFleetSwitch(ctx context.Context, fleetID string, activ
 			return nil, err
 		}
 		if other != nil {
-			return nil, loaderInUse(ctx, f.LoaderUnitID, other.Name)
+			return nil, frontInUse(ctx, f.LoadName, other.Name)
 		}
 	}
 	return f, nil

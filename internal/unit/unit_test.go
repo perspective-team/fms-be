@@ -69,8 +69,9 @@ func TestSummary(t *testing.T) { //nolint:cyclop // one long scenario
 	if by["DT-102"].HmLast != 77 { // no telemetry: hm_start
 		t.Errorf("DT-102 hmLast = %v, want 77", by["DT-102"].HmLast)
 	}
-	if v := by["EX-01"].Volume; v == nil || *v != 50 { // a loader has the volume it loaded
-		t.Errorf("EX-01 volume = %v, want 50", v)
+	// excavators are not tracked since fleets are keyed on a front: a loader has no production of its own (old 9834d03)
+	if ex := by["EX-01"]; ex.Volume == nil || *ex.Volume != 0 || ex.MaterialUnit != nil {
+		t.Errorf("EX-01 = %+v, want 0 volume, no unit", ex)
 	}
 	if lv := by["LV-01"]; lv.Volume == nil || *lv.Volume != 0 || lv.MaterialUnit != nil || lv.FuelUsedL == nil || *lv.FuelUsedL != 0 {
 		t.Errorf("LV-01 = %+v, want 0 volume, no unit, 0 fuel", lv)

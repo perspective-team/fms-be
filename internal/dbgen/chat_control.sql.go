@@ -37,10 +37,12 @@ func (q *Queries) ChatBroadcastTargetsAll(ctx context.Context) ([]string, error)
 
 const chatBroadcastTargetsFleet = `-- name: ChatBroadcastTargetsFleet :many
 SELECT fa.unit_id AS id FROM fleet_assignment fa WHERE fa.fleet_id = $1 AND fa.ended_at IS NULL
-UNION SELECT loader_unit_id FROM fleet WHERE id = $1
+UNION SELECT coalesce(loader_unit_id, 'null') FROM fleet WHERE id = $1
 `
 
 // Old text: broadcastTargets (:134), one fleet: its active assignments and its loader. No ORDER BY, like the old query.
+// A fleet keyed on a front has no loader: the old row is null, counted as a recipient and published to the channel
+// `ui:unit:null` (old bug since 9834d03, copied as is).
 func (q *Queries) ChatBroadcastTargetsFleet(ctx context.Context, fleetID *string) ([]string, error) {
 	rows, err := q.db.Query(ctx, chatBroadcastTargetsFleet, fleetID)
 	if err != nil {

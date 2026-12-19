@@ -132,7 +132,8 @@ func TestMasterLists(t *testing.T) {
 	if code != http.StatusOK || !strings.HasPrefix(ov, `{"data":{"units":[{"id":"DT-101","cls":"dump_truck","modelId":"HD785-7","year":null,"hmStart":0,"devices":{},"fleetId":null,"isActive":true,"updatedAt":"`) ||
 		!strings.Contains(ov, `"id":"EX-01","cls":"excavator","modelId":"PC2000-8","year":null,"hmStart":0,"devices":{"payload_source":"plm"}`) ||
 		!strings.Contains(ov, `"operators":[{"id":"OPR-1001","name":"Agus","employeeNo":"BKA-1001","crew":"A","role":"operator","title":null,"simper":null,"isActive":true,"updatedAt":"`) ||
-		!strings.Contains(ov, `"roads":[],"geofences":[],"delayCodes":[{"code":"S01","category":"standby","name":"Tunggu muat","pinned":false,"isActive":true}`) ||
+		!strings.Contains(ov, `"roads":[],"geofences":[{"id":"GF-LZ-01","name":"Front 1","type":"loading","speedLimitKmh":null,"materialCode":null,"loaderUnitId":null,"isActive":true,"updatedAt":"`) ||
+		!strings.Contains(ov, `}],"delayCodes":[{"code":"S01","category":"standby","name":"Tunggu muat","pinned":false,"isActive":true}`) ||
 		!strings.HasSuffix(ov, `"models":[{"id":"HD785-7","cls":"dump_truck","brand":"Komatsu","model":"HD785-7"},{"id":"PC2000-8","cls":"excavator","brand":"Komatsu","model":"PC2000-8"}]}}`) {
 		t.Errorf("overview %d %s", code, ov)
 	}

@@ -24,13 +24,13 @@ import (
 var update = flag.Bool("update", false, "write the import fixture workbooks (testdata and parity/cases/data)")
 
 var testLookups = ImportLookups{
-	Loaders:   []string{"EX-01", "EX-05"},
+	Fronts:    []ImportFront{{ID: "GF-LZ-01", Name: "Area Front EX-01"}, {ID: "GF-LZ-05", Name: "Area Front EX-05"}},
 	Materials: []ImportMaterial{{Code: "COAL", Name: "Batubara"}, {Code: "OB", Name: "Overburden"}},
 	Dumps:     []ImportDump{{ID: "GF-DZ-ROM", Name: "ROM Stockpile", MaterialCode: ptr("COAL")}},
 	Trucks:    []ImportTruck{{UnitID: "DT-305", ModelID: "FMX440-8x4"}, {UnitID: "DT-306", ModelID: "FMX440-8x4"}},
 }
 
-var head = []any{"Nama fleet", "Excavator", "Material", "Titik buang", "Truk", "Aktif"}
+var head = []any{"Nama fleet", "Front loading", "Material", "Titik buang", "Truk", "Aktif"}
 
 // book is the old xlsx(): one sheet (Fleet unless named), one row per slice from row 1; an empty slice is an empty row.
 func book(t *testing.T, rows [][]any, sheet ...string) []byte {
@@ -88,15 +88,15 @@ func TestReadFleetSheetFindsHeader(t *testing.T) {
 	rows := readOK(t, book(t, [][]any{
 		{"Daftar fleet"},
 		head,
-		{"Fleet A", "ex-05", "coal", "GF-DZ-ROM", "DT-305, DT-306", "Ya"},
+		{"Fleet A", "gf-lz-05", "coal", "GF-DZ-ROM", "DT-305, DT-306", "Ya"},
 		{},
-		{"Fleet B", "EX-01", "OB", "ROM Stockpile", nil, nil},
+		{"Fleet B", "Area Front EX-01", "OB", "ROM Stockpile", nil, nil},
 	}))
 	got := [][]any{}
 	for _, r := range rows {
-		got = append(got, []any{r.N, r.Name, r.Loader})
+		got = append(got, []any{r.N, r.Name, r.Front})
 	}
-	if want := [][]any{{3, "Fleet A", "ex-05"}, {5, "Fleet B", "EX-01"}}; !reflect.DeepEqual(got, want) {
+	if want := [][]any{{3, "Fleet A", "gf-lz-05"}, {5, "Fleet B", "Area Front EX-01"}}; !reflect.DeepEqual(got, want) {
 		t.Errorf("rows %v, want %v", got, want)
 	}
 }
@@ -104,7 +104,7 @@ func TestReadFleetSheetFindsHeader(t *testing.T) {
 // Headers that do not match, a missing column, no rows, and a file that is not Excel: a clear message each.
 func TestReadFleetSheetErrors(t *testing.T) {
 	readErr(t, book(t, [][]any{{"a", "b"}, {"1", "2"}}), "Judul kolom")
-	readErr(t, book(t, [][]any{{"Nama fleet", "Excavator", "Material", "Truk"}, {"x"}}), "Titik buang")
+	readErr(t, book(t, [][]any{{"Nama fleet", "Front loading", "Material", "Truk"}, {"x"}}), "Titik buang")
 	readErr(t, book(t, [][]any{head}), "Belum ada baris")
 	readErr(t, []byte("bukan excel"), "bukan Excel")
 }
@@ -112,7 +112,7 @@ func TestReadFleetSheetErrors(t *testing.T) {
 func TestReadFleetSheetMaxRows(t *testing.T) {
 	rows := [][]any{head}
 	for i := range 51 {
-		rows = append(rows, []any{fmt.Sprintf("F%d", i), "EX-01", "COAL", "GF-DZ-ROM", "", "Ya"})
+		rows = append(rows, []any{fmt.Sprintf("F%d", i), "GF-LZ-01", "COAL", "GF-DZ-ROM", "", "Ya"})
 	}
 	readErr(t, book(t, rows), "50")
 	readOK(t, book(t, rows[:51])) // 50 rows are fine
@@ -157,16 +157,16 @@ func TestTemplateXLSX(t *testing.T) {
 	mustOK(t, err)
 	want := [][]string{
 		{"Isi sheet Fleet mulai baris 2, satu baris satu fleet (maksimal 50)."},
-		{"Excavator: kode alat muat, mis. EX-05. Titik muat ikut area front excavator itu."},
+		{"Front loading: ID atau nama area front, mis. GF-LZ-05. Titik muat ikut area front itu."},
 		{"Material: kode atau nama material. Titik buang: ID atau nama area Processor."},
 		{"Truk: kode dump truck dipisah koma, boleh kosong. Aktif: Ya atau Tidak (kosong = Ya)."},
 		{"Nama fleet yang sudah ada dilewati, jadi file yang sama aman diimport ulang."},
-		{"Contoh: Fleet EX-05 | EX-05 | COAL | GF-DZ-ROM | DT-305, DT-306 | Ya"},
+		{"Contoh: Fleet EX-05 | GF-LZ-05 | COAL | GF-DZ-ROM | DT-305, DT-306 | Ya"},
 		nil,
-		{"Excavator"},
-		{"Kode"},
-		{"EX-01"},
-		{"EX-05"},
+		{"Front loading"},
+		{"ID", "Nama"},
+		{"GF-LZ-01", "Area Front EX-01"},
+		{"GF-LZ-05", "Area Front EX-05"},
 		nil,
 		{"Material"},
 		{"Kode", "Nama"},
@@ -204,20 +204,20 @@ func TestTemplateXLSX(t *testing.T) {
 	mustOK(t, err)
 	defer func() { _ = fe.Close() }()
 	a1, _ := fe.GetCellValue("Petunjuk", "A1")
-	a9, _ := fe.GetCellValue("Petunjuk", "A9")
+	b9, _ := fe.GetCellValue("Petunjuk", "B9")
 	h1, _ := fe.GetCellValue("Fleet", "A1")
-	if a1 != "Fill the Fleet sheet from row 2, one row per fleet (at most 50)." || a9 != "Code" || h1 != "Nama fleet" {
-		t.Errorf("english %q %q %q", a1, a9, h1)
+	if a1 != "Fill the Fleet sheet from row 2, one row per fleet (at most 50)." || b9 != "Name" || h1 != "Nama fleet" {
+		t.Errorf("english %q %q %q", a1, b9, h1)
 	}
 }
 
 func raw(o rawRow) rawRow {
-	r := rawRow{N: 2, Name: "Fleet A", Loader: "EX-05", Material: "COAL", Dump: "GF-DZ-ROM"}
+	r := rawRow{N: 2, Name: "Fleet A", Front: "GF-LZ-05", Material: "COAL", Dump: "GF-DZ-ROM"}
 	for _, p := range []struct {
 		dst *string
 		v   string
 	}{
-		{&r.Name, o.Name}, {&r.Loader, o.Loader}, {&r.Material, o.Material}, {&r.Dump, o.Dump},
+		{&r.Name, o.Name}, {&r.Front, o.Front}, {&r.Material, o.Material}, {&r.Dump, o.Dump},
 	} {
 		if p.v != "" {
 			*p.dst = p.v
@@ -227,14 +227,14 @@ func raw(o rawRow) rawRow {
 	return r
 }
 
-// Lower-case codes, material and dump by name, trucks split by comma, semicolon or space, Aktif empty = Ya.
+// Lower-case codes, front, material and dump by name, trucks split by comma, semicolon or space, Aktif empty = Ya.
 func TestRowToDraft(t *testing.T) {
-	r := rowToDraft(t.Context(), raw(rawRow{Loader: "ex-05", Material: "batubara", Dump: "rom stockpile", Trucks: "dt-305; DT-306 dt-305"}), testLookups)
+	r := rowToDraft(t.Context(), raw(rawRow{Front: "area front ex-05", Material: "batubara", Dump: "rom stockpile", Trucks: "dt-305; DT-306 dt-305"}), testLookups)
 	if len(r.Errors) != 0 {
 		t.Errorf("errors %v", r.Errors)
 	}
 	want := mining.FleetDraft{
-		Name: "Fleet A", LoaderUnitID: ptr("EX-05"), MaterialCode: ptr("COAL"), DumpGeofenceID: ptr("GF-DZ-ROM"),
+		Name: "Fleet A", LoadGeofenceID: ptr("GF-LZ-05"), MaterialCode: ptr("COAL"), DumpGeofenceID: ptr("GF-DZ-ROM"),
 		TruckIDs: []string{"DT-305", "DT-306"}, IsActive: true,
 	}
 	if !reflect.DeepEqual(r.Draft, want) {
@@ -254,21 +254,21 @@ func TestRowToDraftErrors(t *testing.T) {
 	if len(r.Errors) != 5 {
 		t.Fatalf("errors %q", r.Errors)
 	}
-	order := []string{"Excavator kosong", "EMAS", "GF-DZ-X", "DT-999", "Ya atau Tidak"}
+	order := []string{"Front loading kosong", "EMAS", "GF-DZ-X", "DT-999", "Ya atau Tidak"}
 	for i, part := range order {
 		if !strings.Contains(r.Errors[i], part) {
 			t.Errorf("error %d %q, want %q", i, r.Errors[i], part)
 		}
 	}
-	if len(r.Draft.TruckIDs) != 0 || r.Draft.TruckIDs == nil || r.Draft.LoaderUnitID != nil || r.Draft.MaterialCode != nil || r.Draft.DumpGeofenceID != nil {
+	if len(r.Draft.TruckIDs) != 0 || r.Draft.TruckIDs == nil || r.Draft.LoadGeofenceID != nil || r.Draft.MaterialCode != nil || r.Draft.DumpGeofenceID != nil {
 		t.Errorf("draft %+v", r.Draft)
 	}
-	// the loader message keeps the cell as typed, the truck message the upper-case codes
-	r = rowToDraft(t.Context(), raw(rawRow{Loader: "ex-99", Trucks: "dt-1, dt-2,DT-305"}), testLookups)
+	// the front message keeps the cell as typed (an unknown front stays null), the truck message the upper-case codes
+	r = rowToDraft(t.Context(), raw(rawRow{Front: "gf-lz-99", Trucks: "dt-1, dt-2,DT-305"}), testLookups)
 	if !slices.Equal(r.Errors, []string{
-		"Excavator ex-99 tidak dikenal. Pakai kode dari sheet Petunjuk.",
+		"Front loading gf-lz-99 tidak dikenal. Pakai ID atau nama dari sheet Petunjuk.",
 		"Truk DT-1, DT-2 tidak dikenal. Pakai kode dari sheet Petunjuk.",
-	}) || r.Draft.LoaderUnitID == nil || *r.Draft.LoaderUnitID != "EX-99" || !slices.Equal(r.Draft.TruckIDs, []string{"DT-305"}) {
+	}) || r.Draft.LoadGeofenceID != nil || !slices.Equal(r.Draft.TruckIDs, []string{"DT-305"}) {
 		t.Errorf("%q %+v", r.Errors, r.Draft)
 	}
 }
@@ -278,27 +278,27 @@ func TestRowToDraftErrors(t *testing.T) {
 func TestReadFleetSheetCellText(t *testing.T) {
 	file := books(t, map[string][][]any{
 		"Lain":  {{"x"}},
-		"Fleet": {head, {12.5, "EX-05", "COAL", "GF-DZ-ROM", 305, true}, {" Fleet C ", " ex-01 ", " OB", "x", nil, false}},
+		"Fleet": {head, {12.5, "GF-LZ-05", "COAL", "GF-DZ-ROM", 305, true}, {" Fleet C ", " gf-lz-01 ", " OB", "x", nil, false}},
 	}, "Lain", "Fleet")
 	rows := readOK(t, file)
 	if len(rows) != 2 || rows[0].Name != "12.5" || rows[0].Trucks != "305" || rows[0].Active != "true" ||
-		rows[1].Name != "Fleet C" || rows[1].Loader != "ex-01" || rows[1].Active != "false" {
+		rows[1].Name != "Fleet C" || rows[1].Front != "gf-lz-01" || rows[1].Active != "false" {
 		t.Errorf("rows %+v", rows)
 	}
 }
 
 // Without a Fleet sheet the first sheet is read; headers in any order and case; Aktif is optional.
 func TestReadFleetSheetLayout(t *testing.T) {
-	rows := readOK(t, book(t, [][]any{head, {"Fleet D", "EX-05", "COAL", "GF-DZ-ROM"}}, "Data"))
+	rows := readOK(t, book(t, [][]any{head, {"Fleet D", "GF-LZ-05", "COAL", "GF-DZ-ROM"}}, "Data"))
 	if len(rows) != 1 || rows[0].Name != "Fleet D" || rows[0].Active != "" {
 		t.Errorf("first sheet rows %+v", rows)
 	}
 	// headers in another order and case, Aktif left out (optional)
-	rows = readOK(t, book(t, [][]any{{"TRUK", " excavator ", "Titik Buang", "material", "nama fleet"}, {"DT-305", "EX-05", "ROM", "COAL", "Fleet E"}}))
-	if len(rows) != 1 || rows[0].Name != "Fleet E" || rows[0].Loader != "EX-05" || rows[0].Trucks != "DT-305" || rows[0].Dump != "ROM" {
+	rows = readOK(t, book(t, [][]any{{"TRUK", " front loading ", "Titik Buang", "material", "nama fleet"}, {"DT-305", "GF-LZ-05", "ROM", "COAL", "Fleet E"}}))
+	if len(rows) != 1 || rows[0].Name != "Fleet E" || rows[0].Front != "GF-LZ-05" || rows[0].Trucks != "DT-305" || rows[0].Dump != "ROM" {
 		t.Errorf("reordered rows %+v", rows)
 	}
-	readErr(t, book(t, [][]any{{"Nama fleet", "Excavator", "Material"}, {"x"}}), "Kolom Titik buang, Truk tidak ada.")
+	readErr(t, book(t, [][]any{{"Nama fleet", "Front loading", "Material"}, {"x"}}), "Kolom Titik buang, Truk tidak ada.")
 }
 
 // English messages come from the catalogue.
@@ -314,31 +314,31 @@ func fixtures(t *testing.T) map[string][]byte {
 	t.Helper()
 	rows51 := [][]any{head}
 	for i := range 51 {
-		rows51 = append(rows51, []any{fmt.Sprintf("Fleet Impor %d", i), "EX-04", "OB", "GF-DZ-T2", "", "Tidak"})
+		rows51 = append(rows51, []any{fmt.Sprintf("Fleet Impor %d", i), "GF-LZ-04", "OB", "GF-DZ-T2", "", "Tidak"})
 	}
 	return map[string][]byte{
 		// the rows the import case sends: a new fleet (off, no trucks, so it can be deleted again) and one that exists
 		"fleet-import-ok.xlsx": book(t, [][]any{
 			{"Import fleet"},
 			head,
-			{"Fleet Impor Parity", "ex-04", "ob", "GF-DZ-T2", "", "Tidak"},
+			{"Fleet Impor Parity", "gf-lz-04", "ob", "GF-DZ-T2", "", "Tidak"},
 			{},
-			{"fleet ex-01", "EX-01", "OB", "GF-DZ-T1", "", "Ya"},
+			{"fleet ex-01", "GF-LZ-01", "OB", "GF-DZ-T1", "", "Ya"},
 		}),
 		// every kind of row: new with trucks, by names, wrong cells, rules of the editor, a truck used twice
 		"fleet-import-rows.xlsx": book(t, [][]any{
 			head,
-			{"Fleet Impor A", "EX-05", "COAL", "GF-DZ-ROM", "DT-305; dt-306", "ya"},
-			{"Fleet Impor B", "EX-05", "COAL", "GF-DZ-ROM", "DT-305", "Ya"},
+			{"Fleet Impor A", "GF-LZ-05", "COAL", "GF-DZ-ROM", "DT-305; dt-306", "ya"},
+			{"Fleet Impor B", "Area Front EX-05", "COAL", "GF-DZ-ROM", "DT-305", "Ya"},
 			{"Fleet Impor C", "", "EMAS", "GF-DZ-X", "DT-999", "mungkin"},
-			{"Fleet Impor D", "EX-02", "OB", "GF-DZ-B1", nil, nil},
-			{"ab", "EX-04", "OB", "GF-DZ-T2", nil, "Tidak"},
-			{"Fleet EX-01", "EX-01", "OB", "GF-DZ-T1", nil, nil},
-			{12.5, "EX-04", "overburden", "gf-dz-t2", 305, true},
+			{"Fleet Impor D", "GF-LZ-02", "OB", "GF-DZ-B1", nil, nil},
+			{"ab", "GF-LZ-04", "OB", "GF-DZ-T2", nil, "Tidak"},
+			{"Fleet EX-01", "GF-LZ-01", "OB", "GF-DZ-T1", nil, nil},
+			{12.5, "GF-LZ-04", "overburden", "gf-dz-t2", 305, true},
 		}),
 		"fleet-import-51.xlsx":      book(t, rows51),
 		"fleet-import-headers.xlsx": book(t, [][]any{{"a", "b"}, {"1", "2"}}),
-		"fleet-import-missing.xlsx": book(t, [][]any{{"Nama fleet", "Excavator", "Material", "Truk"}, {"x"}}),
+		"fleet-import-missing.xlsx": book(t, [][]any{{"Nama fleet", "Front loading", "Material", "Truk"}, {"x"}}),
 		"fleet-import-empty.xlsx":   book(t, [][]any{head}),
 		"fleet-import-not-zip.xlsx": []byte("bukan excel\n"),
 		// one byte over the 2 MiB limit; the size is checked before the file is read

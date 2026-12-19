@@ -278,7 +278,7 @@ func TestSummaryByKeys(t *testing.T) {
 	head := `{"data":{"period":{"label":"Shift Siang, 2 Mar 2020","from":"2020-03-01T22:00:00.000Z","to":"2020-03-02T05:00:00.000Z"},"rows":[`
 	if got := body("dispatcher"); !strings.HasPrefix(got, head) ||
 		!strings.Contains(got, `{"unitId":"DT-101","volume":100,"materialUnit":"BCM","fuelUsedL":50,"hmLast":100}`) ||
-		!strings.Contains(got, `{"unitId":"EX-01","volume":100,"materialUnit":"BCM","fuelUsedL":0,"hmLast":5000}`) {
+		!strings.Contains(got, `{"unitId":"EX-01","volume":0,"materialUnit":null,"fuelUsedL":0,"hmLast":5000}`) {
 		t.Errorf("dispatcher summary: %s", got)
 	}
 	if got := body("onlyunits"); !strings.Contains(got, `{"unitId":"DT-101","volume":null,"materialUnit":null,"fuelUsedL":null,"hmLast":100}`) {
@@ -340,8 +340,8 @@ func TestExportXLSX(t *testing.T) {
 	checkCells(t, f, "Unit", map[string]string{
 		"A1": "Daftar unit: Unit", "A2": "Site Bukit Arang, periode Shift Siang, 2 Mar 2020",
 		"A4": "Unit", "B4": "Model", "C4": "Status", "D4": "Alasan", "E4": "Operator", "F4": "Fleet", "G4": "Rit", "H4": "Produksi", "I4": "Satuan", "J4": "HM", "K4": "Fuel shift (L)",
-		// EX-01 first (the order of ids), XX-99 skipped: a loader has no ritase, no operator logged in, no reason
-		"A5": "EX-01", "B5": "Komatsu PC1250", "C5": "Operasi", "D5": "", "E5": "", "F5": "", "G5": "", "H5": "100", "I5": "BCM", "J5": "5000", "K5": "0",
+		// EX-01 first (the order of ids), XX-99 skipped: a loader has no ritase, no production, no operator logged in, no reason
+		"A5": "EX-01", "B5": "Komatsu PC1250", "C5": "Operasi", "D5": "", "E5": "", "F5": "", "G5": "", "H5": "0", "I5": "", "J5": "5000", "K5": "0",
 		"A6": "DT-101", "B6": "Komatsu HD785", "C6": "Standby", "D6": "S06 Menunggu perintah", "E6": "Agus", "F6": "F1", "G6": "4", "H6": "100", "I6": "BCM", "J6": "1201.5", "K6": "50",
 		"A7": "",
 	})

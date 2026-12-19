@@ -25,7 +25,7 @@ const (
 type ReplacementFleetDTO struct {
 	ID           string      `json:"id"`
 	Name         string      `json:"name"`
-	LoaderUnitID string      `json:"loaderUnitId"`
+	LoaderUnitID *string     `json:"loaderUnitId"` // null: fleet keyed on a front
 	MaterialCode string      `json:"materialCode"`
 	MaterialName string      `json:"materialName"`
 	LoadMin      *jsjson.Num `json:"loadMin,omitempty"`

@@ -26,13 +26,11 @@ type fleetRow struct {
 	ID             string
 	Name           string
 	IsActive       bool
-	LoaderUnitID   string
-	LoaderModel    string
 	MaterialCode   string
 	MaterialName   string
 	MaterialUnit   string
-	LoadGeofenceID *string
-	LoadName       *string
+	LoadGeofenceID string // the loading front, key of the fleet
+	LoadName       string
 	DumpGeofenceID *string
 	DumpName       *string
 	HaulRouteID    *string
@@ -48,8 +46,6 @@ type fleetRow struct {
 	CalibrationRaw   []byte
 	TruckIDs         []string
 	Used             bool
-	LoaderCrewAName  *string
-	LoaderCrewBName  *string
 	UpdatedAt        time.Time
 	UpdatedByName    *string
 	calibrationCache *mining.FleetCalibration
@@ -66,7 +62,7 @@ func (f *fleetRow) calibration() mining.FleetCalibration {
 }
 
 const fleetRowsSQL = `
-    SELECT f.id, f.name, f.is_active, f.loader_unit_id, u.model_id AS loader_model, f.material_code,
+    SELECT f.id, f.name, f.is_active, f.material_code,
            m.name AS material_name, m.unit AS material_unit, f.load_geofence_id, lg.name AS load_name,
            f.dump_geofence_id, dg.name AS dump_name, f.haul_route_id, f.return_route_id,
            round((r.length_m / 1000)::numeric, 2)::float8 AS haul_km, r.from_node AS haul_from,
@@ -79,13 +75,10 @@ const fleetRowsSQL = `
                           OR o.route_id IN (f.haul_route_id, f.return_route_id))
              OR EXISTS (SELECT 1 FROM dispatch_suggestion s WHERE s.from_fleet_id = f.id OR s.to_fleet_id = f.id)
              OR EXISTS (SELECT 1 FROM message ms WHERE ms.conversation_id = 'broadcast:' || f.id)) AS used,
-           (SELECT o.full_name FROM unit_roster ur JOIN operator o ON o.id = ur.operator_id WHERE ur.unit_id = f.loader_unit_id AND ur.crew = 'A') AS loader_crew_a_name,
-           (SELECT o.full_name FROM unit_roster ur JOIN operator o ON o.id = ur.operator_id WHERE ur.unit_id = f.loader_unit_id AND ur.crew = 'B') AS loader_crew_b_name,
            f.updated_at, au.full_name AS updated_by_name
     FROM fleet f
-    JOIN unit u ON u.id = f.loader_unit_id
     JOIN material m ON m.code = f.material_code
-    LEFT JOIN geofence lg ON lg.id = f.load_geofence_id
+    JOIN geofence lg ON lg.id = f.load_geofence_id
     LEFT JOIN geofence dg ON dg.id = f.dump_geofence_id
     LEFT JOIN route r ON r.id = f.haul_route_id
     LEFT JOIN app_user au ON au.id = f.updated_by
@@ -101,11 +94,10 @@ func fleetRows(ctx context.Context, db DBTX) ([]fleetRow, error) {
 	var out []fleetRow
 	for rows.Next() {
 		var f fleetRow
-		err := rows.Scan(&f.ID, &f.Name, &f.IsActive, &f.LoaderUnitID, &f.LoaderModel, &f.MaterialCode,
+		err := rows.Scan(&f.ID, &f.Name, &f.IsActive, &f.MaterialCode,
 			&f.MaterialName, &f.MaterialUnit, &f.LoadGeofenceID, &f.LoadName, &f.DumpGeofenceID, &f.DumpName,
 			&f.HaulRouteID, &f.ReturnRouteID, &f.HaulKm, &f.HaulFrom, &f.HaulTo, &f.LoadNode, &f.DumpNode,
-			&f.CalibrationRaw, &f.TruckIDs, &f.Used, &f.LoaderCrewAName, &f.LoaderCrewBName, &f.UpdatedAt,
-			&f.UpdatedByName)
+			&f.CalibrationRaw, &f.TruckIDs, &f.Used, &f.UpdatedAt, &f.UpdatedByName)
 		if err != nil {
 			return nil, fmt.Errorf("fleet: scan list: %w", err)
 		}
@@ -146,52 +138,33 @@ func (s modelSpecs) passesMap() map[string]float64 {
 	return m
 }
 
-// loaderRow is an active loader with its loading area (the first one: active first, then by id).
-type loaderRow struct {
-	UnitID       string
-	ModelID      string
-	Specs        modelSpecs
-	AreaID       *string
-	AreaName     *string
-	AreaNodeID   *string
-	AreaActive   *bool
-	AreaMaterial *string
+// frontRow is a loading front (geofence of type loading): the key of Setting fleet. LoadMin is the load time per truck
+// (minutes) set in the Site Editor, nil for the default DEFAULT_LOAD_MIN.
+type frontRow = dbgen.FleetFrontsRow
+
+func frontRows(ctx context.Context, db DBTX) ([]frontRow, error) {
+	rows, err := dbgen.New(db).FleetFronts(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("fleet: fronts: %w", err)
+	}
+	return rows, nil
 }
 
-const loaderRowsSQL = `
-    SELECT u.id AS unit_id, u.model_id, m.specs,
-           g.id AS area_id, g.name AS area_name, g.node_id AS area_node_id, g.is_active AS area_active,
-           g.material_code AS area_material
-    FROM unit u
-    JOIN equipment_model m ON m.id = u.model_id
-    LEFT JOIN LATERAL (
-      SELECT id, name, node_id, is_active, material_code FROM geofence
-      WHERE type = 'loading' AND loader_unit_id = u.id
-      ORDER BY is_active DESC, id LIMIT 1
-    ) g ON true
-    WHERE u.class = ANY($1::text[]) AND u.is_active
-    ORDER BY u.id`
-
-// loaderRows is every active excavator and wheel loader with its loading area.
-func loaderRows(ctx context.Context, db DBTX) ([]loaderRow, error) {
-	rows, err := db.Query(ctx, loaderRowsSQL, mining.LoaderClasses)
+// loaderSpecs is the specs of one unit's model (the old Cari pengganti excavator flow, dormant since fleets are keyed
+// on a front); false when the unit is unknown.
+func loaderSpecs(ctx context.Context, db DBTX, unitID string) (modelSpecs, bool, error) {
+	raw, err := dbgen.New(db).FleetLoaderSpecs(ctx, unitID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return modelSpecs{}, false, nil
+	}
 	if err != nil {
-		return nil, fmt.Errorf("fleet: loaders: %w", err)
+		return modelSpecs{}, false, fmt.Errorf("fleet: specs of %s: %w", unitID, err)
 	}
-	defer rows.Close()
-	var out []loaderRow
-	for rows.Next() {
-		var l loaderRow
-		err := rows.Scan(&l.UnitID, &l.ModelID, &l.Specs, &l.AreaID, &l.AreaName, &l.AreaNodeID, &l.AreaActive, &l.AreaMaterial)
-		if err != nil {
-			return nil, fmt.Errorf("fleet: scan loaders: %w", err)
-		}
-		out = append(out, l)
+	var s modelSpecs
+	if err := json.Unmarshal(raw, &s); err != nil {
+		return modelSpecs{}, false, fmt.Errorf("fleet: specs of %s: %w", unitID, err)
 	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("fleet: loaders: %w", err)
-	}
-	return out, nil
+	return s, true, nil
 }
 
 // dumpRow is a dumping area.
@@ -370,12 +343,12 @@ func upsertFleetRoute(ctx context.Context, tx DBTX, r routeWrite, actor string) 
 
 // fleetWrite is FleetWrite: a new fleet.
 type fleetWrite struct {
-	ID, Name, LoaderUnitID, MaterialCode string
-	LoadGeofenceID, DumpGeofenceID       string
-	IsActive                             bool
-	Calibration                          mining.FleetCalibration
-	Actor                                string
-	At                                   time.Time
+	ID, Name, MaterialCode         string
+	LoadGeofenceID, DumpGeofenceID string
+	IsActive                       bool
+	Calibration                    mining.FleetCalibration
+	Actor                          string
+	At                             time.Time
 }
 
 // insertFleet saves the fleet and its broadcast conversation. The routes R-{id}-HAUL and R-{id}-RETURN must exist.
@@ -387,8 +360,8 @@ func insertFleet(ctx context.Context, tx DBTX, f fleetWrite) error {
 	q := dbgen.New(tx)
 	haul, ret := haulRouteID(f.ID), returnRouteID(f.ID)
 	err = q.FleetInsert(ctx, dbgen.FleetInsertParams{
-		ID: f.ID, Name: f.Name, LoaderUnitID: f.LoaderUnitID, MaterialCode: f.MaterialCode,
-		LoadGeofenceID: &f.LoadGeofenceID, DumpGeofenceID: &f.DumpGeofenceID, HaulRouteID: &haul, ReturnRouteID: &ret,
+		ID: f.ID, Name: f.Name, MaterialCode: f.MaterialCode,
+		LoadGeofenceID: f.LoadGeofenceID, DumpGeofenceID: &f.DumpGeofenceID, HaulRouteID: &haul, ReturnRouteID: &ret,
 		IsActive: f.IsActive, Calibration: cal, At: f.At, Actor: &f.Actor,
 	})
 	if err != nil {
@@ -454,19 +427,19 @@ func deleteFleet(ctx context.Context, tx DBTX, id string) error {
 	return nil
 }
 
-// lockFleetLoader holds the fleet until the transaction ends and reads its loader and active flag now; false when
-// the fleet is gone.
-func lockFleetLoader(ctx context.Context, tx DBTX, fleetID string) (loaderUnitID string, isActive, found bool, err error) {
+// lockFleetLoader holds the fleet until the transaction ends and reads its loader (nil: none, fleet keyed on a front)
+// and active flag now; false when the fleet is gone.
+func lockFleetLoader(ctx context.Context, tx DBTX, fleetID string) (loaderUnitID *string, isActive, found bool, err error) {
 	q := dbgen.New(tx)
 	if err := q.FleetLockLoader(ctx, "loader-replace:"+fleetID); err != nil {
-		return "", false, false, fmt.Errorf("fleet: lock loader of %s: %w", fleetID, err)
+		return nil, false, false, fmt.Errorf("fleet: lock loader of %s: %w", fleetID, err)
 	}
 	r, err := q.FleetLoaderForUpdate(ctx, fleetID)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", false, false, nil
+		return nil, false, false, nil
 	}
 	if err != nil {
-		return "", false, false, fmt.Errorf("fleet: loader of %s: %w", fleetID, err)
+		return nil, false, false, fmt.Errorf("fleet: loader of %s: %w", fleetID, err)
 	}
 	return r.LoaderUnitID, r.IsActive, true, nil
 }

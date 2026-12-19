@@ -63,15 +63,15 @@ func TestCreateAssignNextDump(t *testing.T) {
 	}
 	code, body = e.as(t, http.MethodGet, "/api/dispatch/assign/DT-103", "")
 	eq2(t, code, body, http.StatusOK, `{"data":{"assignment":{"kind":"fleet","fleetId":"F1","fleetName":"Fleet EX-01",`+
-		`"loader":{"unitId":"EX-01","operatorName":null},`+places+`,"dumpOverridden":false,`+
+		`"loader":null,`+places+`,"dumpOverridden":false,`+
 		`"pending":{"id":`+fmt.Sprint(id)+`,"kind":"next_dump","status":"sent","dumpName":"Dumping B1","loaderUnitId":null,"fleetName":null},`+
 		`"target":{"ritase":20},"assignedBy":null,"assignedAt":"2030-03-02T00:30:00.000Z","acknowledgedAt":null},`+
 		`"dumps":[{"id":"GF-DZ-B1","name":"Dumping B1"}],`+
-		`"fleets":[{"id":"F1","name":"Fleet EX-01","loaderUnitId":"EX-01","materialName":"Overburden"},`+
-		`{"id":"F5","name":"Fleet EX-05","loaderUnitId":"EX-05","materialName":"Overburden"}]}}`)
+		`"fleets":[{"id":"F1","name":"Fleet EX-01","loadName":"Loading 01","materialName":"Overburden"},`+
+		`{"id":"F5","name":"Fleet EX-05","loadName":"Area Front EX-05","materialName":"Overburden"}]}}`)
 }
 
-// A new order cancels a next_dump that was accepted but has not applied; next_load gets the loader and fleet name.
+// A new order cancels a next_dump that was accepted but has not applied; next_load gets the fleet name.
 func TestInsertOrderCancelsDeferred(t *testing.T) {
 	e := newCtlEnv(t)
 	assignFixture(t, e)
@@ -81,7 +81,7 @@ func TestInsertOrderCancelsDeferred(t *testing.T) {
 	e.rec.Reset()
 	code, body := e.as(t, http.MethodPost, "/api/dispatch/orders", `{"unitId":"DT-103","kind":"next_load","fleetId":"F5"}`)
 	id := idOf(t, body)
-	order := ctlOrder(id, "DT-103", "next_load", `"F5"`, "null", `{"label":"Fleet EX-05","loaderUnitId":"EX-05"}`, "sent", `"dispatcher"`, "null")
+	order := ctlOrder(id, "DT-103", "next_load", `"F5"`, "null", `{"label":"Fleet EX-05"}`, "sent", `"dispatcher"`, "null")
 	eq2(t, code, body, http.StatusCreated, `{"data":`+order+`}`)
 	if s := e.orderStatus(t, first); s != "cancelled" {
 		t.Errorf("first order %s", s)
@@ -158,7 +158,7 @@ func TestCancelAssign(t *testing.T) {
 	e.rec.Reset()
 	path := fmt.Sprintf("/api/dispatch/orders/%d/cancel", id)
 	code, body := e.as(t, http.MethodPost, path, "")
-	order := ctlOrder(id, "DT-103", "next_load", `"F5"`, "null", `{"label":"Fleet EX-05","loaderUnitId":"EX-05"}`, "cancelled", `"dispatcher"`, "null")
+	order := ctlOrder(id, "DT-103", "next_load", `"F5"`, "null", `{"label":"Fleet EX-05"}`, "cancelled", `"dispatcher"`, "null")
 	eq2(t, code, body, http.StatusOK, `{"data":`+order+`}`)
 	ui := fmt.Sprintf(`{"type":"order_updated","data":{"id":%d,"unitId":"DT-103","status":"cancelled"}}`, id)
 	e.lines(t,
@@ -168,7 +168,7 @@ func TestCancelAssign(t *testing.T) {
 	)
 	audit := e.audits(t, id)
 	if !strings.HasPrefix(audit, "unit_assign dispatcher ") || !strings.Contains(audit, ` | unit_assign_cancel dispatcher {"kind": "next_load", `+
-		`"target": {"label": "Fleet EX-05", "loaderUnitId": "EX-05"}, "unitId": "DT-103"}`) {
+		`"target": {"label": "Fleet EX-05"}, "unitId": "DT-103"}`) {
 		t.Errorf("audit %s", audit)
 	}
 	e.rec.Reset()
@@ -259,7 +259,7 @@ func TestCreateAssignSchema(t *testing.T) {
 // Accepting load_now on the tablet sets Operating like a fleet move; next_dump carries the dump node to the simulator.
 func TestAckAssignKinds(t *testing.T) {
 	e := newAckEnv(t)
-	id := e.order(t, "load_now", ptr("F5"), `{"label":"Fleet EX-05","loaderUnitId":"EX-05"}`)
+	id := e.order(t, "load_now", ptr("F5"), `{"label":"Fleet EX-05"}`)
 	e.ack(t, id)
 	e.lines(t, opsAcked(id), simOrder(id, "load_now", `"fleetId":"F5","reasonCode":null,`), opsStatus("operating", "null"), simStatus("operating", "null"))
 	e.rec.Reset()

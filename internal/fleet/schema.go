@@ -39,7 +39,7 @@ const (
 	msgNameMax   = "Nama fleet maksimal 60 huruf."
 	msgMaterial  = "Material tidak valid"
 	msgGeofence  = "ID geofence tidak valid"
-	keyLoader    = "loaderUnitId"
+	keyFront     = "loadGeofenceId"
 	keyMaterial  = "materialCode"
 	keyDump      = "dumpGeofenceId"
 	keyTrucks    = "truckIds"
@@ -59,7 +59,7 @@ var (
 // DraftInput is FleetDraftInput: a new fleet after the parse (name trimmed, defaults filled).
 type DraftInput struct {
 	Name           string   `json:"name"`
-	LoaderUnitID   string   `json:"loaderUnitId"`
+	LoadGeofenceID string   `json:"loadGeofenceId"`
 	MaterialCode   string   `json:"materialCode"`
 	DumpGeofenceID string   `json:"dumpGeofenceId"`
 	TruckIDs       []string `json:"truckIds"`
@@ -70,7 +70,7 @@ type DraftInput struct {
 // (the old defaults, see above); a caller inside the service (RefreshFleetRoutes) leaves them nil to keep the fleet's own.
 type UpdateInput struct {
 	Name               *string   `json:"name,omitempty"`
-	LoaderUnitID       *string   `json:"loaderUnitId,omitempty"`
+	LoadGeofenceID     *string   `json:"loadGeofenceId,omitempty"`
 	MaterialCode       *string   `json:"materialCode,omitempty"`
 	DumpGeofenceID     *string   `json:"dumpGeofenceId,omitempty"`
 	TruckIDs           *[]string `json:"truckIds,omitempty"`
@@ -80,7 +80,7 @@ type UpdateInput struct {
 
 // PreviewInput is PreviewFleetInput after the parse.
 type PreviewInput struct {
-	LoaderUnitID   string   `json:"loaderUnitId"`
+	LoadGeofenceID string   `json:"loadGeofenceId"`
 	MaterialCode   string   `json:"materialCode"`
 	DumpGeofenceID string   `json:"dumpGeofenceId"`
 	TruckIDs       []string `json:"truckIds"`
@@ -283,7 +283,7 @@ func (z zod) draftFields(m map[string]any) (DraftInput, []error) {
 	var e *huma.ErrorDetail
 	steps := []func(){
 		func() { in.Name, e = z.name(m) },
-		func() { in.LoaderUnitID, e = z.unitID(m, keyLoader) },
+		func() { in.LoadGeofenceID, e = z.pattern(m, keyFront, geofenceRe, msgGeofence) },
 		func() { in.MaterialCode, e = z.pattern(m, keyMaterial, materialRe, msgMaterial) },
 		func() { in.DumpGeofenceID, e = z.pattern(m, keyDump, geofenceRe, msgGeofence) },
 		func() { in.TruckIDs, e = z.truckIDs(m) },
@@ -320,7 +320,9 @@ func (z zod) update(raw []byte) (UpdateInput, []error) {
 			return optional(keyName, &in.Name, func() (string, *huma.ErrorDetail) { return z.name(m) })
 		},
 		func() *huma.ErrorDetail {
-			return optional(keyLoader, &in.LoaderUnitID, func() (string, *huma.ErrorDetail) { return z.unitID(m, keyLoader) })
+			return optional(keyFront, &in.LoadGeofenceID, func() (string, *huma.ErrorDetail) {
+				return z.pattern(m, keyFront, geofenceRe, msgGeofence)
+			})
 		},
 		func() *huma.ErrorDetail {
 			return optional(keyMaterial, &in.MaterialCode, func() (string, *huma.ErrorDetail) {
@@ -365,7 +367,7 @@ func (z zod) preview(raw []byte) (PreviewInput, []error) {
 	var in PreviewInput
 	var e *huma.ErrorDetail
 	steps := []func(){
-		func() { in.LoaderUnitID, e = z.unitID(m, keyLoader) },
+		func() { in.LoadGeofenceID, e = z.pattern(m, keyFront, geofenceRe, msgGeofence) },
 		func() { in.MaterialCode, e = z.pattern(m, keyMaterial, materialRe, msgMaterial) },
 		func() { in.DumpGeofenceID, e = z.pattern(m, keyDump, geofenceRe, msgGeofence) },
 		func() { in.TruckIDs, e = z.truckIDs(m) },

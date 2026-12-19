@@ -332,7 +332,9 @@ func TestGetBreakdownReplacementAndReturnFleet(t *testing.T) {
 	// fleet it returns to.
 	for _, q := range []string{
 		`INSERT INTO material (code, name, unit, kind) VALUES ('OB', 'Overburden', 'BCM', 'waste') ON CONFLICT DO NOTHING`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code) VALUES ('F1', 'Fleet 1', '` + unitB + `', 'OB')`,
+		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Front 1', 'loading',
+		   ST_Multi(ST_GeomFromText('POLYGON((116.85 -0.62, 116.851 -0.62, 116.851 -0.621, 116.85 -0.621, 116.85 -0.62))', 4326)))`,
+		`INSERT INTO fleet (id, name, load_geofence_id, material_code) VALUES ('F1', 'Fleet 1', 'GF-LZ-01', 'OB')`,
 		`INSERT INTO fleet_assignment (unit_id, fleet_id, started_at, ended_at) VALUES ('` + unitA + `', 'F1', '2026-12-05T00:00:00Z', '2026-12-05T01:00:00Z')`,
 		fmt.Sprintf(`INSERT INTO fleet_assignment (unit_id, fleet_id, started_at, breakdown_id) VALUES ('%s', NULL, '2026-12-05T01:00:00Z', %d)`, unitA, dto.ID),
 		fmt.Sprintf(`INSERT INTO dispatch_order (unit_id, kind, status, target) VALUES ('%s', 'assign_fleet', 'cancelled', '{"breakdownId":%d}')`, unitA, dto.ID),

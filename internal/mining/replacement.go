@@ -24,8 +24,8 @@ type ReplacementFleet struct {
 	ID              string
 	Name            string
 	IsActive        bool
-	LoaderUnitID    string
-	LoaderPasses    map[string]float64
+	LoaderUnitID    *string            // the old excavator (history); nil for a fleet keyed on a front
+	LoaderPasses    map[string]float64 // nil: no excavator, any truck model with a payload of the material
 	MaterialCode    string
 	LoadMin         float64
 	CycleMinNoQueue float64

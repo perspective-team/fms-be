@@ -1,7 +1,7 @@
 -- Setting fleet (Task 15). Old text: M:fleets/fleets.repository.ts, DB:fleets.ts (haulRouteId .. deleteFleet),
--- DB:materials.ts and M:site/site.repository.ts (fleets). Only the placeholders change. fleetRows and loaderRows are
--- hand-written pgx in internal/fleet/repository.go: their scalar sub-selects and lateral join cannot be typed by sqlc
--- with the right nullability (CLAUDE.md rule 4).
+-- DB:materials.ts and M:site/site.repository.ts (fleets). Only the placeholders change. fleetRows is hand-written pgx
+-- in internal/fleet/repository.go: its scalar sub-selects cannot be typed by sqlc with the right nullability (CLAUDE.md
+-- rule 4).
 
 -- name: FleetListPlain :many
 -- fleets() of M:site/site.repository.ts: GET /api/fleets, the plain list of the site pages.
@@ -9,6 +9,16 @@ SELECT f.id, f.name, f.loader_unit_id, f.material_code, m.name AS material_name,
        f.is_active, f.load_geofence_id, f.dump_geofence_id, g.name AS dump_name, f.haul_route_id, f.return_route_id
 FROM fleet f JOIN material m ON m.code = f.material_code LEFT JOIN geofence g ON g.id = f.dump_geofence_id
 ORDER BY f.id;
+
+-- name: FleetFronts :many
+-- frontRows (M:fleets.repository.ts:94): the loading fronts, key of Setting fleet (not the queue boxes). load_min is
+-- coalesced to 0 (sqlc types the cast as NOT NULL); the only reader, loadMinOf, treats null and 0 the same (default).
+SELECT id, name, node_id, is_active, material_code, coalesce((props->>'load_min')::float8, 0)::float8 AS load_min
+FROM geofence WHERE type = 'loading' ORDER BY is_active DESC, id;
+
+-- name: FleetLoaderSpecs :one
+-- loaderSpecs (M:fleets.repository.ts:203): the old Cari pengganti excavator flow.
+SELECT m.specs FROM unit u JOIN equipment_model m ON m.id = u.model_id WHERE u.id = $1;
 
 -- name: FleetDumps :many
 -- dumpRows (M:fleets.repository.ts:104)
@@ -74,9 +84,9 @@ ON CONFLICT (id) DO UPDATE SET
 
 -- name: FleetInsert :exec
 -- insertFleet (DB:fleets.ts:192), first statement. The two routes must exist already (FK).
-INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, dump_geofence_id, haul_route_id,
+INSERT INTO fleet (id, name, material_code, load_geofence_id, dump_geofence_id, haul_route_id,
                    return_route_id, is_active, calibration, created_at, created_by, updated_at, updated_by)
-VALUES (sqlc.arg(id), sqlc.arg(name), sqlc.arg(loader_unit_id), sqlc.arg(material_code), sqlc.arg(load_geofence_id),
+VALUES (sqlc.arg(id), sqlc.arg(name), sqlc.arg(material_code), sqlc.arg(load_geofence_id),
         sqlc.arg(dump_geofence_id), sqlc.arg(haul_route_id), sqlc.arg(return_route_id), sqlc.arg(is_active),
         sqlc.arg(calibration), sqlc.arg(at), sqlc.arg(actor), sqlc.arg(at), sqlc.arg(actor));
 
