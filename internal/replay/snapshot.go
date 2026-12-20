@@ -52,7 +52,7 @@ var Compared = []struct{ Table, Key string }{
 	{"fleet_assignment", keyUnitStarted},
 	{"shift_target", "shift_date, shift_code, material_code"},
 	{"unit_state_daily", "day_start, unit_id, status, reason_code, operator_id"},
-	{"trail_hourly", "hour_start, fleet_id, x1, y1, x2, y2"},
+	{"trail_hourly", "hour_start, unit_id, fleet_id, x1, y1, x2, y2"},
 	{"weather_log", "started_at"},
 	{"audit_log", "id"}, // seeded empty (no DEVELOPER_PASSWORD), so every row is the worker's
 }

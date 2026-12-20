@@ -640,6 +640,7 @@ type TrailHourly struct {
 	X2        int32
 	Y2        int32
 	N         int32
+	UnitID    string
 }
 
 type Unit struct {

@@ -172,7 +172,8 @@ type trailRow struct {
 
 func trailRows(t *testing.T, pool *pgxpool.Pool, hour time.Time) []trailRow {
 	t.Helper()
-	rs, err := pool.Query(t.Context(), `SELECT fleet_id, x1, y1, x2, y2, n FROM trail_hourly WHERE hour_start = $1 ORDER BY x1, y1, x2, y2`, hour)
+	// one hauler in the test, so one row per segment
+	rs, err := pool.Query(t.Context(), `SELECT fleet_id, x1, y1, x2, y2, n FROM trail_hourly WHERE hour_start = $1 AND unit_id = $2 ORDER BY x1, y1, x2, y2`, hour, haulerUnit)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -257,9 +258,9 @@ func TestRefreshTrailHourlyIdempotent(t *testing.T) {
 			t.Fatalf("run %d: rows = %+v, want %+v", run, got, want)
 		}
 	}
-	// hours older than the 26 kept are deleted
+	// hours older than the 170 kept are deleted
 	old := now.Add(-trailGrace).Truncate(time.Hour).Add(-trailKeep - time.Hour)
-	mustExec(t, pool, `INSERT INTO trail_hourly (hour_start, fleet_id, x1, y1, x2, y2, n) VALUES ($1, NULL, 1, 1, 2, 2, 1)`, old)
+	mustExec(t, pool, `INSERT INTO trail_hourly (hour_start, unit_id, fleet_id, x1, y1, x2, y2, n) VALUES ($1, $2, NULL, 1, 1, 2, 2, 1)`, old, haulerUnit)
 	if _, err := RefreshTrailHourly(t.Context(), pool, now); err != nil {
 		t.Fatal(err)
 	}

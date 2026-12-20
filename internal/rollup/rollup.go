@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/perspective-team/fms-be/internal/shift"
+	"github.com/perspective-team/fms-be/internal/trail"
 )
 
 const (
@@ -19,21 +20,18 @@ const (
 	stateGrace = time.Hour
 	// trailGrace: an hour is summarised 5 minutes after it closes (late telemetry).
 	trailGrace = 5 * time.Minute
-	// trailKeep is how far back the hourly trail is kept (the longest trail window is 24 hours).
-	trailKeep = 26 * time.Hour
-	// trailGap is the longest gap between two points that still make a segment.
-	trailGap = 30 * time.Second
-	// trailGrid is grid cells per degree: 0.0001 degree, about 11 m at the site latitude.
-	trailGrid = 10_000
+	// trailKeep is how far back the hourly trail is kept (the longest trail window is 7 days, longer than the telemetry
+	// retention).
+	trailKeep = trailWindowDays*day + trailSpare
+	// trailWindowDays is the longest trail window; trailSpare the 2 hours KEEP_HOURS (7 * 24 + 2) adds to it.
+	trailWindowDays = 7
+	trailSpare      = 2 * time.Hour
 
 	// AuthLogRetentionDays is how long login, logout and failed-login audit rows are kept (wall-clock days).
 	AuthLogRetentionDays = 90
 
 	day = 24 * time.Hour
 )
-
-// haulerClasses are the unit classes whose trail is summarised (old HAULER_CLASSES, packages/shared domain-enums.ts).
-var haulerClasses = []string{"dump_truck", "adt"}
 
 // Retained is the number of rows one Retention run deleted.
 type Retained struct {
@@ -77,11 +75,12 @@ func RefreshStateDaily(ctx context.Context, pool *pgxpool.Pool, cal shift.Calend
 	return len(days), nil
 }
 
-// RefreshTrailHourly fills trail_hourly for every closed hour of the last 26 that has no rows yet and deletes older
+// RefreshTrailHourly fills trail_hourly for every closed hour of the last 170 that has no rows yet and deletes older
 // hours. An hour without telemetry has no rows, so it is checked again every run (cheap: no telemetry in range).
-// It returns the number of hours computed.
+// Each hour is written by the trail service (road snap, per unit, without JIT). It returns the number of hours computed.
 func RefreshTrailHourly(ctx context.Context, pool *pgxpool.Pool, now time.Time) (int, error) {
 	r := repository{pool}
+	trails := trail.NewService(pool)
 	last := now.Add(-trailGrace).Truncate(time.Hour)
 	first := last.Add(-trailKeep)
 	done, err := r.trailHoursDone(ctx, first, last)
@@ -93,8 +92,8 @@ func RefreshTrailHourly(ctx context.Context, pool *pgxpool.Pool, now time.Time) 
 		if _, ok := done[h.UnixMilli()]; ok {
 			continue
 		}
-		if err := r.insertTrailHour(ctx, h); err != nil {
-			return n, err
+		if err := trails.RollupHour(ctx, h); err != nil {
+			return n, fmt.Errorf("rollup: %w", err)
 		}
 		n++
 	}
