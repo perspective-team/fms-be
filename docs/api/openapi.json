@@ -3192,13 +3192,30 @@
       "FeaturePropsDTO": {
         "additionalProperties": true,
         "properties": {
+          "fleets": {
+            "type": "string"
+          },
           "n": {
             "format": "int32",
             "type": "integer"
+          },
+          "nu": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "unitN": {
+            "type": "string"
+          },
+          "units": {
+            "type": "string"
           }
         },
         "required": [
-          "n"
+          "n",
+          "nu",
+          "units",
+          "unitN",
+          "fleets"
         ],
         "type": "object"
       },
@@ -14507,32 +14524,52 @@
         "operationId": "report-breakdown-stats",
         "parameters": [
           {
-            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today. Ignored when fromAt is given.",
             "explode": false,
             "in": "query",
             "name": "period",
             "schema": {
-              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
+              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today. Ignored when fromAt is given.",
               "type": "string"
             }
           },
           {
-            "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+            "description": "Start date YYYY-MM-DD, used by period=custom.",
             "explode": false,
             "in": "query",
             "name": "from",
             "schema": {
-              "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
+              "description": "Start date YYYY-MM-DD, used by period=custom.",
               "type": "string"
             }
           },
           {
-            "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+            "description": "End date YYYY-MM-DD, used by period=custom.",
             "explode": false,
             "in": "query",
             "name": "to",
             "schema": {
-              "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "description": "End date YYYY-MM-DD, used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset. With it toAt is required and the period keys are ignored.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset. With it toAt is required and the period keys are ignored.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
               "type": "string"
             }
           }
@@ -22248,12 +22285,12 @@
         "operationId": "site-trail",
         "parameters": [
           {
-            "description": "Window in hours back from the site clock: 1, 8 or 24 (required).",
+            "description": "Window in hours back from the site clock: 1, 8, 24, 72 or 168 (required).",
             "explode": false,
             "in": "query",
             "name": "hours",
             "schema": {
-              "description": "Window in hours back from the site clock: 1, 8 or 24 (required).",
+              "description": "Window in hours back from the site clock: 1, 8, 24, 72 or 168 (required).",
               "type": "string"
             }
           },
@@ -22310,7 +22347,7 @@
             "description": "Error"
           }
         },
-        "summary": "Where the haulers drove in the last 1, 8 or 24 hours, as grid segments with the number of passes",
+        "summary": "Where the haulers drove in the last 1, 8, 24, 72 or 168 hours, as grid segments with the passes and units, snapped to the roads",
         "tags": [
           "site"
         ]

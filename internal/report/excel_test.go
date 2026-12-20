@@ -49,7 +49,7 @@ var reportCases = []reportCase{
 	{
 		typ: "overspeed", file: "laporan-overspeed.xlsx", fileEN: "overspeed-report.xlsx",
 		title: "Laporan Overspeed", titleEN: "Overspeed Report",
-		sheets:   []string{"Event overspeed", "Skor operator"},
+		sheets:   []string{"Kejadian overspeed", "Skor operator"},
 		sheetsEN: []string{"Overspeed events", "Operator score"},
 	},
 	{

@@ -763,7 +763,7 @@ func (s *Service) UpdateOverspeed(ctx context.Context, id int64, in OverspeedPat
 		return err
 	}
 	if !found {
-		return apperr.NotFound(ctx, i18n.Tr(ctx, "Event overspeed"))
+		return apperr.NotFound(ctx, i18n.Tr(ctx, "Kejadian overspeed"))
 	}
 	if alertID == nil {
 		return nil

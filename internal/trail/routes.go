@@ -14,7 +14,7 @@ import (
 func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 	huma.Register(api, huma.Operation{
 		OperationID: "site-trail", Method: http.MethodGet, Path: "/api/site/trail", Tags: []string{"site"},
-		Summary:     "Where the haulers drove in the last 1, 8 or 24 hours, as grid segments with the number of passes",
+		Summary:     "Where the haulers drove in the last 1, 8, 24, 72 or 168 hours, as grid segments with the passes and units, snapped to the roads",
 		Middlewares: huma.Middlewares{auth.RequireAccess(store, access.KeySiteEditor)},
 	}, h.Get)
 }
