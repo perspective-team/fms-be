@@ -14,6 +14,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
+	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/unitops/redisrec"
 )
@@ -301,6 +302,60 @@ func TestBreakdownStatsShape(t *testing.T) {
 	}
 }
 
+// breakdownStatsController with fromAt/toAt: a free range cut to the site clock, the period keys ignored, the atRange
+// checks in zod order.
+func TestBreakdownStatsAtRange(t *testing.T) {
+	e := newHTTP(t)
+	if err := e.rdb.HSet(t.Context(), realtime.KeySimClock, "simTime", "2026-11-05T06:00:00.000Z").Err(); err != nil {
+		t.Fatal(err)
+	}
+	period := func(path string) string {
+		t.Helper()
+		rec := e.get(t, path, "dispatcher")
+		var got struct {
+			Data struct {
+				Period json.RawMessage `json:"period"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &got); rec.Code != http.StatusOK || err != nil {
+			t.Fatalf("%s: %d %s", path, rec.Code, rec.Body)
+		}
+		return string(got.Data.Period)
+	}
+	const base = "/api/breakdowns/stats?"
+	for q, want := range map[string]string{
+		"fromAt=2026-11-05T00:00:00Z&toAt=2026-11-05T10:00:00%2B08:00&period=bogus": `{"label":"5 Nov 2026 08.00 sampai 5 Nov 2026 10.00","from":"2026-11-05T00:00:00.000Z","to":"2026-11-05T02:00:00.000Z","preset":"custom"}`,
+		// the end is cut to now
+		"fromAt=2026-11-05T00:00:00.1239Z&toAt=2026-11-06T00:00:00Z": `{"label":"5 Nov 2026 08.00 sampai 5 Nov 2026 14.00","from":"2026-11-05T00:00:00.123Z","to":"2026-11-05T06:00:00.000Z","preset":"custom"}`,
+		// a range after now: to never before from, the label keeps the cut end
+		"fromAt=2026-11-05T08:00:00Z&toAt=2026-11-05T09:00:00Z": `{"label":"5 Nov 2026 16.00 sampai 5 Nov 2026 14.00","from":"2026-11-05T08:00:00.000Z","to":"2026-11-05T08:00:00.000Z","preset":"custom"}`,
+	} {
+		if got := period(base + q); got != want {
+			t.Errorf("%s\n got %s\nwant %s", q, got, want)
+		}
+	}
+	bad := func(where, text string) string {
+		return `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid` + where + `: ` + text + `."}}`
+	}
+	const iso, rng = "tanggal dan waktu format ISO tidak valid", "Jam akhir harus sesudah jam awal, maksimal 92 hari"
+	for q, want := range map[string]string{
+		"fromAt=":                                               bad(" (fromAt)", iso),
+		"fromAt=2026-11-05T00:00:00":                            bad(" (fromAt)", iso),
+		"fromAt=2026-11-05T00:00:00Z":                           bad(" (toAt)", "Input tidak valid: diharapkan string, diterima null"),
+		"fromAt=2026-11-05T00:00:00Z&toAt=besok":                bad(" (toAt)", iso),
+		"fromAt=2026-11-05T00:00:00Z&toAt=2026-11-05T00:00:00Z": bad("", rng),
+		"fromAt=2026-11-05T00:00:00Z&toAt=2027-02-05T00:00:01Z": bad("", rng),
+	} {
+		expect(t, e.get(t, base+q, "dispatcher"), http.StatusBadRequest, want)
+	}
+	// 92 days exactly is allowed
+	if rec := e.get(t, base+"fromAt=2026-11-05T00:00:00Z&toAt=2027-02-05T00:00:00Z", "dispatcher"); rec.Code != http.StatusOK {
+		t.Errorf("92 days: %d %s", rec.Code, rec.Body)
+	}
+	expect(t, e.do(t, http.MethodGet, base+"fromAt=2026-11-05T00:00:00Z&toAt=2026-11-04T00:00:00Z", "dispatcher", "", "en"), http.StatusBadRequest,
+		`{"error":{"code":"VALIDATION","message":"The submitted data is not valid: End time must be after start time, at most 92 days."}}`)
+}
+
 // An empty database: every list is [] and every ratio null, never a null list (the old code had no nil lists).
 func TestEmptyReports(t *testing.T) {
 	e := newHTTP(t)
@@ -431,7 +486,7 @@ func TestOverspeedPatch(t *testing.T) { //nolint:cyclop // one scenario, many in
 
 	// an event that does not exist: 404 with the old text, nothing written
 	expect(t, patch("/api/safety/overspeed/99", `{"status":"closed"}`), http.StatusNotFound,
-		`{"error":{"code":"NOT_FOUND","message":"Event overspeed tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`)
+		`{"error":{"code":"NOT_FOUND","message":"Kejadian overspeed tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`)
 
 	// a second resolve changes the event again but finds no open alert: no publish
 	e.rec.Reset()

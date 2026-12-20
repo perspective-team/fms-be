@@ -463,8 +463,8 @@ func (b reportBuilder) fuel() ([]ReportSheetDTO, error) {
 			Name: b.tr("Per unit"),
 			Columns: []ReportColumnDTO{
 				textCol(hUnit, kUnitID, w9), textCol("Model", "modelId", w12),
-				numCol(b.tr("Masuk (L)"), "inL", xlsx.FmtInt, w11), numCol(b.tr("Balik (L)"), "outL", xlsx.FmtInt, w11),
-				numCol(b.tr("Terbakar (L)"), "usedL", xlsx.FmtInt, w12), numCol(b.tr("Hour Meter (HM)"), "engineH", xlsx.FmtDec1, 0),
+				numCol(b.tr("Fuel masuk (L)"), "inL", xlsx.FmtInt, w11), numCol(b.tr("Fuel balik ke tangki (L)"), "outL", xlsx.FmtInt, w11),
+				numCol(b.tr("Terpakai (L)"), "usedL", xlsx.FmtInt, w12), numCol(b.tr("HM"), "engineH", xlsx.FmtDec1, 0),
 				numCol(b.tr("Fuel rate (L/jam)"), "rateLph", xlsx.FmtDec1, w16), numCol(b.tr("Standar (L/jam)"), "standardLph", xlsx.FmtDec1, w15),
 				numCol(b.tr("Fuel idle (L)"), "idleFuelL", xlsx.FmtDec1, w12),
 			},
@@ -483,7 +483,7 @@ func (b reportBuilder) fuel() ([]ReportSheetDTO, error) {
 			Name: b.tr("Isi ulang"),
 			Columns: []ReportColumnDTO{
 				numCol(b.tr(hTime), kTs, xlsx.FmtDT, w18), textCol(hUnit, kUnitID, w9), numCol(b.tr("Isi (L)"), "liters", xlsx.FmtDec1, w10),
-				numCol(b.tr("Terbakar flow meter (L)"), "consumedSincePrevL", xlsx.FmtDec1, w22),
+				numCol(b.tr("Terpakai flow meter (L)"), "consumedSincePrevL", xlsx.FmtDec1, w22),
 				numCol(b.tr("Selisih (%)"), "deviationPct", xlsx.FmtDec1, w11), textCol(b.tr("Perlu dicek"), "flag", w11),
 			},
 			Rows: refuels,
@@ -515,7 +515,7 @@ func (b reportBuilder) overspeed() ([]ReportSheetDTO, error) {
 	}
 	return []ReportSheetDTO{
 		{
-			Name: b.tr("Event overspeed"),
+			Name: b.tr("Kejadian overspeed"),
 			Columns: []ReportColumnDTO{
 				numCol(b.tr(hTime), kTs, xlsx.FmtDT, w18), textCol(hUnit, kUnitID, w9), textCol(hOperator, "operatorName", w22),
 				textCol(b.tr("Lokasi"), "locationLabel", w34), numCol(b.tr("Speed tertinggi"), "maxSpeedKmh", xlsx.FmtInt, w15),
