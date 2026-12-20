@@ -68,7 +68,7 @@ const (
 	minWidth        = 10
 	maxWidth        = 40
 	widthPad        = 2
-	creator         = "Perspective FMS"
+	creator         = "Beyond The Pit"
 	unixEpochSerial = 25569 // the Excel date serial of 1970-01-01
 	msPerDay        = 86_400_000
 	colorMuted      = "4D544D"

@@ -508,7 +508,7 @@ func TestAttachment(t *testing.T) {
 func TestDocProps(t *testing.T) {
 	f := open(t, build(t.Context(), t, Sheet{Name: "S", Columns: []Column{{Header: "K", Key: "k"}}}))
 	p, err := f.GetDocProps()
-	if err != nil || p.Creator != "Perspective FMS" {
+	if err != nil || p.Creator != "Beyond The Pit" {
 		t.Errorf("props %+v %v", p, err)
 	}
 }

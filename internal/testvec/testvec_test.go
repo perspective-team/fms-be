@@ -141,7 +141,7 @@ var testedModules = []string{
 	"access", "assignment", "channels", "detectors", "dispatch", "dxf", "fit-check", "fleet-draft", "fleet-plan", "fleet-text",
 	"format", "geo", "graph", "i18n-data",
 	"interpreter", "jsjson", "jsmath", "live-filter", "messages", "mining", "mining-worker", "p2h", "period", "shift-rules",
-	"shift", "siteconfig", "sta-location", "unit-period",
+	"shift", "siteconfig", "sta-location", "unit-period", "urgent",
 }
 
 func TestEveryVectorFileHasATest(t *testing.T) {

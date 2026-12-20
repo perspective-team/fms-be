@@ -77,7 +77,7 @@ func newEnv(t *testing.T) *env {
 	e.rec = redisrec.Attach(e.rdb)
 	e.roads = road.NewGraphCache(pool)
 	orders := dispatch.NewAPIService(pool, e.rdb, func(context.Context, string) (*int64, error) { return nil, nil }).WithRoads(e.roads)
-	e.svc = NewEditorService(pool, e.rdb, e.roads, fleet.NewService(pool, e.rdb, orders, e.roads))
+	e.svc = NewEditorService(pool, e.rdb, road.NewEditorService(pool, e.rdb, e.roads), fleet.NewService(pool, e.rdb, orders, e.roads))
 	return e
 }
 

@@ -46,7 +46,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -91,7 +94,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "MultiPolygon",
     "coordinates": [
@@ -162,7 +168,10 @@
    "speedLimitKmh": 30,
    "materialCode": "OB",
    "loaderUnitId": "EX 01",
+   "loadMin": null,
    "isActive": false,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -248,7 +257,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -293,7 +305,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -347,7 +362,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -432,7 +450,7 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"destination\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
   "ok": false,
   "where": " (parentId)",
-  "id": "Kotak destination wajib punya area kerja",
+  "id": "Kotak antrian wajib punya area kerja",
   "en": "CUSTOM"
  },
  {
@@ -446,7 +464,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -486,7 +507,7 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"parentId\":\"GF-LZ-01\"}",
   "ok": false,
   "where": " (parentId)",
-  "id": "Kotak destination wajib punya area kerja",
+  "id": "Kotak antrian wajib punya area kerja",
   "en": "CUSTOM"
  },
  {
@@ -518,7 +539,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -626,7 +650,10 @@
    "speedLimitKmh": 5,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -671,7 +698,10 @@
    "speedLimitKmh": 80,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -743,7 +773,10 @@
    "speedLimitKmh": null,
    "materialCode": "xxxxxxxxxxxxxxxxxxxx",
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -806,7 +839,10 @@
    "speedLimitKmh": null,
    "materialCode": "",
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -851,7 +887,10 @@
    "speedLimitKmh": null,
    "materialCode": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -914,7 +953,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": "EX-05",
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -968,7 +1010,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -1148,7 +1193,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -1189,7 +1237,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -2144,7 +2195,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "MultiPolygon",
     "coordinates": [
@@ -2413,7 +2467,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -2494,7 +2551,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -2539,7 +2599,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -2634,7 +2697,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -2684,7 +2750,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -2774,7 +2843,10 @@
    "speedLimitKmh": null,
    "materialCode": null,
    "loaderUnitId": null,
+   "loadMin": null,
    "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -2807,6 +2879,585 @@
    },
    "parentId": null
   }
+ },
+ {
+  "label": "create loadMin ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"loadMin\":2.5}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "loadMin": 2.5,
+   "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create loadMin null ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"loadMin\":null}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "loadMin": null,
+   "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create loadMin 0.4",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"loadMin\":0.4}",
+  "ok": false,
+  "where": " (loadMin)",
+  "id": "Waktu muat minimal 0,5 menit",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create loadMin 31",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"loadMin\":31}",
+  "ok": false,
+  "where": " (loadMin)",
+  "id": "Waktu muat maksimal 30 menit",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create loadMin string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"loadMin\":\"2\"}",
+  "ok": false,
+  "where": " (loadMin)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "create loadMin 0.5 ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"loadMin\":0.5}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "loadMin": 0.5,
+   "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create loadMin 30 ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"loadMin\":30}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "loadMin": 30,
+   "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create loadMin infinity",
+  "schema": "create",
+  "body": "{\"name\":\"Area\",\"type\":\"loading\",\"loadMin\":1e999,\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (loadMin)",
+  "id": "Input tidak valid: diharapkan number, diterima number",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "create urgent string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgent\":\"true\"}",
+  "ok": false,
+  "where": " (urgent)",
+  "id": "Input tidak valid: diharapkan boolean, diterima string",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "create urgent null",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgent\":null}",
+  "ok": false,
+  "where": " (urgent)",
+  "id": "Input tidak valid: diharapkan boolean, diterima null",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "create urgent on loading",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgent\":true,\"materialCode\":\"OB\"}",
+  "ok": false,
+  "where": " (urgent)",
+  "id": "Request material cuma untuk processor",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create urgent no material",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"dumping\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgent\":true}",
+  "ok": false,
+  "where": " (materialCode)",
+  "id": "Request material wajib punya material",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create urgent ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"dumping\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgent\":true,\"materialCode\":\"OB\"}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "dumping",
+   "speedLimitKmh": null,
+   "materialCode": "OB",
+   "loaderUnitId": null,
+   "loadMin": null,
+   "isActive": true,
+   "urgent": true,
+   "urgentTarget": null,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create urgent target ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"dumping\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgent\":true,\"materialCode\":\"OB\",\"urgentTarget\":{\"unit\":\"rit\",\"value\":40}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "dumping",
+   "speedLimitKmh": null,
+   "materialCode": "OB",
+   "loaderUnitId": null,
+   "loadMin": null,
+   "isActive": true,
+   "urgent": true,
+   "urgentTarget": {
+    "unit": "rit",
+    "value": 40
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create urgent target volume ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"dumping\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgent\":true,\"materialCode\":\"OB\",\"urgentTarget\":{\"unit\":\"volume\",\"value\":1200.5,\"x\":1}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "dumping",
+   "speedLimitKmh": null,
+   "materialCode": "OB",
+   "loaderUnitId": null,
+   "loadMin": null,
+   "isActive": true,
+   "urgent": true,
+   "urgentTarget": {
+    "unit": "volume",
+    "value": 1200.5
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create target without urgent",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":{\"unit\":\"rit\",\"value\":4}}",
+  "ok": false,
+  "where": " (urgentTarget)",
+  "id": "Target cuma untuk request material",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create target null ok",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":null}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "loadMin": null,
+   "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
+ },
+ {
+  "label": "create target string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":\"x\"}",
+  "ok": false,
+  "where": " (urgentTarget)",
+  "id": "Input tidak valid: diharapkan object, diterima string",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "create target array",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":[]}",
+  "ok": false,
+  "where": " (urgentTarget)",
+  "id": "Input tidak valid: diharapkan object, diterima array",
+  "en": "Invalid input: expected object, received undefined"
+ },
+ {
+  "label": "create target unit bad",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":{\"unit\":\"ton\",\"value\":4}}",
+  "ok": false,
+  "where": " (urgentTarget.unit)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"rit\"|\"volume\"",
+  "en": "Invalid option: expected one of \"rit\"|\"volume\""
+ },
+ {
+  "label": "create target unit missing",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":{\"value\":4}}",
+  "ok": false,
+  "where": " (urgentTarget.unit)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"rit\"|\"volume\"",
+  "en": "Invalid option: expected one of \"rit\"|\"volume\""
+ },
+ {
+  "label": "create target value 0",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":{\"unit\":\"rit\",\"value\":0}}",
+  "ok": false,
+  "where": " (urgentTarget.value)",
+  "id": "Terlalu kecil: diharapkan number menjadi >0",
+  "en": "Too small: expected number to be >0"
+ },
+ {
+  "label": "create target value negative",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":{\"unit\":\"rit\",\"value\":-1}}",
+  "ok": false,
+  "where": " (urgentTarget.value)",
+  "id": "Terlalu kecil: diharapkan number menjadi >0",
+  "en": "Too small: expected number to be >0"
+ },
+ {
+  "label": "create target value big",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":{\"unit\":\"rit\",\"value\":1000001}}",
+  "ok": false,
+  "where": " (urgentTarget.value)",
+  "id": "Terlalu besar: diharapkan number menjadi <=1000000",
+  "en": "Too big: expected number to be <=1000000"
+ },
+ {
+  "label": "create target value string",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":{\"unit\":\"rit\",\"value\":\"4\"}}",
+  "ok": false,
+  "where": " (urgentTarget.value)",
+  "id": "Input tidak valid: diharapkan number, diterima string",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "create target value missing",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":{\"unit\":\"rit\"}}",
+  "ok": false,
+  "where": " (urgentTarget.value)",
+  "id": "Input tidak valid: diharapkan number, diterima undefined",
+  "en": "Invalid input: expected number, received undefined"
+ },
+ {
+  "label": "create target both bad",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":{\"unit\":\"x\",\"value\":0}}",
+  "ok": false,
+  "where": " (urgentTarget.unit)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"rit\"|\"volume\"",
+  "en": "Invalid option: expected one of \"rit\"|\"volume\""
+ },
+ {
+  "label": "create urgent type and target",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgent\":true,\"urgentTarget\":{\"unit\":\"rit\",\"value\":4}}",
+  "ok": false,
+  "where": " (urgent)",
+  "id": "Request material cuma untuk processor",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "create urgent all refines",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"speed_zone\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgent\":true}",
+  "ok": false,
+  "where": " (speedLimitKmh)",
+  "id": "Zona speed wajib punya batas speed",
+  "en": "CUSTOM"
  },
  {
   "label": "update empty",
@@ -3455,6 +4106,191 @@
   "ok": true,
   "audit": {
    "name": "Abc"
+  }
+ },
+ {
+  "label": "update moveRoadEnd only",
+  "schema": "update",
+  "body": "{\"moveRoadEnd\":false}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update moveRoadEnd and expect",
+  "schema": "update",
+  "body": "{\"moveRoadEnd\":true,\"expectUpdatedAt\":\"2026-01-01T00:00:00Z\"}",
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update moveRoadEnd string",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"moveRoadEnd\":\"no\"}",
+  "ok": false,
+  "where": " (moveRoadEnd)",
+  "id": "Input tidak valid: diharapkan boolean, diterima string",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "update moveRoadEnd ok",
+  "schema": "update",
+  "body": "{\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"moveRoadEnd\":false}",
+  "ok": true,
+  "audit": {
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.62
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "moveRoadEnd": false
+  }
+ },
+ {
+  "label": "update loadMin ok",
+  "schema": "update",
+  "body": "{\"loadMin\":3}",
+  "ok": true,
+  "audit": {
+   "loadMin": 3
+  }
+ },
+ {
+  "label": "update loadMin null ok",
+  "schema": "update",
+  "body": "{\"loadMin\":null}",
+  "ok": true,
+  "audit": {
+   "loadMin": null
+  }
+ },
+ {
+  "label": "update loadMin low",
+  "schema": "update",
+  "body": "{\"loadMin\":0.1}",
+  "ok": false,
+  "where": " (loadMin)",
+  "id": "Waktu muat minimal 0,5 menit",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update loadMin high",
+  "schema": "update",
+  "body": "{\"loadMin\":40}",
+  "ok": false,
+  "where": " (loadMin)",
+  "id": "Waktu muat maksimal 30 menit",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "update urgent ok",
+  "schema": "update",
+  "body": "{\"urgent\":true}",
+  "ok": true,
+  "audit": {
+   "urgent": true
+  }
+ },
+ {
+  "label": "update urgent off ok",
+  "schema": "update",
+  "body": "{\"urgent\":false}",
+  "ok": true,
+  "audit": {
+   "urgent": false
+  }
+ },
+ {
+  "label": "update urgent null",
+  "schema": "update",
+  "body": "{\"urgent\":null}",
+  "ok": false,
+  "where": " (urgent)",
+  "id": "Input tidak valid: diharapkan boolean, diterima null",
+  "en": "Invalid input: expected boolean, received undefined"
+ },
+ {
+  "label": "update target ok",
+  "schema": "update",
+  "body": "{\"urgentTarget\":{\"unit\":\"volume\",\"value\":10}}",
+  "ok": true,
+  "audit": {
+   "urgentTarget": {
+    "unit": "volume",
+    "value": 10
+   }
+  }
+ },
+ {
+  "label": "update target null ok",
+  "schema": "update",
+  "body": "{\"urgentTarget\":null}",
+  "ok": true,
+  "audit": {
+   "urgentTarget": null
+  }
+ },
+ {
+  "label": "update target bad",
+  "schema": "update",
+  "body": "{\"urgentTarget\":{\"unit\":\"rit\",\"value\":0}}",
+  "ok": false,
+  "where": " (urgentTarget.value)",
+  "id": "Terlalu kecil: diharapkan number menjadi >0",
+  "en": "Too small: expected number to be >0"
+ },
+ {
+  "label": "update target without urgent ok",
+  "schema": "update",
+  "body": "{\"name\":\"Abc\",\"urgentTarget\":{\"unit\":\"rit\",\"value\":2}}",
+  "ok": true,
+  "audit": {
+   "name": "Abc",
+   "urgentTarget": {
+    "unit": "rit",
+    "value": 2
+   }
+  }
+ },
+ {
+  "label": "update all new ok",
+  "schema": "update",
+  "body": "{\"loadMin\":1,\"urgent\":true,\"urgentTarget\":{\"unit\":\"rit\",\"value\":5},\"moveRoadEnd\":true,\"nodeId\":\"DP_T1\"}",
+  "ok": true,
+  "audit": {
+   "loadMin": 1,
+   "urgent": true,
+   "urgentTarget": {
+    "unit": "rit",
+    "value": 5
+   },
+   "nodeId": "DP_T1",
+   "moveRoadEnd": true
   }
  },
  {

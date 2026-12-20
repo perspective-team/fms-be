@@ -12,7 +12,7 @@ func TestHandlerMatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	// 168: old dev 09a6923 (150 plus site map, overlays, dispatch assign/cancel, report detail; catch-up plan);
-	// 170: old dev cb54d43 adds POST /api/site/road-nodes and PATCH /api/site/road-nodes/{id}
+	// 170: old dev cb54d43 adds POST /api/site/road-nodes and PATCH /api/site/road-nodes/{id} (way points, 5621bd9)
 	if len(hs) != 170 {
 		t.Fatalf("handlers.yaml has %d entries, want 170 (regenerate with tools/parity/handlers.sh)", len(hs))
 	}

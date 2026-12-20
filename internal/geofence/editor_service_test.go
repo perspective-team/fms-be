@@ -92,7 +92,7 @@ func TestUpdateStaleGeofence(t *testing.T) {
 	appErr(t, err, apperr.CodeGeofenceStale)
 }
 
-// kotak destination.
+// kotak antrian (was kotak destination before 1cc71e5).
 func TestEditorDestinationBoxes(t *testing.T) {
 	e := newEnv(t)
 	ctx := t.Context()
@@ -337,7 +337,10 @@ func TestEditKeepsRoadGraphAndAnnounces(t *testing.T) {
 	g1, err := e.roads.Get(ctx)
 	mustOK(t, err)
 	e.rec.Reset()
-	r, err := e.svc.Create(ctx, front(e.geo(t, farW)), admin)
+	// a restricted zone: since 1cc71e5 a work area moved onto a road splits it (TestEditorProcessorMidRoadSplits)
+	zone := front(e.geo(t, farW))
+	zone.Type = "restricted"
+	r, err := e.svc.Create(ctx, zone, admin)
 	mustOK(t, err)
 	_, err = e.svc.Update(ctx, r.ID, UpdateInput{Geometry: &square, Keys: []string{keyGeometry}}, admin)
 	mustOK(t, err)

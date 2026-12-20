@@ -17,6 +17,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/pgnum"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sitectx"
+	"github.com/perspective-team/fms-be/internal/urgent"
 )
 
 const (
@@ -163,12 +164,49 @@ func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
 		} else {
 			u.LastCycleID = nil
 		}
+		if err := p.closeUrgent(ctx, db, valid, c.DumpGeofenceID, ts); err != nil {
+			return err
+		}
 		p.publishAfterCommit(ctx, realtime.Event{Type: "cycle", Data: CycleEvent{
 			ID: &id, UnitID: u.ID, FleetID: fleetID, Material: material, Payload: jsjson.Num(payload), Status: c.Status,
 			TS: jsjson.TimeMs(ts), Rit: u.Rit, // rit as it is when the job runs, like the old closure
 		}}, u.ID)
 		return nil
 	})
+}
+
+// closeUrgent: a request material with a target closes itself once a valid trip dumped there meets the target; the
+// geofences are read again and every screen hears it after the commit.
+func (p *Processor) closeUrgent(ctx context.Context, db dbwriter.DB, valid bool, dumpGf *string, ts int64) error {
+	if !valid || !truthy(dumpGf) || !p.isUrgent(*dumpGf) {
+		return nil
+	}
+	closed, err := urgent.CloseIfTargetMet(ctx, db, *dumpGf, time.UnixMilli(ts))
+	if err != nil || closed == nil {
+		return err
+	}
+	if err := p.sc.ReloadGeofences(ctx, db); err != nil {
+		return err
+	}
+	p.publishAfterCommit(ctx, realtime.Event{Type: "site_changed", Data: urgentSiteChanged{Kind: "geofence", ID: closed.ID}}, "")
+	return nil
+}
+
+// urgentSiteChanged is the data of the `site_changed` event after a request material closed itself.
+type urgentSiteChanged struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+// isUrgent: is this processor an active request material? Read from the geofences in memory, so an ordinary trip adds
+// no query (W:processor.ts isUrgent).
+func (p *Processor) isUrgent(geofenceID string) bool {
+	for _, g := range p.sc.GeofenceRows {
+		if g.ID == geofenceID {
+			return g.IsActive && g.Props["urgent"] == true
+		}
+	}
+	return false
 }
 
 // closeCycle closes the previous cycle when the truck reaches a load area again; the cycle id is the one known

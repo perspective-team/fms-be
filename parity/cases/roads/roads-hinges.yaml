@@ -1,0 +1,16 @@
+# A road drawn from WS to free land gets a bend in the middle (PATCH coordinates: the ends stay at their nodes), then is
+# deleted, so the tables end as they began. Ids come in order: E-001 and N-001.
+name: roads-hinges
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/roads
+    body: { roadCode: JC-02, roadName: Jalan Engsel, coordinates: [[116.85642, -0.633127], [116.8564, -0.6358]] }
+    expect_status: 201
+  - method: PATCH
+    path: /api/site/roads/E-001
+    body: { coordinates: [[116.8565, -0.6332], [116.8572, -0.6345], [116.8563, -0.6359]] }
+    expect_status: 200
+  - { method: GET, path: /api/site/roads, expect_status: 200 }
+  - { method: DELETE, path: /api/site/roads/E-001, expect_status: 200 }
+tables: [road_segment, road_node, road_point, audit_log]

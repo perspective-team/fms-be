@@ -126,6 +126,12 @@ func notFoundSegment(ctx context.Context) *apperr.Error {
 // node, geometry and length are new), the second gets a new id with the same road code and source. Points past the cut,
 // the speed limit in force at the cut and the routes that pass the segment follow. It returns the new node and piece.
 func (s *EditorService) splitSegment(ctx context.Context, tx pgx.Tx, edgeID string, atM float64, name, actor string) (nodeID, newEdgeID string, err error) {
+	return s.SplitSegment(ctx, tx, edgeID, atM, name, actor, nodeKindJunct)
+}
+
+// SplitSegment is splitSegment with the kind of the new node (junction by default; a way point, or the loading or dump
+// point of a work area placed in the middle of a road). The caller holds LockIDs.
+func (s *EditorService) SplitSegment(ctx context.Context, tx pgx.Tx, edgeID string, atM float64, name, actor, kind string) (nodeID, newEdgeID string, err error) {
 	seg, err := segmentForUpdate(ctx, tx, edgeID)
 	if err != nil {
 		return "", "", err
@@ -138,7 +144,7 @@ func (s *EditorService) splitSegment(ctx context.Context, tx pgx.Tx, edgeID stri
 	if nodeID, err = nextNodeID(ctx, tx); err != nil {
 		return "", "", err
 	}
-	if err = insertNode(ctx, tx, nodeWrite{ID: nodeID, Kind: nodeKindJunct, Name: name, LonLat: cut, Actor: actor}); err != nil {
+	if err = insertNode(ctx, tx, nodeWrite{ID: nodeID, Kind: kind, Name: name, LonLat: cut, Actor: actor}); err != nil {
 		return "", "", err
 	}
 	if newEdgeID, err = nextSegmentID(ctx, tx); err != nil {
@@ -410,7 +416,16 @@ type UpdateRoadInput struct {
 	WidthM        *int16
 	TwoWay        *bool
 	IsActive      *bool
-	Fields        []string
+	// Coordinates are the hinges moved in the editor (nil: not sent); the server keeps both ends at their nodes.
+	Coordinates        []geo.LonLat
+	ConfirmRouteChange bool
+	Fields             []string // without confirmRouteChange
+}
+
+// hasFields is `Object.keys(fields).length > 0`: a column of road_segment besides the line was sent.
+func (p UpdateRoadInput) hasFields() bool {
+	return p.RoadName != nil || p.Kind != nil || p.SpeedLimitKmh != nil || p.WidthM != nil || p.TwoWay != nil ||
+		p.IsActive != nil
 }
 
 // closes is true when the patch closes the road or makes it one way: that is checked against the whole network.
@@ -440,12 +455,19 @@ func (s *EditorService) Update(ctx context.Context, id string, patch UpdateRoadI
 				return err
 			}
 		}
-		err = updateSegment(ctx, tx, id, segmentPatch{
-			RoadName: patch.RoadName, Kind: patch.Kind, SpeedLimitKmh: patch.SpeedLimitKmh, WidthM: patch.WidthM,
-			TwoWay: patch.TwoWay, IsActive: patch.IsActive,
-		})
-		if err != nil {
-			return err
+		if patch.Coordinates != nil {
+			if err := s.moveHinges(ctx, tx, id, patch); err != nil {
+				return err
+			}
+		}
+		if patch.hasFields() {
+			err = updateSegment(ctx, tx, id, segmentPatch{
+				RoadName: patch.RoadName, Kind: patch.Kind, SpeedLimitKmh: patch.SpeedLimitKmh, WidthM: patch.WidthM,
+				TwoWay: patch.TwoWay, IsActive: patch.IsActive,
+			})
+			if err != nil {
+				return err
+			}
 		}
 		return audit(ctx, tx, actor, auditRoadUpdate, id, struct {
 			Fields []string `json:"fields"`

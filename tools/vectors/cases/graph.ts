@@ -333,6 +333,23 @@ export async function build(ctx: Ctx): Promise<void>  {
     return m;
   };
   split('test half line', line, lenOf(line) / 2);
+  // warpLineEnd (road-edit.test.ts): a straight 200 m line east, a point every 20 m
+  const warp = (name: string, coords: LonLat[], to: LonLat, end: string, falloff?: number) =>
+    cs('warpLineEnd', name, { coords, to, end, falloff: falloff ?? null }, () =>
+      E.warpLineEnd(coords, to, end, proj, falloff),
+    );
+  const east: LonLat[] = Array.from({ length: 11 }, (_, i) => ll(i * 20, 0));
+  warp('test start 30 north', east, ll(0, 30), 'start');
+  warp('test end', east, ll(200, -20), 'end');
+  warp('test both', east, ll(10, 10), 'both');
+  warp('gen start node warp', east, ll(-15, 25), 'start', E.NODE_WARP_M);
+  warp('gen end node warp', east, ll(205, 12), 'end', E.NODE_WARP_M);
+  warp('gen far shift whole line', east, ll(0, 400), 'start');
+  warp('gen no shift', east, ll(0, 0), 'end');
+  warp('gen empty', [], ll(0, 0), 'start');
+  warp('gen one point', [ll(5, 5)], ll(9, 9), 'start');
+  warp('gen E05 start', siteEdge('E05').coordinates, ll(10, 10), 'start', E.NODE_WARP_M);
+  warp('gen E05 end', siteEdge('E05').coordinates, ll(10, 10), 'end', E.NODE_WARP_M);
   splitRefs('test forward', [f('E04'), f('E05'), f('E06')], 'E05', 'E-001');
   splitRefs('test reverse', [r('E05')], 'E05', 'E-001');
 

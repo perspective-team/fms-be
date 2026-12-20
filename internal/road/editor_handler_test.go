@@ -143,8 +143,8 @@ func TestEditorListShape(t *testing.T) {
 	if !strings.HasPrefix(body, `{"data":{"segments":{"type":"FeatureCollection","features":[{"type":"Feature","id":"E18",`) {
 		t.Errorf("segments first: %.200s", body)
 	}
-	// ROM: coordinates as stored (116.85, -0.62), properties id, kind, name, source
-	const rom = `{"type":"Feature","id":"ROM","geometry":{"type":"Point","coordinates":[116.85,-0.62]},"properties":{"id":"ROM","kind":"facility","name":"ROM","source":"site"}}`
+	// ROM: coordinates as stored (116.85, -0.62), properties id, kind, name, source, color, degree (E02 and E21)
+	const rom = `{"type":"Feature","id":"ROM","geometry":{"type":"Point","coordinates":[116.85,-0.62]},"properties":{"id":"ROM","kind":"facility","name":"ROM","source":"site","color":null,"degree":2}}`
 	if !strings.Contains(body, `"nodes":{"type":"FeatureCollection","features":[`+`{"type":"Feature","id":"FS",`) || !strings.Contains(body, rom) {
 		t.Errorf("nodes: %s", body)
 	}

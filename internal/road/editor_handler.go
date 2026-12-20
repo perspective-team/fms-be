@@ -26,10 +26,12 @@ type EditorPointGeometry struct {
 
 // EditorNodeProps is the `properties` of a node feature (roads.service.ts:376).
 type EditorNodeProps struct {
-	ID     string `json:"id"`
-	Kind   string `json:"kind"`
-	Name   string `json:"name"`
-	Source string `json:"source"`
+	ID     string  `json:"id"`
+	Kind   string  `json:"kind"`
+	Name   string  `json:"name"`
+	Source string  `json:"source"`
+	Color  *string `json:"color"`
+	Degree int     `json:"degree"`
 }
 
 // EditorNodeFeature is one road node.
@@ -183,7 +185,7 @@ func (h *EditorHandler) List(ctx context.Context, _ *struct{}) (*EditorGeoOutput
 	for i, n := range g.Nodes {
 		d.Nodes.Features[i] = EditorNodeFeature{
 			Type: featureType, ID: n.ID, Geometry: pointGeometry(jsjson.Num(n.Lon), jsjson.Num(n.Lat)),
-			Properties: EditorNodeProps{ID: n.ID, Kind: n.Kind, Name: n.Name, Source: n.Source},
+			Properties: EditorNodeProps{ID: n.ID, Kind: n.Kind, Name: n.Name, Source: n.Source, Color: n.Color, Degree: n.Degree},
 		}
 	}
 	d.Sta = EditorStaCollection{Type: collection, Features: make([]EditorStaFeature, len(g.Sta))}
@@ -270,6 +272,55 @@ func (r *EditorRoadDeleteRequest) Resolve(ctx huma.Context) []error {
 // Delete is DELETE /api/site/roads/{id}: access `site_editor`.
 func (h *EditorHandler) Delete(ctx context.Context, in *EditorRoadDeleteRequest) (*EditorIDOutput, error) {
 	id, err := h.svc.Remove(ctx, in.ID, auth.UserFrom(ctx).UserID)
+	if err != nil {
+		return nil, err
+	}
+	return idOutput(id), nil
+}
+
+// EditorNodeMoveRequest is PATCH /api/site/road-nodes/{id}.
+type EditorNodeMoveRequest struct {
+	ID      string `path:"id" doc:"Node id: ^[A-Z0-9_-]{1,20}$."`
+	RawBody []byte
+	in      MoveNodeInput
+}
+
+// Resolve checks the id first (nodeIdSchema.parse), then the body.
+func (r *EditorNodeMoveRequest) Resolve(ctx huma.Context) []error {
+	z := newEditorZod(ctx.Context())
+	if errs := z.nodeID(r.ID); errs != nil {
+		return errs
+	}
+	var errs []error
+	r.in, errs = z.moveNode(r.RawBody)
+	return errs
+}
+
+// NodeMove is PATCH /api/site/road-nodes/{id}: access `site_editor`.
+func (h *EditorHandler) NodeMove(ctx context.Context, in *EditorNodeMoveRequest) (*EditorIDOutput, error) {
+	id, err := h.svc.MoveNode(ctx, in.ID, in.in, auth.UserFrom(ctx).UserID)
+	if err != nil {
+		return nil, err
+	}
+	return idOutput(id), nil
+}
+
+// EditorNodeCreateRequest is POST /api/site/road-nodes.
+type EditorNodeCreateRequest struct {
+	RawBody []byte
+	in      CreateNodeInput
+}
+
+// Resolve parses the body.
+func (r *EditorNodeCreateRequest) Resolve(ctx huma.Context) []error {
+	var errs []error
+	r.in, errs = newEditorZod(ctx.Context()).createNode(r.RawBody)
+	return errs
+}
+
+// NodeCreate is POST /api/site/road-nodes: access `site_editor`, answer 201.
+func (h *EditorHandler) NodeCreate(ctx context.Context, in *EditorNodeCreateRequest) (*EditorIDOutput, error) {
+	id, err := h.svc.CreateNode(ctx, in.in, auth.UserFrom(ctx).UserID)
 	if err != nil {
 		return nil, err
 	}
