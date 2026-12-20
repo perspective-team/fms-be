@@ -18,6 +18,7 @@ z.config(z.locales.id())
 
 // ---- copy of geofences.schema.ts (dev) ----
 const UNIT_ID_RE = /^[A-Z0-9]{1,10}(?:[ -][A-Z0-9]{1,8}){1,3}$/
+const URGENT_TARGET_UNITS = ['rit', 'volume']
 const GEOFENCE_TYPES = ['loading', 'dumping', 'checkpoint', 'speed_zone', 'restricted', 'facility', 'destination']
 const geofenceIdSchema = z.string().regex(/^GF-[A-Z0-9-]+$/, 'ID geofence tidak valid')
 const lon = z.number().min(116.81).max(116.89)
@@ -53,7 +54,16 @@ const fields = {
   speedLimitKmh: z.number().int().min(5).max(80).nullable(),
   materialCode: z.string().max(20).nullable(),
   loaderUnitId: z.string().regex(UNIT_ID_RE, 'Excavator tidak valid').nullable(),
+  loadMin: z
+    .number()
+    .min(0.5, 'Waktu muat minimal 0,5 menit')
+    .max(30, 'Waktu muat maksimal 30 menit')
+    .nullable(),
   isActive: z.boolean(),
+  urgent: z.boolean(),
+  urgentTarget: z
+    .object({ unit: z.enum(URGENT_TARGET_UNITS), value: z.number().positive().max(1_000_000) })
+    .nullable(),
   geometry: z.union([polygonSchema, multiPolygonSchema]),
   shape: shapeSchema,
 }
@@ -64,14 +74,29 @@ const createGeofenceSchema = z
     speedLimitKmh: fields.speedLimitKmh.default(null),
     materialCode: fields.materialCode.default(null),
     loaderUnitId: fields.loaderUnitId.default(null),
+    loadMin: fields.loadMin.default(null),
     isActive: fields.isActive.default(true),
+    urgent: fields.urgent.default(false),
+    urgentTarget: fields.urgentTarget.default(null),
     shape: fields.shape.default({ kind: 'polygon' }),
     parentId: geofenceIdSchema.nullable().default(null),
   })
   .refine(needsLimit, { message: 'Zona speed wajib punya batas speed', path: ['speedLimitKmh'] })
   .refine((o) => (o.type === 'destination') === (o.parentId !== null), {
-    message: 'Kotak destination wajib punya area kerja',
+    message: 'Kotak antrian wajib punya area kerja',
     path: ['parentId'],
+  })
+  .refine((o) => !o.urgent || o.type === 'dumping', {
+    message: 'Request material cuma untuk processor',
+    path: ['urgent'],
+  })
+  .refine((o) => !o.urgent || o.materialCode !== null, {
+    message: 'Request material wajib punya material',
+    path: ['materialCode'],
+  })
+  .refine((o) => o.urgent || o.urgentTarget === null, {
+    message: 'Target cuma untuk request material',
+    path: ['urgentTarget'],
   })
 const updateGeofenceSchema = z
   .object({
@@ -80,7 +105,10 @@ const updateGeofenceSchema = z
     speedLimitKmh: fields.speedLimitKmh.optional(),
     materialCode: fields.materialCode.optional(),
     loaderUnitId: fields.loaderUnitId.optional(),
+    loadMin: fields.loadMin.optional(),
     isActive: fields.isActive.optional(),
+    urgent: fields.urgent.optional(),
+    urgentTarget: fields.urgentTarget.optional(),
     geometry: fields.geometry.optional(),
     shape: fields.shape.optional(),
     nodeId: z
@@ -89,11 +117,15 @@ const updateGeofenceSchema = z
       .nullable()
       .optional(),
     confirmRouteChange: z.boolean().optional(),
+    moveRoadEnd: z.boolean().optional(),
     expectUpdatedAt: z.iso.datetime({ offset: true }).optional(),
   })
-  .refine((o) => Object.keys(o).some((k) => k !== 'expectUpdatedAt' && k !== 'confirmRouteChange'), {
-    message: 'Tidak ada yang diubah',
-  })
+  .refine(
+    (o) => Object.keys(o).some((k) => !['expectUpdatedAt', 'confirmRouteChange', 'moveRoadEnd'].includes(k)),
+    {
+      message: 'Tidak ada yang diubah',
+    },
+  )
 // ---- end of copy ----
 
 const CUSTOM = new Set([
@@ -102,9 +134,14 @@ const CUSTOM = new Set([
   'Nama minimal 3 huruf',
   'Excavator tidak valid',
   'Zona speed wajib punya batas speed',
-  'Kotak destination wajib punya area kerja',
+  'Kotak antrian wajib punya area kerja',
   'Titik tidak valid',
   'Tidak ada yang diubah',
+  'Waktu muat minimal 0,5 menit',
+  'Waktu muat maksimal 30 menit',
+  'Request material cuma untuk processor',
+  'Request material wajib punya material',
+  'Target cuma untuk request material',
 ])
 
 const schemas = { create: createGeofenceSchema, update: updateGeofenceSchema, id: geofenceIdSchema }
@@ -198,6 +235,29 @@ const createCases = [
   ['lon infinity', { __raw: '{"name":"Area","type":"loading","geometry":{"type":"Polygon","coordinates":[[[1e999,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.62]]]}}' }],
   ['radius infinity', { __raw: '{"name":"Area","type":"loading","shape":{"kind":"circle","center":[116.85,-0.62],"radiusM":1e999},"geometry":{"type":"Polygon","coordinates":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.62]]]}}' }],
   ['unknown key ok', { ...base, foo: 1, nodeId: 'X' }],
+  ['loadMin ok', { ...base, loadMin: 2.5 }], ['loadMin null ok', { ...base, loadMin: null }],
+  ['loadMin 0.4', { ...base, loadMin: 0.4 }], ['loadMin 31', { ...base, loadMin: 31 }], ['loadMin string', { ...base, loadMin: '2' }],
+  ['loadMin 0.5 ok', { ...base, loadMin: 0.5 }], ['loadMin 30 ok', { ...base, loadMin: 30 }],
+  ['loadMin infinity', { __raw: '{"name":"Area","type":"loading","loadMin":1e999,"geometry":{"type":"Polygon","coordinates":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.62]]]}}' }],
+  ['urgent string', { ...base, urgent: 'true' }], ['urgent null', { ...base, urgent: null }],
+  ['urgent on loading', { ...base, urgent: true, materialCode: 'OB' }],
+  ['urgent no material', { ...base, type: 'dumping', urgent: true }],
+  ['urgent ok', { ...base, type: 'dumping', urgent: true, materialCode: 'OB' }],
+  ['urgent target ok', { ...base, type: 'dumping', urgent: true, materialCode: 'OB', urgentTarget: { unit: 'rit', value: 40 } }],
+  ['urgent target volume ok', { ...base, type: 'dumping', urgent: true, materialCode: 'OB', urgentTarget: { unit: 'volume', value: 1200.5, x: 1 } }],
+  ['target without urgent', { ...base, urgentTarget: { unit: 'rit', value: 4 } }],
+  ['target null ok', { ...base, urgentTarget: null }],
+  ['target string', { ...base, urgentTarget: 'x' }], ['target array', { ...base, urgentTarget: [] }],
+  ['target unit bad', { ...base, urgentTarget: { unit: 'ton', value: 4 } }],
+  ['target unit missing', { ...base, urgentTarget: { value: 4 } }],
+  ['target value 0', { ...base, urgentTarget: { unit: 'rit', value: 0 } }],
+  ['target value negative', { ...base, urgentTarget: { unit: 'rit', value: -1 } }],
+  ['target value big', { ...base, urgentTarget: { unit: 'rit', value: 1000001 } }],
+  ['target value string', { ...base, urgentTarget: { unit: 'rit', value: '4' } }],
+  ['target value missing', { ...base, urgentTarget: { unit: 'rit' } }],
+  ['target both bad', { ...base, urgentTarget: { unit: 'x', value: 0 } }],
+  ['urgent type and target', { ...base, urgent: true, urgentTarget: { unit: 'rit', value: 4 } }],
+  ['urgent all refines', { ...base, type: 'speed_zone', urgent: true }],
 ]
 
 const updateCases = [
@@ -234,6 +294,13 @@ const updateCases = [
   ['parent ignored', { parentId: 'GF-LZ-01' }], ['speed infinity', { __raw: '{"speedLimitKmh":1e999}' }],
   ['all ok', { name: 'Abc', type: 'dumping', speedLimitKmh: 20, materialCode: 'OB', loaderUnitId: 'EX 05', isActive: true, geometry: MULTI, shape: { kind: 'polygon' }, nodeId: 'DP_T1', confirmRouteChange: true, expectUpdatedAt: '2026-01-01T00:00:00.000Z' }],
   ['undefined values ok', { __raw: '{"name":"Abc"}' }],
+  ['moveRoadEnd only', { moveRoadEnd: false }], ['moveRoadEnd and expect', { moveRoadEnd: true, expectUpdatedAt: '2026-01-01T00:00:00Z' }],
+  ['moveRoadEnd string', { name: 'Abc', moveRoadEnd: 'no' }], ['moveRoadEnd ok', { geometry: POLY, moveRoadEnd: false }],
+  ['loadMin ok', { loadMin: 3 }], ['loadMin null ok', { loadMin: null }], ['loadMin low', { loadMin: 0.1 }], ['loadMin high', { loadMin: 40 }],
+  ['urgent ok', { urgent: true }], ['urgent off ok', { urgent: false }], ['urgent null', { urgent: null }],
+  ['target ok', { urgentTarget: { unit: 'volume', value: 10 } }], ['target null ok', { urgentTarget: null }],
+  ['target bad', { urgentTarget: { unit: 'rit', value: 0 } }], ['target without urgent ok', { name: 'Abc', urgentTarget: { unit: 'rit', value: 2 } }],
+  ['all new ok', { loadMin: 1, urgent: true, urgentTarget: { unit: 'rit', value: 5 }, moveRoadEnd: true, nodeId: 'DP_T1' }],
 ]
 
 const out = []

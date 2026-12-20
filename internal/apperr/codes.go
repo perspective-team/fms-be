@@ -138,6 +138,18 @@ const (
 	CodeOutOfRegion       Code = "OUT_OF_REGION"      // 400, extra "suggestedEpsg" (number or null) on preview
 )
 
+// Codes from the site editor catch-up (old 1cc71e5, 5621bd9): urgent request material, road node edits.
+const (
+	CodeUrgentType             Code = "URGENT_TYPE"              // 400
+	CodeUrgentMaterial         Code = "URGENT_MATERIAL"          // 400
+	CodeUrgentTarget           Code = "URGENT_TARGET"            // 400
+	CodeDestinationMoveOverlap Code = "DESTINATION_MOVE_OVERLAP" // 400
+	CodeNodeOffRoad            Code = "NODE_OFF_ROAD"            // 400
+	CodeNodeRouteConfirm       Code = "NODE_ROUTE_CONFIRM"       // 409
+	CodeRoadRouteConfirm       Code = "ROAD_ROUTE_CONFIRM"       // 409
+	CodeNodeExists             Code = "NODE_EXISTS"              // 409
+)
+
 // statusOf is the HTTP status of each code. A read-only lookup table.
 var statusOf = map[Code]int{
 	CodeUnauthorized: http.StatusUnauthorized, CodeInvalidCredentials: http.StatusUnauthorized,
@@ -201,6 +213,11 @@ var statusOf = map[Code]int{
 	CodeDiskFull: http.StatusInsufficientStorage, CodeBasemapNotReady: http.StatusConflict,
 	CodeBasemapActive: http.StatusConflict, CodeBasemapProcessing: http.StatusConflict,
 	CodeOutOfRegion: http.StatusBadRequest,
+
+	CodeUrgentType: http.StatusBadRequest, CodeUrgentMaterial: http.StatusBadRequest,
+	CodeUrgentTarget: http.StatusBadRequest, CodeDestinationMoveOverlap: http.StatusBadRequest,
+	CodeNodeOffRoad: http.StatusBadRequest, CodeNodeRouteConfirm: http.StatusConflict,
+	CodeRoadRouteConfirm: http.StatusConflict, CodeNodeExists: http.StatusConflict,
 }
 
 // Status returns the HTTP status for a code. Unknown codes are treated as internal errors.

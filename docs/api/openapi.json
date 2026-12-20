@@ -2875,6 +2875,16 @@
       "EditorNodeProps": {
         "additionalProperties": true,
         "properties": {
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "degree": {
+            "format": "int64",
+            "type": "integer"
+          },
           "id": {
             "type": "string"
           },
@@ -2892,7 +2902,9 @@
           "id",
           "kind",
           "name",
-          "source"
+          "source",
+          "color",
+          "degree"
         ],
         "type": "object"
       },
@@ -4543,6 +4555,10 @@
           "isActive": {
             "type": "boolean"
           },
+          "loadMin": {
+            "format": "double",
+            "type": "number"
+          },
           "loaderUnitId": {
             "type": [
               "string",
@@ -4592,6 +4608,18 @@
           "updatedAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "urgent": {
+            "type": "boolean"
+          },
+          "urgentClosedByTarget": {
+            "type": "boolean"
+          },
+          "urgentProgress": {
+            "$ref": "#/components/schemas/UrgentProgressOut"
+          },
+          "urgentTarget": {
+            "$ref": "#/components/schemas/Target"
           }
         },
         "required": [
@@ -4604,6 +4632,7 @@
           "loaderUnitId",
           "nodeId",
           "nodeManual",
+          "urgent",
           "isActive",
           "source",
           "shape",
@@ -11633,6 +11662,23 @@
         ],
         "type": "object"
       },
+      "Target": {
+        "additionalProperties": true,
+        "properties": {
+          "unit": {
+            "type": "string"
+          },
+          "value": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "unit",
+          "value"
+        ],
+        "type": "object"
+      },
       "TrailDTO": {
         "additionalProperties": true,
         "properties": {
@@ -13193,6 +13239,24 @@
         },
         "required": [
           "data"
+        ],
+        "type": "object"
+      },
+      "UrgentProgressOut": {
+        "additionalProperties": true,
+        "properties": {
+          "rit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "rit",
+          "volume"
         ],
         "type": "object"
       },
@@ -20895,6 +20959,146 @@
         ]
       }
     },
+    "/api/site/road-nodes": {
+      "post": {
+        "description": "JSON body: lon and lat (inside the site box), color (optional way point colour token or null). The point sticks to the nearest active road within 25 m, which is split there (409 NODE_EXISTS near a node or an end of the segment, 400 NODE_OFF_ROAD off the road).",
+        "operationId": "site-road-nodes-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorIDOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Add a way point on a road",
+        "tags": [
+          "roads"
+        ]
+      }
+    },
+    "/api/site/road-nodes/{id}": {
+      "patch": {
+        "description": "JSON body: lon and lat together (a new place), color (way point colour token, null for the default), confirmRouteChange. The segments at the node bend with it and the routes through them are rebuilt; an active fleet route needs confirmRouteChange true (409 NODE_ROUTE_CONFIRM).",
+        "operationId": "site-road-nodes-move",
+        "parameters": [
+          {
+            "description": "Node id: ^[A-Z0-9_-]{1,20}$.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Node id: ^[A-Z0-9_-]{1,20}$.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Move a road node or change its colour",
+        "tags": [
+          "roads"
+        ]
+      }
+    },
     "/api/site/road-points": {
       "get": {
         "operationId": "site-road-points-list",
@@ -21664,7 +21868,7 @@
         ]
       },
       "patch": {
-        "description": "JSON body with at least one of roadName, kind, speedLimitKmh, widthM, twoWay, isActive (same rules as create). Closing a road or making it one way is refused while an active fleet uses it (409 ROAD_IN_FLEET) or when it is the only road to an important node (409 ROAD_CUTS_OFF).",
+        "description": "JSON body with at least one of roadName, kind, speedLimitKmh, widthM, twoWay, isActive (same rules as create), coordinates (2 to 2000 hinges, the ends stay at their nodes), plus confirmRouteChange. Closing a road or making it one way is refused while an active fleet uses it (409 ROAD_IN_FLEET) or when it is the only road to an important node (409 ROAD_CUTS_OFF); new hinges on an active fleet route need confirmRouteChange (409 ROAD_ROUTE_CONFIRM).",
         "operationId": "site-roads-update",
         "parameters": [
           {

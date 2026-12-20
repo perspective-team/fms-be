@@ -11,7 +11,7 @@ import (
 )
 
 const roadGraphNodes = `-- name: RoadGraphNodes :many
-SELECT id, kind, name, elev_rl, source, ST_AsGeoJSON(geom)::jsonb AS geometry FROM road_node ORDER BY id
+SELECT id, kind, name, elev_rl, source, props, ST_AsGeoJSON(geom)::jsonb AS geometry FROM road_node ORDER BY id
 `
 
 type RoadGraphNodesRow struct {
@@ -20,6 +20,7 @@ type RoadGraphNodesRow struct {
 	Name     string
 	ElevRl   *float64
 	Source   string
+	Props    json.RawMessage
 	Geometry json.RawMessage
 }
 
@@ -38,6 +39,7 @@ func (q *Queries) RoadGraphNodes(ctx context.Context) ([]RoadGraphNodesRow, erro
 			&i.Name,
 			&i.ElevRl,
 			&i.Source,
+			&i.Props,
 			&i.Geometry,
 		); err != nil {
 			return nil, err

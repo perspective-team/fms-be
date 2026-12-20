@@ -12,7 +12,75 @@ FROM geofence ORDER BY id;
 
 -- name: GeofenceEditorForUpdate :one
 -- findForUpdate: the row to change or delete, locked until the transaction ends.
-SELECT id, type, props, loader_unit_id, is_active, parent_id, node_id, updated_at FROM geofence WHERE id = $1 FOR UPDATE;
+SELECT id, type, name, props, material_code, loader_unit_id, is_active, parent_id, node_id, updated_at,
+       ST_X(ST_Centroid(geom))::float8 AS centroid_lon, ST_Y(ST_Centroid(geom))::float8 AS centroid_lat
+FROM geofence WHERE id = $1 FOR UPDATE;
+
+-- name: GeofenceEditorRoadThroughArea :one
+-- roadThroughArea: the active segment through the work area nearest its centroid, and where on it (m from from_node)
+-- the point nearest the centroid lies. Used to place a loading/dump point in the middle of a road.
+SELECT s.id AS edge_id,
+       (ST_LineLocatePoint(s.geom, ST_Centroid(g.geom)) * ST_Length(s.geom::geography))::float8 AS at_m,
+       ST_Length(s.geom::geography)::float8 AS length_m
+FROM geofence g JOIN road_segment s ON s.is_active AND ST_Intersects(s.geom, g.geom)
+WHERE g.id = sqlc.arg(id)::text
+ORDER BY ST_Distance(s.geom::geography, ST_Centroid(g.geom)::geography), s.id
+LIMIT 1;
+
+-- name: GeofenceEditorCentroidOf :one
+SELECT ST_X(ST_Centroid(geom))::float8 AS lon, ST_Y(ST_Centroid(geom))::float8 AS lat FROM geofence WHERE id = $1;
+
+-- name: GeofenceEditorMovableStopNode :one
+-- movableStopNode: the stop point of a work area that may move with it: a loading/dump point or a dead end (one
+-- segment), still inside or <= max_m from the area (called before the area changes), and not the stop point of another
+-- active work area. A junction on the main road stays.
+SELECT ST_X(n.geom)::float8 AS lon, ST_Y(n.geom)::float8 AS lat
+FROM road_node n
+WHERE n.id = sqlc.arg(node_id)::text
+  AND EXISTS (SELECT 1 FROM geofence g WHERE g.id = sqlc.arg(geofence_id)::text
+                AND ST_DWithin(n.geom::geography, g.geom::geography, sqlc.arg(max_m)::float8))
+  AND (n.kind IN ('dump_point', 'loading_point')
+       OR (SELECT count(*) FROM road_segment s WHERE s.from_node = n.id OR s.to_node = n.id) <= 1)
+  AND NOT EXISTS (SELECT 1 FROM geofence o
+                  WHERE o.node_id = n.id AND o.id <> sqlc.arg(geofence_id)::text AND o.is_active
+                    AND o.type IN ('loading', 'dumping'));
+
+-- name: GeofenceEditorMoveDestination :one
+-- moveDestination: the destination box moves as far as the centroid of its work area moved (from_lon/from_lat: before
+-- the update), then is cut by the new shape (when something is left). Returns the name of another active work area the
+-- moved box covers (> 1 m2), '' when safe (the old NULL; coalesce only so sqlc can type it, a name is never empty).
+WITH moved AS (
+  UPDATE geofence d SET
+    geom = ST_Multi(ST_CollectionExtract(ST_Difference(ST_Translate(d.geom, ST_X(ST_Centroid(w.geom)) - sqlc.arg(from_lon)::float8, ST_Y(ST_Centroid(w.geom)) - sqlc.arg(from_lat)::float8), w.geom), 3)),
+    updated_at = now()
+  FROM geofence w
+  WHERE w.id = sqlc.arg(parent_id)::text AND d.parent_id = w.id AND d.type = 'destination'
+    AND NOT ST_IsEmpty(ST_CollectionExtract(ST_Difference(ST_Translate(d.geom, ST_X(ST_Centroid(w.geom)) - sqlc.arg(from_lon)::float8, ST_Y(ST_Centroid(w.geom)) - sqlc.arg(from_lat)::float8), w.geom), 3))
+  RETURNING d.geom, d.is_active
+)
+SELECT coalesce((SELECT o.name FROM geofence o, moved m
+        WHERE m.is_active AND o.type IN ('loading', 'dumping') AND o.is_active AND o.id <> sqlc.arg(parent_id)::text
+          AND ST_Intersects(o.geom, m.geom) AND ST_Area(ST_Intersection(o.geom, m.geom)::geography) > 1
+        ORDER BY o.name LIMIT 1), '')::text AS hit;
+
+-- name: GeofenceEditorReactivateDestination :one
+-- reactivateDestination: request material switched off, the old box is active again with its own shape, unless it
+-- covers another active work area. found false: the area never had a box.
+WITH d AS (SELECT id, geom FROM geofence WHERE type = 'destination' AND parent_id = sqlc.arg(parent_id)::text),
+hit AS (
+  SELECT 1 FROM geofence o, d
+  WHERE o.type IN ('loading', 'dumping') AND o.is_active AND o.id <> sqlc.arg(parent_id)::text
+    AND ST_Intersects(o.geom, d.geom) AND ST_Area(ST_Intersection(o.geom, d.geom)::geography) > 1
+),
+up AS (
+  UPDATE geofence g SET is_active = true, updated_at = now() FROM d
+  WHERE g.id = d.id AND NOT EXISTS (SELECT 1 FROM hit) RETURNING g.id
+)
+SELECT EXISTS (SELECT 1 FROM d) AS found, EXISTS (SELECT 1 FROM hit) AS hit, EXISTS (SELECT 1 FROM up) AS done;
+
+-- name: GeofenceEditorActiveFleetIDsAtFront :many
+-- activeFleetIdsAtFront: active fleets locked to this front (Setting fleet).
+SELECT id FROM fleet WHERE is_active AND load_geofence_id = sqlc.arg(geofence_id)::text ORDER BY id;
 
 -- name: GeofenceEditorPinNode :execrows
 -- pinNode: the admin's stop point is stored (and marked props.nodeManual) when the node exists and lies inside the area
@@ -46,13 +114,6 @@ SELECT (CASE WHEN ST_IsEmpty(g) THEN NULL ELSE ST_AsGeoJSON(g, 7)::jsonb END)::j
                WHERE o.type IN ('loading', 'dumping') AND o.is_active AND o.id <> sqlc.arg(parent_id)::text
                  AND ST_Intersects(o.geom, c.g) AND ST_Area(ST_Intersection(o.geom, c.g)::geography) > 1) AS overlaps
 FROM c;
-
--- name: GeofenceEditorReclipDestination :exec
--- reclipDestination: the work area changed shape, its destination box is cut again (when something is left).
-UPDATE geofence d SET geom = ST_Multi(ST_CollectionExtract(ST_Difference(d.geom, w.geom), 3)), updated_at = now()
-FROM geofence w
-WHERE w.id = $1 AND d.parent_id = w.id AND d.type = 'destination'
-  AND NOT ST_IsEmpty(ST_CollectionExtract(ST_Difference(d.geom, w.geom), 3));
 
 -- name: GeofenceEditorDeactivateDestination :exec
 -- deactivateDestination: the work area became another type, its destination box is switched off (not deleted).

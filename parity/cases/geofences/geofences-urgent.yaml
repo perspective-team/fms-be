@@ -1,0 +1,22 @@
+# Request material, load time and moveRoadEnd (1cc71e5, 5621bd9): the new zod issues, then the service refusals
+# (URGENT_TYPE on a front, also in English, and URGENT_TARGET without urgent). Nothing is written.
+name: geofences-urgent
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Muat uji, type: loading, loadMin: 0.2, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - method: POST
+    path: /api/site/geofences
+    body: { name: Buang uji, type: dumping, urgent: true, urgentTarget: { unit: kg, value: 3 }, geometry: { type: Polygon, coordinates: [[[116.812, -0.648], [116.8125, -0.648], [116.8125, -0.6475], [116.812, -0.648]]] } }
+    expect_status: 400
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { loadMin: 31 }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { urgentTarget: { unit: rit, value: 0 } }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { urgent: "ya" }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { name: Baru, moveRoadEnd: "ya" }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { urgent: true }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-DZ-T1, body: { urgentTarget: { unit: rit, value: 3 } }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/geofences/GF-LZ-01, body: { urgent: true, urgentTarget: { unit: rit, value: 3 } }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+  - { method: GET, path: /api/site/geofences, expect_status: 200 }
+tables: [geofence, audit_log]

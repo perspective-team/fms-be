@@ -19,7 +19,9 @@ z.config(z.locales.id())
 const ROAD_KINDS = ['haul', 'rim', 'ramp', 'dump_ramp', 'access']
 const CODE_MSG = 'Kode road 2 sampai 16 huruf/angka/strip, mis. JC-01'
 const EMPTY_MSG = 'Tidak ada yang diubah'
-const CUSTOM = new Set([CODE_MSG, EMPTY_MSG, 'ID ruas tidak valid', 'ID STA tidak valid'])
+const CUSTOM = new Set([CODE_MSG, EMPTY_MSG, 'ID ruas tidak valid', 'ID STA tidak valid', 'Isi lon dan lat sekaligus'])
+// messages the old catalogue (en.ts) has no English for: the English answer keeps the Indonesian text
+const UNTRANSLATED = new Set(['ID simpul tidak valid'])
 
 const lon = z.number().min(116.81).max(116.89)
 const lat = z.number().min(-0.65).max(-0.59)
@@ -49,11 +51,32 @@ const updateRoadSchema = z
     widthM: z.number().int().min(4).max(60),
     twoWay: z.boolean(),
     isActive: z.boolean(),
+    coordinates: z
+      .array(z.tuple([lon, lat]))
+      .min(2)
+      .max(2000),
+    confirmRouteChange: z.boolean(),
   })
   .partial()
-  .refine((p) => Object.keys(p).length > 0, EMPTY_MSG)
+  .refine((p) => Object.keys(p).some((k) => k !== 'confirmRouteChange'), EMPTY_MSG)
 
 const roadIdSchema = z.string().regex(/^E[\w-]{1,10}$/, 'ID ruas tidak valid')
+const nodeIdSchema = z.string().regex(/^[A-Z0-9_-]{1,20}$/, 'ID simpul tidak valid')
+const WAYPOINT_COLORS = ['gf-waypoint', 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'chart-6']
+const moveNodeSchema = z
+  .object({
+    lon: lon.optional(),
+    lat: lat.optional(),
+    color: z.enum(WAYPOINT_COLORS).nullable().optional(),
+    confirmRouteChange: z.boolean().optional(),
+  })
+  .refine((p) => (p.lon === undefined) === (p.lat === undefined), 'Isi lon dan lat sekaligus')
+  .refine((p) => p.lon !== undefined || p.color !== undefined, EMPTY_MSG)
+const createNodeSchema = z.object({
+  lon,
+  lat,
+  color: z.enum(WAYPOINT_COLORS).nullable().optional(),
+})
 
 const label = z.string().trim().min(1).max(30)
 const createStaSchema = z.object({
@@ -71,6 +94,9 @@ const schemas = {
   'road-create': createRoadSchema,
   'road-update': updateRoadSchema,
   'road-id': roadIdSchema,
+  'node-id': nodeIdSchema,
+  'node-move': moveNodeSchema,
+  'node-create': createNodeSchema,
   'sta-create': createStaSchema,
   'sta-update': updateStaSchema,
   'sta-id': staIdSchema,
@@ -80,7 +106,7 @@ function render(err) {
   const first = err.issues[0]
   const where = first.path.length ? ` (${first.path.join('.')})` : ''
   const id = first.message
-  const en = CUSTOM.has(first.message) ? 'CUSTOM' : z.locales.en().localeError(first)
+  const en = CUSTOM.has(first.message) ? 'CUSTOM' : UNTRANSLATED.has(first.message) ? first.message : z.locales.en().localeError(first)
   return { where, id, en }
 }
 
@@ -144,6 +170,27 @@ const sets = [
     ['all ok', { roadName: 'A', kind: 'ramp', speedLimitKmh: 10, widthM: 8, twoWay: true, isActive: true }],
     ['speed infinity', { __raw: '{"speedLimitKmh":1e999}' }], ['duplicate key', { __raw: '{"roadName":"a","roadName":"b"}' }],
     ['two bad', { roadName: '', kind: 'x' }], ['bad then empty', { kind: 'x', foo: 1 }], ['code ignored', { roadCode: 'ZZ' }],
+    ['confirm only', { confirmRouteChange: true }], ['confirm string', { roadName: 'A', confirmRouteChange: 'y' }],
+    ['coords ok', { coordinates: [A, B], confirmRouteChange: true }], ['coords one', { coordinates: [A] }],
+    ['coords 2000 ok', { coordinates: rep(2000, A) }], ['coords 2001', { coordinates: rep(2001, A) }],
+    ['coords null', { coordinates: null }], ['coords point bad', { coordinates: [A, [116.8, -0.62]] }],
+    ['coords point short', { coordinates: [A, [116.85]] }], ['coords then name', { coordinates: [A, B], roadName: 'X' }],
+  ]],
+  ['node-move', {}, [
+    ['empty', {}], ['null', null], ['array', []], ['confirm only', { confirmRouteChange: true }],
+    ['move ok', { lon: 116.85, lat: -0.62 }], ['move confirm ok', { lon: 116.85, lat: -0.62, confirmRouteChange: true }],
+    ['lon only', { lon: 116.85 }], ['lat only', { lat: -0.62 }], ['lon only with color', { lon: 116.85, color: 'chart-1' }],
+    ['color only ok', { color: 'chart-2' }], ['color null ok', { color: null }], ['color bad', { color: 'red' }], ['color number', { color: 1 }],
+    ['lon low', { lon: 116.8, lat: -0.62 }], ['lat high', { lon: 116.85, lat: -0.5 }], ['lon null', { lon: null, lat: -0.62 }],
+    ['lon string', { lon: '116.85', lat: -0.62 }], ['confirm string', { color: 'chart-1', confirmRouteChange: 1 }],
+    ['all ok', { lon: 116.85, lat: -0.62, color: 'gf-waypoint', confirmRouteChange: false }],
+    ['lon infinity', { __raw: '{"lon":1e999,"lat":-0.62}' }], ['unknown only', { x: 1 }],
+  ]],
+  ['node-create', {}, [
+    ['empty', {}], ['null', null], ['ok', { lon: 116.85, lat: -0.62 }], ['color ok', { lon: 116.85, lat: -0.62, color: 'chart-6' }],
+    ['color null ok', { lon: 116.85, lat: -0.62, color: null }], ['color bad', { lon: 116.85, lat: -0.62, color: 'x' }],
+    ['lon missing', { lat: -0.62 }], ['lat missing', { lon: 116.85 }], ['lon low', { lon: 116.8, lat: -0.62 }],
+    ['lat null', { lon: 116.85, lat: null }], ['confirm ignored ok', { lon: 116.85, lat: -0.62, confirmRouteChange: 'x' }],
   ]],
   ['sta-create', {}, [
     ['empty', {}], ['null', null], ['array', []], ['lon missing', { lat: -0.62 }], ['lat missing', { lon: 116.85 }],
@@ -179,6 +226,12 @@ for (const [schema, , list] of sets) {
 for (const raw of ['E01', 'E-001', 'E', 'E1', 'E12', 'E_1', 'e01', 'E01234567890', 'E0123456789', 'E1-2', 'E 1', 'N-001', '', 'E01\n', 'Eé']) {
   const r = roadIdSchema.safeParse(raw)
   const head = { label: `road-id ${JSON.stringify(raw)}`, schema: 'road-id', body: raw }
+  if (r.success) out.push({ ...head, ok: true, audit: r.data })
+  else out.push({ ...head, ok: false, ...render(r.error) })
+}
+for (const raw of ['N-001', 'DP_T1', 'J3', 'A', 'n-001', 'N 001', '', 'A'.repeat(20), 'A'.repeat(21), 'N.1', 'N-001\n']) {
+  const r = nodeIdSchema.safeParse(raw)
+  const head = { label: `node-id ${JSON.stringify(raw)}`, schema: 'node-id', body: raw }
   if (r.success) out.push({ ...head, ok: true, audit: r.data })
   else out.push({ ...head, ok: false, ...render(r.error) })
 }

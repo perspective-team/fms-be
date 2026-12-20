@@ -13,6 +13,7 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/mining"
 )
 
 const noStore = "no-store"
@@ -22,19 +23,40 @@ const noStore = "no-store"
 
 // GeofenceEditorProps is the `properties` of a feature of the editor list.
 type GeofenceEditorProps struct {
-	ID            string      `json:"id"`
-	Name          string      `json:"name"`
-	Type          string      `json:"type"`
-	ParentID      *string     `json:"parentId"`
-	SpeedLimitKmh *int16      `json:"speedLimitKmh"`
-	MaterialCode  *string     `json:"materialCode"`
-	LoaderUnitID  *string     `json:"loaderUnitId"`
-	NodeID        *string     `json:"nodeId"`
-	NodeManual    bool        `json:"nodeManual"`
-	IsActive      bool        `json:"isActive"`
-	Source        string      `json:"source"`
-	Shape         any         `json:"shape"` // a json.RawMessage: props.shape as stored (compacted), or {"kind":"polygon"}
-	UpdatedAt     jsjson.Time `json:"updatedAt"`
+	ID            string  `json:"id"`
+	Name          string  `json:"name"`
+	Type          string  `json:"type"`
+	ParentID      *string `json:"parentId"`
+	SpeedLimitKmh *int16  `json:"speedLimitKmh"`
+	MaterialCode  *string `json:"materialCode"`
+	LoaderUnitID  *string `json:"loaderUnitId"`
+	// LoadMin is only on a front: props.load_min when it is a number, else null.
+	LoadMin    **jsjson.Num `json:"loadMin,omitempty"`
+	NodeID     *string      `json:"nodeId"`
+	NodeManual bool         `json:"nodeManual"`
+	Urgent     bool         `json:"urgent"`
+	// The three urgent fields are only on a request material.
+	UrgentTarget         **Target           `json:"urgentTarget,omitempty"`
+	UrgentProgress       *urgentProgressOut `json:"urgentProgress,omitempty"`
+	UrgentClosedByTarget *bool              `json:"urgentClosedByTarget,omitempty"`
+	IsActive             bool               `json:"isActive"`
+	Source               string             `json:"source"`
+	Shape                any                `json:"shape"` // a json.RawMessage: props.shape as stored (compacted), or {"kind":"polygon"}
+	UpdatedAt            jsjson.Time        `json:"updatedAt"`
+}
+
+// urgentProgressOut is mining.UrgentProgress with the volume as a JS number.
+type urgentProgressOut struct {
+	Rit    int64      `json:"rit"`
+	Volume jsjson.Num `json:"volume"`
+}
+
+// targetOut is a stored target as the list sends it (nil when broken).
+func targetOut(t *mining.UrgentTarget) *Target {
+	if t == nil {
+		return nil
+	}
+	return &Target{Unit: t.Unit, Value: jsjson.Num(t.Value)}
 }
 
 // GeofenceEditorFeature is one geofence of the editor list.
@@ -124,7 +146,7 @@ func NewEditorHandler(svc *EditorService) *EditorHandler { return &EditorHandler
 
 // List is GET /api/site/geofences: any logged-in user (requireAccess() without a key).
 func (h *EditorHandler) List(ctx context.Context, _ *struct{}) (*GeofenceEditorListOutput, error) {
-	rows, err := h.svc.List(ctx)
+	rows, progress, err := h.svc.List(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -144,15 +166,21 @@ func (h *EditorHandler) List(ctx context.Context, _ *struct{}) (*GeofenceEditorL
 		if len(sh) == 0 || string(sh) == jsonNull { // `props.shape ?? { kind: 'polygon' }`
 			sh = json.RawMessage(`{"kind":"polygon"}`)
 		}
-		out.Body.Data.Features[i] = GeofenceEditorFeature{
-			Type: "Feature", ID: r.ID, Geometry: g,
-			Properties: GeofenceEditorProps{
-				ID: r.ID, Name: r.Name, Type: r.Type, ParentID: r.ParentID, SpeedLimitKmh: r.SpeedLimitKmh,
-				MaterialCode: r.MaterialCode, LoaderUnitID: r.LoaderUnitID, NodeID: r.NodeID,
-				NodeManual: string(props[nodeManualKey]) == "true", IsActive: r.IsActive, Source: source, Shape: sh,
-				UpdatedAt: jsjson.Time(r.UpdatedAt),
-			},
+		p := GeofenceEditorProps{
+			ID: r.ID, Name: r.Name, Type: r.Type, ParentID: r.ParentID, SpeedLimitKmh: r.SpeedLimitKmh,
+			MaterialCode: r.MaterialCode, LoaderUnitID: r.LoaderUnitID, NodeID: r.NodeID,
+			NodeManual: string(props[nodeManualKey]) == jsonTrue, Urgent: isUrgent(props), IsActive: r.IsActive,
+			Source: source, Shape: sh, UpdatedAt: jsjson.Time(r.UpdatedAt),
 		}
+		if r.Type == typeLoading {
+			p.LoadMin = new(loadMinOf(props))
+		}
+		if p.Urgent {
+			done := urgentProgressOut{Rit: progress[r.ID].Rit, Volume: jsjson.Num(progress[r.ID].Volume)}
+			closed := string(props[keyClosedBy]) == `"target"`
+			p.UrgentTarget, p.UrgentProgress, p.UrgentClosedByTarget = new(targetOut(mining.ParseUrgentTarget(props[keyPropTarget]))), &done, &closed
+		}
+		out.Body.Data.Features[i] = GeofenceEditorFeature{Type: "Feature", ID: r.ID, Geometry: g, Properties: p}
 	}
 	return out, nil
 }

@@ -11,6 +11,31 @@ import (
 	"time"
 )
 
+const geofenceEditorActiveFleetIDsAtFront = `-- name: GeofenceEditorActiveFleetIDsAtFront :many
+SELECT id FROM fleet WHERE is_active AND load_geofence_id = $1::text ORDER BY id
+`
+
+// activeFleetIdsAtFront: active fleets locked to this front (Setting fleet).
+func (q *Queries) GeofenceEditorActiveFleetIDsAtFront(ctx context.Context, geofenceID string) ([]string, error) {
+	rows, err := q.db.Query(ctx, geofenceEditorActiveFleetIDsAtFront, geofenceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const geofenceEditorActiveFleetUsing = `-- name: GeofenceEditorActiveFleetUsing :one
 SELECT name FROM fleet WHERE is_active AND (load_geofence_id = $1::text OR dump_geofence_id = $1::text)
 ORDER BY id LIMIT 1
@@ -74,6 +99,22 @@ func (q *Queries) GeofenceEditorBestNode(ctx context.Context, arg GeofenceEditor
 	return id, err
 }
 
+const geofenceEditorCentroidOf = `-- name: GeofenceEditorCentroidOf :one
+SELECT ST_X(ST_Centroid(geom))::float8 AS lon, ST_Y(ST_Centroid(geom))::float8 AS lat FROM geofence WHERE id = $1
+`
+
+type GeofenceEditorCentroidOfRow struct {
+	Lon float64
+	Lat float64
+}
+
+func (q *Queries) GeofenceEditorCentroidOf(ctx context.Context, id string) (GeofenceEditorCentroidOfRow, error) {
+	row := q.db.QueryRow(ctx, geofenceEditorCentroidOf, id)
+	var i GeofenceEditorCentroidOfRow
+	err := row.Scan(&i.Lon, &i.Lat)
+	return i, err
+}
+
 const geofenceEditorDeactivateDestination = `-- name: GeofenceEditorDeactivateDestination :exec
 UPDATE geofence SET is_active = false, updated_at = now()
 WHERE type = 'destination' AND parent_id = $1::text RETURNING id
@@ -129,18 +170,24 @@ func (q *Queries) GeofenceEditorFitDestination(ctx context.Context, arg Geofence
 }
 
 const geofenceEditorForUpdate = `-- name: GeofenceEditorForUpdate :one
-SELECT id, type, props, loader_unit_id, is_active, parent_id, node_id, updated_at FROM geofence WHERE id = $1 FOR UPDATE
+SELECT id, type, name, props, material_code, loader_unit_id, is_active, parent_id, node_id, updated_at,
+       ST_X(ST_Centroid(geom))::float8 AS centroid_lon, ST_Y(ST_Centroid(geom))::float8 AS centroid_lat
+FROM geofence WHERE id = $1 FOR UPDATE
 `
 
 type GeofenceEditorForUpdateRow struct {
 	ID           string
 	Type         string
+	Name         string
 	Props        json.RawMessage
+	MaterialCode *string
 	LoaderUnitID *string
 	IsActive     bool
 	ParentID     *string
 	NodeID       *string
 	UpdatedAt    time.Time
+	CentroidLon  float64
+	CentroidLat  float64
 }
 
 // findForUpdate: the row to change or delete, locked until the transaction ends.
@@ -150,12 +197,16 @@ func (q *Queries) GeofenceEditorForUpdate(ctx context.Context, id string) (Geofe
 	err := row.Scan(
 		&i.ID,
 		&i.Type,
+		&i.Name,
 		&i.Props,
+		&i.MaterialCode,
 		&i.LoaderUnitID,
 		&i.IsActive,
 		&i.ParentID,
 		&i.NodeID,
 		&i.UpdatedAt,
+		&i.CentroidLon,
+		&i.CentroidLat,
 	)
 	return i, err
 }
@@ -321,6 +372,72 @@ func (q *Queries) GeofenceEditorMaterialExists(ctx context.Context, code string)
 	return found, err
 }
 
+const geofenceEditorMovableStopNode = `-- name: GeofenceEditorMovableStopNode :one
+SELECT ST_X(n.geom)::float8 AS lon, ST_Y(n.geom)::float8 AS lat
+FROM road_node n
+WHERE n.id = $1::text
+  AND EXISTS (SELECT 1 FROM geofence g WHERE g.id = $2::text
+                AND ST_DWithin(n.geom::geography, g.geom::geography, $3::float8))
+  AND (n.kind IN ('dump_point', 'loading_point')
+       OR (SELECT count(*) FROM road_segment s WHERE s.from_node = n.id OR s.to_node = n.id) <= 1)
+  AND NOT EXISTS (SELECT 1 FROM geofence o
+                  WHERE o.node_id = n.id AND o.id <> $2::text AND o.is_active
+                    AND o.type IN ('loading', 'dumping'))
+`
+
+type GeofenceEditorMovableStopNodeParams struct {
+	NodeID     string
+	GeofenceID string
+	MaxM       float64
+}
+
+type GeofenceEditorMovableStopNodeRow struct {
+	Lon float64
+	Lat float64
+}
+
+// movableStopNode: the stop point of a work area that may move with it: a loading/dump point or a dead end (one
+// segment), still inside or <= max_m from the area (called before the area changes), and not the stop point of another
+// active work area. A junction on the main road stays.
+func (q *Queries) GeofenceEditorMovableStopNode(ctx context.Context, arg GeofenceEditorMovableStopNodeParams) (GeofenceEditorMovableStopNodeRow, error) {
+	row := q.db.QueryRow(ctx, geofenceEditorMovableStopNode, arg.NodeID, arg.GeofenceID, arg.MaxM)
+	var i GeofenceEditorMovableStopNodeRow
+	err := row.Scan(&i.Lon, &i.Lat)
+	return i, err
+}
+
+const geofenceEditorMoveDestination = `-- name: GeofenceEditorMoveDestination :one
+WITH moved AS (
+  UPDATE geofence d SET
+    geom = ST_Multi(ST_CollectionExtract(ST_Difference(ST_Translate(d.geom, ST_X(ST_Centroid(w.geom)) - $2::float8, ST_Y(ST_Centroid(w.geom)) - $3::float8), w.geom), 3)),
+    updated_at = now()
+  FROM geofence w
+  WHERE w.id = $1::text AND d.parent_id = w.id AND d.type = 'destination'
+    AND NOT ST_IsEmpty(ST_CollectionExtract(ST_Difference(ST_Translate(d.geom, ST_X(ST_Centroid(w.geom)) - $2::float8, ST_Y(ST_Centroid(w.geom)) - $3::float8), w.geom), 3))
+  RETURNING d.geom, d.is_active
+)
+SELECT coalesce((SELECT o.name FROM geofence o, moved m
+        WHERE m.is_active AND o.type IN ('loading', 'dumping') AND o.is_active AND o.id <> $1::text
+          AND ST_Intersects(o.geom, m.geom) AND ST_Area(ST_Intersection(o.geom, m.geom)::geography) > 1
+        ORDER BY o.name LIMIT 1), '')::text AS hit
+`
+
+type GeofenceEditorMoveDestinationParams struct {
+	ParentID string
+	FromLon  float64
+	FromLat  float64
+}
+
+// moveDestination: the destination box moves as far as the centroid of its work area moved (from_lon/from_lat: before
+// the update), then is cut by the new shape (when something is left). Returns the name of another active work area the
+// moved box covers (> 1 m2), ” when safe (the old NULL; coalesce only so sqlc can type it, a name is never empty).
+func (q *Queries) GeofenceEditorMoveDestination(ctx context.Context, arg GeofenceEditorMoveDestinationParams) (string, error) {
+	row := q.db.QueryRow(ctx, geofenceEditorMoveDestination, arg.ParentID, arg.FromLon, arg.FromLat)
+	var hit string
+	err := row.Scan(&hit)
+	return hit, err
+}
+
 const geofenceEditorNextNumber = `-- name: GeofenceEditorNextNumber :one
 SELECT (coalesce(max(substring(id FROM $1::text)::int), 0) + 1)::int AS n
 FROM geofence WHERE id ~ $2::text
@@ -380,17 +497,58 @@ func (q *Queries) GeofenceEditorPinNode(ctx context.Context, arg GeofenceEditorP
 	return result.RowsAffected(), nil
 }
 
-const geofenceEditorReclipDestination = `-- name: GeofenceEditorReclipDestination :exec
-UPDATE geofence d SET geom = ST_Multi(ST_CollectionExtract(ST_Difference(d.geom, w.geom), 3)), updated_at = now()
-FROM geofence w
-WHERE w.id = $1 AND d.parent_id = w.id AND d.type = 'destination'
-  AND NOT ST_IsEmpty(ST_CollectionExtract(ST_Difference(d.geom, w.geom), 3))
+const geofenceEditorReactivateDestination = `-- name: GeofenceEditorReactivateDestination :one
+WITH d AS (SELECT id, geom FROM geofence WHERE type = 'destination' AND parent_id = $1::text),
+hit AS (
+  SELECT 1 FROM geofence o, d
+  WHERE o.type IN ('loading', 'dumping') AND o.is_active AND o.id <> $1::text
+    AND ST_Intersects(o.geom, d.geom) AND ST_Area(ST_Intersection(o.geom, d.geom)::geography) > 1
+),
+up AS (
+  UPDATE geofence g SET is_active = true, updated_at = now() FROM d
+  WHERE g.id = d.id AND NOT EXISTS (SELECT 1 FROM hit) RETURNING g.id
+)
+SELECT EXISTS (SELECT 1 FROM d) AS found, EXISTS (SELECT 1 FROM hit) AS hit, EXISTS (SELECT 1 FROM up) AS done
 `
 
-// reclipDestination: the work area changed shape, its destination box is cut again (when something is left).
-func (q *Queries) GeofenceEditorReclipDestination(ctx context.Context, id string) error {
-	_, err := q.db.Exec(ctx, geofenceEditorReclipDestination, id)
-	return err
+type GeofenceEditorReactivateDestinationRow struct {
+	Found bool
+	Hit   bool
+	Done  bool
+}
+
+// reactivateDestination: request material switched off, the old box is active again with its own shape, unless it
+// covers another active work area. found false: the area never had a box.
+func (q *Queries) GeofenceEditorReactivateDestination(ctx context.Context, parentID string) (GeofenceEditorReactivateDestinationRow, error) {
+	row := q.db.QueryRow(ctx, geofenceEditorReactivateDestination, parentID)
+	var i GeofenceEditorReactivateDestinationRow
+	err := row.Scan(&i.Found, &i.Hit, &i.Done)
+	return i, err
+}
+
+const geofenceEditorRoadThroughArea = `-- name: GeofenceEditorRoadThroughArea :one
+SELECT s.id AS edge_id,
+       (ST_LineLocatePoint(s.geom, ST_Centroid(g.geom)) * ST_Length(s.geom::geography))::float8 AS at_m,
+       ST_Length(s.geom::geography)::float8 AS length_m
+FROM geofence g JOIN road_segment s ON s.is_active AND ST_Intersects(s.geom, g.geom)
+WHERE g.id = $1::text
+ORDER BY ST_Distance(s.geom::geography, ST_Centroid(g.geom)::geography), s.id
+LIMIT 1
+`
+
+type GeofenceEditorRoadThroughAreaRow struct {
+	EdgeID  string
+	AtM     float64
+	LengthM float64
+}
+
+// roadThroughArea: the active segment through the work area nearest its centroid, and where on it (m from from_node)
+// the point nearest the centroid lies. Used to place a loading/dump point in the middle of a road.
+func (q *Queries) GeofenceEditorRoadThroughArea(ctx context.Context, id string) (GeofenceEditorRoadThroughAreaRow, error) {
+	row := q.db.QueryRow(ctx, geofenceEditorRoadThroughArea, id)
+	var i GeofenceEditorRoadThroughAreaRow
+	err := row.Scan(&i.EdgeID, &i.AtM, &i.LengthM)
+	return i, err
 }
 
 const geofenceEditorSetNode = `-- name: GeofenceEditorSetNode :exec

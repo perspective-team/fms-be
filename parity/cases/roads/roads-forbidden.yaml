@@ -13,4 +13,6 @@ steps:
   - { method: PATCH, path: /api/site/road-points/STA-0001, body: {}, expect_status: 403 }
   - { method: PATCH, path: /api/site/road-points/a_b, body: {}, expect_status: 403 }
   - { method: DELETE, path: /api/site/road-points/a_b, expect_status: 403 }
+  - { method: POST, path: /api/site/road-nodes, body: {}, expect_status: 403 }
+  - { method: PATCH, path: /api/site/road-nodes/a_b, body: {}, expect_status: 403 }
 tables: [road_segment, road_node, road_point, audit_log]

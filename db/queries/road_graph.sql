@@ -5,7 +5,7 @@ SELECT id, road_code, road_name, from_node, to_node, kind, length_m, speed_limit
 FROM road_segment ORDER BY id;
 
 -- name: RoadGraphNodes :many
-SELECT id, kind, name, elev_rl, source, ST_AsGeoJSON(geom)::jsonb AS geometry FROM road_node ORDER BY id;
+SELECT id, kind, name, elev_rl, source, props, ST_AsGeoJSON(geom)::jsonb AS geometry FROM road_node ORDER BY id;
 
 -- name: RoadNetworkKey :one
 SELECT concat_ws('|', s.n, s.t, n.n, n.t)::text AS k

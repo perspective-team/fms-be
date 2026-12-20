@@ -26,20 +26,24 @@ func (q *Queries) RoadEditorActiveFleetUsing(ctx context.Context, refs json.RawM
 
 const roadEditorAudit = `-- name: RoadEditorAudit :exec
 INSERT INTO audit_log (actor, action, entity, entity_id, data)
-VALUES ($1::text, $2::text, 'road_segment', $3::text, $4::jsonb)
+VALUES ($1::text, $2::text, $3::text, $4::text,
+        $5::jsonb)
 `
 
 type RoadEditorAuditParams struct {
 	Actor    *string
 	Action   string
+	Entity   string
 	EntityID string
 	Data     json.RawMessage
 }
 
+// entity is road_segment, or road_node for the way point changes.
 func (q *Queries) RoadEditorAudit(ctx context.Context, arg RoadEditorAuditParams) error {
 	_, err := q.db.Exec(ctx, roadEditorAudit,
 		arg.Actor,
 		arg.Action,
+		arg.Entity,
 		arg.EntityID,
 		arg.Data,
 	)
@@ -380,6 +384,29 @@ func (q *Queries) RoadEditorLockIDs(ctx context.Context) error {
 	return err
 }
 
+const roadEditorMoveNodeGeom = `-- name: RoadEditorMoveNodeGeom :exec
+UPDATE road_node SET geom = ST_SetSRID(ST_MakePoint($1::float8, $2::float8), 4326),
+                     props = $3::jsonb, updated_at = now()
+WHERE id = $4::text
+`
+
+type RoadEditorMoveNodeGeomParams struct {
+	Lon   float64
+	Lat   float64
+	Props json.RawMessage
+	ID    string
+}
+
+func (q *Queries) RoadEditorMoveNodeGeom(ctx context.Context, arg RoadEditorMoveNodeGeomParams) error {
+	_, err := q.db.Exec(ctx, roadEditorMoveNodeGeom,
+		arg.Lon,
+		arg.Lat,
+		arg.Props,
+		arg.ID,
+	)
+	return err
+}
+
 const roadEditorMovePoints = `-- name: RoadEditorMovePoints :exec
 UPDATE road_point SET segment_id = $1::text, offset_m = greatest(offset_m - $2::numeric, 0),
        updated_at = now()
@@ -478,6 +505,31 @@ func (q *Queries) RoadEditorNextSegmentID(ctx context.Context) (int32, error) {
 	return n, err
 }
 
+const roadEditorNodeForUpdate = `-- name: RoadEditorNodeForUpdate :one
+SELECT id, kind, name, source, props FROM road_node WHERE id = $1 FOR UPDATE
+`
+
+type RoadEditorNodeForUpdateRow struct {
+	ID     string
+	Kind   string
+	Name   string
+	Source string
+	Props  json.RawMessage
+}
+
+func (q *Queries) RoadEditorNodeForUpdate(ctx context.Context, id string) (RoadEditorNodeForUpdateRow, error) {
+	row := q.db.QueryRow(ctx, roadEditorNodeForUpdate, id)
+	var i RoadEditorNodeForUpdateRow
+	err := row.Scan(
+		&i.ID,
+		&i.Kind,
+		&i.Name,
+		&i.Source,
+		&i.Props,
+	)
+	return i, err
+}
+
 const roadEditorRebuildRouteGeom = `-- name: RoadEditorRebuildRouteGeom :exec
 UPDATE route r SET geom = sub.g FROM (
   SELECT r2.id,
@@ -501,6 +553,42 @@ type RoadEditorRebuildRouteGeomParams struct {
 // all_routes true rebuilds every route, else only ids.
 func (q *Queries) RoadEditorRebuildRouteGeom(ctx context.Context, arg RoadEditorRebuildRouteGeomParams) error {
 	_, err := q.db.Exec(ctx, roadEditorRebuildRouteGeom, arg.AllRoutes, arg.Ids)
+	return err
+}
+
+const roadEditorReplacePointsAtNode = `-- name: RoadEditorReplacePointsAtNode :exec
+UPDATE road_point p SET
+  offset_m = least(p.offset_m, round(ST_Length(s.geom::geography)::numeric, 1)),
+  geom = ST_LineInterpolatePoint(
+           s.geom,
+           CASE WHEN ST_Length(s.geom::geography) = 0 THEN 0
+                ELSE least(p.offset_m::float8 / ST_Length(s.geom::geography), 1) END),
+  updated_at = now()
+FROM road_segment s
+WHERE s.id = p.segment_id AND (s.from_node = $1::text OR s.to_node = $1::text)
+`
+
+// Manual STA and signs of the segments at a moved node put again on their new lines.
+func (q *Queries) RoadEditorReplacePointsAtNode(ctx context.Context, nodeID string) error {
+	_, err := q.db.Exec(ctx, roadEditorReplacePointsAtNode, nodeID)
+	return err
+}
+
+const roadEditorReplacePointsOnSegment = `-- name: RoadEditorReplacePointsOnSegment :exec
+UPDATE road_point p SET
+  offset_m = least(p.offset_m, round(ST_Length(s.geom::geography)::numeric, 1)),
+  geom = ST_LineInterpolatePoint(
+           s.geom,
+           CASE WHEN ST_Length(s.geom::geography) = 0 THEN 0
+                ELSE least(p.offset_m::float8 / ST_Length(s.geom::geography), 1) END),
+  updated_at = now()
+FROM road_segment s
+WHERE s.id = p.segment_id AND s.id = $1::text
+`
+
+// Manual STA and signs of one segment put again on its new line (offset kept <= the length).
+func (q *Queries) RoadEditorReplacePointsOnSegment(ctx context.Context, id string) error {
+	_, err := q.db.Exec(ctx, roadEditorReplacePointsOnSegment, id)
 	return err
 }
 
@@ -572,6 +660,31 @@ func (q *Queries) RoadEditorSamePointAt(ctx context.Context, arg RoadEditorSameP
 	return i, err
 }
 
+const roadEditorSegmentEnds = `-- name: RoadEditorSegmentEnds :one
+SELECT ST_X(a.geom)::float8 AS fx, ST_Y(a.geom)::float8 AS fy, ST_X(b.geom)::float8 AS tx, ST_Y(b.geom)::float8 AS ty
+FROM road_segment s JOIN road_node a ON a.id = s.from_node JOIN road_node b ON b.id = s.to_node
+WHERE s.id = $1
+`
+
+type RoadEditorSegmentEndsRow struct {
+	Fx float64
+	Fy float64
+	Tx float64
+	Ty float64
+}
+
+func (q *Queries) RoadEditorSegmentEnds(ctx context.Context, id string) (RoadEditorSegmentEndsRow, error) {
+	row := q.db.QueryRow(ctx, roadEditorSegmentEnds, id)
+	var i RoadEditorSegmentEndsRow
+	err := row.Scan(
+		&i.Fx,
+		&i.Fy,
+		&i.Tx,
+		&i.Ty,
+	)
+	return i, err
+}
+
 const roadEditorSegmentForUpdate = `-- name: RoadEditorSegmentForUpdate :one
 SELECT id, road_code, road_name, from_node, to_node, kind, length_m, speed_limit_kmh, width_m, grade_pct, two_way,
        source, is_active, ((ST_AsGeoJSON(geom)::jsonb)->'coordinates')::jsonb AS coordinates
@@ -615,6 +728,98 @@ func (q *Queries) RoadEditorSegmentForUpdate(ctx context.Context, id string) (Ro
 		&i.Coordinates,
 	)
 	return i, err
+}
+
+const roadEditorSegmentIDsAtNode = `-- name: RoadEditorSegmentIDsAtNode :many
+SELECT id FROM road_segment WHERE from_node = $1::text OR to_node = $1::text ORDER BY id
+`
+
+func (q *Queries) RoadEditorSegmentIDsAtNode(ctx context.Context, nodeID string) ([]string, error) {
+	rows, err := q.db.Query(ctx, roadEditorSegmentIDsAtNode, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const roadEditorSegmentLinesAtNode = `-- name: RoadEditorSegmentLinesAtNode :many
+SELECT id, from_node, to_node, ((ST_AsGeoJSON(geom)::jsonb)->'coordinates')::jsonb AS coordinates
+FROM road_segment WHERE from_node = $1::text OR to_node = $1::text ORDER BY id FOR UPDATE
+`
+
+type RoadEditorSegmentLinesAtNodeRow struct {
+	ID          string
+	FromNode    string
+	ToNode      string
+	Coordinates json.RawMessage
+}
+
+func (q *Queries) RoadEditorSegmentLinesAtNode(ctx context.Context, nodeID string) ([]RoadEditorSegmentLinesAtNodeRow, error) {
+	rows, err := q.db.Query(ctx, roadEditorSegmentLinesAtNode, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RoadEditorSegmentLinesAtNodeRow
+	for rows.Next() {
+		var i RoadEditorSegmentLinesAtNodeRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.FromNode,
+			&i.ToNode,
+			&i.Coordinates,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const roadEditorSetNodeProps = `-- name: RoadEditorSetNodeProps :exec
+UPDATE road_node SET props = $1::jsonb, updated_at = now() WHERE id = $2::text
+`
+
+type RoadEditorSetNodePropsParams struct {
+	Props json.RawMessage
+	ID    string
+}
+
+func (q *Queries) RoadEditorSetNodeProps(ctx context.Context, arg RoadEditorSetNodePropsParams) error {
+	_, err := q.db.Exec(ctx, roadEditorSetNodeProps, arg.Props, arg.ID)
+	return err
+}
+
+const roadEditorSetSegmentLine = `-- name: RoadEditorSetSegmentLine :exec
+UPDATE road_segment SET geom = g.geom, length_m = round(ST_Length(g.geom::geography)::numeric, 1),
+       updated_at = now()
+FROM (SELECT ST_SetSRID(ST_GeomFromGeoJSON($2::text), 4326) AS geom) g
+WHERE id = $1::text
+`
+
+type RoadEditorSetSegmentLineParams struct {
+	ID   string
+	Line string
+}
+
+func (q *Queries) RoadEditorSetSegmentLine(ctx context.Context, arg RoadEditorSetSegmentLineParams) error {
+	_, err := q.db.Exec(ctx, roadEditorSetSegmentLine, arg.ID, arg.Line)
+	return err
 }
 
 const roadEditorShortenSegment = `-- name: RoadEditorShortenSegment :one

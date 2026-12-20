@@ -104,8 +104,63 @@ WHERE n.id IN (sqlc.arg(from_node)::text, sqlc.arg(to_node)::text) AND n.source 
   AND NOT EXISTS (SELECT 1 FROM route r WHERE r.from_node = n.id OR r.to_node = n.id);
 
 -- name: RoadEditorAudit :exec
+-- entity is road_segment, or road_node for the way point changes.
 INSERT INTO audit_log (actor, action, entity, entity_id, data)
-VALUES (sqlc.narg(actor)::text, sqlc.arg(action)::text, 'road_segment', sqlc.arg(entity_id)::text, sqlc.arg(data)::jsonb);
+VALUES (sqlc.narg(actor)::text, sqlc.arg(action)::text, sqlc.arg(entity)::text, sqlc.arg(entity_id)::text,
+        sqlc.arg(data)::jsonb);
+
+-- name: RoadEditorNodeForUpdate :one
+SELECT id, kind, name, source, props FROM road_node WHERE id = $1 FOR UPDATE;
+
+-- name: RoadEditorSetNodeProps :exec
+UPDATE road_node SET props = sqlc.arg(props)::jsonb, updated_at = now() WHERE id = sqlc.arg(id)::text;
+
+-- name: RoadEditorSegmentIDsAtNode :many
+SELECT id FROM road_segment WHERE from_node = sqlc.arg(node_id)::text OR to_node = sqlc.arg(node_id)::text ORDER BY id;
+
+-- name: RoadEditorMoveNodeGeom :exec
+UPDATE road_node SET geom = ST_SetSRID(ST_MakePoint(sqlc.arg(lon)::float8, sqlc.arg(lat)::float8), 4326),
+                     props = sqlc.arg(props)::jsonb, updated_at = now()
+WHERE id = sqlc.arg(id)::text;
+
+-- name: RoadEditorSegmentLinesAtNode :many
+SELECT id, from_node, to_node, ((ST_AsGeoJSON(geom)::jsonb)->'coordinates')::jsonb AS coordinates
+FROM road_segment WHERE from_node = sqlc.arg(node_id)::text OR to_node = sqlc.arg(node_id)::text ORDER BY id FOR UPDATE;
+
+-- name: RoadEditorSegmentEnds :one
+SELECT ST_X(a.geom)::float8 AS fx, ST_Y(a.geom)::float8 AS fy, ST_X(b.geom)::float8 AS tx, ST_Y(b.geom)::float8 AS ty
+FROM road_segment s JOIN road_node a ON a.id = s.from_node JOIN road_node b ON b.id = s.to_node
+WHERE s.id = $1;
+
+-- name: RoadEditorReplacePointsOnSegment :exec
+-- Manual STA and signs of one segment put again on its new line (offset kept <= the length).
+UPDATE road_point p SET
+  offset_m = least(p.offset_m, round(ST_Length(s.geom::geography)::numeric, 1)),
+  geom = ST_LineInterpolatePoint(
+           s.geom,
+           CASE WHEN ST_Length(s.geom::geography) = 0 THEN 0
+                ELSE least(p.offset_m::float8 / ST_Length(s.geom::geography), 1) END),
+  updated_at = now()
+FROM road_segment s
+WHERE s.id = p.segment_id AND s.id = sqlc.arg(id)::text;
+
+-- name: RoadEditorSetSegmentLine :exec
+UPDATE road_segment SET geom = g.geom, length_m = round(ST_Length(g.geom::geography)::numeric, 1),
+       updated_at = now()
+FROM (SELECT ST_SetSRID(ST_GeomFromGeoJSON(sqlc.arg(line)::text), 4326) AS geom) g
+WHERE id = sqlc.arg(id)::text;
+
+-- name: RoadEditorReplacePointsAtNode :exec
+-- Manual STA and signs of the segments at a moved node put again on their new lines.
+UPDATE road_point p SET
+  offset_m = least(p.offset_m, round(ST_Length(s.geom::geography)::numeric, 1)),
+  geom = ST_LineInterpolatePoint(
+           s.geom,
+           CASE WHEN ST_Length(s.geom::geography) = 0 THEN 0
+                ELSE least(p.offset_m::float8 / ST_Length(s.geom::geography), 1) END),
+  updated_at = now()
+FROM road_segment s
+WHERE s.id = p.segment_id AND (s.from_node = sqlc.arg(node_id)::text OR s.to_node = sqlc.arg(node_id)::text);
 
 -- name: RoadEditorKeyNodeIDs :many
 -- Nodes that must stay reachable: the site nodes and the nodes of the active work areas and facilities.

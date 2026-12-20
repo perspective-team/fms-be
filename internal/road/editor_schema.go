@@ -54,8 +54,9 @@ const (
 	widthMin         = 4
 	widthMax         = 60
 	coordsMin        = 2
-	coordsMax        = 200
-	edPointLen       = 2 // [lon, lat]
+	coordsMax        = 200  // a drawn road
+	coordsEditMax    = 2000 // the hinges of a road moved in the editor (updateRoadSchema)
+	edPointLen       = 2    // [lon, lat]
 	staLabelMin      = 1
 	staLabelMax      = 30
 	roadDefaultKind  = "access"
@@ -82,16 +83,28 @@ const (
 	msgNothing    = "Tidak ada yang diubah"
 	msgRoadID     = "ID ruas tidak valid"
 	msgStaID      = "ID STA tidak valid"
+	msgNodeID     = "ID simpul tidak valid"
+	msgLonLat     = "Isi lon dan lat sekaligus"
 	roadCodeRe    = `^[A-Z0-9][A-Z0-9-]{1,15}$`
 	roadIDPattern = `^E[\w-]{1,10}$`
 	staIDPattern  = `^STA-\d{4}$`
+	nodeIDPattern = `^[A-Z0-9_-]{1,20}$`
+
+	keyCoordinates  = "coordinates"
+	keyConfirmRoute = "confirmRouteChange"
+	keyColor        = "color"
 )
 
 var (
 	roadCodeRegexp = regexp.MustCompile(roadCodeRe)
 	roadIDRegexp   = regexp.MustCompile(roadIDPattern)
 	staIDRegexp    = regexp.MustCompile(staIDPattern)
+	nodeIDRegexp   = regexp.MustCompile(nodeIDPattern)
 )
+
+// WaypointColors is WAYPOINT_COLORS (M:shared/domain-enums.ts): the token names a way point may be drawn in,
+// "gf-waypoint" is the default.
+var WaypointColors = []string{"gf-waypoint", "chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6"}
 
 // editorZod makes the issues of one request, in its language.
 type editorZod struct {
@@ -339,17 +352,17 @@ func (z editorZod) lat(path string, v any, present bool) (float64, *huma.ErrorDe
 	return z.inBox(path, v, present, latMin, latMax, latMinText, latMaxText)
 }
 
-// coordinates is `z.array(z.tuple([lon, lat])).min(2).max(200)`. The issues of the elements come before those of the
+// coordinates is `z.array(z.tuple([lon, lat])).min(2).max(hi)`. The issues of the elements come before those of the
 // length (zod parses the items first), and a tuple of the wrong length stops at its own issue.
-func (z editorZod) coordinates(m map[string]any) ([]geo.LonLat, *huma.ErrorDetail) {
-	v, present := m["coordinates"]
+func (z editorZod) coordinates(m map[string]any, hi int) ([]geo.LonLat, *huma.ErrorDetail) {
+	v, present := m[keyCoordinates]
 	list, ok := v.([]any)
 	if !ok {
-		return nil, z.invalidType("coordinates", edTypeArray, v, present)
+		return nil, z.invalidType(keyCoordinates, edTypeArray, v, present)
 	}
 	out := make([]geo.LonLat, 0, len(list))
 	for i, item := range list {
-		path := "coordinates." + strconv.Itoa(i)
+		path := keyCoordinates + "." + strconv.Itoa(i)
 		pt, ok := item.([]any)
 		switch {
 		case !ok:
@@ -371,9 +384,9 @@ func (z editorZod) coordinates(m map[string]any) ([]geo.LonLat, *huma.ErrorDetai
 	}
 	switch n := len(out); {
 	case n < coordsMin:
-		return nil, z.bound("coordinates", true, edTypeArray, strconv.Itoa(coordsMin))
-	case n > coordsMax:
-		return nil, z.bound("coordinates", false, edTypeArray, strconv.Itoa(coordsMax))
+		return nil, z.bound(keyCoordinates, true, edTypeArray, strconv.Itoa(coordsMin))
+	case n > hi:
+		return nil, z.bound(keyCoordinates, false, edTypeArray, strconv.Itoa(hi))
 	}
 	return out, nil
 }
@@ -409,7 +422,7 @@ func (z editorZod) createRoad(raw []byte) (CreateRoadInput, []error) {
 				in.TwoWay, e = z.boolean(m, "twoWay", "twoWay")
 			}
 		},
-		func() { in.Coordinates, e = z.coordinates(m) },
+		func() { in.Coordinates, e = z.coordinates(m, coordsMax) },
 	}
 	for _, step := range steps {
 		if step(); e != nil {
@@ -437,6 +450,8 @@ func (z editorZod) updateRoad(raw []byte) (UpdateRoadInput, []error) {
 		{"widthM", func() { p.WidthM, e = edPtrOf(z.intRange(m, "widthM", widthMin, widthMax)) }},
 		{"twoWay", func() { p.TwoWay, e = edPtrOf(z.boolean(m, "twoWay", "twoWay")) }},
 		{keyIsActive, func() { p.IsActive, e = edPtrOf(z.boolean(m, keyIsActive, keyIsActive)) }},
+		{keyCoordinates, func() { p.Coordinates, e = z.coordinates(m, coordsEditMax) }},
+		{keyConfirmRoute, func() { p.ConfirmRouteChange, e = z.boolean(m, keyConfirmRoute, keyConfirmRoute) }},
 	}
 	for _, st := range steps {
 		if _, given := m[st.key]; !given {
@@ -445,12 +460,107 @@ func (z editorZod) updateRoad(raw []byte) (UpdateRoadInput, []error) {
 		if st.run(); e != nil {
 			return UpdateRoadInput{}, []error{e}
 		}
-		p.Fields = append(p.Fields, st.key)
+		if st.key != keyConfirmRoute { // the audit keeps every key but the confirmation
+			p.Fields = append(p.Fields, st.key)
+		}
 	}
-	if len(p.Fields) == 0 { // refine: at least one known key
+	if len(p.Fields) == 0 { // refine: at least one key besides confirmRouteChange
 		return UpdateRoadInput{}, []error{z.custom("", msgNothing)}
 	}
 	return p, nil
+}
+
+// MoveNodeInput is moveNodeSchema after parse: a new place (both or neither), a new colour, or both. ColorSet false is a
+// colour not sent; Color nil with ColorSet is null (back to the default).
+type MoveNodeInput struct {
+	Lon, Lat           *float64
+	Color              *string
+	ColorSet           bool
+	ConfirmRouteChange bool
+}
+
+// CreateNodeInput is createNodeSchema after parse: a point on a road and an optional colour (nil: none or null).
+type CreateNodeInput struct {
+	Lon, Lat float64
+	Color    *string
+}
+
+// waypointColor is `z.enum(WAYPOINT_COLORS).nullable().optional()`: set is false for a key not sent.
+func (z editorZod) waypointColor(m map[string]any) (c *string, set bool, e *huma.ErrorDetail) {
+	v, given := m[keyColor]
+	if !given {
+		return nil, false, nil
+	}
+	if v == nil {
+		return nil, true, nil
+	}
+	s, e := z.enum(m, keyColor, WaypointColors)
+	if e != nil {
+		return nil, false, e
+	}
+	return &s, true, nil
+}
+
+// optCoord is `lon.optional()` or `lat.optional()`.
+func (z editorZod) optCoord(m map[string]any, key string, rule func(string, any, bool) (float64, *huma.ErrorDetail)) (*float64, *huma.ErrorDetail) {
+	v, given := m[key]
+	if !given {
+		return nil, nil
+	}
+	return edPtrOf(rule(key, v, true))
+}
+
+// moveNode is moveNodeSchema.parse: lon, lat, color, confirmRouteChange, then the two refines.
+func (z editorZod) moveNode(raw []byte) (MoveNodeInput, []error) {
+	m, errs := z.object(raw)
+	if errs != nil {
+		return MoveNodeInput{}, errs
+	}
+	var in MoveNodeInput
+	var e *huma.ErrorDetail
+	if in.Lon, e = z.optCoord(m, "lon", z.lon); e != nil {
+		return MoveNodeInput{}, []error{e}
+	}
+	if in.Lat, e = z.optCoord(m, "lat", z.lat); e != nil {
+		return MoveNodeInput{}, []error{e}
+	}
+	if in.Color, in.ColorSet, e = z.waypointColor(m); e != nil {
+		return MoveNodeInput{}, []error{e}
+	}
+	if _, given := m[keyConfirmRoute]; given {
+		if in.ConfirmRouteChange, e = z.boolean(m, keyConfirmRoute, keyConfirmRoute); e != nil {
+			return MoveNodeInput{}, []error{e}
+		}
+	}
+	if (in.Lon == nil) != (in.Lat == nil) {
+		return MoveNodeInput{}, []error{z.custom("", msgLonLat)}
+	}
+	if in.Lon == nil && !in.ColorSet {
+		return MoveNodeInput{}, []error{z.custom("", msgNothing)}
+	}
+	return in, nil
+}
+
+// createNode is createNodeSchema.parse: lon, lat, color.
+func (z editorZod) createNode(raw []byte) (CreateNodeInput, []error) {
+	m, errs := z.object(raw)
+	if errs != nil {
+		return CreateNodeInput{}, errs
+	}
+	var in CreateNodeInput
+	var e *huma.ErrorDetail
+	lonV, lonPresent := m["lon"]
+	if in.Lon, e = z.lon("lon", lonV, lonPresent); e != nil {
+		return CreateNodeInput{}, []error{e}
+	}
+	latV, latPresent := m["lat"]
+	if in.Lat, e = z.lat("lat", latV, latPresent); e != nil {
+		return CreateNodeInput{}, []error{e}
+	}
+	if in.Color, _, e = z.waypointColor(m); e != nil {
+		return CreateNodeInput{}, []error{e}
+	}
+	return in, nil
 }
 
 // edPtrOf stores a parsed value for a patch field and passes the issue through, so a step reads `p.X, e = edPtrOf(rule())`.
@@ -531,3 +641,6 @@ func (z editorZod) roadID(raw string) []error { return z.idParam(raw, roadIDRege
 
 // staID is staIdSchema.parse.
 func (z editorZod) staID(raw string) []error { return z.idParam(raw, staIDRegexp, msgStaID) }
+
+// nodeID is nodeIdSchema.parse.
+func (z editorZod) nodeID(raw string) []error { return z.idParam(raw, nodeIDRegexp, msgNodeID) }

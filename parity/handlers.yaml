@@ -412,6 +412,10 @@
   session: true
   body: true
   query: false
+- handler: PATCH /api/site/road-nodes/{id}
+  session: true
+  body: true
+  query: false
 - handler: PATCH /api/site/road-points/{id}
   session: true
   body: true
@@ -573,6 +577,10 @@
   body: true
   query: false
 - handler: POST /api/site/overlays/preview
+  session: true
+  body: true
+  query: false
+- handler: POST /api/site/road-nodes
   session: true
   body: true
   query: false

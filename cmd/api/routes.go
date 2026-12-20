@@ -124,12 +124,13 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	trail.RegisterRoutes(api, trail.NewHandler(trail.NewService(d.pool), d.rdb), d.store)
 
 	// Site editor: roads and road points (any login reads, `site_editor` writes).
-	road.RegisterEditorRoutes(api, road.NewEditorHandler(road.NewEditorService(d.pool, d.rdb, d.roads)),
+	roadEditor := road.NewEditorService(d.pool, d.rdb, d.roads)
+	road.RegisterEditorRoutes(api, road.NewEditorHandler(roadEditor),
 		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeySiteEditor))
 	sitemap.RegisterRoutes(api, sitemap.NewHandler(siteMaps), d.store, requireTablet) // base maps, site and tablet map
 
 	// Site editor: geofences and destination boxes (any login reads, `site_editor` or `master` writes).
-	geofence.RegisterEditorRoutes(api, geofence.NewEditorHandler(geofence.NewEditorService(d.pool, d.rdb, d.roads, fleetSvc)),
+	geofence.RegisterEditorRoutes(api, geofence.NewEditorHandler(geofence.NewEditorService(d.pool, d.rdb, roadEditor, fleetSvc)),
 		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeySiteEditor, access.KeyMaster))
 	// Demo Panel: 404 when DEMO_PANEL_ENABLED is false, before the session check.
 	demo.RegisterRoutes(api, demo.NewHandler(demo.NewService(d.pool, d.rdb, dispatchSvc, chat.NewService(d.pool, d.rdb), weatherSvc, d.roads)),
