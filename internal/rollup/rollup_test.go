@@ -215,8 +215,8 @@ func addTelemetry(t *testing.T, pool *pgxpool.Pool, hour time.Time) {
 		{haulerUnit, 20 * time.Second, 117.0010},  // B again: same cell, no edge
 		{haulerUnit, 40 * time.Second, 117.0000},  // A: edge B-A, the same segment as A-B
 		{haulerUnit, 100 * time.Second, 117.0020}, // C after 60 s: gap, no edge
-		{"EX-01", 0, 117.0000},                    // not a hauler: ignored
-		{"EX-01", 10 * time.Second, 117.0010},
+		{"DZ-01", 0, 117.0000},                    // not a hauler: ignored (the fixture has no excavator since old 9834d03)
+		{"DZ-01", 10 * time.Second, 117.0010},
 	}
 	for _, p := range points {
 		mustExec(t, pool, `INSERT INTO telemetry (unit_id, ts, geom, speed_kmh) VALUES ($1, $2, ST_SetSRID(ST_MakePoint($3, $4), 4326), 10)`,
