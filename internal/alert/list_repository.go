@@ -29,7 +29,7 @@ type ListQuery struct {
 type window struct{ from, to time.Time }
 
 // openStatuses are the statuses of an alert that is not finished.
-var openStatuses = []string{"open", "acknowledged", "in_progress"}
+var openStatuses = []string{"open", string(NextAcknowledged), "in_progress"}
 
 // onlyOpen: the "Terbuka" filter. An alert that is not finished always shows, whatever its age.
 func onlyOpen(status []string) bool {

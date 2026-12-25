@@ -178,10 +178,8 @@ func (s *Service) P2H(ctx context.Context, t auth.TabletSession, in P2HInput) (P
 	if err != nil {
 		return P2HResult{}, err
 	}
-	missing, unknown := mining.P2HAnswerGaps(tpl.keys(), in.Items)
-	if len(unknown) > 0 || len(missing) > 0 {
-		return P2HResult{}, apperr.BadRequest(i18n.Tr(ctx,
-			"Isian P2H tidak cocok dengan formulir unit ini. Muat ulang tablet lalu isi lagi."))
+	if err := p2hFormGaps(ctx, tpl.keys(), in.Items); err != nil {
+		return P2HResult{}, err
 	}
 	failed, warnings := mining.P2HFindings(tpl.decisionItems(), in.Items, tpl.codes)
 	u, err := s.Live(ctx, t.UnitID)
@@ -189,10 +187,8 @@ func (s *Service) P2H(ctx context.Context, t auth.TabletSession, in P2HInput) (P
 		return P2HResult{}, err
 	}
 	system := shift.SystemHM(info.PrevHm, u.hm())
-	if in.HM != nil && info.PrevHm != nil && *in.HM < *info.PrevHm {
-		return P2HResult{}, apperr.BadRequest(i18n.Tr(ctx,
-			"HM awal {0} lebih kecil dari HM terakhir unit ini ({1}). Cek lagi angka di HM meter.",
-			format.HmInput(*in.HM), format.HmInput(*info.PrevHm)))
+	if err := p2hCheckHM(ctx, in.HM, info.PrevHm); err != nil {
+		return P2HResult{}, err
 	}
 	rec := tpl.record(in, crossed, failed, warnings, siteclock.Now(ctx, s.rdb))
 	hm := cmp.Or(in.HM, system)
@@ -223,6 +219,26 @@ func (s *Service) P2H(ctx context.Context, t auth.TabletSession, in P2HInput) (P
 		return P2HResult{}, err
 	}
 	return P2HResult{OK: false, Failed: failed, Warnings: warnings, BreakdownID: &id}, nil
+}
+
+// p2hFormGaps refuses answers that do not match the unit's P2H form (a missing or an unknown item).
+func p2hFormGaps(ctx context.Context, keys []string, items map[string]bool) error {
+	missing, unknown := mining.P2HAnswerGaps(keys, items)
+	if len(unknown) > 0 || len(missing) > 0 {
+		return apperr.BadRequest(i18n.Tr(ctx,
+			"Isian P2H tidak cocok dengan formulir unit ini. Muat ulang tablet lalu isi lagi."))
+	}
+	return nil
+}
+
+// p2hCheckHM refuses a typed HM start below the unit's last HM.
+func p2hCheckHM(ctx context.Context, typed, prev *float64) error {
+	if typed != nil && prev != nil && *typed < *prev {
+		return apperr.BadRequest(i18n.Tr(ctx,
+			"HM awal {0} lebih kecil dari HM terakhir unit ini ({1}). Cek lagi angka di HM meter.",
+			format.HmInput(*typed), format.HmInput(*prev)))
+	}
+	return nil
 }
 
 // hmSourceOf is where a stored HM comes from: a typed HM that differs from the system HM is the operator's, the same

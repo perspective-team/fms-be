@@ -44,7 +44,7 @@ const (
 
 // Wire values of the filters (A:S:domain-enums.ts ALERT_TYPES, ALERT_SEVERITIES, alerts.schema.ts ALERT_STATUSES).
 var (
-	statuses   = []string{"open", "acknowledged", "in_progress", "resolved", "dismissed"}
+	statuses   = []string{"open", string(NextAcknowledged), "in_progress", "resolved", "dismissed"}
 	alertTypes = []string{
 		"breakdown", "overspeed", "fuel_anomaly", "geofence_violation", "idle", "offline", "dispatch_suggestion", "hm_missing",
 		"fatigue", "fit_to_work", "left_dump_loaded", "system",

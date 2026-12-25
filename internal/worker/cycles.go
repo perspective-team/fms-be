@@ -17,6 +17,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/opsession"
 	"github.com/perspective-team/fms-be/internal/platform/pgnum"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/sitectx"
 	"github.com/perspective-team/fms-be/internal/urgent"
 )
@@ -129,14 +130,7 @@ func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
 	payload, source := p.cyclePayload(info, c, material)
 	s := p.shiftAt(c.DumpEndAt)
 	key := shiftKey(s)
-	if c.Status == cycleValid && p.dispatch != nil {
-		p.dispatch.OnCycle(u.ID, fleetID, c.DumpEndAt, c.DumpGeofenceID)
-	}
-	// the truck really dumped ("load without dump" did not): its own dump area is done. After OnCycle, so a dump_now
-	// is checked against its dump area first
-	if mining.IsHauler(info.Cls) && (c.SuspectReason == nil || *c.SuspectReason != detect.ReasonNoDump) && p.dispatch != nil {
-		p.dispatch.OnDumped(u.ID)
-	}
+	p.cycleDispatch(u.ID, info, c, fleetID)
 	if c.Status == cycleValid {
 		if u.RitShiftKey != key {
 			u.RitShiftKey, u.Rit = key, 0
@@ -171,14 +165,9 @@ func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
 		if err := p.closeUrgent(ctx, db, valid, c.DumpGeofenceID, ts); err != nil {
 			return err
 		}
-		// counted in the database after the insert, so it survives a worker restart and a replay (tablet)
-		var operatorRit *int32
-		if valid && truthy(arg.OperatorID) {
-			n, err := opsession.OperatorShiftRitase(ctx, db, *arg.OperatorID, s.ShiftDate, s.Code)
-			if err != nil {
-				return err
-			}
-			operatorRit = &n
+		operatorRit, err := cycleOperatorRit(ctx, db, valid, arg.OperatorID, s)
+		if err != nil {
+			return err
 		}
 		p.publishAfterCommit(ctx, realtime.Event{Type: "cycle", Data: CycleEvent{
 			ID: &id, UnitID: u.ID, FleetID: fleetID, Material: material, Payload: jsjson.Num(payload), Status: c.Status,
@@ -187,6 +176,34 @@ func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
 		}}, u.ID)
 		return nil
 	})
+}
+
+// cycleDispatch tells dispatch about a finished cycle: a valid one counts for the fleet, and a truck that really dumped
+// ("load without dump" did not) is done with its own dump area. OnDumped after OnCycle, so a dump_now is checked
+// against its dump area first.
+func (p *Processor) cycleDispatch(unitID string, info sitectx.UnitInfo, c *detect.CycleRecord, fleetID *string) {
+	if p.dispatch == nil {
+		return
+	}
+	if c.Status == cycleValid {
+		p.dispatch.OnCycle(unitID, fleetID, c.DumpEndAt, c.DumpGeofenceID)
+	}
+	if mining.IsHauler(info.Cls) && (c.SuspectReason == nil || *c.SuspectReason != detect.ReasonNoDump) {
+		p.dispatch.OnDumped(unitID)
+	}
+}
+
+// cycleOperatorRit is the operator's ritase this shift for the cycle event, counted in the database after the insert, so
+// it survives a worker restart and a replay (tablet); nil for an invalid cycle or a cycle without an operator.
+func cycleOperatorRit(ctx context.Context, db dbwriter.DB, valid bool, operatorID *string, s shift.Info) (*int32, error) {
+	if !valid || !truthy(operatorID) {
+		return nil, nil
+	}
+	n, err := opsession.OperatorShiftRitase(ctx, db, *operatorID, s.ShiftDate, s.Code)
+	if err != nil {
+		return nil, err
+	}
+	return &n, nil
 }
 
 // closeUrgent: a request material with a target closes itself once a valid trip dumped there meets the target; the

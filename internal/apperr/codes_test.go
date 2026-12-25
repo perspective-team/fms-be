@@ -112,11 +112,7 @@ func TestCustomCodeStatusPhase5(t *testing.T) {
 
 // Codes added on old dev 09a6923 (unit assign, base maps, overlays), with the status of each AppError call.
 func TestCustomCodeStatusCatchUp(t *testing.T) {
-	cases := []struct {
-		code apperr.Code
-		wire string
-		want int
-	}{
+	cases := []codeCase{
 		{apperr.CodeUnitLoaded, "UNIT_LOADED", http.StatusConflict},
 		{apperr.CodeUnitEmpty, "UNIT_EMPTY", http.StatusConflict},
 		{apperr.CodeFileTooBig, "FILE_TOO_BIG", http.StatusRequestEntityTooLarge},
@@ -131,6 +127,32 @@ func TestCustomCodeStatusCatchUp(t *testing.T) {
 		{apperr.CodeBasemapProcessing, "BASEMAP_PROCESSING", http.StatusConflict},
 		{apperr.CodeOutOfRegion, "OUT_OF_REGION", http.StatusBadRequest},
 	}
+	checkCodeStatus(t, cases)
+}
+
+// Codes of the site editor catch-up (old 1cc71e5, 5621bd9), with the status of each AppError call (geofences.service.ts,
+// roads.service.ts at old 2258cc9e).
+func TestCustomCodeStatusSiteEditor(t *testing.T) {
+	checkCodeStatus(t, []codeCase{
+		{apperr.CodeUrgentType, "URGENT_TYPE", http.StatusBadRequest},
+		{apperr.CodeUrgentMaterial, "URGENT_MATERIAL", http.StatusBadRequest},
+		{apperr.CodeUrgentTarget, "URGENT_TARGET", http.StatusBadRequest},
+		{apperr.CodeDestinationMoveOverlap, "DESTINATION_MOVE_OVERLAP", http.StatusBadRequest},
+		{apperr.CodeNodeOffRoad, "NODE_OFF_ROAD", http.StatusBadRequest},
+		{apperr.CodeNodeRouteConfirm, "NODE_ROUTE_CONFIRM", http.StatusConflict},
+		{apperr.CodeRoadRouteConfirm, "ROAD_ROUTE_CONFIRM", http.StatusConflict},
+		{apperr.CodeNodeExists, "NODE_EXISTS", http.StatusConflict},
+	})
+}
+
+type codeCase struct {
+	code apperr.Code
+	wire string
+	want int
+}
+
+func checkCodeStatus(t *testing.T, cases []codeCase) {
+	t.Helper()
 	for _, c := range cases {
 		if string(c.code) != c.wire {
 			t.Errorf("code constant for %s has value %q", c.wire, c.code)
