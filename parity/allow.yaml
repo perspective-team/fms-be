@@ -17,6 +17,10 @@
   json_path: $.data.updatedAt
   rule: iso-time
   reason: the time of the newest site_setting row, set by the save of this case; the database clock differs between two calls
+- case_glob: settings-save-old-zone
+  json_path: $.data.updatedAt
+  rule: iso-time
+  reason: same as settings-save-restore (catch-up to 2258cc9e, the 400 case for a bad zone became this 200 save); the database clock differs between two calls
 - case_glob: settings-get
   json_path: $.data.updatedAt
   rule: ignore-value
