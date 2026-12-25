@@ -200,6 +200,11 @@ func (s *Store) CurrentTablet(ctx context.Context, r *http.Request) (*TabletSess
 	return s.tabletOf(ctx, RequestToken(r, KindTablet))
 }
 
+// UserByToken is the user of a control room token: nil for an empty, unknown or revoked token or an inactive user.
+func (s *Store) UserByToken(ctx context.Context, token string) (*ControlUser, error) {
+	return s.userOf(ctx, token)
+}
+
 func (s *Store) userOf(ctx context.Context, token string) (*ControlUser, error) {
 	hash, ok := hashToken(token)
 	if !ok {

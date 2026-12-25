@@ -96,10 +96,13 @@ func (e *env) setClock(t *testing.T, simTime string) {
 	}
 }
 
-func (e *env) server() http.Handler {
+func (e *env) server() http.Handler { return e.serverBrand("") }
+
+// serverBrand is server with FMS_BRAND set to id.
+func (e *env) serverBrand(id string) http.Handler {
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
-	site := sitestate.NewProvider(e.pool, e.rdb)
+	site := sitestate.NewProvider(e.pool, e.rdb).WithBrand(id)
 	api.UseMiddleware(sitestate.Middleware(site))
 	RegisterRoutes(api, NewHandler(NewService(e.pool, e.rdb, site)), e.store)
 	return httpx.Wrap(mux)

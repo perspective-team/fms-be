@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"reflect"
 	"regexp"
+	"slices"
 	"testing"
 )
 
@@ -365,4 +366,65 @@ func TestClientScheduleTrimmed(t *testing.T) {
 	e.setClock(t, "2026-11-08T00:00:00.000Z")
 	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/site/shift-schedule", token: e.admin}), http.StatusOK,
 		`{"data":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"07:00","nsStart":"19:00","dsIshomaStart":"12:30","nsIshomaStart":"00:30"}]}}`)
+}
+
+// GET /api/ui/context needs no session (login and tablet screens render before one) and carries the profile, the
+// site zone (the only zone since old c59b2fa9), the active brand and the trimmed schedule.
+func TestUIContext(t *testing.T) {
+	e := newEnv(t, nowDS)
+	h := e.server()
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK,
+		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","brand":"btp","shiftSchedule":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}]},"session":null}}`)
+	// the brand is brand.Active: FMS_BRAND when it names a brand, else the site's (bka names none), else btp
+	for id, want := range map[string]string{"enigma": "enigma", "nope": "btp"} {
+		w := do(t, e.serverBrand(id), call{method: http.MethodGet, path: "/api/ui/context"})
+		var got struct {
+			Data struct {
+				Brand string `json:"brand"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || w.Code != http.StatusOK || got.Data.Brand != want {
+			t.Errorf("FMS_BRAND %s: %d brand %q, want %q (%v)", id, w.Code, got.Data.Brand, want, err)
+		}
+	}
+	// a scheduled change stays behind the session (GET /api/site/shift-schedule): only the version in force now
+	e.save(t, h, saveA)
+	cur := `{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}`
+	next := `{"effectiveFrom":"2026-11-07T23:00:00.000Z","transitionStart":"2026-11-07T10:00:00.000Z","dsStart":"07:00","nsStart":"19:00","dsIshomaStart":"12:30","nsIshomaStart":"00:30"}`
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK,
+		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","brand":"btp","shiftSchedule":{"versions":[`+cur+`]},"session":null}}`)
+	// with a control room session: the user, the role's keys and home page, and every version
+	w := do(t, h, call{method: http.MethodGet, path: "/api/ui/context", token: e.disp})
+	if w.Code != http.StatusOK {
+		t.Fatalf("got %d %s", w.Code, w.Body)
+	}
+	var got struct {
+		Data struct {
+			ShiftSchedule json.RawMessage `json:"shiftSchedule"`
+			Session       struct {
+				User   map[string]string `json:"user"`
+				Access []string          `json:"access"`
+				Home   *string           `json:"home"`
+			} `json:"session"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if s := string(got.Data.ShiftSchedule); s != `{"versions":[`+cur+`,`+next+`]}` {
+		t.Errorf("schedule with session = %s", s)
+	}
+	ses := got.Data.Session
+	if ses.User["id"] != "dispatcher" || ses.User["role"] != "dispatcher" || ses.User["name"] != "Rizky" {
+		t.Errorf("user = %v", ses.User)
+	}
+	if !slices.Contains(ses.Access, "dispatch") || slices.Contains(ses.Access, "shifts") {
+		t.Errorf("access = %v", ses.Access)
+	}
+	if ses.Home == nil || *ses.Home == "" {
+		t.Errorf("home = %v", ses.Home)
+	}
+	// an unknown token is no session, not an error
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context", token: "nope"}), http.StatusOK,
+		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","brand":"btp","shiftSchedule":{"versions":[`+cur+`]},"session":null}}`)
 }
