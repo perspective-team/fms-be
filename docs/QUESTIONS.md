@@ -119,7 +119,8 @@ Tahap 5 (rencana 6 Des, keputusan di `docs/superpowers/plans/2026-12-06-phase-5-
 - D-P5-3 Parity Excel membandingkan nama dan urutan sheet, nilai mentah dan tipe tiap sel, `Content-Type` dan `Content-Disposition`. Gaya, lebar, font, merge, freeze pane dan metadata tidak dibandingkan; dikunci tes unit `internal/xlsx`.
 - D-P5-4 DXF: lama pakai npm `dxf-parser`; Go menulis pembaca sendiri untuk bagian yang dibaca (`INSERT`, `POINT`, `TEXT`, `MTEXT`), dibuktikan vector `dxf` dari `parseDxf` lama.
 - D-P5-5 Upload dibaca sebagai `RawBody` plus `mime/multipart` stdlib, supaya semua kode dan teks error ukuran dan file lama tetap sama.
-- D-P5-6 Ganti profil site di parity: harness juga subscribe `cmd:worker`, jadi `POST /api/settings/site-profile` sampai jalur 2xx di dua sisi. `503 WORKER_OFFLINE` hanya dites di Go. Tanpa worker job tetap antre, case berikutnya dapat `SITE_PROFILE_BUSY` (sama di dua sisi).
+- D-P5-6 Ganti profil site di parity: harness juga subscribe `cmd:worker`. Sejak repo lama `e8817d3e` ganti site dari web dikunci (satu database per site): `POST /api/settings/site-profile` selalu 409 (`SITE_PROFILE_LOCKED`, atau `SITE_PROFILE_ACTIVE`), jadi handler ini tidak punya jawaban 2xx lagi dan gate `* /api/*` harus mengecualikannya. Kode `SITE_PROFILE_BUSY` dan `WORKER_OFFLINE` dihapus.
+- Satu database per site (kejar-ketinggalan ke `2258cc9e`): api cuma mengambil yang perlu untuk menjalankan site yang sudah dipilih, yaitu `FMS_SITE` (subfolder peta dan penjaga seed) dan `FMS_BRAND`. Perintah pindah site (`make site`, `APP_DB`) tidak diport, menunggu desain multi-site.
 - D-P5-7 Case demo di `parity/cases/zz-demo/`, jalan paling akhir, karena reset demo menulis ulang baris yang dibaca case lain.
 - D-P5-8 Gerbang per gelombang: implementer tidak menjalankan stack parity (satu stack, port tetap). Controller menggabung, menjalankan gerbang, dan mengembalikan beda ke task pemilik handler.
 - D-P5-9 `GET /api/units` dan `/api/units/{id}` membaca key `live:*` yang sama dengan lama; stack parity mendapatnya dari `parity/live-fixture.json`, jadi nilai live sama dengan sendirinya.
@@ -341,7 +342,7 @@ C1 (assign unit):
 C4a (basemap dan tile):
 - `GET /api/site/basemaps` menulis data saat dibaca (status `failed` plus `MISSING_FILE`, `is_active=false`) dan publish `site_changed basemap` tanpa id.
 - `SIZE_MISMATCH` membatalkan baris, tapi file gabungan tetap tertinggal di disk.
-- `deactivate` tidak cek status; cek "di luar site" memakai kotak site tetap (bka dan wbn sama di `09a6923`).
+- `deactivate` tidak cek status; cek "di luar site" memakai batas peta profil aktif (sejak `e8817d3e`; sebelumnya kotak tetap).
 - Route tile hanya membaca file, tidak pernah `site_basemap`: baris yang sudah dihapus tapi filenya tertinggal tetap melayani tile.
 
 C4b (overlay desain):
@@ -374,6 +375,12 @@ T27 (Demo Panel):
 - `length_m` rute seed ditulis apa adanya, tidak dihitung ulang sesudah perbaikan edge.
 - `restoreSeedFleets` menjalankan satu query per rute, fleet, area dan percakapan di dalam loop.
 - Bahasa `fmtTime` di teks broadcast SCN-09 ikut bahasa request.
+
+Kejar-ketinggalan ke `2258cc9e` (profil site, merek, batas site):
+- `GET /api/map/site/constructor` (dan nama bawaan objek JS lain) dijawab 500, bukan 404.
+- "Titik di luar area site" dan "Satu fleet maksimal 60 hauler." tidak ada di kamus lama, jadi bahasa Inggris menampilkan teks bawaan zod. Teks hauler juga berakhir dua titik.
+- Pesan `SITE_PROFILE_LOCKED` menyuruh menjalankan `make site-prod`, padahal perintah itu cuma ada di repo lama.
+- Proyeksi peta (`SITE_ORIGIN` bka) tetap dipakai worker, graf jalan, editor dan tablet untuk semua profil. Site mbma sekitar 5 derajat dari situ, jadi hitungan jaraknya meleset. Hanya pratinjau DXF rambu yang sudah memakai titik tengah peta profil aktif.
 
 Risiko parity yang diketahui (10 Des, hanya dicatat):
 - Query laporan lama (`reports-safety-*`, `reports-type-overspeed-*`) tidak punya pemecah seri untuk operator dengan skor sama, jadi urutan operator yang seri bisa beda antar run dan case bisa gagal acak. Sudah lulus saat diulang. Perbaikannya butuh `ORDER BY` pemecah seri di dua sisi, dan sisi lama tidak boleh diubah, jadi cuma dicatat.

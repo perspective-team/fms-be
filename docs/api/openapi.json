@@ -2485,17 +2485,13 @@
             "type": "string"
           },
           "lat": {
-            "description": "Latitude of a free point.",
+            "description": "Latitude of a free point, inside the map of the active site (about 1 km of slack).",
             "format": "double",
-            "maximum": -0.59,
-            "minimum": -0.65,
             "type": "number"
           },
           "lon": {
-            "description": "Longitude of a free point.",
+            "description": "Longitude of a free point, inside the map of the active site (about 1 km of slack).",
             "format": "double",
-            "maximum": 116.9,
-            "minimum": 116.8,
             "type": "number"
           },
           "nodeId": {
@@ -10435,7 +10431,8 @@
             "description": "The profile before the switch.",
             "enum": [
               "bka",
-              "wbn"
+              "wbn",
+              "mbma"
             ],
             "type": "string"
           },
@@ -10449,7 +10446,8 @@
           "profile": {
             "enum": [
               "bka",
-              "wbn"
+              "wbn",
+              "mbma"
             ],
             "type": "string"
           },
@@ -10497,7 +10495,8 @@
           "id": {
             "enum": [
               "bka",
-              "wbn"
+              "wbn",
+              "mbma"
             ],
             "type": "string"
           },
@@ -10530,7 +10529,8 @@
           "active": {
             "enum": [
               "bka",
-              "wbn"
+              "wbn",
+              "mbma"
             ],
             "type": "string"
           },
@@ -10570,7 +10570,7 @@
         "additionalProperties": true,
         "properties": {
           "profile": {
-            "description": "Required. The profile to switch to: bka or wbn."
+            "description": "Required. The profile to switch to: bka, wbn or mbma."
           }
         },
         "type": "object"
@@ -11479,7 +11479,7 @@
         "additionalProperties": true,
         "properties": {
           "operatorId": {
-            "description": "Required. Operator id, for example OPR-1001 (^(?:OPR-W?\\d{4}|STF-\\d{2})$).",
+            "description": "Required. Operator id, for example OPR-1001 (^(?:OPR-[A-Z]?\\d{4}|STF-\\d{2})$).",
             "type": "string"
           },
           "pin": {
@@ -14407,6 +14407,62 @@
         ]
       }
     },
+    "/api/brand/{file}": {
+      "get": {
+        "operationId": "brand-file",
+        "parameters": [
+          {
+            "description": "A file name listed in brand.json of the active brand, for example logo-on-dark.svg.",
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "description": "A file name listed in brand.json of the active brand, for example logo-on-dark.svg.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Logo, favicon or app icon of the active brand, open without a session",
+        "tags": [
+          "site"
+        ]
+      }
+    },
     "/api/breakdowns": {
       "get": {
         "operationId": "breakdowns-board",
@@ -16226,7 +16282,7 @@
         ]
       },
       "post": {
-        "description": "JSON body: name (3 to 60 characters, trimmed), loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 20), isActive (optional, default true). Saves the fleet with its haul and return routes and gives each truck an assign_fleet order.",
+        "description": "JSON body: name (3 to 60 characters, trimmed), loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 60), isActive (optional, default true). Saves the fleet with its haul and return routes and gives each truck an assign_fleet order.",
         "operationId": "fleets-create",
         "requestBody": {
           "content": {
@@ -16462,7 +16518,7 @@
     },
     "/api/fleets/preview": {
       "post": {
-        "description": "JSON body: loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 20, default none), fleetId (optional: an existing fleet keeps its stored routes when nothing changed).",
+        "description": "JSON body: loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 60, default none), fleetId (optional: an existing fleet keeps its stored routes when nothing changed).",
         "operationId": "fleets-preview",
         "requestBody": {
           "content": {
@@ -17066,6 +17122,62 @@
           }
         },
         "summary": "Map layer of the active site profile (pit, disposal, label) as GeoJSON, open without a session",
+        "tags": [
+          "site"
+        ]
+      }
+    },
+    "/api/map/site/{file}": {
+      "get": {
+        "operationId": "map-site-file",
+        "parameters": [
+          {
+            "description": "site-meta.json, road-nodes.geojson, road-network.geojson, km-markers.geojson, cameras.geojson, contours.geojson, or basemap-dark, basemap-dark@2x, basemap-light and basemap-light@2x with .webp.",
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "description": "site-meta.json, road-nodes.geojson, road-network.geojson, km-markers.geojson, cameras.geojson, contours.geojson, or basemap-dark, basemap-dark@2x, basemap-light and basemap-light@2x with .webp.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Map file of the active site profile (site meta, roads, KM markers, cameras, contours, base map image), open without a session",
         "tags": [
           "site"
         ]
@@ -19548,7 +19660,7 @@
             "description": "Error"
           }
         },
-        "summary": "Ask the worker to seed again with another profile (data is replaced, developer only)",
+        "summary": "Locked: always 409 SITE_PROFILE_LOCKED (SITE_PROFILE_ACTIVE for the active one). A site is changed on the server, each site has its own database (developer only)",
         "tags": [
           "settings"
         ]
@@ -21329,7 +21441,7 @@
     },
     "/api/site/road-signs": {
       "post": {
-        "description": "JSON body: lon (116.81 to 116.89), lat (-0.65 to -0.59), signType (speed_limit, uphill, downhill, sharp_curve, intersection, stop, equipment_area, dust, no_overtaking or text), speedLimitKmh (integer 5 to 80, required for speed_limit), label (1 to 40 characters, required for text), direction (forward, reverse or both, default both). The sign sticks to the nearest active road within 30 m; a sign of the same type within 1 m is reused.",
+        "description": "JSON body: lon and lat (inside the map of the active site, plus 0.01 degree), signType (speed_limit, uphill, downhill, sharp_curve, intersection, stop, equipment_area, dust, no_overtaking or text), speedLimitKmh (integer 5 to 80, required for speed_limit), label (1 to 40 characters, required for text), direction (forward, reverse or both, default both). The sign sticks to the nearest active road within 30 m; a sign of the same type within 1 m is reused.",
         "operationId": "road-signs-create",
         "requestBody": {
           "content": {
