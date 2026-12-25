@@ -1,17 +1,17 @@
-# The 409 in English, on EX-05.
+# The 409 in English, on DZ-02.
 name: breakdowns-21-create-conflict-en
 role: dispatcher
 setup_sql:
-  - "DELETE FROM breakdown WHERE unit_id = 'EX-05' AND status <> 'resolved'"
+  - "DELETE FROM breakdown WHERE unit_id = 'DZ-02' AND status <> 'resolved'"
 steps:
   - method: POST
     path: /api/breakdowns
     headers: { Cookie: fms_lang=en }
-    body: { unitId: EX-05, categoryCode: B03 }
+    body: { unitId: DZ-02, categoryCode: B03 }
     expect_status: 201
   - method: POST
     path: /api/breakdowns
     headers: { Cookie: fms_lang=en }
-    body: { unitId: EX-05, categoryCode: B03 }
+    body: { unitId: DZ-02, categoryCode: B03 }
     expect_status: 409
 tables: [breakdown, audit_log]

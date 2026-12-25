@@ -144,7 +144,7 @@ expect_status: 200
 
 **Header unduhan.** `Content-Disposition` ikut dibandingkan (nama file Excel).
 
-**Cek offline.** `go run ./cmd/parity check [--cases dir]` memuat roles, handlers, tables, allow list dan semua case beserta file datanya tanpa jaringan dan tanpa stack. Gagal kalau ada case yang tidak cocok handler mana pun, role tidak dikenal, file data hilang, atau dua jenis body. Hasilnya satu baris per handler yang punya case: jumlah case dan mana dari `2xx`, `401`, `403`, `400` yang diharapkan case-case itu (`y` ada, `-` tidak), lalu ringkasan `N case(s) ok, M of 168 handler(s) have a case` (10 Des: 1015 case, 168 dari 168). Pakai ini sebelum menyerahkan case baru; yang menjalankan `make parity` tetap controller.
+**Cek offline.** `go run ./cmd/parity check [--cases dir]` memuat roles, handlers, tables, allow list dan semua case beserta file datanya tanpa jaringan dan tanpa stack. Gagal kalau ada case yang tidak cocok handler mana pun, role tidak dikenal, file data hilang, atau dua jenis body. Hasilnya satu baris per handler yang punya case: jumlah case dan mana dari `2xx`, `401`, `403`, `400` yang diharapkan case-case itu (`y` ada, `-` tidak), lalu ringkasan `N case(s) ok, M of 170 handler(s) have a case` (25 Des, catch-up `1b7ae31`: 1019 case, 170 dari 170). Pakai ini sebelum menyerahkan case baru; yang menjalankan `make parity` tetap controller.
 
 ## Peta dasar: upload biner, tile, body kosong (C5)
 

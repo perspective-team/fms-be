@@ -1,4 +1,4 @@
-# hours is required and must be 1, 8, 24, 72 or 168; then the fleet; both languages (the new window text has no English).
+# hours is required and must be 1, 8, 24, 72 or 168; then the fleet; both languages (the new window text has no English, so English says "Invalid input").
 name: trail-errors
 role: dispatcher
 steps:

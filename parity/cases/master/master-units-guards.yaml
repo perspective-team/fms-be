@@ -17,8 +17,10 @@ steps:
     path: /api/master/units/DT-101
     body: { modelId: HD785-7, year: 2024, hmStart: 10, gpsImei: null, fuelFlowMeter: null, dashcam: null, tablet: null, isActive: true, expectUpdatedAt: "not a date" }
     expect_status: 400
+  # The seed has no excavator since old 9834d03, so EX-01 is gone (404). UNIT_LOADER_ACTIVE (409) is tested in Go only
+  # (internal/master/admin_test.go), because an active fleet with a loader would change the cases after this folder.
   - method: PATCH
     path: /api/master/units/EX-01
     body: { modelId: PC2000-8, year: 2024, hmStart: 10, gpsImei: null, fuelFlowMeter: null, dashcam: null, tablet: null, isActive: false }
-    expect_status: 409
+    expect_status: 404
 tables: [unit, conversation, audit_log]

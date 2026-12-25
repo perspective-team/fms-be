@@ -1,6 +1,10 @@
 name: demo-z-reset
 # last demo case before demo-zz-restore (D-P5-7): rewrites rows other cases read. Seed assignments and fleets back (F5 off again after
 # demo-i), blasting zone off, open orders, suggestions and alerts closed, open breakdowns announced resolved.
+# The open breakdowns are read without ORDER BY on both sides (heap order). Whether an earlier UPDATE was HOT depends on page
+# pruning, which differs between the two databases (25 Dec: 89 first on old, last on new), so the table is put in id order.
+setup_sql:
+  - "CLUSTER breakdown USING breakdown_pkey"
 role: dispatcher
 method: POST
 path: /api/demo/reset
