@@ -32,9 +32,13 @@ const CUSTOM = new Set(['Tidak ada yang diubah', 'Sistem koordinat tidak didukun
 const label = z.string().trim().min(1).max(40)
 const limit = z.number().int().min(5).max(80)
 const direction = z.enum(['forward', 'reverse', 'both'])
+// siteLon and siteLat of apps/web/src/server/site-bounds.ts for the bka profile (bounds of site-meta.json, MARGIN_DEG)
+const [W, S, E, N] = [116.82, -0.64, 116.877496, -0.597268]
+const siteLon = z.number().refine((v) => v >= W - 0.01 && v <= E + 0.01, 'Titik di luar area site')
+const siteLat = z.number().refine((v) => v >= S - 0.01 && v <= N + 0.01, 'Titik di luar area site')
 const createSignSchema = z.object({
-  lon: z.number().min(116.81).max(116.89),
-  lat: z.number().min(-0.65).max(-0.59),
+  lon: siteLon,
+  lat: siteLat,
   signType: z.enum(SIGN_TYPES),
   speedLimitKmh: limit.optional(),
   label: label.optional(),
@@ -65,8 +69,8 @@ const importSchema = z.object({
         signType: z.enum(SIGN_TYPES).optional(),
         speedLimitKmh: z.number().int().optional(),
         label: z.string().trim().max(40).optional(),
-        lon: z.number().min(116.81).max(116.89),
-        lat: z.number().min(-0.65).max(-0.59),
+        lon: siteLon,
+        lat: siteLat,
       }),
     )
     .min(1)
@@ -103,7 +107,8 @@ c('lon null', { ...base, lon: null })
 c('lon low', { ...base, lon: 116.8 })
 c('lon edge low ok', { ...base, lon: 116.81 })
 c('lon high', { ...base, lon: 116.9 })
-c('lon edge high ok', { ...base, lon: 116.89 })
+c('lon edge high', { ...base, lon: 116.887496 })
+c('lon old edge high', { ...base, lon: 116.89 })
 c('lat missing', { ...base, lat: undefined })
 c('lat low', { ...base, lat: -0.7 })
 c('lat edge low ok', { ...base, lat: -0.65 })

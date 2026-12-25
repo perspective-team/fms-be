@@ -25,14 +25,16 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsmath"
 	"github.com/perspective-team/fms-be/internal/jsstr"
+	"github.com/perspective-team/fms-be/internal/siteconfig"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 const (
 	// SignSnapM is SIGN_SNAP_M: a sign sticks to the nearest active segment up to this far (m), like a STA point.
 	SignSnapM = 30
-	// signSiteRadiusM is SITE_RADIUS_M: a row farther than this from the site centre is a wrong coordinate system.
-	signSiteRadiusM = 2000
+	// signSiteRadiusMinM and signSiteSizeM are the smallest SITE_RADIUS_M and the site size when the map file has none.
+	signSiteRadiusMinM = 2000
+	signSiteSizeM      = 4000
 
 	signTxTimeout     = 10 * time.Second
 	signImportTimeout = 25 * time.Second // up to 500 rows, each with its own lookups under the lock
@@ -323,9 +325,20 @@ func signRound1(v float64) float64 { return jsmath.Round(v*signRound1Scale) / si
 
 func signFinite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 
+// signSiteRadius is siteRadiusM: half the diagonal of the active site map, at least 2 km. A file whose rows all lie
+// farther than this from the site centre has a wrong coordinate system.
+func signSiteRadius(m siteconfig.SiteMeta) float64 {
+	const half = 2
+	size := [2]float64{signSiteSizeM, signSiteSizeM}
+	if m.SizeM != nil {
+		size = *m.SizeM
+	}
+	return max(signSiteRadiusMinM, jsmath.Hypot(size[0], size[1])/half)
+}
+
 // PreviewDxf is previewDxf: it writes nothing. The coordinates go to WGS84 in one query, the rows stick to the nearest
-// active segment within 2000 m (one query for all rows; the old code asked once per row), and the status says what
-// the user still has to fix.
+// active segment within the site radius (one query for all rows; the old code asked once per row), and the status says
+// what the user still has to fix.
 func (s *SignService) PreviewDxf(ctx context.Context, text string, epsg int) (DxfPreview, error) {
 	res, err := ParseDxf(text)
 	if err != nil {
@@ -353,11 +366,18 @@ func (s *SignService) PreviewDxf(ctx context.Context, text string, epsg int) (Dx
 			}
 			pts[i].OK = signFinite(pts[i].Lon) && signFinite(pts[i].Lat)
 		}
-		near, err := signNearestBatch(ctx, tx, pts, signSiteRadiusM)
+		meta := sitestate.SiteMeta(ctx)
+		radius := signSiteRadius(meta)
+		near, err := signNearestBatch(ctx, tx, pts, radius)
 		if err != nil {
 			return err
 		}
-		out = s.previewRows(res, pts, near, memory)
+		proj := geo.NewProjection(meta.Center)
+		inside := slices.ContainsFunc(pts, func(p signLonLat) bool {
+			return p.OK && geo.Dist(proj.ToXY(p.Lon, p.Lat), geo.XY{}) <= radius
+		})
+		out = previewRows(res, pts, near, memory)
+		out.Outside = !inside
 		return nil
 	})
 	if err != nil {
@@ -367,18 +387,13 @@ func (s *SignService) PreviewDxf(ctx context.Context, text string, epsg int) (Dx
 	return out, nil
 }
 
-// previewRows builds the rows, the block list and the outside flag from the lookups.
-func (s *SignService) previewRows(res DxfResult, pts []signLonLat, near []*nearest, memory map[string]string) DxfPreview {
+// previewRows builds the rows and the block list from the lookups.
+func previewRows(res DxfResult, pts []signLonLat, near []*nearest, memory map[string]string) DxfPreview {
 	out := DxfPreview{Rows: make([]DxfPreviewRow, 0, len(res.Candidates)), Blocks: []DxfBlock{}}
-	inside := false
 	for i, c := range res.Candidates {
-		if p := pts[i]; p.OK && geo.Dist(s.proj.ToXY(p.Lon, p.Lat), geo.XY{}) <= signSiteRadiusM {
-			inside = true
-		}
 		out.Rows = append(out.Rows, previewRow(i+1, c, pts[i], near[i], memory))
 	}
 	out.Blocks = previewBlocks(out.Rows)
-	out.Outside = !inside
 	return out
 }
 

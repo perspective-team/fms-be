@@ -24,6 +24,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/platform/redisx"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 // Limits of the upload (basemap.schema.ts).
@@ -59,11 +60,6 @@ const (
 	auditDeactivate = "basemap.deactivate"
 	auditDelete     = "basemap.delete"
 )
-
-// siteBounds is site-meta.json bounds of the bka profile; the wbn file has the same box at old dev 09a6923.
-// shortcut: one fixed box for both profiles (old read the active profile's file), when a profile gets its own box
-// read it from the embedded site data.
-var siteBounds = [4]float64{116.82, -0.64, 116.877496, -0.597268}
 
 var (
 	pdfNameRe  = regexp.MustCompile(`(?i)\.pdf$`)
@@ -412,12 +408,9 @@ func (s *Service) Remove(ctx context.Context, id, actor string) error {
 }
 
 // Outside is outside(): the box does not touch the site box (the Site Editor warns "outside the site area").
-func Outside(b []float64) bool {
-	if len(b) != len(siteBounds) {
-		return false
-	}
-	w, so, e, n := siteBounds[0], siteBounds[1], siteBounds[2], siteBounds[3]
-	return b[2] < w || b[0] > e || b[3] < so || b[1] > n
+func Outside(ctx context.Context, b []float64) bool {
+	const boxLen = 4 // [w, s, e, n]; a row without bounds is not outside
+	return len(b) == boxLen && sitestate.OutsideMap(ctx, [boxLen]float64(b))
 }
 
 // Basemap is one entry of the list (BasemapRow): the row without the byte count and parts, with the message and the
@@ -455,7 +448,7 @@ func (s *Service) List(ctx context.Context) ([]Basemap, error) {
 	}
 	out := make([]Basemap, len(rows))
 	for i, r := range rows {
-		out[i] = Basemap{basemapRow: r, ErrorMessage: ErrorMessage(ctx, r.ErrorCode), OutsideSite: Outside(r.Bounds)}
+		out[i] = Basemap{basemapRow: r, ErrorMessage: ErrorMessage(ctx, r.ErrorCode), OutsideSite: Outside(ctx, r.Bounds)}
 	}
 	return out, nil
 }

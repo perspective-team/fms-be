@@ -21,8 +21,10 @@ const UNIT_ID_RE = /^[A-Z0-9]{1,10}(?:[ -][A-Z0-9]{1,8}){1,3}$/
 const URGENT_TARGET_UNITS = ['rit', 'volume']
 const GEOFENCE_TYPES = ['loading', 'dumping', 'checkpoint', 'speed_zone', 'restricted', 'facility', 'destination']
 const geofenceIdSchema = z.string().regex(/^GF-[A-Z0-9-]+$/, 'ID geofence tidak valid')
-const lon = z.number().min(116.81).max(116.89)
-const lat = z.number().min(-0.65).max(-0.59)
+// siteLon and siteLat of apps/web/src/server/site-bounds.ts for the bka profile (bounds of site-meta.json, MARGIN_DEG)
+const [W, S, E, N] = [116.82, -0.64, 116.877496, -0.597268]
+const lon = z.number().refine((v) => v >= W - 0.01 && v <= E + 0.01, 'Titik di luar area site')
+const lat = z.number().refine((v) => v >= S - 0.01 && v <= N + 0.01, 'Titik di luar area site')
 const position = z.tuple([lon, lat])
 const ringSchema = z
   .array(position)
@@ -209,6 +211,8 @@ const createCases = [
   ['poly point short', { ...base, geometry: { type: 'Polygon', coordinates: [at(1, [116.85])] } }],
   ['poly point long', { ...base, geometry: { type: 'Polygon', coordinates: [at(1, [116.85, -0.62, 1])] } }],
   ['poly lon low', { ...base, geometry: { type: 'Polygon', coordinates: [at(1, [116.8, -0.62])] } }],
+  ['poly lon old edge', { ...base, geometry: { type: 'Polygon', coordinates: [at(1, [116.89, -0.62])] } }],
+  ['poly corner edges', { ...base, geometry: { type: 'Polygon', coordinates: [at(1, [116.887496, -0.587268])] } }],
   ['poly lat high', { ...base, geometry: { type: 'Polygon', coordinates: [at(2, [116.85, -0.5])] } }],
   ['poly lon string', { ...base, geometry: { type: 'Polygon', coordinates: [at(2, ['116.85', -0.62])] } }],
   ['poly first lon low', { ...base, geometry: { type: 'Polygon', coordinates: [at(0, [116.8, -0.62])] } }],

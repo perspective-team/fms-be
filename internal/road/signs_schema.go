@@ -22,6 +22,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 // Wire values of SIGN_TYPES (S:road-signs.ts) and of the sign direction.
@@ -60,16 +61,6 @@ const (
 	szArray         = "array"
 	szNull          = "null"
 	szUndefined     = "undefined"
-)
-
-// Site box a sign or an imported point must lie in (lon and lat of the schemas) and the texts of the limits.
-const (
-	signLonMin, signLonMax = 116.81, 116.89
-	signLatMin, signLatMax = -0.65, -0.59
-	signLonMinText         = "116.81"
-	signLonMaxText         = "116.89"
-	signLatMinText         = "-0.65"
-	signLatMaxText         = "-0.59"
 )
 
 // Texts of the schema, Indonesian source texts translated through the catalogue.
@@ -243,16 +234,14 @@ func szJoin(parent, key string) string {
 	return parent + "." + key
 }
 
-// number is z.number().min(lo).max(hi) of lon and lat.
-func (z signZod) number(path string, v any, present bool, lo, hi float64, loText, hiText string) (float64, *huma.ErrorDetail) {
+// inSite is siteLon or siteLat at path: a number inside the box of the active site.
+func (z signZod) inSite(path string, v any, present bool, rule func(context.Context, float64) bool) (float64, *huma.ErrorDetail) {
 	f, ok := v.(float64)
-	switch {
-	case !ok:
+	if !ok {
 		return 0, z.invalidType(path, szNumber, v, present)
-	case f < lo:
-		return 0, z.bound(path, true, szNumber, loText)
-	case f > hi:
-		return 0, z.bound(path, false, szNumber, hiText)
+	}
+	if !rule(z.ctx, f) {
+		return 0, sitestate.OutsideSite.Detail(z.ctx, szBody, path)
 	}
 	return f, nil
 }
@@ -332,11 +321,11 @@ func (z signZod) create(raw []byte) (signCreate, []error) {
 	steps := []func(){
 		func() {
 			v, p := get("lon")
-			in.Lon, e = z.number("lon", v, p, signLonMin, signLonMax, signLonMinText, signLonMaxText)
+			in.Lon, e = z.inSite("lon", v, p, sitestate.LonInSite)
 		},
 		func() {
 			v, p := get("lat")
-			in.Lat, e = z.number("lat", v, p, signLatMin, signLatMax, signLatMinText, signLatMaxText)
+			in.Lat, e = z.inSite("lat", v, p, sitestate.LatInSite)
 		},
 		func() { v, _ := get(signKeySignType); in.SignType, e = z.enum(signKeySignType, v, signTypes) },
 		func() {
@@ -495,11 +484,11 @@ func (z signZod) importItem(path string, raw any) (importItem, *huma.ErrorDetail
 		},
 		func() {
 			v, p := m["lon"]
-			it.Lon, e = z.number(szJoin(path, "lon"), v, p, signLonMin, signLonMax, signLonMinText, signLonMaxText)
+			it.Lon, e = z.inSite(szJoin(path, "lon"), v, p, sitestate.LonInSite)
 		},
 		func() {
 			v, p := m["lat"]
-			it.Lat, e = z.number(szJoin(path, "lat"), v, p, signLatMin, signLatMax, signLatMinText, signLatMaxText)
+			it.Lat, e = z.inSite(szJoin(path, "lat"), v, p, sitestate.LatInSite)
 		},
 	}
 	for _, step := range steps {

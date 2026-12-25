@@ -209,14 +209,14 @@ func testSignsHTTPFlow(t *testing.T, w *signWeb) {
 	for _, c := range []struct{ body, want string }{
 		{`{`, signNotJSON},
 		{`{"lon":116.85,"lat":-0.62}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (signType): Pilihan tidak valid: diharapkan salah satu dari \"speed_limit\"|\"uphill\"|\"downhill\"|\"sharp_curve\"|\"intersection\"|\"stop\"|\"equipment_area\"|\"dust\"|\"no_overtaking\"|\"text\"."}}`},
-		{`{"lon":117,"lat":-0.62,"signType":"stop"}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (lon): Terlalu besar: diharapkan number menjadi <=116.89."}}`},
+		{`{"lon":117,"lat":-0.62,"signType":"stop"}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (lon): Titik di luar area site."}}`},
 		{`{"lon":116.85,"lat":-0.62,"signType":"speed_limit"}`, `{"error":{"code":"SIGN_LIMIT_REQUIRED","message":"Rambu batas speed butuh angka batas (5 sampai 80 km/jam)."}}`},
 		{`{"lon":116.85,"lat":-0.62,"signType":"text"}`, `{"error":{"code":"SIGN_TEXT_REQUIRED","message":"Rambu teks bebas butuh isi teks."}}`},
 	} {
 		w.expect(t, signReq{method: http.MethodPost, path: pathSigns, token: w.dispatcher, body: c.body}, http.StatusBadRequest, c.want)
 	}
 	// 116.85, -0.62 is in the box but 200 m or more from the roads of E03; a far point has no road
-	w.expect(t, signReq{method: http.MethodPost, path: pathSigns, token: w.dispatcher, body: `{"lon":116.8899,"lat":-0.5901,"signType":"stop"}`},
+	w.expect(t, signReq{method: http.MethodPost, path: pathSigns, token: w.dispatcher, body: `{"lon":116.8874,"lat":-0.5901,"signType":"stop"}`},
 		http.StatusBadRequest, `{"error":{"code":"SIGN_NO_ROAD","message":"Rambu lebih dari 30 m dari road. Klik lebih dekat ke road."}}`)
 }
 

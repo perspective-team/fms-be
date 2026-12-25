@@ -35,7 +35,7 @@ func RegisterSignRoutes(api huma.API, h *SignHandler, store *auth.Store) {
 	huma.Register(api, huma.Operation{
 		OperationID: "road-signs-create", Method: http.MethodPost, Path: signsPath, Tags: tags,
 		Summary: "Add a road sign", DefaultStatus: http.StatusCreated, Middlewares: editor,
-		Description: "JSON body: lon (116.81 to 116.89), lat (-0.65 to -0.59), signType (speed_limit, uphill, downhill, " +
+		Description: "JSON body: lon and lat (inside the map of the active site, plus 0.01 degree), signType (speed_limit, uphill, downhill, " +
 			"sharp_curve, intersection, stop, equipment_area, dust, no_overtaking or text), speedLimitKmh (integer 5 to 80, " +
 			"required for speed_limit), label (1 to 40 characters, required for text), direction (forward, reverse or both, default both). " +
 			"The sign sticks to the nearest active road within 30 m; a sign of the same type within 1 m is reused.",

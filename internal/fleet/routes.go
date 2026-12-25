@@ -25,14 +25,14 @@ func RegisterRoutes(api huma.API, h *Handler, anyUser, dispatchOnly func(huma.Co
 	huma.Register(api, huma.Operation{
 		OperationID: "fleets-preview", Method: http.MethodPost, Path: "/api/fleets/preview", Tags: tags,
 		Summary: "Routes and planning figures of a fleet that is not saved", Middlewares: huma.Middlewares{dispatchOnly},
-		Description: "JSON body: loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 20, default none), " +
+		Description: "JSON body: loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 60, default none), " +
 			"fleetId (optional: an existing fleet keeps its stored routes when nothing changed).",
 	}, h.Preview)
 	huma.Register(api, huma.Operation{
 		OperationID: "fleets-create", Method: http.MethodPost, Path: "/api/fleets", Tags: tags,
 		Summary: "Add a fleet", DefaultStatus: http.StatusCreated, Middlewares: huma.Middlewares{dispatchOnly},
 		Description: "JSON body: name (3 to 60 characters, trimmed), loaderUnitId, materialCode, dumpGeofenceId, " +
-			"truckIds (optional, up to 20), isActive (optional, default true). Saves the fleet with its haul and return routes " +
+			"truckIds (optional, up to 60), isActive (optional, default true). Saves the fleet with its haul and return routes " +
 			"and gives each truck an assign_fleet order.",
 	}, h.Create)
 	huma.Register(api, huma.Operation{

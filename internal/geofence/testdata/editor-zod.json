@@ -2127,8 +2127,65 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.8,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
   "ok": false,
   "where": " (geometry.coordinates.0.1.0)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly lon old edge",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.89,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": false,
+  "where": " (geometry.coordinates.0.1.0)",
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
+ },
+ {
+  "label": "create poly corner edges",
+  "schema": "create",
+  "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.887496,-0.587268],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
+  "ok": true,
+  "audit": {
+   "name": "Area uji",
+   "type": "loading",
+   "speedLimitKmh": null,
+   "materialCode": null,
+   "loaderUnitId": null,
+   "loadMin": null,
+   "isActive": true,
+   "urgent": false,
+   "urgentTarget": null,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       116.85,
+       -0.62
+      ],
+      [
+       116.887496,
+       -0.587268
+      ],
+      [
+       116.851,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.621
+      ],
+      [
+       116.85,
+       -0.62
+      ]
+     ]
+    ]
+   },
+   "shape": {
+    "kind": "polygon"
+   },
+   "parentId": null
+  }
  },
  {
   "label": "create poly lat high",
@@ -2136,8 +2193,8 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.85,-0.5],[116.85,-0.621],[116.85,-0.62]]]}}",
   "ok": false,
   "where": " (geometry.coordinates.0.2.1)",
-  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
-  "en": "Too big: expected number to be <=-0.59"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "create poly lon string",
@@ -2154,8 +2211,8 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.8,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
   "ok": false,
   "where": " (geometry.coordinates.0.0.0)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "create poly lon low and open",
@@ -2163,8 +2220,8 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.8,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621]]]}}",
   "ok": false,
   "where": " (geometry.coordinates.0.0.0)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "create poly 3 and bad point",
@@ -2172,8 +2229,8 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.8,-0.62],[116.85,-0.62]]]}}",
   "ok": false,
   "where": " (geometry.coordinates.0.1.0)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "create multi coords empty",
@@ -2426,8 +2483,8 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]],[[[116.85,-0.62],[116.8,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]]}}",
   "ok": false,
   "where": " (geometry.coordinates.1.0.1.0)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "create multi ring open",
@@ -2656,8 +2713,8 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"shape\":{\"kind\":\"circle\",\"center\":[116.8,-0.62],\"radiusM\":50}}",
   "ok": false,
   "where": " (shape.center.0)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "create shape circle radius 9",

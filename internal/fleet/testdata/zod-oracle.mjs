@@ -1,4 +1,4 @@
-// Oracle for fleet validation (zod.json): the schemas of M:fleets/fleets.schema.ts (dev cb54d43) run with the zod of the old repo
+// Oracle for fleet validation (zod.json): the schemas of M:fleets/fleets.schema.ts (2258cc9e) run with the zod of the old repo
 // node_modules (read only), then the first issue rendered like zodMessage in apps/web/src/server/http.ts.
 // "en" is CUSTOM for a message of the schema: the catalogue translates those, not zod.
 // Regenerate (Node 24; the old repo is only read):
@@ -25,7 +25,7 @@ const fleetDraftSchema = z.object({
   loadGeofenceId: geofenceIdSchema,
   materialCode: z.string().regex(/^[A-Z][A-Z0-9_]{1,9}$/, 'Material tidak valid'),
   dumpGeofenceId: geofenceIdSchema,
-  truckIds: z.array(unitIdSchema).max(20).default([]),
+  truckIds: z.array(unitIdSchema).max(60, 'Satu fleet maksimal 60 hauler.').default([]),
   isActive: z.boolean().default(true),
 })
 const updateFleetSchema = fleetDraftSchema
@@ -125,10 +125,11 @@ d('trucks item null', { ...base, truckIds: [null] })
 d('trucks item bad', { ...base, truckIds: ['DT-305', 'bad'] })
 d('trucks duplicate ok', { ...base, truckIds: ['DT-305', 'DT-305'] })
 const many = (n) => Array.from({ length: n }, (_, i) => `DT-${100 + i}`)
-d('trucks twenty ok', { ...base, truckIds: many(20) })
-d('trucks twentyone', { ...base, truckIds: many(21) })
-d('trucks twentyone with bad item', { ...base, truckIds: [...many(20), 'bad'] })
-d('trucks bad item first of many', { ...base, truckIds: ['bad', ...many(20)] })
+d('trucks twentyone ok', { ...base, truckIds: many(21) })
+d('trucks sixty ok', { ...base, truckIds: many(60) })
+d('trucks sixtyone', { ...base, truckIds: many(61) })
+d('trucks sixtyone with bad item', { ...base, truckIds: [...many(60), 'bad'] })
+d('trucks bad item first of many', { ...base, truckIds: ['bad', ...many(60)] })
 d('active string', { ...base, isActive: 'true' })
 d('active null', { ...base, isActive: null })
 d('active number', { ...base, isActive: 1 })
@@ -154,7 +155,7 @@ u('dump only', { dumpGeofenceId: 'GF-DZ-ROM' })
 u('trucks only', { truckIds: ['DT-305'] })
 u('trucks empty', { truckIds: [] })
 u('trucks null', { truckIds: null })
-u('trucks twentyone', { truckIds: many(21) })
+u('trucks sixtyone', { truckIds: many(61) })
 u('active only', { isActive: false })
 u('active null', { isActive: null })
 u('confirm string', { confirmRouteChange: 'yes', name: 'Fleet Baru' })
@@ -175,7 +176,7 @@ p('name given is dropped', { name: 'x', isActive: false, loadGeofenceId: 'GF-LZ-
 p('empty', {})
 p('null', null)
 p('front bad', { loadGeofenceId: 'x', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM' })
-p('trucks twentyone', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', truckIds: many(21) })
+p('trucks sixtyone', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', truckIds: many(61) })
 p('bad fleet and bad front', { loadGeofenceId: 'x', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 'x' })
 
 // importFleetsSchema (Task 24): `items` of draft rows with the Excel row number n
@@ -206,7 +207,7 @@ im('item front bad', { items: [item({ loadGeofenceId: 'x' })] })
 im('item material bad', { items: [item({ materialCode: 'x' })] })
 im('item dump bad', { items: [item({ dumpGeofenceId: 'x' })] })
 im('item trucks bad', { items: [item({ truckIds: ['x'] })] })
-im('item trucks twentyone', { items: [item({ truckIds: many(21) })] })
+im('item trucks sixtyone', { items: [item({ truckIds: many(61) })] })
 im('item active bad', { items: [item({ isActive: 'x' })] })
 im('item n missing', { items: [item({ n: undefined })] })
 im('item n null', { items: [item({ n: null })] })
