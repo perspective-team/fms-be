@@ -8,3 +8,6 @@ steps:
   - { method: GET, path: /api/units/DT-101/fuel, query: { period: yesterday }, expect_status: 200 }
   - { method: GET, path: /api/units/DT-101/fuel, query: { period: 7d }, expect_status: 200 }
   - { method: GET, path: /api/units/DT-101/fuel, query: { period: 30d }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/fuel, query: { period: mtd }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/fuel, query: { period: custom, from: "2026-11-25", to: "2026-11-26" }, expect_status: 200 }
+  - { method: GET, path: /api/units/DT-101/fuel, query: { period: custom, fromAt: "2026-12-01T10:00:00Z", toAt: "2026-12-01T18:00:00Z" }, expect_status: 200 }

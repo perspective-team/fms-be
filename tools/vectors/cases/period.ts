@@ -58,7 +58,7 @@ export async function build(ctx: Ctx): Promise<void> {
   const sched = (name: string): readonly unknown[] => [...(SCHEDS[name] as readonly unknown[])];
   const iso = (ms: number) => new Date(ms).toISOString();
 
-  type Q = { period?: string; from?: string; to?: string };
+  type Q = { period?: string; from?: string; to?: string; fromAt?: string; toAt?: string };
   const resolve = (label: string, s: string, tz: string, locale: 'id' | 'en', q: Q, nowIso: string) =>
     ctx.case(
       'resolvePeriod',
@@ -129,6 +129,23 @@ export async function build(ctx: Ctx): Promise<void> {
   ok('from saja', '2026-11-14');
   query('test preset lain', 'id', 'period=7d&from=1901-01-01&to=2026-11-14');
 
+  // fromAt/toAt: both needed, end after start, at most 92 days, cut at now
+  const okAt = (fromAt?: string, toAt?: string) =>
+    query(
+      'test fromAt/toAt',
+      'id',
+      ['period=custom', fromAt && `fromAt=${fromAt}`, toAt && `toAt=${toAt}`].filter(Boolean).join('&'),
+    );
+  okAt('2026-11-08T22:00:00Z', '2026-11-09T22:00:00Z');
+  okAt('2026-11-09T22:00:00Z', '2026-11-08T22:00:00Z');
+  okAt('2026-11-09T22:00:00Z', '2026-11-09T22:00:00Z');
+  okAt('2026-08-01T00:00:00Z', '2026-11-09T00:00:00Z');
+  okAt('2026-11-08T22:00:00Z');
+  okAt(undefined, '2026-11-08T22:00:00Z');
+  okAt('bukan%20tanggal', '2026-11-08T22:00:00Z');
+  T('fromAt/toAt', { period: 'custom', fromAt: '2026-11-08T22:00:00Z', toAt: '2026-11-09T22:00:00Z' }, '2026-11-09T04:00:00Z');
+  T('fromAt masa depan', { period: 'custom', fromAt: '2026-11-10T00:00:00Z', toAt: '2026-11-11T00:00:00Z' }, '2026-11-09T04:00:00Z');
+
   // ---- gen: every preset, now at each hour over 3 days around the SA change (transition 2026-11-07T10:00Z,
   // effective 2026-11-07T23:00Z), schedules x zones; English every 6 h
   const t0 = Date.parse('2026-11-07T00:00:00.000Z');
@@ -171,6 +188,22 @@ export async function build(ctx: Ctx): Promise<void> {
       }
   // the other presets ignore from and to
   for (const p of PRESETS) resolve('gen ignores range', 'SA', W, 'id', { period: p, from: '2026-11-01', to: '2026-11-02' }, nows[2] as string);
+
+  // ---- gen: fromAt/toAt (past, cut at now, in the future, offset and fraction, over from/to, one of them only)
+  const ats: [string, Q][] = [
+    ['past', { period: 'custom', fromAt: '2026-11-01T01:30:00Z', toAt: '2026-11-02T03:45:00Z' }],
+    ['cut', { period: 'custom', fromAt: '2026-11-06T01:30:00Z', toAt: '2026-12-01T00:00:00Z' }],
+    ['future', { period: 'custom', fromAt: '2026-12-01T00:00:00Z', toAt: '2026-12-02T00:00:00Z' }],
+    ['offset', { period: 'custom', fromAt: '2026-11-05T08:00:00.1239+08:00', toAt: '2026-11-05T10:00:00+09:00' }],
+    ['over from to', { period: 'custom', from: '2026-10-01', to: '2026-10-02', fromAt: '2026-11-01T00:00:00Z', toAt: '2026-11-01T02:00:00Z' }],
+    ['fromAt only', { period: 'custom', from: '2026-11-01', fromAt: '2026-11-02T00:00:00Z' }],
+    ['other preset', { period: '7d', fromAt: '2026-11-01T00:00:00Z', toAt: '2026-11-01T02:00:00Z' }],
+  ];
+  for (const [label, q] of ats)
+    for (const n of nows) {
+      resolve(`gen at ${label}`, 'SA', W, 'id', q, n);
+      resolve(`gen at ${label}`, 'INITIAL', J, 'en', q, n);
+    }
 
   // ---- gen: periodQuery table over a raw query string
   const qs: [string, string][] = [
@@ -219,6 +252,23 @@ export async function build(ctx: Ctx): Promise<void> {
     ['custom bad preset and range', 'period=customx&from=2026-11-14&to=2026-11-01'],
     ['other preset to only', 'period=30d&to=2026-11-07'],
     ['unknown keys', 'period=7d&foo=bar&limit=5'],
+    ['at ok', 'period=custom&fromAt=2026-11-07T00:00:00Z&toAt=2026-11-07T10:00:00%2B08:00'],
+    ['at 92 days', 'period=custom&fromAt=2026-08-01T00:00:00Z&toAt=2026-11-01T00:00:00Z'],
+    ['at 92 days and 1 ms', 'period=custom&fromAt=2026-08-01T00:00:00Z&toAt=2026-11-01T00:00:00.001Z'],
+    ['at under 1 ms', 'period=custom&fromAt=2026-11-07T00:00:00.1231Z&toAt=2026-11-07T00:00:00.1239Z'],
+    ['at is checked on every preset', 'period=7d&fromAt=2026-11-07T00:00:00Z'],
+    ['at without period', 'fromAt=2026-11-07T02:00:00Z&toAt=2026-11-07T01:00:00Z'],
+    ['fromAt empty', 'fromAt=&toAt=2026-11-07T00:00:00Z'],
+    ['fromAt no offset', 'fromAt=2026-11-07T00:00:00'],
+    ['fromAt no seconds', 'fromAt=2026-11-07T00:00Z'],
+    ['fromAt feb 30', 'fromAt=2026-02-30T00:00:00Z'],
+    ['fromAt hour 24', 'fromAt=2026-11-07T24:00:00Z'],
+    ['fromAt date only', 'fromAt=2026-11-07'],
+    ['toAt bad', 'fromAt=2026-11-07T00:00:00Z&toAt=besok'],
+    ['bad to before bad fromAt', 'to=x&fromAt=y&toAt=z'],
+    ['bad fromAt before bad toAt', 'fromAt=y&toAt=z'],
+    ['bad toAt before the to range', 'period=custom&to=2026-11-07&toAt=z'],
+    ['to range before the toAt range', 'period=custom&to=2026-11-07&toAt=2026-11-07T00:00:00Z'],
   ];
   for (const [label, q] of qs) {
     query(`gen ${label}`, 'id', q);

@@ -10,9 +10,9 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 )
 
-// Middleware is the Huma middleware that loads the site state (shift calendar, site profile, display zone) and
-// stores it in the request context for From, like the old handle() synced the schedule and the display zone before
-// every handler. Routes the old code served without handle() (health) are registered before it.
+// Middleware is the Huma middleware that loads the site state (shift calendar, site profile) and stores it in the
+// request context for From, like the old handle() synced the schedule before every handler. Routes the old code served
+// without handle() (health) are registered before it.
 func Middleware(p *Provider) func(huma.Context, func(huma.Context)) {
 	return func(ctx huma.Context, next func(huma.Context)) {
 		s, err := p.Current(ctx.Context())

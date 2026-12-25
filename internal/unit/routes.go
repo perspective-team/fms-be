@@ -54,12 +54,12 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 	}, h.Maintenance)
 	huma.Register(api, huma.Operation{
 		OperationID: "unit-history", Method: http.MethodGet, Path: "/api/units/{id}/history", Tags: tags,
-		Summary:     "History over calendar days: status bars, totals, events, breakdowns and operators",
+		Summary:     "History of a period: status bars per calendar day, totals, events, breakdowns and operators",
 		Middlewares: huma.Middlewares{auth.RequireAccess(store, access.KeyLive)},
 	}, h.History)
 	huma.Register(api, huma.Operation{
 		OperationID: "unit-track", Method: http.MethodGet, Path: "/api/units/{id}/track", Tags: tags,
-		Summary:     "GPS track, markers and activity band of the last hours, for the playback",
+		Summary:     "GPS track, markers and activity band of a period of at most 24 hours, for the playback",
 		Middlewares: huma.Middlewares{auth.RequireAccess(store, access.KeyPlayback, access.KeyLive)},
 	}, h.Track)
 }

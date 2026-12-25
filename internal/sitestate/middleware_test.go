@@ -35,7 +35,7 @@ func TestMiddlewareStoresStateInContext(t *testing.T) {
 	huma.Get(api, "/state", func(ctx context.Context, _ *struct{}) (*stateOut, error) {
 		s := sitestate.From(ctx)
 		out := &stateOut{}
-		out.Body.Profile, out.Body.Zone, out.Body.DS = s.Profile, s.DisplayZone(), s.Calendar.Schedule[0].DSStart
+		out.Body.Profile, out.Body.Zone, out.Body.DS = s.Profile, s.Calendar.Loc.String(), s.Calendar.Schedule[0].DSStart
 		return out, nil
 	})
 	rec := httptest.NewRecorder()

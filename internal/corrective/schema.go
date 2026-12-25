@@ -24,15 +24,14 @@ import (
 
 // The old zod messages (the schema's own texts, translated by the catalogue).
 const (
-	msgProblem     = "Kendala tidak dikenal"
-	msgTitleMin    = "Judul minimal 3 huruf"
-	msgTitleMax    = "Judul maksimal 120 huruf"
-	msgDescMax     = "Deskripsi maksimal 1000 huruf"
-	msgPICMin      = "PIC minimal 2 huruf"
-	msgPICMax      = "PIC maksimal 80 huruf"
-	msgDue         = "Tanggal jatuh tempo tidak valid"
-	msgNothing     = "Tidak ada yang diubah"
-	msgCustomRange = "Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal"
+	msgProblem  = "Kendala tidak dikenal"
+	msgTitleMin = "Judul minimal 3 huruf"
+	msgTitleMax = "Judul maksimal 120 huruf"
+	msgDescMax  = "Deskripsi maksimal 1000 huruf"
+	msgPICMin   = "PIC minimal 2 huruf"
+	msgPICMax   = "PIC maksimal 80 huruf"
+	msgDue      = "Tanggal jatuh tempo tidak valid"
+	msgNothing  = "Tidak ada yang diubah"
 )
 
 // Limits of the schema.
@@ -40,7 +39,6 @@ const (
 	titleMin, titleMax = 3, 120
 	descMax            = 1000
 	picMin, picMax     = 2, 80
-	secondsPerDay      = 86_400
 	keyTitle           = "title"
 	keyDescription     = "description"
 	keyPIC             = "pic"
@@ -51,8 +49,7 @@ const (
 var (
 	// problemKeyRe is `/^(dc|bd):[A-Z0-9]{2,8}$/`.
 	problemKeyRe = regexp.MustCompile(`^(?:dc|bd):[A-Z0-9]{2,8}$`)
-	// presets are PERIOD_PRESETS and statuses ACTION_STATUSES, in schema order (the issue lists them).
-	presets  = []string{report.PresetShift, report.PresetToday, report.Preset7d, report.Preset30d, report.PresetMTD, report.PresetCustom}
+	// statuses are ACTION_STATUSES, in schema order (the issue lists them).
 	statuses = []string{"open", "in_progress", "done"}
 )
 
@@ -141,8 +138,8 @@ func (p parser) enum(key string, values []string) (string, *zodx.Issue) {
 	return "", &is
 }
 
-// parseCreate is actionCreateSchema.parse: period, from, to, problemKey, title, description, pic, dueDate, then the
-// refine of limitCustomRange (a custom `to` needs `from`, not before it, under 92 days).
+// parseCreate is actionCreateSchema.parse: period, from, to, fromAt, toAt, problemKey, title, description, pic, dueDate,
+// then the refines of limitCustomRange (report.PeriodQuery.CheckRange).
 func parseCreate(ctx context.Context, raw []byte) (CreateInput, []error) {
 	p, errs := object(ctx, raw)
 	if errs != nil {
@@ -157,11 +154,13 @@ func parseCreate(ctx context.Context, raw []byte) (CreateInput, []error) {
 	}{
 		{"period", func() {
 			if _, given := p.o["period"]; given { // default('today')
-				in.Period.Period, is = p.enum("period", presets)
+				in.Period.Period, is = p.enum("period", report.Presets)
 			}
 		}},
 		{"from", func() { in.Period.From, is = p.optionalDate("from") }},
 		{"to", func() { in.Period.To, is = p.optionalDate("to") }},
+		{"fromAt", func() { in.Period.FromAt, is = p.optionalDateTime("fromAt") }},
+		{"toAt", func() { in.Period.ToAt, is = p.optionalDateTime("toAt") }},
 		{"problemKey", func() {
 			if in.ProblemKey, is = p.text("problemKey"); is == nil && !problemKeyRe.MatchString(in.ProblemKey) {
 				c := zodx.Custom(ctx, msgProblem)
@@ -186,8 +185,8 @@ func parseCreate(ctx context.Context, raw []byte) (CreateInput, []error) {
 			return CreateInput{}, is.At(ctx, zodx.Body, path)
 		}
 	}
-	if !customRangeOK(in.Period) {
-		return CreateInput{}, zodx.Custom(ctx, msgCustomRange).At(ctx, zodx.Body, "to")
+	if errs := in.Period.CheckRange(ctx, zodx.Body); errs != nil {
+		return CreateInput{}, errs
 	}
 	return in, nil
 }
@@ -200,18 +199,16 @@ func (p parser) optionalDate(key string) (string, *zodx.Issue) {
 	return p.isoDate(key, "")
 }
 
-// customRangeOK is the refine of limitCustomRange: only a custom period with a `to` is checked (the dates are valid here).
-func customRangeOK(q report.PeriodQuery) bool {
-	if q.Period != report.PresetCustom || q.To == "" {
-		return true
+// optionalDateTime is `z.iso.datetime({ offset: true }).optional()`: "" when the key is missing.
+func (p parser) optionalDateTime(key string) (string, *zodx.Issue) {
+	if _, given := p.o[key]; !given {
+		return "", nil
 	}
-	if q.From == "" {
-		return false
+	s, is := p.text(key)
+	if is == nil && !report.IsDateTime(s) {
+		return "", &zodx.ISODateTime
 	}
-	from, _ := time.Parse(time.DateOnly, q.From)
-	to, _ := time.Parse(time.DateOnly, q.To)
-	days := (to.Unix() - from.Unix()) / secondsPerDay // both are UTC midnights, so an exact number of days
-	return days >= 0 && days < report.MaxCustomDays
+	return s, is
 }
 
 // parsePatch is actionPatchSchema.parse: every field optional (a key that is sent must be valid, null is not), then at least

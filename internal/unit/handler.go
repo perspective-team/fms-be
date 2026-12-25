@@ -10,6 +10,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/siteclock"
 	"github.com/perspective-team/fms-be/internal/xlsx"
 )
@@ -123,7 +124,7 @@ func (h *Handler) Summary(ctx context.Context, _ *struct{}) (*UnitSummaryOutput,
 	if err != nil {
 		return nil, err
 	}
-	rng, err := ResolveRange(ctx, periodShift, siteclock.Now(ctx, h.rdb), cal)
+	rng, err := ResolveRange(ctx, report.PeriodQuery{Period: report.PresetShift}, siteclock.Now(ctx, h.rdb), cal)
 	if err != nil {
 		return nil, err
 	}
@@ -160,18 +161,18 @@ func (h *Handler) Export(ctx context.Context, in *ExportInput) (*huma.StreamResp
 	}}, nil
 }
 
-// rangeOf is `resolveUnitPeriod(period, await siteNow())` of a tab.
-func (h *Handler) rangeOf(ctx context.Context, period string) (Range, error) {
+// rangeOf is `resolveUnitPeriod(q, await siteNow())` of a tab or the history.
+func (h *Handler) rangeOf(ctx context.Context, q report.PeriodQuery) (Range, error) {
 	cal, err := calendarOf(ctx)
 	if err != nil {
 		return Range{}, err
 	}
-	return ResolveRange(ctx, period, siteclock.Now(ctx, h.rdb), cal)
+	return ResolveRange(ctx, q, siteclock.Now(ctx, h.rdb), cal)
 }
 
 // Performance is GET /api/units/{id}/performance?period= (access units and production).
-func (h *Handler) Performance(ctx context.Context, in *TabInput) (*UnitPerformanceOutput, error) {
-	r, err := h.rangeOf(ctx, in.period)
+func (h *Handler) Performance(ctx context.Context, in *PeriodInput) (*UnitPerformanceOutput, error) {
+	r, err := h.rangeOf(ctx, in.q)
 	if err != nil {
 		return nil, err
 	}
@@ -185,8 +186,8 @@ func (h *Handler) Performance(ctx context.Context, in *TabInput) (*UnitPerforman
 }
 
 // Fuel is GET /api/units/{id}/fuel?period= (access units and fuel).
-func (h *Handler) Fuel(ctx context.Context, in *TabInput) (*UnitFuelOutput, error) {
-	r, err := h.rangeOf(ctx, in.period)
+func (h *Handler) Fuel(ctx context.Context, in *PeriodInput) (*UnitFuelOutput, error) {
+	r, err := h.rangeOf(ctx, in.q)
 	if err != nil {
 		return nil, err
 	}
@@ -200,8 +201,8 @@ func (h *Handler) Fuel(ctx context.Context, in *TabInput) (*UnitFuelOutput, erro
 }
 
 // Safety is GET /api/units/{id}/safety?period= (access units and safety).
-func (h *Handler) Safety(ctx context.Context, in *TabInput) (*UnitSafetyOutput, error) {
-	r, err := h.rangeOf(ctx, in.period)
+func (h *Handler) Safety(ctx context.Context, in *PeriodInput) (*UnitSafetyOutput, error) {
+	r, err := h.rangeOf(ctx, in.q)
 	if err != nil {
 		return nil, err
 	}
@@ -215,8 +216,8 @@ func (h *Handler) Safety(ctx context.Context, in *TabInput) (*UnitSafetyOutput, 
 }
 
 // Maintenance is GET /api/units/{id}/maintenance?period= (access units and maintenance).
-func (h *Handler) Maintenance(ctx context.Context, in *TabInput) (*UnitMaintenanceOutput, error) {
-	r, err := h.rangeOf(ctx, in.period)
+func (h *Handler) Maintenance(ctx context.Context, in *PeriodInput) (*UnitMaintenanceOutput, error) {
+	r, err := h.rangeOf(ctx, in.q)
 	if err != nil {
 		return nil, err
 	}
@@ -229,9 +230,13 @@ func (h *Handler) Maintenance(ctx context.Context, in *TabInput) (*UnitMaintenan
 	return out, nil
 }
 
-// History is GET /api/units/{id}/history?days=&offset= (access live).
-func (h *Handler) History(ctx context.Context, in *HistoryInput) (*UnitHistoryOutput, error) {
-	d, err := h.svc.History(ctx, in.ID, in.days, siteclock.Now(ctx, h.rdb), in.offset)
+// History is GET /api/units/{id}/history?period= (access live).
+func (h *Handler) History(ctx context.Context, in *PeriodInput) (*UnitHistoryOutput, error) {
+	r, err := h.rangeOf(ctx, in.q)
+	if err != nil {
+		return nil, err
+	}
+	d, err := h.svc.History(ctx, in.ID, r.From, r.To)
 	if err != nil {
 		return nil, err
 	}
@@ -240,9 +245,14 @@ func (h *Handler) History(ctx context.Context, in *HistoryInput) (*UnitHistoryOu
 	return out, nil
 }
 
-// Track is GET /api/units/{id}/track?hours= (access playback or live).
+// Track is GET /api/units/{id}/track?period= or ?hours= (access playback or live).
 func (h *Handler) Track(ctx context.Context, in *TrackInput) (*UnitTrackOutput, error) {
-	d, err := h.svc.Track(ctx, in.ID, in.hours, siteclock.Now(ctx, h.rdb))
+	cal, err := calendarOf(ctx)
+	if err != nil {
+		return nil, err
+	}
+	from, to := trackWindow(ctx, in.q, in.hours, siteclock.Now(ctx, h.rdb), cal)
+	d, err := h.svc.Track(ctx, in.ID, from, to)
 	if err != nil {
 		return nil, err
 	}

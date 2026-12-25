@@ -80,8 +80,8 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 			return tabletSvc.EndSessionsAfterRepair(ctx, unitID, at, actor)
 		}))
 	photos := operator.NewService(d.pool)
-	settingsSvc := settings.NewService(d.pool, d.rdb, d.site) // the one effective config cache (10 s), shared with the reports
-	weatherSvc := weather.NewService(d.pool, d.rdb)           // shared with the reports and the demo
+	settingsSvc := settings.NewService(d.pool, d.rdb) // the one effective config cache (10 s), shared with the reports
+	weatherSvc := weather.NewService(d.pool, d.rdb)   // shared with the reports and the demo
 	reportRepo := report.NewRepository(d.pool)
 	reports := report.NewService(reportRepo, settingsSvc, weatherSvc, d.rdb)
 	tabletSvc = tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads)

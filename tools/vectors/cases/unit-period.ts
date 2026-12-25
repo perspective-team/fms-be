@@ -1,7 +1,8 @@
-// Unit period (M:units/unit-period.ts): resolveUnitPeriod (shift, today, yesterday, 7d, 30d) and the unitPeriodQuery
-// schema. "test" cases copy unit-period.test.ts; "gen" cases sweep every key, now at each hour over 3 days around a
-// shift time change (fixture SA), for several schedules, zones and both languages, plus a table of raw `period`
-// values. apps/web/src is loaded from the old working tree (run.sh guards it and sets the app's tsconfig).
+// Unit period (M:units/unit-period.ts): resolveUnitPeriod (the report periods and yesterday), parseUnitPeriod over a raw
+// query string, and trackQuery (M:units/track.schema.ts). "test" cases copy unit-period.test.ts and track.schema.test.ts;
+// "gen" cases sweep every key, now at each hour over 3 days around a shift time change (fixture SA), for several
+// schedules, zones and both languages, plus tables of raw query strings. apps/web/src is loaded from the old working tree
+// (run.sh guards it and sets the app's tsconfig).
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Ctx } from '../export.ts';
@@ -10,15 +11,19 @@ type Mod = Record<string, unknown>;
 
 const ZONES = ['Asia/Makassar', 'Asia/Jayapura'] as const;
 const HOUR = 3_600_000;
-const KEYS = ['shift', 'today', 'yesterday', '7d', '30d'] as const;
+const KEYS = ['shift', 'today', 'yesterday', '7d', '30d', 'mtd'] as const;
 
 export async function build(ctx: Ctx): Promise<void> {
   const old = process.env.OLD_REPO as string;
   const imp = (p: string): Promise<Mod> => import(pathToFileURL(join(old, p)).href) as Promise<Mod>;
   type Issue = { path: PropertyKey[]; message: string };
+  type Q = { period: string; from?: string; to?: string; fromAt?: string; toAt?: string };
   const unit = (await imp('apps/web/src/server/modules/units/unit-period.ts')) as {
-    resolveUnitPeriod: (key: string, now: Date, schedule: readonly unknown[]) => unknown;
-    unitPeriodQuery: { safeParse: (v: unknown) => { success: boolean; data?: unknown; error?: { issues: Issue[] } } };
+    resolveUnitPeriod: (q: Q, now: Date, schedule: readonly unknown[]) => unknown;
+    parseUnitPeriod: (sp: URLSearchParams) => unknown;
+  };
+  const track = (await imp('apps/web/src/server/modules/units/track.schema.ts')) as {
+    trackQuery: { parse: (v: unknown) => unknown };
   };
   const zodMod = (await imp('apps/web/node_modules/zod/index.js')) as {
     z: { config: (c: unknown) => void; locales: { id: () => unknown; en: () => { localeError: (i: never) => string } } };
@@ -58,31 +63,33 @@ export async function build(ctx: Ctx): Promise<void> {
   const sched = (name: string): readonly unknown[] => [...(SCHEDS[name] as readonly unknown[])];
   const iso = (ms: number) => new Date(ms).toISOString();
 
-  const resolve = (label: string, s: string, tz: string, locale: 'id' | 'en', key: string, nowIso: string) =>
+  const resolveQ = (label: string, s: string, tz: string, locale: 'id' | 'en', q: Q, nowIso: string) =>
     ctx.case(
       'resolveUnitPeriod',
-      `resolveUnitPeriod ${label} ${s} ${tz} ${locale} ${key} ${nowIso}`,
-      { schedule: s, tz, locale, key, now: nowIso },
+      `resolveUnitPeriod ${label} ${s} ${tz} ${locale} ${Object.keys(q).length === 1 ? q.period : JSON.stringify(q)} ${nowIso}`,
+      { schedule: s, tz, locale, ...q, now: nowIso },
       () => {
         setTz(tz);
         setLocaleResolver(() => locale);
         try {
-          return unit.resolveUnitPeriod(key, new Date(nowIso), sched(s));
+          return unit.resolveUnitPeriod(q, new Date(nowIso), sched(s));
         } finally {
           setLocaleResolver(() => 'id');
         }
       },
     );
+  const resolve = (label: string, s: string, tz: string, locale: 'id' | 'en', period: string, nowIso: string) =>
+    resolveQ(label, s, tz, locale, { period }, nowIso);
 
-  // unitPeriodQuery over `period`, like units.controller.ts: searchParams.get('period') ?? undefined, then the
-  // message http.ts builds from the first issue. `raw` null is a missing key.
-  const query = (label: string, locale: 'id' | 'en', raw: string | null) =>
-    ctx.case('unitPeriodQuery', `unitPeriodQuery ${label} ${locale} ${JSON.stringify(raw)}`, { locale, raw }, () => {
+  // parseUnitPeriod and trackQuery over a raw query string, like units.controller.ts, then the message http.ts builds
+  // from the first issue.
+  const parse = (fn: 'parseUnitPeriod' | 'trackQuery', run: (sp: URLSearchParams) => unknown) => (label: string, locale: 'id' | 'en', qs: string) =>
+    ctx.case(fn, `${fn} ${label} ${locale} ${qs}`, { locale, qs }, () => {
       setLocaleResolver(() => locale);
       try {
-        const r = unit.unitPeriodQuery.safeParse({ period: raw ?? undefined });
-        if (r.success) return { ok: true, data: r.data };
-        const first = r.error?.issues[0] as Issue;
+        return { ok: true, data: run(new URLSearchParams(qs)) };
+      } catch (e) {
+        const first = (e as { issues: Issue[] }).issues[0] as Issue;
         const custom = i18n.tr(first.message);
         const msg = custom !== first.message || locale === 'id' ? custom : z.locales.en().localeError(first as never);
         const where = first.path.length ? ` (${first.path.join('.')})` : '';
@@ -91,6 +98,8 @@ export async function build(ctx: Ctx): Promise<void> {
         setLocaleResolver(() => 'id');
       }
     });
+  const query = parse('parseUnitPeriod', unit.parseUnitPeriod);
+  const trackQs = parse('trackQuery', (sp) => track.trackQuery.parse(Object.fromEntries(sp)));
 
   const W = 'Asia/Makassar';
   const J = 'Asia/Jayapura';
@@ -101,6 +110,10 @@ export async function build(ctx: Ctx): Promise<void> {
   resolve('test yesterday', 'INITIAL', W, 'id', 'yesterday', '2026-11-08T02:00:00Z');
   resolve('test yesterday night shift', 'INITIAL', W, 'id', 'yesterday', '2026-11-08T18:00:00Z');
   resolve('test 7d', 'INITIAL', W, 'id', '7d', '2026-11-08T02:00:00Z');
+  const AT = { period: 'custom', fromAt: '2026-11-07T23:00:00.000Z', toAt: '2026-11-08T05:00:00.000Z' };
+  resolveQ('test rentang', 'INITIAL', W, 'id', AT, '2026-11-08T02:00:00Z');
+  resolveQ('gen rentang', 'INITIAL', J, 'en', AT, '2026-11-09T02:00:00Z');
+  resolveQ('gen custom dates', 'SA', W, 'id', { period: 'custom', from: '2026-11-06', to: '2026-11-07' }, '2026-11-09T02:00:00Z');
 
   // ---- gen: every key, now at each hour over 3 days around the SA change (transition 2026-11-07T10:00Z,
   // effective 2026-11-07T23:00Z). The fixtures SA, SC and SE are WITA wall-clock schedules: in another zone some dates
@@ -123,24 +136,83 @@ export async function build(ctx: Ctx): Promise<void> {
       resolve('month edge', 'INITIAL', J, 'en', k, n);
     }
 
-  // ---- gen: unitPeriodQuery over the raw `period` value (null = missing key)
-  const raws: [string, string | null][] = [
-    ['missing', null],
-    ['empty', ''],
-    ['shift', 'shift'],
-    ['today', 'today'],
-    ['yesterday', 'yesterday'],
-    ['7d', '7d'],
-    ['30d', '30d'],
-    ['mtd is not a unit period', 'mtd'],
-    ['custom is not a unit period', 'custom'],
-    ['bad', 'week'],
-    ['case', 'Today'],
-    ['space', ' 7d'],
-    ['number', '7'],
+  // ---- gen: parseUnitPeriod
+  const at = (from: string, to: string) => `fromAt=${from}&toAt=${to}`;
+  const D7 = '2026-11-07T00:00:00Z';
+  const D8 = '2026-11-08T00:00:00Z';
+  const raws: [string, string][] = [
+    ['missing', ''],
+    ['other keys', 'tab=riwayat'],
+    ['empty', 'period='],
+    ['shift', 'period=shift'],
+    ['today', 'period=today'],
+    ['yesterday', 'period=yesterday'],
+    ['7d', 'period=7d'],
+    ['30d', 'period=30d'],
+    ['mtd', 'period=mtd'],
+    ['custom', 'period=custom'],
+    ['bad', 'period=week'],
+    ['case', 'period=Today'],
+    ['space', 'period=%207d'],
+    ['number', 'period=7'],
+    ['first period wins ok', 'period=7d&period=week'],
+    ['first period wins bad', 'period=week&period=7d'],
+    ['last from wins bad', 'period=custom&from=2026-11-07&from=x'],
+    ['last from wins ok', 'period=custom&from=x&from=2026-11-07'],
+    ['bad from', 'from=x'],
+    ['bad to', 'to=x'],
+    ['bad fromAt', 'fromAt=x'],
+    ['bad toAt', 'toAt=x'],
+    ['bad period and bad from', 'period=week&from=x'],
+    ['yesterday ignores bad keys', 'period=yesterday&from=x&toAt=y'],
+    ['to without from', 'period=custom&to=2026-11-07'],
+    ['at ok', `period=custom&${at(D7, D8)}`],
+    ['fromAt alone', `period=custom&fromAt=${D7}`],
+    ['fromAt alone on shift', `fromAt=${D7}`],
+    ['at reversed', `period=custom&${at(D8, D7)}`],
+    ['at too long', `period=custom&${at('2026-01-01T00:00:00Z', D7)}`],
   ];
-  for (const [label, raw] of raws) {
-    query(`gen ${label}`, 'id', raw);
-    query(`gen ${label}`, 'en', raw);
+  for (const [label, qs] of raws) {
+    query(`gen ${label}`, 'id', qs);
+    query(`gen ${label}`, 'en', qs);
+  }
+
+  // ---- trackQuery (track.schema.test.ts and the order of the checks)
+  const tracks: [string, string][] = [
+    ['missing', ''],
+    ['hours over period', 'hours=1&period=shift'],
+    ['hours 48', 'hours=48'],
+    ['hours 0.25', 'hours=0.25'],
+    ['hours 0.2', 'hours=0.2'],
+    ['hours 24', 'hours=24'],
+    ['hours empty', 'hours='],
+    ['hours abc', 'hours=abc'],
+    ['hours infinite', 'hours=Infinity'],
+    ['hours last wins', 'hours=48&hours=2'],
+    ['hours with bad custom', 'hours=2&period=custom'],
+    ['shift', 'period=shift'],
+    ['today', 'period=today'],
+    ['7d', 'period=7d'],
+    ['yesterday', 'period=yesterday'],
+    ['period last wins', 'period=7d&period=shift'],
+    ['24 hours', `period=custom&${at('2026-11-08T04:00:00Z', '2026-11-09T04:00:00Z')}`],
+    ['24 hours and a minute', `period=custom&${at('2026-11-08T03:59:00Z', '2026-11-09T04:00:00Z')}`],
+    ['reversed', `period=custom&${at('2026-11-09T04:00:00Z', '2026-11-09T03:00:00Z')}`],
+    ['fromAt alone', `period=custom&fromAt=${D7}`],
+    ['custom alone', 'period=custom'],
+    ['custom with dates only', 'period=custom&from=2026-11-07&to=2026-11-07'],
+    ['shift does not check the range', `period=shift&${at(D8, D7)}`],
+    ['shift does not check fromAt alone', `period=shift&fromAt=${D7}`],
+    ['bad from', 'from=x'],
+    ['bad to', 'to=x'],
+    ['bad fromAt', 'fromAt=x'],
+    ['bad toAt', 'toAt=x&hours=1'],
+    ['bad toAt before bad hours', 'toAt=x&hours=99'],
+    ['bad period before bad hours', 'period=7d&hours=99'],
+    ['bad hours before the range', 'period=custom&hours=99'],
+  ];
+  for (const [label, qs] of tracks) {
+    trackQs(`gen ${label}`, 'id', qs);
+    trackQs(`gen ${label}`, 'en', qs);
   }
 }

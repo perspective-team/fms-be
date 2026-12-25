@@ -9,6 +9,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/jsmath"
 	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/report"
 )
 
 const (
@@ -48,7 +49,7 @@ func (s *Service) Performance(ctx context.Context, id string, r Range) (UnitPerf
 		return UnitPerformanceDTO{}, err
 	}
 	daily := []DailyRow{}
-	if r.Key == period7d || r.Key == period30d {
+	if r.Key == report.Preset7d || r.Key == report.Preset30d {
 		if daily, err = s.repo.Daily(ctx, id, r.From, r.To, asLoader); err != nil {
 			return UnitPerformanceDTO{}, err
 		}
@@ -232,7 +233,7 @@ func (s *Service) Fuel(ctx context.Context, id string, r Range) (UnitFuelDTO, er
 		return UnitFuelDTO{}, err
 	}
 	bucket := "hour"
-	if r.Key == period7d || r.Key == period30d {
+	if r.Key == report.Preset7d || r.Key == report.Preset30d {
 		bucket = "day"
 	}
 	// a Map by insertion order: the points keep the order of the rows

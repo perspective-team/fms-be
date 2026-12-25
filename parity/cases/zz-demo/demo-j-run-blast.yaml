@@ -1,5 +1,5 @@
 name: demo-j-run-blast
-# SCN-09: blasting zone on, broadcast BC03 (the time 15 minutes from now in the display zone), the Pit Utara units
+# SCN-09: blasting zone on, broadcast BC03 (the time 15 minutes from now in the site zone), the Pit Utara units
 # standby S08 (evt:ops status_set and cmd:sim set_status each). The zone off and resume come 240 s of site time later (after the run: see demo-h).
 role: dispatcher
 method: POST

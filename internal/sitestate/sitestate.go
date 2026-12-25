@@ -1,7 +1,6 @@
-// Package sitestate keeps the per-request site state of the api: shift calendar, site profile and display time zone.
-// It ports the process caches of A:server/shift-schedule.ts (syncShiftSchedule) and A:server/display-tz.ts
-// (syncDisplayTimeZone) that the old handle() ran before every handler; Middleware stores the result in
-// the request context, so handlers never read a global.
+// Package sitestate keeps the per-request site state of the api: shift calendar and site profile. It ports the process
+// cache of A:server/shift-schedule.ts (syncShiftSchedule) that the old handle() ran before every handler; Middleware
+// stores the result in the request context, so handlers never read a global.
 package sitestate
 
 import (
@@ -27,8 +26,6 @@ const (
 	scheduleFallback = 30 * time.Second
 	// versionTimeout bounds the version read (VERSION_TIMEOUT_MS).
 	versionTimeout = 300 * time.Millisecond
-	// displayTTL is the display time zone cache (display-tz.ts TTL_MS).
-	displayTTL = 10 * time.Second
 )
 
 // DefaultProfile is DEFAULT_SITE_PROFILE, the profile before any load succeeded.
@@ -40,28 +37,16 @@ type State struct {
 	Calendar shift.Calendar
 	// Profile is the active site profile id (bka, wbn).
 	Profile string
-	// DisplayTZ is the display zone chosen in Pengaturan > Umum, "" when none (then the site zone applies).
-	DisplayTZ string
 }
 
-// DisplayZone is the zone times are shown in: DisplayTZ, else the site zone (old displayTimeZone()).
-func (s State) DisplayZone() string {
-	if s.DisplayTZ != "" || s.Calendar.Loc == nil {
-		return s.DisplayTZ
-	}
-	return s.Calendar.Loc.String()
-}
-
-// defaultZone is the old DEFAULT_SITE_TZ, the display zone when nothing else is known.
+// defaultZone is the old DEFAULT_SITE_TZ, the site zone when nothing else is known.
 const defaultZone = "Asia/Makassar"
 
-// DisplayLocation is the old displayTimeZone() as a *time.Location, for formatting dates and times in the request's
-// display zone: the zone of the site state in ctx, else fallback (the caller's site zone), else Asia/Makassar.
+// DisplayLocation is the old siteTimeZone() as a *time.Location, for formatting dates and times: the site zone of the
+// state in ctx, else fallback, else Asia/Makassar. There is no other display zone (one time for the whole site).
 func DisplayLocation(ctx context.Context, fallback *time.Location) *time.Location {
-	if name := From(ctx).DisplayZone(); name != "" {
-		if loc, err := time.LoadLocation(name); err == nil {
-			return loc
-		}
+	if loc := From(ctx).Calendar.Loc; loc != nil {
+		return loc
 	}
 	if fallback != nil {
 		return fallback
@@ -105,12 +90,7 @@ type scheduleCache struct {
 	loadedAt time.Time
 }
 
-type displayCache struct {
-	tz string
-	at time.Time
-}
-
-// Provider holds the caches. Safe for concurrent use.
+// Provider holds the cache. Safe for concurrent use.
 type Provider struct {
 	pool *pgxpool.Pool
 	rdb  redis.Cmdable
@@ -120,9 +100,6 @@ type Provider struct {
 
 	mu       sync.Mutex
 	schedule *scheduleCache
-
-	displayMu sync.Mutex // held during the display load: one DB read per TTL, also when it fails
-	display   *displayCache
 }
 
 // NewProvider builds a Provider on the api's pool and Redis client.
@@ -138,15 +115,14 @@ func (p *Provider) InvalidateSchedule() {
 	p.mu.Unlock()
 }
 
-// Current is the old Promise.all([syncShiftSchedule(), syncDisplayTimeZone()]). Like the old functions it does not
-// fail on a DB or Redis error: the last copy (or the defaults) is served. The error is only for a broken embedded
-// site config.
+// Current is the old syncShiftSchedule(). Like the old function it does not fail on a DB or Redis error: the last copy
+// (or the defaults) is served. The error is only for a broken embedded site config.
 func (p *Provider) Current(ctx context.Context) (State, error) {
 	b, err := p.syncSchedule(ctx)
 	if err != nil {
 		return State{}, err
 	}
-	return State{Calendar: b.cal, Profile: b.profile, DisplayTZ: p.syncDisplay(ctx)}, nil
+	return State{Calendar: b.cal, Profile: b.profile}, nil
 }
 
 // readVersion is the version in Redis; ok false when Redis errors or does not answer within versionTimeout.
@@ -239,33 +215,4 @@ func makeBase(s shift.Schedule, profile string) (base, error) {
 		return base{}, err
 	}
 	return base{cal: cal, profile: profile}, nil
-}
-
-// InvalidateDisplay is invalidateDisplayTimeZone: the cache is dropped, so the next request reads the display zone
-// from the DB (the Pengaturan save calls it). Like the old one, a failed read then gives no zone.
-func (p *Provider) InvalidateDisplay() {
-	p.displayMu.Lock()
-	p.display = nil
-	p.displayMu.Unlock()
-}
-
-// syncDisplay is syncDisplayTimeZone: cached 10 s; a DB error keeps the last value and waits another 10 s.
-func (p *Provider) syncDisplay(ctx context.Context) string {
-	p.displayMu.Lock()
-	defer p.displayMu.Unlock()
-	c := p.display
-	if c != nil && p.now().Sub(c.at) < displayTTL {
-		return c.tz
-	}
-	tz := ""
-	if c != nil {
-		tz = c.tz
-	}
-	if got, err := displayTimeZone(context.WithoutCancel(ctx), p.pool); err != nil {
-		slog.WarnContext(ctx, "zona waktu tampilan gagal dimuat, pakai yang lama", "err", err)
-	} else {
-		tz = got
-	}
-	p.display = &displayCache{tz: tz, at: p.now()}
-	return tz
 }

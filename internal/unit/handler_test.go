@@ -115,7 +115,7 @@ func TestAccessUnits(t *testing.T) {
 		{"/api/units/DT-101/fuel", "/api/units/x/fuel?period=bogus", 200, access.KeyFuel, ""},
 		{"/api/units/DT-101/safety", "/api/units/x/safety?period=bogus", 200, access.KeySafety, ""},
 		{"/api/units/DT-101/maintenance", "/api/units/x/maintenance?period=bogus", 200, access.KeyMaintenance, ""},
-		{"/api/units/DT-101/history", "/api/units/x/history?days=0", 200, access.KeyLive, "onlylive"},
+		{"/api/units/DT-101/history", "/api/units/x/history?period=bogus", 200, access.KeyLive, "onlylive"},
 		{"/api/units/DT-101/track", "/api/units/x/track?hours=0", 200, access.KeyPlayback, "onlyplay"},
 	}
 	for _, r := range routes {
@@ -173,32 +173,22 @@ func TestUnitNotFound(t *testing.T) {
 // are what zod 4 (id and en) says for the same input.
 func TestInputs(t *testing.T) {
 	e := newHTTP(t)
-	period := `Pilihan tidak valid: diharapkan salah satu dari \"shift\"|\"today\"|\"yesterday\"|\"7d\"|\"30d\"`
 	ids101 := strings.TrimSuffix(strings.Repeat("DT-101,", 101), ",")
 	for _, c := range []struct{ path, want string }{
 		{"/api/units/dt-101", valid("", "Kode unit tidak valid")},
 		{"/api/units/dt-101/fuel?period=bogus", valid("", "Kode unit tidak valid")},
-		{"/api/units/DT-101/fuel?period=bogus", valid(" (period)", period)},
-		{"/api/units/DT-101/fuel?period=", valid(" (period)", period)},
-		{"/api/units/DT-101/fuel?period=mtd", valid(" (period)", period)},
-		{"/api/units/DT-101/history?days=0", valid("", "Terlalu kecil: diharapkan number menjadi >=1")},
-		{"/api/units/DT-101/history?days=", valid("", "Terlalu kecil: diharapkan number menjadi >=1")},
-		{"/api/units/DT-101/history?days=31", valid("", "Terlalu besar: diharapkan number menjadi <=30")},
-		{"/api/units/DT-101/history?days=abc", valid("", "Input tidak valid: diharapkan number, diterima NaN")},
-		{"/api/units/DT-101/history?days=7.5", valid("", "Input tidak valid: diharapkan int, diterima number")},
-		{"/api/units/DT-101/history?days=Infinity", valid("", "Input tidak valid: diharapkan number, diterima number")},
-		{"/api/units/DT-101/history?days=9007199254740993", valid("", "Terlalu besar: diharapkan int menjadi <=9007199254740991")},
-		{"/api/units/DT-101/history?days=-9007199254740993", valid("", "Terlalu kecil: diharapkan int menjadi >=-9007199254740991")},
-		{"/api/units/DT-101/history?days=5&offset=31", valid("", "Terlalu besar: diharapkan number menjadi <=30")},
-		{"/api/units/DT-101/history?offset=-1", valid("", "Terlalu kecil: diharapkan number menjadi >=0")},
-		{"/api/units/DT-101/history?offset=2.5", valid("", "Input tidak valid: diharapkan int, diterima number")},
-		// days is checked before offset
-		{"/api/units/DT-101/history?days=0&offset=abc", valid("", "Terlalu kecil: diharapkan number menjadi >=1")},
-		{"/api/units/DT-101/track?hours=", valid("", "Terlalu kecil: diharapkan number menjadi >=0.25")},
-		{"/api/units/DT-101/track?hours=0.2", valid("", "Terlalu kecil: diharapkan number menjadi >=0.25")},
-		{"/api/units/DT-101/track?hours=24.1", valid("", "Terlalu besar: diharapkan number menjadi <=24")},
-		{"/api/units/DT-101/track?hours=abc", valid("", "Input tidak valid: diharapkan number, diterima NaN")},
-		{"/api/units/DT-101/track?hours=-Infinity", valid("", "Input tidak valid: diharapkan number, diterima number")},
+		{"/api/units/DT-101/fuel?period=bogus", valid("", "Input tidak valid")},
+		{"/api/units/DT-101/fuel?period=", valid("", "Input tidak valid")},
+		{"/api/units/dt-101/history?period=bogus", valid("", "Kode unit tidak valid")},
+		{"/api/units/DT-101/history?period=bogus", valid("", "Input tidak valid")},
+		{"/api/units/DT-101/history?period=custom&fromAt=2020-03-01T00:00:00Z", valid(" (toAt)", "Waktu akhir harus sesudah waktu awal, maksimal 92 hari")},
+		{"/api/units/DT-101/track?period=7d", valid(" (period)", `Pilihan tidak valid: diharapkan salah satu dari \"shift\"|\"today\"|\"custom\"`)},
+		{"/api/units/DT-101/track?period=custom", valid(" (toAt)", "Rentang playback harus diisi, akhir sesudah awal, maksimal 24 jam")},
+		{"/api/units/DT-101/track?hours=", valid(" (hours)", "Terlalu kecil: diharapkan number menjadi >=0.25")},
+		{"/api/units/DT-101/track?hours=0.2", valid(" (hours)", "Terlalu kecil: diharapkan number menjadi >=0.25")},
+		{"/api/units/DT-101/track?hours=24.1", valid(" (hours)", "Terlalu besar: diharapkan number menjadi <=24")},
+		{"/api/units/DT-101/track?hours=abc", valid(" (hours)", "Input tidak valid: diharapkan number, diterima NaN")},
+		{"/api/units/DT-101/track?hours=-Infinity", valid(" (hours)", "Input tidak valid: diharapkan number, diterima number")},
 		{"/api/units/dt-101/track?hours=abc", valid("", "Kode unit tidak valid")},
 		{"/api/units/export?ids=", valid(" (0)", "Kode unit tidak valid")},
 		{"/api/units/export", valid(" (0)", "Kode unit tidak valid")},
@@ -212,13 +202,9 @@ func TestInputs(t *testing.T) {
 	}
 	for _, c := range []struct{ path, want string }{
 		{"/api/units/dt-101", validEN("", "Invalid unit code")},
-		{"/api/units/DT-101/fuel?period=bogus", validEN(" (period)", `Invalid option: expected one of \"shift\"|\"today\"|\"yesterday\"|\"7d\"|\"30d\"`)},
-		{"/api/units/DT-101/history?days=0", validEN("", "Too small: expected number to be >=1")},
-		{"/api/units/DT-101/history?days=31", validEN("", "Too big: expected number to be <=30")},
-		{"/api/units/DT-101/history?days=abc", validEN("", "Invalid input: expected number, received undefined")},
-		{"/api/units/DT-101/history?days=7.5", validEN("", "Invalid input: expected int, received undefined")},
-		{"/api/units/DT-101/history?days=9007199254740993", validEN("", "Too big: expected int to be <=9007199254740991")},
-		{"/api/units/DT-101/track?hours=24.1", validEN("", "Too big: expected number to be <=24")},
+		{"/api/units/DT-101/fuel?period=bogus", validEN("", "Invalid input")},
+		{"/api/units/DT-101/track?period=custom", validEN(" (toAt)", "Playback range is required, end after start, at most 24 hours")},
+		{"/api/units/DT-101/track?hours=24.1", validEN(" (hours)", "Too big: expected number to be <=24")},
 		{"/api/units/export?ids=" + ids101, validEN("", "Too big: expected array to have <=100 items")},
 		{"/api/units/export?ids=DT-101,x", validEN(" (1)", "Invalid unit code")},
 	} {
@@ -226,10 +212,12 @@ func TestInputs(t *testing.T) {
 	}
 	// the values that look odd but are numbers for JS Number: padded, hex, an exponent, a leading dot
 	for _, p := range []string{
-		"/api/units/DT-101/history?days=%207", "/api/units/DT-101/history?days=0x5", "/api/units/DT-101/history?days=1e1",
-		"/api/units/DT-101/track?hours=.5", "/api/units/DT-101/track?hours=%202%20", "/api/units/DT-101/fuel?period=yesterday",
-		"/api/units/DT-101/history?days=5&days=bogus",
-	} { // the first value of a repeated key counts
+		"/api/units/DT-101/track?hours=.5", "/api/units/DT-101/track?hours=%202%20", "/api/units/DT-101/track?hours=0x5", "/api/units/DT-101/track?hours=1e1",
+		// the last value of a repeated key counts, but the first period of a unit page
+		"/api/units/DT-101/track?hours=99&hours=5", "/api/units/DT-101/fuel?period=7d&period=bogus",
+		// the history had days and offset once: they are not read now
+		"/api/units/DT-101/history?days=0&offset=abc",
+	} {
 		if got := e.get(t, p, "dispatcher", "").Code; got != http.StatusOK {
 			t.Errorf("%s: %d", p, got)
 		}
@@ -244,6 +232,12 @@ func TestTabPeriods(t *testing.T) {
 		"/api/units/DT-101/maintenance?period=yesterday": `"period":{"key":"yesterday","label":"Kemarin, 1 Mar 2020","from":"2020-02-29T22:00:00.000Z","to":"2020-03-01T22:00:00.000Z"}`,
 		"/api/units/DT-101/safety?period=7d":             `"period":{"key":"7d","label":"7 hari terakhir","from":"2020-02-24T22:00:00.000Z","to":"2020-03-02T05:00:00.000Z"}`,
 		"/api/units/DT-101/performance?period=30d":       `"period":{"key":"30d","label":"30 hari terakhir","from":"2020-02-01T22:00:00.000Z","to":"2020-03-02T05:00:00.000Z"}`,
+		"/api/units/DT-101/fuel?period=mtd":              `"period":{"key":"mtd","label":"Bulan ini (MTD)","from":"2020-02-29T22:00:00.000Z","to":"2020-03-02T05:00:00.000Z"}`,
+		"/api/units/DT-101/safety?period=custom&fromAt=2020-03-01T01:00:00Z&toAt=2020-03-01T03:30:00Z": `"period":{"key":"custom","label":"1 Mar 2020 09.00 sampai 1 Mar 2020 11.30","from":"2020-03-01T01:00:00.000Z","to":"2020-03-01T03:30:00.000Z"}`,
+		// the history follows the same period: a night shift touches two calendar days, begin and end cut the day
+		"/api/units/DT-101/history": `"from":"2020-03-01T22:00:00.000Z","to":"2020-03-02T05:00:00.000Z","days":[{"date":"2020-03-02","start":"2020-03-01T16:00:00.000Z","begin":"2020-03-01T22:00:00.000Z","end":"2020-03-02T05:00:00.000Z",`,
+		"/api/units/DT-101/history?period=custom&fromAt=2020-03-01T10:00:00Z&toAt=2020-03-01T18:00:00Z": `"days":[{"date":"2020-03-01","start":"2020-02-29T16:00:00.000Z","begin":"2020-03-01T10:00:00.000Z","end":"2020-03-01T16:00:00.000Z","ritase":0,"segments":[]},` +
+			`{"date":"2020-03-02","start":"2020-03-01T16:00:00.000Z","begin":"2020-03-01T16:00:00.000Z","end":"2020-03-01T18:00:00.000Z","ritase":0,"segments":[]}]`,
 	} {
 		if got := e.get(t, path, "dispatcher", "").Body.String(); !strings.Contains(got, want) {
 			t.Errorf("%s: %s\nwant it to contain %s", path, got, want)
@@ -404,9 +398,20 @@ func TestTrackJSON(t *testing.T) {
 		`"events":[{"ts":"2020-03-02T04:20:00.000Z","kind":"overspeed","label":"Overspeed 45 km/jam"},{"ts":"2020-03-02T04:30:00.000Z","kind":"breakdown","label":"Breakdown"},{"ts":"2020-03-02T04:40:00.000Z","kind":"cycle","label":"Ritase selesai"}],`+
 		`"activity":[{"from":%d,"to":%d,"st":"operating","act":"loading","rs":null,"rsName":null},{"from":%d,"to":%d,"st":"standby","act":null,"rs":"S06","rsName":"Menunggu perintah"}]}}`,
 		ms("2020-03-02T04:10:00Z"), ms("2020-03-02T04:10:05Z"), ms("2020-03-02T04:00:00Z"), ms("2020-03-02T04:30:00Z"), ms("2020-03-02T04:30:00Z"), ms("2020-03-02T05:00:00Z"))
-	expect(t, e.get(t, "/api/units/DT-101/track", "dispatcher", ""), http.StatusOK, want)
-	// hours widens the window: the point at 03:00 is in the last 2 hours
-	if got := e.get(t, "/api/units/DT-101/track?hours=2", "dispatcher", "").Body.String(); !strings.Contains(got, `"hdg":10`) {
-		t.Errorf("hours=2: %s", got)
+	expect(t, e.get(t, "/api/units/DT-101/track?hours=1&period=shift", "dispatcher", ""), http.StatusOK, want)
+	// the point at 03:00 is in the last 2 hours, in today (the default) and in the running shift, not in a range after it
+	for q, r := range map[string]struct {
+		from string
+		has  bool
+	}{
+		"?hours=2":      {"2020-03-02T03:00:00.000Z", true},
+		"":              {"2020-03-01T22:00:00.000Z", true},
+		"?period=shift": {"2020-03-01T22:00:00.000Z", true},
+		"?period=custom&fromAt=2020-03-02T03:30:00Z&toAt=2020-03-02T06:00:00Z": {"2020-03-02T03:30:00.000Z", false},
+	} {
+		got := e.get(t, "/api/units/DT-101/track"+q, "dispatcher", "").Body.String()
+		if !strings.Contains(got, `"from":"`+r.from+`","to":"2020-03-02T05:00:00.000Z"`) || strings.Contains(got, `"hdg":10`) != r.has {
+			t.Errorf("track%s: %s", q, got)
+		}
 	}
 }
