@@ -10,6 +10,7 @@ import (
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
 
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/format"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/operator"
 	"github.com/perspective-team/fms-be/internal/sitestate"
@@ -74,6 +75,7 @@ func (h *Handler) Roster(ctx context.Context, in *RosterInput) (*RosterOutput, e
 	d := RosterDTO{
 		ShiftName: r.ShiftName, Crew: string(r.Crew),
 		Operators: make([]RosterOperatorDTO, len(r.Operators)), Others: make([]RosterOtherDTO, len(r.Others)),
+		TimeZone: r.TimeZone, TzLabel: format.TZLabel(r.TimeZone),
 	}
 	for i, o := range r.Operators {
 		d.Operators[i] = RosterOperatorDTO{

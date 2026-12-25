@@ -33,12 +33,14 @@ type RosterOtherDTO struct {
 	UnitID         string       `json:"unitId"`
 }
 
-// RosterDTO is the rosterFor literal (tablet.service.ts:155): shiftName, crew, operators, others.
+// RosterDTO is the rosterFor literal (tablet.service.ts:160): shiftName, crew, operators, others, timeZone, tzLabel.
 type RosterDTO struct {
 	ShiftName string              `json:"shiftName"`
 	Crew      string              `json:"crew"`
 	Operators []RosterOperatorDTO `json:"operators"`
 	Others    []RosterOtherDTO    `json:"others"`
+	TimeZone  string              `json:"timeZone" doc:"Time zone of the site (IANA). Show every time in this zone."`
+	TzLabel   string              `json:"tzLabel" doc:"Short label of the zone, for example WITA."`
 }
 
 // TabletLoginOperatorDTO is `operator: { id, name }` of the login result.

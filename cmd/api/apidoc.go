@@ -82,16 +82,16 @@ var tabletDocs = map[string]opDoc{
 		{apperr.CodeNotFound, whenPhoto},
 	}},
 	"tablet-state": {session: true, desc: "Everything the tablet screen needs in one call: shift, session, unit, " +
-		"operator, fleet and route steps, the live unit, delay codes, quick messages, breakdown categories, messages, " +
+		"operator, fleet and route steps, the live unit, the ritase of the operator this shift (`ritase`, all units), delay codes, quick messages, breakdown categories, messages, " +
 		"broadcasts, the open breakdown, open orders and their route, the assignment, the P2H form (while the P2H is " +
 		"not done) and the fit check state. Call it after login, after every reconnect of the stream and whenever an " +
 		"event says to refetch."},
 	"tablet-p2h": {session: true, desc: "Send the P2H (pre-start check) once per session. Every item of the unit's " +
 		"form must be answered; an X item needs a reason. Passed: the unit goes Standby S06. An X item with a stop code " +
-		"opens a breakdown (B09) and `ok` is false. A resend (lost response, double tap) gets the stored answer and " +
+		"opens a breakdown (B09) and `ok` is false. Without `hm` the HM start is the system HM (`p2h.lastHm` of the state). A resend (lost response, double tap) gets the stored answer and " +
 		"changes nothing.", errs: []errDoc{
 		{apperr.CodeBadRequest, whenBadJSON + "; an X item has no reason; the answers do not match the unit's form " +
-			"(reload the state); or the HM start is below the unit's last HM"},
+			"(reload the state); or a typed HM start is below the unit's last HM"},
 		errValidation,
 	}},
 	"tablet-fit-check": {session: true, desc: "Send the fit to work form once, after the P2H. Risky answers do not " +
@@ -101,14 +101,16 @@ var tabletDocs = map[string]opDoc{
 		{apperr.CodeFitCheckDone, "already sent this session (a double tap): treat it as success"},
 	}},
 	"tablet-shift-summary": {session: true, desc: "The session so far (work time, ritase, status times) for the " +
-		"Shift end dialog; the session stays open. `liveHm` is the unit's last HM from telemetry."},
+		"Shift end dialog; the session stays open. `liveHm` is the unit's last HM from telemetry, " +
+		"`hmEnd` the system HM: the first value of the HM end field."},
 	"tablet-shift-end": {
-		session: true, desc: "Shift end: checks the HM end, closes the session with its summary, " +
+		session: true, desc: "Shift end: checks the typed HM end (without `hm`, or without a body, it is " +
+			"the system HM and nothing is checked), closes the session with its summary, " +
 			"holds the unit (Standby S07 unless breakdown), revokes the token and clears the cookie. A second call (double " +
 			"tap, lost response) gets 401 TABLET_LOGIN_REQUIRED: the session is already closed, go to the login screen.",
 		errs: []errDoc{
 			errBadJSON, errValidation,
-			{apperr.CodeHMBelowStart, "the HM end is below the HM start (or the unit's last HM)"},
+			{apperr.CodeHMBelowStart, "the typed HM end is below the HM start (or the unit's last HM)"},
 			{apperr.CodeHMLargeGap, "the HM gap is much larger than the work time: ask the operator, then resend with " +
 				"`confirmLargeGap: true`"},
 			{apperr.CodeTabletLoginRequired, "no open session, also on the second call of a Shift end that went through"},
@@ -187,10 +189,10 @@ const tabletStreamDesc = sseIntro + "First `snapshot` `{units: UnitLive[], kpi: 
 	"- `order`, `order_updated`: dispatcher orders of the unit (`order_updated` kind `assignment` or `fleet`: refetch " +
 	"the state)\n" +
 	"- `breakdown_updated`: the unit's breakdown changed; status `resolved` means log in again\n" +
-	"- `cycle`: a ritase was recorded `{unitId, rit, status}`\n" +
+	"- `cycle`: a ritase was recorded `{unitId, rit, operatorId, operatorRit, status}` (`operatorRit`: the trips of that operator this shift, or null)\n" +
 	"- `zone`: `{unitId, geofenceId, kind: enter|exit, ts}`\n" +
 	"- `alert`, `alert_updated`: alerts of the unit\n" +
-	"- `site_changed`: `{kind: road|timezone}` (refetch roads, redraw the clock)\n\n" +
+	"- `site_changed`: `{kind: road|basemap|overlay}` (refetch the roads, or the map)\n\n" +
 	"Ignore unknown types. The server checks the session every minute and ends the stream once it is closed " +
 	"(Shift end, another login, timeout): the reconnect then gets 401 TABLET_LOGIN_REQUIRED. Nothing missed while " +
 	"disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect."

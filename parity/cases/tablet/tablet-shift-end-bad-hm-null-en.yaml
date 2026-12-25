@@ -1,7 +1,9 @@
-name: tablet-shift-end-bad-hm-missing
+name: tablet-shift-end-bad-hm-null-en
 role: tablet-d
 method: POST
 path: /api/tablet/shift-end
+headers:
+  Cookie: fms_lang=en
 body:
-  confirmLargeGap: false
+  hm: null
 expect_status: 400

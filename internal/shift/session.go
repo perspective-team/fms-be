@@ -1,6 +1,7 @@
 package shift
 
 import (
+	"math"
 	"time"
 
 	"github.com/perspective-team/fms-be/internal/jsmath"
@@ -81,6 +82,22 @@ func CheckHMEnd(hmEnd float64, hmStart *float64, workSeconds float64) HMEndCheck
 	// rounded to 0.1 (HM resolution) so 13.1 vs 13 compares stably
 	gap := jsmath.Round(float64((hmEnd-*hmStart)*hmPerDecile)) / hmPerDecile
 	return HMEndCheck{OK: true, GapHours: gap, LargeGap: gap > workSeconds/secPerHour+HMGapToleranceH}
+}
+
+// SystemHM is the HM the system proposes: the highest known value of the sources (last recorded HM, telemetry HM, HM
+// start), rounded to 0.1. Only finite numbers from 0 count; nil when no source has one (old systemHm).
+func SystemHM(values ...*float64) *float64 {
+	highest := -1.0
+	for _, v := range values {
+		if v != nil && !math.IsNaN(*v) && !math.IsInf(*v, 0) {
+			highest = max(highest, *v)
+		}
+	}
+	if highest < 0 {
+		return nil
+	}
+	hm := jsmath.Round(float64(highest*hmPerDecile)) / hmPerDecile
+	return &hm
 }
 
 // SessionTimedOut: SessionTimeoutAfterShiftMin past the shift end (sim clock) and the tablet idle

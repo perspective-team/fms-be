@@ -41,17 +41,21 @@ func TestFlowValidationOverHTTP(t *testing.T) {
 		header     map[string]string
 		want       string
 	}{
-		{"p2h", `{"items":{}}`, id, bad + ` (hm): Isi horse meter awal dulu."}}`},
-		{"p2h", `{"items":{}}`, en, badEN + ` (hm): Invalid input: expected number, received undefined."}}`},
-		// z.number({ error }) shows the custom text for every hm issue; English re-renders zod's own text (parity)
-		{"p2h", `{"items":{},"hm":-1}`, id, bad + ` (hm): Isi horse meter awal dulu."}}`},
-		{"p2h", `{"items":{},"hm":1000000}`, id, bad + ` (hm): Isi horse meter awal dulu."}}`},
-		{"p2h", `{"items":{},"hm":"12"}`, id, bad + ` (hm): Isi horse meter awal dulu."}}`},
+		// hm is optional since f4298883, null is not: zod's own texts
+		{"p2h", `{"items":{},"hm":null}`, id, bad + ` (hm): Input tidak valid: diharapkan number, diterima null."}}`},
+		{"p2h", `{"items":{},"hm":-1}`, id, bad + ` (hm): Terlalu kecil: diharapkan number menjadi >=0."}}`},
+		{"p2h", `{"items":{},"hm":1000000}`, id, bad + ` (hm): Terlalu besar: diharapkan number menjadi <=999999.9."}}`},
+		{"p2h", `{"items":{},"hm":"12"}`, id, bad + ` (hm): Input tidak valid: diharapkan number, diterima string."}}`},
 		{"p2h", `{"items":{},"hm":-1}`, en, badEN + ` (hm): Too small: expected number to be >=0."}}`},
 		{"p2h", `{"items":{},"hm":1000000}`, en, badEN + ` (hm): Too big: expected number to be <=999999.9."}}`},
 		{"p2h", `{"items":{},"hm":"12"}`, en, badEN + ` (hm): Invalid input: expected number, received undefined."}}`},
-		{"shift-end", `{"hm":-1}`, id, bad + ` (hm): Isi horse meter akhir dulu."}}`},
-		{"shift-end", `{"hm":"12"}`, id, bad + ` (hm): Isi horse meter akhir dulu."}}`},
+		{"shift-end", `{"hm":-1}`, id, bad + ` (hm): Terlalu kecil: diharapkan number menjadi >=0."}}`},
+		{"shift-end", `{"hm":"12"}`, id, bad + ` (hm): Input tidak valid: diharapkan number, diterima string."}}`},
+		{"shift-end", `{"hm":null,"confirmLargeGap":1}`, id, bad + ` (hm): Input tidak valid: diharapkan number, diterima null."}}`},
+		{"shift-end", `{"confirmLargeGap":null}`, id, bad + ` (confirmLargeGap): Input tidak valid: diharapkan boolean, diterima null."}}`},
+		{"shift-end", `[]`, id, bad + `: Input tidak valid: diharapkan object, diterima array."}}`},
+		{"shift-end", `null`, en, badEN + `: Invalid input: expected object, received undefined."}}`},
+		{"shift-end", `{"hm":`, id, `{"error":{"code":"BAD_REQUEST","message":"Body permintaan bukan JSON yang valid."}}`},
 		{"p2h", `{"hm":1}`, id, bad + ` (items): Input tidak valid: diharapkan record, diterima undefined."}}`},
 		{"p2h", `{"items":[],"hm":1}`, id, bad + ` (items): Input tidak valid: diharapkan record, diterima array."}}`},
 		{"p2h", `{"items":[],"hm":1}`, en, badEN + ` (items): Invalid input: expected record, received undefined."}}`},
@@ -75,7 +79,6 @@ func TestFlowValidationOverHTTP(t *testing.T) {
 			"fit-check", `{"answers":{"slept6h":true,"medication":false,"problem":false},"honest":true}`, id,
 			bad + ` (answers.ready): Input tidak valid: diharapkan boolean, diterima undefined."}}`,
 		},
-		{"shift-end", `{}`, id, bad + ` (hm): Isi horse meter akhir dulu."}}`},
 		{"status", `{"status":"offline","reasonCode":null}`, id, bad + ` (status): Status ini tidak bisa dipilih dari tablet."}}`},
 		{
 			"status", `{"status":"x","reasonCode":null}`, id,
@@ -145,6 +148,21 @@ func TestShiftEndTwiceUnauthorizedHTTP(t *testing.T) {
 	e.noPublish(t)
 }
 
+// shiftEndController reads the body with parseJsonOrEmpty: no body (tablets of 15 Dec), a blank one and `{}` all close the
+// session with the system HM.
+func TestShiftEndWithoutBodyHTTP(t *testing.T) {
+	for _, b := range []string{"", " \n", "{}"} {
+		t.Run(fmt.Sprintf("%q", b), func(t *testing.T) {
+			e := flowEnv(t)
+			h := e.server()
+			c := e.tabletCookie(t, h)
+			e.liveHM(t, dt101, 104.46)
+			check(t, do(t, h, call{method: http.MethodPost, path: "/api/tablet/shift-end", body: b, header: c}), http.StatusOK,
+				`{"data":{"summary":{"workSeconds":0,"statusSeconds":{},"cycles":0,"production":[],"unitKind":"hauler","hmStart":null,"hmEnd":104.5}}}`)
+		})
+	}
+}
+
 // The answers of the other routes: status codes (201 for breakdown and messages) and JSON shapes.
 func TestFlowAnswersOverHTTP(t *testing.T) {
 	e := flowEnv(t)
@@ -191,7 +209,7 @@ func TestFlowAnswersOverHTTP(t *testing.T) {
 	rec := do(t, h, call{method: http.MethodGet, path: "/api/tablet/shift-summary", header: c})
 	want := `{"data":{"summary":{"workSeconds":0,"statusSeconds":{},"cycles":0,"production":[],"unitKind":"hauler","hmStart":120.5,"hmEnd":null},` +
 		`"loginAt":"2020-03-02T10:00:00.000Z","endsAt":"2020-03-02T22:00:00.000Z","shiftCode":"NS","shiftName":"Shift Malam","shiftDate":"2020-03-02",` +
-		`"hmStart":120.5,"prevHm":null,"liveHm":null,"materialNames":{"OB":"Overburden"}}}`
+		`"hmStart":120.5,"prevHm":null,"liveHm":null,"hmEnd":120.5,"materialNames":{"OB":"Overburden"}}}`
 	check(t, rec, http.StatusOK, want)
 }
 

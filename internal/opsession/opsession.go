@@ -162,7 +162,7 @@ type CloseParams struct {
 	At         time.Time
 	Reason     string
 	HM         *float64
-	HMSource   *string // "operator" or nil
+	HMSource   *string // "operator", "system" or nil
 	LastSeenAt *time.Time
 }
 

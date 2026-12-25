@@ -170,7 +170,8 @@ Disalin apa adanya (parity dulu), tidak diperbaiki sebelum lu putuskan. "Kalau s
 - Logout menjawab 500 kalau database atau pencabutan sesi gagal. Go meniru.
 - `touchTablet` dengan Redis mati: `requireTablet` lama menunggu `touchTablet` tanpa `catch`, jadi error Redis menjadi 500 (dicek di `tablet.service.ts` lama, branch `dev`). Go sama (`auth.Store.TouchTablet` mengembalikan error). Hanya timer 60 detik di stream tablet lama yang menelan errornya (`.catch(() => {})`).
 - Teks validasi Inggris dari zod selalu berakhir "received undefined": `zodMessage` lama menyusun ulang teks dari isu yang sudah jadi, yang tidak punya `input`. Go meniru lewat `httpx.invalidType`.
-- Body tablet: teks khusus `hm` ("Isi horse meter awal dulu" dan "... akhir dulu") hanya ada dalam Bahasa Indonesia; Inggris memakai teks bawaan zod.
+- HM tablet (lama `2258cc9e`): angka yang diketik sama dengan HM sistem dicatat sebagai `system`, bukan `operator`. HM akhir yang kosong diisi dari HM awal operator berikutnya, tapi tidak untuk sesi yang ditutup karena `logout` atau `repaired`, padahal komentar lama bilang diisi. Go meniru.
+- `GET /api/alerts` dengan filter status yang belum selesai saja (`open`, `acknowledged`, `in_progress`) mengabaikan periode seluruhnya, juga batas "sampai sekarang". Go meniru.
 - `POST /api/auth/logout` tanpa sesi control yang hidup menjawab 401 UNAUTHORIZED tanpa cookie (proxy lama). Bearer tablet yang dikirim ke sini dibiarkan dan juga dapat 401.
 
 ## Bug backend lama yang disalin di Tahap 5

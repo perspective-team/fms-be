@@ -24,7 +24,7 @@ UPDATE operator_session s
 SET hm_logout = $1::numeric, hm_logout_source = 'next_operator',
     summary = jsonb_set(coalesce(s.summary, '{}'::jsonb), '{hmEnd}', to_jsonb($1::numeric))
 FROM last
-WHERE s.id = last.id AND s.hm_logout IS NULL AND s.end_reason IN ('replaced', 'timeout')
+WHERE s.id = last.id AND s.hm_logout IS NULL AND s.end_reason IN ('replaced', 'timeout', 'shift_end')
 RETURNING s.id
 `
 
@@ -111,4 +111,22 @@ func (q *Queries) OpsessionOpen(ctx context.Context, arg OpsessionOpenParams) ([
 		return nil, err
 	}
 	return items, nil
+}
+
+const opsessionOperatorShiftRitase = `-- name: OpsessionOperatorShiftRitase :one
+SELECT count(*)::int AS n FROM cycle
+WHERE shift_date = $1::date AND shift_code = $2 AND operator_id = $3::text AND status = 'valid'
+`
+
+type OpsessionOperatorShiftRitaseParams struct {
+	ShiftDate  pgnum.Date
+	ShiftCode  string
+	OperatorID string
+}
+
+func (q *Queries) OpsessionOperatorShiftRitase(ctx context.Context, arg OpsessionOperatorShiftRitaseParams) (int32, error) {
+	row := q.db.QueryRow(ctx, opsessionOperatorShiftRitase, arg.ShiftDate, arg.ShiftCode, arg.OperatorID)
+	var n int32
+	err := row.Scan(&n)
+	return n, err
 }

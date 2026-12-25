@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "source": "perspective-fms 2258cc9e@2258cc9ed567e097fbd13bafdc8428336cb6a4f4",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -167621,6 +167621,159 @@
         "gapHours": 1.1,
         "largeGap": false
       }
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm test [15780.2,15781.46,null]",
+      "in": {
+        "values": [
+          15780.2,
+          15781.46,
+          null
+        ]
+      },
+      "out": 15781.5
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm test [15790,15781.4]",
+      "in": {
+        "values": [
+          15790,
+          15781.4
+        ]
+      },
+      "out": 15790
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm test [null,null,-1,null,12.3]",
+      "in": {
+        "values": [
+          null,
+          null,
+          -1,
+          null,
+          12.3
+        ]
+      },
+      "out": 12.3
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm test []",
+      "in": {
+        "values": []
+      },
+      "out": null
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm test [null,null]",
+      "in": {
+        "values": [
+          null,
+          null
+        ]
+      },
+      "out": null
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm gen [-0.1]",
+      "in": {
+        "values": [
+          -0.1
+        ]
+      },
+      "out": null
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm gen [0]",
+      "in": {
+        "values": [
+          0
+        ]
+      },
+      "out": 0
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm gen [0.04,0.05]",
+      "in": {
+        "values": [
+          0.04,
+          0.05
+        ]
+      },
+      "out": 0.1
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm gen [1.05,0.9500000000000001]",
+      "in": {
+        "values": [
+          1.05,
+          0.9500000000000001
+        ]
+      },
+      "out": 1.1
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm gen [1.15,1.0499999999999998]",
+      "in": {
+        "values": [
+          1.15,
+          1.0499999999999998
+        ]
+      },
+      "out": 1.2
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm gen [104.45,104.35000000000001]",
+      "in": {
+        "values": [
+          104.45,
+          104.35000000000001
+        ]
+      },
+      "out": 104.5
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm gen [104.46,104.36]",
+      "in": {
+        "values": [
+          104.46,
+          104.36
+        ]
+      },
+      "out": 104.5
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm gen [999999.94,999999.84]",
+      "in": {
+        "values": [
+          999999.94,
+          999999.84
+        ]
+      },
+      "out": 999999.9
+    },
+    {
+      "fn": "systemHm",
+      "name": "systemHm gen [999999.95,999999.85]",
+      "in": {
+        "values": [
+          999999.95,
+          999999.85
+        ]
+      },
+      "out": 1000000
     },
     {
       "fn": "sessionTimedOut",

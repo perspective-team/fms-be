@@ -44,7 +44,7 @@ FROM operator_session s WHERE s.id = @id;
 SELECT id FROM operator_session WHERE id = @id AND logout_at IS NULL;
 
 -- name: TabletSaveP2h :many
-UPDATE operator_session SET p2h = @p2h::jsonb, hm_login = @hm::numeric
+UPDATE operator_session SET p2h = @p2h::jsonb, hm_login = coalesce(sqlc.narg('hm')::numeric, hm_login)
 WHERE id = @id AND p2h IS NULL RETURNING id;
 
 -- name: TabletP2hState :one

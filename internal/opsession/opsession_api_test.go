@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/perspective-team/fms-be/internal/shift"
 )
 
 func ids(list []OpenSession) []int64 {
@@ -106,6 +108,33 @@ type fillCase struct {
 	pre string
 }
 
+// "operatorShiftRitase": valid cycles of one operator in one shift, whatever the unit.
+func TestOperatorShiftRitase(t *testing.T) {
+	t.Parallel()
+	pool := newPool(t)
+	cycle := func(unit, operator, date, code, dumpAt, status string) {
+		t.Helper()
+		exec(t, pool, `INSERT INTO cycle (unit_id, operator_id, material_code, shift_date, shift_code, load_end_at, dump_end_at,
+			payload, payload_source, status) VALUES ($1, $2, 'OB', $3, $4, $5::timestamptz - interval '10 minutes', $5::timestamptz, 40, 'nominal', $6)`,
+			unit, operator, date, code, dumpAt, status)
+	}
+	cycle(dt, opr, day, "DS", day+"T01:00:00Z", "valid")
+	cycle("DT-102", opr, day, "DS", day+"T02:00:00Z", "valid")
+	cycle(dt, opr, day, "DS", day+"T03:00:00Z", "suspect")
+	cycle(dt, opr2, day, "DS", day+"T03:10:00Z", "valid")
+	cycle(dt, opr, day, "NS", day+"T12:00:00Z", "valid")
+	for _, c := range []struct {
+		operator string
+		code     shift.Code
+		want     int32
+	}{{opr, shift.DS, 2}, {opr, shift.NS, 1}, {opr2, shift.DS, 1}, {opr3, shift.DS, 0}} {
+		got, err := OperatorShiftRitase(t.Context(), pool, c.operator, day, c.code)
+		if err != nil || got != c.want {
+			t.Errorf("%s %s = %d, %v; want %d", c.operator, c.code, got, err, c.want)
+		}
+	}
+}
+
 func TestFillMissingHmEnd(t *testing.T) {
 	t.Parallel()
 	cases := []fillCase{
@@ -119,13 +148,22 @@ func TestFillMissingHmEnd(t *testing.T) {
 			pre: `UPDATE operator_session SET summary = NULL WHERE id = $1`,
 		},
 		{
-			name: "shift_end is left alone",
+			name: "shift_end without HM (a unit without any HM) is filled",
+			old:  []sessionOpts{{unit: dt, loginAt: at("01:00")}}, reason: []string{"shift_end"}, hm: 150, want: 0,
+		},
+		{
+			name: "shift_end with its HM is not overwritten",
 			old:  []sessionOpts{{unit: dt, loginAt: at("01:00")}}, reason: []string{"shift_end"}, hm: 150, want: -1,
+			pre: `UPDATE operator_session SET hm_logout = 120, hm_logout_source = 'system' WHERE id = $1`,
+		},
+		{
+			name: "repaired is left alone",
+			old:  []sessionOpts{{unit: dt, loginAt: at("01:00")}}, reason: []string{"repaired"}, hm: 150, want: -1,
 		},
 		{
 			name:   "only the last closed session counts",
 			old:    []sessionOpts{{unit: dt, loginAt: at("00:00")}, {unit: dt, loginAt: at("01:30")}},
-			reason: []string{"replaced", "shift_end"}, hm: 150, want: -1,
+			reason: []string{"replaced", "shift_end"}, hm: 150, want: 1,
 		},
 		{
 			name:   "a sim session is skipped: the earlier tablet session is filled",

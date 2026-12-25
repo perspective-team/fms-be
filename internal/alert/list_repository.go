@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -12,14 +13,27 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/dbgen"
+	"github.com/perspective-team/fms-be/internal/report"
 )
 
-// ListQuery is listAlertsQuery after zod: the csv filters as lists (empty is no filter), the unit, the window in hours
-// and the row limit, defaults filled.
+// ListQuery is listAlertsQuery after zod: the period, the csv filters as lists (empty is no filter), the unit, the old
+// window in hours (0: not sent) and the row limit, defaults filled.
 type ListQuery struct {
+	Period                 report.PeriodQuery
 	Status, Type, Severity []string
 	Unit                   *string
 	Hours, Limit           int
+}
+
+// window is the created_at range of a list.
+type window struct{ from, to time.Time }
+
+// openStatuses are the statuses of an alert that is not finished.
+var openStatuses = []string{"open", "acknowledged", "in_progress"}
+
+// onlyOpen: the "Terbuka" filter. An alert that is not finished always shows, whatever its age.
+func onlyOpen(status []string) bool {
+	return len(status) > 0 && !slices.ContainsFunc(status, func(s string) bool { return !slices.Contains(openStatuses, s) })
 }
 
 // activityEntry is one row of alert_activity.
@@ -49,13 +63,14 @@ type listRepository struct{ pool *pgxpool.Pool }
 
 func seesAll(role string) bool { return access.SeesAllAlerts(role) }
 
-// list is listAlerts: the alerts created in [now - hours, now], newest first, only those aimed at the role unless it sees
-// all. The filter lists are never nil (a nil array is NULL in SQL, which would drop every row).
-func (r listRepository) list(ctx context.Context, q ListQuery, role string, now time.Time) ([]Lite, error) {
+// list is listAlerts: the alerts created in the window (or the unfinished ones of any age, see onlyOpen), newest first,
+// only those aimed at the role unless it sees all. The filter lists are never nil (a nil array is NULL in SQL, which would
+// drop every row).
+func (r listRepository) list(ctx context.Context, q ListQuery, role string, w window) ([]Lite, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
 	rows, err := dbgen.New(r.pool).AlertListRows(ctx, dbgen.AlertListRowsParams{
-		Since: now.Add(-time.Duration(q.Hours) * time.Hour), Until: now, SeesAll: seesAll(role), Role: role,
+		AnyTime: onlyOpen(q.Status), Since: w.from, Until: w.to, SeesAll: seesAll(role), Role: role,
 		Status: orEmpty(q.Status), Type: orEmpty(q.Type), Severity: orEmpty(q.Severity), Unit: q.Unit, RowLimit: int32(q.Limit), //nolint:gosec // 1 to 500
 	})
 	if err != nil {

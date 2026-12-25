@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -20,6 +22,8 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/shift"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 // The control room alert routes on a real database and Redis, with the clock pinned at simNow (2026-12-05T02:00:00Z) and a
@@ -114,9 +118,18 @@ func newEnv(t *testing.T) *env {
 	flow := &fakeFlow{state: map[int64]*BreakdownState{}}
 	svc := NewService(pool, rdb, flow)
 	store := auth.NewStore(pool, rdb, config.Config{})
+	e := &env{pool: pool, rdb: rdb, svc: svc, flow: flow, store: store, feed: ps.Channel()}
+	e.h = e.serve(store)
+	return e
+}
+
+// serve is the alert routes below sitestate.Middleware, as in cmd/api: the period of the list needs the site calendar.
+func (e *env) serve(store *auth.Store) http.Handler {
 	mux := http.NewServeMux()
-	RegisterRoutes(httpx.NewAPI(mux), NewHandler(svc), store)
-	return &env{pool: pool, rdb: rdb, svc: svc, flow: flow, store: store, h: httpx.Wrap(mux), feed: ps.Channel()}
+	api := httpx.NewAPI(mux)
+	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(e.pool, e.rdb)))
+	RegisterRoutes(api, NewHandler(e.svc), store)
+	return httpx.Wrap(mux)
 }
 
 type req struct {
@@ -277,7 +290,7 @@ func TestAlertListRoleFilter(t *testing.T) {
 		}
 	}
 	// the same through HTTP: dispatcher and safety have the alerts key
-	rec := e.call(t, req{method: http.MethodGet, path: "/api/alerts", user: safetyUser})
+	rec := e.call(t, req{method: http.MethodGet, path: "/api/alerts?hours=24", user: safetyUser})
 	var body struct {
 		Data struct {
 			Items []struct{ ID int64 }
@@ -292,14 +305,14 @@ func TestAlertListRoleFilter(t *testing.T) {
 	}
 }
 
-// The filters of listAlerts: window, status, type, severity, unit and limit.
+// The filters of listAlerts: window, status, type, severity, unit and limit. Only unfinished statuses switch the window off.
 func TestAlertListFilters(t *testing.T) {
 	e := newEnv(t)
 	a := e.add(t, typeOver, "warning", ptr(unitA), []string{"dispatcher"}, ago(5*time.Hour))
 	b := e.add(t, typeBD, "critical", ptr(unitB), []string{"dispatcher"}, ago(4*time.Hour))
 	c := e.add(t, typeOff, "info", ptr(unitA), []string{"dispatcher"}, ago(30*time.Minute))
 	old := e.add(t, typeOver, "warning", ptr(unitA), []string{"dispatcher"}, ago(30*time.Hour))
-	e.add(t, typeOver, "warning", ptr(unitA), []string{"dispatcher"}, simTime.Add(time.Hour)) // created after "now": never listed
+	future := e.add(t, typeOver, "warning", ptr(unitA), []string{"dispatcher"}, simTime.Add(time.Hour)) // created after "now"
 	if _, err := e.pool.Exec(t.Context(), `UPDATE alert SET status = 'acknowledged' WHERE id = $1`, b.ID); err != nil {
 		t.Fatal(err)
 	}
@@ -320,7 +333,72 @@ func TestAlertListFilters(t *testing.T) {
 	run("severity", ListQuery{Hours: 24, Limit: 200, Severity: []string{"critical", "info"}}, c.ID, b.ID)
 	run("unit", ListQuery{Hours: 24, Limit: 200, Unit: ptr(unitA)}, c.ID, a.ID)
 	run("limit", ListQuery{Hours: 24, Limit: 2}, c.ID, b.ID)
-	run("all filters", ListQuery{Hours: 24, Limit: 200, Status: []string{"open"}, Type: []string{typeOver}, Severity: []string{"warning"}, Unit: ptr(unitA)}, a.ID)
+	run("all filters", ListQuery{Hours: 24, Limit: 200, Status: []string{"open"}, Type: []string{typeOver}, Severity: []string{"warning"}, Unit: ptr(unitA)}, future.ID, a.ID, old.ID)
+	run("unfinished, any age", ListQuery{Hours: 2, Limit: 200, Status: []string{"open", "acknowledged", "in_progress"}}, future.ID, c.ID, b.ID, a.ID, old.ID)
+	run("unfinished and resolved keep the window", ListQuery{Hours: 2, Limit: 200, Status: []string{"open", "resolved"}}, c.ID)
+}
+
+// alertWindow: today by default (the production day, 06:00 WITA), the free range of a custom period, hours win when sent.
+// simNow is 10:00 WITA.
+func TestAlertListPeriod(t *testing.T) {
+	e := newEnv(t)
+	today := e.add(t, typeOver, "warning", ptr(unitA), []string{"safety"}, ago(3*time.Hour))
+	night := e.add(t, typeOver, "warning", ptr(unitA), []string{"safety"}, ago(5*time.Hour)) // before the DS start
+	old := e.add(t, typeOver, "warning", ptr(unitA), []string{"safety"}, ago(5*24*time.Hour))
+	for _, c := range []struct {
+		query string
+		want  []int64
+	}{
+		{"", []int64{today.ID}},
+		{"?period=today", []int64{today.ID}},
+		{"?period=7d", []int64{today.ID, night.ID, old.ID}},
+		{"?period=custom&from=2026-12-04&to=2026-12-04", []int64{night.ID}},
+		{"?period=custom&fromAt=2026-11-30T00:00:00Z&toAt=2026-12-05T06:00:00%2B08:00", []int64{night.ID, old.ID}},
+		{"?period=today&hours=6", []int64{today.ID, night.ID}},
+		{"?period=today&status=open", []int64{today.ID, night.ID, old.ID}},
+	} {
+		rec := e.call(t, req{method: http.MethodGet, path: "/api/alerts" + c.query, user: safetyUser})
+		var body struct {
+			Data struct{ Items []struct{ ID int64 } }
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || rec.Code != http.StatusOK {
+			t.Fatalf("%q: status %d: %s (%v)", c.query, rec.Code, rec.Body, err)
+		}
+		got := []int64{}
+		for _, it := range body.Data.Items {
+			got = append(got, it.ID)
+		}
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%q = %v, want %v", c.query, got, c.want)
+		}
+	}
+}
+
+// alerts.schema.test.ts: hours count back from now, today ends now, a custom range is taken as sent.
+func TestListWindow(t *testing.T) {
+	cal, err := shift.NewCalendar(shift.InitialSchedule, time.FixedZone("WITA", 8*3600))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := sitestate.WithState(t.Context(), sitestate.State{Calendar: cal})
+	now := mustTime("2026-11-09T04:00:00Z")
+	for _, c := range []struct{ query, from, to string }{
+		{"status=open&hours=24", "2026-11-08T04:00:00Z", "2026-11-09T04:00:00Z"},
+		{"period=today", "2026-11-08T22:00:00Z", "2026-11-09T04:00:00Z"},
+		{"period=custom&fromAt=2026-11-01T00:00:00Z&toAt=2026-11-02T00:00:00Z", "2026-11-01T00:00:00Z", "2026-11-02T00:00:00Z"},
+	} {
+		v, err := url.ParseQuery(c.query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		q, errs := parseListQuery(ctx, v)
+		if errs != nil {
+			t.Fatalf("%s: %v", c.query, errs)
+		}
+		if w := listWindow(ctx, q, now); !w.from.Equal(mustTime(c.from)) || !w.to.Equal(mustTime(c.to)) {
+			t.Errorf("%s = %v to %v, want %s to %s", c.query, w.from, w.to, c.from, c.to)
+		}
+	}
 }
 
 // listAlertsQuery: the first zod issue, in zod's words, in both languages; absent values take the defaults, odd but valid
@@ -338,6 +416,12 @@ func TestAlertListValidation(t *testing.T) {
 		naN      = "Input tidak valid: diharapkan number, diterima NaN"
 		undef    = "Invalid input: expected number, received undefined"
 		safeMax  = "9007199254740991"
+		periodID = `Pilihan tidak valid: diharapkan salah satu dari "shift"|"today"|"7d"|"30d"|"mtd"|"custom"`
+		periodEN = `Invalid option: expected one of "shift"|"today"|"7d"|"30d"|"mtd"|"custom"`
+		customID = "Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal"
+		customEN = "Custom period is at most 92 days, and the end date cannot be before the start date"
+		rangeID  = "Waktu akhir harus sesudah waktu awal, maksimal 92 hari"
+		rangeEN  = "End time must be after start time, at most 92 days"
 	)
 	for _, c := range []struct{ query, where, id, en string }{
 		{"status=bad", "status.0", statusID, statusEN},
@@ -356,6 +440,20 @@ func TestAlertListValidation(t *testing.T) {
 		{"hours=1e400", "hours", "Input tidak valid: diharapkan number, diterima number", undef},
 		{"hours=1e300", "hours", "Terlalu besar: diharapkan int menjadi <=" + safeMax, "Too big: expected int to be <=" + safeMax},
 		{"hours=2&hours=abc", "hours", naN, undef},
+		{"period=x", "period", periodID, periodEN},
+		{"period=", "period", periodID, periodEN},
+		{"from=1", "from", "tanggal format ISO tidak valid", "Invalid ISO date"},
+		{"to=2026-02-30", "to", "tanggal format ISO tidak valid", "Invalid ISO date"},
+		{"fromAt=2026-11-01", "fromAt", "tanggal dan waktu format ISO tidak valid", "Invalid ISO datetime"},
+		{"toAt=2026-11-01T00:00:00", "toAt", "tanggal dan waktu format ISO tidak valid", "Invalid ISO datetime"},
+		{"period=custom&from=2026-11-02&to=2026-11-01", "to", customID, customEN},
+		{"period=custom&fromAt=2026-11-02T00:00:00Z&toAt=2026-11-01T00:00:00Z", "toAt", rangeID, rangeEN},
+		{"period=custom&fromAt=2026-11-02T00:00:00Z", "toAt", rangeID, rangeEN},
+		{"period=custom&fromAt=2026-07-01T00:00:00Z&toAt=2026-11-02T00:00:00Z", "toAt", rangeID, rangeEN},
+		{"toAt=2026-11-02T00:00:00Z", "toAt", rangeID, rangeEN}, // on every period
+		// the period fields come first, the ranges after every field
+		{"status=bad&toAt=x", "toAt", "tanggal dan waktu format ISO tidak valid", "Invalid ISO datetime"},
+		{"toAt=2026-11-02T00:00:00Z&limit=0", "limit", "Terlalu kecil: diharapkan number menjadi >=1", "Too small: expected number to be >=1"},
 		{"limit=501", "limit", "Terlalu besar: diharapkan number menjadi <=500", "Too big: expected number to be <=500"},
 		{"limit=0", "limit", "Terlalu kecil: diharapkan number menjadi >=1", "Too small: expected number to be >=1"},
 		{"limit=", "limit", "Terlalu kecil: diharapkan number menjadi >=1", "Too small: expected number to be >=1"},
@@ -791,9 +889,7 @@ func TestAccessAlerts(t *testing.T) {
 // serveAgain is the same routes on a new session store: the old one cached the role map.
 func serveAgain(e *env) *env {
 	store := auth.NewStore(e.pool, e.rdb, config.Config{})
-	mux := http.NewServeMux()
-	RegisterRoutes(httpx.NewAPI(mux), NewHandler(e.svc), store)
 	again := *e
-	again.store, again.h = store, httpx.Wrap(mux)
+	again.store, again.h = store, e.serve(store)
 	return &again
 }

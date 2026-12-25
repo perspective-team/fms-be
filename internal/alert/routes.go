@@ -19,7 +19,7 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 	view := huma.Middlewares{auth.RequireAccess(store, viewKeys...)}
 	huma.Register(api, huma.Operation{
 		OperationID: "alerts-list", Method: http.MethodGet, Path: "/api/alerts", Tags: tags,
-		Summary: "Alerts of the last hours for the role, and how many are open", Middlewares: view,
+		Summary: "Alerts of a period for the role, and how many are open", Middlewares: view,
 	}, h.List)
 	huma.Register(api, huma.Operation{
 		OperationID: "alerts-detail", Method: http.MethodGet, Path: "/api/alerts/{id}", Tags: tags,

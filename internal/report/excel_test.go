@@ -365,7 +365,6 @@ func TestReportSiteZone(t *testing.T) {
 		want       float64
 	}{
 		{"", "", wall(6, 10)},
-		{"display", `{"timezone":"Asia/Jakarta"}`, wall(6, 10)},
 		{"site_profile", `{"id":"wbn"}`, wall(7, 10)},
 	} {
 		if got := serial(c.key, c.value); math.Abs(got-c.want) > 1e-9 {

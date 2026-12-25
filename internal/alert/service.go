@@ -13,7 +13,9 @@ import (
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/siteclock"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 // The alert actions of POST /api/alerts/{id}/{action}.
@@ -90,9 +92,18 @@ func NewService(pool *pgxpool.Pool, rdb redis.Cmdable, flow BreakdownFlow) *Serv
 	return &Service{repo: listRepository{pool}, api: NewAPIService(pool), rdb: rdb, flow: flow}
 }
 
+// listWindow is alertWindow: hours back from now when sent, else the report period (production days).
+func listWindow(ctx context.Context, q ListQuery, now time.Time) window {
+	if q.Hours > 0 {
+		return window{now.Add(-time.Duration(q.Hours) * time.Hour), now}
+	}
+	p := report.ResolvePeriod(ctx, q.Period, now, sitestate.From(ctx).Calendar)
+	return window{p.From, p.To}
+}
+
 // List is list: the alerts of the window and the number of open ones, for the role.
 func (s *Service) List(ctx context.Context, q ListQuery, role string) (AlertListDTO, error) {
-	items, err := s.repo.list(ctx, q, role, siteclock.Now(ctx, s.rdb))
+	items, err := s.repo.list(ctx, q, role, listWindow(ctx, q, siteclock.Now(ctx, s.rdb)))
 	if err != nil {
 		return AlertListDTO{}, err
 	}
