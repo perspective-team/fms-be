@@ -11694,12 +11694,12 @@
       "UIContextDTO": {
         "additionalProperties": true,
         "properties": {
-          "displayTimeZone": {
-            "description": "Display zone chosen in Pengaturan > Umum, empty when none (then the site zone applies).",
+          "brand": {
+            "description": "Active brand id (FMS_BRAND, else the brand of the site profile, else btp), the same as GET /api/brand/brand.json.",
             "type": "string"
           },
           "profile": {
-            "description": "Active site profile id (bka, wbn).",
+            "description": "Active site profile id (bka, wbn, mbma).",
             "type": "string"
           },
           "session": {
@@ -11711,14 +11711,14 @@
             "description": "Without a session only the version in force now; with one also the scheduled changes."
           },
           "siteTimeZone": {
-            "description": "IANA zone of the site; shift hours are read in it.",
+            "description": "IANA zone of the site; every time is shown and shift hours are read in it.",
             "type": "string"
           }
         },
         "required": [
           "profile",
           "siteTimeZone",
-          "displayTimeZone",
+          "brand",
           "shiftSchedule",
           "session"
         ],

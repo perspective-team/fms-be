@@ -1,8 +1,8 @@
 {
   "meta": {
-    "source": "perspective-fms dev@09a6923422758bbda8b7e15cc9343d47e8c354ec",
-    "node": "v24.23.0",
-    "icu": "79.1"
+    "source": "perspective-fms 2258cc9e@2258cc9ed567e097fbd13bafdc8428336cb6a4f4",
+    "node": "v24.22.1",
+    "icu": "78.3"
   },
   "fixtures": {},
   "cases": [
