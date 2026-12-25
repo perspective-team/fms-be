@@ -296,11 +296,12 @@ func TestQueryErrorsOverHTTP(t *testing.T) {
 	}
 }
 
-// OPERATOR_ID_RE takes one site letter after OPR- (OPR-W0001 WBN, OPR-M0001 MBMA).
+// OPERATOR_ID_RE of S:domain-enums.ts takes one site letter after OPR- (OPR-W0001 WBN, OPR-M0001 MBMA), any capital.
 func TestOperatorIDPattern(t *testing.T) {
 	for id, want := range map[string]bool{
-		"OPR-1001": true, "OPR-W0001": true, "OPR-M0001": true, "STF-01": true,
+		"OPR-1001": true, "OPR-W0001": true, "OPR-M0001": true, "OPR-M0382": true, "STF-01": true,
 		"OPR-m0001": false, "OPR-MB0001": false, "OPR-001": false, "STF-1": false,
+		"OPR-m0382": false, "OPR-MM382": false, "OPR-M382": false, "STF-M01": false, "OPR-10011": false,
 	} {
 		if got := operatorIDRe.MatchString(id); got != want {
 			t.Errorf("%s = %v, want %v", id, got, want)
