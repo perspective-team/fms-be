@@ -2,7 +2,6 @@ package settings
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"slices"
 	"time"
@@ -25,7 +24,6 @@ const (
 	opsRulesChanged = "rules_changed"
 	uiSiteChanged   = "site_changed"
 	kindRules       = "rules"
-	kindTimezone    = "timezone"
 	// afterCommitWait is afterCommit's `ms`: the data is saved, so a slow or dead Redis must not hold the answer.
 	afterCommitWait = time.Second
 )
@@ -35,11 +33,10 @@ type siteChangedData struct {
 	Kind string `json:"kind"`
 }
 
-// auditData is `data` of the settings_update audit row: timezone only when the request had a display part.
+// auditData is `data` of the settings_update audit row.
 type auditData struct {
-	Rules    SettingsRuleOverrides  `json:"rules"`
-	Targets  jsjson.Object[float64] `json:"targets"`
-	Timezone *string                `json:"timezone,omitempty"`
+	Rules   SettingsRuleOverrides  `json:"rules"`
+	Targets jsjson.Object[float64] `json:"targets"`
 }
 
 func profileOf(ctx context.Context) string {
@@ -47,17 +44,6 @@ func profileOf(ctx context.Context) string {
 		return p
 	}
 	return sitestate.DefaultProfile
-}
-
-// parseDisplay is displaySettingsSchema.safeParse(...).data.timezone: "" for no value or one the schema refuses.
-func parseDisplay(raw json.RawMessage) string {
-	var v struct {
-		Timezone *string `json:"timezone"`
-	}
-	if json.Unmarshal(raw, &v) != nil || v.Timezone == nil || !slices.Contains(sitestate.DisplayTimeZones, *v.Timezone) {
-		return ""
-	}
-	return *v.Timezone
 }
 
 // baseTargets is `defaultTargets`: the target per shift of every material (active or not), site.json's value, 0 for a
@@ -126,16 +112,11 @@ func (s *Service) Get(ctx context.Context) (*SettingsView, error) {
 		}
 	}
 	rules, _ := siteconfig.MergeRules(base.Rules, loaded.rules) // refused overrides: the base rules
-	siteTZ, tz := base.Site.Timezone, parseDisplay(loaded.display)
 	v := &SettingsView{
-		Defaults:  SettingsValues{Rules: rulesView(base.Rules), Targets: targetObject(defaults), Timezone: siteTZ},
-		Effective: SettingsValues{Rules: rulesView(rules), Targets: targetObject(effective), Timezone: siteTZ},
+		Defaults:  SettingsValues{Rules: rulesView(base.Rules), Targets: targetObject(defaults)},
+		Effective: SettingsValues{Rules: rulesView(rules), Targets: targetObject(effective)},
 		Overrides: SettingsOverrides{Rules: ruleOv, Targets: targetObject(stored)},
 		UpdatedBy: by,
-	}
-	if tz != "" {
-		v.Overrides.Display.Timezone = &tz
-		v.Effective.Timezone = tz
 	}
 	if at != nil {
 		t := jsjson.Time(*at)
@@ -188,22 +169,8 @@ func (s *Service) Save(ctx context.Context, in *SettingsSaveBody, actor string) 
 	}
 	now := siteclock.Now(ctx, s.rdb)
 	sh := sitestate.From(ctx).Calendar.At(now)
-	// the display zone: left out is not changed, the site's own zone is stored as nothing
-	siteTZ := base.Site.Timezone
-	loaded, err := loadOverrides(ctx, s.pool)
-	if err != nil {
-		return nil, err
-	}
-	prevTZ := parseDisplay(loaded.display)
-	if prevTZ == "" {
-		prevTZ = siteTZ
-	}
-	tz := in.timezone()
-	if tz == "" {
-		tz = prevTZ
-	}
 	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		if err := s.saveAll(ctx, tx, in, actor, rules, targets, siteTZ, tz); err != nil {
+		if err := s.saveAll(ctx, tx, actor, rules, targets); err != nil {
 			return err
 		}
 		return updateTargetsFrom(ctx, tx, sh.ShiftDate, string(sh.Code), perShift)
@@ -212,28 +179,18 @@ func (s *Service) Save(ctx context.Context, in *SettingsSaveBody, actor string) 
 		return nil, err
 	}
 	s.Invalidate()
-	s.site.InvalidateDisplay()
 	s.afterCommit(ctx, func(ctx context.Context) error {
 		ev := realtime.OpsRulesChanged{OpsBase: realtime.OpsBase{TS: jsjson.ISO(now), Actor: actor, Type: opsRulesChanged}}
 		if err := unitops.PublishOps(ctx, s.rdb, ev); err != nil {
 			return err
 		}
-		if err := s.siteChanged(ctx, kindRules); err != nil {
-			return err
-		}
-		// every screen (control room and tablet) draws the clock again in the new zone
-		if tz != prevTZ {
-			return s.siteChanged(ctx, kindTimezone)
-		}
-		return nil
+		return realtime.Publish(ctx, s.rdb, realtime.Event{Type: uiSiteChanged, Data: siteChangedData{Kind: kindRules}}, "")
 	})
 	return s.Get(ctx)
 }
 
-// saveAll writes the three settings and the audit row in the save transaction.
-func (s *Service) saveAll(ctx context.Context, tx pgx.Tx, in *SettingsSaveBody, actor string, rules SettingsRuleOverrides,
-	targets jsjson.Object[float64], siteTZ, tz string,
-) error {
+// saveAll writes the two settings and the audit row in the save transaction.
+func (s *Service) saveAll(ctx context.Context, tx pgx.Tx, actor string, rules SettingsRuleOverrides, targets jsjson.Object[float64]) error {
 	for _, kv := range []struct {
 		key string
 		val any
@@ -246,30 +203,11 @@ func (s *Service) saveAll(ctx context.Context, tx pgx.Tx, in *SettingsSaveBody, 
 			return err
 		}
 	}
-	audited := auditData{Rules: rules, Targets: targets}
-	if in.Display != nil {
-		var display SettingsDisplayView
-		if tz != siteTZ {
-			display.Timezone = &tz
-		}
-		b, err := jsjson.Marshal(display)
-		if err != nil {
-			return err
-		}
-		if err := saveSetting(ctx, tx, keyDisplay, b, actor); err != nil {
-			return err
-		}
-		audited.Timezone = &tz
-	}
-	b, err := jsjson.Marshal(audited)
+	b, err := jsjson.Marshal(auditData{Rules: rules, Targets: targets})
 	if err != nil {
 		return err
 	}
 	return audit(ctx, tx, actor, b)
-}
-
-func (s *Service) siteChanged(ctx context.Context, kind string) error {
-	return realtime.Publish(ctx, s.rdb, realtime.Event{Type: uiSiteChanged, Data: siteChangedData{Kind: kind}}, "")
 }
 
 // afterCommit is afterCommit(): work after the commit (tell the worker, the simulator, the browsers). The data is saved,

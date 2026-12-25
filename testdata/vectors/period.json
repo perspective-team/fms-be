@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "source": "perspective-fms 2258cc9e@2258cc9ed567e097fbd13bafdc8428336cb6a4f4",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -361,6 +361,132 @@
           "from": "1901-01-01",
           "to": "2026-11-14"
         }
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery test fromAt/toAt id period=custom&fromAt=2026-11-08T22:00:00Z&toAt=2026-11-09T22:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&fromAt=2026-11-08T22:00:00Z&toAt=2026-11-09T22:00:00Z"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "period": "custom",
+          "fromAt": "2026-11-08T22:00:00Z",
+          "toAt": "2026-11-09T22:00:00Z"
+        }
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery test fromAt/toAt id period=custom&fromAt=2026-11-09T22:00:00Z&toAt=2026-11-08T22:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&fromAt=2026-11-09T22:00:00Z&toAt=2026-11-08T22:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery test fromAt/toAt id period=custom&fromAt=2026-11-09T22:00:00Z&toAt=2026-11-09T22:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&fromAt=2026-11-09T22:00:00Z&toAt=2026-11-09T22:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery test fromAt/toAt id period=custom&fromAt=2026-08-01T00:00:00Z&toAt=2026-11-09T00:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&fromAt=2026-08-01T00:00:00Z&toAt=2026-11-09T00:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery test fromAt/toAt id period=custom&fromAt=2026-11-08T22:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&fromAt=2026-11-08T22:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery test fromAt/toAt id period=custom&toAt=2026-11-08T22:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&toAt=2026-11-08T22:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery test fromAt/toAt id period=custom&fromAt=bukan%20tanggal&toAt=2026-11-08T22:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&fromAt=bukan%20tanggal&toAt=2026-11-08T22:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (fromAt): tanggal dan waktu format ISO tidak valid."
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod test fromAt/toAt SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-08T22:00:00Z\",\"toAt\":\"2026-11-09T22:00:00Z\"} 2026-11-09T04:00:00Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-08T22:00:00Z",
+        "toAt": "2026-11-09T22:00:00Z",
+        "now": "2026-11-09T04:00:00Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-08T22:00:00.000Z",
+        "to": "2026-11-09T04:00:00.000Z",
+        "label": "9 Nov 2026 06.00 sampai 9 Nov 2026 12.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod test fromAt masa depan SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-10T00:00:00Z\",\"toAt\":\"2026-11-11T00:00:00Z\"} 2026-11-09T04:00:00Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-10T00:00:00Z",
+        "toAt": "2026-11-11T00:00:00Z",
+        "now": "2026-11-09T04:00:00Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-09T04:00:00.000Z",
+        "to": "2026-11-09T04:00:00.000Z",
+        "label": "9 Nov 2026 12.00 sampai 9 Nov 2026 12.00"
       }
     },
     {
@@ -34474,6 +34600,1086 @@
       }
     },
     {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at past SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-01T01:30:00Z\",\"toAt\":\"2026-11-02T03:45:00Z\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-01T01:30:00Z",
+        "toAt": "2026-11-02T03:45:00Z",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T01:30:00.000Z",
+        "to": "2026-11-02T03:45:00.000Z",
+        "label": "1 Nov 2026 09.30 sampai 2 Nov 2026 11.45"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at past INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-11-01T01:30:00Z\",\"toAt\":\"2026-11-02T03:45:00Z\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-11-01T01:30:00Z",
+        "toAt": "2026-11-02T03:45:00Z",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T01:30:00.000Z",
+        "to": "2026-11-02T03:45:00.000Z",
+        "label": "1 Nov 2026 10:30 to 2 Nov 2026 12:45"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at past SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-01T01:30:00Z\",\"toAt\":\"2026-11-02T03:45:00Z\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-01T01:30:00Z",
+        "toAt": "2026-11-02T03:45:00Z",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T01:30:00.000Z",
+        "to": "2026-11-02T03:45:00.000Z",
+        "label": "1 Nov 2026 09.30 sampai 2 Nov 2026 11.45"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at past INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-11-01T01:30:00Z\",\"toAt\":\"2026-11-02T03:45:00Z\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-11-01T01:30:00Z",
+        "toAt": "2026-11-02T03:45:00Z",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T01:30:00.000Z",
+        "to": "2026-11-02T03:45:00.000Z",
+        "label": "1 Nov 2026 10:30 to 2 Nov 2026 12:45"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at past SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-01T01:30:00Z\",\"toAt\":\"2026-11-02T03:45:00Z\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-01T01:30:00Z",
+        "toAt": "2026-11-02T03:45:00Z",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T01:30:00.000Z",
+        "to": "2026-11-02T03:45:00.000Z",
+        "label": "1 Nov 2026 09.30 sampai 2 Nov 2026 11.45"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at past INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-11-01T01:30:00Z\",\"toAt\":\"2026-11-02T03:45:00Z\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-11-01T01:30:00Z",
+        "toAt": "2026-11-02T03:45:00Z",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T01:30:00.000Z",
+        "to": "2026-11-02T03:45:00.000Z",
+        "label": "1 Nov 2026 10:30 to 2 Nov 2026 12:45"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at past SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-01T01:30:00Z\",\"toAt\":\"2026-11-02T03:45:00Z\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-01T01:30:00Z",
+        "toAt": "2026-11-02T03:45:00Z",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T01:30:00.000Z",
+        "to": "2026-11-02T03:45:00.000Z",
+        "label": "1 Nov 2026 09.30 sampai 2 Nov 2026 11.45"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at past INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-11-01T01:30:00Z\",\"toAt\":\"2026-11-02T03:45:00Z\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-11-01T01:30:00Z",
+        "toAt": "2026-11-02T03:45:00Z",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T01:30:00.000Z",
+        "to": "2026-11-02T03:45:00.000Z",
+        "label": "1 Nov 2026 10:30 to 2 Nov 2026 12:45"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at cut SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-06T01:30:00Z\",\"toAt\":\"2026-12-01T00:00:00Z\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-06T01:30:00Z",
+        "toAt": "2026-12-01T00:00:00Z",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-06T01:30:00.000Z",
+        "to": "2026-11-07T10:00:00.000Z",
+        "label": "6 Nov 2026 09.30 sampai 7 Nov 2026 18.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at cut INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-11-06T01:30:00Z\",\"toAt\":\"2026-12-01T00:00:00Z\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-11-06T01:30:00Z",
+        "toAt": "2026-12-01T00:00:00Z",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-06T01:30:00.000Z",
+        "to": "2026-11-07T10:00:00.000Z",
+        "label": "6 Nov 2026 10:30 to 7 Nov 2026 19:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at cut SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-06T01:30:00Z\",\"toAt\":\"2026-12-01T00:00:00Z\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-06T01:30:00Z",
+        "toAt": "2026-12-01T00:00:00Z",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-06T01:30:00.000Z",
+        "to": "2026-11-07T23:00:00.000Z",
+        "label": "6 Nov 2026 09.30 sampai 8 Nov 2026 07.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at cut INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-11-06T01:30:00Z\",\"toAt\":\"2026-12-01T00:00:00Z\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-11-06T01:30:00Z",
+        "toAt": "2026-12-01T00:00:00Z",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-06T01:30:00.000Z",
+        "to": "2026-11-07T23:00:00.000Z",
+        "label": "6 Nov 2026 10:30 to 8 Nov 2026 08:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at cut SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-06T01:30:00Z\",\"toAt\":\"2026-12-01T00:00:00Z\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-06T01:30:00Z",
+        "toAt": "2026-12-01T00:00:00Z",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-06T01:30:00.000Z",
+        "to": "2026-11-08T05:00:00.000Z",
+        "label": "6 Nov 2026 09.30 sampai 8 Nov 2026 13.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at cut INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-11-06T01:30:00Z\",\"toAt\":\"2026-12-01T00:00:00Z\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-11-06T01:30:00Z",
+        "toAt": "2026-12-01T00:00:00Z",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-06T01:30:00.000Z",
+        "to": "2026-11-08T05:00:00.000Z",
+        "label": "6 Nov 2026 10:30 to 8 Nov 2026 14:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at cut SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-06T01:30:00Z\",\"toAt\":\"2026-12-01T00:00:00Z\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-06T01:30:00Z",
+        "toAt": "2026-12-01T00:00:00Z",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-06T01:30:00.000Z",
+        "to": "2026-11-12T00:00:00.000Z",
+        "label": "6 Nov 2026 09.30 sampai 12 Nov 2026 08.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at cut INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-11-06T01:30:00Z\",\"toAt\":\"2026-12-01T00:00:00Z\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-11-06T01:30:00Z",
+        "toAt": "2026-12-01T00:00:00Z",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-06T01:30:00.000Z",
+        "to": "2026-11-12T00:00:00.000Z",
+        "label": "6 Nov 2026 10:30 to 12 Nov 2026 09:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at future SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-12-01T00:00:00Z\",\"toAt\":\"2026-12-02T00:00:00Z\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-12-01T00:00:00Z",
+        "toAt": "2026-12-02T00:00:00Z",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-07T10:00:00.000Z",
+        "to": "2026-11-07T10:00:00.000Z",
+        "label": "7 Nov 2026 18.00 sampai 7 Nov 2026 18.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at future INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-12-01T00:00:00Z\",\"toAt\":\"2026-12-02T00:00:00Z\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-12-01T00:00:00Z",
+        "toAt": "2026-12-02T00:00:00Z",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-07T10:00:00.000Z",
+        "to": "2026-11-07T10:00:00.000Z",
+        "label": "7 Nov 2026 19:00 to 7 Nov 2026 19:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at future SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-12-01T00:00:00Z\",\"toAt\":\"2026-12-02T00:00:00Z\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-12-01T00:00:00Z",
+        "toAt": "2026-12-02T00:00:00Z",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-07T23:00:00.000Z",
+        "to": "2026-11-07T23:00:00.000Z",
+        "label": "8 Nov 2026 07.00 sampai 8 Nov 2026 07.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at future INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-12-01T00:00:00Z\",\"toAt\":\"2026-12-02T00:00:00Z\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-12-01T00:00:00Z",
+        "toAt": "2026-12-02T00:00:00Z",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-07T23:00:00.000Z",
+        "to": "2026-11-07T23:00:00.000Z",
+        "label": "8 Nov 2026 08:00 to 8 Nov 2026 08:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at future SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-12-01T00:00:00Z\",\"toAt\":\"2026-12-02T00:00:00Z\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-12-01T00:00:00Z",
+        "toAt": "2026-12-02T00:00:00Z",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-08T05:00:00.000Z",
+        "to": "2026-11-08T05:00:00.000Z",
+        "label": "8 Nov 2026 13.00 sampai 8 Nov 2026 13.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at future INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-12-01T00:00:00Z\",\"toAt\":\"2026-12-02T00:00:00Z\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-12-01T00:00:00Z",
+        "toAt": "2026-12-02T00:00:00Z",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-08T05:00:00.000Z",
+        "to": "2026-11-08T05:00:00.000Z",
+        "label": "8 Nov 2026 14:00 to 8 Nov 2026 14:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at future SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-12-01T00:00:00Z\",\"toAt\":\"2026-12-02T00:00:00Z\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-12-01T00:00:00Z",
+        "toAt": "2026-12-02T00:00:00Z",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-12T00:00:00.000Z",
+        "to": "2026-11-12T00:00:00.000Z",
+        "label": "12 Nov 2026 08.00 sampai 12 Nov 2026 08.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at future INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-12-01T00:00:00Z\",\"toAt\":\"2026-12-02T00:00:00Z\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-12-01T00:00:00Z",
+        "toAt": "2026-12-02T00:00:00Z",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-12T00:00:00.000Z",
+        "to": "2026-11-12T00:00:00.000Z",
+        "label": "12 Nov 2026 09:00 to 12 Nov 2026 09:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at offset SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-05T08:00:00.1239+08:00\",\"toAt\":\"2026-11-05T10:00:00+09:00\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-05T08:00:00.1239+08:00",
+        "toAt": "2026-11-05T10:00:00+09:00",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-05T00:00:00.123Z",
+        "to": "2026-11-05T01:00:00.000Z",
+        "label": "5 Nov 2026 08.00 sampai 5 Nov 2026 09.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at offset INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-11-05T08:00:00.1239+08:00\",\"toAt\":\"2026-11-05T10:00:00+09:00\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-11-05T08:00:00.1239+08:00",
+        "toAt": "2026-11-05T10:00:00+09:00",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-05T00:00:00.123Z",
+        "to": "2026-11-05T01:00:00.000Z",
+        "label": "5 Nov 2026 09:00 to 5 Nov 2026 10:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at offset SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-05T08:00:00.1239+08:00\",\"toAt\":\"2026-11-05T10:00:00+09:00\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-05T08:00:00.1239+08:00",
+        "toAt": "2026-11-05T10:00:00+09:00",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-05T00:00:00.123Z",
+        "to": "2026-11-05T01:00:00.000Z",
+        "label": "5 Nov 2026 08.00 sampai 5 Nov 2026 09.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at offset INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-11-05T08:00:00.1239+08:00\",\"toAt\":\"2026-11-05T10:00:00+09:00\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-11-05T08:00:00.1239+08:00",
+        "toAt": "2026-11-05T10:00:00+09:00",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-05T00:00:00.123Z",
+        "to": "2026-11-05T01:00:00.000Z",
+        "label": "5 Nov 2026 09:00 to 5 Nov 2026 10:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at offset SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-05T08:00:00.1239+08:00\",\"toAt\":\"2026-11-05T10:00:00+09:00\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-05T08:00:00.1239+08:00",
+        "toAt": "2026-11-05T10:00:00+09:00",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-05T00:00:00.123Z",
+        "to": "2026-11-05T01:00:00.000Z",
+        "label": "5 Nov 2026 08.00 sampai 5 Nov 2026 09.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at offset INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-11-05T08:00:00.1239+08:00\",\"toAt\":\"2026-11-05T10:00:00+09:00\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-11-05T08:00:00.1239+08:00",
+        "toAt": "2026-11-05T10:00:00+09:00",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-05T00:00:00.123Z",
+        "to": "2026-11-05T01:00:00.000Z",
+        "label": "5 Nov 2026 09:00 to 5 Nov 2026 10:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at offset SA Asia/Makassar id {\"period\":\"custom\",\"fromAt\":\"2026-11-05T08:00:00.1239+08:00\",\"toAt\":\"2026-11-05T10:00:00+09:00\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "fromAt": "2026-11-05T08:00:00.1239+08:00",
+        "toAt": "2026-11-05T10:00:00+09:00",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-05T00:00:00.123Z",
+        "to": "2026-11-05T01:00:00.000Z",
+        "label": "5 Nov 2026 08.00 sampai 5 Nov 2026 09.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at offset INITIAL Asia/Jayapura en {\"period\":\"custom\",\"fromAt\":\"2026-11-05T08:00:00.1239+08:00\",\"toAt\":\"2026-11-05T10:00:00+09:00\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "fromAt": "2026-11-05T08:00:00.1239+08:00",
+        "toAt": "2026-11-05T10:00:00+09:00",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-05T00:00:00.123Z",
+        "to": "2026-11-05T01:00:00.000Z",
+        "label": "5 Nov 2026 09:00 to 5 Nov 2026 10:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at over from to SA Asia/Makassar id {\"period\":\"custom\",\"from\":\"2026-10-01\",\"to\":\"2026-10-02\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "from": "2026-10-01",
+        "to": "2026-10-02",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T00:00:00.000Z",
+        "to": "2026-11-01T02:00:00.000Z",
+        "label": "1 Nov 2026 08.00 sampai 1 Nov 2026 10.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at over from to INITIAL Asia/Jayapura en {\"period\":\"custom\",\"from\":\"2026-10-01\",\"to\":\"2026-10-02\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "from": "2026-10-01",
+        "to": "2026-10-02",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T00:00:00.000Z",
+        "to": "2026-11-01T02:00:00.000Z",
+        "label": "1 Nov 2026 09:00 to 1 Nov 2026 11:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at over from to SA Asia/Makassar id {\"period\":\"custom\",\"from\":\"2026-10-01\",\"to\":\"2026-10-02\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "from": "2026-10-01",
+        "to": "2026-10-02",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T00:00:00.000Z",
+        "to": "2026-11-01T02:00:00.000Z",
+        "label": "1 Nov 2026 08.00 sampai 1 Nov 2026 10.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at over from to INITIAL Asia/Jayapura en {\"period\":\"custom\",\"from\":\"2026-10-01\",\"to\":\"2026-10-02\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "from": "2026-10-01",
+        "to": "2026-10-02",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T00:00:00.000Z",
+        "to": "2026-11-01T02:00:00.000Z",
+        "label": "1 Nov 2026 09:00 to 1 Nov 2026 11:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at over from to SA Asia/Makassar id {\"period\":\"custom\",\"from\":\"2026-10-01\",\"to\":\"2026-10-02\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "from": "2026-10-01",
+        "to": "2026-10-02",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T00:00:00.000Z",
+        "to": "2026-11-01T02:00:00.000Z",
+        "label": "1 Nov 2026 08.00 sampai 1 Nov 2026 10.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at over from to INITIAL Asia/Jayapura en {\"period\":\"custom\",\"from\":\"2026-10-01\",\"to\":\"2026-10-02\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "from": "2026-10-01",
+        "to": "2026-10-02",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T00:00:00.000Z",
+        "to": "2026-11-01T02:00:00.000Z",
+        "label": "1 Nov 2026 09:00 to 1 Nov 2026 11:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at over from to SA Asia/Makassar id {\"period\":\"custom\",\"from\":\"2026-10-01\",\"to\":\"2026-10-02\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "from": "2026-10-01",
+        "to": "2026-10-02",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T00:00:00.000Z",
+        "to": "2026-11-01T02:00:00.000Z",
+        "label": "1 Nov 2026 08.00 sampai 1 Nov 2026 10.00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at over from to INITIAL Asia/Jayapura en {\"period\":\"custom\",\"from\":\"2026-10-01\",\"to\":\"2026-10-02\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "from": "2026-10-01",
+        "to": "2026-10-02",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-11-01T00:00:00.000Z",
+        "to": "2026-11-01T02:00:00.000Z",
+        "label": "1 Nov 2026 09:00 to 1 Nov 2026 11:00"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at fromAt only SA Asia/Makassar id {\"period\":\"custom\",\"from\":\"2026-11-01\",\"fromAt\":\"2026-11-02T00:00:00Z\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "from": "2026-11-01",
+        "fromAt": "2026-11-02T00:00:00Z",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-10-31T22:00:00.000Z",
+        "to": "2026-11-01T22:00:00.000Z",
+        "label": "1 Nov 2026"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at fromAt only INITIAL Asia/Jayapura en {\"period\":\"custom\",\"from\":\"2026-11-01\",\"fromAt\":\"2026-11-02T00:00:00Z\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "from": "2026-11-01",
+        "fromAt": "2026-11-02T00:00:00Z",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-10-31T21:00:00.000Z",
+        "to": "2026-11-01T21:00:00.000Z",
+        "label": "1 Nov 2026"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at fromAt only SA Asia/Makassar id {\"period\":\"custom\",\"from\":\"2026-11-01\",\"fromAt\":\"2026-11-02T00:00:00Z\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "from": "2026-11-01",
+        "fromAt": "2026-11-02T00:00:00Z",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-10-31T22:00:00.000Z",
+        "to": "2026-11-01T22:00:00.000Z",
+        "label": "1 Nov 2026"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at fromAt only INITIAL Asia/Jayapura en {\"period\":\"custom\",\"from\":\"2026-11-01\",\"fromAt\":\"2026-11-02T00:00:00Z\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "from": "2026-11-01",
+        "fromAt": "2026-11-02T00:00:00Z",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-10-31T21:00:00.000Z",
+        "to": "2026-11-01T21:00:00.000Z",
+        "label": "1 Nov 2026"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at fromAt only SA Asia/Makassar id {\"period\":\"custom\",\"from\":\"2026-11-01\",\"fromAt\":\"2026-11-02T00:00:00Z\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "from": "2026-11-01",
+        "fromAt": "2026-11-02T00:00:00Z",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-10-31T22:00:00.000Z",
+        "to": "2026-11-01T22:00:00.000Z",
+        "label": "1 Nov 2026"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at fromAt only INITIAL Asia/Jayapura en {\"period\":\"custom\",\"from\":\"2026-11-01\",\"fromAt\":\"2026-11-02T00:00:00Z\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "from": "2026-11-01",
+        "fromAt": "2026-11-02T00:00:00Z",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-10-31T21:00:00.000Z",
+        "to": "2026-11-01T21:00:00.000Z",
+        "label": "1 Nov 2026"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at fromAt only SA Asia/Makassar id {\"period\":\"custom\",\"from\":\"2026-11-01\",\"fromAt\":\"2026-11-02T00:00:00Z\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "custom",
+        "from": "2026-11-01",
+        "fromAt": "2026-11-02T00:00:00Z",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-10-31T22:00:00.000Z",
+        "to": "2026-11-01T22:00:00.000Z",
+        "label": "1 Nov 2026"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at fromAt only INITIAL Asia/Jayapura en {\"period\":\"custom\",\"from\":\"2026-11-01\",\"fromAt\":\"2026-11-02T00:00:00Z\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "custom",
+        "from": "2026-11-01",
+        "fromAt": "2026-11-02T00:00:00Z",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "custom",
+        "from": "2026-10-31T21:00:00.000Z",
+        "to": "2026-11-01T21:00:00.000Z",
+        "label": "1 Nov 2026"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at other preset SA Asia/Makassar id {\"period\":\"7d\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "7d",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "7d",
+        "from": "2026-10-31T22:00:00.000Z",
+        "to": "2026-11-07T10:00:00.000Z",
+        "label": "7 hari terakhir"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at other preset INITIAL Asia/Jayapura en {\"period\":\"7d\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-07T10:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "7d",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-07T10:00:00.000Z"
+      },
+      "out": {
+        "preset": "7d",
+        "from": "2026-10-31T21:00:00.000Z",
+        "to": "2026-11-07T10:00:00.000Z",
+        "label": "Last 7 days"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at other preset SA Asia/Makassar id {\"period\":\"7d\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "7d",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "7d",
+        "from": "2026-11-01T22:00:00.000Z",
+        "to": "2026-11-07T23:00:00.000Z",
+        "label": "7 hari terakhir"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at other preset INITIAL Asia/Jayapura en {\"period\":\"7d\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-07T23:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "7d",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-07T23:00:00.000Z"
+      },
+      "out": {
+        "preset": "7d",
+        "from": "2026-11-01T21:00:00.000Z",
+        "to": "2026-11-07T23:00:00.000Z",
+        "label": "Last 7 days"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at other preset SA Asia/Makassar id {\"period\":\"7d\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "7d",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "7d",
+        "from": "2026-11-01T22:00:00.000Z",
+        "to": "2026-11-08T05:00:00.000Z",
+        "label": "7 hari terakhir"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at other preset INITIAL Asia/Jayapura en {\"period\":\"7d\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-08T05:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "7d",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-08T05:00:00.000Z"
+      },
+      "out": {
+        "preset": "7d",
+        "from": "2026-11-01T21:00:00.000Z",
+        "to": "2026-11-08T05:00:00.000Z",
+        "label": "Last 7 days"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at other preset SA Asia/Makassar id {\"period\":\"7d\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "SA",
+        "tz": "Asia/Makassar",
+        "locale": "id",
+        "period": "7d",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "7d",
+        "from": "2026-11-05T22:00:00.000Z",
+        "to": "2026-11-12T00:00:00.000Z",
+        "label": "7 hari terakhir"
+      }
+    },
+    {
+      "fn": "resolvePeriod",
+      "name": "resolvePeriod gen at other preset INITIAL Asia/Jayapura en {\"period\":\"7d\",\"fromAt\":\"2026-11-01T00:00:00Z\",\"toAt\":\"2026-11-01T02:00:00Z\"} 2026-11-12T00:00:00.000Z",
+      "in": {
+        "schedule": "INITIAL",
+        "tz": "Asia/Jayapura",
+        "locale": "en",
+        "period": "7d",
+        "fromAt": "2026-11-01T00:00:00Z",
+        "toAt": "2026-11-01T02:00:00Z",
+        "now": "2026-11-12T00:00:00.000Z"
+      },
+      "out": {
+        "preset": "7d",
+        "from": "2026-11-05T21:00:00.000Z",
+        "to": "2026-11-12T00:00:00.000Z",
+        "label": "Last 7 days"
+      }
+    },
+    {
       "fn": "periodQuery",
       "name": "periodQuery gen empty id ",
       "in": {
@@ -35661,6 +36867,430 @@
         "data": {
           "period": "7d"
         }
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen at ok id period=custom&fromAt=2026-11-07T00:00:00Z&toAt=2026-11-07T10:00:00%2B08:00",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&fromAt=2026-11-07T00:00:00Z&toAt=2026-11-07T10:00:00%2B08:00"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "period": "custom",
+          "fromAt": "2026-11-07T00:00:00Z",
+          "toAt": "2026-11-07T10:00:00+08:00"
+        }
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen at ok en period=custom&fromAt=2026-11-07T00:00:00Z&toAt=2026-11-07T10:00:00%2B08:00",
+      "in": {
+        "locale": "en",
+        "qs": "period=custom&fromAt=2026-11-07T00:00:00Z&toAt=2026-11-07T10:00:00%2B08:00"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "period": "custom",
+          "fromAt": "2026-11-07T00:00:00Z",
+          "toAt": "2026-11-07T10:00:00+08:00"
+        }
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen at 92 days id period=custom&fromAt=2026-08-01T00:00:00Z&toAt=2026-11-01T00:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&fromAt=2026-08-01T00:00:00Z&toAt=2026-11-01T00:00:00Z"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "period": "custom",
+          "fromAt": "2026-08-01T00:00:00Z",
+          "toAt": "2026-11-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen at 92 days en period=custom&fromAt=2026-08-01T00:00:00Z&toAt=2026-11-01T00:00:00Z",
+      "in": {
+        "locale": "en",
+        "qs": "period=custom&fromAt=2026-08-01T00:00:00Z&toAt=2026-11-01T00:00:00Z"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "period": "custom",
+          "fromAt": "2026-08-01T00:00:00Z",
+          "toAt": "2026-11-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen at 92 days and 1 ms id period=custom&fromAt=2026-08-01T00:00:00Z&toAt=2026-11-01T00:00:00.001Z",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&fromAt=2026-08-01T00:00:00Z&toAt=2026-11-01T00:00:00.001Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen at 92 days and 1 ms en period=custom&fromAt=2026-08-01T00:00:00Z&toAt=2026-11-01T00:00:00.001Z",
+      "in": {
+        "locale": "en",
+        "qs": "period=custom&fromAt=2026-08-01T00:00:00Z&toAt=2026-11-01T00:00:00.001Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (toAt): End time must be after start time, at most 92 days."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen at under 1 ms id period=custom&fromAt=2026-11-07T00:00:00.1231Z&toAt=2026-11-07T00:00:00.1239Z",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&fromAt=2026-11-07T00:00:00.1231Z&toAt=2026-11-07T00:00:00.1239Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen at under 1 ms en period=custom&fromAt=2026-11-07T00:00:00.1231Z&toAt=2026-11-07T00:00:00.1239Z",
+      "in": {
+        "locale": "en",
+        "qs": "period=custom&fromAt=2026-11-07T00:00:00.1231Z&toAt=2026-11-07T00:00:00.1239Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (toAt): End time must be after start time, at most 92 days."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen at is checked on every preset id period=7d&fromAt=2026-11-07T00:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "period=7d&fromAt=2026-11-07T00:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen at is checked on every preset en period=7d&fromAt=2026-11-07T00:00:00Z",
+      "in": {
+        "locale": "en",
+        "qs": "period=7d&fromAt=2026-11-07T00:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (toAt): End time must be after start time, at most 92 days."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen at without period id fromAt=2026-11-07T02:00:00Z&toAt=2026-11-07T01:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "fromAt=2026-11-07T02:00:00Z&toAt=2026-11-07T01:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen at without period en fromAt=2026-11-07T02:00:00Z&toAt=2026-11-07T01:00:00Z",
+      "in": {
+        "locale": "en",
+        "qs": "fromAt=2026-11-07T02:00:00Z&toAt=2026-11-07T01:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (toAt): End time must be after start time, at most 92 days."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen fromAt empty id fromAt=&toAt=2026-11-07T00:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "fromAt=&toAt=2026-11-07T00:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (fromAt): tanggal dan waktu format ISO tidak valid."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen fromAt empty en fromAt=&toAt=2026-11-07T00:00:00Z",
+      "in": {
+        "locale": "en",
+        "qs": "fromAt=&toAt=2026-11-07T00:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (fromAt): Invalid ISO datetime."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen fromAt no offset id fromAt=2026-11-07T00:00:00",
+      "in": {
+        "locale": "id",
+        "qs": "fromAt=2026-11-07T00:00:00"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (fromAt): tanggal dan waktu format ISO tidak valid."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen fromAt no offset en fromAt=2026-11-07T00:00:00",
+      "in": {
+        "locale": "en",
+        "qs": "fromAt=2026-11-07T00:00:00"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (fromAt): Invalid ISO datetime."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen fromAt no seconds id fromAt=2026-11-07T00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "fromAt=2026-11-07T00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (fromAt): tanggal dan waktu format ISO tidak valid."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen fromAt no seconds en fromAt=2026-11-07T00:00Z",
+      "in": {
+        "locale": "en",
+        "qs": "fromAt=2026-11-07T00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (fromAt): Invalid ISO datetime."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen fromAt feb 30 id fromAt=2026-02-30T00:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "fromAt=2026-02-30T00:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (fromAt): tanggal dan waktu format ISO tidak valid."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen fromAt feb 30 en fromAt=2026-02-30T00:00:00Z",
+      "in": {
+        "locale": "en",
+        "qs": "fromAt=2026-02-30T00:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (fromAt): Invalid ISO datetime."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen fromAt hour 24 id fromAt=2026-11-07T24:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "fromAt=2026-11-07T24:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (fromAt): tanggal dan waktu format ISO tidak valid."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen fromAt hour 24 en fromAt=2026-11-07T24:00:00Z",
+      "in": {
+        "locale": "en",
+        "qs": "fromAt=2026-11-07T24:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (fromAt): Invalid ISO datetime."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen fromAt date only id fromAt=2026-11-07",
+      "in": {
+        "locale": "id",
+        "qs": "fromAt=2026-11-07"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (fromAt): tanggal dan waktu format ISO tidak valid."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen fromAt date only en fromAt=2026-11-07",
+      "in": {
+        "locale": "en",
+        "qs": "fromAt=2026-11-07"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (fromAt): Invalid ISO datetime."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen toAt bad id fromAt=2026-11-07T00:00:00Z&toAt=besok",
+      "in": {
+        "locale": "id",
+        "qs": "fromAt=2026-11-07T00:00:00Z&toAt=besok"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (toAt): tanggal dan waktu format ISO tidak valid."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen toAt bad en fromAt=2026-11-07T00:00:00Z&toAt=besok",
+      "in": {
+        "locale": "en",
+        "qs": "fromAt=2026-11-07T00:00:00Z&toAt=besok"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (toAt): Invalid ISO datetime."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen bad to before bad fromAt id to=x&fromAt=y&toAt=z",
+      "in": {
+        "locale": "id",
+        "qs": "to=x&fromAt=y&toAt=z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (to): tanggal format ISO tidak valid."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen bad to before bad fromAt en to=x&fromAt=y&toAt=z",
+      "in": {
+        "locale": "en",
+        "qs": "to=x&fromAt=y&toAt=z"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (to): Invalid ISO date."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen bad fromAt before bad toAt id fromAt=y&toAt=z",
+      "in": {
+        "locale": "id",
+        "qs": "fromAt=y&toAt=z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (fromAt): tanggal dan waktu format ISO tidak valid."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen bad fromAt before bad toAt en fromAt=y&toAt=z",
+      "in": {
+        "locale": "en",
+        "qs": "fromAt=y&toAt=z"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (fromAt): Invalid ISO datetime."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen bad toAt before the to range id period=custom&to=2026-11-07&toAt=z",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&to=2026-11-07&toAt=z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (toAt): tanggal dan waktu format ISO tidak valid."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen bad toAt before the to range en period=custom&to=2026-11-07&toAt=z",
+      "in": {
+        "locale": "en",
+        "qs": "period=custom&to=2026-11-07&toAt=z"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (toAt): Invalid ISO datetime."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen to range before the toAt range id period=custom&to=2026-11-07&toAt=2026-11-07T00:00:00Z",
+      "in": {
+        "locale": "id",
+        "qs": "period=custom&to=2026-11-07&toAt=2026-11-07T00:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "Data yang dikirim tidak valid (to): Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal."
+      }
+    },
+    {
+      "fn": "periodQuery",
+      "name": "periodQuery gen to range before the toAt range en period=custom&to=2026-11-07&toAt=2026-11-07T00:00:00Z",
+      "in": {
+        "locale": "en",
+        "qs": "period=custom&to=2026-11-07&toAt=2026-11-07T00:00:00Z"
+      },
+      "out": {
+        "ok": false,
+        "message": "The submitted data is not valid (to): Custom period is at most 92 days, and the end date cannot be before the start date."
       }
     }
   ]

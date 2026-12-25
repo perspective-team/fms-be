@@ -302,9 +302,9 @@ func TestBreakdownStatsShape(t *testing.T) {
 	}
 }
 
-// breakdownStatsController with fromAt/toAt: a free range cut to the site clock, the period keys ignored, the atRange
-// checks in zod order.
-func TestBreakdownStatsAtRange(t *testing.T) {
+// fromAt/toAt on a report route: a free range of period=custom, both ends cut to the site clock, over from and to. The
+// checks in zod order are in the periodQuery vectors.
+func TestAtRange(t *testing.T) {
 	e := newHTTP(t)
 	if err := e.rdb.HSet(t.Context(), realtime.KeySimClock, "simTime", "2026-11-05T06:00:00.000Z").Err(); err != nil {
 		t.Fatal(err)
@@ -324,36 +324,25 @@ func TestBreakdownStatsAtRange(t *testing.T) {
 	}
 	const base = "/api/breakdowns/stats?"
 	for q, want := range map[string]string{
-		"fromAt=2026-11-05T00:00:00Z&toAt=2026-11-05T10:00:00%2B08:00&period=bogus": `{"label":"5 Nov 2026 08.00 sampai 5 Nov 2026 10.00","from":"2026-11-05T00:00:00.000Z","to":"2026-11-05T02:00:00.000Z","preset":"custom"}`,
+		"period=custom&fromAt=2026-11-05T00:00:00Z&toAt=2026-11-05T10:00:00%2B08:00": `{"label":"5 Nov 2026 08.00 sampai 5 Nov 2026 10.00","from":"2026-11-05T00:00:00.000Z","to":"2026-11-05T02:00:00.000Z","preset":"custom"}`,
 		// the end is cut to now
-		"fromAt=2026-11-05T00:00:00.1239Z&toAt=2026-11-06T00:00:00Z": `{"label":"5 Nov 2026 08.00 sampai 5 Nov 2026 14.00","from":"2026-11-05T00:00:00.123Z","to":"2026-11-05T06:00:00.000Z","preset":"custom"}`,
-		// a range after now: to never before from, the label keeps the cut end
-		"fromAt=2026-11-05T08:00:00Z&toAt=2026-11-05T09:00:00Z": `{"label":"5 Nov 2026 16.00 sampai 5 Nov 2026 14.00","from":"2026-11-05T08:00:00.000Z","to":"2026-11-05T08:00:00.000Z","preset":"custom"}`,
+		"period=custom&from=2026-10-01&fromAt=2026-11-05T00:00:00.1239Z&toAt=2026-11-06T00:00:00Z": `{"label":"5 Nov 2026 08.00 sampai 5 Nov 2026 14.00","from":"2026-11-05T00:00:00.123Z","to":"2026-11-05T06:00:00.000Z","preset":"custom"}`,
+		// a range after now is empty at now
+		"period=custom&fromAt=2026-11-05T08:00:00Z&toAt=2026-11-05T09:00:00Z": `{"label":"5 Nov 2026 14.00 sampai 5 Nov 2026 14.00","from":"2026-11-05T06:00:00.000Z","to":"2026-11-05T06:00:00.000Z","preset":"custom"}`,
+		// without period=custom the times are checked but not used
+		"fromAt=2026-11-05T00:00:00Z&toAt=2026-11-05T02:00:00Z": `{"label":"Hari ini, 5 Nov 2026","from":"2026-11-04T22:00:00.000Z","to":"2026-11-05T06:00:00.000Z","preset":"today"}`,
 	} {
 		if got := period(base + q); got != want {
 			t.Errorf("%s\n got %s\nwant %s", q, got, want)
 		}
 	}
-	bad := func(where, text string) string {
-		return `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid` + where + `: ` + text + `."}}`
+	reversed := "fromAt=2026-11-05T00:00:00Z&toAt=2026-11-04T00:00:00Z"
+	for _, path := range []string{base, "/api/production?", "/api/fuel?", "/api/safety?"} {
+		expect(t, e.get(t, path+reversed, "dispatcher"), http.StatusBadRequest,
+			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."}}`)
 	}
-	const iso, rng = "tanggal dan waktu format ISO tidak valid", "Jam akhir harus sesudah jam awal, maksimal 92 hari"
-	for q, want := range map[string]string{
-		"fromAt=":                                               bad(" (fromAt)", iso),
-		"fromAt=2026-11-05T00:00:00":                            bad(" (fromAt)", iso),
-		"fromAt=2026-11-05T00:00:00Z":                           bad(" (toAt)", "Input tidak valid: diharapkan string, diterima null"),
-		"fromAt=2026-11-05T00:00:00Z&toAt=besok":                bad(" (toAt)", iso),
-		"fromAt=2026-11-05T00:00:00Z&toAt=2026-11-05T00:00:00Z": bad("", rng),
-		"fromAt=2026-11-05T00:00:00Z&toAt=2027-02-05T00:00:01Z": bad("", rng),
-	} {
-		expect(t, e.get(t, base+q, "dispatcher"), http.StatusBadRequest, want)
-	}
-	// 92 days exactly is allowed
-	if rec := e.get(t, base+"fromAt=2026-11-05T00:00:00Z&toAt=2027-02-05T00:00:00Z", "dispatcher"); rec.Code != http.StatusOK {
-		t.Errorf("92 days: %d %s", rec.Code, rec.Body)
-	}
-	expect(t, e.do(t, http.MethodGet, base+"fromAt=2026-11-05T00:00:00Z&toAt=2026-11-04T00:00:00Z", "dispatcher", "", "en"), http.StatusBadRequest,
-		`{"error":{"code":"VALIDATION","message":"The submitted data is not valid: End time must be after start time, at most 92 days."}}`)
+	expect(t, e.do(t, http.MethodGet, base+reversed, "dispatcher", "", "en"), http.StatusBadRequest,
+		`{"error":{"code":"VALIDATION","message":"The submitted data is not valid (toAt): End time must be after start time, at most 92 days."}}`)
 }
 
 // An empty database: every list is [] and every ratio null, never a null list (the old code had no nil lists).

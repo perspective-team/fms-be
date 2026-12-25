@@ -1,19 +1,17 @@
-# 404 for an unknown unit; the unit is checked first, then days, then offset; zod texts for numbers (NaN, a fraction, out of range).
+# 404 for an unknown unit; the unit is checked first, then the period of the unit pages: a period no preset knows has no
+# path in its text, then the dates, then the two ranges.
 name: units-history-errors
 role: dispatcher
 steps:
   - { method: GET, path: /api/units/NOPE 999/history, expect_status: 404 }
-  - { method: GET, path: /api/units/dt-101/history, query: { days: "0" }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { days: "0" }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { days: "" }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { days: "31" }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { days: abc }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { days: "1.5" }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { days: Infinity }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { offset: "-1" }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { offset: "31" }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { offset: "0.5" }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { days: "0", offset: abc }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { days: "0" }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { days: abc }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/history, query: { days: "1.5" }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+  - { method: GET, path: /api/units/dt-101/history, query: { period: bogus }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { period: bogus }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { period: "" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { period: custom, from: "2026-02-30" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { period: custom, to: "2026-12-01" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { period: custom, from: "2026-12-02", to: "2026-12-01" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { period: custom, fromAt: "2026-12-01T00:00:00" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { period: custom, fromAt: "2026-12-01T00:00:00Z" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { fromAt: "2026-12-02T00:00:00Z", toAt: "2026-12-01T00:00:00Z" }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { period: bogus }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/history, query: { period: custom, toAt: "2026-12-01T00:00:00Z" }, headers: { Cookie: fms_lang=en }, expect_status: 400 }

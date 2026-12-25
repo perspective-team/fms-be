@@ -46,7 +46,7 @@ type Column struct {
 }
 
 // Sheet is one worksheet. Row values are string, float64, int64, bool, time.Time or nil; any other type is an error.
-// A time is written as the wall clock of the display zone (WallClock).
+// A time is written as the wall clock of the site zone (WallClock).
 type Sheet struct {
 	Name, Note string
 	Columns    []Column
@@ -92,7 +92,7 @@ const (
 )
 
 // WallClock is the old wallClock: ExcelJS stores a Date as a UTC clock, so the instant is shifted to the wall clock of
-// tz (the display zone), which makes the cell show the same time as the screen. Seconds are kept, milliseconds dropped.
+// tz (the site zone), which makes the cell show the same time as the screen. Seconds are kept, milliseconds dropped.
 func WallClock(t time.Time, tz *time.Location) time.Time {
 	l := t.In(tz)
 	return time.Date(l.Year(), l.Month(), l.Day(), l.Hour(), l.Minute(), l.Second(), 0, time.UTC)
@@ -337,7 +337,7 @@ func (b *builder) setFloat(sheet, cell string, x float64) error {
 	return b.f.SetCellFloat(sheet, cell, x, prec, 64) //nolint:mnd // 64 bit float
 }
 
-// value writes one data value, then its style. A time is the ExcelJS date serial of its wall clock in the display zone
+// value writes one data value, then its style. A time is the ExcelJS date serial of its wall clock in the site zone
 // (days since 1900 as ExcelJS computes them: 25569 + ms / 86 400 000); its style, the column format or FmtDT, is set by
 // sheet. In English a string goes through the data dictionary.
 func (b *builder) value(ctx context.Context, sheet, cell string, v any, style int) error {

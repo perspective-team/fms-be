@@ -144,17 +144,20 @@ func TestPeriods(t *testing.T) {
 	e.seed(t)
 	h := e.server()
 	for q, wantLabel := range map[string]string{
-		"period=custom&from=2030-01-15&to=2030-01-15": "15 Jan 2030",
-		"period=custom&from=2030-01-14&to=2030-01-15": "14 Jan 2030 sampai 15 Jan 2030",
+		"period=custom&from=2030-01-15&to=2030-01-15":                         "15 Jan 2030",
+		"period=custom&from=2030-01-14&to=2030-01-15":                         "14 Jan 2030 sampai 15 Jan 2030",
+		"period=custom&fromAt=2030-01-14T22:00:00Z&toAt=2030-01-15T05:31:00Z": "15 Jan 2030 06.00 sampai 15 Jan 2030 13.31",
 		"period=7d": "7 hari terakhir",
 	} {
 		d := e.get(t, h, q)
 		if d.Total != 6 || d.PeriodLabel != wantLabel {
-			t.Errorf("%s: total %d label %q", q, d.Total, wantLabel)
+			t.Errorf("%s: total %d label %q, want label %q", q, d.Total, d.PeriodLabel, wantLabel)
 		}
 	}
-	if d := e.get(t, h, "period=custom&from=2030-01-10&to=2030-01-12"); d.Total != 0 {
-		t.Errorf("an earlier range holds %d rows", d.Total)
+	for _, q := range []string{"period=custom&from=2030-01-10&to=2030-01-12", "period=custom&fromAt=2030-01-14T00:00:00Z&toAt=2030-01-14T01:30:00Z"} {
+		if d := e.get(t, h, q); d.Total != 0 {
+			t.Errorf("an earlier range %s holds %d rows", q, d.Total)
+		}
 	}
 }
 
@@ -282,7 +285,7 @@ func sheetRows(t *testing.T, file []byte, sheet string) [][]string {
 	return rows
 }
 
-// A time cell is the wall clock of the display zone as an Excel date.
+// A time cell is the wall clock of the site zone as an Excel date.
 func TestExcelTimeCell(t *testing.T) {
 	e := newEnv(t)
 	e.seed(t)
@@ -329,6 +332,7 @@ func TestQueryValidation(t *testing.T) {
 	h := e.server()
 	const (
 		rangeID = "Data yang dikirim tidak valid (to): Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal."
+		atID    = "Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."
 		kindID  = `Data yang dikirim tidak valid (kind): Pilihan tidak valid: diharapkan salah satu dari "all"|"auth"|"failed"|"change"|"tablet".`
 	)
 	tests := []struct {
@@ -347,6 +351,9 @@ func TestQueryValidation(t *testing.T) {
 		{"limit fraction", "limit=1.5", "Data yang dikirim tidak valid (limit): Input tidak valid: diharapkan int, diterima number.", ""},
 		{"bad period", "period=year", `Data yang dikirim tidak valid (period): Pilihan tidak valid: diharapkan salah satu dari "shift"|"today"|"7d"|"30d"|"mtd"|"custom".`, ""},
 		{"bad range", "period=custom&from=2026-01-01&to=2025-01-01", rangeID, ""},
+		{"bad toAt", "toAt=besok&kind=zzz", "Data yang dikirim tidak valid (toAt): tanggal dan waktu format ISO tidak valid.", ""},
+		{"fromAt alone", "fromAt=2026-01-01T00:00:00Z", atID, "The submitted data is not valid (toAt): End time must be after start time, at most 92 days."},
+		{"bad kind and bad times", "fromAt=2026-01-01T00:00:00Z&kind=zzz", kindID, ""},
 		// the range is the last check: a bad kind comes first, a bad date of the period before both
 		{"bad kind and bad range", "period=custom&from=2026-01-01&to=2025-01-01&kind=zzz", kindID, ""},
 		{"bad limit and bad range", "period=custom&from=2026-01-01&to=2025-01-01&limit=0", "Data yang dikirim tidak valid (limit): Terlalu kecil: diharapkan number menjadi >=1.", ""},

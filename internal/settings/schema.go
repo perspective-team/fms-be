@@ -3,16 +3,13 @@ package settings
 import (
 	"encoding/json"
 	"math"
-	"slices"
 	"strconv"
-	"strings"
 
 	"github.com/danielgtaylor/huma/v2"
 
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/siteconfig"
-	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 // The `rules` override of Pengaturan (ruleOverridesSchema, S:site-settings.ts:9). The same types are the request body, the
@@ -103,20 +100,13 @@ func (r *SettingsRuleOverrides) put(section, key string, v *jsjson.Num) {
 	*r.slot(section, key, true) = v
 }
 
-// SettingsDisplayBody is `display` of the request: the display zone, checked by Resolve (zod's enum says "invalid
-// option" for any wrong value, also a wrong type).
-type SettingsDisplayBody struct {
-	Timezone any `json:"timezone,omitempty" doc:"Optional. Asia/Jakarta (WIB), Asia/Makassar (WITA) or Asia/Jayapura (WIT). Left out: not changed."`
-}
-
-// SettingsSaveBody is saveSettingsSchema. rules and targets are required, display is optional; a missing key is reported by
-// Resolve in zod's words and order.
+// SettingsSaveBody is saveSettingsSchema. rules and targets are required; a missing key is reported by Resolve in zod's
+// words and order. Another key is ignored, like `display` of a control room version that still had the zone choice.
 type SettingsSaveBody struct {
 	Rules *SettingsRuleOverrides `json:"rules,omitempty" doc:"Required. Rule overrides; a value equal to site.json is not stored."`
 	// RawTargets is any JSON value that Resolve reads in key order: zod's record says "expected record" for a non-object
 	// and keeps the order of the keys, which a Go map does not.
-	RawTargets json.RawMessage      `json:"targets,omitempty" doc:"Required. Object: target per shift by material code (^[A-Z][A-Z0-9_]{1,9}$), 0 to 1000000; a value equal to the default is not stored."`
-	Display    *SettingsDisplayBody `json:"display,omitempty"`
+	RawTargets json.RawMessage `json:"targets,omitempty" doc:"Required. Object: target per shift by material code (^[A-Z][A-Z0-9_]{1,9}$), 0 to 1000000; a value equal to the default is not stored."`
 
 	targets jsjson.Object[float64] // RawTargets after Resolve
 }
@@ -156,11 +146,11 @@ func numIssue(path string, v *jsjson.Num, lo, hi float64, integer bool) []error 
 	return []error{d}
 }
 
-// Resolve reports the zod issues of saveSettingsSchema in key order (rules, targets, display), the first one only.
+// Resolve reports the zod issues of saveSettingsSchema in key order (rules, targets), the first one only.
 // shortcut: a JSON null is read like a missing key where Huma skips it in an optional field and zod refuses it: a null
 // number (`"tolerance_kmh": null`), a null group (`"overspeed": null`), `"rules": null` (answered "received undefined",
-// zod says null), `"display": null` and `"display": {"timezone": null}` (read as not sent, zod: invalid option). Only
-// `targets` reads the raw value, so null there is right. Upgrade to json.RawMessage fields if a client ever sends null.
+// zod says null). Only `targets` reads the raw value, so null there is right. Upgrade to json.RawMessage fields if a
+// client ever sends null.
 func (b *SettingsSaveBody) Resolve(ctx huma.Context) []error {
 	if b.Rules == nil {
 		return issue(ctx, "rules", msgNoObject)
@@ -171,18 +161,7 @@ func (b *SettingsSaveBody) Resolve(ctx huma.Context) []error {
 			return errs
 		}
 	}
-	if errs := b.resolveTargets(ctx); errs != nil {
-		return errs
-	}
-	if d := b.Display; d != nil && d.Timezone != nil {
-		if tz, ok := d.Timezone.(string); !ok || !slices.Contains(sitestate.DisplayTimeZones, tz) {
-			// Value "" (a string) makes httpx quote the options, as zod does for a string input
-			return []error{&huma.ErrorDetail{
-				Location: "body.display.timezone", Message: `expected value to be one of "` + strings.Join(sitestate.DisplayTimeZones, ", ") + `"`, Value: "",
-			}}
-		}
-	}
-	return nil
+	return b.resolveTargets(ctx)
 }
 
 // resolveTargets is `z.record(z.string().regex(MATERIAL_CODE_RE), z.number().min(0).max(1_000_000))` over the keys in
@@ -222,33 +201,18 @@ func (b *SettingsSaveBody) resolveTargets(ctx huma.Context) []error {
 	return nil
 }
 
-// timezone is the display zone of the body, "" when it is left out.
-func (b *SettingsSaveBody) timezone() string {
-	if b.Display == nil || b.Display.Timezone == nil {
-		return ""
-	}
-	return b.Display.Timezone.(string) //nolint:forcetypeassert // Resolve checked it
-}
-
 // ---- response ----
 
-// SettingsValues is `defaults` and `effective`: the rules, the target per shift of every material and the display zone.
+// SettingsValues is `defaults` and `effective`: the rules and the target per shift of every material.
 type SettingsValues struct {
-	Rules    SettingsRuleOverrides  `json:"rules" doc:"Every value set."`
-	Targets  jsjson.Object[float64] `json:"targets" doc:"Material code to target per shift, every material, in the order of the material list."`
-	Timezone string                 `json:"timezone"`
+	Rules   SettingsRuleOverrides  `json:"rules" doc:"Every value set."`
+	Targets jsjson.Object[float64] `json:"targets" doc:"Material code to target per shift, every material, in the order of the material list."`
 }
 
-// SettingsDisplayView is `overrides.display`.
-type SettingsDisplayView struct {
-	Timezone *string `json:"timezone,omitempty"`
-}
-
-// SettingsOverrides is what is stored: rules and targets that differ from the defaults, and the display zone.
+// SettingsOverrides is what is stored: rules and targets that differ from the defaults.
 type SettingsOverrides struct {
 	Rules   SettingsRuleOverrides  `json:"rules"`
 	Targets jsjson.Object[float64] `json:"targets"`
-	Display SettingsDisplayView    `json:"display"`
 }
 
 // SettingsView is `data` of GET and PUT /api/settings.

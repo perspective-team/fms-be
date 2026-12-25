@@ -2,15 +2,11 @@ package report
 
 import (
 	"context"
-	"time"
 
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/auth"
-	"github.com/perspective-team/fms-be/internal/format"
-	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/siteclock"
-	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 // Handler serves the report read routes and the overspeed patch (M:reports/reports.controller.ts).
@@ -29,23 +25,6 @@ func (h *Handler) period(ctx context.Context, q PeriodQuery) (Period, error) {
 		return Period{}, err
 	}
 	return ResolvePeriod(ctx, q, siteclock.Now(ctx, h.rdb), cal), nil
-}
-
-// atPeriod is the custom period of breakdownStatsController's fromAt branch; the label uses the cut end (fmtDateTime).
-func (h *Handler) atPeriod(ctx context.Context, from, toAt time.Time) (Period, error) {
-	cal, err := calendarOf(ctx)
-	if err != nil {
-		return Period{}, err
-	}
-	now := time.UnixMilli(siteclock.Now(ctx, h.rdb).UnixMilli()).UTC()
-	to := minTime(toAt, now)
-	l, display := i18n.LocaleFrom(ctx), sitestate.DisplayLocation(ctx, cal.Loc)
-	dt := func(t time.Time) string { return format.Date(l, display, t) + " " + format.Time(l, display, t) }
-	end := from
-	if to.After(from) {
-		end = to
-	}
-	return Period{PresetCustom, from, end, i18n.Tr(ctx, "{0} sampai {1}", dt(from), dt(to))}, nil
 }
 
 // Production is GET /api/production.
@@ -124,15 +103,8 @@ func (h *Handler) Safety(ctx context.Context, in *PeriodInput) (*SafetyOutput, e
 }
 
 // BreakdownStats is GET /api/breakdowns/stats.
-// With fromAt/toAt the period is that range, its end cut to the site clock (and never before its start).
-func (h *Handler) BreakdownStats(ctx context.Context, in *BreakdownStatsInput) (*BreakdownStatsOutput, error) {
-	var p Period
-	var err error
-	if in.at {
-		p, err = h.atPeriod(ctx, in.fromAt, in.toAt)
-	} else {
-		p, err = h.period(ctx, in.q)
-	}
+func (h *Handler) BreakdownStats(ctx context.Context, in *PeriodInput) (*BreakdownStatsOutput, error) {
+	p, err := h.period(ctx, in.PeriodQuery)
 	if err != nil {
 		return nil, err
 	}

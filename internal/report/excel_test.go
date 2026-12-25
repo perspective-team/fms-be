@@ -336,13 +336,14 @@ func TestOverviewShape(t *testing.T) {
 	}
 }
 
-// Excel date cells are the wall clock of the display zone: the same suspect cycle is one hour earlier in WIB than in WITA.
-func TestReportDisplayZone(t *testing.T) {
-	serial := func(zone string) float64 {
+// Excel date cells are the wall clock of the site zone: the same suspect cycle is one hour later on a WIT site (wbn) than
+// on a WITA site (bka). A stored display zone (a choice older versions had) changes nothing.
+func TestReportSiteZone(t *testing.T) {
+	serial := func(key, value string) float64 {
 		e := newHTTP(t)
 		e.excelData(t)
-		if zone != "" {
-			e.exec(t, `INSERT INTO site_setting (key, value) VALUES ('display', $1::jsonb)`, `{"timezone":"`+zone+`"}`)
+		if key != "" {
+			e.exec(t, `INSERT INTO site_setting (key, value) VALUES ($1, $2::jsonb)`, key, value)
 		}
 		book := openBook(t, e.get(t, "/api/reports/ritase?format=xlsx&"+dayQuery, "dispatcher"))
 		raw, err := book.GetCellValue("Perlu dicek", "A5", excelize.Options{RawCellValue: true})
@@ -355,13 +356,20 @@ func TestReportDisplayZone(t *testing.T) {
 		}
 		return v
 	}
-	// dump_end_at is 22:10 UTC: 06:10 WITA, 05:10 WIB
+	// dump_end_at is 22:10 UTC: 06:10 WITA, 07:10 WIT
 	wall := func(h, m int) float64 {
 		return 25569 + float64(time.Date(2020, 3, 2, h, m, 0, 0, time.UTC).UnixMilli())/86_400_000
 	}
-	for zone, want := range map[string]float64{"": wall(6, 10), "Asia/Makassar": wall(6, 10), "Asia/Jakarta": wall(5, 10), "Asia/Jayapura": wall(7, 10)} {
-		if got := serial(zone); math.Abs(got-want) > 1e-9 {
-			t.Errorf("zone %q: serial %v, want %v", zone, got, want)
+	for _, c := range []struct {
+		key, value string
+		want       float64
+	}{
+		{"", "", wall(6, 10)},
+		{"display", `{"timezone":"Asia/Jakarta"}`, wall(6, 10)},
+		{"site_profile", `{"id":"wbn"}`, wall(7, 10)},
+	} {
+		if got := serial(c.key, c.value); math.Abs(got-c.want) > 1e-9 {
+			t.Errorf("%s %s: serial %v, want %v", c.key, c.value, got, c.want)
 		}
 	}
 }

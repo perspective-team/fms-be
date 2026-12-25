@@ -10,10 +10,11 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/report"
 )
 
 var (
-	rangeDay = Range{Key: period7d, From: at("2020-03-01T00:00:00Z"), To: at("2020-03-02T00:00:00Z"), Label: "x"}
+	rangeDay = Range{Key: report.Preset7d, From: at("2020-03-01T00:00:00Z"), To: at("2020-03-02T00:00:00Z"), Label: "x"}
 	nowDS    = at("2020-03-01T05:00:00Z") // 13.00 WITA on 1 Mar, inside the day shift of 2020-03-01
 )
 
@@ -191,7 +192,7 @@ func TestPerformance(t *testing.T) { //nolint:cyclop // one long scenario
 	}
 
 	today := rangeDay
-	today.Key = periodToday
+	today.Key = report.PresetToday
 	d, err := f.svc.Performance(f.ctx, "DT-101", today)
 	if err != nil {
 		t.Fatal(err)
@@ -227,7 +228,7 @@ func TestFuelTab(t *testing.T) { //nolint:cyclop // one long scenario
 		t.Errorf("refuels = %+v", got.Refuels)
 	}
 	today := rangeDay
-	today.Key = periodToday
+	today.Key = report.PresetToday
 	h, err := f.svc.Fuel(f.ctx, "DT-101", today)
 	if err != nil {
 		t.Fatal(err)
@@ -325,7 +326,32 @@ func TestMaintenanceTab(t *testing.T) { //nolint:cyclop // one long scenario
 	notFoundStatus(t, err, "Unit DT-999 tidak ditemukan. Muat ulang halaman lalu coba lagi.")
 }
 
-var nowHistory = at("2020-03-02T05:00:00Z") // 13.00 WITA on 2 Mar
+var (
+	nowHistory = at("2020-03-02T05:00:00Z") // 13.00 WITA on 2 Mar
+	day1       = at("2020-02-29T16:00:00Z") // 00.00 WITA on 1 Mar
+	day2       = at("2020-03-01T16:00:00Z") // 00.00 WITA on 2 Mar
+)
+
+// Ported from history.test.ts (historyDayStarts).
+func TestHistoryDayStarts(t *testing.T) {
+	loc := zone(t, "Asia/Makassar")
+	for name, c := range map[string]struct {
+		from, to time.Time
+		want     []int64
+	}{
+		"2 hours":                 {at("2020-03-01T01:00:00Z"), at("2020-03-01T03:00:00Z"), []int64{day1.UnixMilli()}},
+		"night shift to 02.00":    {at("2020-03-01T10:00:00Z"), at("2020-03-01T18:00:00Z"), []int64{day1.UnixMilli(), day2.UnixMilli()}},
+		"ends at midnight":        {day1, day2, []int64{day1.UnixMilli()}},
+		"empty range keeps 1 row": {day2, day2, []int64{day2.UnixMilli()}},
+	} {
+		if got := historyDayStarts(c.from, c.to, loc); !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: %v, want %v", name, got, c.want)
+		}
+	}
+	if got := historyDayStarts(at("2020-01-01T01:00:00Z"), at("2020-04-02T01:00:00Z"), loc); len(got) != 93 {
+		t.Errorf("92 days: %d rows, want 93", len(got))
+	}
+}
 
 // Ported from history.test.ts: gaps and islands of the status log, cut to the window, exact totals, the daily bars, the
 // events and the breakdown columns.
@@ -342,7 +368,7 @@ func TestHistory(t *testing.T) { //nolint:cyclop // one long scenario
 	f.exec(t, `INSERT INTO cycle (unit_id, material_code, shift_date, shift_code, load_end_at, dump_end_at, payload)
 	  VALUES ('DT-101', 'OB', '2020-03-01', 'DS', '2020-03-01T01:00:00Z', '2020-03-01T01:20:00Z', 20)`)
 
-	h, err := f.svc.History(f.ctx, "DT-101", 2, nowHistory, 0)
+	h, err := f.svc.History(f.ctx, "DT-101", day1, nowHistory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -385,13 +411,13 @@ func TestHistory(t *testing.T) { //nolint:cyclop // one long scenario
 	}
 }
 
-// Yesterday (days 1, offset 1) stops at the end of yesterday and counts the spans per status.
-func TestHistoryYesterday(t *testing.T) {
+// A whole day stops at the end of that day and counts the spans per status.
+func TestHistoryWholeDay(t *testing.T) {
 	f := newFixture(t)
 	f.stateLog(t, "DT-101", "delay", "", "2020-03-01T01:00:00Z", "2020-03-01T01:10:00Z")
 	f.stateLog(t, "DT-101", "delay", "", "2020-03-01T02:00:00Z", "2020-03-01T02:10:00Z")
-	f.stateLog(t, "DT-101", "delay", "", "2020-03-01T17:00:00Z", "2020-03-01T17:10:00Z") // 2 Mar in WITA, after yesterday
-	h, err := f.svc.History(f.ctx, "DT-101", 1, nowHistory, 1)
+	f.stateLog(t, "DT-101", "delay", "", "2020-03-01T17:00:00Z", "2020-03-01T17:10:00Z") // 2 Mar in WITA, after the day
+	h, err := f.svc.History(f.ctx, "DT-101", day1, day2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -416,7 +442,7 @@ func TestHistoryOperatorsAndOngoing(t *testing.T) {
 	f.exec(t, `INSERT INTO operator_session (unit_id, operator_id, shift_date, shift_code, login_at, logout_at)
 	  VALUES ('DT-101', 'OPR-1001', '2020-03-02', 'DS', '2020-03-02T01:00:00Z', '2020-03-02T02:00:00Z'),
 	         ('DT-101', 'OPR-1001', '2020-03-02', 'DS', '2020-03-02T03:00:00Z', NULL)`)
-	h, err := f.svc.History(f.ctx, "DT-101", 1, nowHistory, 0)
+	h, err := f.svc.History(f.ctx, "DT-101", day2, nowHistory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -432,7 +458,7 @@ func TestHistoryOperatorsAndOngoing(t *testing.T) {
 
 func TestHistoryAndTabsUnknownUnit(t *testing.T) {
 	f := newFixture(t)
-	_, err := f.svc.History(f.ctx, "DT-999", 7, nowHistory, 0)
+	_, err := f.svc.History(f.ctx, "DT-999", day1, nowHistory)
 	notFoundStatus(t, err, "Unit DT-999 tidak ditemukan. Muat ulang halaman lalu coba lagi.")
 	_, err = f.svc.Safety(f.ctx, "DT-999", rangeDay)
 	notFoundStatus(t, err, "Unit DT-999 tidak ditemukan. Muat ulang halaman lalu coba lagi.")

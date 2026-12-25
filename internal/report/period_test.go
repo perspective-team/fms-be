@@ -14,7 +14,6 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/shift"
-	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/testvec"
 )
 
@@ -75,18 +74,8 @@ func queryAPI() http.Handler {
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	type input struct{ PeriodQuery }
-	type output struct {
-		Body struct {
-			Period string `json:"period"`
-			From   string `json:"from"`
-			To     string `json:"to"`
-		}
-	}
-	huma.Get(api, "/p", func(_ context.Context, in *input) (*output, error) {
-		out := &output{}
-		out.Body.Period, out.Body.From, out.Body.To = in.Period, in.From, in.To
-		return out, nil
-	})
+	type output struct{ Body PeriodQuery }
+	huma.Get(api, "/p", func(_ context.Context, in *input) (*output, error) { return &output{Body: in.PeriodQuery}, nil })
 	return httpx.Locale(mux)
 }
 
@@ -108,8 +97,8 @@ func TestPeriodVectors(t *testing.T) {
 	testvec.Run(t, module, map[string]testvec.Handler{
 		"resolvePeriod": func(t *testing.T, in, out json.RawMessage) {
 			var i struct {
-				Schedule, TZ, Locale, Period, From, To string
-				Now                                    time.Time
+				Schedule, TZ, Locale, Period, From, To, FromAt, ToAt string
+				Now                                                  time.Time
 			}
 			var want struct {
 				Preset   string
@@ -123,7 +112,8 @@ func TestPeriodVectors(t *testing.T) {
 				t.Fatalf("unknown schedule %q", i.Schedule)
 			}
 			ctx := i18n.WithLocale(t.Context(), i18n.ParseLocale(i.Locale))
-			got := ResolvePeriod(ctx, PeriodQuery{Period: i.Period, From: i.From, To: i.To}, i.Now, shift.Calendar{Schedule: s, Loc: zone(t, i.TZ)})
+			q := PeriodQuery{Period: i.Period, From: i.From, To: i.To, FromAt: i.FromAt, ToAt: i.ToAt}
+			got := ResolvePeriod(ctx, q, i.Now, shift.Calendar{Schedule: s, Loc: zone(t, i.TZ)})
 			if got.Preset != want.Preset || got.Label != want.Label || !got.From.Equal(want.From) || !got.To.Equal(want.To) {
 				t.Errorf("got %+v, want %+v", got, want)
 			}
@@ -133,7 +123,7 @@ func TestPeriodVectors(t *testing.T) {
 			var i struct{ Locale, Qs string }
 			var want struct {
 				OK   bool
-				Data *struct{ Period, From, To string }
+				Data *PeriodQuery
 				// Message is the whole error text of the old toErrorResponse
 				Message string
 			}
@@ -141,7 +131,7 @@ func TestPeriodVectors(t *testing.T) {
 			testvec.Decode(t, out, &want)
 			status, body := get(t, api, i.Qs, i.Locale)
 			if want.OK {
-				var got struct{ Period, From, To string }
+				var got PeriodQuery
 				if status != http.StatusOK || json.Unmarshal(body, &got) != nil {
 					t.Fatalf("status %d body %s, want ok %+v", status, body, want.Data)
 				}
@@ -174,7 +164,7 @@ func TestResolvePeriodMissingShift(t *testing.T) {
 		t.Skip("the fixture has a day here: the premise of this test is gone")
 	}
 	midnight := time.Date(2026, 11, 8, 0, 0, 0, 0, loc)
-	for _, p := range presets {
+	for _, p := range Presets {
 		got := ResolvePeriod(t.Context(), PeriodQuery{Period: p}, now, cal)
 		if got.Preset != p || got.Label == "" || got.From.IsZero() || got.To.IsZero() {
 			t.Errorf("%s: %+v", p, got)
@@ -186,38 +176,6 @@ func TestResolvePeriodMissingShift(t *testing.T) {
 	// mtd takes the DS of the 1st, which exists here; the same fallback covers a month start without one
 	if got := dsStart(t.Context(), cal, "2026-11-08"); !got.Equal(midnight) {
 		t.Errorf("dsStart of a date without DS is %s, want site midnight %s", got, midnight)
-	}
-}
-
-// The label dates are in the display zone (old fmtDate), the boundaries stay on the site schedule. A DS at 00:30 WITA
-// starts at 23:30 the day before in WIB, so the date in the label changes.
-func TestResolvePeriodLabelUsesDisplayZone(t *testing.T) {
-	cal := shift.Calendar{
-		Schedule: shift.Schedule{{EffectiveFrom: shift.Origin, DSStart: "00:30", NSStart: "12:30", DSIshomaStart: "04:30", NSIshomaStart: "16:30"}},
-		Loc:      zone(t, "Asia/Makassar"),
-	}
-	now := time.Date(2026, 11, 7, 18, 0, 0, 0, time.UTC) // 02:00 WITA on 8 Nov
-	siteCtx := t.Context()
-	wibCtx := sitestate.WithState(t.Context(), sitestate.State{Calendar: cal, DisplayTZ: "Asia/Jakarta"})
-	for _, c := range []struct {
-		preset, site, wib string
-	}{
-		{PresetToday, "Hari ini, 8 Nov 2026", "Hari ini, 7 Nov 2026"},
-		{PresetShift, "Shift Siang, 8 Nov 2026", "Shift Siang, 7 Nov 2026"},
-	} {
-		site := ResolvePeriod(siteCtx, PeriodQuery{Period: c.preset}, now, cal)
-		wib := ResolvePeriod(wibCtx, PeriodQuery{Period: c.preset}, now, cal)
-		if site.Label != c.site || wib.Label != c.wib {
-			t.Errorf("%s: labels %q (site zone) and %q (WIB), want %q and %q", c.preset, site.Label, wib.Label, c.site, c.wib)
-		}
-		if !site.From.Equal(wib.From) || !site.To.Equal(wib.To) {
-			t.Errorf("%s: the range moved with the display zone: %v to %v, then %v to %v", c.preset, site.From, site.To, wib.From, wib.To)
-		}
-	}
-	// a custom range label too
-	q := PeriodQuery{Period: PresetCustom, From: "2026-11-08", To: "2026-11-09"}
-	if got, want := ResolvePeriod(wibCtx, q, now, cal).Label, "7 Nov 2026 sampai 8 Nov 2026"; got != want {
-		t.Errorf("custom label %q, want %q", got, want)
 	}
 }
 

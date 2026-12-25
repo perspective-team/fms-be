@@ -9567,24 +9567,6 @@
         ],
         "type": "object"
       },
-      "SettingsDisplayBody": {
-        "additionalProperties": true,
-        "properties": {
-          "timezone": {
-            "description": "Optional. Asia/Jakarta (WIB), Asia/Makassar (WITA) or Asia/Jayapura (WIT). Left out: not changed."
-          }
-        },
-        "type": "object"
-      },
-      "SettingsDisplayView": {
-        "additionalProperties": true,
-        "properties": {
-          "timezone": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
       "SettingsFuelRules": {
         "additionalProperties": true,
         "properties": {
@@ -9638,9 +9620,6 @@
       "SettingsOverrides": {
         "additionalProperties": true,
         "properties": {
-          "display": {
-            "$ref": "#/components/schemas/SettingsDisplayView"
-          },
           "rules": {
             "$ref": "#/components/schemas/SettingsRuleOverrides"
           },
@@ -9654,8 +9633,7 @@
         },
         "required": [
           "rules",
-          "targets",
-          "display"
+          "targets"
         ],
         "type": "object"
       },
@@ -9696,9 +9674,6 @@
       "SettingsSaveBody": {
         "additionalProperties": true,
         "properties": {
-          "display": {
-            "$ref": "#/components/schemas/SettingsDisplayBody"
-          },
           "rules": {
             "$ref": "#/components/schemas/SettingsRuleOverrides",
             "description": "Required. Rule overrides; a value equal to site.json is not stored."
@@ -9723,15 +9698,11 @@
             },
             "description": "Material code to target per shift, every material, in the order of the material list.",
             "type": "object"
-          },
-          "timezone": {
-            "type": "string"
           }
         },
         "required": [
           "rules",
-          "targets",
-          "timezone"
+          "targets"
         ],
         "type": "object"
       },
@@ -12110,10 +12081,16 @@
       "UnitHistoryDayDTO": {
         "additionalProperties": true,
         "properties": {
+          "begin": {
+            "description": "Start of the part of the day that is in the period.",
+            "format": "date-time",
+            "type": "string"
+          },
           "date": {
             "type": "string"
           },
           "end": {
+            "description": "End of the part of the day that is in the period.",
             "format": "date-time",
             "type": "string"
           },
@@ -12131,6 +12108,7 @@
             ]
           },
           "start": {
+            "description": "Start of the calendar day.",
             "format": "date-time",
             "type": "string"
           }
@@ -12138,6 +12116,7 @@
         "required": [
           "date",
           "start",
+          "begin",
           "end",
           "ritase",
           "segments"
@@ -13582,6 +13561,26 @@
             }
           },
           {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+              "type": "string"
+            }
+          },
+          {
             "description": "One of all, auth, failed, change, tablet. Default all.",
             "explode": false,
             "in": "query",
@@ -14520,52 +14519,52 @@
         "operationId": "report-breakdown-stats",
         "parameters": [
           {
-            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today. Ignored when fromAt is given.",
+            "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
             "explode": false,
             "in": "query",
             "name": "period",
             "schema": {
-              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today. Ignored when fromAt is given.",
+              "description": "One of shift, today, 7d, 30d, mtd, custom. Default today.",
               "type": "string"
             }
           },
           {
-            "description": "Start date YYYY-MM-DD, used by period=custom.",
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
             "explode": false,
             "in": "query",
             "name": "from",
             "schema": {
-              "description": "Start date YYYY-MM-DD, used by period=custom.",
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now.",
               "type": "string"
             }
           },
           {
-            "description": "End date YYYY-MM-DD, used by period=custom.",
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
             "explode": false,
             "in": "query",
             "name": "to",
             "schema": {
-              "description": "End date YYYY-MM-DD, used by period=custom.",
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
               "type": "string"
             }
           },
           {
-            "description": "Start of a free range, ISO datetime with offset. With it toAt is required and the period keys are ignored.",
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
             "explode": false,
             "in": "query",
             "name": "fromAt",
             "schema": {
-              "description": "Start of a free range, ISO datetime with offset. With it toAt is required and the period keys are ignored.",
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
               "type": "string"
             }
           },
           {
-            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
             "explode": false,
             "in": "query",
             "name": "toAt",
             "schema": {
-              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
               "type": "string"
             }
           }
@@ -16822,6 +16821,26 @@
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
               "type": "string"
             }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -16903,6 +16922,26 @@
             "name": "to",
             "schema": {
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
               "type": "string"
             }
           },
@@ -18779,6 +18818,26 @@
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
               "type": "string"
             }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -18860,6 +18919,26 @@
             "name": "to",
             "schema": {
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
               "type": "string"
             }
           },
@@ -18955,6 +19034,26 @@
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
               "type": "string"
             }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -19036,6 +19135,26 @@
             "name": "to",
             "schema": {
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
               "type": "string"
             }
           },
@@ -19205,6 +19324,26 @@
             "name": "to",
             "schema": {
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
               "type": "string"
             }
           }
@@ -19434,7 +19573,7 @@
             "description": "Error"
           }
         },
-        "summary": "Save the rule and target overrides and the display zone; the worker loads them without a restart",
+        "summary": "Save the rule and target overrides; the worker loads them without a restart",
         "tags": [
           "settings"
         ]
@@ -25888,12 +26027,52 @@
             }
           },
           {
-            "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+            "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
             "explode": false,
             "in": "query",
             "name": "period",
             "schema": {
-              "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+              "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
               "type": "string"
             }
           }
@@ -25961,22 +26140,52 @@
             }
           },
           {
-            "description": "Calendar days of the site, 1 to 30. Default 7.",
+            "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
             "explode": false,
             "in": "query",
-            "name": "days",
+            "name": "period",
             "schema": {
-              "description": "Calendar days of the site, 1 to 30. Default 7.",
+              "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
               "type": "string"
             }
           },
           {
-            "description": "Days back from today, 0 to 30 (yesterday is 1). Default 0.",
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
             "explode": false,
             "in": "query",
-            "name": "offset",
+            "name": "from",
             "schema": {
-              "description": "Days back from today, 0 to 30 (yesterday is 1). Default 0.",
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
               "type": "string"
             }
           }
@@ -26023,7 +26232,7 @@
             "description": "Error"
           }
         },
-        "summary": "History over calendar days: status bars, totals, events, breakdowns and operators",
+        "summary": "History of a period: status bars per calendar day, totals, events, breakdowns and operators",
         "tags": [
           "units"
         ]
@@ -26044,12 +26253,52 @@
             }
           },
           {
-            "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+            "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
             "explode": false,
             "in": "query",
             "name": "period",
             "schema": {
-              "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+              "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
               "type": "string"
             }
           }
@@ -26117,12 +26366,52 @@
             }
           },
           {
-            "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+            "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
             "explode": false,
             "in": "query",
             "name": "period",
             "schema": {
-              "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+              "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
               "type": "string"
             }
           }
@@ -26190,12 +26479,52 @@
             }
           },
           {
-            "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+            "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
             "explode": false,
             "in": "query",
             "name": "period",
             "schema": {
-              "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+              "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
               "type": "string"
             }
           }
@@ -26263,12 +26592,42 @@
             }
           },
           {
-            "description": "Hours back from the site clock, 0.25 to 24. Default 1.",
+            "description": "One of shift, today, custom. Default today. Not used with hours.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, custom. Default today. Not used with hours.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of period=custom, ISO datetime with offset.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of period=custom, ISO datetime with offset.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of period=custom, ISO datetime with offset, after fromAt and at most 24 hours later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of period=custom, ISO datetime with offset, after fromAt and at most 24 hours later; cut to now.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hours back from the site clock, 0.25 to 24, instead of the period (older clients).",
             "explode": false,
             "in": "query",
             "name": "hours",
             "schema": {
-              "description": "Hours back from the site clock, 0.25 to 24. Default 1.",
+              "description": "Hours back from the site clock, 0.25 to 24, instead of the period (older clients).",
               "type": "string"
             }
           }
@@ -26315,7 +26674,7 @@
             "description": "Error"
           }
         },
-        "summary": "GPS track, markers and activity band of the last hours, for the playback",
+        "summary": "GPS track, markers and activity band of a period of at most 24 hours, for the playback",
         "tags": [
           "units"
         ]

@@ -137,8 +137,11 @@ func Pattern(source string) Issue {
 	}
 }
 
-// ISODate is invalid_format of z.iso.date().
-var ISODate = Issue{ID: "tanggal format ISO tidak valid", EN: "Invalid ISO date"}
+// ISODate and ISODateTime are invalid_format of z.iso.date() and z.iso.datetime().
+var (
+	ISODate     = Issue{ID: "tanggal format ISO tidak valid", EN: "Invalid ISO date"}
+	ISODateTime = Issue{ID: "tanggal dan waktu format ISO tidak valid", EN: "Invalid ISO datetime"}
+)
 
 // JSType is zod's name for the type of a decoded JSON value (a float64 is a number).
 func JSType(v any) string {

@@ -81,7 +81,7 @@ func TestReportP2H(t *testing.T) {
 			t.Errorf("row %d\n got %s\nwant %s", i, s[1].Rows[i], w)
 		}
 	}
-	// the workbook: the P2H time is the wall clock of the display zone (06:06 WITA)
+	// the workbook: the P2H time is the wall clock of the site zone (06:06 WITA)
 	book := openBook(t, e.get(t, "/api/reports/p2h?format=xlsx&"+dayQuery, "dispatcher"))
 	if got, _ := book.GetCellValue("P2H per operator", "D5"); got != "Agus" {
 		t.Errorf("D5 = %q", got)
@@ -143,7 +143,7 @@ func TestReportP2HDetail(t *testing.T) {
 		`{"error":{"code":"NOT_FOUND","message":"P2H session not found. Reload the page, then try again."}}`)
 }
 
-// format=csv: the same sheets as text, BOM, CRLF, the wall clock of the display zone, the .csv file name.
+// format=csv: the same sheets as text, BOM, CRLF, the wall clock of the site zone, the .csv file name.
 func TestReportCSV(t *testing.T) {
 	e := newHTTP(t)
 	e.excelData(t)

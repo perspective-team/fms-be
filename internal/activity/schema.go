@@ -2,7 +2,6 @@ package activity
 
 import (
 	"encoding/json"
-	"errors"
 	"math"
 	"net/url"
 	"regexp"
@@ -12,10 +11,10 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/report"
+	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
 const (
@@ -30,10 +29,7 @@ const (
 	formatXLSX = "xlsx"
 	// maxSafeInt is Number.MAX_SAFE_INTEGER, the bound of zod's .int().
 	maxSafeInt = 1<<53 - 1
-	// msgCustomRange is the refine text of limitCustomRange (report.PeriodQuery); a range problem is the last issue zod
-	// reports, so Resolve tells it from the others by this text.
-	msgCustomRange = "Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal"
-	listJoin       = ", "
+	listJoin   = ", "
 )
 
 // userRe is the `regex` of `user`.
@@ -71,28 +67,26 @@ func raw(v url.Values, key string) (string, bool) {
 	return vals[len(vals)-1], true
 }
 
-// Resolve checks the query in zod's order: period, from, to, then kind, user, q, limit, and last the custom range. The
-// period part (report.PeriodQuery.Resolve) answers its own issues and the range in one go, so a range problem waits
-// until the other fields are known to be fine.
+// Resolve checks the query in zod's order: the period fields, then kind, user, q, limit, and last the ranges of the
+// period (limitCustomRange wraps the whole schema).
 func (q *Query) Resolve(ctx huma.Context) []error {
-	periodErrs := q.PeriodQuery.Resolve(ctx)
-	if len(periodErrs) > 0 && !isRangeIssue(ctx, periodErrs[0]) {
-		return periodErrs
-	}
 	u := ctx.URL()
 	v := u.Query()
+	period, errs := report.ParsePeriodFields(ctx.Context(), v, report.Presets)
+	if errs != nil {
+		return errs
+	}
 	q.xlsx = false
 	if f, _ := raw(v, "format"); f == formatXLSX {
 		q.xlsx = true
 	}
-	f := Filter{Period: q.PeriodQuery, Kind: filterAll, Limit: PageSize}
+	f := Filter{Period: period, Kind: filterAll, Limit: PageSize}
 	if k, ok := raw(v, "kind"); ok {
 		if !slices.Contains(filters, k) {
 			return []error{&huma.ErrorDetail{Location: "query.kind", Message: `expected value to be one of "` + strings.Join(filters, listJoin) + `"`, Value: k}}
 		}
 		f.Kind = k
 	}
-	var errs []error
 	if f.User, errs = textParam(v, "user", maxUserLen, userRe); errs != nil {
 		return errs
 	}
@@ -111,18 +105,11 @@ func (q *Query) Resolve(ctx huma.Context) []error {
 			f.Limit = n
 		}
 	}
-	if len(periodErrs) > 0 {
-		return periodErrs
+	if errs := period.CheckRange(ctx.Context(), zodx.Query); errs != nil {
+		return errs
 	}
 	q.filter = f
 	return nil
-}
-
-// isRangeIssue tells the custom range refine from the field issues of the period (a bad `to` date has the same
-// location but another text).
-func isRangeIssue(ctx huma.Context, err error) bool {
-	var d *huma.ErrorDetail
-	return errors.As(err, &d) && d.Location == "query.to" && d.Message == i18n.Tr(ctx.Context(), msgCustomRange)
 }
 
 // textParam is `z.string().trim().max(n)` plus an optional regex, `.optional()`: the trimmed text, empty when absent.

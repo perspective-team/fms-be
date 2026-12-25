@@ -22,11 +22,10 @@ func TestDisplayLocation(t *testing.T) {
 		fallback *time.Location
 		want     string
 	}{
-		{"display zone wins", State{DisplayTZ: "Asia/Jakarta", Calendar: shift.Calendar{Loc: makassar}}, jayapura, "Asia/Jakarta"},
-		{"site zone of the state when no display zone", State{Calendar: shift.Calendar{Loc: makassar}}, jayapura, "Asia/Makassar"},
+		{"site zone of the state", State{Calendar: shift.Calendar{Loc: makassar}}, jayapura, "Asia/Makassar"},
+		{"site zone of another profile", State{Calendar: shift.Calendar{Loc: jayapura}}, nil, "Asia/Jayapura"},
 		{"fallback without state", State{}, jayapura, "Asia/Jayapura"},
 		{"default without state and fallback", State{}, nil, "Asia/Makassar"},
-		{"unknown zone name uses the fallback", State{DisplayTZ: "Nowhere/Land"}, jayapura, "Asia/Jayapura"},
 	}
 	for _, c := range cases {
 		if got := DisplayLocation(WithState(t.Context(), c.state), c.fallback).String(); got != c.want {

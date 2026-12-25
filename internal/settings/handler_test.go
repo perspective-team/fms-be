@@ -60,12 +60,11 @@ func newEnv(t *testing.T) *env {
 	t.Cleanup(func() { rdb.Del(context.WithoutCancel(t.Context()), realtime.KeySimClock) })
 	rec := redisrec.Attach(rdb)
 
-	provider := sitestate.NewProvider(pool, rdb)
-	svc := NewService(pool, rdb, provider)
+	svc := NewService(pool, rdb)
 	store := auth.NewStore(pool, rdb, config.Config{})
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
-	api.UseMiddleware(sitestate.Middleware(provider))
+	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(pool, rdb)))
 	RegisterRoutes(api, NewHandler(svc), auth.RequireAccess(store, access.KeySettings))
 	e := &env{pool: pool, rdb: rdb, rec: rec, svc: svc, h: httpx.Wrap(mux), tok: map[string]string{}}
 	for _, u := range []string{"admin", "dispatcher", "developer"} {
@@ -143,9 +142,9 @@ const rulesDefaults = `{"overspeed":{"tolerance_kmh":3,"min_duration_s":5},"idle
 // is overridden and there is no last update ("get: semua material punya target default").
 func TestGetDefaults(t *testing.T) {
 	e := newEnv(t)
-	vals := `{"rules":` + rulesDefaults + `,"targets":{"OB":12500,"COAL":2000,"KAPUR":0},"timezone":"Asia/Makassar"}`
+	vals := `{"rules":` + rulesDefaults + `,"targets":{"OB":12500,"COAL":2000,"KAPUR":0}}`
 	wantBody(t, e.do(t, http.MethodGet, "admin", "", ""), http.StatusOK,
-		`{"data":{"defaults":`+vals+`,"effective":`+vals+`,"overrides":{"rules":{},"targets":{},"display":{}},"updatedAt":null,"updatedBy":null}}`)
+		`{"data":{"defaults":`+vals+`,"effective":`+vals+`,"overrides":{"rules":{},"targets":{}},"updatedAt":null,"updatedBy":null}}`)
 }
 
 // Every message below was made by the old schema itself: zod 4.6.7 of the old repo, saveSettingsSchema parsed and the first
@@ -171,8 +170,6 @@ func TestSaveValidation(t *testing.T) {
 		{"targets too big", `{"rules":{},"targets":{"OB":1000001}}`, ` (targets.OB): Terlalu besar: diharapkan number menjadi <=1000000.`, ` (targets.OB): Too big: expected number to be <=1000000.`},
 		{"targets string", `{"rules":{},"targets":{"OB":"x"}}`, ` (targets.OB): Input tidak valid: diharapkan number, diterima string.`, ` (targets.OB): Invalid input: expected number, received undefined.`},
 		{"targets array", `{"rules":{},"targets":[]}`, ` (targets): Input tidak valid: diharapkan record, diterima array.`, ` (targets): Invalid input: expected record, received undefined.`},
-		{"display bad zone", `{"rules":{},"targets":{},"display":{"timezone":"Asia/Tokyo"}}`, ` (display.timezone): Pilihan tidak valid: diharapkan salah satu dari "Asia/Jakarta"|"Asia/Makassar"|"Asia/Jayapura".`, ` (display.timezone): Invalid option: expected one of "Asia/Jakarta"|"Asia/Makassar"|"Asia/Jayapura".`},
-		{"display zone number", `{"rules":{},"targets":{},"display":{"timezone":5}}`, ` (display.timezone): Pilihan tidak valid: diharapkan salah satu dari "Asia/Jakarta"|"Asia/Makassar"|"Asia/Jayapura".`, ` (display.timezone): Invalid option: expected one of "Asia/Jakarta"|"Asia/Makassar"|"Asia/Jayapura".`},
 		{"body array", `[]`, `: Input tidak valid: diharapkan object, diterima array.`, `: Invalid input: expected object, received undefined.`},
 		{"body string", `"x"`, `: Input tidak valid: diharapkan object, diterima string.`, `: Invalid input: expected object, received undefined.`},
 	} {
@@ -273,8 +270,7 @@ func TestSaveTargetFromRunningShift(t *testing.T) {
 	}
 }
 
-// A rule equal to its default is not stored, one that differs is; the audit row has what was stored (without timezone,
-// the request had no display part).
+// A rule equal to its default is not stored, one that differs is; the audit row has what was stored.
 func TestSaveStoresOnlyDifferences(t *testing.T) {
 	e := newEnv(t)
 	body := `{"rules":{"overspeed":{"tolerance_kmh":3,"min_duration_s":8},"idle":{"min_minutes":5},"fuel":{"refuel_reconciliation_pct":7.5}},"targets":{"OB":12500,"COAL":1800}}`
@@ -288,9 +284,6 @@ func TestSaveStoresOnlyDifferences(t *testing.T) {
 	if got := queryString(t, e.pool, `SELECT value::text FROM site_setting WHERE key = 'targets'`); got != `{"COAL": 1800}` {
 		t.Errorf("targets = %s", got)
 	}
-	if got := queryString(t, e.pool, `SELECT count(*)::text FROM site_setting WHERE key = 'display'`); got != "0" {
-		t.Errorf("a request without display stored a display row")
-	}
 	if got := queryString(t, e.pool, `SELECT actor || ' ' || action || ' ' || entity || ' ' || entity_id || ' ' || data::text FROM audit_log`); got !=
 		`admin settings_update site_setting site {"rules": {"fuel": {"refuel_reconciliation_pct": 7.5}, "overspeed": {"min_duration_s": 8}}, "targets": {"COAL": 1800}}` {
 		t.Errorf("audit = %s", got)
@@ -299,8 +292,8 @@ func TestSaveStoresOnlyDifferences(t *testing.T) {
 	wantRules := `{"overspeed":{"tolerance_kmh":3,"min_duration_s":8},"idle":{"min_minutes":5},` +
 		`"fuel":{"standard_deviation_pct":15,"refuel_reconciliation_pct":7.5},"offline":{"timeout_s":60}}`
 	for _, w := range []string{
-		`"effective":{"rules":` + wantRules + `,"targets":{"OB":12500,"COAL":1800,"KAPUR":0},"timezone":"Asia/Makassar"}`,
-		`"overrides":{"rules":{"overspeed":{"min_duration_s":8},"fuel":{"refuel_reconciliation_pct":7.5}},"targets":{"COAL":1800},"display":{}}`,
+		`"effective":{"rules":` + wantRules + `,"targets":{"OB":12500,"COAL":1800,"KAPUR":0}}`,
+		`"overrides":{"rules":{"overspeed":{"min_duration_s":8},"fuel":{"refuel_reconciliation_pct":7.5}},"targets":{"COAL":1800}}`,
 		`"updatedBy":"admin"`,
 	} {
 		if !strings.Contains(rec.Body.String(), w) {
@@ -312,31 +305,33 @@ func TestSaveStoresOnlyDifferences(t *testing.T) {
 	}
 }
 
-// TestSaveSettingsPublishes: rules_changed on evt:ops, then site_changed rules on ui:events; site_changed timezone only
-// when the display zone changed.
+// TestSaveSettingsPublishes: rules_changed on evt:ops, then site_changed rules on ui:events. The display zone choice is
+// gone (one site zone): a body that still sends `display`, whatever its value, is saved as if it did not.
 func TestSaveSettingsPublishes(t *testing.T) {
 	e := newEnv(t)
 	t.Cleanup(func() { e.rdb.Del(context.WithoutCancel(t.Context()), realtime.StreamOps) })
-	const ops = `XADD evt:ops {"ts":"` + simNow + `","actor":"admin","type":"rules_changed"}`
-	const rules = `PUBLISH ui:events {"type":"site_changed","data":{"kind":"rules"}}`
-	const tz = `PUBLISH ui:events {"type":"site_changed","data":{"kind":"timezone"}}`
-	for _, c := range []struct {
-		name, body string
-		want       []string
-	}{
-		{"no display part", `{"rules":{},"targets":{}}`, []string{ops, rules}},
-		{"zone changed", `{"rules":{},"targets":{},"display":{"timezone":"Asia/Jayapura"}}`, []string{ops, rules, tz}},
-		{"same zone again", `{"rules":{},"targets":{},"display":{"timezone":"Asia/Jayapura"}}`, []string{ops, rules}},
-		{"display without zone", `{"rules":{},"targets":{},"display":{}}`, []string{ops, rules}},
-		{"back to the site zone", `{"rules":{},"targets":{},"display":{"timezone":"Asia/Makassar"}}`, []string{ops, rules, tz}},
+	const want = `XADD evt:ops {"ts":"` + simNow + `","actor":"admin","type":"rules_changed"}` + "\n" +
+		`PUBLISH ui:events {"type":"site_changed","data":{"kind":"rules"}}`
+	for _, body := range []string{
+		`{"rules":{},"targets":{}}`,
+		`{"rules":{},"targets":{},"display":{"timezone":"Asia/Jayapura"}}`,
+		`{"rules":{},"targets":{},"display":{"timezone":5}}`,
+		`{"rules":{},"targets":{},"display":null}`,
 	} {
 		e.rec.Reset()
-		if rec := e.put(t, c.body); rec.Code != http.StatusOK {
-			t.Fatalf("%s: %d %s", c.name, rec.Code, rec.Body)
+		rec := e.put(t, body)
+		if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "timezone") || strings.Contains(rec.Body.String(), "display") {
+			t.Fatalf("%s: %d %s", body, rec.Code, rec.Body)
 		}
-		if got := e.rec.Lines(); strings.Join(got, "\n") != strings.Join(c.want, "\n") {
-			t.Errorf("%s: redis writes\n got  %q\n want %q", c.name, got, c.want)
+		if got := strings.Join(e.rec.Lines(), "\n"); got != want {
+			t.Errorf("%s: redis writes\n got  %q\n want %q", body, got, want)
 		}
+	}
+	if got := queryString(t, e.pool, `SELECT string_agg(key, ',' ORDER BY key) FROM site_setting`); got != "rules,targets" {
+		t.Errorf("site_setting keys = %s, want rules,targets", got)
+	}
+	if got := queryString(t, e.pool, `SELECT string_agg(DISTINCT data::text, ';') FROM audit_log`); got != `{"rules": {}, "targets": {}}` {
+		t.Errorf("audit data = %s", got)
 	}
 	// a refused body publishes nothing
 	e.rec.Reset()
@@ -346,34 +341,7 @@ func TestSaveSettingsPublishes(t *testing.T) {
 	}
 }
 
-// The display zone: stored only when it differs from the site zone, shown in get(), and the audit row carries it.
-func TestSaveDisplayZone(t *testing.T) {
-	e := newEnv(t)
-	rec := e.put(t, `{"rules":{},"targets":{},"display":{"timezone":"Asia/Jayapura"}}`)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("%d %s", rec.Code, rec.Body)
-	}
-	if !strings.Contains(rec.Body.String(), `"effective":{"rules":`) || !strings.Contains(rec.Body.String(), `"timezone":"Asia/Jayapura"},"overrides"`) ||
-		!strings.Contains(rec.Body.String(), `"display":{"timezone":"Asia/Jayapura"}`) {
-		t.Errorf("answer: %s", rec.Body)
-	}
-	if got := queryString(t, e.pool, `SELECT value::text FROM site_setting WHERE key = 'display'`); got != `{"timezone": "Asia/Jayapura"}` {
-		t.Errorf("display = %s", got)
-	}
-	// the site zone is the default: stored as nothing
-	if rec := e.put(t, `{"rules":{},"targets":{},"display":{"timezone":"Asia/Makassar"}}`); rec.Code != http.StatusOK {
-		t.Fatalf("%d %s", rec.Code, rec.Body)
-	}
-	if got := queryString(t, e.pool, `SELECT value::text FROM site_setting WHERE key = 'display'`); got != `{}` {
-		t.Errorf("display = %s, want {}", got)
-	}
-	if got := queryString(t, e.pool, `SELECT string_agg(data->>'timezone', ',' ORDER BY id) FROM audit_log`); got != "Asia/Jayapura,Asia/Makassar" {
-		t.Errorf("audit timezones = %s", got)
-	}
-}
-
-// A save drops the effective config cache and the display zone of the request state, so the next request already
-// sees the new values (not after 10 s).
+// A save drops the effective config cache, so the next request already sees the new values (not after 10 s).
 func TestSaveInvalidatesCaches(t *testing.T) {
 	e := newEnv(t)
 	ctx := sitestate.WithState(t.Context(), sitestate.State{Profile: "bka"})
@@ -387,15 +355,11 @@ func TestSaveInvalidatesCaches(t *testing.T) {
 	if got := read(); got != 3 {
 		t.Fatalf("tolerance %v, want the site.json 3", got)
 	}
-	if rec := e.put(t, `{"rules":{"overspeed":{"tolerance_kmh":9}},"targets":{},"display":{"timezone":"Asia/Jayapura"}}`); rec.Code != http.StatusOK {
+	if rec := e.put(t, `{"rules":{"overspeed":{"tolerance_kmh":9}},"targets":{}}`); rec.Code != http.StatusOK {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
 	if got := read(); got != 9 {
 		t.Errorf("tolerance %v after the save, want 9", got)
-	}
-	st, err := e.svc.site.Current(t.Context())
-	if err != nil || st.DisplayTZ != "Asia/Jayapura" {
-		t.Errorf("display zone %q (%v), want Asia/Jayapura at once", st.DisplayTZ, err)
 	}
 }
 

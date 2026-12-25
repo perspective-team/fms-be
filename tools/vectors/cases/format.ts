@@ -7,7 +7,6 @@ type Locale = 'id' | 'en';
 type Fmt = {
   setLocaleResolver: (fn: () => Locale) => void;
   setSiteTimeZone: (tz: string) => void;
-  setDisplayTimeZone: (tz: string) => void;
   fmtNumber: (n: number, decimals: number) => string;
   fmtSpeed: (n: number) => string;
   fmtKm: (n: number) => string;
@@ -28,17 +27,15 @@ const ZONES = ['Asia/Makassar', 'Asia/Jayapura', 'Asia/Jakarta'];
 export async function build(ctx: Ctx): Promise<void> {
   const f = (await ctx.domain('format.ts')) as unknown as Fmt;
 
-  // with runs fn under one locale and display zone, then restores the defaults.
+  // with runs fn under one locale and site zone, then restores the defaults.
   const withEnv = <T>(locale: Locale, tz: string, fn: () => T): T => {
     f.setLocaleResolver(() => locale);
     f.setSiteTimeZone(tz);
-    f.setDisplayTimeZone(tz);
     try {
       return fn();
     } finally {
       f.setLocaleResolver(() => 'id');
       f.setSiteTimeZone(SITE);
-      f.setDisplayTimeZone(SITE);
     }
   };
   const num = (kind: string, fn: keyof Fmt, locale: Locale, n: number): void => {

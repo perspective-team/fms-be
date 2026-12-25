@@ -131,6 +131,8 @@ func TestCreateValidation(t *testing.T) {
 		isoEN    = "Invalid ISO date"
 		rangeID  = "Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal"
 		rangeEN  = "Custom period is at most 92 days, and the end date cannot be before the start date"
+		atID     = "Waktu akhir harus sesudah waktu awal, maksimal 92 hari"
+		atEN     = "End time must be after start time, at most 92 days"
 	)
 	typeID := func(got string) string { return "Input tidak valid: diharapkan string, diterima " + got }
 	obj := func(rest ...string) string { return "{" + okBody + "," + strings.Join(rest, ",") + "}" }
@@ -156,6 +158,9 @@ func TestCreateValidation(t *testing.T) {
 		{"from date", obj(`"from":"2026-02-30"`), " (from)", "tanggal format ISO tidak valid", isoEN},
 		{"from empty", obj(`"from":""`), " (from)", "tanggal format ISO tidak valid", isoEN},
 		{"to date", obj(`"to":"abc"`), " (to)", "tanggal format ISO tidak valid", isoEN},
+		{"fromAt null", obj(`"fromAt":null`), " (fromAt)", typeID("null"), undefEN},
+		{"fromAt date", obj(`"fromAt":"2026-12-01","to":"2026-12-01"`), " (fromAt)", "tanggal dan waktu format ISO tidak valid", "Invalid ISO datetime"},
+		{"toAt no offset", obj(`"toAt":"2026-12-01T00:00:00"`), " (toAt)", "tanggal dan waktu format ISO tidak valid", "Invalid ISO datetime"},
 		{"problem missing", without("problemKey"), " (problemKey)", undefID, undefEN},
 		{"problem number", `{"problemKey":5,"title":"Judul ok","pic":"Budi","dueDate":"2026-12-20"}`, " (problemKey)", typeID("number"), undefEN},
 		{"problem pattern", `{"problemKey":"dc:d01","title":"Judul ok","pic":"Budi","dueDate":"2026-12-20"}`, " (problemKey)", "Kendala tidak dikenal", "Unknown problem"},
@@ -176,6 +181,8 @@ func TestCreateValidation(t *testing.T) {
 		{"range reversed", obj(`"period":"custom","from":"2026-12-10","to":"2026-12-01"`), " (to)", rangeID, rangeEN},
 		{"range without from", obj(`"period":"custom","to":"2026-12-01"`), " (to)", rangeID, rangeEN},
 		{"range 92 days", obj(`"period":"custom","from":"2026-01-01","to":"2026-04-03"`), " (to)", rangeID, rangeEN},
+		{"fromAt alone", obj(`"fromAt":"2026-12-01T00:00:00Z"`), " (toAt)", atID, atEN},
+		{"times reversed", obj(`"period":"custom","fromAt":"2026-12-02T00:00:00Z","toAt":"2026-12-01T00:00:00Z"`), " (toAt)", atID, atEN},
 		// the refine runs after the fields: a bad title wins over a bad range
 		{"field before range", `{"problemKey":"dc:D01","title":"a","pic":"Budi","dueDate":"2026-12-20","period":"custom","to":"2026-12-01"}`, " (title)", "Judul minimal 3 huruf", "Title needs at least 3 characters"},
 	} {

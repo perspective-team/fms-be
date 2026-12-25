@@ -5,7 +5,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 
@@ -471,64 +470,9 @@ const (
 // overspeedStatuses are the values of z.enum(['acknowledged', 'coached', 'closed']).
 var overspeedStatuses = []string{"acknowledged", "coached", "closed"}
 
-// PeriodInput is the input of the routes that take only the period (production, fuel, safety, breakdown stats): `period`,
-// `from` and `to`, checked like periodQuery.
+// PeriodInput is the input of the routes that take only the period (production, fuel, safety, breakdown stats), checked
+// like periodQuery.
 type PeriodInput struct{ PeriodQuery }
-
-// isoDateTime is zod 4.6.7 `z.iso.datetime({ offset: true })` (same regex as internal/breakdown).
-var isoDateTime = regexp.MustCompile(`^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|` +
-	`\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))` +
-	`T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$`)
-
-const msgAtRange = "Jam akhir harus sesudah jam awal, maksimal 92 hari"
-
-// BreakdownStatsInput is GET /api/breakdowns/stats (breakdownStatsController): with a `fromAt` key the range is
-// `fromAt`/`toAt` (atRange: two ISO datetimes, toAt after fromAt, at most MaxCustomDays apart) and the period keys are
-// not read at all; without it the usual period query. The first value of a repeated key counts (searchParams.get).
-type BreakdownStatsInput struct {
-	Period string `query:"period" doc:"One of shift, today, 7d, 30d, mtd, custom. Default today. Ignored when fromAt is given."`
-	From   string `query:"from" doc:"Start date YYYY-MM-DD, used by period=custom."`
-	To     string `query:"to" doc:"End date YYYY-MM-DD, used by period=custom."`
-	FromAt string `query:"fromAt" doc:"Start of a free range, ISO datetime with offset. With it toAt is required and the period keys are ignored."`
-	ToAt   string `query:"toAt" doc:"End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now."`
-	q      PeriodQuery
-	at     bool
-	fromAt time.Time
-	toAt   time.Time
-}
-
-// Resolve is the two branches of breakdownStatsController, with the first zod issue as the error.
-func (in *BreakdownStatsInput) Resolve(ctx huma.Context) []error {
-	c := ctx.Context()
-	u := ctx.URL()
-	v := u.Query()
-	if !v.Has("fromAt") {
-		q, bad := parseQuery(c, v)
-		if bad != nil {
-			return []error{bad}
-		}
-		in.q = q
-		return nil
-	}
-	in.at = true
-	times := [2]*time.Time{&in.fromAt, &in.toAt}
-	for i, key := range []string{"fromAt", "toAt"} {
-		if !v.Has(key) { // sp.get gives null
-			return zodx.InvalidType(zodx.TypeString, "null").At(c, zodx.Query, key)
-		}
-		s := v.Get(key)
-		t, err := time.Parse(time.RFC3339Nano, s)
-		if !isoDateTime.MatchString(s) || err != nil {
-			return zodx.Issue{ID: "tanggal dan waktu format ISO tidak valid", EN: "Invalid ISO datetime"}.At(c, zodx.Query, key)
-		}
-		*times[i] = t.Truncate(time.Millisecond).UTC() // Date.parse keeps milliseconds
-	}
-	ms := in.toAt.UnixMilli() - in.fromAt.UnixMilli()
-	if ms <= 0 || ms > MaxCustomDays*secondsPerDay*1000 {
-		return zodx.Custom(c, msgAtRange).At(c, zodx.Query, "")
-	}
-	return nil
-}
 
 // UnitCyclesInput is GET /api/production/cycles?unit=: the unit is checked before the period (unitCyclesController).
 type UnitCyclesInput struct {

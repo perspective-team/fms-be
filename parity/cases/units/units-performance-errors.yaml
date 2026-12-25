@@ -8,4 +8,4 @@ steps:
   - { method: GET, path: /api/units/DT-101/performance, query: { period: bogus }, expect_status: 400 }
   - { method: GET, path: /api/units/DT-101/performance, query: { period: bogus }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
   - { method: GET, path: /api/units/DT-101/performance, query: { period: "" }, expect_status: 400 }
-  - { method: GET, path: /api/units/DT-101/performance, query: { period: mtd }, expect_status: 400 }
+  - { method: GET, path: /api/units/DT-101/performance, query: { period: custom, fromAt: "2026-12-01T00:00:00Z" }, expect_status: 400 }

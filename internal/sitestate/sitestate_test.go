@@ -74,8 +74,8 @@ func TestSiteStateReloadsOnVersionBump(t *testing.T) {
 	if len(s.Calendar.Schedule) != 1 || s.Calendar.Schedule[0].DSStart != "06:00" {
 		t.Fatalf("empty table: schedule %+v, want the initial one", s.Calendar.Schedule)
 	}
-	if s.Profile != "bka" || s.Calendar.Loc.String() != "Asia/Makassar" || s.DisplayTZ != "" || s.DisplayZone() != "Asia/Makassar" {
-		t.Fatalf("defaults: %q %q %q %q", s.Profile, s.Calendar.Loc, s.DisplayTZ, s.DisplayZone())
+	if s.Profile != "bka" || s.Calendar.Loc.String() != "Asia/Makassar" {
+		t.Fatalf("defaults: %q %q", s.Profile, s.Calendar.Loc)
 	}
 
 	// a DB change without a version bump stays unseen (the version is unchanged: null)
@@ -180,45 +180,11 @@ func stalledServer(t *testing.T) string {
 	return ln.Addr().String()
 }
 
-func TestDisplayTimeZoneTTL(t *testing.T) {
-	pool := migratetest.Migrated(t)
-	p, clk := newTestProvider(pool, closedRedis())
-	if got := current(t, p).DisplayTZ; got != "" {
-		t.Fatalf("no row: DisplayTZ = %q", got)
-	}
-	exec(t, pool, `INSERT INTO site_setting (key, value) VALUES ('display', '{"timezone":"Asia/Jakarta"}')`)
-	clk.add(9 * time.Second)
-	if got := current(t, p).DisplayTZ; got != "" {
-		t.Fatalf("at 9 s DisplayTZ = %q, want the cached empty value", got)
-	}
-	clk.add(time.Second)
-	s := current(t, p)
-	if s.DisplayTZ != "Asia/Jakarta" || s.DisplayZone() != "Asia/Jakarta" {
-		t.Fatalf("at 10 s DisplayTZ = %q zone %q", s.DisplayTZ, s.DisplayZone())
-	}
-	// a value outside DISPLAY_TIME_ZONES fails displaySettingsSchema: no choice
-	exec(t, pool, `UPDATE site_setting SET value = '{"timezone":"Europe/Paris"}' WHERE key = 'display'`)
-	clk.add(10 * time.Second)
-	if got := current(t, p).DisplayTZ; got != "" {
-		t.Fatalf("invalid zone: DisplayTZ = %q", got)
-	}
-	// DB down keeps the last value
-	exec(t, pool, `UPDATE site_setting SET value = '{"timezone":"Asia/Jayapura"}' WHERE key = 'display'`)
-	clk.add(10 * time.Second)
-	current(t, p)
-	pool.Close()
-	clk.add(10 * time.Second)
-	if got := current(t, p).DisplayTZ; got != "Asia/Jayapura" {
-		t.Fatalf("db down: DisplayTZ = %q, want the last Asia/Jayapura", got)
-	}
-}
-
 func TestFromContext(t *testing.T) {
 	if s := From(context.Background()); s.Profile != "" {
 		t.Fatalf("empty context: %+v", s)
 	}
-	want := State{Profile: "wbn", DisplayTZ: "Asia/Jayapura"}
-	if got := From(WithState(context.Background(), want)); got.Profile != "wbn" || got.DisplayTZ != "Asia/Jayapura" {
+	if got := From(WithState(context.Background(), State{Profile: "wbn"})); got.Profile != "wbn" {
 		t.Fatalf("From = %+v", got)
 	}
 }
