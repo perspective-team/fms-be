@@ -127,19 +127,25 @@ func parseSeed(args []string) (seedOptions, error) {
 	return o, nil
 }
 
+// useSite keeps the seed on the site of FMS_SITE: it refuses another profile and is the default one.
+func (o *seedOptions) useSite(site string) error {
+	if site == "" {
+		return nil
+	}
+	if err := seed.CheckSite(o.profile, site); err != nil {
+		return err
+	}
+	o.profile = site
+	return checkFixture(o.dir, site)
+}
+
 func runSeed(ctx context.Context, args []string, getenv func(string) string, out io.Writer) error {
 	o, err := parseSeed(args)
 	if err != nil {
 		return err
 	}
-	if site := strings.TrimSpace(getenv(siteEnv)); site != "" {
-		if err := seed.CheckSite(o.profile, site); err != nil {
-			return err
-		}
-		o.profile = site
-		if err := checkFixture(o.dir, site); err != nil {
-			return err
-		}
+	if err := o.useSite(strings.TrimSpace(getenv(siteEnv))); err != nil {
+		return err
 	}
 	dbURL, err := databaseURL(getenv, "seed")
 	if err != nil {
