@@ -47,7 +47,7 @@ Perspective FMS must handle 200 to 300 units with live dashboards and an Android
 
 Measured on 2 December 2026 in `perspective-fms`:
 
-- 120 route files, 150 handlers under `apps/web/src/app/api`. All are called by the UI (some through built URLs such as master CRUD `${endpoint}/${key}` and unit detail tabs). None are dead. Old `dev` at `09a6923` (7 December) has 168 handlers (base maps, overlays, map tiles, site and tablet map, unit assign, order cancel); that is the Phase 5 target (D-P5-10 in `docs/QUESTIONS.md`).
+- 120 route files, 150 handlers under `apps/web/src/app/api`. All are called by the UI (some through built URLs such as master CRUD `${endpoint}/${key}` and unit detail tabs). None are dead. Old `dev` at `09a6923` (7 December) has 168 handlers (base maps, overlays, map tiles, site and tablet map, unit assign, order cancel). The catch-up to old `1b7ae31` (old `dev` merge `cb54d43`, 12 December) adds the two road-node handlers: 170 handlers, the Phase 5 target (D-P5-10 and D-P5-15 in `docs/QUESTIONS.md`).
 - 2 UI files read the database directly (`app/(app)/layout.tsx`, `app/(app)/units/[id]/page.tsx`); in `fms-fe` they call the API instead.
 - SSE: `/api/stream` (control room) and `/api/tablet/stream` (tablet), event names and payloads in `docs/04-architecture.md`.
 - Redis: names in `packages/shared/src/channels.ts`, message shapes in `packages/shared`.
@@ -108,7 +108,7 @@ Each phase ends with a gate. Phases 4 and 5 run in parallel agents, one domain p
 | 2 | Migrations, TimescaleDB, sqlc, seed (bka, wbn), `mining`/`shift`/`geo` | All exported test vectors pass |
 | 3 | Worker pipeline and detectors | Worker replay parity passes; `sim-check` matches |
 | 4 | Auth, SSE hub, tablet endpoints, `openapi.json` for Bang Kholil | Tablet handlers 100% parity |
-| 5 | Remaining domains (dispatch, alerts, breakdowns, chat, fuel, production, safety, reports + Excel, site editor, master, settings, access, activity, demo) | 168 of 168 handlers parity pass (150 when measured on 2 Dec) |
+| 5 | Remaining domains (dispatch, alerts, breakdowns, chat, fuel, production, safety, reports + Excel, site editor, master, settings, access, activity, demo) | 170 of 170 handlers parity pass (150 when measured on 2 Dec, 168 at old `09a6923`) |
 | 6 | `fms-fe`: copy web app, remove API and server modules, proxy `/api` to `fms-be`, fix 2 direct-DB pages | Existing e2e suite passes against `fms-be` |
 | 7 | Load test 300 units / 350 connections, backup and restore, server runbook | Targets met, runbook reviewed |
 
@@ -133,7 +133,7 @@ Each phase ends with a gate. Phases 4 and 5 run in parallel agents, one domain p
 Calls made by Claude, open for Abel to overrule:
 
 - **Sessions.** The old control room cookie is a sealed iron-session; the tablet cookie is checked against `operator_session`. `fms-be` adds one new table `auth_session` (additive migration, allowed). Tokens are random and stored hashed, so no `SESSION_SECRET` (iron-session password) is needed; it was dropped on purpose. Cookie names, attributes and TTL (13 h) stay the same; cookie values differ, so parity compares names and attributes only. Tablet login keeps its JSON body and adds one field `token` for Android (only with header `X-FMS-Client: android`, case-insensitive): the only intended contract difference, listed in the parity allow-list. The language comes from the `fms_lang` cookie first, exactly like the old backend. Without the cookie, a request with `Authorization: Bearer` or `X-FMS-Client: android` (Android, also the login screen; Q-P4-4) uses the primary tag of `Accept-Language` (`en` gives English, anything else Indonesian) (D-P4-5).
-- **No mixed backends.** No proxying of unported paths to the old Next backend. `fms-fe` + `fms-be` go live only as a whole, after all handlers pass (168 of 168 at old `dev` `09a6923`). Until then `perspective-fms` stays the system in use, including on 14 December if needed.
+- **No mixed backends.** No proxying of unported paths to the old Next backend. `fms-fe` + `fms-be` go live only as a whole, after all handlers pass (170 of 170 at old `1b7ae31`, old `dev` `cb54d43`). Until then `perspective-fms` stays the system in use, including on 14 December if needed.
 - **SSE.** Same behaviour as old: snapshot and clock first, one SSE message per `ui:events` message, `retry: 3000`, `: ping` every 15 s. The 1-second batching from the design artifact is a post-parity improvement, not part of this migration. The tablet unit filter (own unit and units within 500 m every event, far units every 5th) is old behaviour (`tablet-units.ts`) and is ported (`internal/sse/tabletunits.go`).
 - **Deploy.** `fms-be` runs as a separate stack with its own DB and Redis. It never shares the old worker's consumer group. Cutover = dump of the live DB restored into the new stack, then TimescaleDB conversion, rehearsed first on a copy.
 - **Libraries.** Turf functions (`booleanPointInPolygon`, `distance`, `length`) are hand-ported because Go geo libraries use a different Earth radius than Turf and the numbers must match. For the DXF import, a maintained Go DXF library is used if one parses the same entities; otherwise the 99 lines are ported. Rule 9 applies.

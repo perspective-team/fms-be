@@ -53,7 +53,7 @@ Rules for api code:
 
 ## Control room API (Phase 5, wave 2): packages
 
-Wave 2 added 62 handlers (87 ported with Phase 4 and health, of the 150 the plan counted; old `dev` now has 168). The packages below are new or grew control room routes; the shared ones (`breakdown`, `dispatch` api, `operator`, `chat`, `master`, `material`) are in the Phase 4 table above.
+Wave 2 added 62 handlers (87 ported with Phase 4 and health, of the 150 the plan counted; old `dev` had 168 at `09a6923`, 170 at `cb54d43`). The packages below are new or grew control room routes; the shared ones (`breakdown`, `dispatch` api, `operator`, `chat`, `master`, `material`) are in the Phase 4 table above.
 
 | Package | What lives there |
 | --- | --- |
@@ -68,7 +68,7 @@ Wave 2 added 62 handlers (87 ported with Phase 4 and health, of the 150 the plan
 
 ## Control room API (Phase 5, wave 3): packages
 
-Wave 3 (Tasks 15 to 22, merged on `feat/p5-wave3-int` 7 and 8 Dec) added 48 handlers. The catch-up branch `feat/p5-catchup-int` then merged C0, C1, C2, C3, C4a, C4b, C5, C6, C7, T24, T25, T26 and T27, so all 168 handlers in `parity/handlers.yaml` have Go code and parity cases (`docs/api/openapi.json` has 168 operationIds). T26 (replacements) is merged. The full parity run before the C2 merge gave `1010 case(s), 0 with diffs` (10 Dec); the T28/T29 gate after C2 is done (10 Dec: 1015 cases, 0 diffs, 168 of 168 handlers). T30 docs are done (10 Dec). The T31 final review (10 Dec) found no blocker; its two fixes are in. Left: Abel's decisions Q-P5-4 to Q-P5-8.
+Wave 3 (Tasks 15 to 22, merged on `feat/p5-wave3-int` 7 and 8 Dec) added 48 handlers. The catch-up branch `feat/p5-catchup-int` then merged C0, C1, C2, C3, C4a, C4b, C5, C6, C7, T24, T25, T26 and T27, so all 168 handlers in `parity/handlers.yaml` have Go code and parity cases (`docs/api/openapi.json` has 168 operationIds). T26 (replacements) is merged. The full parity run before the C2 merge gave `1010 case(s), 0 with diffs` (10 Dec); the T28/T29 gate after C2 is done (10 Dec: 1015 cases, 0 diffs, 168 of 168 handlers). T30 docs are done (10 Dec). The T31 final review (10 Dec) found no blocker; its two fixes are in. Left: Abel's decisions Q-P5-4 to Q-P5-8. The catch-up to old `1b7ae31` (`feat/catchup-1b7ae31`, D-P5-15) adds the two road-node handlers in `internal/road`: 170 handlers.
 
 | Package | What lives there |
 | --- | --- |
