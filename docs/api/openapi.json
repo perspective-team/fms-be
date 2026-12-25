@@ -6624,18 +6624,18 @@
               "null"
             ]
           },
-          "excavators": {
+          "fleets": {
             "items": {
-              "$ref": "#/components/schemas/ReportExcavatorDTO"
+              "$ref": "#/components/schemas/ReportFleetCycleDTO"
             },
             "type": [
               "array",
               "null"
             ]
           },
-          "fleets": {
+          "fronts": {
             "items": {
-              "$ref": "#/components/schemas/ReportFleetCycleDTO"
+              "$ref": "#/components/schemas/ReportFrontDTO"
             },
             "type": [
               "array",
@@ -6669,7 +6669,7 @@
           "units",
           "fleets",
           "daily",
-          "excavators",
+          "fronts",
           "suspects"
         ],
         "type": "object"
@@ -7128,37 +7128,6 @@
         ],
         "type": "object"
       },
-      "ReportExcavatorDTO": {
-        "additionalProperties": true,
-        "properties": {
-          "loaderUnitId": {
-            "type": "string"
-          },
-          "materialCode": {
-            "type": "string"
-          },
-          "perHour": {
-            "format": "double",
-            "type": "number"
-          },
-          "volume": {
-            "format": "double",
-            "type": "number"
-          },
-          "workH": {
-            "format": "double",
-            "type": "number"
-          }
-        },
-        "required": [
-          "loaderUnitId",
-          "volume",
-          "materialCode",
-          "workH",
-          "perHour"
-        ],
-        "type": "object"
-      },
       "ReportFatigueDTO": {
         "additionalProperties": true,
         "properties": {
@@ -7216,6 +7185,9 @@
           "fleetId": {
             "type": "string"
           },
+          "fleetName": {
+            "type": "string"
+          },
           "haulS": {
             "format": "double",
             "type": "number"
@@ -7223,12 +7195,6 @@
           "loadS": {
             "format": "double",
             "type": "number"
-          },
-          "loaderUnitId": {
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "materialCode": {
             "type": "string"
@@ -7264,7 +7230,7 @@
         },
         "required": [
           "fleetId",
-          "loaderUnitId",
+          "fleetName",
           "materialCode",
           "ritase",
           "volume",
@@ -7297,6 +7263,36 @@
         "required": [
           "hour",
           "fleetId",
+          "ritase"
+        ],
+        "type": "object"
+      },
+      "ReportFrontDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "frontId": {
+            "type": "string"
+          },
+          "frontName": {
+            "type": "string"
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "ritase": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "frontId",
+          "frontName",
+          "volume",
+          "materialCode",
           "ritase"
         ],
         "type": "object"
@@ -8200,7 +8196,7 @@
               "null"
             ]
           },
-          "loaderUnitId": {
+          "frontName": {
             "type": [
               "string",
               "null"
@@ -8239,7 +8235,7 @@
           "unitId",
           "operatorName",
           "fleetId",
-          "loaderUnitId",
+          "frontName",
           "materialCode",
           "ritase",
           "volume",
@@ -8271,6 +8267,12 @@
               "null"
             ]
           },
+          "frontName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "haulS": {
             "format": "int32",
             "type": [
@@ -8286,12 +8288,6 @@
             "format": "int32",
             "type": [
               "integer",
-              "null"
-            ]
-          },
-          "loaderUnitId": {
-            "type": [
-              "string",
               "null"
             ]
           },
@@ -8340,7 +8336,7 @@
           "id",
           "dumpEndAt",
           "fleetId",
-          "loaderUnitId",
+          "frontName",
           "payload",
           "payloadSource",
           "queueLoadS",
@@ -18827,7 +18823,7 @@
             "description": "Error"
           }
         },
-        "summary": "Production per unit, fleet, day, excavator and the suspect cycles of a period",
+        "summary": "Production per unit, fleet, day, loading front and the suspect cycles of a period",
         "tags": [
           "reports"
         ]
