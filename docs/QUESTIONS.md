@@ -391,7 +391,7 @@ Kejar-ketinggalan ke `2258cc9e` (profil site, merek, batas site):
 - `GET /api/map/site/*` bisa dibaca tanpa login, sama seperti `proxy.ts` lama yang membiarkan `/map/*` terbuka.
 - `POST /api/dispatch/orders` dengan beberapa isian salah: Go menyebut `label` lebih dulu daripada `lon`, urutan issue lama belum dipastikan sama untuk semua kombinasi (hanya kombinasi di case parity yang terbukti).
 - `POST /api/settings/site-profile` selalu 409 sejak lama `e8817d3e` (site dikunci), jadi handler ini tidak punya case 2xx. Sesuai `parity/README.md` (bagian gate) handler itu tidak bisa lulus gate: dengan glob `* /api/*` baris "no 2xx case" untuknya adalah satu-satunya alasan gagal yang diterima, case 409-nya tetap harus sama.
-- Proyeksi peta (`SITE_ORIGIN` bka) tetap dipakai worker, graf jalan, editor dan tablet untuk semua profil. Site mbma sekitar 5 derajat dari situ, jadi hitungan jaraknya meleset. Hanya pratinjau DXF rambu yang sudah memakai titik tengah peta profil aktif.
+- Proyeksi peta (`SITE_ORIGIN` bka) tetap dipakai worker, graf jalan, editor dan tablet untuk semua profil. Site mbma sekitar 5 derajat dari situ. Efek yang diukur sekitar 0,12% di arah timur-barat (paling banyak sekitar 46 m di jarak 37 km); utara-selatan tidak terpengaruh. Hanya pratinjau DXF rambu yang sudah memakai titik tengah peta profil aktif.
 
 Risiko parity yang diketahui (10 Des, hanya dicatat):
 - Query laporan lama (`reports-safety-*`, `reports-type-overspeed-*`) tidak punya pemecah seri untuk operator dengan skor sama, jadi urutan operator yang seri bisa beda antar run dan case bisa gagal acak. Sudah lulus saat diulang. Perbaikannya butuh `ORDER BY` pemecah seri di dua sisi, dan sisi lama tidak boleh diubah, jadi cuma dicatat.
