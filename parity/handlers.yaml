@@ -96,6 +96,10 @@
   session: true
   body: false
   query: false
+- handler: GET /api/brand/{file}
+  session: false
+  body: false
+  query: false
 - handler: GET /api/breakdowns
   session: true
   body: false
@@ -169,6 +173,10 @@
   body: false
   query: false
 - handler: GET /api/map/layout
+  session: false
+  body: false
+  query: false
+- handler: GET /api/map/site/{file}
   session: false
   body: false
   query: false

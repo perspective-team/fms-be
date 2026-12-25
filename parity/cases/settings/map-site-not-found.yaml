@@ -1,0 +1,10 @@
+# Only the names of SITE_FILES are served. `constructor` is a name every JS object has: the old check lets it through and
+# the missing file is a 500 (old bug, copied). The harness escapes the %, so a real %2F is covered by TestMapSiteFile.
+name: map-site-not-found
+role: none
+steps:
+  - { method: GET, path: /api/map/site/site-layout.geojson, expect_status: 404 }
+  - { method: GET, path: /api/map/site/site.json, expect_status: 404 }
+  - { method: GET, path: /api/map/site/..%2Fsite-meta.json, expect_status: 404 }
+  - { method: GET, path: /api/map/site/nope.webp, headers: { Cookie: fms_lang=en }, expect_status: 404 }
+  - { method: GET, path: /api/map/site/constructor, expect_status: 500 }

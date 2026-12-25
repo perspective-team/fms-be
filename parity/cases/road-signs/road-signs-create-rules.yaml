@@ -13,6 +13,16 @@ steps:
     expect_status: 400
   - method: POST
     path: /api/site/road-signs
+    body: { lon: 116.8874, lat: -0.5901, signType: stop }
+    expect_status: 400
+  # the site box is the map of the profile plus 0.01 degree (116.887496), it was fixed at 116.89
+  - method: POST
+    path: /api/site/road-signs
     body: { lon: 116.8899, lat: -0.5901, signType: stop }
+    expect_status: 400
+  - method: POST
+    path: /api/site/road-signs
+    body: { lon: 116.8899, lat: -0.5901, signType: stop }
+    headers: { Cookie: fms_lang=en }
     expect_status: 400
 tables: [road_point, audit_log]

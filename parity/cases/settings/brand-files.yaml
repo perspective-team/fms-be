@@ -1,0 +1,13 @@
+# Logos of the brand without FMS_BRAND (btp), open without a session: only the files brand.json lists, not brand.json itself
+# and not a file of another brand.
+name: brand-files
+role: none
+steps:
+  - { method: GET, path: /api/brand/logo-on-dark.svg, expect_status: 200 }
+  - { method: GET, path: /api/brand/full-on-light.svg, expect_status: 200 }
+  - { method: GET, path: /api/brand/favicon.svg, expect_status: 200 }
+  - { method: GET, path: /api/brand/app-icon-512.png, expect_status: 200 }
+  - { method: GET, path: /api/brand/brand.json, expect_status: 404 }
+  - { method: GET, path: /api/brand/mark-on-dark.svg, expect_status: 404 }
+  - { method: GET, path: /api/brand/..%2Fenigma%2Fmark-on-dark.svg, expect_status: 404 }
+  - { method: GET, path: /api/brand/nope.svg, headers: { Cookie: fms_lang=en }, expect_status: 404 }

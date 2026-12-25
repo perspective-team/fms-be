@@ -96,7 +96,7 @@ function collect(file, text, depth, seen = new Set()) {
 
 // apps/web/src/proxy.ts answers 401 for every /api path outside this list before any controller runs, so those
 // handlers need a session whatever their controller does (POST /api/auth/logout has none of its own).
-const PROXY_PUBLIC = ['/api/auth/login', '/api/health', '/api/tablet', '/api/map/layout']
+const PROXY_PUBLIC = ['/api/auth/login', '/api/health', '/api/tablet', '/api/map/layout', '/api/map/site', '/api/brand']
 
 const entries = []
 for (const file of walk(api)) {
@@ -113,7 +113,7 @@ for (const file of walk(api)) {
     const session =
       /\b(?:requireAccess|requireTablet|requireUser|requireDeveloper)\(|Errors\.unauthorized\(/.test(all) ||
       !PROXY_PUBLIC.some((p) => path === p || path.startsWith(p + '/'))
-    const body = /\bparseJson\(|\.json\(\)|\barrayBuffer\(|\bformData\(/.test(all)
+    const body = /\bparseJson(?:OrEmpty)?\(|\.json\(\)|\barrayBuffer\(|\bformData\(/.test(all)
     const query = /\.parse\([^\n]*searchParams\.get\('\w+'\)\s*\)/.test(all)
     entries.push({ handler: `${method} ${path}`, session, body, query })
   }
