@@ -23,6 +23,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/siteconfig"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/unitops/redisrec"
 )
 
@@ -113,6 +114,7 @@ func TestDxfService(t *testing.T) {
 		{"PreviewDxfSample", testPreviewDxfSample},
 		{"PreviewDxfWrongEPSG", testPreviewDxfWrongEPSG},
 		{"PreviewDxfFarFile", testPreviewDxfFarFile},
+		{"PreviewDxfOtherSite", testPreviewDxfOtherSite},
 		{"ImportDxfSample", testImportDxfSample},
 		{"ImportDxfTwiceMakesNoTwins", testImportDxfTwiceMakesNoTwins},
 		{"ImportDxfRemembersBlockMapping", testImportDxfRemembersBlockMapping},
@@ -546,6 +548,19 @@ func testPreviewDxfFarFile(t *testing.T, e *signEnv) {
 		if r.Status != DxfStatusFar {
 			t.Errorf("row %d status %s, want far", r.N, r.Status)
 		}
+	}
+}
+
+// The site circle is around the map center of the active profile (meta.Center), not a fixed bka point: the bka sample
+// that is inside on bka is outside when the site is mbma (Morowali).
+func testPreviewDxfOtherSite(t *testing.T, e *signEnv) {
+	ctx := sitestate.WithState(t.Context(), sitestate.State{Profile: "mbma"})
+	p, err := e.svc.PreviewDxf(ctx, readDxf(t, "dxf-near-site.dxf"), signEpsgSite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !p.Outside || len(p.Rows) != 14 {
+		t.Errorf("mbma: outside %v rows %d, want true 14", p.Outside, len(p.Rows))
 	}
 }
 
