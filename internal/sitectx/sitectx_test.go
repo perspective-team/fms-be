@@ -179,7 +179,7 @@ func TestActiveProfileEnv(t *testing.T) {
 	}
 	// byte-identical to resolveSiteProfileId (S:site-profile.ts), the env is trimmed and not escaped
 	_, err := ActiveProfile(t.Context(), nil, " ni\"kel ")
-	if want := `SITE_PROFILE "ni"kel" tidak dikenal. Pilihan: bka, wbn.`; err == nil || err.Error() != want {
+	if want := `SITE_PROFILE "ni"kel" tidak dikenal. Pilihan: bka, wbn, mbma.`; err == nil || err.Error() != want {
 		t.Errorf("unknown env: %v, want %s", err, want)
 	}
 }

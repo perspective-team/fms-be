@@ -124,6 +124,8 @@ services:
       REDIS_URL: ${MAPCONV_REDIS_URL:-redis://redis:6379/0}
       TZ: UTC
       SITE_MAPS_DIR: /data/site-maps
+      # same subfolder as the api; needs a mapconv image of the old repo from e8817d3e or later
+      FMS_SITE: ${FMS_SITE:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     # Same folder as the api's SITE_MAPS_DIR: the default matches the api's default data/local/site-maps when it runs
     # from this folder (make dev). Where the api runs in Docker, set MAPCONV_SITE_MAPS=site_maps (named volume below)

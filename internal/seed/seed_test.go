@@ -194,6 +194,32 @@ func TestLoadWbnShiftsWholeDays(t *testing.T) {
 	}
 }
 
+// The mbma fixture loads whole: the rows of its header, its own profile id, and roads inside its own map.
+func TestLoadMbma(t *testing.T) {
+	if testing.Short() {
+		t.Skip("large fixture")
+	}
+	t.Parallel()
+	pool := migratetest.Migrated(t)
+	h := loadFixture(t, pool, "mbma", fixtureAnchor(t, "mbma"))
+	if p, err := Profile(t.Context(), pool); h.Profile != "mbma" || p != "mbma" || err != nil {
+		t.Fatalf("profile %q, stored %q, %v", h.Profile, p, err)
+	}
+	for _, tbl := range h.Tables {
+		if got := count(t, pool, tbl); got != h.Rows[tbl] {
+			t.Errorf("%s: count %d, header %d", tbl, got, h.Rows[tbl])
+		}
+	}
+	var units, outside int
+	if err := pool.QueryRow(t.Context(), `SELECT (SELECT count(*) FROM unit),
+		(SELECT count(*) FROM road_node WHERE ST_X(geom) NOT BETWEEN 121.7 AND 122.3)`).Scan(&units, &outside); err != nil {
+		t.Fatal(err)
+	}
+	if units != 191 || outside != 0 {
+		t.Errorf("%d units, %d road nodes outside the site", units, outside)
+	}
+}
+
 const roleCols = "id, name, description, sort, full_access, home_key, updated_at, updated_by"
 
 func fixture(tables, rows, body string) string {

@@ -39,7 +39,7 @@ const (
 var (
 	jobStates    = []string{"queued", jobRunning, jobDone, jobError}
 	jobSteps     = []string{"queued", stepStop, stepMaster, stepHistory, stepSummary}
-	jobProfiles  = []string{"bka", "wbn"}
+	jobProfiles  = []string{"bka", "wbn", "mbma"}
 	whitespaceRe = regexp.MustCompile(`\s+`)
 )
 
@@ -226,6 +226,9 @@ func (r *runtime) audit(ctx context.Context, c realtime.WorkerCommand, d auditDa
 func (r *runtime) runSeed(ctx context.Context, profile string, onStep func(string)) error {
 	ctx, cancel := context.WithTimeout(ctx, seedTimeout)
 	defer cancel()
+	if err := seed.CheckSite(profile, r.cfg.Site); err != nil {
+		return err
+	}
 	path := filepath.Join(r.cfg.FixturesDir, profile+".sql.gz")
 	if err := checkFixtureProfile(path, profile); err != nil {
 		return err

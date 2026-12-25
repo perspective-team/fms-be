@@ -19,7 +19,7 @@ import (
 // Patterns of S:domain-enums.ts UNIT_ID_RE, OPERATOR_ID_RE and the login PIN (M:tablet/tablet.schema.ts).
 var (
 	unitIDRe     = regexp.MustCompile(`^[A-Z0-9]{1,10}(?:[ -][A-Z0-9]{1,8}){1,3}$`)
-	operatorIDRe = regexp.MustCompile(`^(?:OPR-W?\d{4}|STF-\d{2})$`)
+	operatorIDRe = regexp.MustCompile(`^(?:OPR-[A-Z]?\d{4}|STF-\d{2})$`)
 	pinRe        = regexp.MustCompile(`^\d{4,6}$`)
 )
 
@@ -34,7 +34,7 @@ const (
 // Resolve with zod's texts, in key order; a value of the wrong type is still refused by Huma first.
 type TabletLoginBody struct {
 	UnitID     *string `json:"unitId,omitempty" doc:"Required. Unit code, for example DT-101 (UNIT_ID_RE)."`
-	OperatorID *string `json:"operatorId,omitempty" doc:"Required. Operator id, for example OPR-1001 (^(?:OPR-W?\\d{4}|STF-\\d{2})$)."`
+	OperatorID *string `json:"operatorId,omitempty" doc:"Required. Operator id, for example OPR-1001 (^(?:OPR-[A-Z]?\\d{4}|STF-\\d{2})$)."`
 	Pin        *string `json:"pin,omitempty" doc:"Required. 4 to 6 digits."`
 }
 

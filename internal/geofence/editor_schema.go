@@ -27,6 +27,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
@@ -59,8 +60,6 @@ const (
 	pointLen                 = 2 // [lon, lat]
 	loadMinMin, loadMinMax   = 0.5, 30
 	targetMax                = 1_000_000
-	lonMin, lonMax           = 116.81, 116.89
-	latMin, latMax           = -0.65, -0.59
 )
 
 // Messages of the schema (translated by the catalogue) and the patterns.
@@ -196,8 +195,11 @@ type zIssue struct {
 	abort bool
 }
 
-// coll gathers the issues of one union option in zod's order.
-type coll struct{ issues []zIssue }
+// coll gathers the issues of one union option in zod's order. ctx carries the site whose box the points must lie in.
+type coll struct {
+	ctx    context.Context
+	issues []zIssue
+}
 
 func (c *coll) add(path string, is zodx.Issue, abort bool) {
 	c.issues = append(c.issues, zIssue{path, is, abort})
@@ -222,11 +224,29 @@ func typeOf(v any, present bool) string {
 	return zodx.JSType(v)
 }
 
-// num is z.number().min(lo).max(hi): another type or a number that is not finite stops; the bounds continue.
-func (c *coll) num(path string, v any, lo, hi float64) (jsjson.Num, bool) {
+// number is z.number(): another type or a number that is not finite stops the option.
+func (c *coll) number(path string, v any) (float64, bool) {
 	f, ok := v.(float64)
 	if !ok || math.IsInf(f, 0) {
 		c.add(path, zodx.InvalidType(zodx.TypeNumber, zodx.JSType(v)), true)
+		return 0, false
+	}
+	return f, true
+}
+
+// coord is siteLon or siteLat: a point outside the site continues.
+func (c *coll) coord(path string, v any, inSite func(context.Context, float64) bool) (jsjson.Num, bool) {
+	f, ok := c.number(path, v)
+	if ok && !inSite(c.ctx, f) {
+		c.add(path, sitestate.OutsideSite, false)
+	}
+	return jsjson.Num(f), ok
+}
+
+// num is z.number().min(lo).max(hi): the bounds continue.
+func (c *coll) num(path string, v any, lo, hi float64) (jsjson.Num, bool) {
+	f, ok := c.number(path, v)
+	if !ok {
 		return 0, false
 	}
 	switch {
@@ -260,8 +280,8 @@ func (c *coll) position(path string, v any) ([2]jsjson.Num, bool) {
 	if !ok {
 		return [2]jsjson.Num{}, false
 	}
-	lon, ok1 := c.num(join(path, "0"), arr[0], lonMin, lonMax)
-	lat, ok2 := c.num(join(path, "1"), arr[1], latMin, latMax)
+	lon, ok1 := c.coord(join(path, "0"), arr[0], sitestate.LonInSite)
+	lat, ok2 := c.coord(join(path, "1"), arr[1], sitestate.LatInSite)
 	return [2]jsjson.Num{lon, lat}, ok1 && ok2
 }
 
@@ -312,13 +332,13 @@ func (c *coll) polygon(path string, v any) [][][2]jsjson.Num {
 }
 
 // geometry is z.union([polygonSchema, multiPolygonSchema]). It returns the first issue (nil when it parses).
-func geometry(path string, v any, present bool) (Geometry, *zIssue) {
+func geometry(ctx context.Context, path string, v any, present bool) (Geometry, *zIssue) {
 	m, ok := v.(map[string]any)
 	if !present || !ok {
 		return Geometry{}, &zIssue{path: path, is: invalidUnion}
 	}
 	kind, _ := m[keyType].(string)
-	var c coll
+	c := coll{ctx: ctx}
 	g := Geometry{Type: kind}
 	cp := join(path, "coordinates")
 	switch kind {
@@ -357,7 +377,7 @@ func (c *coll) first(path string) *zIssue {
 }
 
 // shape is shapeSchema: {kind: 'polygon'} | {kind: 'circle', center, radiusM}. Other keys are dropped.
-func shape(path string, v any) (Shape, *zIssue) {
+func shape(ctx context.Context, path string, v any) (Shape, *zIssue) {
 	m, ok := v.(map[string]any)
 	if !ok {
 		return Shape{}, &zIssue{path: path, is: invalidUnion}
@@ -366,7 +386,7 @@ func shape(path string, v any) (Shape, *zIssue) {
 	case shapePoly:
 		return Shape{Kind: shapePoly}, nil
 	case shapeCircle:
-		var c coll
+		c := coll{ctx: ctx}
 		center, _ := c.position(join(path, "center"), m["center"])
 		r, _ := c.num(join(path, "radiusM"), m["radiusM"], radiusMin, radiusMax)
 		return Shape{Kind: shapeCircle, Center: &center, RadiusM: &r}, c.first(path)
@@ -613,10 +633,10 @@ func (z zod) createGeofence(raw []byte) (CreateInput, []error) {
 			}
 		},
 		func() { in.UrgentTarget, e = urgentTarget(m) },
-		func() { in.Geometry, e = geometry(keyGeometry, m[keyGeometry], given(keyGeometry)) },
+		func() { in.Geometry, e = geometry(z.ctx, keyGeometry, m[keyGeometry], given(keyGeometry)) },
 		func() {
 			if given(keyShape) {
-				in.Shape, e = shape(keyShape, m[keyShape])
+				in.Shape, e = shape(z.ctx, keyShape, m[keyShape])
 			}
 		},
 		func() { in.ParentID, e = nullableStr(m, keyParentID, pattern(keyParentID, idRe, msgID)) },
@@ -675,8 +695,8 @@ func (z zod) updateGeofence(raw []byte) (UpdateInput, []error) {
 		{keyActive, func() { p.IsActive, e = ptr(boolean(m, keyActive)) }},
 		{keyUrgent, func() { p.Urgent, e = ptr(boolean(m, keyUrgent)) }},
 		{keyTarget, func() { p.UrgentTarget.Val, e = urgentTarget(m); p.UrgentTarget.Set = true }},
-		{keyGeometry, func() { p.Geometry, e = ptr(geometry(keyGeometry, m[keyGeometry], true)) }},
-		{keyShape, func() { p.Shape, e = ptr(shape(keyShape, m[keyShape])) }},
+		{keyGeometry, func() { p.Geometry, e = ptr(geometry(z.ctx, keyGeometry, m[keyGeometry], true)) }},
+		{keyShape, func() { p.Shape, e = ptr(shape(z.ctx, keyShape, m[keyShape])) }},
 		{keyNode, func() {
 			p.NodeID.Val, e = nullableStr(m, keyNode, pattern(keyNode, nodeRe, msgNode))
 			p.NodeID.Set = true

@@ -27,11 +27,10 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/redisx"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/road"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
-// Region of Indonesia (same as the base maps) and the site box of site-meta.json.
-// shortcut: the site box is the one of data/site/site-meta.json; the wbn profile file has the same bounds on old dev
-// 09a6923. Read it per profile if they ever differ.
+// Region of Indonesia (same as the base maps).
 const (
 	lonMin, lonMax = 94.0, 142.0
 	latMin, latMax = -11.0, 6.0
@@ -40,15 +39,6 @@ const (
 	txTimeout      = time.Minute
 	transformErr   = "transform:" // PROJ's "transform: Point outside of projection domain" and its siblings
 )
-
-// SiteBounds is siteFiles.meta().bounds: [west, south, east, north] of the site.
-var SiteBounds = [4]float64{116.82, -0.64, 116.877496, -0.597268}
-
-// Outside is outside() of basemap.service.ts: the box does not touch the site box. Shared with the base maps (C4a).
-func Outside(b [4]float64) bool {
-	w, s, e, n := SiteBounds[0], SiteBounds[1], SiteBounds[2], SiteBounds[3]
-	return b[2] < w || b[0] > e || b[3] < s || b[1] > n
-}
 
 // Audit actions of the overlay writes.
 const (
@@ -148,7 +138,7 @@ func (s *Service) suggestZone(ctx context.Context, sample *[2]float64, current i
 			continue
 		}
 		p := ll[0]
-		if !Outside([4]float64{p[0], p[1], p[0], p[1]}) {
+		if !sitestate.OutsideMap(ctx, [4]float64{p[0], p[1], p[0], p[1]}) {
 			return &epsg
 		}
 	}
@@ -224,7 +214,7 @@ func (s *Service) build(ctx context.Context, d road.DesignResult, raw [][2]float
 		return Preview{}, err
 	}
 	p := Preview{Name: previewName(fileName), Epsg: epsg, Sum: sum, Layers: layers(d), Features: features}
-	p.OutsideSite = Outside(sum.Bounds)
+	p.OutsideSite = sitestate.OutsideMap(ctx, sum.Bounds)
 	if p.OutsideSite {
 		p.SuggestedEpsg = s.suggestZone(ctx, sample, epsg)
 	}

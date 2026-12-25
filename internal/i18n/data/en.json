@@ -2754,7 +2754,10 @@
     "Poin": "Item",
     "Jawaban": "Answer",
     "Baik": "Good",
-    "Rusak": "Faulty"
+    "Rusak": "Faulty",
+    "File peta": "Map file",
+    "File logo": "Logo file",
+    "Ganti site sekarang lewat server supaya data site lain tidak hilang. Jalankan make site-prod SITE={0} di server.": "Switch sites on the server so other sites keep their data. Run make site-prod SITE={0} on the server."
   },
   "data": {
     "Ban pecah / bocor": "Tire burst / leak",

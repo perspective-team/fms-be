@@ -77,7 +77,7 @@ func execute() int {
 		DatabaseURL: cfg.DatabaseURL, Pool: pool, Redis: rdb, Clock: clk, Log: logger, Consumer: cfg.WorkerConsumer,
 		LockRetry: cfg.WorkerLockRetry, RetentionDays: cfg.TelemetryRetentionDays,
 		SaveIntervalS: float64(cfg.TelemetrySaveIntervalS), FixturesDir: fixturesDir,
-		DeveloperPassword: os.Getenv(developerPw), CrashAfterFlush: crashAfter,
+		DeveloperPassword: os.Getenv(developerPw), CrashAfterFlush: crashAfter, Site: cfg.Site,
 	})
 	if errors.Is(err, worker.ErrCrashAfterFlush) {
 		logger.Warn("worker mati sengaja setelah flush (--crash-after-flush)", "batch", crashAfter)

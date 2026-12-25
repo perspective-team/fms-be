@@ -1,7 +1,8 @@
 # Way points and dragged hinges (5621bd9): zod issues of the two node routes, a click off the road (NODE_OFF_ROAD) and on a
-# node (NODE_EXISTS), a node or segment of an active fleet route (J3: Fleet EX-03, E05: Fleet EX-01) moved without confirm (409, nothing moved), a colour set
-# on WS and taken off again, and last a way point N-001 in the middle of E19 (WS to OFF, on no route), which splits it.
-# The setup keeps E19 and the node and segment ids; roads-nodes-cleanup puts the road back from them.
+# node (NODE_EXISTS), a point outside the map of the site (400), a node or segment of an active fleet route (J3: Fleet EX-03,
+# E05: Fleet EX-01) moved without confirm (409, nothing moved), a colour set on WS and taken off again, and last a way point
+# N-001 in the middle of E19 (WS to OFF, on no route), which splits it. The setup keeps E19 and the node and segment ids;
+# roads-nodes-cleanup puts the road back from them.
 name: roads-nodes
 role: dispatcher
 setup_sql:
@@ -18,9 +19,10 @@ steps:
   - { method: PATCH, path: /api/site/road-nodes/w_s, body: { color: chart-1 }, expect_status: 400 }
   - { method: PATCH, path: /api/site/road-nodes/WS, body: { lon: 116.85 }, expect_status: 400 }
   - { method: PATCH, path: /api/site/road-nodes/N-999, body: { color: chart-1 }, expect_status: 404 }
-  # inside the site bounds (lon >= 116.81), else zod answers 400 before the route check
-  - { method: PATCH, path: /api/site/road-nodes/J3, body: { lon: 116.8564, lat: -0.6358 }, expect_status: 409 }
-  - { method: PATCH, path: /api/site/roads/E05, body: { coordinates: [[116.8564, -0.6358], [116.857, -0.636]] }, expect_status: 409 }
+  - { method: PATCH, path: /api/site/road-nodes/J3, body: { lon: 116.8, lat: -0.6 }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/roads/E05, body: { coordinates: [[116.8, -0.6], [116.81, -0.61]] }, expect_status: 400 }
+  - { method: PATCH, path: /api/site/road-nodes/J3, body: { lon: 116.82, lat: -0.6 }, expect_status: 409 }
+  - { method: PATCH, path: /api/site/roads/E05, body: { coordinates: [[116.82, -0.6], [116.83, -0.61]] }, expect_status: 409 }
   - { method: PATCH, path: /api/site/road-nodes/WS, body: { color: chart-3 }, expect_status: 200 }
   - { method: GET, path: /api/site/roads, expect_status: 200 }
   - { method: PATCH, path: /api/site/road-nodes/WS, body: { color: null }, headers: { Cookie: fms_lang=en }, expect_status: 200 }

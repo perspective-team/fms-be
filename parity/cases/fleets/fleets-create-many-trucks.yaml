@@ -1,0 +1,14 @@
+# A fleet takes 60 trucks (it was 20, old commit 2258cc9e): 61 is a 400 in both languages, before any code is looked up.
+name: fleets-create-many-trucks
+role: dispatcher
+steps:
+  - method: POST
+    path: /api/fleets
+    body: &many
+      name: Fleet Uji
+      loadGeofenceId: GF-LZ-05
+      materialCode: COAL
+      dumpGeofenceId: GF-DZ-ROM
+      truckIds: [DT-101, DT-102, DT-103, DT-104, DT-105, DT-106, DT-107, DT-108, DT-109, DT-110, DT-111, DT-112, DT-113, DT-114, DT-115, DT-116, DT-117, DT-118, DT-119, DT-120, DT-121, DT-122, DT-123, DT-124, DT-125, DT-126, DT-127, DT-128, DT-129, DT-130, DT-131, DT-132, DT-133, DT-134, DT-135, DT-136, DT-137, DT-138, DT-139, DT-140, DT-141, DT-142, DT-143, DT-144, DT-145, DT-146, DT-147, DT-148, DT-149, DT-150, DT-151, DT-152, DT-153, DT-154, DT-155, DT-156, DT-157, DT-158, DT-159, DT-160, DT-161]
+    expect_status: 400
+  - { method: POST, path: /api/fleets, body: *many, headers: { Cookie: fms_lang=en }, expect_status: 400 }

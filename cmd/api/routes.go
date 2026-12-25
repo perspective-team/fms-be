@@ -15,6 +15,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/alert"
 	"github.com/perspective-team/fms-be/internal/attendance"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/brand"
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/chat"
 	"github.com/perspective-team/fms-be/internal/corrective"
@@ -112,6 +113,7 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc), auth.RequireAccess(d.store, access.KeySettings))
 	siteprofile.RegisterRoutes(api, siteprofile.NewHandler(siteprofile.NewService(d.pool, d.rdb)),
 		auth.RequireRole(d.store, access.RoleDeveloper))
+	brand.RegisterRoutes(api) // logos of the active brand (open)
 	weather.RegisterRoutes(api, weather.NewHandler(weatherSvc), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
 	shiftplan.RegisterRoutes(api, shiftplan.NewHandler(shiftplan.NewService(d.pool, d.rdb, d.site)), d.store)
 	material.RegisterRoutes(api, material.NewHandler(material.NewAdminService(d.pool, d.rdb)), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyMaster))

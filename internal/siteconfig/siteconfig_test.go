@@ -160,6 +160,7 @@ func TestProfileTexts(t *testing.T) {
 	for _, c := range []struct{ profile, region, commodity, label string }{
 		{"bka", "Kutai Kartanegara, Kalimantan Timur", "coal", "Batubara"},
 		{"wbn", "Halmahera Tengah, Maluku Utara", "nickel_wbn", "Nikel laterit (WBN)"},
+		{"mbma", "Morowali, Sulawesi Tengah", "nickel_mbma", "Nikel saprolit (MBMA hauling)"},
 	} {
 		cfg := mustLoad(t, c.profile)
 		got, err := CommodityLabel(c.profile)
@@ -178,12 +179,30 @@ func TestLayoutFiles(t *testing.T) {
 	if err != nil || !bytes.HasPrefix(bka, []byte(`{"type":"FeatureCollection","features":[`)) {
 		t.Fatalf("bka: %v", err)
 	}
-	wbn, err := Layout("wbn")
-	if err != nil || bytes.Equal(bka, wbn) {
-		t.Errorf("wbn has its own layout: %v", err)
+	for _, p := range []string{"wbn", "mbma"} {
+		if own, err := Layout(p); err != nil || bytes.Equal(bka, own) {
+			t.Errorf("%s has its own layout: %v", p, err)
+		}
 	}
 	if _, err := Layout("xyz"); !errors.Is(err, ErrUnknownProfile) {
 		t.Errorf("unknown profile: %v", err)
+	}
+}
+
+// site-meta.json of every profile parses (Meta panics on a broken one) and has the numbers of the old file.
+func TestMeta(t *testing.T) {
+	bka := SiteMeta{Bounds: [4]float64{116.82, -0.64, 116.877496, -0.597268}, Center: [2]float64{116.848748, -0.618634}, SizeM: &[2]float64{6400, 4725}}
+	mbma := SiteMeta{
+		Bounds: [4]float64{121.793494, -3.055519, 122.220245, -2.797252}, Center: [2]float64{122.006869, -2.926386},
+		SizeM: &[2]float64{47443.9, 28557.7},
+	}
+	for profile, want := range map[string]SiteMeta{"bka": bka, "mbma": mbma, "": bka, "xyz": bka} {
+		if got := Meta(profile); !reflect.DeepEqual(got, want) {
+			t.Errorf("%q: %+v (size %v), want %+v", profile, got, got.SizeM, want)
+		}
+	}
+	if got := Meta("wbn").Bounds; got != bka.Bounds {
+		t.Errorf("wbn bounds %v", got)
 	}
 }
 
@@ -232,7 +251,7 @@ func TestRuleBounds(t *testing.T) {
 
 // ishomaWindowMinutes (S:shift-schedule.ts) of both profiles: duration 60 times 2 groups, for DS and NS.
 func TestIshomaWindowMin(t *testing.T) {
-	for _, p := range []string{"bka", "wbn"} {
+	for _, p := range []string{"bka", "wbn", "mbma"} {
 		s := mustLoad(t, p).Schedule
 		if got := s.IshomaWindowMin(); got != 120 {
 			t.Errorf("%s: window %d, want 120", p, got)

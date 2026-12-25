@@ -503,9 +503,13 @@ func TestOutsideSite(t *testing.T) {
 		{[]float64{116.0, -0.63, 116.82, -0.6}, false},
 		{[]float64{116.0, -0.63, 116.8199, -0.6}, true},
 	} {
-		if got := Outside(c.b); got != c.want {
+		if got := Outside(t.Context(), c.b); got != c.want {
 			t.Errorf("Outside(%v) = %v", c.b, got)
 		}
+	}
+	mbma := sitestate.WithState(t.Context(), sitestate.State{Profile: "mbma"})
+	if Outside(mbma, []float64{122.0, -3.0, 122.1, -2.9}) || !Outside(mbma, []float64{116.83, -0.63, 116.86, -0.6}) {
+		t.Error("the box must be the one of the active profile")
 	}
 }
 

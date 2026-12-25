@@ -425,8 +425,8 @@ func TestCreateOrderBodyIssues(t *testing.T) {
 		{"fleet pattern", `{"unitId":"DT-305","kind":"assign_fleet","fleetId":"X1"}`, validation(" (fleetId): Fleet tidak valid")},
 		{"reason pattern", `{"unitId":"DT-305","kind":"standby","reasonCode":"x"}`, validation(` (reasonCode): String tidak valid: harus sesuai pola /^S\d{2}$/`)},
 		{"node too long", `{"unitId":"DT-305","kind":"go_to","nodeId":"` + strings.Repeat("N", 21) + `"}`, validation(" (nodeId): Terlalu besar: diharapkan string memiliki <=20 karakter")},
-		{"lon too big", `{"unitId":"DT-305","kind":"go_to","lon":117,"lat":-0.62}`, validation(" (lon): Terlalu besar: diharapkan number menjadi <=116.9")},
-		{"lat too small", `{"unitId":"DT-305","kind":"go_to","lon":116.85,"lat":-1}`, validation(" (lat): Terlalu kecil: diharapkan number menjadi >=-0.65")},
+		{"lon too big", `{"unitId":"DT-305","kind":"go_to","lon":117,"lat":-0.62}`, validation(" (lon): Titik di luar area site")},
+		{"lat too small", `{"unitId":"DT-305","kind":"go_to","lon":116.85,"lat":-1}`, validation(" (lat): Titik di luar area site")},
 		{"label too long", `{"unitId":"DT-305","kind":"go_to","nodeId":"N","label":"` + strings.Repeat("l", 81) + `"}`, validation(" (label): Terlalu besar: diharapkan string memiliki <=80 karakter")},
 		{"note too long", `{"unitId":"DT-305","kind":"standby","note":"` + strings.Repeat("n", 301) + `"}`, validation(" (note): Terlalu besar: diharapkan string memiliki <=300 karakter")},
 		{"route pattern", `{"unitId":"DT-305","kind":"follow_route","routeId":"r1"}`, validation(` (routeId): String tidak valid: harus sesuai pola /^R-[A-Z0-9-]+$/`)},
@@ -443,6 +443,9 @@ func TestCreateOrderBodyIssues(t *testing.T) {
 	}
 	code, body := e.do(t, ctlCall{method: http.MethodPost, path: "/api/dispatch/orders", token: e.dispatcher, lang: "en", body: `{"unitId":"x","kind":"standby"}`})
 	eq2(t, code, body, http.StatusBadRequest, errBody("VALIDATION", "The submitted data is not valid (unitId): Invalid unit code."))
+	// the old dictionary has no entry for this text, so zod's own English shows (kept)
+	code, body = e.do(t, ctlCall{method: http.MethodPost, path: "/api/dispatch/orders", token: e.dispatcher, lang: "en", body: `{"unitId":"DT-305","kind":"go_to","lon":117,"lat":-0.62}`})
+	eq2(t, code, body, http.StatusBadRequest, errBody("VALIDATION", "The submitted data is not valid (lon): Invalid input."))
 	code, body = e.as(t, http.MethodPost, "/api/dispatch/orders", `not json`)
 	eq2(t, code, body, http.StatusBadRequest, errBody("BAD_REQUEST", "Body permintaan bukan JSON yang valid."))
 	e.lines(t)

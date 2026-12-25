@@ -49,6 +49,8 @@ type RunConfig struct {
 	// DEVELOPER_PASSWORD the seed uses for the developer account.
 	FixturesDir       string
 	DeveloperPassword string
+	// Site is FMS_SITE: a switch to another profile is refused when it is set.
+	Site string
 	// CrashAfterFlush is for the replay harness only (cmd/worker allows it with --clock manual); 0 is off. Run returns
 	// ErrCrashAfterFlush right after the DB flush of the n-th non-empty batch, before its XACK and worker:state MULTI
 	// and without the shutdown flush: a crash in that window.

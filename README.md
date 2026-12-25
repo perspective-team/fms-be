@@ -65,9 +65,10 @@ Bikin file migrasi baru di `db/migrations/`. Jangan edit migrasi yang sudah ada.
 ```bash
 make seed
 make seed PROFILE=wbn
+make seed PROFILE=mbma
 ```
 
-Isi database dari fixture (`db/fixtures/bka.sql.gz` atau `wbn.sql.gz`, data site tambang dan histori 30 hari). **Data lama di semua tabel itu hilang** (termasuk `telemetry`), dan semua sesi login (`auth_session`) dihapus, jadi tablet dan control room harus login lagi. Tanpa `PROFILE` dipakai profil yang tersimpan di database, kalau belum ada `bka`. Semua tanggal digeser kelipatan hari penuh supaya data terbaru jatuh di hari ini. Isi `DEVELOPER_PASSWORD` di `.env` (minimal 12 karakter) kalau mau akun `developer` ikut dibuat; kalau kosong dilewati dengan pesan. Yang tidak boleh: `make seed` ke database yang sedang dipakai api, karena `TRUNCATE` menahan semua query sampai selesai. Hanya mengisi kalau kosong: `go run ./cmd/fmsctl seed --if-empty` atau `make seed-if-empty` (itu yang dipakai `make setup`). Seed menolak database di komputer lain (host selain `127.0.0.1`, `localhost`, `::1`, `db`) kecuali ditambah `--yes`, dan menolak fixture yang profil di headernya beda dengan yang diminta.
+Isi database dari fixture (`db/fixtures/bka.sql.gz`, `wbn.sql.gz` atau `mbma.sql.gz`, data site tambang dan histori 30 hari). **Data lama di semua tabel itu hilang** (termasuk `telemetry`), dan semua sesi login (`auth_session`) dihapus, jadi tablet dan control room harus login lagi. Tanpa `PROFILE` dipakai `FMS_SITE`, lalu profil yang tersimpan di database, kalau belum ada `bka`. Kalau `FMS_SITE` diisi, profil site lain ditolak supaya database satu site tidak tertimpa data site lain. Semua tanggal digeser kelipatan hari penuh supaya data terbaru jatuh di hari ini. Isi `DEVELOPER_PASSWORD` di `.env` (minimal 12 karakter) kalau mau akun `developer` ikut dibuat; kalau kosong dilewati dengan pesan. Yang tidak boleh: `make seed` ke database yang sedang dipakai api, karena `TRUNCATE` menahan semua query sampai selesai. Hanya mengisi kalau kosong: `go run ./cmd/fmsctl seed --if-empty` atau `make seed-if-empty` (itu yang dipakai `make setup`). Seed menolak database di komputer lain (host selain `127.0.0.1`, `localhost`, `::1`, `db`) kecuali ditambah `--yes`, dan menolak fixture yang profil di headernya beda dengan yang diminta.
 
 ```bash
 make reset
@@ -106,6 +107,7 @@ Script ini membaca repo lama `perspective-fms` (hanya baca, tidak mengubah). `se
 ```bash
 tools/seeddump/seeddump.sh /path/ke/perspective-fms bka
 tools/seeddump/seeddump.sh /path/ke/perspective-fms wbn
+tools/seeddump/seeddump.sh /path/ke/perspective-fms mbma
 ```
 
 Membuat ulang `db/fixtures/<profil>.sql.gz` dengan menjalankan seed TypeScript lama di database sementara (`fms_seeddump_<profil>`, dibuang sesudahnya) di Postgres milik fms-be, jadi `make infra` harus sudah jalan. Dipakai kalau seed lama berubah. Argumen ketiga opsional: ref git repo lama (bawaan `dev`).
@@ -121,7 +123,14 @@ tools/sitedata/sync.sh /path/ke/perspective-fms
 tools/sitedata/sync.sh /path/ke/perspective-fms --check
 ```
 
-Menyalin `site.json` dan `units.json` untuk master (bka) dan `profiles/wbn` dari repo lama ke `internal/siteconfig/data`, dan `data/master/breakdown-categories.json` ke `internal/master/data` (dipakai api untuk daftar kategori breakdown di tablet). Script juga menyalin `commodity-profiles.json` (kedua profil) dan `site-layout.geojson` ke `internal/siteconfig/data/{site,profiles/wbn/site}/` (dipakai `GET /api/map/layout`) dan nama pit di papan Dispatch lewat `siteconfig.Layout`). File wbn yang tidak ada tidak disalin, bka yang dipakai. Semua lewat `git show <ref>:<path>` (bawaan `dev`). Dengan `--check` tidak ada yang disalin; script keluar dengan kode 1 kalau ada file yang beda. Ke `internal/master/data` juga disalin `operators.json`, `delay-codes.json` dan `quick-messages.json`, dan `fleets.json` ke `internal/fleet/data` (wbn di `wbn/`), dan data Demo Panel (`demo-scenarios.json`, `fleets.json`, `units.json`, `quick-messages.json`, `routes.json`, `geofences.geojson`) ke `internal/demo/data` (wbn di `wbn/`); total 28 file. Jalankan kalau data site di repo lama berubah, sebelum membuat ulang vector `siteconfig`.
+Menyalin data site dan logo yang ikut di dalam binary dari repo lama, untuk bka (`data/master`, `data/site`), `profiles/wbn` dan `profiles/mbma`: total 77 file. File yang tidak dipunyai satu profil tidak disalin, bka yang dipakai. Tujuannya:
+
+- `internal/siteconfig/data`: `site.json`, `units.json`, `commodity-profiles.json`, dan file peta (`site-layout.geojson` untuk `GET /api/map/layout` dan nama pit di papan Dispatch, 10 file lain untuk `GET /api/map/site/{file}`).
+- `internal/master/data`: `breakdown-categories.json`, `operators.json`, `delay-codes.json`, `quick-messages.json`.
+- `internal/fleet/data`: `fleets.json`. `internal/demo/data`: data Demo Panel.
+- `internal/brand/data`: semua merek di `data/brands` (nama dan logo).
+
+Semua lewat `git show <ref>:<path>` (bawaan `dev`). Dengan `--check` tidak ada yang disalin; script keluar dengan kode 1 kalau ada file yang beda. Jalankan kalau data site di repo lama berubah, sebelum membuat ulang vector `siteconfig`.
 
 ```bash
 tools/i18n/sync.sh /path/ke/perspective-fms
@@ -219,6 +228,8 @@ make parity-down
 - `TRUST_PROXY`: isi `true` hanya kalau api ada di belakang proxy kita sendiri (nginx, Caddy, Traefik). Batas percobaan login lalu membaca IP klien dari entri paling kanan `X-Forwarded-For`. Kalau `false` (bawaan, kosong juga `false`), semua klien dihitung satu IP `direct`, jadi batas per IP berlaku untuk semua orang sekaligus. Jangan `true` kalau api bisa diakses langsung tanpa proxy: IP bisa dipalsukan lewat header. Hanya boleh `true` atau `false` persis; nilai lain membuat api tidak mau menyala.
 - `DEMO_PANEL_ENABLED`: `true` (bawaan, kosong juga `true`) menyalakan Demo Panel. `false` membuat 5 route `/api/demo` menjawab 404, sebelum cek login. Hanya boleh `true` atau `false` persis.
 - `SITE_MAPS_DIR`: folder peta dasar yang di-upload (`uploads/`, `tiles/`). Kosong berarti `data/local/site-maps` di folder kerja (tidak masuk git). Container mapconv memakai folder yang sama, jadi isi path yang sama di dua sisi.
+- `FMS_SITE`: isi (`bka`, `wbn` atau `mbma`) kalau tiap site punya database sendiri, sama dengan site yang database-nya ditunjuk `DATABASE_URL`. Peta upload lalu masuk subfolder `SITE_MAPS_DIR/<site>`, dan seed menolak profil site lain. Kosong berarti satu database, tanpa subfolder. Kalau diisi, image mapconv harus dibangun dari repo lama commit `e8817d3e` atau sesudahnya; image yang lebih lama tidak kenal subfolder itu dan upload peta gagal. Mengganti isinya di server yang sudah punya peta upload: pindahkan dulu `uploads/` dan `tiles/` ke subfolder site itu.
+- `FMS_BRAND`: nama produk dan logo, `btp` atau `enigma`. Kosong atau salah ketik berarti merek di `site.json` profil aktif, kalau tidak ada `btp`.
 - `make test` dan `make check` berhenti dengan pesan kalau `TEST_DATABASE_URL` atau `TEST_REDIS_URL` kosong, supaya tes database tidak diam-diam dilewati. Nyalakan infra dulu dengan `make infra`.
 - Database `fms_test` hanya dibuat otomatis pada volume Docker yang baru (pertama kali `make infra`). Kalau volume sudah ada dari sebelumnya dan tes bilang database `fms_test` tidak ada, buat sendiri:
 

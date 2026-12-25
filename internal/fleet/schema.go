@@ -29,7 +29,7 @@ import (
 const (
 	nameMin      = 3
 	nameMax      = 60
-	maxTruckIDs  = 20
+	maxTruckIDs  = 60
 	keyPrefix    = "body"
 	typeObject   = "object"
 	typeArray    = "array"
@@ -39,6 +39,7 @@ const (
 	msgNameMax   = "Nama fleet maksimal 60 huruf."
 	msgMaterial  = "Material tidak valid"
 	msgGeofence  = "ID geofence tidak valid"
+	msgTrucksMax = "Satu fleet maksimal 60 hauler."
 	keyFront     = "loadGeofenceId"
 	keyMaterial  = "materialCode"
 	keyDump      = "dumpGeofenceId"
@@ -113,6 +114,7 @@ func (z zod) issue(path, id, en string) *huma.ErrorDetail {
 var noCatalogue = map[string]string{
 	msgNameMax:     "Too big: expected string to have <=" + strconv.Itoa(nameMax) + " characters",
 	msgMaterial:    "Invalid string: must match pattern /" + materialExpr + "/",
+	msgTrucksMax:   "Too big: expected array to have <=" + strconv.Itoa(maxTruckIDs) + " items",
 	msgImportEmpty: "Too small: expected array to have >=1 items",
 	msgImportMany:  "Too big: expected array to have <=" + strconv.Itoa(importMaxItems) + " items",
 }
@@ -153,12 +155,6 @@ func (z zod) invalidType(path, expected string, v any, present bool) *huma.Error
 	return z.issue(path,
 		fmt.Sprintf("Input tidak valid: diharapkan %s, diterima %s", expected, received(v, present)),
 		fmt.Sprintf("Invalid input: expected %s, received undefined", expected))
-}
-
-// tooManyItems is too_big of an array.
-func (z zod) tooManyItems(path string, limit int) *huma.ErrorDetail {
-	n := strconv.Itoa(limit)
-	return z.issue(path, "Terlalu besar: diharapkan array memiliki <="+n+" item", "Too big: expected array to have <="+n+" items")
 }
 
 // badJSON is parseJson's 400 for a body that is not JSON (an empty body too).
@@ -226,7 +222,7 @@ func (z zod) unitID(m map[string]any, key string) (string, *huma.ErrorDetail) {
 	return z.pattern(m, key, dispatch.UnitIDRe, dispatch.MsgUnitID)
 }
 
-// truckIDs is `z.array(unitIdSchema).max(20).default([])`: a missing key is []; the length check comes before the
+// truckIDs is `z.array(unitIdSchema).max(60, msg).default([])`: a missing key is []; the length check comes before the
 // items (the oracle shows too_big first even when an item is bad).
 func (z zod) truckIDs(m map[string]any) ([]string, *huma.ErrorDetail) {
 	v, present := m[keyTrucks]
@@ -238,7 +234,7 @@ func (z zod) truckIDs(m map[string]any) ([]string, *huma.ErrorDetail) {
 		return nil, z.invalidType(keyTrucks, typeArray, v, true)
 	}
 	if len(list) > maxTruckIDs {
-		return nil, z.tooManyItems(keyTrucks, maxTruckIDs)
+		return nil, z.custom(keyTrucks, msgTrucksMax)
 	}
 	out := make([]string, 0, len(list))
 	for i, item := range list {

@@ -207,6 +207,16 @@ func TestScenariosShape(t *testing.T) {
 	}
 }
 
+// mbma has no scenarios (an empty list, not null) but has its own fleets and units for a reset.
+func TestMbmaFiles(t *testing.T) {
+	if m, err := loadScenarios("mbma"); err != nil || m.list == nil || len(m.ids) != 0 {
+		t.Errorf("mbma %v %v", m, err)
+	}
+	if s, err := loadSeed("mbma"); err != nil || len(s.fleets) != 4 || len(s.initial) != 191 || len(s.routes) == 0 {
+		t.Errorf("mbma seed: %d fleets, %d units, %d routes, %v", len(s.fleets), len(s.initial), len(s.routes), err)
+	}
+}
+
 // TestAccessDemo: no session 401 everywhere; a role without the dispatch key 403 on every action even with a bad
 // body or id (demo.controller.test.ts "tanpa hak akses: ditolak sebelum reset jalan"); the list only needs a login.
 func TestAccessDemo(t *testing.T) {

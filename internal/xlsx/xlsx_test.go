@@ -510,10 +510,19 @@ func TestAttachment(t *testing.T) {
 	}
 }
 
+// The author is the name of the active brand, in the exports and in the plain template.
 func TestDocProps(t *testing.T) {
-	f := open(t, build(t.Context(), t, Sheet{Name: "S", Columns: []Column{{Header: "K", Key: "k"}}}))
-	p, err := f.GetDocProps()
-	if err != nil || p.Creator != "Beyond The Pit" {
-		t.Errorf("props %+v %v", p, err)
+	for id, want := range map[string]string{"": "Beyond The Pit", "enigma": "Enigma"} {
+		ctx := sitestate.WithState(t.Context(), sitestate.State{Brand: id})
+		plain, err := Plain(ctx, []PlainSheet{{Name: "S"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, file := range [][]byte{build(ctx, t, Sheet{Name: "S", Columns: []Column{{Header: "K", Key: "k"}}}), plain} {
+			p, err := open(t, file).GetDocProps()
+			if err != nil || p.Creator != want || p.LastModifiedBy != want {
+				t.Errorf("brand %q: props %+v %v", id, p, err)
+			}
+		}
 	}
 }

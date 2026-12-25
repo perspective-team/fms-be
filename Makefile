@@ -140,7 +140,7 @@ lint: $(LINT) ## Run golangci-lint
 migrate: ## Apply pending migrations to DATABASE_URL (run make infra first)
 	go run ./cmd/fmsctl migrate up
 
-seed: ## Isi ulang database dari fixture (PROFILE=bka|wbn). Data lama hilang!
+seed: ## Isi ulang database dari fixture (PROFILE=bka|wbn|mbma). Data lama hilang!
 	go run ./cmd/fmsctl seed $(if $(PROFILE),--profile $(PROFILE))
 
 seed-if-empty: ## Seed only when the database is empty (setup uses this; never wipes data)

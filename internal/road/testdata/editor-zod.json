@@ -1676,8 +1676,8 @@
   "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.8,-0.62]]}",
   "ok": false,
   "where": " (coordinates.1.0)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "road-create lon high",
@@ -1685,11 +1685,11 @@
   "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.9,-0.62]]}",
   "ok": false,
   "where": " (coordinates.1.0)",
-  "id": "Terlalu besar: diharapkan number menjadi <=116.89",
-  "en": "Too big: expected number to be <=116.89"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
-  "label": "road-create lon edge low ok",
+  "label": "road-create lon edge low",
   "schema": "road-create",
   "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.81,-0.62],[116.855,-0.615]]}",
   "ok": true,
@@ -1713,9 +1713,9 @@
   }
  },
  {
-  "label": "road-create lon edge high ok",
+  "label": "road-create lon edge high",
   "schema": "road-create",
-  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.89,-0.62],[116.855,-0.615]]}",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.887496,-0.62],[116.855,-0.615]]}",
   "ok": true,
   "audit": {
    "roadCode": "JC-01",
@@ -1726,7 +1726,7 @@
    "twoWay": false,
    "coordinates": [
     [
-     116.89,
+     116.887496,
      -0.62
     ],
     [
@@ -1737,13 +1737,22 @@
   }
  },
  {
+  "label": "road-create lon old edge high",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.89,-0.62],[116.855,-0.615]]}",
+  "ok": false,
+  "where": " (coordinates.0.0)",
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
+ },
+ {
   "label": "road-create lon just low",
   "schema": "road-create",
   "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.80999,-0.62],[116.855,-0.615]]}",
   "ok": false,
   "where": " (coordinates.0.0)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "road-create lat string",
@@ -1760,8 +1769,8 @@
   "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.85,-0.7]]}",
   "ok": false,
   "where": " (coordinates.1.1)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=-0.65",
-  "en": "Too small: expected number to be >=-0.65"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "road-create lat high",
@@ -1769,11 +1778,11 @@
   "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.85,-0.5]]}",
   "ok": false,
   "where": " (coordinates.1.1)",
-  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
-  "en": "Too big: expected number to be <=-0.59"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
-  "label": "road-create lat edge low ok",
+  "label": "road-create lat edge low",
   "schema": "road-create",
   "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.65],[116.855,-0.615]]}",
   "ok": true,
@@ -1797,7 +1806,31 @@
   }
  },
  {
-  "label": "road-create lat edge high ok",
+  "label": "road-create lat edge high",
+  "schema": "road-create",
+  "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.587268],[116.855,-0.615]]}",
+  "ok": true,
+  "audit": {
+   "roadCode": "JC-01",
+   "roadName": "Jalan uji",
+   "kind": "haul",
+   "speedLimitKmh": 30,
+   "widthM": 12,
+   "twoWay": false,
+   "coordinates": [
+    [
+     116.85,
+     -0.587268
+    ],
+    [
+     116.855,
+     -0.615
+    ]
+   ]
+  }
+ },
+ {
+  "label": "road-create lat old edge high ok",
   "schema": "road-create",
   "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.59],[116.855,-0.615]]}",
   "ok": true,
@@ -1826,8 +1859,8 @@
   "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.85,1e+300]]}",
   "ok": false,
   "where": " (coordinates.1.1)",
-  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
-  "en": "Too big: expected number to be <=-0.59"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "road-create third point bad",
@@ -1835,8 +1868,8 @@
   "body": "{\"roadCode\":\" jc-01 \",\"roadName\":\" Jalan uji \",\"kind\":\"haul\",\"speedLimitKmh\":30,\"widthM\":12,\"twoWay\":false,\"coordinates\":[[116.85,-0.62],[116.855,-0.615],[0,0]]}",
   "ok": false,
   "where": " (coordinates.2.0)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "road-create speed infinity",
@@ -10361,8 +10394,8 @@
   "body": "{\"coordinates\":[[116.85,-0.62],[116.8,-0.62]]}",
   "ok": false,
   "where": " (coordinates.1.0)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "road-update coords point short",
@@ -10518,8 +10551,8 @@
   "body": "{\"lon\":116.8,\"lat\":-0.62}",
   "ok": false,
   "where": " (lon)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "node-move lat high",
@@ -10527,8 +10560,8 @@
   "body": "{\"lon\":116.85,\"lat\":-0.5}",
   "ok": false,
   "where": " (lat)",
-  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
-  "en": "Too big: expected number to be <=-0.59"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "node-move lon null",
@@ -10670,8 +10703,8 @@
   "body": "{\"lon\":116.8,\"lat\":-0.62}",
   "ok": false,
   "where": " (lon)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "node-create lat null",
@@ -10752,8 +10785,8 @@
   "body": "{\"lon\":116.8,\"lat\":-0.62}",
   "ok": false,
   "where": " (lon)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "sta-create lon high",
@@ -10761,8 +10794,8 @@
   "body": "{\"lon\":116.9,\"lat\":-0.62}",
   "ok": false,
   "where": " (lon)",
-  "id": "Terlalu besar: diharapkan number menjadi <=116.89",
-  "en": "Too big: expected number to be <=116.89"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "sta-create lat low",
@@ -10770,8 +10803,8 @@
   "body": "{\"lon\":116.85,\"lat\":-0.7}",
   "ok": false,
   "where": " (lat)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=-0.65",
-  "en": "Too small: expected number to be >=-0.65"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "sta-create lat high",
@@ -10779,8 +10812,8 @@
   "body": "{\"lon\":116.85,\"lat\":-0.5}",
   "ok": false,
   "where": " (lat)",
-  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
-  "en": "Too big: expected number to be <=-0.59"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "sta-create lat null",
@@ -10903,8 +10936,8 @@
   "body": "{\"lon\":1,\"lat\":1}",
   "ok": false,
   "where": " (lon)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "sta-create ok",

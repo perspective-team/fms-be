@@ -297,7 +297,7 @@ func buildTemplate(ctx context.Context, l ImportLookups) ([]byte, error) {
 	table(tr("Material"), []string{tr("Kode"), tr("Nama")}, materials)
 	table(tr("Titik buang"), []string{"ID", tr("Nama"), tr("Material")}, dumps)
 	table(tr("Truk"), []string{tr("Kode"), tr("Model")}, trucks)
-	return xlsx.Plain([]xlsx.PlainSheet{fleet, help})
+	return xlsx.Plain(ctx, []xlsx.PlainSheet{fleet, help})
 }
 
 // ImportTemplate is fleetImportTemplate: the template with the codes of this site.

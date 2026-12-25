@@ -30,6 +30,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/geo"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 // zod's names of the JS types and the root of an issue location.
@@ -62,16 +63,6 @@ const (
 	roadDefaultKind  = "access"
 	roadDefaultSpeed = 20
 	roadDefaultWidth = 15
-)
-
-// The site box of the bodies (site-meta.json bounds plus some slack, like the geofences), as zod prints the limits.
-const (
-	lonMin, lonMax = 116.81, 116.89
-	latMin, latMax = -0.65, -0.59
-	lonMinText     = "116.81"
-	lonMaxText     = "116.89"
-	latMinText     = "-0.65"
-	latMaxText     = "-0.59"
 )
 
 // ROAD_KINDS (M:roads/roads.schema.ts:4).
@@ -330,26 +321,24 @@ func (z editorZod) intRange(m map[string]any, key string, lo, hi int) (int16, *h
 	return int16(f), nil
 }
 
-// inBox is z.number().min(lo).max(hi) of a longitude or latitude at path.
-func (z editorZod) inBox(path string, v any, present bool, lo, hi float64, loText, hiText string) (float64, *huma.ErrorDetail) {
+// inSite is siteLon or siteLat at path: a number inside the box of the active site.
+func (z editorZod) inSite(path string, v any, present bool, rule func(context.Context, float64) bool) (float64, *huma.ErrorDetail) {
 	f, e := z.number(path, v, present)
-	switch {
-	case e != nil:
+	if e != nil {
 		return 0, e
-	case f < lo:
-		return 0, z.bound(path, true, edTypeNumber, loText)
-	case f > hi:
-		return 0, z.bound(path, false, edTypeNumber, hiText)
+	}
+	if !rule(z.ctx, f) {
+		return 0, sitestate.OutsideSite.Detail(z.ctx, edBodyPath, path)
 	}
 	return f, nil
 }
 
 func (z editorZod) lon(path string, v any, present bool) (float64, *huma.ErrorDetail) {
-	return z.inBox(path, v, present, lonMin, lonMax, lonMinText, lonMaxText)
+	return z.inSite(path, v, present, sitestate.LonInSite)
 }
 
 func (z editorZod) lat(path string, v any, present bool) (float64, *huma.ErrorDetail) {
-	return z.inBox(path, v, present, latMin, latMax, latMinText, latMaxText)
+	return z.inSite(path, v, present, sitestate.LatInSite)
 }
 
 // coordinates is `z.array(z.tuple([lon, lat])).min(2).max(hi)`. The issues of the elements come before those of the

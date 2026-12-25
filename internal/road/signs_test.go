@@ -22,6 +22,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/siteconfig"
 	"github.com/perspective-team/fms-be/internal/unitops/redisrec"
 )
 
@@ -504,6 +505,18 @@ func previewTally(t *testing.T, p DxfPreview) (signs, stas int, speeds []int) {
 	}
 	slices.Sort(speeds)
 	return signs, stas, speeds
+}
+
+// siteRadiusM: half the diagonal of the map, never below 2 km, and 4 x 4 km when the file has no size.
+func TestSignSiteRadius(t *testing.T) {
+	for _, c := range []struct {
+		size *[2]float64
+		want float64
+	}{{&[2]float64{6400, 4725}, 3977.6}, {&[2]float64{100, 100}, 2000}, {nil, 2828.4}} {
+		if got := signSiteRadius(siteconfig.SiteMeta{SizeM: c.size}); math.Abs(got-c.want) > 0.1 {
+			t.Errorf("%v: %.1f, want %.1f", c.size, got, c.want)
+		}
+	}
 }
 
 // dxf-import.service.test.ts "EPSG salah": every row is outside the site.

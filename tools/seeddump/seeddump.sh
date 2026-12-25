@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Dump the old TypeScript seed (perspective-fms) into a fixture that `fmsctl seed` loads (format v1).
 #
-# Usage: tools/seeddump/seeddump.sh <path-to-perspective-fms> <bka|wbn> [ref, default dev]
+# Usage: tools/seeddump/seeddump.sh <path-to-perspective-fms> <bka|wbn|mbma> [ref, default dev]
 #   SEEDDUMP_DRY_RUN=1  print the environment the seed process would see, then stop (nothing created).
 #
 # Steps:
-#   1. Refuse a profile other than bka/wbn, a node that is not v24, or an old working tree whose
+#   1. Refuse a profile other than bka/wbn/mbma, a node that is not v24, or an old working tree whose
 #      packages/shared, packages/domain or pnpm-lock.yaml differ from <ref> (the seed imports @fms/shared
 #      and @fms/domain through the old repo's node_modules, so those must equal <ref>).
 #   2. `git archive <ref>` the seed sources and data into a mktemp dir; symlink node_modules of the root,
@@ -22,7 +22,7 @@
 set -euo pipefail
 
 usage() {
-	echo "Usage: $0 <path-to-perspective-fms> <bka|wbn> [ref, default dev]" >&2
+	echo "Usage: $0 <path-to-perspective-fms> <bka|wbn|mbma> [ref, default dev]" >&2
 	exit 1
 }
 
@@ -32,9 +32,9 @@ profile=$2
 ref=${3:-dev}
 
 case "$profile" in
-bka | wbn) shift_mode=days ;; # both profiles are seed-time relative (controller ruling), see seed.Load
+bka | wbn | mbma) shift_mode=days ;; # every profile is seed-time relative (controller ruling), see seed.Load
 *)
-	echo "Profil '$profile' tidak dikenal. Pilih bka atau wbn." >&2
+	echo "Profil '$profile' tidak dikenal. Pilih bka, wbn, atau mbma." >&2
 	exit 1
 	;;
 esac

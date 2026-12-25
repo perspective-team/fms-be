@@ -2,8 +2,8 @@
 // masterFiles.units() (shared/master.ts) and the Pengaturan overrides mergeRules / `{ ...baseTargets, ...s.targets }`
 // (shared/site-settings.ts, applied by worker/context.ts after loadSettings validated them).
 //
-// bka is read through the old loader (FMS_ROOT = the guarded working tree, data/master). wbn is not guarded:
-// its files are read from <ref> with git show and parsed with the same schemas the loader uses.
+// bka is read through the old loader (FMS_ROOT = the guarded working tree, data/master). wbn and mbma are not guarded:
+// their files are read from <ref> with git show and parsed with the same schemas the loader uses.
 //
 // Output shape: per_shift is a list of [code, value] pairs so the key order of the object is part of the vector.
 // mergeRules / mergeTargets: `valid` is the verdict of the zod schema loadSettings applies; an invalid value
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Ctx } from '../export.ts';
 
-const PROFILES = ['bka', 'wbn'] as const;
+const PROFILES = ['bka', 'wbn', 'mbma'] as const;
 
 export async function build(ctx: Ctx): Promise<void> {
   const oldRepo = process.env.OLD_REPO as string;
@@ -31,11 +31,11 @@ export async function build(ctx: Ctx): Promise<void> {
   const cfgOf = (p: string): Any =>
     p === 'bka'
       ? config.loadSiteConfig('bka')
-      : siteConfig.siteConfigSchema.parse(git('data/profiles/wbn/site.json'));
+      : siteConfig.siteConfigSchema.parse(git(`data/profiles/${p}/site.json`));
   const unitsOf = (p: string): Any[] =>
     p === 'bka'
       ? master.masterFiles.units()
-      : (git('data/profiles/wbn/units.json') as Any).units.map((u: unknown) => master.unitMasterSchema.parse(u));
+      : (git(`data/profiles/${p}/units.json`) as Any).units.map((u: unknown) => master.unitMasterSchema.parse(u));
 
   for (const p of PROFILES) {
     ctx.case('loadSiteConfig', `site ${p}`, { profile: p }, () => {

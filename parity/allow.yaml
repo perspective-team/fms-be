@@ -21,16 +21,6 @@
   json_path: $.data.updatedAt
   rule: ignore-value
   reason: no save ran yet, so it is the seed's newest site_setting row (a time) or null when the seed wrote none; only the type is compared (iso-time cannot take null)
-- case_glob: site-profile-switch*
-  json_path: $.data.job.requestedAt
-  rule: iso-time
-  reason: Date.now() of the old backend and time.Now of the new one when the job is queued
-- case_glob: site-profile-switch*
-  source: redis
-  channel: site_profile:job
-  json_path: $.requestedAt
-  rule: iso-time
-  reason: same time, read back from the Redis key
 # Task 22 (approved by Abel 7 Dec): the DXF import batch name is Date.now() / time.Now of each backend
 - case_glob: road-signs-import-rows
   json_path: $.data.batch

@@ -23,8 +23,10 @@ const CUSTOM = new Set([CODE_MSG, EMPTY_MSG, 'ID ruas tidak valid', 'ID STA tida
 // messages the old catalogue (en.ts) has no English for: the English answer keeps the Indonesian text
 const UNTRANSLATED = new Set(['ID simpul tidak valid'])
 
-const lon = z.number().min(116.81).max(116.89)
-const lat = z.number().min(-0.65).max(-0.59)
+// siteLon and siteLat of apps/web/src/server/site-bounds.ts for the bka profile (bounds of site-meta.json, MARGIN_DEG)
+const [W, S, E, N] = [116.82, -0.64, 116.877496, -0.597268]
+const lon = z.number().refine((v) => v >= W - 0.01 && v <= E + 0.01, 'Titik di luar area site')
+const lat = z.number().refine((v) => v >= S - 0.01 && v <= N + 0.01, 'Titik di luar area site')
 
 const createRoadSchema = z.object({
   roadCode: z
@@ -80,8 +82,8 @@ const createNodeSchema = z.object({
 
 const label = z.string().trim().min(1).max(30)
 const createStaSchema = z.object({
-  lon: z.number().min(116.81).max(116.89),
-  lat: z.number().min(-0.65).max(-0.59),
+  lon,
+  lat,
   label: label.optional(),
 })
 const updateStaSchema = z
@@ -143,11 +145,12 @@ const sets = [
     ['point four', { ...road, coordinates: [A, [116.85, -0.62, 5, 6]] }],
     ['lon string', { ...road, coordinates: [['116.85', -0.62], B] }], ['lon null', { ...road, coordinates: [[null, -0.62], B] }],
     ['lon low', { ...road, coordinates: [A, [116.8, -0.62]] }], ['lon high', { ...road, coordinates: [A, [116.9, -0.62]] }],
-    ['lon edge low ok', { ...road, coordinates: [[116.81, -0.62], B] }], ['lon edge high ok', { ...road, coordinates: [[116.89, -0.62], B] }],
+    ['lon edge low', { ...road, coordinates: [[116.81, -0.62], B] }], ['lon edge high', { ...road, coordinates: [[116.887496, -0.62], B] }],
+    ['lon old edge high', { ...road, coordinates: [[116.89, -0.62], B] }],
     ['lon just low', { ...road, coordinates: [[116.80999, -0.62], B] }],
     ['lat string', { ...road, coordinates: [A, [116.85, '-0.62']] }], ['lat low', { ...road, coordinates: [A, [116.85, -0.7]] }],
-    ['lat high', { ...road, coordinates: [A, [116.85, -0.5]] }], ['lat edge low ok', { ...road, coordinates: [[116.85, -0.65], B] }],
-    ['lat edge high ok', { ...road, coordinates: [[116.85, -0.59], B] }], ['lat huge', { ...road, coordinates: [A, [116.85, 1e300]] }],
+    ['lat high', { ...road, coordinates: [A, [116.85, -0.5]] }], ['lat edge low', { ...road, coordinates: [[116.85, -0.65], B] }],
+    ['lat edge high', { ...road, coordinates: [[116.85, -0.587268], B] }], ['lat old edge high ok', { ...road, coordinates: [[116.85, -0.59], B] }], ['lat huge', { ...road, coordinates: [A, [116.85, 1e300]] }],
     ['third point bad', { ...road, coordinates: [A, B, [0, 0]] }],
     ['speed infinity', { __raw: '{"roadCode":"JC-01","roadName":"x","speedLimitKmh":1e999,"coordinates":[[116.85,-0.62],[116.855,-0.615]]}' }],
     ['speed neg infinity', { __raw: '{"roadCode":"JC-01","roadName":"x","speedLimitKmh":-1e999,"coordinates":[[116.85,-0.62],[116.855,-0.615]]}' }],

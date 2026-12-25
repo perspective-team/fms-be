@@ -2,7 +2,7 @@ package demo
 
 // The site files the Demo Panel reads (masterFiles.demoScenarios(), fleets(), units(), quickMessages() and
 // siteFiles.routes(), geofences() of S:master.ts), copies of the old repo made by tools/sitedata/sync.sh. bka is
-// data/, wbn is data/wbn/; a file the profile lacks falls back to the bka one (S:config.ts:67 profilePath).
+// data/, wbn is data/wbn/, mbma is data/mbma/; a file the profile lacks falls back to the bka one (S:config.ts:67 profilePath).
 
 import (
 	"bytes"
@@ -23,8 +23,8 @@ import (
 //go:embed data
 var dataFS embed.FS
 
-// profileDirs is where each profile's copies live; only wbn has its own.
-var profileDirs = map[string]string{"wbn": "data/wbn/"}
+// profileDirs is where each profile's copies live; bka has none of its own here.
+var profileDirs = map[string]string{"wbn": "data/wbn/", "mbma": "data/mbma/"}
 
 func readFile(profile, name string) ([]byte, error) {
 	if dir, ok := profileDirs[profile]; ok {
