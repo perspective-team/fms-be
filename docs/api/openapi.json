@@ -6360,7 +6360,7 @@
         "additionalProperties": true,
         "properties": {
           "hm": {
-            "description": "Required. Number 0 to 999999.9: HM start read from the unit's HM meter (hours)."
+            "description": "Optional number 0 to 999999.9 (not null): HM start typed by the operator (hours). Left out: the system HM, the lastHm of the state."
           },
           "items": {
             "description": "Required. Object: every item of the unit's P2H form, true = safe, false = X. Keys ^[a-z0-9_]{1,16}$."
@@ -8738,13 +8738,23 @@
           },
           "shiftName": {
             "type": "string"
+          },
+          "timeZone": {
+            "description": "Time zone of the site (IANA). Show every time in this zone.",
+            "type": "string"
+          },
+          "tzLabel": {
+            "description": "Short label of the zone, for example WITA.",
+            "type": "string"
           }
         },
         "required": [
           "shiftName",
           "crew",
           "operators",
-          "others"
+          "others",
+          "timeZone",
+          "tzLabel"
         ],
         "type": "object"
       },
@@ -9801,7 +9811,11 @@
             "type": "boolean"
           },
           "hm": {
-            "description": "Required. Number 0 to 999999.9: HM end read from the unit's HM meter (hours)."
+            "description": "HM end typed by the operator (hours), not null. Left out: the system HM, the hmEnd of the shift summary.",
+            "format": "double",
+            "maximum": 999999.9,
+            "minimum": 0,
+            "type": "number"
           }
         },
         "type": "object"
@@ -10021,6 +10035,11 @@
             "format": "date-time",
             "type": "string"
           },
+          "hmEnd": {
+            "description": "HM end by the system (the largest known HM): the first value of the HM end field. Null: the unit has no HM at all.",
+            "format": "double",
+            "type": "number"
+          },
           "hmStart": {
             "format": "double",
             "type": "number"
@@ -10068,6 +10087,7 @@
           "hmStart",
           "prevHm",
           "liveHm",
+          "hmEnd",
           "materialNames"
         ],
         "type": "object"
@@ -10721,6 +10741,11 @@
               "null"
             ]
           },
+          "ritase": {
+            "description": "Valid trips of this operator in the shift of the session. live.rit stays the count of the unit.",
+            "format": "int32",
+            "type": "integer"
+          },
           "rules": {
             "$ref": "#/components/schemas/StateRulesDTO"
           },
@@ -10742,6 +10767,7 @@
           "operator",
           "fleet",
           "live",
+          "ritase",
           "delayCodes",
           "quickMessages",
           "breakdownCategories",
@@ -10969,6 +10995,12 @@
             "type": "boolean"
           },
           "lastHm": {
+            "description": "HM by the system (largest of prevHm and the telemetry HM): the first value of the HM start field.",
+            "format": "double",
+            "type": "number"
+          },
+          "prevHm": {
+            "description": "The unit's last recorded HM: a typed HM start may not be lower.",
             "format": "double",
             "type": "number"
           },
@@ -10979,6 +11011,7 @@
         "required": [
           "done",
           "lastHm",
+          "prevHm",
           "template"
         ],
         "type": "object"
@@ -11092,6 +11125,14 @@
           },
           "theme": {
             "type": "string"
+          },
+          "timeZone": {
+            "description": "Time zone of the site (IANA). Show every time in this zone.",
+            "type": "string"
+          },
+          "tzLabel": {
+            "description": "Short label of the zone, for example WITA.",
+            "type": "string"
           }
         },
         "required": [
@@ -11099,7 +11140,9 @@
           "name",
           "date",
           "theme",
-          "endsAt"
+          "endsAt",
+          "timeZone",
+          "tzLabel"
         ],
         "type": "object"
       },
@@ -11479,7 +11522,7 @@
         "additionalProperties": true,
         "properties": {
           "operatorId": {
-            "description": "Required. Operator id, for example OPR-1001 (^(?:OPR-W?\\d{4}|STF-\\d{2})$).",
+            "description": "Required. Operator id, for example OPR-1001 (^(?:OPR-[A-Z]?\\d{4}|STF-\\d{2})$).",
             "type": "string"
           },
           "pin": {
@@ -13705,6 +13748,56 @@
         "operationId": "alerts-list",
         "parameters": [
           {
+            "description": "One of shift, today, 7d, 30d, mtd, custom: the created time of the alerts, like the reports. Default today (the production day). Not used with hours, nor when status lists only open, acknowledged and in_progress (unfinished alerts always show).",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, 7d, 30d, mtd, custom: the created time of the alerts, like the reports. Default today (the production day). Not used with hours, nor when status lists only open, acknowledged and in_progress (unfinished alerts always show).",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+              "type": "string"
+            }
+          },
+          {
             "description": "Comma list of open, acknowledged, in_progress, resolved, dismissed.",
             "explode": false,
             "in": "query",
@@ -13745,12 +13838,12 @@
             }
           },
           {
-            "description": "Hours back from now, 1 to 744. Default 24.",
+            "description": "Hours back from now, 1 to 744, instead of the period (the bell of the top bar).",
             "explode": false,
             "in": "query",
             "name": "hours",
             "schema": {
-              "description": "Hours back from now, 1 to 744. Default 24.",
+              "description": "Hours back from now, 1 to 744, instead of the period (the bell of the top bar).",
               "type": "string"
             }
           },
@@ -13807,7 +13900,7 @@
             "description": "Error"
           }
         },
-        "summary": "Alerts of the last hours for the role, and how many are open",
+        "summary": "Alerts of a period for the role, and how many are open",
         "tags": [
           "alerts"
         ]
@@ -24146,7 +24239,7 @@
     },
     "/api/tablet/p2h": {
       "post": {
-        "description": "Send the P2H (pre-start check) once per session. Every item of the unit's form must be answered; an X item needs a reason. Passed: the unit goes Standby S06. An X item with a stop code opens a breakdown (B09) and `ok` is false. A resend (lost response, double tap) gets the stored answer and changes nothing.",
+        "description": "Send the P2H (pre-start check) once per session. Every item of the unit's form must be answered; an X item needs a reason. Passed: the unit goes Standby S06. An X item with a stop code opens a breakdown (B09) and `ok` is false. Without `hm` the HM start is the system HM (`p2h.lastHm` of the state). A resend (lost response, double tap) gets the stored answer and changes nothing.",
         "operationId": "tablet-p2h",
         "requestBody": {
           "content": {
@@ -24197,7 +24290,7 @@
                 }
               }
             },
-            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON; an X item has no reason; the answers do not match the unit's form (reload the state); or the HM start is below the unit's last HM\n- `VALIDATION`: a field is missing or invalid (the message names the field)"
+            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON; an X item has no reason; the answers do not match the unit's form (reload the state); or a typed HM start is below the unit's last HM\n- `VALIDATION`: a field is missing or invalid (the message names the field)"
           },
           "401": {
             "content": {
@@ -24739,7 +24832,7 @@
     },
     "/api/tablet/shift-end": {
       "post": {
-        "description": "Shift end: checks the HM end, closes the session with its summary, holds the unit (Standby S07 unless breakdown), revokes the token and clears the cookie. A second call (double tap, lost response) gets 401 TABLET_LOGIN_REQUIRED: the session is already closed, go to the login screen.",
+        "description": "Shift end: checks the typed HM end (without `hm`, or without a body, it is the system HM and nothing is checked), closes the session with its summary, holds the unit (Standby S07 unless breakdown), revokes the token and clears the cookie. A second call (double tap, lost response) gets 401 TABLET_LOGIN_REQUIRED: the session is already closed, go to the login screen.",
         "operationId": "tablet-shift-end",
         "requestBody": {
           "content": {
@@ -24748,8 +24841,7 @@
                 "$ref": "#/components/schemas/ShiftEndBody"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -24797,7 +24889,7 @@
                 }
               }
             },
-            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON\n- `VALIDATION`: a field is missing or invalid (the message names the field)\n- `HM_BELOW_START`: the HM end is below the HM start (or the unit's last HM)\n- `HM_LARGE_GAP`: the HM gap is much larger than the work time: ask the operator, then resend with `confirmLargeGap: true`"
+            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON\n- `VALIDATION`: a field is missing or invalid (the message names the field)\n- `HM_BELOW_START`: the typed HM end is below the HM start (or the unit's last HM)\n- `HM_LARGE_GAP`: the HM gap is much larger than the work time: ask the operator, then resend with `confirmLargeGap: true`"
           },
           "401": {
             "content": {
@@ -24906,7 +24998,7 @@
     },
     "/api/tablet/shift-summary": {
       "get": {
-        "description": "The session so far (work time, ritase, status times) for the Shift end dialog; the session stays open. `liveHm` is the unit's last HM from telemetry.",
+        "description": "The session so far (work time, ritase, status times) for the Shift end dialog; the session stays open. `liveHm` is the unit's last HM from telemetry, `hmEnd` the system HM: the first value of the HM end field.",
         "operationId": "tablet-shift-summary",
         "responses": {
           "200": {
@@ -25176,7 +25268,7 @@
     },
     "/api/tablet/state": {
       "get": {
-        "description": "Everything the tablet screen needs in one call: shift, session, unit, operator, fleet and route steps, the live unit, delay codes, quick messages, breakdown categories, messages, broadcasts, the open breakdown, open orders and their route, the assignment, the P2H form (while the P2H is not done) and the fit check state. Call it after login, after every reconnect of the stream and whenever an event says to refetch.",
+        "description": "Everything the tablet screen needs in one call: shift, session, unit, operator, fleet and route steps, the live unit, the ritase of the operator this shift (`ritase`, all units), delay codes, quick messages, breakdown categories, messages, broadcasts, the open breakdown, open orders and their route, the assignment, the P2H form (while the P2H is not done) and the fit check state. Call it after login, after every reconnect of the stream and whenever an event says to refetch.",
         "operationId": "tablet-state",
         "responses": {
           "200": {
@@ -25486,7 +25578,7 @@
     },
     "/api/tablet/stream": {
       "get": {
-        "description": "Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error (the message is always Indonesian). The stream starts with `retry: 3000`. Every event is one `data:` line holding `{\"type\": ..., \"data\": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` `{units: UnitLive[], kpi: null}` (when the live snapshot exists) and `clock` `{simTime, speed, paused, weather?}`, then:\n\n- `units`: UnitLite[] of the own unit and units within 500 m on every tick, farther units every 5th tick\n- `clock`: the site clock\n- `message`: a new message (MessageDTO; a `conversationId` starting `broadcast:` is a broadcast), or `{kind: \"read\", conversationId, ids, readAt, reader}`\n- `order`, `order_updated`: dispatcher orders of the unit (`order_updated` kind `assignment` or `fleet`: refetch the state)\n- `breakdown_updated`: the unit's breakdown changed; status `resolved` means log in again\n- `cycle`: a ritase was recorded `{unitId, rit, status}`\n- `zone`: `{unitId, geofenceId, kind: enter|exit, ts}`\n- `alert`, `alert_updated`: alerts of the unit\n- `site_changed`: `{kind: road|timezone}` (refetch roads, redraw the clock)\n\nIgnore unknown types. The server checks the session every minute and ends the stream once it is closed (Shift end, another login, timeout): the reconnect then gets 401 TABLET_LOGIN_REQUIRED. Nothing missed while disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect.",
+        "description": "Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error (the message is always Indonesian). The stream starts with `retry: 3000`. Every event is one `data:` line holding `{\"type\": ..., \"data\": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` `{units: UnitLive[], kpi: null}` (when the live snapshot exists) and `clock` `{simTime, speed, paused, weather?}`, then:\n\n- `units`: UnitLite[] of the own unit and units within 500 m on every tick, farther units every 5th tick\n- `clock`: the site clock\n- `message`: a new message (MessageDTO; a `conversationId` starting `broadcast:` is a broadcast), or `{kind: \"read\", conversationId, ids, readAt, reader}`\n- `order`, `order_updated`: dispatcher orders of the unit (`order_updated` kind `assignment` or `fleet`: refetch the state)\n- `breakdown_updated`: the unit's breakdown changed; status `resolved` means log in again\n- `cycle`: a ritase was recorded `{unitId, rit, operatorId, operatorRit, status}` (`operatorRit`: the trips of that operator this shift, or null)\n- `zone`: `{unitId, geofenceId, kind: enter|exit, ts}`\n- `alert`, `alert_updated`: alerts of the unit\n- `site_changed`: `{kind: road|basemap|overlay}` (refetch the roads, or the map)\n\nIgnore unknown types. The server checks the session every minute and ends the stream once it is closed (Shift end, another login, timeout): the reconnect then gets 401 TABLET_LOGIN_REQUIRED. Nothing missed while disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect.",
         "operationId": "tablet-stream",
         "responses": {
           "200": {
