@@ -78,9 +78,10 @@ func (e *httpEnv) excelData(t *testing.T) {
 	t.Helper()
 	ds := e.dsInfo(t, testDay)
 	at := func(min int) time.Time { return ds.Start.Add(time.Duration(min) * time.Minute) }
-	ins := `INSERT INTO cycle (unit_id, operator_id, fleet_id, loader_unit_id, material_code, shift_date, shift_code, load_end_at, dump_end_at,
-	    queue_load_s, load_s, haul_s, dump_s, return_s, total_s, payload, status, suspect_reason)
-	  VALUES ($1, 'OPR-1001', $2, $3, $4, $5::date, 'DS', $6, $6, 60, 120, 300, 40, 200, 720, $7, $8, $9)`
+	// the loading front follows the loader of the fixture (EX-01 loads at GF-LZ-01)
+	ins := `INSERT INTO cycle (unit_id, operator_id, fleet_id, loader_unit_id, load_geofence_id, material_code, shift_date, shift_code,
+	    load_end_at, dump_end_at, queue_load_s, load_s, haul_s, dump_s, return_s, total_s, payload, status, suspect_reason)
+	  VALUES ($1, 'OPR-1001', $2, $3::text, 'GF-LZ-' || substr($3::text, 4), $4, $5::date, 'DS', $6, $6, 60, 120, 300, 40, 200, 720, $7, $8, $9)`
 	e.exec(t, ins, "DT-101", "F1", "EX-01", "OB", testDay, at(10), 100, "valid", nil)
 	e.exec(t, ins, "DT-301", "F3", "EX-03", "COAL", testDay, at(20), 30, "valid", nil)
 	e.exec(t, ins, "DT-102", "F1", "EX-01", "OB", testDay, at(10), 5, "suspect", "payload_rendah")
@@ -272,7 +273,7 @@ func TestReportPreviewShape(t *testing.T) { //nolint:cyclop // one scenario, man
 	if len(s[1].Rows) != 1 || string(s[1].Rows[0]) != wantRow {
 		t.Errorf("suspect rows %s, want [%s]", s[1].Rows, wantRow)
 	}
-	wantUnit := `{"unitId":"DT-101","operatorName":"Agus","fleetId":"F1","loaderUnitId":"EX-01","materialCode":"OB","ritase":1,"volume":100,"avgPayload":100,"avgCycleS":720,"avgQueueS":60,"workH":10,"ritPerHour":0.1,"ct":12}`
+	wantUnit := `{"unitId":"DT-101","operatorName":"Agus","fleetId":"F1","frontName":"GF-LZ-01","materialCode":"OB","ritase":1,"volume":100,"avgPayload":100,"avgCycleS":720,"avgQueueS":60,"workH":10,"ritPerHour":0.1,"ct":12}`
 	if len(s[0].Rows) < 1 || string(s[0].Rows[0]) != wantUnit {
 		t.Errorf("unit rows %s, want first %s", s[0].Rows, wantUnit)
 	}
@@ -290,14 +291,14 @@ func TestReportPreviewShape(t *testing.T) { //nolint:cyclop // one scenario, man
 		_ = json.Unmarshal(c["key"], &k)
 		keys = append(keys, k)
 	}
-	if len(keys) < 8 || !slices.Equal(keys[:5], []string{"fleetId", "loaderModel", "loaderUnitId", "material", "plan"}) || keys[len(keys)-1] != "problem" {
+	if len(keys) < 8 || !slices.Equal(keys[:5], []string{"fleetId", "fleetName", "frontName", "material", "plan"}) || keys[len(keys)-1] != "problem" {
 		t.Errorf("fleet column keys %v", keys)
 	}
 	if fleet.Note == nil || !strings.HasPrefix(*fleet.Note, "Actual per jam: ") || !strings.HasSuffix(*fleet.Note, ", rata-rata per shift di periode ini") {
 		t.Errorf("fleet note %v", fleet.Note)
 	}
 	rowKeys := fleet.Rows[0].Keys()
-	wantHead := []string{"fleetId", "loaderModel", "loaderUnitId", "materialCode", "planPerHour", "actual", "volume", "problem", "material", "plan", "h0", "h1"}
+	wantHead := []string{"fleetId", "fleetName", "frontName", "materialCode", "planPerHour", "actual", "volume", "problem", "material", "plan", "h0", "h1"}
 	if len(rowKeys) < len(wantHead) || !slices.Equal(rowKeys[:len(wantHead)], wantHead) {
 		t.Errorf("fleet row keys %v, want start %v", rowKeys, wantHead)
 	}

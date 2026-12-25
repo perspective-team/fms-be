@@ -183,9 +183,9 @@ func TestProductionShape(t *testing.T) {
 	e := newHTTP(t)
 	ds := e.dsInfo(t, testDay)
 	at := func(min int) time.Time { return ds.Start.Add(time.Duration(min) * time.Minute) }
-	ins := `INSERT INTO cycle (unit_id, operator_id, fleet_id, loader_unit_id, material_code, shift_date, shift_code, load_end_at, dump_end_at,
-	    queue_load_s, load_s, haul_s, dump_s, return_s, total_s, payload, status, suspect_reason)
-	  VALUES ($1, 'OPR-1001', 'F1', 'EX-01', 'OB', $2::date, 'DS', $3, $3, 60, 120, 300, 40, 200, 720, $4, $5, $6)`
+	ins := `INSERT INTO cycle (unit_id, operator_id, fleet_id, loader_unit_id, load_geofence_id, material_code, shift_date, shift_code, load_end_at,
+	    dump_end_at, queue_load_s, load_s, haul_s, dump_s, return_s, total_s, payload, status, suspect_reason)
+	  VALUES ($1, 'OPR-1001', 'F1', 'EX-01', 'GF-LZ-01', 'OB', $2::date, 'DS', $3, $3, 60, 120, 300, 40, 200, 720, $4, $5, $6)`
 	e.exec(t, ins, "DT-101", testDay, at(10), 100, "valid", nil)
 	e.exec(t, ins, "DT-101", testDay, at(70), 50, "valid", nil)
 	e.exec(t, ins, "DT-102", testDay, at(20), 5, "suspect", "payload_rendah")
@@ -204,11 +204,11 @@ func TestProductionShape(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]string{
-		"units":      `[{"unitId":"DT-101","operatorName":"Agus","fleetId":"F1","loaderUnitId":"EX-01","materialCode":"OB","ritase":2,"volume":150,"avgPayload":75,"avgCycleS":720,"avgQueueS":60,"workH":2,"ritPerHour":1}]`,
-		"fleets":     `[{"fleetId":"F1","loaderUnitId":"EX-01","materialCode":"OB","ritase":2,"volume":150,"queueLoadS":60,"loadS":120,"haulS":300,"queueDumpS":0,"dumpS":40,"returnS":200,"totalS":720,"queueHours":0.03333333333333333}]`,
-		"daily":      `[{"day":"2020-03-02","materialCode":"OB","volume":150,"ritase":2,"target":12500,"materialName":"Overburden"}]`,
-		"excavators": `[{"loaderUnitId":"EX-01","volume":150,"materialCode":"OB","workH":4,"perHour":37.5}]`,
-		"suspects":   `[{"id":3,"unitId":"DT-102","dumpEndAt":"2020-03-01T22:20:00.000Z","suspectReason":"payload_rendah","fleetId":"F1","payload":5}]`,
+		"units":    `[{"unitId":"DT-101","operatorName":"Agus","fleetId":"F1","frontName":"GF-LZ-01","materialCode":"OB","ritase":2,"volume":150,"avgPayload":75,"avgCycleS":720,"avgQueueS":60,"workH":2,"ritPerHour":1}]`,
+		"fleets":   `[{"fleetId":"F1","fleetName":"Fleet 1","materialCode":"OB","ritase":2,"volume":150,"queueLoadS":60,"loadS":120,"haulS":300,"queueDumpS":0,"dumpS":40,"returnS":200,"totalS":720,"queueHours":0.03333333333333333}]`,
+		"daily":    `[{"day":"2020-03-02","materialCode":"OB","volume":150,"ritase":2,"target":12500,"materialName":"Overburden"}]`,
+		"fronts":   `[{"frontId":"GF-LZ-01","frontName":"GF-LZ-01","volume":150,"materialCode":"OB","ritase":2}]`,
+		"suspects": `[{"id":3,"unitId":"DT-102","dumpEndAt":"2020-03-01T22:20:00.000Z","suspectReason":"payload_rendah","fleetId":"F1","payload":5}]`,
 	}
 	for k, w := range want {
 		if g := string(got.Data[k]); g != w {
@@ -219,11 +219,11 @@ func TestProductionShape(t *testing.T) {
 		t.Errorf("period is not the first key: %.80s", rec.Body)
 	}
 	if len(got.Data) != 6 {
-		t.Errorf("data has %d keys, want 6 (period, units, fleets, daily, excavators, suspects)", len(got.Data))
+		t.Errorf("data has %d keys, want 6 (period, units, fleets, daily, fronts, suspects)", len(got.Data))
 	}
 	// the cycles route lists the same cycles, suspect ones included, newest first
 	cyc := e.get(t, "/api/production/cycles?unit=DT-102&"+dayQuery, "dispatcher")
-	wantCyc := `{"data":[{"id":3,"dumpEndAt":"2020-03-01T22:20:00.000Z","fleetId":"F1","loaderUnitId":"EX-01","payload":5,"payloadSource":"nominal","queueLoadS":60,"loadS":120,"haulS":300,"dumpS":40,"returnS":200,"totalS":720,"status":"suspect","suspectReason":"payload_rendah","source":"geofence"}]}`
+	wantCyc := `{"data":[{"id":3,"dumpEndAt":"2020-03-01T22:20:00.000Z","fleetId":"F1","frontName":"GF-LZ-01","payload":5,"payloadSource":"nominal","queueLoadS":60,"loadS":120,"haulS":300,"dumpS":40,"returnS":200,"totalS":720,"status":"suspect","suspectReason":"payload_rendah","source":"geofence"}]}`
 	expect(t, cyc, http.StatusOK, wantCyc)
 }
 
@@ -360,7 +360,7 @@ func TestBreakdownStatsAtRange(t *testing.T) {
 func TestEmptyReports(t *testing.T) {
 	e := newHTTP(t)
 	for path, want := range map[string]string{
-		"/api/production":       `"units":[],"fleets":[],"daily":[],"excavators":[],"suspects":[]}`,
+		"/api/production":       `"units":[],"fleets":[],"daily":[],"fronts":[],"suspects":[]}`,
 		"/api/fuel":             `"units":[],"fleets":[],"refuels":[]}`,
 		"/api/safety":           `"events":[],"operators":[],"violations":[],"fatigue":[],"counts":{"minor":0,"major":0,"critical":0}}`,
 		"/api/breakdowns/stats": `"categories":[],"summary":{"count":0,"mttrMin":null,"responseMin":null},"mtbfH":null,"perUnit":[]}`,

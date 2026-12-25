@@ -104,7 +104,8 @@ const (
 	kUnitID      = "unitId"
 	kFleetID     = "fleetId"
 	kMaterial    = "material"
-	kLoaderUnit  = "loaderUnitId"
+	hFront       = "Front loading"
+	kFrontName   = "frontName"
 	kVolume      = "volume"
 	kRitase      = "ritase"
 	kTs          = "ts"
@@ -362,8 +363,8 @@ func (b reportBuilder) perFleetSheets(fh FleetHourlyDTO) ([]ReportSheetDTO, erro
 			note = b.tr("Actual per jam: {0}, rata-rata per shift di periode ini", b.trData(fh.Shift.Name))
 		}
 		cols := []ReportColumnDTO{
-			textCol(hFleet, kFleetID, w7), textCol(b.tr("Model alat muat"), "loaderModel", w18),
-			textCol("Excavator", kLoaderUnit, w10), textCol(hMaterial, kMaterial, w12),
+			textCol(hFleet, kFleetID, w7), textCol(b.tr("Nama fleet"), "fleetName", w18),
+			textCol(b.tr(hFront), kFrontName, w22), textCol(hMaterial, kMaterial, w12),
 			numCol(b.tr("Plan per jam"), kPlan, xlsx.FmtInt, w12),
 		}
 		for i, l := range fh.SlotLabels {
@@ -415,7 +416,7 @@ func (b reportBuilder) ritase() ([]ReportSheetDTO, error) {
 			Name: b.tr("Ritase per unit"),
 			Columns: []ReportColumnDTO{
 				textCol(hUnit, kUnitID, w9), textCol(hOperator, "operatorName", w22), textCol(hFleet, kFleetID, w7),
-				textCol("Excavator", kLoaderUnit, w10), numCol(b.tr(hRitase), kRitase, xlsx.FmtInt, 0),
+				textCol(b.tr(hFront), kFrontName, w22), numCol(b.tr(hRitase), kRitase, xlsx.FmtInt, 0),
 				numCol("Volume", kVolume, xlsx.FmtInt, w11), numCol(b.tr("Payload rata-rata"), "avgPayload", xlsx.FmtDec1, w16),
 				numCol(b.tr("CT rata-rata (mnt)"), "ct", xlsx.FmtDec1, w17), numCol(b.tr("Rit/jam"), "ritPerHour", xlsx.FmtDec2, 0),
 			},

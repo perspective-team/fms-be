@@ -29,10 +29,11 @@ WHERE ts >= @from_ts::timestamptz AND ts < @to_ts::timestamptz AND (sqlc.narg('u
 ORDER BY ts DESC LIMIT 500;
 
 -- name: ReportCyclesForUnit :many
-SELECT id, dump_end_at, fleet_id, loader_unit_id, payload, payload_source, queue_load_s, load_s, haul_s, dump_s, return_s, total_s,
-       status, suspect_reason, source
-FROM cycle WHERE unit_id = @unit_id::text AND dump_end_at >= @from_ts::timestamptz AND dump_end_at < @to_ts::timestamptz
-ORDER BY dump_end_at DESC LIMIT 500;
+SELECT c.id, c.dump_end_at, c.fleet_id, g.name AS front_name, c.payload, c.payload_source, c.queue_load_s, c.load_s,
+       c.haul_s, c.dump_s, c.return_s, c.total_s, c.status, c.suspect_reason, c.source
+FROM cycle c LEFT JOIN geofence g ON g.id = c.load_geofence_id
+WHERE c.unit_id = @unit_id::text AND c.dump_end_at >= @from_ts::timestamptz AND c.dump_end_at < @to_ts::timestamptz
+ORDER BY c.dump_end_at DESC LIMIT 500;
 
 -- name: ReportSuspects :many
 SELECT id, unit_id, dump_end_at, suspect_reason, fleet_id, payload FROM cycle

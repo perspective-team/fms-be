@@ -129,7 +129,7 @@ func TestFleetHourlyReport(t *testing.T) { //nolint:cyclop // one scenario, many
 	if got := []float64{fnum(f1.Actual[0]), fnum(f1.Actual[1]), fnum(f1.Actual[2])}; !slices.Equal(got, []float64{300, 200, 0}) {
 		t.Errorf("F1 actual %v", got)
 	}
-	if f1.Volume != 500 || fnum(f1.PlanPerHour) != 400 || f1.LoaderModel != "Komatsu PC1250" {
+	if f1.Volume != 500 || fnum(f1.PlanPerHour) != 400 || f1.FrontName != "GF-LZ-01" { // old: frontName 'Area Front EX-01' (its seed names the front)
 		t.Errorf("F1 = %+v", f1)
 	}
 	if f1.Problem != nil {

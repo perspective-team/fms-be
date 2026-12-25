@@ -165,7 +165,7 @@ type OverviewDTO struct {
 // ReportFleetCycleDTO is a FleetCycleRow: the average cycle times of one fleet.
 type ReportFleetCycleDTO struct {
 	FleetID      string      `json:"fleetId"`
-	LoaderUnitID *string     `json:"loaderUnitId"`
+	FleetName    string      `json:"fleetName"`
 	MaterialCode string      `json:"materialCode"`
 	Ritase       int32       `json:"ritase"`
 	Volume       jsjson.Num  `json:"volume"`
@@ -184,7 +184,7 @@ type ReportUnitCycleDTO struct {
 	UnitID       string      `json:"unitId"`
 	OperatorName *string     `json:"operatorName"`
 	FleetID      *string     `json:"fleetId"`
-	LoaderUnitID *string     `json:"loaderUnitId"`
+	FrontName    *string     `json:"frontName"`
 	MaterialCode string      `json:"materialCode"`
 	Ritase       int32       `json:"ritase"`
 	Volume       jsjson.Num  `json:"volume"`
@@ -206,13 +206,13 @@ type ReportDailyDTO struct {
 	MaterialName string `json:"materialName"`
 }
 
-// ReportExcavatorDTO is one entry of `excavators`: volume and work hours of a loader with perHour added.
-type ReportExcavatorDTO struct {
-	LoaderUnitID string      `json:"loaderUnitId"`
-	Volume       jsjson.Num  `json:"volume"`
-	MaterialCode string      `json:"materialCode"`
-	WorkH        jsjson.Num  `json:"workH"`
-	PerHour      *jsjson.Num `json:"perHour"`
+// ReportFrontDTO is one entry of `fronts`: volume and ritase of one loading front.
+type ReportFrontDTO struct {
+	FrontID      string     `json:"frontId"`
+	FrontName    string     `json:"frontName"`
+	Volume       jsjson.Num `json:"volume"`
+	MaterialCode string     `json:"materialCode"`
+	Ritase       int32      `json:"ritase"`
 }
 
 // ReportSuspectDTO is one suspect cycle ("Perlu dicek").
@@ -231,7 +231,7 @@ type ProductionDTO struct {
 	Units      []ReportUnitCycleDTO  `json:"units"`
 	Fleets     []ReportFleetCycleDTO `json:"fleets"`
 	Daily      []ReportDailyDTO      `json:"daily"`
-	Excavators []ReportExcavatorDTO  `json:"excavators"`
+	Fronts     []ReportFrontDTO      `json:"fronts"`
 	Suspects   []ReportSuspectDTO    `json:"suspects"`
 }
 
@@ -240,7 +240,7 @@ type ReportUnitCycleItemDTO struct {
 	ID            int64       `json:"id"`
 	DumpEndAt     jsjson.Time `json:"dumpEndAt"`
 	FleetID       *string     `json:"fleetId"`
-	LoaderUnitID  *string     `json:"loaderUnitId"`
+	FrontName     *string     `json:"frontName"`
 	Payload       jsjson.Num  `json:"payload"`
 	PayloadSource string      `json:"payloadSource"`
 	QueueLoadS    *int32      `json:"queueLoadS"`
@@ -433,8 +433,8 @@ type ReportShiftDTO struct {
 // ReportFleetHourlyDTO is one fleet of the fleet report: the plan and the actual per hour slot of the shift.
 type ReportFleetHourlyDTO struct {
 	FleetID      string        `json:"fleetId"`
-	LoaderModel  string        `json:"loaderModel"`
-	LoaderUnitID string        `json:"loaderUnitId"`
+	FleetName    string        `json:"fleetName"`
+	FrontName    string        `json:"frontName"`
 	MaterialCode string        `json:"materialCode"`
 	PlanPerHour  *jsjson.Num   `json:"planPerHour"`
 	Actual       []*jsjson.Num `json:"actual"`

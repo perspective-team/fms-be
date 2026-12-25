@@ -159,7 +159,7 @@ func TestReportCSV(t *testing.T) {
 		t.Errorf("head %q, last %q", lines[:2], lines[len(lines)-1])
 	}
 	for _, w := range []string{
-		"\r\n\r\nRitase per unit\r\nUnit,Operator,Fleet,Excavator,Ritase,Volume,Payload rata-rata,CT rata-rata (mnt),Rit/jam\r\nDT-101,Agus,F1,EX-01,1,100,100,12,0.1\r\n",
+		"\r\n\r\nRitase per unit\r\nUnit,Operator,Fleet,Front loading,Ritase,Volume,Payload rata-rata,CT rata-rata (mnt),Rit/jam\r\nDT-101,Agus,F1,GF-LZ-01,1,100,100,12,0.1\r\n",
 		"\r\n\r\nPerlu dicek\r\nWaktu,Unit,Fleet,Alasan\r\n2020-03-02 06:10,DT-102,F1,payload_rendah\r\n",
 	} {
 		if !strings.Contains(body, w) {

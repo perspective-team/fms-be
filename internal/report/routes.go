@@ -21,7 +21,7 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 	}
 	huma.Register(api, huma.Operation{
 		OperationID: "report-production", Method: http.MethodGet, Path: "/api/production", Tags: tags,
-		Summary:     "Production per unit, fleet, day, excavator and the suspect cycles of a period",
+		Summary:     "Production per unit, fleet, day, loading front and the suspect cycles of a period",
 		Middlewares: reads(access.KeyProduction),
 	}, h.Production)
 	huma.Register(api, huma.Operation{
