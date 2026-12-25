@@ -15,6 +15,7 @@ import (
 
 	"github.com/xuri/excelize/v2"
 
+	"github.com/perspective-team/fms-be/internal/brand"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/sitestate"
@@ -68,7 +69,6 @@ const (
 	minWidth        = 10
 	maxWidth        = 40
 	widthPad        = 2
-	creator         = "Beyond The Pit"
 	unixEpochSerial = 25569 // the Excel date serial of 1970-01-01
 	msPerDay        = 86_400_000
 	colorMuted      = "4D544D"
@@ -168,6 +168,15 @@ func font(bold, italic bool, size float64, color string) *excelize.Font {
 	return &excelize.Font{Bold: bold, Italic: italic, Size: size, Color: color, Family: baseFont}
 }
 
+// setCreator writes the product name of the active brand as the author of the workbook.
+func setCreator(ctx context.Context, f *excelize.File) error {
+	b, err := brand.Active(ctx)
+	if err != nil {
+		return err
+	}
+	return f.SetDocProps(&excelize.DocProperties{Creator: b.Name, LastModifiedBy: b.Name})
+}
+
 // Build writes the workbook of the sheets: row 1 the title "<title>: <sheet>", row 2 "<site>, periode <period>", row 3
 // the note, row 4 the header, data from row 5. In English, text values go through the data dictionary (translateData).
 func Build(ctx context.Context, title, periodLabel, siteName string, sheets []Sheet) ([]byte, error) {
@@ -176,7 +185,7 @@ func Build(ctx context.Context, title, periodLabel, siteName string, sheets []Sh
 	}
 	f := excelize.NewFile()
 	defer func() { _ = f.Close() }()
-	if err := f.SetDocProps(&excelize.DocProperties{Creator: creator, LastModifiedBy: creator}); err != nil {
+	if err := setCreator(ctx, f); err != nil {
 		return nil, err
 	}
 	b := &builder{

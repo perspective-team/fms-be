@@ -85,7 +85,7 @@ func run(ctx context.Context, cfg config.Config, ready func(net.Addr)) error {
 	hub := sse.NewHub(rdb, slog.Default())
 	defer hub.Close()              // also when Serve fails; safe after the shutdown hook ran
 	registerRoutes(api, mux, deps{ //nolint:contextcheck // middleware uses the request context
-		pool: pool, rdb: rdb, cfg: cfg, site: sitestate.NewProvider(pool, rdb),
+		pool: pool, rdb: rdb, cfg: cfg, site: sitestate.NewProvider(pool, rdb).WithBrand(cfg.Brand),
 		store: auth.NewStore(pool, rdb, cfg), hub: hub, roads: road.NewGraphCache(pool),
 	})
 

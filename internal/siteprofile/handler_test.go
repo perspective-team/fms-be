@@ -1,6 +1,7 @@
 package siteprofile
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -20,6 +21,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/siteconfig"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
@@ -28,7 +30,8 @@ const (
 	wantForbidden    = `{"error":{"code":"FORBIDDEN","message":"Akun ini tidak punya akses ke fitur tersebut. Minta admin menambah akses."}}`
 	statusBody       = `{"active":"bka","profiles":[` +
 		`{"id":"bka","siteName":"Site Bukit Arang","region":"Kutai Kartanegara, Kalimantan Timur","timezone":"Asia/Makassar","tzLabel":"WITA","commodity":"Batubara"},` +
-		`{"id":"wbn","siteName":"Site Tofu - BLB (WBN)","region":"Halmahera Tengah, Maluku Utara","timezone":"Asia/Jayapura","tzLabel":"WIT","commodity":"Nikel laterit (WBN)"}]`
+		`{"id":"wbn","siteName":"Site Tofu - BLB (WBN)","region":"Halmahera Tengah, Maluku Utara","timezone":"Asia/Jayapura","tzLabel":"WIT","commodity":"Nikel laterit (WBN)"},` +
+		`{"id":"mbma","siteName":"Site MBMA (Hauling Saprolite)","region":"Morowali, Sulawesi Tengah","timezone":"Asia/Makassar","tzLabel":"WITA","commodity":"Nikel saprolit (MBMA hauling)"}]`
 )
 
 type env struct {
@@ -130,96 +133,54 @@ func TestSiteProfileDeveloperOnly(t *testing.T) {
 	wantBody(t, e.do(t, http.MethodGet, "/api/settings/site-profile", "developer", ""), http.StatusOK, `{"data":`+statusBody+`,"job":null}}`)
 }
 
-// The developer asks for a switch: 202 with the new status, the job queued in Redis and the command sent to the worker
-// (D-P5-6: the harness is the only receiver there).
-func TestSiteProfileSwitchQueues(t *testing.T) {
+// A switch is refused with the command for the server: no job is written, the old one stays, and the worker gets nothing.
+func TestSiteProfileSwitchLocked(t *testing.T) {
 	e := newEnv(t)
 	cmds := listen(t, e.rdb)
-	rec := e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", switchWBN)
-	job := e.job(t)
-	if rec.Code != http.StatusAccepted || !strings.HasPrefix(job, `{"state":"queued","profile":"wbn","from":"bka","actor":"developer","step":"queued","message":null,"requestedAt":"20`) ||
-		!strings.HasSuffix(job, `Z","finishedAt":null}`) {
-		t.Fatalf("status %d, job %s, body %s", rec.Code, job, rec.Body)
+	const done = `{"state":"done","profile":"bka","from":"wbn","actor":"developer","step":"summary","message":null,"requestedAt":"2026-12-01T01:00:00.000Z","finishedAt":"2026-12-01T01:05:00.000Z"}`
+	for _, job := range []string{"", done, strings.Replace(done, `"done"`, `"running"`, 1)} {
+		if job != "" {
+			e.rdb.Set(t.Context(), realtime.KeySiteProfileJob, job, 0)
+		}
+		for _, p := range []string{"wbn", "mbma"} {
+			wantBody(t, e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", `{"profile":"`+p+`"}`), http.StatusConflict,
+				`{"error":{"code":"SITE_PROFILE_LOCKED","message":"Ganti site sekarang lewat server supaya data site lain tidak hilang. Jalankan make site-prod SITE=`+p+` di server."}}`)
+		}
+		if got := e.job(t); got != job {
+			t.Errorf("a refused switch changed the job\n got  %s\n want %s", got, job)
+		}
 	}
-	if want := `{"data":` + statusBody + `,"job":` + job + `}}`; strings.TrimSpace(rec.Body.String()) != want {
-		t.Errorf("body\n got  %s\n want %s", rec.Body, want)
+	select {
+	case c := <-cmds:
+		t.Errorf("the worker got %s", c)
+	case <-time.After(100 * time.Millisecond):
 	}
-	if got, want := recv(t, cmds), `{"cmd":"site_profile_switch","profile":"wbn","actor":"developer"}`; got != want {
-		t.Errorf("command %s, want %s", got, want)
+	// the last job shows in the status as the worker wrote it, one that breaks the schema does not
+	e.rdb.Set(t.Context(), realtime.KeySiteProfileJob, done, 0)
+	wantBody(t, e.do(t, http.MethodGet, "/api/settings/site-profile", "developer", ""), http.StatusOK, `{"data":`+statusBody+`,"job":`+done+`}}`)
+	for _, bad := range []string{"queued", strings.Replace(done, `"summary"`, `"later"`, 1), strings.Replace(done, `"message":null,`, "", 1)} {
+		e.rdb.Set(t.Context(), realtime.KeySiteProfileJob, bad, 0)
+		wantBody(t, e.do(t, http.MethodGet, "/api/settings/site-profile", "developer", ""), http.StatusOK, `{"data":`+statusBody+`,"job":null}}`)
 	}
 }
 
-// "profil tidak dikenal ditolak", and the profile that is active already is a 409 (also checked before a busy job).
+// "profil tidak dikenal ditolak", and the profile that is active already is a 409 with its own code.
 func TestSiteProfileSwitchValidation(t *testing.T) {
 	e := newEnv(t)
 	const pre = `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (profile): `
-	const options = `Pilihan tidak valid: diharapkan salah satu dari \"bka\"|\"wbn\".`
+	const options = `Pilihan tidak valid: diharapkan salah satu dari \"bka\"|\"wbn\"|\"mbma\".`
 	for _, body := range []string{`{"profile":"xyz"}`, `{}`, `{"profile":5}`, `{"profile":null}`} {
 		wantBody(t, e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", body), http.StatusBadRequest, pre+options+`"}}`)
 	}
 	wantBody(t, e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", `[]`), http.StatusBadRequest,
 		`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: Input tidak valid: diharapkan object, diterima array."}}`)
-	e.rdb.Set(t.Context(), realtime.KeySiteProfileJob, queuedJob(time.Now()), 0)
 	wantBody(t, e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", `{"profile":"bka"}`), http.StatusConflict,
 		`{"error":{"code":"SITE_PROFILE_ACTIVE","message":"Profil ini sudah aktif. Pilih profil lain."}}`)
-}
-
-func queuedJob(requested time.Time) string {
-	return `{"state":"queued","profile":"wbn","from":"bka","actor":"developer","step":"queued","message":null,"requestedAt":"` +
-		requested.UTC().Format("2006-01-02T15:04:05.000Z") + `","finishedAt":null}`
-}
-
-// A switch that is queued or running and younger than 30 minutes blocks a new one (409, the job is not touched); an older
-// one is stuck and may be asked again; a finished one does not block.
-func TestSiteProfileBusy(t *testing.T) {
-	e := newEnv(t)
-	cmds := listen(t, e.rdb)
-	const busy = `{"error":{"code":"SITE_PROFILE_BUSY","message":"Ganti profil site masih berjalan. Tunggu sampai selesai, lalu coba lagi."}}`
-	for _, state := range []string{"queued", "running"} {
-		job := strings.Replace(queuedJob(time.Now().Add(-29*time.Minute)), `"state":"queued"`, `"state":"`+state+`"`, 1)
-		e.rdb.Set(t.Context(), realtime.KeySiteProfileJob, job, 0)
-		wantBody(t, e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", switchWBN), http.StatusConflict, busy)
-		if got := e.job(t); got != job {
-			t.Errorf("%s: a busy refusal changed the job to %s", state, got)
-		}
-	}
-	for name, job := range map[string]string{
-		"stuck":    queuedJob(time.Now().Add(-31 * time.Minute)),
-		"done":     strings.Replace(queuedJob(time.Now()), `"state":"queued"`, `"state":"done"`, 1),
-		"not json": `queued`,
-		"bad time": strings.Replace(queuedJob(time.Now()), `"requestedAt":"2`, `"requestedAt":"x2`, 1),
-		"bad step": strings.Replace(queuedJob(time.Now()), `"step":"queued"`, `"step":"later"`, 1),
-	} {
-		e.rdb.Set(t.Context(), realtime.KeySiteProfileJob, job, 0)
-		if rec := e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", switchWBN); rec.Code != http.StatusAccepted {
-			t.Errorf("%s: %d %s", name, rec.Code, rec.Body)
-		}
-		recv(t, cmds)
-	}
-}
-
-// Nobody listens on cmd:worker: 503, and the job is back as it was, or gone when there was none (the data is untouched).
-func TestSiteProfileWorkerOffline(t *testing.T) {
-	e := newEnv(t)
-	const offline = `{"error":{"code":"WORKER_OFFLINE","message":"Worker tidak jalan, profil tidak diganti. Nyalakan worker (make up atau make dev) lalu coba lagi."}}`
-	wantBody(t, e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", switchWBN), http.StatusServiceUnavailable, offline)
-	if got := e.job(t); got != "" {
-		t.Errorf("job after a refused switch: %s, want none", got)
-	}
-	const done = `{"state":"done","profile":"bka","from":"wbn","actor":"developer","step":"summary","message":null,"requestedAt":"2026-12-01T01:00:00.000Z","finishedAt":"2026-12-01T01:05:00.000Z"}`
-	e.rdb.Set(t.Context(), realtime.KeySiteProfileJob, done, 0)
-	wantBody(t, e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", switchWBN), http.StatusServiceUnavailable, offline)
-	if got := e.job(t); got != done {
-		t.Errorf("job after a refused switch:\n got  %s\n want %s", got, done)
-	}
-	// the old job shows in the status as the worker wrote it
-	wantBody(t, e.do(t, http.MethodGet, "/api/settings/site-profile", "developer", ""), http.StatusOK, `{"data":`+statusBody+`,"job":`+done+`}}`)
 }
 
 // The profile stored in the database is the active one (written by the seed); a value that is not a profile is bka.
 func TestSiteProfileActiveFromDatabase(t *testing.T) {
 	e := newEnv(t)
-	cmds := listen(t, e.rdb)
 	exec := func(q string) {
 		t.Helper()
 		if _, err := e.pool.Exec(t.Context(), q); err != nil {
@@ -233,16 +194,16 @@ func TestSiteProfileActiveFromDatabase(t *testing.T) {
 		t.Errorf("status: %s", rec.Body)
 	}
 	exec(`UPDATE site_setting SET value = '{"id":"nope"}' WHERE key = 'site_profile'`)
-	if rec := e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", switchWBN); rec.Code != http.StatusAccepted {
+	if rec := e.do(t, http.MethodPost, "/api/settings/site-profile", "developer", switchWBN); !strings.Contains(rec.Body.String(), "SITE_PROFILE_LOCKED") {
 		t.Errorf("an unknown stored profile is bka, so wbn is a switch: %d %s", rec.Code, rec.Body)
 	}
-	recv(t, cmds)
 }
 
 // Oracle: layout() of the old service over the embedded file and JSON.stringify of NextResponse.json, run with Node on the
-// same two files (size and sha-256 of the text):
+// same files (size and sha-256 of the text):
 //
-//	node -e "const fs=require('fs'),c=require('crypto'); for (const p of ['site/site-layout.geojson','profiles/wbn/site/site-layout.geojson']) {
+//	node -e "const fs=require('fs'),c=require('crypto'); for (const p of ['site/site-layout.geojson','profiles/wbn/site/site-layout.geojson',
+//	  'profiles/mbma/site/site-layout.geojson']) {
 //	  const fc=JSON.parse(fs.readFileSync('internal/siteconfig/data/'+p,'utf8')); const s=JSON.stringify({...fc, features: fc.features.map(f =>
 //	  f.geometry?.type==='LinearRing' ? {...f, geometry: {...f.geometry, type:'LineString'}} : f)});
 //	  console.log(p, s.length, c.createHash('sha256').update(s).digest('hex')) }"
@@ -254,6 +215,7 @@ func TestLayoutMatchesOldOutput(t *testing.T) {
 	}{
 		{"bka", 398102, "8cbc5d102f46b35193b2f237044e2a2b0e4aa7366dbd20a2fd90592b2a7bb654"},
 		{"wbn", 400178, "d5709b3a9bdb2a41a453c02ad799179095d4c0b42a5b42de8946ecbe91c997e1"},
+		{"mbma", 187917, "cec9fd2385303a8f8ac4caff77513feeec139a9341555b03976e4ea5f008cb42"},
 	} {
 		s := NewService(nil, nil)
 		got, err := s.Layout(sitestate.WithState(t.Context(), sitestate.State{Profile: c.profile}))
@@ -318,14 +280,55 @@ func TestMapLayoutPublic(t *testing.T) {
 	}
 }
 
-// recv waits for the next command on cmd:worker, so a missing command fails the test instead of hanging it.
-func recv(t *testing.T, cmds <-chan string) string {
-	t.Helper()
-	select {
-	case c := <-cmds:
-		return c
-	case <-time.After(3 * time.Second):
-		t.Fatal("the worker got no command")
-		return ""
+// GET /api/map/site/{file} needs no session either: the file of the active profile as it is on disk, only names of the
+// fixed list, and no way out of the folder.
+func TestMapSiteFile(t *testing.T) {
+	e := newEnv(t)
+	for name, contentType := range map[string]string{
+		"site-meta.json": "application/json", "road-nodes.geojson": "application/geo+json", "road-network.geojson": "application/geo+json",
+		"km-markers.geojson": "application/geo+json", "cameras.geojson": "application/geo+json", "contours.geojson": "application/geo+json",
+		"basemap-dark.webp": "image/webp", "basemap-dark@2x.webp": "image/webp", "basemap-light.webp": "image/webp",
+		"basemap-light@2x.webp": "image/webp",
+	} {
+		want, err := siteconfig.SiteFile("bka", name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rec := e.do(t, http.MethodGet, "/api/map/site/"+name, "", "")
+		if rec.Code != http.StatusOK || rec.Header().Get("Content-Type") != contentType ||
+			rec.Header().Get("Cache-Control") != "private, max-age=300" || !bytes.Equal(rec.Body.Bytes(), want) {
+			t.Errorf("%s: %d %v, %d bytes", name, rec.Code, rec.Header(), rec.Body.Len())
+		}
+	}
+	const notFound = `{"error":{"code":"NOT_FOUND","message":"File peta tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`
+	for _, name := range []string{"site-layout.geojson", "site.json", "SITE-META.JSON", "..%2Fsite-meta.json", "..%2F..%2Fmaster%2Fusers.json", "%2Fetc%2Fpasswd"} {
+		wantBody(t, e.do(t, http.MethodGet, "/api/map/site/"+name, "", ""), http.StatusNotFound, notFound)
+	}
+	if rec := e.do(t, http.MethodGet, "/api/map/site/constructor", "", ""); rec.Code != http.StatusInternalServerError {
+		t.Errorf("constructor (old bug): %d %s", rec.Code, rec.Body)
+	}
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/map/site/x", nil)
+	req.AddCookie(&http.Cookie{Name: "fms_lang", Value: "en"})
+	rec := httptest.NewRecorder()
+	e.h.ServeHTTP(rec, req)
+	wantBody(t, rec, http.StatusNotFound, `{"error":{"code":"NOT_FOUND","message":"Map file not found. Reload the page, then try again."}}`)
+}
+
+// The profile of the request picks the file; one the profile does not have is the bka file (profilePath).
+func TestSiteFileProfile(t *testing.T) {
+	s := NewService(nil, nil)
+	get := func(profile, name string) []byte {
+		t.Helper()
+		b, _, ok, err := s.SiteFile(sitestate.WithState(t.Context(), sitestate.State{Profile: profile}), name)
+		if err != nil || !ok {
+			t.Fatalf("%s %s: %v %v", profile, name, ok, err)
+		}
+		return b
+	}
+	if bytes.Equal(get("mbma", "road-network.geojson"), get("bka", "road-network.geojson")) {
+		t.Error("mbma has its own roads")
+	}
+	if !bytes.Equal(get("wbn", "basemap-dark.webp"), get("bka", "basemap-dark.webp")) {
+		t.Error("wbn has no base map image, so it is the bka one")
 	}
 }

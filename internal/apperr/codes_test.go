@@ -59,7 +59,7 @@ func TestCustomCodeStatusPhase5(t *testing.T) {
 		{apperr.CodeReplaceReturnChanged, "REPLACE_RETURN_CHANGED", http.StatusConflict},
 		{apperr.CodeAccessStale, "ACCESS_STALE", http.StatusConflict},
 		{apperr.CodeSiteProfileActive, "SITE_PROFILE_ACTIVE", http.StatusConflict},
-		{apperr.CodeSiteProfileBusy, "SITE_PROFILE_BUSY", http.StatusConflict},
+		{apperr.CodeSiteProfileLocked, "SITE_PROFILE_LOCKED", http.StatusConflict},
 		{apperr.CodeMasterExists, "MASTER_EXISTS", http.StatusConflict},
 		{apperr.CodeMasterBuiltIn, "MASTER_BUILT_IN", http.StatusConflict},
 		{apperr.CodeMasterInUse, "MASTER_IN_USE", http.StatusConflict},
@@ -89,8 +89,6 @@ func TestCustomCodeStatusPhase5(t *testing.T) {
 		{apperr.CodeNoRoute, "NO_ROUTE", http.StatusUnprocessableEntity},
 		{apperr.CodeDestinationNoRoad, "DESTINATION_NO_ROAD", http.StatusUnprocessableEntity},
 		{apperr.CodeGeofenceNodeNoRoute, "GEOFENCE_NODE_NO_ROUTE", http.StatusUnprocessableEntity},
-
-		{apperr.CodeWorkerOffline, "WORKER_OFFLINE", http.StatusServiceUnavailable},
 	}
 	seen := map[apperr.Code]bool{}
 	for _, c := range cases {
@@ -105,9 +103,10 @@ func TestCustomCodeStatusPhase5(t *testing.T) {
 		}
 		seen[c.code] = true
 	}
-	// 26 x 400, 40 x 409, 2 x 413, 3 x 422, 1 x 503: a code dropped from the table must not pass silently.
-	if len(cases) != 72 {
-		t.Errorf("table has %d codes, want 72", len(cases))
+	// 26 x 400, 40 x 409, 2 x 413, 3 x 422: a code dropped from the table must not pass silently. (WORKER_OFFLINE, the
+	// 503, left with old e8817d3e: a site profile switch no longer asks the worker.)
+	if len(cases) != 71 {
+		t.Errorf("table has %d codes, want 71", len(cases))
 	}
 }
 

@@ -38,8 +38,10 @@ const DefaultProfile = "bka"
 type State struct {
 	// Calendar is the shift schedule in the site zone of Profile (old setShiftSchedule plus setSiteTimeZone).
 	Calendar shift.Calendar
-	// Profile is the active site profile id (bka, wbn).
+	// Profile is the active site profile id (bka, wbn, mbma).
 	Profile string
+	// Brand is FMS_BRAND of this server, "" when not set (internal/brand picks the brand from it and Profile).
+	Brand string
 	// DisplayTZ is the display zone chosen in Pengaturan > Umum, "" when none (then the site zone applies).
 	DisplayTZ string
 }
@@ -112,9 +114,10 @@ type displayCache struct {
 
 // Provider holds the caches. Safe for concurrent use.
 type Provider struct {
-	pool *pgxpool.Pool
-	rdb  redis.Cmdable
-	now  func() time.Time // wall clock of the cache rules (Date.now()); tests replace it
+	pool  *pgxpool.Pool
+	rdb   redis.Cmdable
+	brand string           // State.Brand of every request
+	now   func() time.Time // wall clock of the cache rules (Date.now()); tests replace it
 
 	flight singleflight.Group
 
@@ -128,6 +131,12 @@ type Provider struct {
 // NewProvider builds a Provider on the api's pool and Redis client.
 func NewProvider(pool *pgxpool.Pool, rdb redis.Cmdable) *Provider {
 	return &Provider{pool: pool, rdb: rdb, now: time.Now}
+}
+
+// WithBrand sets FMS_BRAND of this server. Call it before the first request.
+func (p *Provider) WithBrand(id string) *Provider {
+	p.brand = id
+	return p
 }
 
 // InvalidateSchedule is the old invalidateShiftSchedule(): the next request reloads the schedule even when Redis does
@@ -146,7 +155,7 @@ func (p *Provider) Current(ctx context.Context) (State, error) {
 	if err != nil {
 		return State{}, err
 	}
-	return State{Calendar: b.cal, Profile: b.profile, DisplayTZ: p.syncDisplay(ctx)}, nil
+	return State{Calendar: b.cal, Profile: b.profile, Brand: p.brand, DisplayTZ: p.syncDisplay(ctx)}, nil
 }
 
 // readVersion is the version in Redis; ok false when Redis errors or does not answer within versionTimeout.

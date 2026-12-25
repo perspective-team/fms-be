@@ -83,7 +83,7 @@ const (
 	CodeReplaceReturnChanged   Code = "REPLACE_RETURN_CHANGED" // replaceConflict() in fleets.service.ts is always 409
 	CodeAccessStale            Code = "ACCESS_STALE"
 	CodeSiteProfileActive      Code = "SITE_PROFILE_ACTIVE"
-	CodeSiteProfileBusy        Code = "SITE_PROFILE_BUSY"
+	CodeSiteProfileLocked      Code = "SITE_PROFILE_LOCKED"
 	CodeMasterExists           Code = "MASTER_EXISTS"
 	CodeMasterBuiltIn          Code = "MASTER_BUILT_IN"
 	CodeMasterInUse            Code = "MASTER_IN_USE"
@@ -115,9 +115,6 @@ const (
 	CodeNoRoute             Code = "NO_ROUTE"
 	CodeDestinationNoRoad   Code = "DESTINATION_NO_ROAD"
 	CodeGeofenceNodeNoRoute Code = "GEOFENCE_NODE_NO_ROUTE"
-
-	// 503: the worker does not answer (site profile switch).
-	CodeWorkerOffline Code = "WORKER_OFFLINE"
 )
 
 // Codes added on old dev after the Phase 5 baseline (catch-up C0): unit assign (M:dispatch/dispatch.service.ts),
@@ -183,7 +180,7 @@ var statusOf = map[Code]int{
 	CodeReplaceNotBreakdown: http.StatusConflict, CodeReplaceAlready: http.StatusConflict,
 	CodeReplaceNotEligible: http.StatusConflict, CodeReplaceReturnNotReady: http.StatusConflict,
 	CodeReplaceReturnChanged: http.StatusConflict, CodeAccessStale: http.StatusConflict,
-	CodeSiteProfileActive: http.StatusConflict, CodeSiteProfileBusy: http.StatusConflict,
+	CodeSiteProfileActive: http.StatusConflict, CodeSiteProfileLocked: http.StatusConflict,
 	CodeMasterExists: http.StatusConflict, CodeMasterBuiltIn: http.StatusConflict,
 	CodeMasterInUse: http.StatusConflict, CodeMasterStale: http.StatusConflict,
 	CodeUnitLoaderActive: http.StatusConflict, CodeUnitInSession: http.StatusConflict,
@@ -203,8 +200,7 @@ var statusOf = map[Code]int{
 
 	CodeTooManyAttempts: http.StatusTooManyRequests, CodePinCooldown: http.StatusTooManyRequests,
 
-	CodeInternal:      http.StatusInternalServerError,
-	CodeWorkerOffline: http.StatusServiceUnavailable,
+	CodeInternal: http.StatusInternalServerError,
 
 	CodeUnitLoaded: http.StatusConflict, CodeUnitEmpty: http.StatusConflict,
 	CodeFileTooBig: http.StatusRequestEntityTooLarge, CodeFileType: http.StatusUnsupportedMediaType,
