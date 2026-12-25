@@ -1,5 +1,5 @@
 # The filters of listAlerts on closed alerts: a comma list with empty parts (filter(Boolean)), type, severity, unit, a
-# short window, the limit; the default window and limit (stable here: nothing has been added yet and no simulator runs).
+# short window, the limit; the default period (today) and limit (stable here: nothing has been added yet and no simulator runs).
 name: alerts-11-list-filters
 role: admin
 steps:

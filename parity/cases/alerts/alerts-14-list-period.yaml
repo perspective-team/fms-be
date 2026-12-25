@@ -1,0 +1,33 @@
+# The period of the list, as in the reports: presets, production days, a free range; hours win when sent; only unfinished
+# statuses ignore the period. Closed alerts where the window decides (the open list changes while the simulator runs).
+name: alerts-14-list-period
+role: admin
+steps:
+  - method: GET
+    path: /api/alerts
+    query: { period: today, status: "resolved,dismissed" }
+    expect_status: 200
+  - method: GET
+    path: /api/alerts
+    query: { period: shift, status: "resolved,dismissed" }
+    expect_status: 200
+  - method: GET
+    path: /api/alerts
+    query: { period: 7d, status: "resolved,dismissed", limit: "20" }
+    expect_status: 200
+  - method: GET
+    path: /api/alerts
+    query: { period: custom, from: "2026-11-30", to: "2026-12-02", status: "resolved,dismissed", limit: "20" }
+    expect_status: 200
+  - method: GET
+    path: /api/alerts
+    query: { period: custom, fromAt: "2026-11-30T00:00:00Z", toAt: "2026-12-01T08:00:00+08:00", status: "resolved,dismissed" }
+    expect_status: 200
+  - method: GET
+    path: /api/alerts
+    query: { period: today, hours: "48", status: "resolved,dismissed", limit: "20" }
+    expect_status: 200
+  - method: GET
+    path: /api/alerts
+    query: { period: shift, status: "open,acknowledged,in_progress" }
+    expect_status: 200

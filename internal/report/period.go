@@ -16,6 +16,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/sitestate"
+	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
 // PeriodPreset is the `period` query value (old PERIOD_PRESETS).
@@ -42,10 +43,12 @@ const (
 	monthPrefixLen = len("2006-01-") // "YYYY-MM-" of a shift date, then "01"
 	enumJoin       = ", "            // how huma lists enum values, which httpx turns into the zod text
 	msgCustomRange = "Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal"
+	msgAtPeriod    = "Waktu akhir harus sesudah waktu awal, maksimal 92 hari"
 	msgBadDate     = "expected string to be RFC 3339 date" // httpx renders it as zod's "tanggal format ISO tidak valid"
 )
 
-var presets = []PeriodPreset{PresetShift, PresetToday, Preset7d, Preset30d, PresetMTD, PresetCustom}
+// Presets is PERIOD_PRESETS, in the order the enum issue lists them.
+var Presets = []PeriodPreset{PresetShift, PresetToday, Preset7d, Preset30d, PresetMTD, PresetCustom}
 
 // PeriodQuery is periodQuery (periodFields plus limitCustomRange): `period` (default today), and `from` and `to` as
 // YYYY-MM-DD dates. For a custom period `to` needs `from`, must not be before it, and may be at most MaxCustomDays
@@ -59,6 +62,8 @@ type PeriodQuery struct {
 	Period string `query:"period" doc:"One of shift, today, 7d, 30d, mtd, custom. Default today."`
 	From   string `query:"from" doc:"Start date YYYY-MM-DD (production day), used by period=custom. Default the site date of now."`
 	To     string `query:"to" doc:"End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from."`
+	// FromAt and ToAt are the free range of a custom period, ISO datetimes with an offset. Only ParsePeriodFields fills them.
+	FromAt, ToAt string
 }
 
 // Resolve validates the query like the old zod schema, with the zod texts that httpx renders, and fills in the defaults.
@@ -90,8 +95,8 @@ func isDate(s string) bool {
 func parseQuery(ctx context.Context, v url.Values) (PeriodQuery, *huma.ErrorDetail) {
 	q := PeriodQuery{Period: PresetToday}
 	if p, ok := lastValue(v, "period"); ok {
-		if !slices.Contains(presets, p) {
-			return q, &huma.ErrorDetail{Location: "query.period", Message: `expected value to be one of "` + strings.Join(presets, enumJoin) + `"`, Value: p}
+		if !slices.Contains(Presets, p) {
+			return q, &huma.ErrorDetail{Location: "query.period", Message: `expected value to be one of "` + strings.Join(Presets, enumJoin) + `"`, Value: p}
 		}
 		q.Period = p
 	}
@@ -112,6 +117,67 @@ func parseQuery(ctx context.Context, v url.Values) (PeriodQuery, *huma.ErrorDeta
 		return q, &huma.ErrorDetail{Location: "query.to", Message: i18n.Tr(ctx, msgCustomRange), Value: q.To}
 	}
 	return q, nil
+}
+
+// instant is Date.parse of a text isoDateTime accepts: milliseconds, further digits are cut.
+func instant(s string) time.Time {
+	t, _ := time.Parse(time.RFC3339Nano, s)
+	return time.UnixMilli(t.UnixMilli()).UTC()
+}
+
+// ParsePeriodFields is periodFields.safeParse over the query: the parsed fields, or the first issue. allowed are the
+// values of `period` (default today). The ranges are CheckRange, because a schema that extends periodFields checks its
+// own fields in between.
+func ParsePeriodFields(ctx context.Context, v url.Values, allowed []PeriodPreset) (PeriodQuery, []error) {
+	q := PeriodQuery{Period: PresetToday}
+	if p, ok := lastValue(v, "period"); ok {
+		if !slices.Contains(allowed, p) {
+			return q, zodx.Enum(allowed).At(ctx, zodx.Query, "period")
+		}
+		q.Period = p
+	}
+	for _, f := range []struct {
+		key   string
+		dst   *string
+		valid func(string) bool
+		issue zodx.Issue
+	}{
+		{"from", &q.From, isDate, zodx.ISODate},
+		{"to", &q.To, isDate, zodx.ISODate},
+		{"fromAt", &q.FromAt, isoDateTime.MatchString, zodx.ISODateTime},
+		{"toAt", &q.ToAt, isoDateTime.MatchString, zodx.ISODateTime},
+	} {
+		s, ok := lastValue(v, f.key)
+		if !ok {
+			continue
+		}
+		if !f.valid(s) {
+			return q, f.issue.At(ctx, zodx.Query, f.key)
+		}
+		*f.dst = s
+	}
+	return q, nil
+}
+
+// CheckRange is the two refines of limitCustomRange over valid fields: first `to` of a custom period, then `toAt`, which
+// is checked on every period. src is zodx.Query or zodx.Body.
+func (q PeriodQuery) CheckRange(ctx context.Context, src string) []error {
+	switch {
+	case !customRangeOK(q):
+		return zodx.Custom(ctx, msgCustomRange).At(ctx, src, "to")
+	case (q.FromAt != "" || q.ToAt != "") && !atRangeOK(q):
+		return zodx.Custom(ctx, msgAtPeriod).At(ctx, src, "toAt")
+	}
+	return nil
+}
+
+// atRangeOK is the second refine: fromAt and toAt both given, toAt after fromAt and at most MaxCustomDays later.
+func atRangeOK(q PeriodQuery) bool {
+	if q.FromAt == "" || q.ToAt == "" {
+		return false
+	}
+	ms := instant(q.ToAt).UnixMilli() - instant(q.FromAt).UnixMilli()
+	return ms > 0 && ms <= MaxCustomDays*secondsPerDay*1000
 }
 
 // customRangeOK is the refine of limitCustomRange: only a custom period with a `to` is checked.
@@ -187,6 +253,12 @@ func ResolvePeriod(ctx context.Context, q PeriodQuery, now time.Time, cal shift.
 	case PresetMTD:
 		return Period{PresetMTD, dsStart(ctx, cal, prodDate[:monthPrefixLen]+"01"), now, i18n.Tr(ctx, "Bulan ini (MTD)")}
 	case PresetCustom:
+		if q.FromAt != "" && q.ToAt != "" { // a start in the future is cut to now as well (empty range)
+			to := minTime(instant(q.ToAt), now)
+			from := minTime(instant(q.FromAt), to)
+			dt := func(t time.Time) string { return fmtDate(t) + " " + format.Time(l, display, t) } // fmtDateTime
+			return Period{PresetCustom, from, to, i18n.Tr(ctx, "{0} sampai {1}", dt(from), dt(to))}
+		}
 		from := q.From
 		if from == "" {
 			from = shift.SiteDate(now, cal.Loc)

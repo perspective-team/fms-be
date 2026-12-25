@@ -1,4 +1,5 @@
-# listAlertsQuery: the first zod issue, in schema order (status, type, severity, unit, hours, limit).
+# listAlertsQuery: the first zod issue, in schema order (period, from, to, fromAt, toAt, status, type, severity,
+# unit, hours, limit, then the custom range on `to` and the free range on `toAt`).
 name: alerts-12-list-invalid
 role: dispatcher
 steps:
@@ -61,4 +62,60 @@ steps:
   - method: GET
     path: /api/alerts
     query: { hours: "0", status: bogus }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { period: bogus }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { period: "" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { from: "2026-02-30" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { to: x }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { fromAt: "2026-11-01" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { toAt: "2026-11-01T00:00:00" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { period: custom, from: "2026-11-02", to: "2026-11-01" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { period: custom, from: "2026-07-01", to: "2026-11-01" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { period: custom, fromAt: "2026-11-02T00:00:00Z", toAt: "2026-11-01T00:00:00Z" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { period: custom, fromAt: "2026-11-02T00:00:00Z" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { period: custom, fromAt: "2026-07-01T00:00:00Z", toAt: "2026-11-02T00:00:00Z" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { toAt: "2026-11-02T00:00:00Z" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { toAt: "2026-11-02T00:00:00Z", limit: "0" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    query: { status: bogus, toAt: x }
     expect_status: 400

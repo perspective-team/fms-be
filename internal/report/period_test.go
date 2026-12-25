@@ -174,7 +174,7 @@ func TestResolvePeriodMissingShift(t *testing.T) {
 		t.Skip("the fixture has a day here: the premise of this test is gone")
 	}
 	midnight := time.Date(2026, 11, 8, 0, 0, 0, 0, loc)
-	for _, p := range presets {
+	for _, p := range Presets {
 		got := ResolvePeriod(t.Context(), PeriodQuery{Period: p}, now, cal)
 		if got.Preset != p || got.Label == "" || got.From.IsZero() || got.To.IsZero() {
 			t.Errorf("%s: %+v", p, got)

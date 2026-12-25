@@ -1074,6 +1074,7 @@
     "Sampai": "To",
     "Isi tanggal dan jam": "Fill in the date and time",
     "Jam akhir harus sesudah jam awal": "End time must be after start time",
+    "Waktu akhir harus sesudah waktu awal, maksimal 92 hari": "End time must be after start time, at most 92 days",
     "Terapkan": "Apply",
     "Tidak ada data": "No data",
     "Belum ada data untuk bagian ini di periode terpilih.": "No data for this section in the selected period.",

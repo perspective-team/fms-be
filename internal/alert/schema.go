@@ -24,12 +24,12 @@ import (
 	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
+	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
 // Limits and defaults of listAlertsQuery and alertActionSchema.
 const (
-	defaultHours = 24
 	maxHours     = 24 * 31
 	defaultLimit = 200
 	maxLimit     = 500
@@ -80,8 +80,8 @@ func csv(ctx context.Context, v url.Values, key string, values []string) ([]stri
 	return out, nil
 }
 
-// bounded is `z.coerce.number().int().min(1).max(max).default(def)`: absent means the default, anything present (an empty
-// value too) is coerced and checked.
+// bounded is `z.coerce.number().int().min(1).max(max)` with the default def (0 for `.optional()`): absent means def,
+// anything present (an empty value too) is coerced and checked.
 func bounded(ctx context.Context, v url.Values, key string, def, maximum int) (int, []error) {
 	raw, ok := lastValue(v, key)
 	if !ok {
@@ -94,10 +94,14 @@ func bounded(ctx context.Context, v url.Values, key string, def, maximum int) (i
 	return int(n), nil
 }
 
-// parseListQuery is listAlertsQuery.parse: status, type, severity, unit, hours, limit, the first issue wins.
+// parseListQuery is listAlertsQuery.parse: the period fields, status, type, severity, unit, hours, limit, then the two
+// ranges of limitCustomRange; the first issue wins.
 func parseListQuery(ctx context.Context, v url.Values) (ListQuery, []error) {
 	var q ListQuery
 	var errs []error
+	if q.Period, errs = report.ParsePeriodFields(ctx, v, report.Presets); errs != nil {
+		return q, errs
+	}
 	if q.Status, errs = csv(ctx, v, "status", statuses); errs != nil {
 		return q, errs
 	}
@@ -113,21 +117,28 @@ func parseListQuery(ctx context.Context, v url.Values) (ListQuery, []error) {
 		}
 		q.Unit = &unit
 	}
-	if q.Hours, errs = bounded(ctx, v, "hours", defaultHours, maxHours); errs != nil {
+	if q.Hours, errs = bounded(ctx, v, "hours", 0, maxHours); errs != nil {
 		return q, errs
 	}
-	q.Limit, errs = bounded(ctx, v, "limit", defaultLimit, maxLimit)
-	return q, errs
+	if q.Limit, errs = bounded(ctx, v, "limit", defaultLimit, maxLimit); errs != nil {
+		return q, errs
+	}
+	return q, q.Period.CheckRange(ctx, zodx.Query)
 }
 
 // ListInput is GET /api/alerts. The fields only describe the query to OpenAPI (they are strings so that Huma checks
 // nothing); Resolve reads the URL.
 type ListInput struct {
+	Period   string `query:"period" doc:"One of shift, today, 7d, 30d, mtd, custom: the created time of the alerts, like the reports. Default today (the production day). Not used with hours, nor when status lists only open, acknowledged and in_progress (unfinished alerts always show)."`
+	From     string `query:"from" doc:"Start date YYYY-MM-DD (production day), used by period=custom."`
+	To       string `query:"to" doc:"End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it."`
+	FromAt   string `query:"fromAt" doc:"Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt."`
+	ToAt     string `query:"toAt" doc:"End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now."`
 	Status   string `query:"status" doc:"Comma list of open, acknowledged, in_progress, resolved, dismissed."`
 	Type     string `query:"type" doc:"Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, system)."`
 	Severity string `query:"severity" doc:"Comma list of info, warning, critical."`
 	Unit     string `query:"unit" doc:"Unit code, for example DT-101."`
-	Hours    string `query:"hours" doc:"Hours back from now, 1 to 744. Default 24."`
+	Hours    string `query:"hours" doc:"Hours back from now, 1 to 744, instead of the period (the bell of the top bar)."`
 	Limit    string `query:"limit" doc:"Rows, 1 to 500. Default 200."`
 	q        ListQuery
 }
