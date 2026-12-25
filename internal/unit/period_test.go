@@ -199,7 +199,8 @@ func TestTrackWindow(t *testing.T) {
 		{"today", report.PeriodQuery{Period: report.PresetToday}, 0, "2026-11-08T22:00:00Z", "2026-11-09T04:00:00Z"},
 		{
 			"custom, the end is cut to now",
-			report.PeriodQuery{Period: report.PresetCustom, FromAt: "2026-11-09T01:00:00Z", ToAt: "2026-11-09T06:00:00Z"}, 0,
+			report.PeriodQuery{Period: report.PresetCustom, FromAt: "2026-11-09T01:00:00Z", ToAt: "2026-11-09T06:00:00Z"},
+			0,
 			"2026-11-09T01:00:00Z", "2026-11-09T04:00:00Z",
 		},
 	} {
