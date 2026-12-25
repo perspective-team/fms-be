@@ -52,7 +52,12 @@ func (in *Input) Resolve(ctx huma.Context) []error {
 	case math.IsInf(n, 0):
 		return []error{&huma.ErrorDetail{Location: locHours, Message: "expected number", Value: float64(0)}} // httpx: received number
 	case !slices.Contains(windows, n):
-		return []error{&huma.ErrorDetail{Location: locHours, Message: i18n.Tr(ctx.Context(), msgTrailSpan)}}
+		msg := i18n.Tr(ctx.Context(), msgTrailSpan)
+		// the old zodMessage re-renders a refine whose text is not in the dictionary with zod's English locale
+		if i18n.LocaleFrom(ctx.Context()) == i18n.LocaleEN && msg == msgTrailSpan {
+			msg = "Invalid input"
+		}
+		return []error{&huma.ErrorDetail{Location: locHours, Message: msg}}
 	}
 	in.hours = int(n)
 	if f := v.Get("fleetId"); f != "" {

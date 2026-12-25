@@ -430,8 +430,8 @@ func TestTrailAccessAndInput(t *testing.T) {
 	ven := func(where, text string) string {
 		return `{"error":{"code":"VALIDATION","message":"The submitted data is not valid` + where + `: ` + text + `."}}`
 	}
-	// the old dictionary has no English for the new window text (old bug, copied): it stays Indonesian
-	expect(t, e.get(t, "/api/site/trail?hours=2", "dispatcher", "en"), http.StatusBadRequest, ven(" (hours)", span))
+	// the old dictionary has no English for the new window text (old bug, copied): zod's English locale says "Invalid input"
+	expect(t, e.get(t, "/api/site/trail?hours=2", "dispatcher", "en"), http.StatusBadRequest, ven(" (hours)", "Invalid input"))
 	expect(t, e.get(t, "/api/site/trail?hours=abc", "dispatcher", "en"), http.StatusBadRequest, ven(" (hours)", "Invalid input: expected number, received undefined"))
 	expect(t, e.get(t, "/api/site/trail?hours=1&fleetId=x", "dispatcher", "en"), http.StatusBadRequest, ven(" (fleetId)", "Invalid fleet"))
 	// numbers JS Number accepts: padded, hex, 1.0, and the first value of a repeated key
