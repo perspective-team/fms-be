@@ -2,9 +2,12 @@ package tablet
 
 import (
 	"net/http"
+	"reflect"
 
 	"github.com/danielgtaylor/huma/v2"
 )
+
+const shiftEndPath = "/api/tablet/shift-end"
 
 // RegisterRoutes adds the tablet session routes. Units, roster, the roster photo, login and logout need no session
 // (the old controllers did not call requireTablet); GET photo runs behind the tablet session middleware.
@@ -56,7 +59,14 @@ func registerFlowRoutes(api huma.API, h *Handler, tablet func(huma.Context, func
 	huma.Register(api, op("tablet-p2h", post, "/api/tablet/p2h", "Send the P2H of the session (once; a resend gets the same answer)", 0), h.P2H)
 	huma.Register(api, op("tablet-fit-check", post, "/api/tablet/fit-check", "Send the fit to work form (once, after the P2H)", 0), h.FitCheck)
 	huma.Register(api, op("tablet-shift-summary", get, "/api/tablet/shift-summary", "Session summary so far for the Shift end dialog", 0), h.ShiftSummary)
-	huma.Register(api, op("tablet-shift-end", post, "/api/tablet/shift-end", "Shift end: close the session with the HM end", 0), h.ShiftEnd)
+	huma.Register(api, op("tablet-shift-end", post, shiftEndPath, "Shift end: close the session with the HM end", 0), h.ShiftEnd)
+	// Huma marks every RawBody required and answers an empty body itself; the old parseJsonOrEmpty read it as `{}`. The
+	// JSON schema is only documentation: set before Register, Huma would check the raw body with it.
+	rb := api.OpenAPI().Paths[shiftEndPath].Post.RequestBody
+	rb.Required = false
+	rb.Content = map[string]*huma.MediaType{"application/json": {
+		Schema: api.OpenAPI().Components.Schemas.Schema(reflect.TypeFor[ShiftEndBody](), true, ""),
+	}}
 	huma.Register(api, op("tablet-status", post, "/api/tablet/status", "Set the unit status from the tablet", 0), h.Status)
 	huma.Register(api, op("tablet-start-work", post, "/api/tablet/start-work", "Mulai kerja: accept the assignment and go Operating", 0), h.StartWork)
 	huma.Register(api, op("tablet-breakdown", post, "/api/tablet/breakdown", "Report a breakdown of the unit", http.StatusCreated), h.Breakdown)

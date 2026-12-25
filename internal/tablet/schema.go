@@ -10,6 +10,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
+	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/mining"
@@ -19,7 +20,7 @@ import (
 // Patterns of S:domain-enums.ts UNIT_ID_RE, OPERATOR_ID_RE and the login PIN (M:tablet/tablet.schema.ts).
 var (
 	unitIDRe     = regexp.MustCompile(`^[A-Z0-9]{1,10}(?:[ -][A-Z0-9]{1,8}){1,3}$`)
-	operatorIDRe = regexp.MustCompile(`^(?:OPR-W?\d{4}|STF-\d{2})$`)
+	operatorIDRe = regexp.MustCompile(`^(?:OPR-[A-Z]?\d{4}|STF-\d{2})$`)
 	pinRe        = regexp.MustCompile(`^\d{4,6}$`)
 )
 
@@ -34,7 +35,7 @@ const (
 // Resolve with zod's texts, in key order; a value of the wrong type is still refused by Huma first.
 type TabletLoginBody struct {
 	UnitID     *string `json:"unitId,omitempty" doc:"Required. Unit code, for example DT-101 (UNIT_ID_RE)."`
-	OperatorID *string `json:"operatorId,omitempty" doc:"Required. Operator id, for example OPR-1001 (^(?:OPR-W?\\d{4}|STF-\\d{2})$)."`
+	OperatorID *string `json:"operatorId,omitempty" doc:"Required. Operator id, for example OPR-1001 (^(?:OPR-[A-Z]?\\d{4}|STF-\\d{2})$)."`
 	Pin        *string `json:"pin,omitempty" doc:"Required. 4 to 6 digits."`
 }
 
@@ -80,14 +81,12 @@ func (in *RosterPhotoInput) Resolve(ctx huma.Context) []error {
 // message, a check after .trim(), a record key. Huma's issues come first, then the first Resolve issue in key order, so
 // a body with several bad fields can name another field than zod did (normal clients never send one).
 // shortcut: a wrong JSON type on honest (custom zod error) gets zod's default text, not the custom one; upgrade like hm
-// (an `any` field checked in Resolve) if a client ever sends one.
+// (a raw field checked in Resolve) if a client ever sends one.
 
 var p2hKeyRe = regexp.MustCompile(`^[a-z0-9_]{1,16}$`)
 
 // Zod texts of the work flow bodies (Indonesian; en.go has zod's English for the default ones).
 const (
-	msgHMStart     = "Isi horse meter awal dulu"
-	msgHMEnd       = "Isi horse meter akhir dulu"
 	msgHonest      = `Centang "Saya menjawab dengan jujur" dulu`
 	msgStatusRef   = "Status ini tidak bisa dipilih dari tablet"
 	msgInvalidKey  = "Kunci tidak valid di record"
@@ -121,38 +120,33 @@ func trimMax(v *string, path string, n int) []error {
 // maxHM is `.max(999_999.9)` of the HM fields.
 const maxHM = 999_999.9
 
-// hmValue is `z.number({ error: msg }).nonnegative().max(999_999.9)` on the decoded JSON value v (nil when absent or
-// null). Every issue shows msg in Indonesian. msg has no en.ts entry, so in English the old zodMessage showed zod's
-// own text of the issue (type, too small, too big): that is the Huma detail httpx renders.
-func hmValue(ctx huma.Context, v any, msg string) (*float64, []error) {
+// hmValue is `z.number().nonnegative().max(999_999.9)` on a decoded JSON value that was sent.
+func hmValue(v any) (*float64, *zodx.Issue) {
 	n, isNum := v.(float64)
-	var d *huma.ErrorDetail
+	var is zodx.Issue
 	switch {
 	case !isNum:
-		d = &huma.ErrorDetail{Message: "expected number", Value: v}
+		is = zodx.InvalidType(zodx.TypeNumber, zodx.JSType(v))
 	case n < 0:
-		d = &huma.ErrorDetail{Message: "expected number >= 0"}
+		is = zodx.NumBound(zodx.TypeNumber, ">=", "0")
 	case n > maxHM:
-		d = &huma.ErrorDetail{Message: "expected number <= " + strconv.FormatFloat(maxHM, 'f', -1, 64)}
+		is = zodx.NumBound(zodx.TypeNumber, "<=", strconv.FormatFloat(maxHM, 'f', -1, 64))
 	default:
 		return &n, nil
 	}
-	if i18n.LocaleFrom(ctx.Context()) == i18n.LocaleEN {
-		d.Location = "body.hm"
-		return nil, []error{d}
-	}
-	return nil, zodx.BodyIssue(ctx, "hm", msg)
+	return nil, &is
 }
 
 // P2HBody is p2hSchema: items (all form items, true = safe), reasons per X item, the HM start, a note. items and hm
-// are taken as any JSON value and checked in Resolve, so their issues have zod's words (record; the custom HM text).
+// are taken as they come and checked in Resolve: zod's words for a record, and a null hm is refused where a missing one
+// is allowed.
 type P2HBody struct {
 	RawItems any               `json:"items,omitempty" doc:"Required. Object: every item of the unit's P2H form, true = safe, false = X. Keys ^[a-z0-9_]{1,16}$."`
 	Reasons  map[string]string `json:"reasons,omitempty" doc:"Reason per X item (trimmed, at most 200 characters), required for every X item."`
-	RawHM    any               `json:"hm,omitempty" doc:"Required. Number 0 to 999999.9: HM start read from the unit's HM meter (hours)."`
+	RawHM    json.RawMessage   `json:"hm,omitempty" doc:"Optional number 0 to 999999.9 (not null): HM start typed by the operator (hours). Left out: the system HM, the lastHm of the state."`
 	Note     *string           `json:"note,omitempty" doc:"Optional note, trimmed, at most 300 characters."`
 	Items    map[string]bool   `json:"-"` // RawItems after Resolve
-	HM       *float64          `json:"-"` // RawHM after Resolve
+	HM       *float64          `json:"-"` // RawHM after Resolve, nil when not sent
 }
 
 // Resolve reports the zod issues of p2hSchema in key order; record keys in sorted order (zod: JSON key order).
@@ -190,11 +184,15 @@ func (b *P2HBody) Resolve(ctx huma.Context) []error {
 		}
 		b.Reasons[k] = v
 	}
-	hm, errs := hmValue(ctx, b.RawHM, msgHMStart)
-	if errs != nil {
-		return errs
+	if len(b.RawHM) > 0 {
+		var v any
+		_ = json.Unmarshal(b.RawHM, &v) // part of a body that was already decoded
+		hm, is := hmValue(v)
+		if is != nil {
+			return is.At(ctx.Context(), zodx.Body, "hm")
+		}
+		b.HM = hm
 	}
-	b.HM = hm
 	return trimMax(b.Note, "note", maxP2HNoteLen)
 }
 
@@ -231,19 +229,48 @@ func (b *FitCheckBody) Resolve(ctx huma.Context) []error {
 	return nil
 }
 
-// ShiftEndBody is shiftEndSchema: the HM end and the confirmation of a large HM gap. hm is any JSON value, checked in
-// Resolve (see hmValue).
+// ShiftEndBody is shiftEndSchema: the HM end and the confirmation of a large HM gap, both optional.
 type ShiftEndBody struct {
-	RawHM           any      `json:"hm,omitempty" doc:"Required. Number 0 to 999999.9: HM end read from the unit's HM meter (hours)."`
-	ConfirmLargeGap *bool    `json:"confirmLargeGap,omitempty" doc:"The operator saw the large HM gap warning and still closes the session (default false)."`
-	HM              *float64 `json:"-"` // RawHM after Resolve
+	HM              *float64 `json:"hm,omitempty" minimum:"0" maximum:"999999.9" doc:"HM end typed by the operator (hours), not null. Left out: the system HM, the hmEnd of the shift summary."`
+	ConfirmLargeGap bool     `json:"confirmLargeGap,omitempty" doc:"The operator saw the large HM gap warning and still closes the session (default false)."`
 }
 
-// Resolve reports any HM end issue like the old schema.
-func (b *ShiftEndBody) Resolve(ctx huma.Context) []error {
-	hm, errs := hmValue(ctx, b.RawHM, msgHMEnd)
-	b.HM = hm
-	return errs
+// ShiftEndInput is POST /api/tablet/shift-end. The body is read raw: it may be empty (tablets of 15 Dec send none), and
+// zod told null from missing.
+type ShiftEndInput struct {
+	RawBody []byte
+	in      ShiftEndBody
+}
+
+// Resolve is parseJsonOrEmpty(req, shiftEndSchema): an empty or blank body is `{}`.
+func (r *ShiftEndInput) Resolve(ctx huma.Context) []error {
+	c := ctx.Context()
+	if jsstr.Trim(string(r.RawBody)) == "" {
+		return nil
+	}
+	var v any
+	if json.Unmarshal(r.RawBody, &v) != nil {
+		return []error{apperr.BadRequest(i18n.Tr(c, "Body permintaan bukan JSON yang valid."))}
+	}
+	o, isObject := v.(map[string]any)
+	if !isObject {
+		return zodx.InvalidType(zodx.TypeObject, zodx.JSType(v)).At(c, zodx.Body, "")
+	}
+	if raw, sent := o["hm"]; sent {
+		hm, is := hmValue(raw)
+		if is != nil {
+			return is.At(c, zodx.Body, "hm")
+		}
+		r.in.HM = hm
+	}
+	if raw, sent := o["confirmLargeGap"]; sent {
+		confirm, isBool := raw.(bool)
+		if !isBool {
+			return zodx.InvalidType("boolean", zodx.JSType(raw)).At(c, zodx.Body, "confirmLargeGap")
+		}
+		r.in.ConfirmLargeGap = confirm
+	}
+	return nil
 }
 
 // StatusBody is statusSchema.

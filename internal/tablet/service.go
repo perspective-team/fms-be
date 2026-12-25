@@ -90,6 +90,14 @@ type UnitLive struct {
 	Lat *float64        `json:"lat"`
 }
 
+// hm is `u?.hm ?? null`.
+func (u *UnitLive) hm() *float64 {
+	if u == nil {
+		return nil
+	}
+	return u.HM
+}
+
 // Live is the old live(unitId): nil when the worker has not written the key.
 func (s *Service) Live(ctx context.Context, unitID string) (*UnitLive, error) {
 	ctx, cancel := context.WithTimeout(ctx, redisTimeout)
@@ -129,7 +137,7 @@ type CloseInput struct {
 	At       time.Time
 	Reason   string
 	HM       *float64
-	HMSource *string // "operator" or nil
+	HMSource *string // "operator", "system" or nil
 }
 
 // CloseWithSummary closes one session with its summary; the work window uses the tablet's last activity from Redis
@@ -176,6 +184,7 @@ type Roster struct {
 	Crew      shift.Crew
 	Operators []RosterRow
 	Others    []ElsewhereRow
+	TimeZone  string // zone of the site (IANA): the login screen has no session yet but shows the time
 }
 
 // RosterFor is the login list of a unit: the crew of the current shift, both crews 60 minutes before the next shift
@@ -203,7 +212,7 @@ func (s *Service) RosterFor(ctx context.Context, cal shift.Calendar, unitID stri
 	if err != nil {
 		return Roster{}, err
 	}
-	return Roster{ShiftName: sh.Name, Crew: crew, Operators: operators, Others: others}, nil
+	return Roster{ShiftName: sh.Name, Crew: crew, Operators: operators, Others: others, TimeZone: cal.Loc.String()}, nil
 }
 
 // RosterPhoto is the photo of the login list (no session yet): only an operator on this unit's list, so a tablet

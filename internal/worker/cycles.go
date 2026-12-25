@@ -14,6 +14,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/jsmath"
 	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/opsession"
 	"github.com/perspective-team/fms-be/internal/platform/pgnum"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sitectx"
@@ -27,16 +28,19 @@ const (
 	payloadScale   = 100 // payload is stored with 2 decimals
 )
 
-// CycleEvent is the `cycle` UI event data (W:processor.ts:691 literal order).
+// CycleEvent is the `cycle` UI event data (W:processor.ts:726 literal order). Rit counts the trips of the unit,
+// OperatorRit those of the operator in the shift of the cycle (null without an operator or for a suspect cycle).
 type CycleEvent struct {
-	ID       *int64      `json:"id"`
-	UnitID   string      `json:"unitId"`
-	FleetID  *string     `json:"fleetId"`
-	Material string      `json:"material"`
-	Payload  jsjson.Num  `json:"payload"`
-	Status   string      `json:"status"`
-	TS       jsjson.Time `json:"ts"`
-	Rit      int         `json:"rit"`
+	ID          *int64      `json:"id"`
+	UnitID      string      `json:"unitId"`
+	FleetID     *string     `json:"fleetId"`
+	Material    string      `json:"material"`
+	Payload     jsjson.Num  `json:"payload"`
+	Status      string      `json:"status"`
+	TS          jsjson.Time `json:"ts"`
+	Rit         int         `json:"rit"`
+	OperatorID  *string     `json:"operatorId"`
+	OperatorRit *int32      `json:"operatorRit"`
 }
 
 // jsDate is `new Date(x)` of a fractional ms value: truncated toward zero.
@@ -167,9 +171,19 @@ func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
 		if err := p.closeUrgent(ctx, db, valid, c.DumpGeofenceID, ts); err != nil {
 			return err
 		}
+		// counted in the database after the insert, so it survives a worker restart and a replay (tablet)
+		var operatorRit *int32
+		if valid && truthy(arg.OperatorID) {
+			n, err := opsession.OperatorShiftRitase(ctx, db, *arg.OperatorID, s.ShiftDate, s.Code)
+			if err != nil {
+				return err
+			}
+			operatorRit = &n
+		}
 		p.publishAfterCommit(ctx, realtime.Event{Type: "cycle", Data: CycleEvent{
 			ID: &id, UnitID: u.ID, FleetID: fleetID, Material: material, Payload: jsjson.Num(payload), Status: c.Status,
 			TS: jsjson.TimeMs(ts), Rit: u.Rit, // rit as it is when the job runs, like the old closure
+			OperatorID: arg.OperatorID, OperatorRit: operatorRit,
 		}}, u.ID)
 		return nil
 	})

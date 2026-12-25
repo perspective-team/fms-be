@@ -478,13 +478,13 @@ func (q *Queries) TabletSaveFitCheck(ctx context.Context, arg TabletSaveFitCheck
 }
 
 const tabletSaveP2h = `-- name: TabletSaveP2h :many
-UPDATE operator_session SET p2h = $1::jsonb, hm_login = $2::numeric
+UPDATE operator_session SET p2h = $1::jsonb, hm_login = coalesce($2::numeric, hm_login)
 WHERE id = $3 AND p2h IS NULL RETURNING id
 `
 
 type TabletSaveP2hParams struct {
 	P2h json.RawMessage
-	Hm  float64
+	Hm  *float64
 	ID  int64
 }
 

@@ -210,6 +210,19 @@ export async function build(ctx: Ctx): Promise<void> {
       hm('gen', start + 1.05, start, ws);
     }
 
+  // null in the input stands for null, undefined and NaN: JSON has no other way to write them, and all are skipped
+  const sys = (label: string, ...values: (number | null)[]) =>
+    c('systemHm', `${label} ${JSON.stringify(values)}`, { values }, () => s.systemHm(...values));
+  sys(T, 15780.2, 15781.46, null);
+  sys(T, 15790, 15781.4);
+  sys(T, null, null, -1, null, 12.3);
+  sys(T);
+  sys(T, null, null);
+  sys('gen', -0.1);
+  sys('gen', 0);
+  sys('gen', 0.04, 0.05);
+  for (const v of [1.05, 1.15, 104.45, 104.46, 999_999.94, 999_999.95]) sys('gen', v, v - 0.1);
+
   const timedOut = (label: string, shiftEnd: string, simNow: string, lastSeenMs: number | null, wallNowMs: number) =>
     c('sessionTimedOut', `${label} ${shiftEnd} ${simNow} ${lastSeenMs} ${wallNowMs}`, { shiftEnd, simNow, lastSeenMs, wallNowMs }, () =>
       s.sessionTimedOut({ shiftEnd: new Date(shiftEnd), simNow: new Date(simNow), lastSeenMs, wallNowMs }));

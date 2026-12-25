@@ -54,12 +54,14 @@ type State struct {
 	Now, EndsAt time.Time
 	Shift       shift.Info
 	Theme       string
+	TimeZone    string       // zone of the site (IANA)
 	Session     *SessionInfo // nil when the row is gone
 	UnitKind    string
 	Context     TabletContext
 	// HaulSteps and RetSteps are the guidance of the fleet routes (only with a fleet).
 	HaulSteps, RetSteps []geo.RouteStep
 	Live                *UnitLive
+	Ritase              int32 // valid cycles of the operator in the shift of the session
 	DelayCodes          []DelayCode
 	QuickMessages       []master.QuickMessage
 	Categories          []master.Category
@@ -85,7 +87,7 @@ func (s *Service) State(ctx context.Context, cal shift.Calendar, profile string,
 		return nil, fmt.Errorf("tablet: state: %w", err)
 	}
 	now := siteclock.Now(ctx, s.rdb)
-	st := &State{Now: now, Shift: cal.At(now), Theme: defaultTheme, ChatBlockOverKmh: cfg.Rules.Chat.BlockFreeTextOverKmh}
+	st := &State{Now: now, Shift: cal.At(now), Theme: defaultTheme, TimeZone: cal.Loc.String(), ChatBlockOverKmh: cfg.Rules.Chat.BlockFreeTextOverKmh}
 	if i := slices.IndexFunc(cfg.Shifts, func(c siteconfig.Shift) bool { return c.Code == string(st.Shift.Code) }); i >= 0 &&
 		cfg.Shifts[i].TabletTheme != nil {
 		st.Theme = *cfg.Shifts[i].TabletTheme
@@ -152,15 +154,22 @@ func (s stateReads) firstReads(ctx context.Context, st *State, t auth.TabletSess
 	return openBd, nil
 }
 
-// derived is the session's shift end, the route guidance and the merged broadcasts.
+// derived is the operator's ritase, the session's shift end, the route guidance and the merged broadcasts.
 func (s stateReads) derived(ctx context.Context, st *State, cal shift.Calendar, t auth.TabletSession) error {
+	// the shift of the session: after an early login it is the next one, the shift the operator works
+	date, code := st.Shift.ShiftDate, st.Shift.Code
 	st.EndsAt = st.Shift.End
 	if st.Session != nil {
-		sh, err := cal.ByDate(string(st.Session.ShiftDate), shift.Code(st.Session.ShiftCode))
+		date, code = string(st.Session.ShiftDate), shift.Code(st.Session.ShiftCode)
+		sh, err := cal.ByDate(date, code)
 		if err != nil {
 			return fmt.Errorf("tablet: state: shift of session %d: %w", t.SessionID, err)
 		}
 		st.EndsAt = sh.End
+	}
+	var err error
+	if st.Ritase, err = opsession.OperatorShiftRitase(ctx, s.pool, t.OperatorID, date, code); err != nil {
+		return err
 	}
 	if f := st.Context.Fleet; f != nil {
 		st.HaulSteps = s.stepsFor(ctx, f.HaulEdges, f.HaulFrom)

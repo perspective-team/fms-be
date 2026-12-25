@@ -139,9 +139,9 @@ func sessionActive(ctx context.Context, db DBTX, id int64) (bool, error) {
 	return r != nil, wrap("session active", err)
 }
 
-// saveP2h stores the P2H (p2h is its JSON) and the HM start; false when the session already has one (resend,
-// double tap): only one request wins.
-func saveP2h(ctx context.Context, db DBTX, id int64, p2h []byte, hm float64) (bool, error) {
+// saveP2h stores the P2H (p2h is its JSON) and the HM start (nil keeps the stored one); false when the session already
+// has a P2H (resend, double tap): only one request wins.
+func saveP2h(ctx context.Context, db DBTX, id int64, p2h []byte, hm *float64) (bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
 	ids, err := dbgen.New(db).TabletSaveP2h(ctx, dbgen.TabletSaveP2hParams{P2h: p2h, Hm: hm, ID: id})

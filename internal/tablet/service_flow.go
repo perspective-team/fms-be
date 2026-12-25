@@ -4,6 +4,7 @@ package tablet
 // Mulai kerja, breakdown, messages and the order accept. Every function keeps the order of the old checks and publishes.
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -52,8 +53,9 @@ const (
 	secondsPerHour = 3600
 	// otherNoteMin is `(note ?? '').length < 3` of reportBreakdown (UTF-16 units).
 	otherNoteMin = 3
-	// hmSourceOperator is the HM end source of Shift end.
+	// HM sources: typed by the operator, or the system HM (also when the operator left it as it was filled in).
 	hmSourceOperator = "operator"
+	hmSourceSystem   = "system"
 	// Alert and UI event names of the flow.
 	alertFitToWork  = "fit_to_work"
 	alertWarning    = "warning"
@@ -91,7 +93,7 @@ func (s *Service) publishStatus(ctx context.Context, t auth.TabletSession, at ti
 type P2HInput struct {
 	Items   map[string]bool
 	Reasons map[string]string
-	HM      float64
+	HM      *float64 // HM start typed by the operator; nil: the system HM
 	Note    *string
 }
 
@@ -147,7 +149,8 @@ type p2hRecord struct {
 	Items      map[string]bool       `json:"items"`
 	Reasons    map[string]string     `json:"reasons"`
 	Findings   map[string]p2hFinding `json:"findings"`
-	HM         jsjson.Num            `json:"hm"`
+	HM         *jsjson.Num           `json:"hm"`
+	HMSource   *string               `json:"hmSource"`
 	Note       *string               `json:"note"`
 	At         jsjson.Time           `json:"at"`
 	Failed     []string              `json:"failed"`
@@ -155,8 +158,8 @@ type p2hRecord struct {
 }
 
 // P2H stores the P2H of the session once (tablet.service.ts:436): X items need a reason; a resend (lost LTE response,
-// double tap) gets the stored answer without side effects; the answers must match the unit's form; the HM start may
-// not be below the unit's last HM. Passed: Standby S06 unless breakdown. An X item with a stop code: the unit goes to
+// double tap) gets the stored answer without side effects; the answers must match the unit's form; a typed HM start may
+// not be below the unit's last HM, without one the HM start is the system HM. Passed: Standby S06 unless breakdown. An X item with a stop code: the unit goes to
 // breakdown (B09) like the Lapor breakdown button, an open breakdown is reused with the P2H detail appended.
 func (s *Service) P2H(ctx context.Context, t auth.TabletSession, in P2HInput) (P2HResult, error) {
 	crossed, noReason := crossedItems(in)
@@ -181,24 +184,34 @@ func (s *Service) P2H(ctx context.Context, t auth.TabletSession, in P2HInput) (P
 			"Isian P2H tidak cocok dengan formulir unit ini. Muat ulang tablet lalu isi lagi."))
 	}
 	failed, warnings := mining.P2HFindings(tpl.decisionItems(), in.Items, tpl.codes)
-	if info.PrevHm != nil && in.HM < *info.PrevHm {
-		return P2HResult{}, apperr.BadRequest(i18n.Tr(ctx,
-			"HM awal {0} lebih kecil dari HM terakhir unit ini ({1}). Cek lagi angka di HM meter.",
-			format.HmInput(in.HM), format.HmInput(*info.PrevHm)))
-	}
-	raw, err := json.Marshal(tpl.record(in, crossed, failed, warnings, siteclock.Now(ctx, s.rdb)))
+	u, err := s.Live(ctx, t.UnitID)
 	if err != nil {
 		return P2HResult{}, err
 	}
-	saved, err := saveP2h(ctx, s.pool, t.SessionID, raw, in.HM)
+	system := shift.SystemHM(info.PrevHm, u.hm())
+	if in.HM != nil && info.PrevHm != nil && *in.HM < *info.PrevHm {
+		return P2HResult{}, apperr.BadRequest(i18n.Tr(ctx,
+			"HM awal {0} lebih kecil dari HM terakhir unit ini ({1}). Cek lagi angka di HM meter.",
+			format.HmInput(*in.HM), format.HmInput(*info.PrevHm)))
+	}
+	rec := tpl.record(in, crossed, failed, warnings, siteclock.Now(ctx, s.rdb))
+	hm := cmp.Or(in.HM, system)
+	rec.HM, rec.HMSource = numPtr(hm), hmSourceOf(in.HM, system)
+	raw, err := json.Marshal(rec)
+	if err != nil {
+		return P2HResult{}, err
+	}
+	saved, err := saveP2h(ctx, s.pool, t.SessionID, raw, hm)
 	if err != nil {
 		return P2HResult{}, err
 	}
 	if !saved { // another request of the same session won first: its side effects ran there
 		return s.p2hReplay(ctx, t)
 	}
-	if err := s.fillPreviousHmEnd(ctx, t, in.HM); err != nil {
-		return P2HResult{}, err
+	if hm != nil {
+		if err := s.fillPreviousHmEnd(ctx, t, *hm); err != nil {
+			return P2HResult{}, err
+		}
 	}
 	if len(failed) == 0 {
 		return P2HResult{OK: true, Failed: failed, Warnings: warnings}, s.p2hReady(ctx, t)
@@ -210,6 +223,19 @@ func (s *Service) P2H(ctx context.Context, t auth.TabletSession, in P2HInput) (P
 		return P2HResult{}, err
 	}
 	return P2HResult{OK: false, Failed: failed, Warnings: warnings, BreakdownID: &id}, nil
+}
+
+// hmSourceOf is where a stored HM comes from: a typed HM that differs from the system HM is the operator's, the same
+// number means the operator left the filled-in value; no HM at all has no source.
+func hmSourceOf(typed, system *float64) *string {
+	src := hmSourceSystem
+	switch {
+	case typed != nil && (system == nil || *typed != *system):
+		src = hmSourceOperator
+	case typed == nil && system == nil:
+		return nil
+	}
+	return &src
 }
 
 // crossedItems is the keys answered X and how many of them have no reason. The old order was the JSON key order; only
@@ -274,7 +300,7 @@ func (tpl p2hTemplate) label(k string) string {
 // the template changes.
 func (tpl p2hTemplate) record(in P2HInput, crossed, failed, warnings []string, at time.Time) p2hRecord {
 	rec := p2hRecord{
-		Items: in.Items, Reasons: map[string]string{}, Findings: map[string]p2hFinding{}, HM: jsjson.Num(in.HM),
+		Items: in.Items, Reasons: map[string]string{}, Findings: map[string]p2hFinding{},
 		Note: in.Note, At: jsjson.Time(at), Failed: failed, Warnings: warnings,
 	}
 	if tpl.row != nil {
@@ -422,6 +448,7 @@ type ShiftSummary struct {
 	HmStart   *float64
 	PrevHm    *float64
 	LiveHm    *float64
+	HmEnd     *float64 // the HM Shift end stores when the operator types none
 	Materials []material.MaterialDTO
 }
 
@@ -456,53 +483,38 @@ func (s *Service) ShiftSummary(ctx context.Context, cal shift.Calendar, t auth.T
 	}
 	out := ShiftSummary{
 		Summary: sum, LoginAt: row.LoginAt, EndsAt: sh.End, Shift: sh, HmStart: row.HmLogin, PrevHm: info.PrevHm,
-		Materials: materials,
-	}
-	if u != nil {
-		out.LiveHm = u.HM
+		LiveHm: u.hm(), HmEnd: shift.SystemHM(info.PrevHm, u.hm(), row.HmLogin), Materials: materials,
 	}
 	return out, nil
 }
 
-// ShiftEnd checks the HM end (the session stays open when refused), closes the session with its summary, holds the
-// unit (Standby S07 unless breakdown), tells the control room and revokes the token; the caller deletes the cookie.
-// A session already closed (double tap) is the 401.
-func (s *Service) ShiftEnd(ctx context.Context, t auth.TabletSession, hm float64, confirmLargeGap bool) (opsession.Summary, error) {
+// ShiftEnd closes the session with its summary, holds the unit (Standby S07 unless breakdown), tells the control room
+// and revokes the token; the caller deletes the cookie. The HM end is the one the operator typed (checked; the session
+// stays open when refused), without one the system HM. A unit without any HM still closes, the HM start of the next
+// operator fills the HM end. A session already closed (double tap) is the 401.
+func (s *Service) ShiftEnd(ctx context.Context, t auth.TabletSession, typed *float64, confirmLargeGap bool) (opsession.Summary, error) {
 	row, err := s.OpenSessionOf(ctx, t)
 	if err != nil {
 		return opsession.Summary{}, err
 	}
 	at := siteclock.Now(ctx, s.rdb)
-	// work time like the summary: login to the close time (shift_end uses the close time as it is)
-	end := shift.WorkWindowEnd(opsession.ReasonShiftEnd, at, nil)
-	workSeconds := max(0, jsmath.Round(float64(end.UnixMilli()-row.LoginAt.UnixMilli())/msPerSecond))
-	// lower bound: this session's HM start, else the unit's last HM of another session; the gap check needs HM start
-	start := row.HmLogin
-	if start == nil {
-		info, err := p2hInfo(ctx, s.pool, t.SessionID, t.UnitID)
-		if err != nil {
+	info, err := p2hInfo(ctx, s.pool, t.SessionID, t.UnitID)
+	if err != nil {
+		return opsession.Summary{}, err
+	}
+	u, err := s.Live(ctx, t.UnitID)
+	if err != nil {
+		return opsession.Summary{}, err
+	}
+	system := shift.SystemHM(info.PrevHm, u.hm(), row.HmLogin)
+	if typed != nil {
+		if err := checkTypedHMEnd(ctx, row, info.PrevHm, at, *typed, confirmLargeGap); err != nil {
 			return opsession.Summary{}, err
 		}
-		start = info.PrevHm
 	}
-	check := shift.CheckHMEnd(hm, start, workSeconds)
-	if !check.OK {
-		msg := "HM akhir {0} lebih kecil dari HM terakhir unit ({1}). Cek lagi angka di HM meter."
-		if row.HmLogin != nil {
-			msg = "HM akhir {0} lebih kecil dari HM awal ({1}). Cek lagi angka di HM meter."
-		}
-		return opsession.Summary{}, apperr.New(apperr.CodeHMBelowStart,
-			i18n.Tr(ctx, msg, format.HmInput(hm), format.HmInput(check.Min)), nil)
-	}
-	if row.HmLogin != nil && check.LargeGap && !confirmLargeGap {
-		loc := i18n.LocaleFrom(ctx)
-		return opsession.Summary{}, apperr.New(apperr.CodeHMLargeGap, i18n.Tr(ctx,
-			"Selisih HM {0} jam, padahal kerja {1} jam. Cek lagi HM meter, lalu konfirmasi.",
-			format.Number(loc, check.GapHours, 1), format.Number(loc, workSeconds/secondsPerHour, 1)), nil)
-	}
-	src := hmSourceOperator
 	closed, sum, err := s.CloseWithSummary(ctx, s.pool, CloseInput{
-		Session: row, At: at, Reason: opsession.ReasonShiftEnd, HM: &hm, HMSource: &src,
+		Session: row, At: at, Reason: opsession.ReasonShiftEnd, HM: cmp.Or(typed, system),
+		HMSource: hmSourceOf(typed, system),
 	})
 	if err != nil {
 		return opsession.Summary{}, err
@@ -522,6 +534,29 @@ func (s *Service) ShiftEnd(ctx context.Context, t auth.TabletSession, hm float64
 		slog.ErrorContext(ctx, "tablet shift end: revoke session failed", "unit_id", t.UnitID, "session_id", t.SessionID, "err", err)
 	}
 	return sum, nil
+}
+
+// checkTypedHMEnd refuses a typed HM end below the lower bound, and a gap far above the work time until it is confirmed.
+func checkTypedHMEnd(ctx context.Context, row opsession.OpenSession, prevHM *float64, at time.Time, hm float64, confirmLargeGap bool) error {
+	// work time like the summary: login to the close time (shift_end uses the close time as it is)
+	end := shift.WorkWindowEnd(opsession.ReasonShiftEnd, at, nil)
+	workSeconds := max(0, jsmath.Round(float64(end.UnixMilli()-row.LoginAt.UnixMilli())/msPerSecond))
+	// lower bound: this session's HM start, else the unit's last HM of another session; the gap check needs HM start
+	check := shift.CheckHMEnd(hm, cmp.Or(row.HmLogin, prevHM), workSeconds)
+	if !check.OK {
+		msg := "HM akhir {0} lebih kecil dari HM terakhir unit ({1}). Cek lagi angka di HM meter."
+		if row.HmLogin != nil {
+			msg = "HM akhir {0} lebih kecil dari HM awal ({1}). Cek lagi angka di HM meter."
+		}
+		return apperr.New(apperr.CodeHMBelowStart, i18n.Tr(ctx, msg, format.HmInput(hm), format.HmInput(check.Min)), nil)
+	}
+	if row.HmLogin != nil && check.LargeGap && !confirmLargeGap {
+		loc := i18n.LocaleFrom(ctx)
+		return apperr.New(apperr.CodeHMLargeGap, i18n.Tr(ctx,
+			"Selisih HM {0} jam, padahal kerja {1} jam. Cek lagi HM meter, lalu konfirmasi.",
+			format.Number(loc, check.GapHours, 1), format.Number(loc, workSeconds/secondsPerHour, 1)), nil)
+	}
+	return nil
 }
 
 // publishShiftEnded tells the control room `{unitId, operatorName, at}` (the operator id when the name is unknown).

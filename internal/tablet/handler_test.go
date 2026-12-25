@@ -296,6 +296,18 @@ func TestQueryErrorsOverHTTP(t *testing.T) {
 	}
 }
 
+// OPERATOR_ID_RE takes one site letter after OPR- (OPR-W0001 WBN, OPR-M0001 MBMA).
+func TestOperatorIDPattern(t *testing.T) {
+	for id, want := range map[string]bool{
+		"OPR-1001": true, "OPR-W0001": true, "OPR-M0001": true, "STF-01": true,
+		"OPR-m0001": false, "OPR-MB0001": false, "OPR-001": false, "STF-1": false,
+	} {
+		if got := operatorIDRe.MatchString(id); got != want {
+			t.Errorf("%s = %v, want %v", id, got, want)
+		}
+	}
+}
+
 func TestUnitsAndRosterShape(t *testing.T) {
 	e := newEnv(t, noon)
 	exec(t, e.pool,
@@ -314,7 +326,7 @@ func TestUnitsAndRosterShape(t *testing.T) {
 			`{"id":"OPR-1001","name":"Budi","employeeNo":"K-1001","photoUpdatedAt":"2026-12-01T00:00:00.500Z","isRoster":true},`+
 			`{"id":"OPR-1003","name":"Adi","employeeNo":null,"photoUpdatedAt":null,"isRoster":false}],"others":[`+
 			`{"id":"OPR-1007","name":"Cici","employeeNo":"K-1007","photoUpdatedAt":null,"unitId":"DT-105"},`+
-			`{"id":"OPR-1009","name":"Dedi","employeeNo":null,"photoUpdatedAt":null,"unitId":"DT-102"}]}}`)
+			`{"id":"OPR-1009","name":"Dedi","employeeNo":null,"photoUpdatedAt":null,"unitId":"DT-102"}],"timeZone":"Asia/Makassar","tzLabel":"WITA"}}`)
 }
 
 // The roster photo and the session photo answer the image with the headers of operator.WritePhoto.

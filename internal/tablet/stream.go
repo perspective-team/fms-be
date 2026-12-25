@@ -37,8 +37,8 @@ const (
 )
 
 // siteKinds are the site_changed kinds the tablet needs (route.ts:62): road (the map fetches /api/tablet/roads
-// again), timezone (the clock is drawn again), basemap and overlay (the map fetches /api/tablet/map again).
-var siteKinds = []string{"road", "timezone", realtime.SiteKindBasemap, realtime.SiteKindOverlay}
+// again), basemap and overlay (the map fetches /api/tablet/map again).
+var siteKinds = []string{"road", realtime.SiteKindBasemap, realtime.SiteKindOverlay}
 
 // StreamHandler serves GET /api/tablet/stream (A:app/api/tablet/stream/route.ts). Safe for concurrent use.
 type StreamHandler struct {
@@ -61,7 +61,7 @@ func RegisterStream(mux *http.ServeMux, h *StreamHandler) {
 
 // Stream checks the tablet session before the stream opens (an error is the JSON error), then sends the snapshot,
 // the clock, and the events of the unit: its own channel, positions (sse.NewTabletUnits), the clock and the road and
-// timezone changes.
+// map changes.
 func (h *StreamHandler) Stream(w http.ResponseWriter, r *http.Request) {
 	// old bug copied: toErrorResponse ran outside handle()/runWithLocale, so the 401 text is always Indonesian
 	ctx := i18n.WithLocale(r.Context(), i18n.LocaleID)
