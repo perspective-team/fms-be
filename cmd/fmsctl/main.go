@@ -26,8 +26,9 @@ import (
 )
 
 const (
-	usage          = "pemakaian: fmsctl migrate up|status, atau fmsctl seed [--profile bka|wbn] [--dir db/fixtures] [--now RFC3339] [--yes]"
+	usage          = "pemakaian: fmsctl migrate up|status, atau fmsctl seed [--profile bka|wbn|mbma] [--dir db/fixtures] [--now RFC3339] [--yes]"
 	databaseEnv    = "DATABASE_URL"
+	siteEnv        = "FMS_SITE"
 	developerEnv   = "DEVELOPER_PASSWORD"
 	redisEnv       = "REDIS_URL"
 	redisTimeout   = 10 * time.Second
@@ -59,7 +60,7 @@ func execute() int {
 	return 0
 }
 
-// run reads only DATABASE_URL (and DEVELOPER_PASSWORD and the optional REDIS_URL for seed), so it works without REDIS_URL and the other server settings.
+// run reads only DATABASE_URL (and DEVELOPER_PASSWORD and the optional FMS_SITE and REDIS_URL for seed), so it works without REDIS_URL and the other server settings.
 func run(ctx context.Context, args []string, getenv func(string) string, out io.Writer) error {
 	if len(args) > 0 && args[0] == "seed" {
 		return runSeed(ctx, args[1:], getenv, out)
@@ -131,6 +132,15 @@ func runSeed(ctx context.Context, args []string, getenv func(string) string, out
 	if err != nil {
 		return err
 	}
+	if site := strings.TrimSpace(getenv(siteEnv)); site != "" {
+		if err := seed.CheckSite(o.profile, site); err != nil {
+			return err
+		}
+		o.profile = site
+		if err := checkFixture(o.dir, site); err != nil {
+			return err
+		}
+	}
 	dbURL, err := databaseURL(getenv, "seed")
 	if err != nil {
 		return err
@@ -200,7 +210,7 @@ func clearRedis(ctx context.Context, url string, out io.Writer) {
 	_, _ = fmt.Fprintln(out, "State live di Redis dibersihkan. Restart `make dev` kalau sedang jalan.")
 }
 
-// storedProfile is like the old seed: no profile given = the one stored in the database, else bka.
+// storedProfile is like the old seed: no profile and no FMS_SITE given = the one stored in the database, else bka.
 func storedProfile(ctx context.Context, pool *pgxpool.Pool) (string, error) {
 	p, err := seed.Profile(ctx, pool)
 	if err != nil {
@@ -247,7 +257,7 @@ func checkSeedTarget(dbURL string, yes bool) error {
 
 func checkFixture(dir, profile string) error {
 	if !profileRe.MatchString(profile) {
-		return fmt.Errorf("profil %q tidak valid. Pakai huruf kecil, angka, atau strip (format ^[a-z0-9-]+$), contoh bka atau wbn", profile)
+		return fmt.Errorf("profil %q tidak valid. Pakai huruf kecil, angka, atau strip (format ^[a-z0-9-]+$), contoh bka, wbn, atau mbma", profile)
 	}
 	path := filepath.Join(dir, profile+".sql.gz")
 	if _, err := os.Stat(path); err != nil {

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms cb54d43@cb54d43a654074aa2e81b99a79a7c2f6668d5dcb",
+    "source": "perspective-fms 2258cc9e@2258cc9ed567e097fbd13bafdc8428336cb6a4f4",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -575,6 +575,859 @@
           "reason_code": null
         },
         "ADT 2007": {
+          "status": "operating",
+          "reason_code": null
+        }
+      }
+    },
+    {
+      "fn": "loadSiteConfig",
+      "name": "site mbma",
+      "in": {
+        "profile": "mbma"
+      },
+      "out": {
+        "site": {
+          "name": "Site MBMA (Hauling Saprolite)",
+          "timezone": "Asia/Makassar"
+        },
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        },
+        "targets": {
+          "per_shift": [
+            [
+              "SAP",
+              12191.4
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "fn": "initialStatus",
+      "name": "units mbma",
+      "in": {
+        "profile": "mbma"
+      },
+      "out": {
+        "DTS 481": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 482": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 483": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 496": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 497": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 499": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 500": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 501": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 502": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 503": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 506": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 507": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 515": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 516": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 517": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 518": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 519": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 521": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 522": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 523": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 525": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 526": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 527": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 529": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 530": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 531": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 532": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 535": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 536": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 537": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 538": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 541": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 542": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 543": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 546": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 547": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 548": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 549": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 550": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 551": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 552": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 553": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 555": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 556": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 558": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 559": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 560": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 561": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 562": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 563": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 566": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 569": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 570": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 571": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 573": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 577": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 578": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 579": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 580": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 581": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 582": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 583": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 585": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 586": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 587": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 588": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 589": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 590": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 591": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 592": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 595": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 596": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 598": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 599": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 600": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 601": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 602": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 605": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 606": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 608": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 609": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 610": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 611": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 612": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 613": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 616": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTS 617": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 618": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTS 619": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 645": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 646": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 647": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 648": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 649": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 651": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 652": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 656": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 659": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 660": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 661": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 662": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 663": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 665": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 666": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 668": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 669": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 670": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 671": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 672": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 673": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 676": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 677": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 678": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 679": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 680": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 681": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 682": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 683": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 685": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 686": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 687": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 688": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 689": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 690": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 691": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 692": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 693": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 695": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 696": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 697": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 698": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 699": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 700": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 701": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 702": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 703": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 705": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 706": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 707": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 708": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 709": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 710": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 711": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 712": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 713": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 715": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 716": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 717": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 718": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 719": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 720": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 721": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 722": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 723": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 725": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 726": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 727": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 728": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 729": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 731": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 732": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 733": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 735": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 736": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 737": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 738": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 739": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 740": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 741": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 743": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 745": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 746": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 748": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 749": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 750": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 751": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 752": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 753": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 755": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 756": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 757": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 758": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 759": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 760": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 761": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 762": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 763": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 765": {
+          "status": "standby",
+          "reason_code": "S06"
+        },
+        "DTSA 766": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 767": {
+          "status": "operating",
+          "reason_code": null
+        },
+        "DTSA 768": {
           "status": "operating",
           "reason_code": null
         }
@@ -6244,9 +7097,2840 @@
     },
     {
       "fn": "mergeRules",
+      "name": "mbma empty",
+      "in": {
+        "profile": "mbma",
+        "overrides": {}
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma test: tolerance 10",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": 10
+          }
+        }
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 10,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma test: tolerance 7",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": 7
+          }
+        }
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 7,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma test: idle 0 refused",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "idle": {
+            "min_minutes": 0
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma test: tolerance 5",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": 5
+          }
+        }
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 5,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma every key",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": 8,
+            "min_duration_s": 12
+          },
+          "idle": {
+            "min_minutes": 20
+          },
+          "fuel": {
+            "standard_deviation_pct": 22.5,
+            "refuel_reconciliation_pct": 7.25
+          },
+          "offline": {
+            "timeout_s": 120
+          }
+        }
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 8,
+            "min_duration_s": 12,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 20,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 22.5,
+            "refuel_reconciliation_pct": 7.25,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 120
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma empty sections",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {},
+          "idle": {},
+          "fuel": {},
+          "offline": {}
+        }
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma lower bounds",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": 0,
+            "min_duration_s": 1
+          },
+          "idle": {
+            "min_minutes": 1
+          },
+          "fuel": {
+            "standard_deviation_pct": 1,
+            "refuel_reconciliation_pct": 1
+          },
+          "offline": {
+            "timeout_s": 15
+          }
+        }
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 0,
+            "min_duration_s": 1,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 1,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 1,
+            "refuel_reconciliation_pct": 1,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 15
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma upper bounds",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": 15,
+            "min_duration_s": 60
+          },
+          "idle": {
+            "min_minutes": 60
+          },
+          "fuel": {
+            "standard_deviation_pct": 50,
+            "refuel_reconciliation_pct": 30
+          },
+          "offline": {
+            "timeout_s": 600
+          }
+        }
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 15,
+            "min_duration_s": 60,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 60,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 50,
+            "refuel_reconciliation_pct": 30,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 600
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma tolerance below",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": -1
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma tolerance above",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": 16
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma tolerance not integer",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": 2.5
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma tolerance integer as 5.0",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": 5
+          }
+        }
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 5,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma duration 0",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "min_duration_s": 0
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma duration 61",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "min_duration_s": 61
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma idle 61",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "idle": {
+            "min_minutes": 61
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma idle fraction",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "idle": {
+            "min_minutes": 1.5
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma fuel sd 0.5",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "fuel": {
+            "standard_deviation_pct": 0.5
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma fuel sd 50.5",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "fuel": {
+            "standard_deviation_pct": 50.5
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma refuel 30.5",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "fuel": {
+            "refuel_reconciliation_pct": 30.5
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma offline 14",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "offline": {
+            "timeout_s": 14
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma offline 601",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "offline": {
+            "timeout_s": 601
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma offline fraction",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "offline": {
+            "timeout_s": 30.5
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma one bad key spoils the rest",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": 9
+          },
+          "idle": {
+            "min_minutes": 99
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma string number",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": "5"
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma boolean",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "offline": {
+            "timeout_s": true
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma null leaf",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": null
+          }
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma null section",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": null
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma null whole",
+      "in": {
+        "profile": "mbma",
+        "overrides": null
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma array whole",
+      "in": {
+        "profile": "mbma",
+        "overrides": []
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma number whole",
+      "in": {
+        "profile": "mbma",
+        "overrides": 5
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma string whole",
+      "in": {
+        "profile": "mbma",
+        "overrides": "x"
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma array section",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "idle": []
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma string section",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "fuel": "x"
+        }
+      },
+      "out": {
+        "valid": false,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma unknown top key",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": 4
+          },
+          "extra": 1
+        }
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 4,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma unknown inner key",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "overspeed": {
+            "tolerance_kmh": 4,
+            "severity": {
+              "minor_max_over_kmh": 1
+            }
+          }
+        }
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 4,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma unknown section only",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "queue": {
+            "radius_m": 1
+          },
+          "ritase": {
+            "max_cycle_min": 1
+          }
+        }
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 5,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
+      "name": "mbma garbage in unknown key",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "extra": null,
+          "idle": {
+            "min_minutes": 3
+          }
+        }
+      },
+      "out": {
+        "valid": true,
+        "rules": {
+          "traffic": {
+            "keep": "left",
+            "lane_offset_m": 6
+          },
+          "overspeed": {
+            "tolerance_kmh": 3,
+            "min_duration_s": 5,
+            "severity": {
+              "minor_max_over_kmh": 10,
+              "major_max_over_kmh": 20
+            },
+            "notify_roles": [
+              "safety",
+              "dispatcher"
+            ],
+            "tablet_warning_at_kmh_over": 0
+          },
+          "idle": {
+            "min_minutes": 3,
+            "max_speed_kmh": 1,
+            "excluded_geofence_types": [
+              "loading",
+              "dumping",
+              "destination",
+              "facility"
+            ]
+          },
+          "queue": {
+            "radius_m": 160,
+            "max_speed_kmh": 3
+          },
+          "ritase": {
+            "min_load_dwell_s": 60,
+            "min_dump_dwell_s": 25,
+            "max_cycle_min": 600,
+            "suspect_if": [
+              "load_without_dump",
+              "dump_without_load",
+              "dwell_too_short"
+            ]
+          },
+          "fuel": {
+            "standard_deviation_pct": 15,
+            "refuel_reconciliation_pct": 5,
+            "tamper_return_ratio": 0.98,
+            "flow_sample_s": 10
+          },
+          "offline": {
+            "timeout_s": 60
+          },
+          "chat": {
+            "block_free_text_over_kmh": 5
+          },
+          "geofence_restricted_alert_roles": [
+            "safety",
+            "dispatcher"
+          ]
+        }
+      }
+    },
+    {
+      "fn": "mergeRules",
       "name": "gen 0",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "severity": "x"
@@ -6291,7 +9975,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -6321,7 +10005,7 @@
       "fn": "mergeRules",
       "name": "gen 1",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "idle": {
             "min_minutes": -18
@@ -6368,7 +10052,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -6475,7 +10159,7 @@
       "fn": "mergeRules",
       "name": "gen 3",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {},
           "offline": {
@@ -6520,7 +10204,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -6550,7 +10234,7 @@
       "fn": "mergeRules",
       "name": "gen 4",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 14,
@@ -6603,7 +10287,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -6633,7 +10317,7 @@
       "fn": "mergeRules",
       "name": "gen 5",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 2
@@ -6711,7 +10395,7 @@
       "fn": "mergeRules",
       "name": "gen 6",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {}
       },
       "out": {
@@ -6781,7 +10465,7 @@
       "fn": "mergeRules",
       "name": "gen 7",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {}
         }
@@ -6823,7 +10507,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -6853,7 +10537,7 @@
       "fn": "mergeRules",
       "name": "gen 8",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "offline": {
             "timeout_s": -4
@@ -6897,7 +10581,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -7243,7 +10927,7 @@
       "fn": "mergeRules",
       "name": "gen 13",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 4,
@@ -7293,7 +10977,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -7566,7 +11250,7 @@
       "fn": "mergeRules",
       "name": "gen 17",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "idle": {},
           "fuel": {
@@ -7611,7 +11295,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -7717,7 +11401,7 @@
       "fn": "mergeRules",
       "name": "gen 19",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 5,
@@ -7795,7 +11479,7 @@
       "fn": "mergeRules",
       "name": "gen 20",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "idle": {
             "min_minutes": "35"
@@ -7846,7 +11530,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -7876,7 +11560,7 @@
       "fn": "mergeRules",
       "name": "gen 21",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "idle": {
             "min_minutes": 63,
@@ -7964,7 +11648,7 @@
       "fn": "mergeRules",
       "name": "gen 22",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {}
       },
       "out": {
@@ -8004,7 +11688,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -8108,7 +11792,7 @@
       "fn": "mergeRules",
       "name": "gen 24",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "min_duration_s": 24
@@ -8161,7 +11845,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -8431,7 +12115,7 @@
       "fn": "mergeRules",
       "name": "gen 28",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "min_duration_s": null,
@@ -8485,7 +12169,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -8666,7 +12350,7 @@
       "fn": "mergeRules",
       "name": "gen 31",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "min_duration_s": 20
@@ -8717,7 +12401,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -8822,7 +12506,7 @@
       "fn": "mergeRules",
       "name": "gen 33",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 8.58
@@ -8869,7 +12553,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -9211,7 +12895,7 @@
       "fn": "mergeRules",
       "name": "gen 38",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "offline": {
             "timeout_s": 547
@@ -9255,7 +12939,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -9601,7 +13285,7 @@
       "fn": "mergeRules",
       "name": "gen 43",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 9,
@@ -9651,7 +13335,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -9762,7 +13446,7 @@
       "fn": "mergeRules",
       "name": "gen 45",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "idle": {
             "min_minutes": 22
@@ -9837,7 +13521,7 @@
       "fn": "mergeRules",
       "name": "gen 46",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 1,
@@ -9921,7 +13605,7 @@
       "fn": "mergeRules",
       "name": "gen 47",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "overspeed": {
             "min_duration_s": 5
@@ -10002,7 +13686,7 @@
       "fn": "mergeRules",
       "name": "gen 48",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 4,
@@ -10050,7 +13734,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -10080,7 +13764,7 @@
       "fn": "mergeRules",
       "name": "gen 49",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 3,
@@ -10129,7 +13813,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -10159,7 +13843,7 @@
       "fn": "mergeRules",
       "name": "gen 50",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "min": null
@@ -10213,7 +13897,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -10318,7 +14002,7 @@
       "fn": "mergeRules",
       "name": "gen 52",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "offline": {}
         }
@@ -10390,7 +14074,7 @@
       "fn": "mergeRules",
       "name": "gen 53",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": -6,
@@ -10550,7 +14234,7 @@
       "fn": "mergeRules",
       "name": "gen 55",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": -3,
@@ -10602,7 +14286,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -10632,7 +14316,7 @@
       "fn": "mergeRules",
       "name": "gen 56",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "idle": {},
           "fuel": {
@@ -10677,7 +14361,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -10707,7 +14391,7 @@
       "fn": "mergeRules",
       "name": "gen 57",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "fuel": {
             "standard_deviation_pct": 59.04,
@@ -10753,7 +14437,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -10861,7 +14545,7 @@
       "fn": "mergeRules",
       "name": "gen 59",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "offline": {
             "timeout_s": 144
@@ -10905,7 +14589,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -11090,7 +14774,7 @@
       "fn": "mergeRules",
       "name": "gen 62",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "overspeed": {
             "min_duration_s": 56
@@ -11164,7 +14848,7 @@
       "fn": "mergeRules",
       "name": "gen 63",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": null,
@@ -11215,7 +14899,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -11245,7 +14929,7 @@
       "fn": "mergeRules",
       "name": "gen 64",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 12,
@@ -11293,7 +14977,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -11476,7 +15160,7 @@
       "fn": "mergeRules",
       "name": "gen 67",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "idle": {}
         }
@@ -11518,7 +15202,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -11848,7 +15532,7 @@
       "fn": "mergeRules",
       "name": "gen 72",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "fuel": {
             "standard_deviation_pct": 48.33,
@@ -11893,7 +15577,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -11923,7 +15607,7 @@
       "fn": "mergeRules",
       "name": "gen 73",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "idle": {},
           "fuel": {
@@ -11999,7 +15683,7 @@
       "fn": "mergeRules",
       "name": "gen 74",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "idle": {},
           "fuel": {
@@ -12050,7 +15734,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -12080,7 +15764,7 @@
       "fn": "mergeRules",
       "name": "gen 75",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "idle": {
             "min_minutes": 39
@@ -12125,7 +15809,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -12155,7 +15839,7 @@
       "fn": "mergeRules",
       "name": "gen 76",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {}
       },
       "out": {
@@ -12195,7 +15879,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -12453,7 +16137,7 @@
       "fn": "mergeRules",
       "name": "gen 80",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "min_duration_s": 42
@@ -12501,7 +16185,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -12531,7 +16215,7 @@
       "fn": "mergeRules",
       "name": "gen 81",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 13
@@ -12579,7 +16263,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -12685,7 +16369,7 @@
       "fn": "mergeRules",
       "name": "gen 83",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "fuel": {},
           "offline": null
@@ -12835,7 +16519,7 @@
       "fn": "mergeRules",
       "name": "gen 85",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {},
           "idle": {
@@ -12887,7 +16571,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -12992,7 +16676,7 @@
       "fn": "mergeRules",
       "name": "gen 87",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "fuel": {
             "standard_deviation_pct": "19.59"
@@ -13039,7 +16723,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -13303,7 +16987,7 @@
       "fn": "mergeRules",
       "name": "gen 91",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "fuel": {
             "standard_deviation_pct": 62.64
@@ -13347,7 +17031,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -13527,7 +17211,7 @@
       "fn": "mergeRules",
       "name": "gen 94",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 9,
@@ -13577,7 +17261,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -13607,7 +17291,7 @@
       "fn": "mergeRules",
       "name": "gen 95",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "overspeed": {}
         }
@@ -13679,7 +17363,7 @@
       "fn": "mergeRules",
       "name": "gen 96",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "overspeed": {
             "min_duration_s": 3
@@ -13763,7 +17447,7 @@
       "fn": "mergeRules",
       "name": "gen 97",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {},
           "fuel": {
@@ -13812,7 +17496,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -13842,7 +17526,7 @@
       "fn": "mergeRules",
       "name": "gen 98",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "overspeed": {
             "tolerance_kmh": 9,
@@ -13891,7 +17575,7 @@
           "ritase": {
             "min_load_dwell_s": 60,
             "min_dump_dwell_s": 25,
-            "max_cycle_min": 120,
+            "max_cycle_min": 600,
             "suspect_if": [
               "load_without_dump",
               "dump_without_load",
@@ -13921,7 +17605,7 @@
       "fn": "mergeRules",
       "name": "gen 99",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "offline": {},
           "ritase": {
@@ -15274,6 +18958,518 @@
     },
     {
       "fn": "mergeTargets",
+      "name": "targets mbma empty",
+      "in": {
+        "profile": "mbma",
+        "overrides": {}
+      },
+      "out": {
+        "valid": true,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma test: OB 13000",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "OB": 13000
+        }
+      },
+      "out": {
+        "valid": true,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ],
+          [
+            "OB",
+            13000
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma test: new key LIM_2",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "LIM_2": 10
+        }
+      },
+      "out": {
+        "valid": true,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ],
+          [
+            "LIM_2",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma test: 1AB refused",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "1AB": 10
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma test: lowercase refused",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "ob": 1
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma reverse order of base",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "COAL": 1,
+          "OB": 2
+        }
+      },
+      "out": {
+        "valid": true,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ],
+          [
+            "COAL",
+            1
+          ],
+          [
+            "OB",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma existing and new",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "ZZ": 5,
+          "OB": 3,
+          "AB": 4
+        }
+      },
+      "out": {
+        "valid": true,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ],
+          [
+            "ZZ",
+            5
+          ],
+          [
+            "OB",
+            3
+          ],
+          [
+            "AB",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma nickel codes",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "LIM": 1,
+          "SAP": 2,
+          "NI_ORE": 3,
+          "OB": 4
+        }
+      },
+      "out": {
+        "valid": true,
+        "per_shift": [
+          [
+            "SAP",
+            2
+          ],
+          [
+            "LIM",
+            1
+          ],
+          [
+            "NI_ORE",
+            3
+          ],
+          [
+            "OB",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma zero and max",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "OB": 0,
+          "COAL": 1000000
+        }
+      },
+      "out": {
+        "valid": true,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ],
+          [
+            "OB",
+            0
+          ],
+          [
+            "COAL",
+            1000000
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma above max",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "OB": 1000001
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma negative",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "OB": -1
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma fraction",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "OB": 12.5
+        }
+      },
+      "out": {
+        "valid": true,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ],
+          [
+            "OB",
+            12.5
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma key too short",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "A": 1
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma key 10 chars",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "ABCDEFGHIJ": 1
+        }
+      },
+      "out": {
+        "valid": true,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ],
+          [
+            "ABCDEFGHIJ",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma key 11 chars",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "ABCDEFGHIJK": 1
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma key with dash",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "A-B": 1
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma key with space",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "A B": 1
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma key ends with newline",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "AB\n": 1
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma string value",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "OB": "5"
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma null value",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "OB": null
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma one bad spoils the rest",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "OB": 5,
+          "ob": 6
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma null whole",
+      "in": {
+        "profile": "mbma",
+        "overrides": null
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma array whole",
+      "in": {
+        "profile": "mbma",
+        "overrides": []
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
+      "name": "targets mbma number whole",
+      "in": {
+        "profile": "mbma",
+        "overrides": 5
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
       "name": "targets gen 0",
       "in": {
         "profile": "wbn",
@@ -15336,7 +19532,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 2",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "LIM": 318414,
           "1A": 949909,
@@ -15348,15 +19544,7 @@
         "per_shift": [
           [
             "SAP",
-            18324
-          ],
-          [
-            "LIM",
-            5676.7
-          ],
-          [
-            "WASTE",
-            22983.1
+            12191.4
           ]
         ]
       }
@@ -15365,7 +19553,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 3",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {}
       },
       "out": {
@@ -15373,15 +19561,7 @@
         "per_shift": [
           [
             "SAP",
-            18324
-          ],
-          [
-            "LIM",
-            5676.7
-          ],
-          [
-            "WASTE",
-            22983.1
+            12191.4
           ]
         ]
       }
@@ -15418,7 +19598,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 5",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {}
       },
       "out": {
@@ -15426,15 +19606,7 @@
         "per_shift": [
           [
             "SAP",
-            18324
-          ],
-          [
-            "LIM",
-            5676.7
-          ],
-          [
-            "WASTE",
-            22983.1
+            12191.4
           ]
         ]
       }
@@ -15464,7 +19636,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 7",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {}
       },
       "out": {
@@ -15472,15 +19644,7 @@
         "per_shift": [
           [
             "SAP",
-            18324
-          ],
-          [
-            "LIM",
-            5676.7
-          ],
-          [
-            "WASTE",
-            22983.1
+            12191.4
           ]
         ]
       }
@@ -15550,36 +19714,11 @@
       "fn": "mergeTargets",
       "name": "targets gen 10",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "LIM": 589845,
           "SAP": null,
           "OB": 961109
-        }
-      },
-      "out": {
-        "valid": false,
-        "per_shift": [
-          [
-            "OB",
-            12500
-          ],
-          [
-            "COAL",
-            2000
-          ]
-        ]
-      }
-    },
-    {
-      "fn": "mergeTargets",
-      "name": "targets gen 11",
-      "in": {
-        "profile": "wbn",
-        "overrides": {
-          "ab": 195473,
-          "WASTE": 830021,
-          "COAL": 265796
         }
       },
       "out": {
@@ -15602,9 +19741,30 @@
     },
     {
       "fn": "mergeTargets",
+      "name": "targets gen 11",
+      "in": {
+        "profile": "mbma",
+        "overrides": {
+          "ab": 195473,
+          "WASTE": 830021,
+          "COAL": 265796
+        }
+      },
+      "out": {
+        "valid": false,
+        "per_shift": [
+          [
+            "SAP",
+            12191.4
+          ]
+        ]
+      }
+    },
+    {
+      "fn": "mergeTargets",
       "name": "targets gen 12",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "SAP": 592902,
           "ab": 903183,
@@ -15615,12 +19775,16 @@
         "valid": false,
         "per_shift": [
           [
-            "OB",
-            12500
+            "SAP",
+            18324
           ],
           [
-            "COAL",
-            2000
+            "LIM",
+            5676.7
+          ],
+          [
+            "WASTE",
+            22983.1
           ]
         ]
       }
@@ -15629,7 +19793,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 13",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "LIM": 2000000,
           "NI_ORE": 563375,
@@ -15640,12 +19804,16 @@
         "valid": false,
         "per_shift": [
           [
-            "OB",
-            12500
+            "SAP",
+            18324
           ],
           [
-            "COAL",
-            2000
+            "LIM",
+            5676.7
+          ],
+          [
+            "WASTE",
+            22983.1
           ]
         ]
       }
@@ -15680,7 +19848,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 15",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "LONGCODE123": 725101
         }
@@ -15689,12 +19857,16 @@
         "valid": false,
         "per_shift": [
           [
-            "OB",
-            12500
+            "SAP",
+            18324
           ],
           [
-            "COAL",
-            2000
+            "LIM",
+            5676.7
+          ],
+          [
+            "WASTE",
+            22983.1
           ]
         ]
       }
@@ -15703,7 +19875,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 16",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "ab": 914797
         }
@@ -15713,15 +19885,7 @@
         "per_shift": [
           [
             "SAP",
-            18324
-          ],
-          [
-            "LIM",
-            5676.7
-          ],
-          [
-            "WASTE",
-            22983.1
+            12191.4
           ]
         ]
       }
@@ -15730,7 +19894,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 17",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {}
       },
       "out": {
@@ -15738,15 +19902,7 @@
         "per_shift": [
           [
             "SAP",
-            18324
-          ],
-          [
-            "LIM",
-            5676.7
-          ],
-          [
-            "WASTE",
-            22983.1
+            12191.4
           ]
         ]
       }
@@ -15781,7 +19937,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 19",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "LONGCODE123": 593230,
           "1A": 28539
@@ -15792,15 +19948,7 @@
         "per_shift": [
           [
             "SAP",
-            18324
-          ],
-          [
-            "LIM",
-            5676.7
-          ],
-          [
-            "WASTE",
-            22983.1
+            12191.4
           ]
         ]
       }
@@ -15861,7 +20009,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 22",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "OB": 929093,
           "LIM": 427722,
@@ -15874,15 +20022,7 @@
         "per_shift": [
           [
             "SAP",
-            18324
-          ],
-          [
-            "LIM",
-            5676.7
-          ],
-          [
-            "WASTE",
-            22983.1
+            12191.4
           ]
         ]
       }
@@ -15891,7 +20031,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 23",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "NI_ORE": 854836,
           "OB": 252642,
@@ -15903,15 +20043,7 @@
         "per_shift": [
           [
             "SAP",
-            18324
-          ],
-          [
-            "LIM",
-            5676.7
-          ],
-          [
-            "WASTE",
-            22983.1
+            12191.4
           ]
         ]
       }
@@ -15975,7 +20107,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 26",
       "in": {
-        "profile": "bka",
+        "profile": "wbn",
         "overrides": {
           "LIM": "x",
           "TOP_SOIL": 390811,
@@ -15986,12 +20118,16 @@
         "valid": false,
         "per_shift": [
           [
-            "OB",
-            12500
+            "SAP",
+            18324
           ],
           [
-            "COAL",
-            2000
+            "LIM",
+            5676.7
+          ],
+          [
+            "WASTE",
+            22983.1
           ]
         ]
       }
@@ -16028,7 +20164,7 @@
       "fn": "mergeTargets",
       "name": "targets gen 28",
       "in": {
-        "profile": "wbn",
+        "profile": "mbma",
         "overrides": {
           "TOP_SOIL": -5
         }
@@ -16038,15 +20174,7 @@
         "per_shift": [
           [
             "SAP",
-            18324
-          ],
-          [
-            "LIM",
-            5676.7
-          ],
-          [
-            "WASTE",
-            22983.1
+            12191.4
           ]
         ]
       }

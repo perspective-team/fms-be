@@ -198,6 +198,13 @@ func TestScenariosShape(t *testing.T) {
 	if err != nil || !slices.Equal(w.ids, []string{"SCN-04", "SCN-05"}) {
 		t.Errorf("wbn ids %v %v", w.ids, err)
 	}
+	// mbma has no scenarios (an empty list, not null) but has its own fleets and units for a reset
+	if m, err := loadScenarios("mbma"); err != nil || m.list == nil || len(m.ids) != 0 {
+		t.Errorf("mbma %v %v", m, err)
+	}
+	if s, err := loadSeed("mbma"); err != nil || len(s.fleets) != 4 || len(s.initial) != 191 || len(s.routes) == 0 {
+		t.Errorf("mbma seed: %d fleets, %d units, %d routes, %v", len(s.fleets), len(s.initial), len(s.routes), err)
+	}
 	text, err := quick("bka", "BC03", map[string]string{"jam": "10.15"})
 	if err != nil || !strings.Contains(text, "10.15") || strings.Contains(text, "{jam}") {
 		t.Errorf("BC03 = %q %v", text, err)

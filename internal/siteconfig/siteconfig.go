@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"sync"
 )
 
 //go:embed data
@@ -23,13 +24,13 @@ const (
 )
 
 // profileDirs is SITE_PROFILE_DIRS[id].master (S:site-profile.ts:17), relative to the old repo's data/ folder.
-var profileDirs = map[string]string{"bka": "master", "wbn": "profiles/wbn"}
+var profileDirs = map[string]string{"bka": "master", "wbn": "profiles/wbn", "mbma": "profiles/mbma"}
 
-// ErrUnknownProfile is returned for a profile id other than bka and wbn.
+// ErrUnknownProfile is returned for a profile id that is not in profileDirs.
 var ErrUnknownProfile = errors.New("profil site tidak dikenal")
 
 // siteDirs is SITE_PROFILE_DIRS[id].site, the map files of a profile, relative to the old repo's data/ folder.
-var siteDirs = map[string]string{"bka": "site", "wbn": "profiles/wbn/site"}
+var siteDirs = map[string]string{"bka": "site", "wbn": "profiles/wbn/site", "mbma": "profiles/mbma/site"}
 
 // profileFile reads `name` of the profile folder; a profile without that file uses the bka one (S:config.ts:67 profilePath).
 func profileFile(profile, name string) ([]byte, error) {
@@ -51,7 +52,46 @@ func readProfileFile(dirs map[string]string, profile, name string) ([]byte, erro
 
 // Layout is the raw site-layout.geojson of the profile (siteFiles.layout() before its zod parse).
 func Layout(profile string) ([]byte, error) {
-	return readProfileFile(siteDirs, profile, "site-layout.geojson")
+	return SiteFile(profile, "site-layout.geojson")
+}
+
+// SiteFile is a map file of the profile as it is on disk (siteFile, S:config.ts); the bka one when the profile has none.
+// `name` must come from a fixed list, never from a request.
+func SiteFile(profile, name string) ([]byte, error) {
+	return readProfileFile(siteDirs, profile, name)
+}
+
+// SiteMeta is site-meta.json (siteFiles.meta()), the part the api reads. SizeM is nil when the file has no size_m.
+type SiteMeta struct {
+	Bounds [4]float64  `json:"bounds"` // west, south, east, north
+	Center [2]float64  `json:"center"` // lon, lat
+	SizeM  *[2]float64 `json:"size_m"`
+}
+
+// metas holds the site-meta.json of every profile, read once. The files are part of the binary, so a broken one is a
+// build fault that TestMeta catches.
+var metas = sync.OnceValue(func() map[string]SiteMeta {
+	out := make(map[string]SiteMeta, len(siteDirs))
+	for id := range siteDirs {
+		b, err := SiteFile(id, "site-meta.json")
+		var m SiteMeta
+		if err == nil {
+			err = json.Unmarshal(b, &m)
+		}
+		if err != nil {
+			panic(fmt.Sprintf("siteconfig: %s site-meta.json: %v", id, err))
+		}
+		out[id] = m
+	}
+	return out
+})
+
+// Meta is site-meta.json of the profile, the bka one for "" (outside a request) or an unknown id.
+func Meta(profile string) SiteMeta {
+	if m, ok := metas()[profile]; ok {
+		return m
+	}
+	return metas()[defaultProfile]
 }
 
 // CommodityLabel is `commodities[cfg.commodity_profile]?.label ?? cfg.commodity_profile` of the site profile list.
@@ -137,6 +177,8 @@ type Config struct {
 
 	// Region is `site.region` and CommodityProfile `commodity_profile`, for the profile list of Pengaturan.
 	Region, CommodityProfile string
+	// BrandProfile is `brand.profile`, the brand of the site when FMS_BRAND is not set; "" when the file names none.
+	BrandProfile string
 }
 
 // Load reads site.json of the profile. Every call returns a fresh value, so the caller may keep it.
@@ -150,6 +192,9 @@ func Load(profile string) (Config, error) {
 			Site
 			Region string `json:"region"`
 		} `json:"site"`
+		Brand struct {
+			Profile string `json:"profile"`
+		} `json:"brand"`
 		CommodityProfile string   `json:"commodity_profile"`
 		Shifts           []Shift  `json:"shifts"`
 		Schedule         Schedule `json:"schedule"`
@@ -175,7 +220,7 @@ func Load(profile string) (Config, error) {
 	t := Targets{PerShift: perShift, StripRatioPlan: f.Targets.StripRatioPlan, AvailabilityPct: f.Targets.AvailabilityPct, FuelRatio: fuelRatio}
 	return Config{
 		Site: f.Site.Site, Region: f.Site.Region, CommodityProfile: f.CommodityProfile, Shifts: f.Shifts,
-		Schedule: f.Schedule, Rules: f.Rules, Targets: t,
+		Schedule: f.Schedule, Rules: f.Rules, Targets: t, BrandProfile: f.Brand.Profile,
 	}, nil
 }
 

@@ -8,20 +8,20 @@ import (
 )
 
 // The seed fleets of the site profile (masterFiles.fleets() of S:master.ts): Setting fleet cannot delete one. Only the
-// ids are read. The files are copies of data/master/fleets.json (bka) and data/profiles/wbn/fleets.json
+// ids are read. The files are copies of data/master/fleets.json (bka) and data/profiles/<profile>/fleets.json
 // (tools/sitedata/sync.sh).
 
-//go:embed data/fleets.json data/wbn/fleets.json
+//go:embed data/fleets.json data/wbn/fleets.json data/mbma/fleets.json
 var seedFiles embed.FS
 
-// seedProfileWBN has its own fleets.json; every other profile uses the bka file.
-const seedProfileWBN = "wbn"
+// seedPaths are the profiles with their own fleets.json; every other profile uses the bka file.
+var seedPaths = map[string]string{"wbn": "data/wbn/fleets.json", "mbma": "data/mbma/fleets.json"}
 
 // SeedFleetIDs are the ids of the seed fleets of the profile, in file order.
 func SeedFleetIDs(profile string) ([]string, error) {
-	path := "data/fleets.json"
-	if profile == seedProfileWBN {
-		path = "data/wbn/fleets.json"
+	path, ok := seedPaths[profile]
+	if !ok {
+		path = "data/fleets.json"
 	}
 	raw, err := seedFiles.ReadFile(path)
 	if err != nil {
