@@ -227,12 +227,12 @@ type ReportSuspectDTO struct {
 
 // ProductionDTO is the object of `production` (GET /api/production).
 type ProductionDTO struct {
-	Period     ReportPeriodDTO       `json:"period"`
-	Units      []ReportUnitCycleDTO  `json:"units"`
-	Fleets     []ReportFleetCycleDTO `json:"fleets"`
-	Daily      []ReportDailyDTO      `json:"daily"`
-	Fronts     []ReportFrontDTO      `json:"fronts"`
-	Suspects   []ReportSuspectDTO    `json:"suspects"`
+	Period   ReportPeriodDTO       `json:"period"`
+	Units    []ReportUnitCycleDTO  `json:"units"`
+	Fleets   []ReportFleetCycleDTO `json:"fleets"`
+	Daily    []ReportDailyDTO      `json:"daily"`
+	Fronts   []ReportFrontDTO      `json:"fronts"`
+	Suspects []ReportSuspectDTO    `json:"suspects"`
 }
 
 // ReportUnitCycleItemDTO is one cycle of a unit (GET /api/production/cycles).

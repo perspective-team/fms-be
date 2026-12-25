@@ -456,12 +456,12 @@ func (s *Service) Production(ctx context.Context, p Period) (ProductionDTO, erro
 		return ProductionDTO{}, err
 	}
 	out := ProductionDTO{
-		Period:     periodDTO(p),
-		Units:      make([]ReportUnitCycleDTO, len(units)),
-		Fleets:     fleetCycleDTOs(fleets),
-		Daily:      dailyDTOs(daily, mats),
-		Fronts:     make([]ReportFrontDTO, len(fronts)),
-		Suspects:   make([]ReportSuspectDTO, len(sus)),
+		Period:   periodDTO(p),
+		Units:    make([]ReportUnitCycleDTO, len(units)),
+		Fleets:   fleetCycleDTOs(fleets),
+		Daily:    dailyDTOs(daily, mats),
+		Fronts:   make([]ReportFrontDTO, len(fronts)),
+		Suspects: make([]ReportSuspectDTO, len(sus)),
 	}
 	for i, u := range units {
 		x := ReportUnitCycleDTO{
