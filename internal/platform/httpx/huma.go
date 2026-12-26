@@ -77,13 +77,18 @@ func detachWrites(ctx huma.Context, next func(huma.Context)) {
 
 // logServerError is the one place a 5xx error is logged, whichever path built it (handler return,
 // unknown error, Huma failure). It runs for every response Huma writes and passes the value through.
+// A read that stopped because the client left is not a server error: the access log line (499) is enough.
 func logServerError(ctx huma.Context, _ string, v any) (any, error) {
-	if e, ok := v.(*apperr.Error); ok && e.GetStatus() >= http.StatusInternalServerError {
+	if e, ok := v.(*apperr.Error); ok && e.GetStatus() >= http.StatusInternalServerError &&
+		(!clientGone(ctx.Context()) || !errors.Is(e.Err, context.Canceled)) {
 		slog.ErrorContext(ctx.Context(), "server error",
 			"request_id", RequestIDFrom(ctx.Context()), "method", ctx.Method(), "path", ctx.URL().Path, "err", e.Err)
 	}
 	return v, nil
 }
+
+// clientGone reports that the client closed the connection. A timeout is not that: it gives DeadlineExceeded.
+func clientGone(ctx context.Context) bool { return errors.Is(ctx.Err(), context.Canceled) }
 
 const (
 	humaValidationFailed = "validation failed"

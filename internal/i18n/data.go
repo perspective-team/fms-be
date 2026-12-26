@@ -90,6 +90,9 @@ func loadPattern(p []*string) (dataPattern, error) {
 		}
 	}
 	src := source
+	if s, ok := patternFixes[source]; ok {
+		src = s
+	}
 	if prefix != "" {
 		src = "(?" + prefix + ")" + src
 	}
@@ -217,6 +220,16 @@ func (c *catalogue) translateList(s, sep string) string {
 	return strings.Join(parts, sep)
 }
 
+// moveSuggestion is the source of the dispatch suggestion pattern in en.json.
+const moveSuggestion = `^Pindahkan (.+) dari (\S+) ke (\S+)\. Antri \S+ ([\d.,]+) jadi ([\d.,]+) mnt\/rit, produksi naik ~([\d.,]+) (\S+)\/jam\.$`
+
+// patternFixes replaces a pattern of en.json that is wrong in the old en.ts, keyed by its source: en.json is a dump
+// and never edited by hand. When the old source changes, patternFuncs misses its key and TestPatternsCompile fails.
+var patternFixes = map[string]string{
+	// fleet names hold spaces ("Fleet EX-02"); same pattern as fms-fe
+	moveSuggestion: `^Pindahkan (.+?) dari (.+?) ke (.+?)\. Antri .+? ([\d.,]+) jadi ([\d.,]+) mnt\/rit, produksi naik ~([\d.,]+) (\S+)\/jam\.$`,
+}
+
 // patternFuncs are the EN_PATTERNS entries whose replacement is a function in en.ts, keyed by the regexp
 // source. m[0] is the whole match, m[i] group i ("" when the group did not take part, like JS `undefined ?? ”`).
 // A read-only table.
@@ -231,7 +244,7 @@ var patternFuncs = map[string]func(c *catalogue, m []string) string{
 	`^Selisih BBM (.+): (-?[\d.,]+)%$`: func(_ *catalogue, m []string) string {
 		return "Fuel difference " + m[1] + ": " + num(m[2]) + "%"
 	},
-	`^Pindahkan (.+) dari (\S+) ke (\S+)\. Antri \S+ ([\d.,]+) jadi ([\d.,]+) mnt\/rit, produksi naik ~([\d.,]+) (\S+)\/jam\.$`: func(_ *catalogue, m []string) string {
+	moveSuggestion: func(_ *catalogue, m []string) string {
 		return "Move " + m[1] + " from " + m[2] + " to " + m[3] + ". Queue at " + m[2] + " " + num(m[4]) + " to " + num(m[5]) +
 			" min/trip, production up about " + num(m[6]) + " " + m[7] + "/h."
 	},

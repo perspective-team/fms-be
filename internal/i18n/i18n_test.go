@@ -80,13 +80,14 @@ func TestTrContextSuffix(t *testing.T) {
 // Samples of the old i18n.test.ts and one per pattern.
 func TestTranslateDataSamples(t *testing.T) {
 	cases := map[string]string{
-		"Overspeed DT-103: 52 km/jam di batas 40":                "Overspeed DT-103: 52 km/h at limit 40",
-		"HR-01 KM 5,0 (dekat J2)":                                "HR-01 KM 5.0 (near J2)",
-		"1,2 km dari Pit Utara":                                  "1.2 km from Pit Utara",
-		"Selisih BBM DT-106: 18,8%":                              "Fuel difference DT-106: 18.8%",
-		"Sinyal DT-302 hilang":                                   "Signal lost on DT-302",
-		"Pit Utara":                                              "Pit Utara",
-		"tolong cek ban":                                         "tolong cek ban",
+		"Overspeed DT-103: 52 km/jam di batas 40": "Overspeed DT-103: 52 km/h at limit 40",
+		"HR-01 KM 5,0 (dekat J2)":                 "HR-01 KM 5.0 (near J2)",
+		"1,2 km dari Pit Utara":                   "1.2 km from Pit Utara",
+		"Selisih BBM DT-106: 18,8%":               "Fuel difference DT-106: 18.8%",
+		"Sinyal DT-302 hilang":                    "Signal lost on DT-302",
+		"Pit Utara":                               "Pit Utara",
+		"tolong cek ban":                          "tolong cek ban",
+		"Pindahkan DT-208 & DT-209 dari Fleet EX-02 ke Fleet EX-04. Antri Fleet EX-02 6,5 jadi 0,9 mnt/rit, produksi naik ~99 BCM/jam.": "Move DT-208 & DT-209 from Fleet EX-02 to Fleet EX-04. Queue at Fleet EX-02 6.5 to 0.9 min/trip, production up about 99 BCM/h.",
 		"Ditugaskan ke LV-02 Mekanik: ganti ban":                 "Assigned to LV-02 Mechanic: ganti ban",
 		"Tingkat berat, 12 detik di atas batas.":                 "Severe severity, 12 seconds above the limit.",
 		"DT-101 breakdown: Mesin":                                "DT-101 breakdown: Engine",
