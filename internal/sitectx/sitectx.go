@@ -65,7 +65,7 @@ type FleetCalibration struct {
 type FleetInfo struct {
 	ID             string
 	Name           string
-	LoaderUnitID   string
+	LoaderUnitID   *string
 	MaterialCode   string
 	IsActive       bool
 	LoadGeofenceID *string

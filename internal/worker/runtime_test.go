@@ -394,7 +394,7 @@ func crashScenario(t *testing.T, e *runEnv) testHooks {
 	e.groups(t)
 	out := interpretation(end, geo.XY{})
 	out.Cycle = &cycleRecord{
-		Status: cycleValid, LoaderUnitID: ptr("EX-01"), LoadGeofenceID: ptr("GF-LZ-01"), DumpGeofenceID: ptr("GF-DZ-T1"),
+		Status: cycleValid, LoadGeofenceID: ptr("GF-LZ-01"), DumpGeofenceID: ptr("GF-DZ-T1"),
 		MaterialCode: ptr("OB"), LoadEndAt: end - 300_000, DumpEndAt: end, MeasuredPayload: ptr(91.256),
 	}
 	out.Idle = &detect.IdleSignal{Kind: detect.IdleStart, Since: end - 660_000}

@@ -1,0 +1,25 @@
+# fromAt/toAt of the shared period query, on the breakdown stats and on other report pages: a free range of period=custom,
+# both ends cut to the site clock (a range in the future is empty at now), over from and to; without period=custom the times
+# are checked but not used. Then the checks in zod order, both languages.
+name: reports-stats-at-range
+role: dispatcher
+steps:
+  - { method: GET, path: /api/breakdowns/stats, query: { period: custom, fromAt: "2026-11-25T00:00:00Z", toAt: "2026-11-26T10:30:00+08:00" }, expect_status: 200 }
+  - { method: GET, path: /api/breakdowns/stats, query: { period: custom, fromAt: "2026-12-01T00:00:00.1239Z", toAt: "2026-12-31T00:00:00Z" }, expect_status: 200 }
+  - { method: GET, path: /api/breakdowns/stats, query: { period: custom, fromAt: "2026-12-20T00:00:00Z", toAt: "2026-12-21T00:00:00Z" }, expect_status: 200 }
+  - { method: GET, path: /api/breakdowns/stats, query: { period: custom, fromAt: "2026-09-02T00:00:00Z", toAt: "2026-12-03T00:00:00Z" }, expect_status: 200 }
+  - { method: GET, path: /api/breakdowns/stats, query: { period: custom, from: "2026-11-01", to: "2026-11-02", fromAt: "2026-11-25T00:00:00Z", toAt: "2026-11-26T00:00:00Z" }, headers: { Cookie: fms_lang=en }, expect_status: 200 }
+  - { method: GET, path: /api/breakdowns/stats, query: { fromAt: "2026-11-25T00:00:00Z", toAt: "2026-11-26T00:00:00Z" }, expect_status: 200 }
+  - { method: GET, path: /api/production, query: { period: custom, fromAt: "2026-11-25T00:00:00Z", toAt: "2026-11-25T06:00:00Z" }, expect_status: 200 }
+  - { method: GET, path: /api/fuel, query: { period: custom, fromAt: "2026-11-25T00:00:00Z", toAt: "2026-11-25T06:00:00Z" }, expect_status: 200 }
+  - { method: GET, path: /api/safety, query: { period: custom, fromAt: "2026-11-25T00:00:00Z", toAt: "2026-11-25T06:00:00Z" }, expect_status: 200 }
+  - { method: GET, path: /api/breakdowns/stats, query: { fromAt: "2026-11-25T00:00:00Z", toAt: "2026-11-26T00:00:00Z", period: bogus }, expect_status: 400 }
+  - { method: GET, path: /api/breakdowns/stats, query: { fromAt: "" }, expect_status: 400 }
+  - { method: GET, path: /api/breakdowns/stats, query: { fromAt: "2026-11-25T00:00:00" }, expect_status: 400 }
+  - { method: GET, path: /api/breakdowns/stats, query: { fromAt: "2026-11-25T00:00:00Z" }, expect_status: 400 }
+  - { method: GET, path: /api/breakdowns/stats, query: { fromAt: "2026-11-25T00:00:00Z", toAt: besok }, expect_status: 400 }
+  - { method: GET, path: /api/breakdowns/stats, query: { fromAt: "2026-11-25T00:00:00Z", toAt: "2026-11-25T00:00:00Z" }, expect_status: 400 }
+  - { method: GET, path: /api/breakdowns/stats, query: { fromAt: "2026-09-01T00:00:00Z", toAt: "2026-12-02T00:00:01Z" }, expect_status: 400 }
+  - { method: GET, path: /api/production, query: { period: custom, fromAt: "2026-11-25T00:00:00Z", toAt: "2026-11-24T00:00:00Z" }, expect_status: 400 }
+  - { method: GET, path: /api/breakdowns/stats, query: { fromAt: "2026-11-25T00:00:00Z", toAt: "2026-11-24T00:00:00Z" }, headers: { Cookie: fms_lang=en }, expect_status: 400 }
+  - { method: GET, path: /api/breakdowns/stats, query: { fromAt: "x" }, headers: { Cookie: fms_lang=en }, expect_status: 400 }

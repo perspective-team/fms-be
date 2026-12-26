@@ -96,12 +96,12 @@ func TestImportBadFiles(t *testing.T) {
 		part("missing field", "upload", fx["fleet-import-ok.xlsx"], true, 400, noFile),
 		part("text field", "file", fx["fleet-import-ok.xlsx"], false, 400, noFile),
 		part("empty file", "file", nil, true, 400, notExcel),
-		part("text file", "file", []byte("Nama fleet,Excavator\n"), true, 400, notExcel),
+		part("text file", "file", []byte("Nama fleet,Front loading\n"), true, 400, notExcel),
 		part("not a zip", "file", fx["fleet-import-not-zip.xlsx"], true, 400, notExcel),
 		part("too big", "file", fx["fleet-import-big.xlsx"], true, 413, `{"error":{"code":"FLEET_IMPORT_TOO_BIG","message":"File lebih dari 2 MB."}}`),
 		part("51 rows", "file", fx["fleet-import-51.xlsx"], true, 400, fileErr("Maksimal 50 fleet per file. Pecah jadi beberapa file.")),
 		part("headers", "file", fx["fleet-import-headers.xlsx"], true, 400,
-			fileErr("Judul kolom tidak cocok dengan template (Nama fleet, Excavator, Material, ...). Unduh template lalu isi ulang.")),
+			fileErr("Judul kolom tidak cocok dengan template (Nama fleet, Front loading, Material, ...). Unduh template lalu isi ulang.")),
 		part("missing column", "file", fx["fleet-import-missing.xlsx"], true, 400, fileErr("Kolom Titik buang tidak ada. Unduh template lalu isi ulang.")),
 		part("no rows", "file", fx["fleet-import-empty.xlsx"], true, 400, fileErr("Belum ada baris fleet di sheet Fleet. Isi mulai baris 2.")),
 	}
@@ -145,7 +145,7 @@ func TestFleetImportHTTP(t *testing.T) {
 	}
 	ensure(t, slices.Equal(status, []string{"new", "error", "error", "error", "error", "skip", "error"}), "status %v", status)
 	ensure(t, p.Data.Summary["new"] == 1 && p.Data.Summary["skip"] == 1 && p.Data.Summary["error"] == 5, "summary %v", p.Data.Summary)
-	ensure(t, strings.HasPrefix(body, `{"data":{"rows":[{"n":2,"name":"Fleet Impor A","loaderUnitId":"EX-05","materialCode":"COAL",`+
+	ensure(t, strings.HasPrefix(body, `{"data":{"rows":[{"n":2,"name":"Fleet Impor A","loadGeofenceId":"GF-LZ-05","materialCode":"COAL",`+
 		`"dumpGeofenceId":"GF-DZ-ROM","truckIds":["DT-305","DT-306"],"isActive":true,"dumpName":"`), "row order %.300s", body)
 	ensure(t, strings.HasSuffix(body, `],"summary":{"new":1,"skip":1,"error":5}}}`), "summary order %s", body[max(0, len(body)-80):])
 	ensure(t, len(p.Data.Rows[2].Errors) == 5 && len(p.Data.Rows[5].Errors) == 0, "errors %v / %v", p.Data.Rows[2].Errors, p.Data.Rows[5].Errors)
@@ -156,8 +156,8 @@ func TestFleetImportHTTP(t *testing.T) {
 
 func testImportPost(t *testing.T, w *web) {
 	t.Helper()
-	items := `{"items":[{"name":"Fleet Impor Parity","loaderUnitId":"EX-04","materialCode":"OB","dumpGeofenceId":"GF-DZ-T2","truckIds":[],"isActive":false,"n":3},` +
-		`{"name":"fleet ex-01","loaderUnitId":"EX-01","materialCode":"OB","dumpGeofenceId":"GF-DZ-T1","n":5}]}`
+	items := `{"items":[{"name":"Fleet Impor Parity","loadGeofenceId":"GF-LZ-04","materialCode":"OB","dumpGeofenceId":"GF-DZ-T2","truckIds":[],"isActive":false,"n":3},` +
+		`{"name":"fleet ex-01","loadGeofenceId":"GF-LZ-01","materialCode":"OB","dumpGeofenceId":"GF-DZ-T1","n":5}]}`
 	code, body := w.as(t, http.MethodPost, "/api/fleets/import", items)
 	if want := `{"data":{"created":[{"id":"F6","name":"Fleet Impor Parity"}],"existing":["fleet ex-01"],"orders":[],"skipped":[]}}`; code != 201 || body != want {
 		t.Errorf("import %d %s", code, body)
@@ -170,10 +170,10 @@ func testImportPost(t *testing.T, w *web) {
 		{"", notJSON},
 		{`{"items":[]}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (items): Tidak ada fleet untuk diimport.."}}`},
 		{
-			`{"items":[{"name":"Fleet X","loaderUnitId":"EX-04","materialCode":"OB","dumpGeofenceId":"GF-DZ-T2","n":0}]}`,
+			`{"items":[{"name":"Fleet X","loadGeofenceId":"GF-LZ-04","materialCode":"OB","dumpGeofenceId":"GF-DZ-T2","n":0}]}`,
 			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (items.0.n): Terlalu kecil: diharapkan number menjadi >=1."}}`,
 		},
-		{`{"items":[{"name":"Fleet X","loaderUnitId":"EX-02","materialCode":"OB","dumpGeofenceId":"GF-DZ-B1","n":7}]}`, ""},
+		{`{"items":[{"name":"Fleet X","loadGeofenceId":"GF-LZ-02","materialCode":"OB","dumpGeofenceId":"GF-DZ-B1","n":7}]}`, ""},
 	}
 	for _, c := range cases {
 		code, got := w.as(t, http.MethodPost, "/api/fleets/import", c.body)

@@ -14,9 +14,12 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/jsmath"
 	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/opsession"
 	"github.com/perspective-team/fms-be/internal/platform/pgnum"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/sitectx"
+	"github.com/perspective-team/fms-be/internal/urgent"
 )
 
 const (
@@ -26,16 +29,19 @@ const (
 	payloadScale   = 100 // payload is stored with 2 decimals
 )
 
-// CycleEvent is the `cycle` UI event data (W:processor.ts:691 literal order).
+// CycleEvent is the `cycle` UI event data (W:processor.ts:726 literal order). Rit counts the trips of the unit,
+// OperatorRit those of the operator in the shift of the cycle (null without an operator or for a suspect cycle).
 type CycleEvent struct {
-	ID       *int64      `json:"id"`
-	UnitID   string      `json:"unitId"`
-	FleetID  *string     `json:"fleetId"`
-	Material string      `json:"material"`
-	Payload  jsjson.Num  `json:"payload"`
-	Status   string      `json:"status"`
-	TS       jsjson.Time `json:"ts"`
-	Rit      int         `json:"rit"`
+	ID          *int64      `json:"id"`
+	UnitID      string      `json:"unitId"`
+	FleetID     *string     `json:"fleetId"`
+	Material    string      `json:"material"`
+	Payload     jsjson.Num  `json:"payload"`
+	Status      string      `json:"status"`
+	TS          jsjson.Time `json:"ts"`
+	Rit         int         `json:"rit"`
+	OperatorID  *string     `json:"operatorId"`
+	OperatorRit *int32      `json:"operatorRit"`
 }
 
 // jsDate is `new Date(x)` of a fractional ms value: truncated toward zero.
@@ -61,7 +67,7 @@ func int32Ptr(f *float64) *int32 {
 func (p *Processor) cycleFleet(info sitectx.UnitInfo, c *detect.CycleRecord) (sitectx.FleetInfo, bool) {
 	owns := func(f sitectx.FleetInfo) bool {
 		if truthy(c.LoaderUnitID) {
-			return f.LoaderUnitID == *c.LoaderUnitID
+			return eqStr(f.LoaderUnitID, c.LoaderUnitID)
 		}
 		return eqStr(f.LoadGeofenceID, c.LoadGeofenceID)
 	}
@@ -124,14 +130,7 @@ func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
 	payload, source := p.cyclePayload(info, c, material)
 	s := p.shiftAt(c.DumpEndAt)
 	key := shiftKey(s)
-	if c.Status == cycleValid && p.dispatch != nil {
-		p.dispatch.OnCycle(u.ID, fleetID, c.DumpEndAt, c.DumpGeofenceID)
-	}
-	// the truck really dumped ("load without dump" did not): its own dump area is done. After OnCycle, so a dump_now
-	// is checked against its dump area first
-	if mining.IsHauler(info.Cls) && (c.SuspectReason == nil || *c.SuspectReason != detect.ReasonNoDump) && p.dispatch != nil {
-		p.dispatch.OnDumped(u.ID)
-	}
+	p.cycleDispatch(u.ID, info, c, fleetID)
 	if c.Status == cycleValid {
 		if u.RitShiftKey != key {
 			u.RitShiftKey, u.Rit = key, 0
@@ -163,12 +162,82 @@ func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
 		} else {
 			u.LastCycleID = nil
 		}
+		if err := p.closeUrgent(ctx, db, valid, c.DumpGeofenceID, ts); err != nil {
+			return err
+		}
+		operatorRit, err := cycleOperatorRit(ctx, db, valid, arg.OperatorID, s)
+		if err != nil {
+			return err
+		}
 		p.publishAfterCommit(ctx, realtime.Event{Type: "cycle", Data: CycleEvent{
 			ID: &id, UnitID: u.ID, FleetID: fleetID, Material: material, Payload: jsjson.Num(payload), Status: c.Status,
 			TS: jsjson.TimeMs(ts), Rit: u.Rit, // rit as it is when the job runs, like the old closure
+			OperatorID: arg.OperatorID, OperatorRit: operatorRit,
 		}}, u.ID)
 		return nil
 	})
+}
+
+// cycleDispatch tells dispatch about a finished cycle: a valid one counts for the fleet, and a truck that really dumped
+// ("load without dump" did not) is done with its own dump area. OnDumped after OnCycle, so a dump_now is checked
+// against its dump area first.
+func (p *Processor) cycleDispatch(unitID string, info sitectx.UnitInfo, c *detect.CycleRecord, fleetID *string) {
+	if p.dispatch == nil {
+		return
+	}
+	if c.Status == cycleValid {
+		p.dispatch.OnCycle(unitID, fleetID, c.DumpEndAt, c.DumpGeofenceID)
+	}
+	if mining.IsHauler(info.Cls) && (c.SuspectReason == nil || *c.SuspectReason != detect.ReasonNoDump) {
+		p.dispatch.OnDumped(unitID)
+	}
+}
+
+// cycleOperatorRit is the operator's ritase this shift for the cycle event, counted in the database after the insert, so
+// it survives a worker restart and a replay (tablet); nil for an invalid cycle or a cycle without an operator.
+func cycleOperatorRit(ctx context.Context, db dbwriter.DB, valid bool, operatorID *string, s shift.Info) (*int32, error) {
+	if !valid || !truthy(operatorID) {
+		return nil, nil
+	}
+	n, err := opsession.OperatorShiftRitase(ctx, db, *operatorID, s.ShiftDate, s.Code)
+	if err != nil {
+		return nil, err
+	}
+	return &n, nil
+}
+
+// closeUrgent: a request material with a target closes itself once a valid trip dumped there meets the target; the
+// geofences are read again and every screen hears it after the commit.
+func (p *Processor) closeUrgent(ctx context.Context, db dbwriter.DB, valid bool, dumpGf *string, ts int64) error {
+	if !valid || !truthy(dumpGf) || !p.isUrgent(*dumpGf) {
+		return nil
+	}
+	closed, err := urgent.CloseIfTargetMet(ctx, db, *dumpGf, time.UnixMilli(ts))
+	if err != nil || closed == nil {
+		return err
+	}
+	if err := p.sc.ReloadGeofences(ctx, db); err != nil {
+		return err
+	}
+	p.publishAfterCommit(ctx, realtime.Event{Type: "site_changed", Data: urgentSiteChanged{Kind: "geofence", ID: closed.ID}}, "")
+	return nil
+}
+
+// urgentSiteChanged is the data of the `site_changed` event after a request material closed itself.
+type urgentSiteChanged struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+// isUrgent: is this processor an active request material? Read from the geofences in memory, so an ordinary trip adds
+// no query (W:processor.ts isUrgent).
+func (p *Processor) isUrgent(geofenceID string) bool {
+	for _, g := range p.sc.GeofenceRows {
+		if g.ID == geofenceID {
+			return g.IsActive && g.Props["urgent"] == true
+		}
+	}
+	return false
 }
 
 // closeCycle closes the previous cycle when the truck reaches a load area again; the cycle id is the one known

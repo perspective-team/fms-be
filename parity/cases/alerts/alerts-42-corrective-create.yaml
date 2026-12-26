@@ -25,6 +25,10 @@ steps:
     expect_status: 201
   - method: POST
     path: /api/corrective-actions
+    body: { period: custom, fromAt: "2026-12-01T00:00:00Z", toAt: "2026-12-02T00:00:00Z", problemKey: "dc:D01", title: "Atur antrian pagi", pic: "Sari", dueDate: "2027-01-05" }
+    expect_status: 201
+  - method: POST
+    path: /api/corrective-actions
     body: { period: mtd, problemKey: "bd:B01", title: "Cek ban rutin", pic: "Andi", dueDate: "2026-12-15" }
     expect_status: 201
   - method: POST

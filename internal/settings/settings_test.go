@@ -17,8 +17,7 @@ import (
 func newService(t *testing.T) (*Service, *pgxpool.Pool) {
 	t.Helper()
 	pool := migratetest.Migrated(t)
-	rdb := testenv.Redis(t)
-	return NewService(pool, rdb, sitestate.NewProvider(pool, rdb)), pool
+	return NewService(pool, testenv.Redis(t)), pool
 }
 
 func setSetting(t *testing.T, pool *pgxpool.Pool, key, value string) {

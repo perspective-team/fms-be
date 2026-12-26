@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "source": "perspective-fms 2258cc9e@2258cc9ed567e097fbd13bafdc8428336cb6a4f4",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -20754,6 +20754,5018 @@
           }
         },
         "gainPerHour": 152.96928327645054
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: front SCN-05",
+      "in": {
+        "fleets": [
+          {
+            "active": true,
+            "material": "OB",
+            "loaders": 1,
+            "trucks": 7,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 23.2,
+            "payload": 40,
+            "id": "F1",
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "movableTruckIds": []
+          },
+          {
+            "active": true,
+            "material": "OB",
+            "loaders": 1,
+            "trucks": 9,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 18.7,
+            "payload": 24,
+            "id": "F2",
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "movableTruckIds": [
+              "DT-208",
+              "DT-209",
+              "DT-207"
+            ]
+          },
+          {
+            "active": true,
+            "material": "COAL",
+            "loaders": 1,
+            "trucks": 4,
+            "loadMin": 4,
+            "cycleMinNoQueue": 28.6,
+            "payload": 30,
+            "id": "F3",
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "movableTruckIds": []
+          },
+          {
+            "active": true,
+            "material": "OB",
+            "loaders": 1,
+            "trucks": 4,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 24.2,
+            "payload": 24,
+            "id": "F4",
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "F2",
+        "toFleetId": "F4",
+        "unitIds": [
+          "DT-208",
+          "DT-209"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.3475935828877006,
+            "prodPerHour": 426.8571428571429,
+            "queueMin": 6.5,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.46280991735537186,
+            "prodPerHour": 197.55371900826447,
+            "queueMin": 0,
+            "hangMin": 3.25
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.0481283422459893,
+            "prodPerHour": 426.8571428571429,
+            "queueMin": 0.8999999999999986,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.6942148760330578,
+            "prodPerHour": 296.3305785123967,
+            "queueMin": 0,
+            "hangMin": 1.2333333333333334
+          }
+        },
+        "gainPerHour": 98.77685950413218
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: front F1 takes HD465",
+      "in": {
+        "fleets": [
+          {
+            "active": true,
+            "material": "OB",
+            "loaders": 1,
+            "trucks": 1,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 23.2,
+            "payload": 40,
+            "id": "F1",
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "movableTruckIds": []
+          },
+          {
+            "active": true,
+            "material": "OB",
+            "loaders": 1,
+            "trucks": 9,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 18.7,
+            "payload": 24,
+            "id": "F2",
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "movableTruckIds": [
+              "DT-208",
+              "DT-209",
+              "DT-207"
+            ]
+          },
+          {
+            "active": true,
+            "material": "COAL",
+            "loaders": 1,
+            "trucks": 4,
+            "loadMin": 4,
+            "cycleMinNoQueue": 28.6,
+            "payload": 30,
+            "id": "F3",
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "movableTruckIds": []
+          },
+          {
+            "active": true,
+            "material": "OB",
+            "loaders": 1,
+            "trucks": 4,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 24.2,
+            "payload": 24,
+            "id": "F4",
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "F2",
+        "toFleetId": "F1",
+        "unitIds": [
+          "DT-208",
+          "DT-209"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.3475935828877006,
+            "prodPerHour": 426.8571428571429,
+            "queueMin": 6.5,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.12068965517241378,
+            "prodPerHour": 85.86206896551724,
+            "queueMin": 0,
+            "hangMin": 20.4
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.0481283422459893,
+            "prodPerHour": 426.8571428571429,
+            "queueMin": 0.8999999999999986,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.3620689655172413,
+            "prodPerHour": 257.58620689655174,
+            "queueMin": 0,
+            "hangMin": 4.933333333333334
+          }
+        },
+        "gainPerHour": 171.72413793103453
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: front mixed",
+      "in": {
+        "fleets": [
+          {
+            "active": true,
+            "material": "OB",
+            "loaders": 1,
+            "trucks": 7,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 23.2,
+            "payload": 40,
+            "id": "F1",
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7"
+            ],
+            "movableTruckIds": []
+          },
+          {
+            "active": true,
+            "material": "OB",
+            "loaders": 1,
+            "trucks": 9,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 18.7,
+            "payload": 24,
+            "id": "F2",
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "HD785-7"
+            ],
+            "movableTruckIds": [
+              "DT-208",
+              "DT-209",
+              "DT-207"
+            ]
+          },
+          {
+            "active": true,
+            "material": "COAL",
+            "loaders": 1,
+            "trucks": 4,
+            "loadMin": 4,
+            "cycleMinNoQueue": 28.6,
+            "payload": 30,
+            "id": "F3",
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "FMX440-8x4",
+              "HD465-7R"
+            ],
+            "movableTruckIds": []
+          },
+          {
+            "active": true,
+            "material": "OB",
+            "loaders": 1,
+            "trucks": 4,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 24.2,
+            "payload": 24,
+            "id": "F4",
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "F2",
+        "toFleetId": "F4",
+        "unitIds": [
+          "DT-208",
+          "DT-209"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.3475935828877006,
+            "prodPerHour": 426.8571428571429,
+            "queueMin": 6.5,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.46280991735537186,
+            "prodPerHour": 197.55371900826447,
+            "queueMin": 0,
+            "hangMin": 3.25
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.0481283422459893,
+            "prodPerHour": 426.8571428571429,
+            "queueMin": 0.8999999999999986,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.6942148760330578,
+            "prodPerHour": 296.3305785123967,
+            "queueMin": 0,
+            "hangMin": 1.2333333333333334
+          }
+        },
+        "gainPerHour": 98.77685950413218
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #0",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 10,
+            "loadMin": 3.8,
+            "cycleMinNoQueue": 25.3,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H0-0-0",
+              "H0-0-1",
+              "H0-0-2"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 3,
+            "loadMin": 4.3,
+            "cycleMinNoQueue": 19.3,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H0-1-0",
+              "H0-1-1"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H0",
+        "toFleetId": "H1",
+        "unitIds": [
+          "H0-0-0",
+          "H0-0-1"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.5019762845849802,
+            "prodPerHour": 393.15789473684214,
+            "queueMin": 12.7,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.6683937823834196,
+            "prodPerHour": 309.63730569948183,
+            "queueMin": 0,
+            "hangMin": 2.1333333333333337
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.2015810276679841,
+            "prodPerHour": 393.15789473684214,
+            "queueMin": 5.099999999999998,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 1.1139896373056994,
+            "prodPerHour": 463.2558139534883,
+            "queueMin": 2.1999999999999993,
+            "hangMin": 0
+          }
+        },
+        "gainPerHour": 153.61850825400643
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #1",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 11,
+            "loadMin": 2.5,
+            "cycleMinNoQueue": 25.2,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H1-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 0,
+            "loadMin": 4.1,
+            "cycleMinNoQueue": 25.6,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H1-1-0"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 7,
+            "loadMin": 4.4,
+            "cycleMinNoQueue": 23.5,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H1-2-0",
+              "H1-2-1"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 7,
+            "loadMin": 3.3,
+            "cycleMinNoQueue": 24.8,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": false,
+            "movableTruckIds": [
+              "H1-3-0",
+              "H1-3-1"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 8,
+            "loadMin": 4.5,
+            "cycleMinNoQueue": 28.8,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H1-4-0",
+              "H1-4-1",
+              "H1-4-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #2",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 3,
+            "loadMin": 3.7,
+            "cycleMinNoQueue": 29.4,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H2-0-0",
+              "H2-0-1",
+              "H2-0-2"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 11,
+            "loadMin": 2.2,
+            "cycleMinNoQueue": 23.8,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H2-1-0"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 10,
+            "loadMin": 3.7,
+            "cycleMinNoQueue": 23.6,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H2-2-0"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 11,
+            "loadMin": 3.6,
+            "cycleMinNoQueue": 15,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #3",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 10,
+            "loadMin": 2.4,
+            "cycleMinNoQueue": 27.8,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H3-0-0",
+              "H3-0-1",
+              "H3-0-2",
+              "H3-0-3"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 3,
+            "loadMin": 4.3,
+            "cycleMinNoQueue": 29.1,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H3-1-0",
+              "H3-1-1",
+              "H3-1-2",
+              "H3-1-3"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #4",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 10,
+            "loadMin": 2.2,
+            "cycleMinNoQueue": 15.1,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R"
+            ],
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H4-0-0",
+              "H4-0-1",
+              "H4-0-2",
+              "H4-0-3"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 6,
+            "loadMin": 4,
+            "cycleMinNoQueue": 17.5,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H4-1-0",
+              "H4-1-1",
+              "H4-1-2",
+              "H4-1-3"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 1,
+            "loadMin": 3.8,
+            "cycleMinNoQueue": 21,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H4-2-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H1",
+        "toFleetId": "H2",
+        "unitIds": [
+          "H4-1-0"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.3714285714285714,
+            "prodPerHour": 373.5,
+            "queueMin": 6.5,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.19047619047619047,
+            "prodPerHour": 94.85714285714286,
+            "queueMin": 0,
+            "hangMin": 17
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.1428571428571428,
+            "prodPerHour": 373.5,
+            "queueMin": 2.5,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.38095238095238093,
+            "prodPerHour": 189.71428571428572,
+            "queueMin": 0,
+            "hangMin": 6.5
+          }
+        },
+        "gainPerHour": 94.85714285714289
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #5",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 9,
+            "loadMin": 2,
+            "cycleMinNoQueue": 17,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H5-0-0",
+              "H5-0-1"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 3,
+            "loadMin": 3.9,
+            "cycleMinNoQueue": 29.2,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H2",
+            "trucks": 8,
+            "loadMin": 3.8,
+            "cycleMinNoQueue": 23.8,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H3",
+            "trucks": 9,
+            "loadMin": 2.1,
+            "cycleMinNoQueue": 24,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H5-3-0",
+              "H5-3-1",
+              "H5-3-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #6",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 2,
+            "loadMin": 4.3,
+            "cycleMinNoQueue": 27.3,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H6-0-0",
+              "H6-0-1",
+              "H6-0-2"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 0,
+            "loadMin": 4.2,
+            "cycleMinNoQueue": 26,
+            "payload": 27.5,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H6-1-0"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 4,
+            "loadMin": 3.5,
+            "cycleMinNoQueue": 25,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H6-2-0",
+              "H6-2-1"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #7",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 11,
+            "loadMin": 3.8,
+            "cycleMinNoQueue": 17.8,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H7-0-0",
+              "H7-0-1",
+              "H7-0-2"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 9,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 24.1,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H7-1-0"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 3,
+            "loadMin": 2.1,
+            "cycleMinNoQueue": 23,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H7-2-0",
+              "H7-2-1",
+              "H7-2-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #8",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 2,
+            "loadMin": 3.6,
+            "cycleMinNoQueue": 20,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H8-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 1,
+            "loadMin": 2.2,
+            "cycleMinNoQueue": 25.8,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H8-1-0",
+              "H8-1-1",
+              "H8-1-2"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 3,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 23.4,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H8-2-0",
+              "H8-2-1",
+              "H8-2-2",
+              "H8-2-3"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 11,
+            "loadMin": 4.1,
+            "cycleMinNoQueue": 21.6,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H8-3-0",
+              "H8-3-1",
+              "H8-3-2"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 7,
+            "loadMin": 2.3,
+            "cycleMinNoQueue": 21.1,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": false,
+            "movableTruckIds": [
+              "H8-4-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #9",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 7,
+            "loadMin": 2.6,
+            "cycleMinNoQueue": 19,
+            "payload": 27.5,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H9-0-0",
+              "H9-0-1"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 4,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 19.3,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H9-1-0",
+              "H9-1-1"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 5,
+            "loadMin": 2.9,
+            "cycleMinNoQueue": 29.7,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H9-2-0",
+              "H9-2-1",
+              "H9-2-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #10",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 5,
+            "loadMin": 2.4,
+            "cycleMinNoQueue": 24.1,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 11,
+            "loadMin": 2.1,
+            "cycleMinNoQueue": 30,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H10-1-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #11",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 8,
+            "loadMin": 3.5,
+            "cycleMinNoQueue": 23.4,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H11-0-0",
+              "H11-0-1",
+              "H11-0-2",
+              "H11-0-3"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 2,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 26.2,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H11-1-0"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 12,
+            "loadMin": 4.3,
+            "cycleMinNoQueue": 23,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H11-2-0",
+              "H11-2-1",
+              "H11-2-2",
+              "H11-2-3"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 9,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 25.9,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H11-3-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #12",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 3,
+            "loadMin": 4,
+            "cycleMinNoQueue": 29.4,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H12-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 6,
+            "loadMin": 2.3,
+            "cycleMinNoQueue": 28.4,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H12-1-0",
+              "H12-1-1",
+              "H12-1-2"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 10,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 15.2,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H12-2-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H2",
+        "toFleetId": "H1",
+        "unitIds": [
+          "H12-2-0"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.842105263157895,
+            "prodPerHour": 711.4285714285714,
+            "queueMin": 12.8,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.5915492957746478,
+            "prodPerHour": 289.330985915493,
+            "queueMin": 0,
+            "hangMin": 1.9333333333333336
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.6578947368421053,
+            "prodPerHour": 711.4285714285714,
+            "queueMin": 10,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.6901408450704225,
+            "prodPerHour": 337.5528169014085,
+            "queueMin": 0,
+            "hangMin": 1.2571428571428571
+          }
+        },
+        "gainPerHour": 48.2218309859154
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #13",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 6,
+            "loadMin": 4.3,
+            "cycleMinNoQueue": 18.9,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 10,
+            "loadMin": 3.6,
+            "cycleMinNoQueue": 19.7,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H13-1-0",
+              "H13-1-1",
+              "H13-1-2",
+              "H13-1-3"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 3,
+            "loadMin": 4.1,
+            "cycleMinNoQueue": 27.5,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H13-2-0",
+              "H13-2-1"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 8,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 26.3,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H13-3-0",
+              "H13-3-1",
+              "H13-3-2",
+              "H13-3-3"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 4,
+            "loadMin": 4.3,
+            "cycleMinNoQueue": 17.2,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H13-4-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H1",
+        "toFleetId": "H2",
+        "unitIds": [
+          "H13-1-0",
+          "H13-1-1",
+          "H13-1-2"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.8274111675126905,
+            "prodPerHour": 380.4166666666667,
+            "queueMin": 16.3,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.4472727272727272,
+            "prodPerHour": 217.30909090909088,
+            "queueMin": 0,
+            "hangMin": 5.066666666666666
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.2791878172588833,
+            "prodPerHour": 380.4166666666667,
+            "queueMin": 5.5,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.8945454545454544,
+            "prodPerHour": 434.61818181818177,
+            "queueMin": 0,
+            "hangMin": 0.4833333333333334
+          }
+        },
+        "gainPerHour": 217.30909090909086
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #14",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 1,
+            "loadMin": 2.3,
+            "cycleMinNoQueue": 21.4,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H14-0-0",
+              "H14-0-1",
+              "H14-0-2",
+              "H14-0-3"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 6,
+            "loadMin": 2.1,
+            "cycleMinNoQueue": 26.9,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H2",
+            "trucks": 4,
+            "loadMin": 4.5,
+            "cycleMinNoQueue": 26.1,
+            "payload": 27.5,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H14-2-0",
+              "H14-2-1",
+              "H14-2-2",
+              "H14-2-3"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #15",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 4,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 23.9,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 5,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 16.5,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H15-1-0",
+              "H15-1-1",
+              "H15-1-2"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 3,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 28,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H15-2-0",
+              "H15-2-1",
+              "H15-2-2"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 11,
+            "loadMin": 2.1,
+            "cycleMinNoQueue": 25.9,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H15-3-0"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 9,
+            "loadMin": 4.3,
+            "cycleMinNoQueue": 19.5,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #16",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 2,
+            "loadMin": 3.7,
+            "cycleMinNoQueue": 27.2,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H16-0-0",
+              "H16-0-1"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 1,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 25.9,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H16-1-0",
+              "H16-1-1",
+              "H16-1-2",
+              "H16-1-3"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 3,
+            "loadMin": 3,
+            "cycleMinNoQueue": 28.3,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H16-2-0",
+              "H16-2-1",
+              "H16-2-2",
+              "H16-2-3"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 11,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 18.3,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H4",
+            "trucks": 4,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 20.4,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #17",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 6,
+            "loadMin": 3.7,
+            "cycleMinNoQueue": 25,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H17-0-0",
+              "H17-0-1",
+              "H17-0-2",
+              "H17-0-3"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 10,
+            "loadMin": 3.4,
+            "cycleMinNoQueue": 18.9,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H17-1-0",
+              "H17-1-1"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 8,
+            "loadMin": 3.8,
+            "cycleMinNoQueue": 28.4,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H3",
+            "trucks": 10,
+            "loadMin": 2.9,
+            "cycleMinNoQueue": 18.9,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H4",
+            "trucks": 6,
+            "loadMin": 3.5,
+            "cycleMinNoQueue": 21.8,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H17-4-0",
+              "H17-4-1"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #18",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 0,
+            "loadMin": 3.9,
+            "cycleMinNoQueue": 22.4,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H18-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 7,
+            "loadMin": 2.3,
+            "cycleMinNoQueue": 29.9,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H18-1-0",
+              "H18-1-1",
+              "H18-1-2",
+              "H18-1-3"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 7,
+            "loadMin": 4,
+            "cycleMinNoQueue": 19.1,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H18-2-0",
+              "H18-2-1",
+              "H18-2-2",
+              "H18-2-3"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 7,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 18.8,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H18-3-0",
+              "H18-3-1",
+              "H18-3-2",
+              "H18-3-3"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 6,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 17.5,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H18-4-0",
+              "H18-4-1"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #19",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 0,
+            "loadMin": 2.6,
+            "cycleMinNoQueue": 17.6,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H19-0-0",
+              "H19-0-1",
+              "H19-0-2"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 4,
+            "loadMin": 4.2,
+            "cycleMinNoQueue": 20.6,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H19-1-0",
+              "H19-1-1",
+              "H19-1-2",
+              "H19-1-3"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 1,
+            "loadMin": 3.3,
+            "cycleMinNoQueue": 27.2,
+            "payload": 27.5,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H19-2-0",
+              "H19-2-1",
+              "H19-2-2",
+              "H19-2-3"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 1,
+            "loadMin": 4.5,
+            "cycleMinNoQueue": 21.7,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H4",
+            "trucks": 10,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 24.9,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H19-4-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H4",
+        "toFleetId": "H0",
+        "unitIds": [
+          "H19-4-0"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.244979919678715,
+            "prodPerHour": 642.5806451612904,
+            "queueMin": 6.100000000000001,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0,
+            "prodPerHour": 0,
+            "queueMin": 0,
+            "hangMin": 0
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.1204819277108435,
+            "prodPerHour": 642.5806451612904,
+            "queueMin": 3.0000000000000036,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.1477272727272727,
+            "prodPerHour": 84.88636363636363,
+            "queueMin": 0,
+            "hangMin": 15.000000000000002
+          }
+        },
+        "gainPerHour": 84.88636363636363
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #20",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 5,
+            "loadMin": 2.4,
+            "cycleMinNoQueue": 18.2,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H20-0-0",
+              "H20-0-1",
+              "H20-0-2",
+              "H20-0-3"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 4,
+            "loadMin": 2.9,
+            "cycleMinNoQueue": 24.5,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #21",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 10,
+            "loadMin": 3.8,
+            "cycleMinNoQueue": 19.1,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H21-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 7,
+            "loadMin": 2,
+            "cycleMinNoQueue": 17.3,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H21-1-0",
+              "H21-1-1"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 9,
+            "loadMin": 3.9,
+            "cycleMinNoQueue": 17.2,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H21-2-0",
+              "H21-2-1",
+              "H21-2-2",
+              "H21-2-3"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 8,
+            "loadMin": 3.3,
+            "cycleMinNoQueue": 19.6,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #22",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 12,
+            "loadMin": 4,
+            "cycleMinNoQueue": 17.7,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 1,
+            "loadMin": 4,
+            "cycleMinNoQueue": 22.8,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H22-1-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #23",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 3,
+            "loadMin": 2.6,
+            "cycleMinNoQueue": 26.6,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 7,
+            "loadMin": 2.6,
+            "cycleMinNoQueue": 25.7,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H23-1-0",
+              "H23-1-1"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 11,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 16.5,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H23-2-0",
+              "H23-2-1",
+              "H23-2-2"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 8,
+            "loadMin": 3.3,
+            "cycleMinNoQueue": 23.9,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H4",
+            "trucks": 8,
+            "loadMin": 3.6,
+            "cycleMinNoQueue": 17.7,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H23-4-0",
+              "H23-4-1",
+              "H23-4-2",
+              "H23-4-3"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H4",
+        "toFleetId": "H1",
+        "unitIds": [
+          "H23-4-0",
+          "H23-4-1",
+          "H23-4-2"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.6271186440677967,
+            "prodPerHour": 415,
+            "queueMin": 11.100000000000001,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.708171206225681,
+            "prodPerHour": 406.92607003891055,
+            "queueMin": 0,
+            "hangMin": 1.0714285714285712
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.0169491525423728,
+            "prodPerHour": 415,
+            "queueMin": 0.3000000000000007,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 1.0116731517509727,
+            "prodPerHour": 574.6153846153845,
+            "queueMin": 0.3000000000000007,
+            "hangMin": 0
+          }
+        },
+        "gainPerHour": 167.68931457647398
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #24",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 10,
+            "loadMin": 4.4,
+            "cycleMinNoQueue": 22.4,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H24-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 1,
+            "loadMin": 2.1,
+            "cycleMinNoQueue": 24.2,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H24-1-0",
+              "H24-1-1",
+              "H24-1-2",
+              "H24-1-3"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 1,
+            "loadMin": 3.3,
+            "cycleMinNoQueue": 27.7,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H0",
+        "toFleetId": "H2",
+        "unitIds": [
+          "H24-0-0"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.9642857142857144,
+            "prodPerHour": 271.6363636363636,
+            "queueMin": 21.6,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.11913357400722022,
+            "prodPerHour": 43.14801444043321,
+            "queueMin": 0,
+            "hangMin": 24.4
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.767857142857143,
+            "prodPerHour": 271.6363636363636,
+            "queueMin": 17.200000000000003,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.23826714801444043,
+            "prodPerHour": 86.29602888086642,
+            "queueMin": 0,
+            "hangMin": 10.55
+          }
+        },
+        "gainPerHour": 43.1480144404332
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #25",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 9,
+            "loadMin": 3.4,
+            "cycleMinNoQueue": 23.5,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H25-0-0",
+              "H25-0-1"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 11,
+            "loadMin": 2.5,
+            "cycleMinNoQueue": 22,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H25-1-0",
+              "H25-1-1",
+              "H25-1-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #26",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 9,
+            "loadMin": 4.3,
+            "cycleMinNoQueue": 16.3,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H26-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 7,
+            "loadMin": 2.3,
+            "cycleMinNoQueue": 22.4,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H26-1-0",
+              "H26-1-1",
+              "H26-1-2",
+              "H26-1-3"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 0,
+            "loadMin": 3,
+            "cycleMinNoQueue": 20.7,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H26-2-0",
+              "H26-2-1",
+              "H26-2-2",
+              "H26-2-3"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H0",
+        "toFleetId": "H2",
+        "unitIds": [
+          "H26-0-0"
+        ],
+        "before": {
+          "from": {
+            "mf": 2.3742331288343554,
+            "prodPerHour": 347.44186046511624,
+            "queueMin": 22.399999999999995,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0,
+            "prodPerHour": 0,
+            "queueMin": 0,
+            "hangMin": 0
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 2.1104294478527605,
+            "prodPerHour": 347.44186046511624,
+            "queueMin": 18.099999999999998,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.14492753623188406,
+            "prodPerHour": 96.23188405797102,
+            "queueMin": 0,
+            "hangMin": 17.7
+          }
+        },
+        "gainPerHour": 96.231884057971
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #27",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 10,
+            "loadMin": 2.7,
+            "cycleMinNoQueue": 19.1,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 6,
+            "loadMin": 3.3,
+            "cycleMinNoQueue": 21.1,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H27-1-0",
+              "H27-1-1"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 10,
+            "loadMin": 4,
+            "cycleMinNoQueue": 20.1,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H27-2-0",
+              "H27-2-1"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 9,
+            "loadMin": 3.3,
+            "cycleMinNoQueue": 16.4,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H27-3-0",
+              "H27-3-1",
+              "H27-3-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #28",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 5,
+            "loadMin": 2.5,
+            "cycleMinNoQueue": 26.9,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 9,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 21.1,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #29",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 1,
+            "loadMin": 3.9,
+            "cycleMinNoQueue": 21,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H29-0-0",
+              "H29-0-1",
+              "H29-0-2",
+              "H29-0-3"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 7,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 22.7,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H2",
+            "trucks": 6,
+            "loadMin": 3.7,
+            "cycleMinNoQueue": 17,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": false,
+            "movableTruckIds": [
+              "H29-2-0",
+              "H29-2-1",
+              "H29-2-2"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 6,
+            "loadMin": 4.4,
+            "cycleMinNoQueue": 15.4,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H29-3-0",
+              "H29-3-1"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 4,
+            "loadMin": 3.6,
+            "cycleMinNoQueue": 18.8,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H29-4-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #30",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 4,
+            "loadMin": 2.4,
+            "cycleMinNoQueue": 29.3,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R"
+            ],
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H30-0-0",
+              "H30-0-1"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 5,
+            "loadMin": 3.6,
+            "cycleMinNoQueue": 29.6,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H30-1-0"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 6,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 25.5,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H30-2-0",
+              "H30-2-1"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #31",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 12,
+            "loadMin": 2.6,
+            "cycleMinNoQueue": 25,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 3,
+            "loadMin": 4,
+            "cycleMinNoQueue": 29.4,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H31-1-0",
+              "H31-1-1",
+              "H31-1-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #32",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 3,
+            "loadMin": 2.6,
+            "cycleMinNoQueue": 21.6,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": false,
+            "movableTruckIds": [
+              "H32-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 0,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 15.3,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H32-1-0",
+              "H32-1-1"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #33",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 12,
+            "loadMin": 4.4,
+            "cycleMinNoQueue": 24.8,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 11,
+            "loadMin": 4.5,
+            "cycleMinNoQueue": 22.3,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H33-1-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #34",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 12,
+            "loadMin": 4.2,
+            "cycleMinNoQueue": 22.7,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 12,
+            "loadMin": 4.2,
+            "cycleMinNoQueue": 27.7,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H34-1-0"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 8,
+            "loadMin": 2.2,
+            "cycleMinNoQueue": 22.6,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H34-2-0",
+              "H34-2-1",
+              "H34-2-2"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 5,
+            "loadMin": 2.5,
+            "cycleMinNoQueue": 26.8,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H34-3-0",
+              "H34-3-1"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 10,
+            "loadMin": 4.3,
+            "cycleMinNoQueue": 28.2,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H34-4-0",
+              "H34-4-1",
+              "H34-4-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #35",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 8,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 19.7,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H35-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 8,
+            "loadMin": 2.5,
+            "cycleMinNoQueue": 20.2,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H35-1-0",
+              "H35-1-1",
+              "H35-1-2",
+              "H35-1-3"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 2,
+            "loadMin": 3.9,
+            "cycleMinNoQueue": 28,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H35-2-0",
+              "H35-2-1",
+              "H35-2-2",
+              "H35-2-3"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 0,
+            "loadMin": 3,
+            "cycleMinNoQueue": 19.3,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #36",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 7,
+            "loadMin": 3.7,
+            "cycleMinNoQueue": 19.9,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H36-0-0",
+              "H36-0-1",
+              "H36-0-2",
+              "H36-0-3"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 6,
+            "loadMin": 3.8,
+            "cycleMinNoQueue": 23.9,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H36-1-0",
+              "H36-1-1",
+              "H36-1-2"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 1,
+            "loadMin": 2.6,
+            "cycleMinNoQueue": 18.1,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H36-2-0"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 5,
+            "loadMin": 2.7,
+            "cycleMinNoQueue": 28.9,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H36-3-0"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 11,
+            "loadMin": 3.5,
+            "cycleMinNoQueue": 29.6,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H36-4-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #37",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 1,
+            "loadMin": 2.4,
+            "cycleMinNoQueue": 29.1,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H37-0-0",
+              "H37-0-1"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 1,
+            "loadMin": 4.3,
+            "cycleMinNoQueue": 17.5,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H37-1-0",
+              "H37-1-1",
+              "H37-1-2"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 5,
+            "loadMin": 4.5,
+            "cycleMinNoQueue": 22.6,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H37-2-0",
+              "H37-2-1",
+              "H37-2-2"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 8,
+            "loadMin": 2.2,
+            "cycleMinNoQueue": 19.1,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #38",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 4,
+            "loadMin": 3.3,
+            "cycleMinNoQueue": 28.3,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 2,
+            "loadMin": 3.6,
+            "cycleMinNoQueue": 20.2,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H38-1-0"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 12,
+            "loadMin": 2.1,
+            "cycleMinNoQueue": 17.7,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H38-2-0",
+              "H38-2-1",
+              "H38-2-2",
+              "H38-2-3"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 8,
+            "loadMin": 2.2,
+            "cycleMinNoQueue": 29.6,
+            "payload": 27.5,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H38-3-0"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 1,
+            "loadMin": 2.9,
+            "cycleMinNoQueue": 28.7,
+            "payload": 27.5,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H38-4-0",
+              "H38-4-1",
+              "H38-4-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H2",
+        "toFleetId": "H1",
+        "unitIds": [
+          "H38-2-0",
+          "H38-2-1",
+          "H38-2-2"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.4237288135593222,
+            "prodPerHour": 652.1428571428571,
+            "queueMin": 7.5000000000000036,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.20792079207920794,
+            "prodPerHour": 197.22772277227722,
+            "queueMin": 0,
+            "hangMin": 8
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.0677966101694918,
+            "prodPerHour": 652.1428571428571,
+            "queueMin": 1.2000000000000028,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.5198019801980198,
+            "prodPerHour": 493.069306930693,
+            "queueMin": 0,
+            "hangMin": 1.94
+          }
+        },
+        "gainPerHour": 295.8415841584158
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #39",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 4,
+            "loadMin": 3.6,
+            "cycleMinNoQueue": 20.3,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 2,
+            "loadMin": 2.5,
+            "cycleMinNoQueue": 20.8,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H39-1-0",
+              "H39-1-1",
+              "H39-1-2",
+              "H39-1-3"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 1,
+            "loadMin": 3.9,
+            "cycleMinNoQueue": 22.9,
+            "payload": 27.5,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H39-2-0"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 9,
+            "loadMin": 3.9,
+            "cycleMinNoQueue": 22.8,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H39-3-0",
+              "H39-3-1",
+              "H39-3-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H3",
+        "toFleetId": "H2",
+        "unitIds": [
+          "H39-3-0",
+          "H39-3-1",
+          "H39-3-2"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.5394736842105263,
+            "prodPerHour": 306.46153846153845,
+            "queueMin": 12.3,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.1703056768558952,
+            "prodPerHour": 59.80349344978166,
+            "queueMin": 0,
+            "hangMin": 19
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.026315789473684,
+            "prodPerHour": 306.46153846153845,
+            "queueMin": 0.5999999999999979,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.6812227074235808,
+            "prodPerHour": 239.21397379912665,
+            "queueMin": 0,
+            "hangMin": 1.8249999999999997
+          }
+        },
+        "gainPerHour": 179.41048034934494
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #40",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 3,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 18.6,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H40-0-0",
+              "H40-0-1",
+              "H40-0-2"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 8,
+            "loadMin": 2.9,
+            "cycleMinNoQueue": 16,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H40-1-0",
+              "H40-1-1",
+              "H40-1-2",
+              "H40-1-3"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H1",
+        "toFleetId": "H0",
+        "unitIds": [
+          "H40-1-0",
+          "H40-1-1"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.45,
+            "prodPerHour": 515.1724137931035,
+            "queueMin": 7.199999999999999,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.45161290322580633,
+            "prodPerHour": 220.88709677419348,
+            "queueMin": 0,
+            "hangMin": 3.4000000000000004
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.0875,
+            "prodPerHour": 515.1724137931035,
+            "queueMin": 1.3999999999999986,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.7526881720430108,
+            "prodPerHour": 368.14516129032256,
+            "queueMin": 0,
+            "hangMin": 0.9200000000000004
+          }
+        },
+        "gainPerHour": 147.25806451612914
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #41",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 3,
+            "loadMin": 2.6,
+            "cycleMinNoQueue": 21,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H41-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 2,
+            "loadMin": 3.6,
+            "cycleMinNoQueue": 16.9,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H41-1-0",
+              "H41-1-1",
+              "H41-1-2"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 2,
+            "loadMin": 2.6,
+            "cycleMinNoQueue": 19.2,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H41-2-0",
+              "H41-2-1"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #42",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 2,
+            "loadMin": 3.3,
+            "cycleMinNoQueue": 20,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H42-0-0",
+              "H42-0-1",
+              "H42-0-2",
+              "H42-0-3"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 1,
+            "loadMin": 4.1,
+            "cycleMinNoQueue": 28.3,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H42-1-0",
+              "H42-1-1",
+              "H42-1-2"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 11,
+            "loadMin": 3.5,
+            "cycleMinNoQueue": 16.3,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H42-2-0"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 2,
+            "loadMin": 3.7,
+            "cycleMinNoQueue": 28.1,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H2",
+        "toFleetId": "H3",
+        "unitIds": [
+          "H42-2-0"
+        ],
+        "before": {
+          "from": {
+            "mf": 2.3619631901840488,
+            "prodPerHour": 426.8571428571428,
+            "queueMin": 22.2,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.24911032028469748,
+            "prodPerHour": 141.77935943060496,
+            "queueMin": 0,
+            "hangMin": 10.55
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 2.147239263803681,
+            "prodPerHour": 426.8571428571428,
+            "queueMin": 18.7,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.3736654804270462,
+            "prodPerHour": 212.66903914590745,
+            "queueMin": 0,
+            "hangMin": 5.866666666666667
+          }
+        },
+        "gainPerHour": 70.88967971530258
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #43",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 4,
+            "loadMin": 3.4,
+            "cycleMinNoQueue": 25.9,
+            "payload": 27.5,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 11,
+            "loadMin": 2.8,
+            "cycleMinNoQueue": 26.8,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H43-1-0"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 8,
+            "loadMin": 3.8,
+            "cycleMinNoQueue": 21.2,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H43-2-0",
+              "H43-2-1"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 9,
+            "loadMin": 2.3,
+            "cycleMinNoQueue": 21.4,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H43-3-0",
+              "H43-3-1",
+              "H43-3-2",
+              "H43-3-3"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 0,
+            "loadMin": 3.5,
+            "cycleMinNoQueue": 18.7,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H43-4-0",
+              "H43-4-1",
+              "H43-4-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H2",
+        "toFleetId": "H4",
+        "unitIds": [
+          "H43-2-0",
+          "H43-2-1"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.4339622641509433,
+            "prodPerHour": 524.2105263157895,
+            "queueMin": 9.2,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0,
+            "prodPerHour": 0,
+            "queueMin": 0,
+            "hangMin": 0
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.0754716981132075,
+            "prodPerHour": 524.2105263157895,
+            "queueMin": 1.5999999999999979,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.37433155080213903,
+            "prodPerHour": 159.7860962566845,
+            "queueMin": 0,
+            "hangMin": 5.85
+          }
+        },
+        "gainPerHour": 159.78609625668446
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #44",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 7,
+            "loadMin": 2.2,
+            "cycleMinNoQueue": 26.7,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H44-0-0",
+              "H44-0-1",
+              "H44-0-2",
+              "H44-0-3"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 10,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 21.5,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H44-1-0",
+              "H44-1-1"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #45",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 9,
+            "loadMin": 3.7,
+            "cycleMinNoQueue": 22.3,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": false,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 8,
+            "loadMin": 2.1,
+            "cycleMinNoQueue": 22.7,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H2",
+            "trucks": 2,
+            "loadMin": 3.4,
+            "cycleMinNoQueue": 16.2,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H45-2-0"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 11,
+            "loadMin": 4.4,
+            "cycleMinNoQueue": 19.7,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H45-3-0",
+              "H45-3-1"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 1,
+            "loadMin": 4,
+            "cycleMinNoQueue": 28.5,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H45-4-0",
+              "H45-4-1",
+              "H45-4-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #46",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 0,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 20.1,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H46-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 11,
+            "loadMin": 3.9,
+            "cycleMinNoQueue": 16,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H46-1-0",
+              "H46-1-1",
+              "H46-1-2"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 1,
+            "loadMin": 4.3,
+            "cycleMinNoQueue": 27,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H46-2-0",
+              "H46-2-1"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H1",
+        "toFleetId": "H2",
+        "unitIds": [
+          "H46-1-0",
+          "H46-1-1",
+          "H46-1-2"
+        ],
+        "before": {
+          "from": {
+            "mf": 2.68125,
+            "prodPerHour": 306.46153846153845,
+            "queueMin": 26.9,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.15925925925925924,
+            "prodPerHour": 44.266666666666666,
+            "queueMin": 0,
+            "hangMin": 22.7
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.95,
+            "prodPerHour": 306.46153846153845,
+            "queueMin": 15.2,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.637037037037037,
+            "prodPerHour": 177.06666666666666,
+            "queueMin": 0,
+            "hangMin": 2.45
+          }
+        },
+        "gainPerHour": 132.8
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #47",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 4,
+            "loadMin": 3.5,
+            "cycleMinNoQueue": 17,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H47-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 2,
+            "loadMin": 3.4,
+            "cycleMinNoQueue": 22.2,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H47-1-0",
+              "H47-1-1"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 7,
+            "loadMin": 4,
+            "cycleMinNoQueue": 22.6,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H47-2-0"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 3,
+            "loadMin": 4.1,
+            "cycleMinNoQueue": 15.4,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H47-3-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #48",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 5,
+            "loadMin": 4,
+            "cycleMinNoQueue": 28.5,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H48-0-0",
+              "H48-0-1"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 0,
+            "loadMin": 4,
+            "cycleMinNoQueue": 17,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H48-1-0",
+              "H48-1-1"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 7,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 26,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H48-2-0"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 0,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 19.5,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H48-3-0",
+              "H48-3-1",
+              "H48-3-2"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 1,
+            "loadMin": 2.3,
+            "cycleMinNoQueue": 17,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H48-4-0",
+              "H48-4-1",
+              "H48-4-2",
+              "H48-4-3"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #49",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 8,
+            "loadMin": 4.5,
+            "cycleMinNoQueue": 24.7,
+            "payload": 30,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H49-0-0",
+              "H49-0-1"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 0,
+            "loadMin": 4,
+            "cycleMinNoQueue": 26.5,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H49-1-0",
+              "H49-1-1",
+              "H49-1-2"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 10,
+            "loadMin": 2.1,
+            "cycleMinNoQueue": 18.7,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H49-2-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #50",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 12,
+            "loadMin": 4.1,
+            "cycleMinNoQueue": 21.7,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H50-0-0",
+              "H50-0-1"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 8,
+            "loadMin": 2,
+            "cycleMinNoQueue": 23.2,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H0",
+        "toFleetId": "H1",
+        "unitIds": [
+          "H50-0-0",
+          "H50-0-1"
+        ],
+        "before": {
+          "from": {
+            "mf": 2.2672811059907834,
+            "prodPerHour": 291.5121951219512,
+            "queueMin": 27.499999999999996,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.6896551724137931,
+            "prodPerHour": 515.1724137931035,
+            "queueMin": 0,
+            "hangMin": 0.8999999999999999
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.8894009216589862,
+            "prodPerHour": 291.5121951219512,
+            "queueMin": 19.3,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.8620689655172414,
+            "prodPerHour": 643.9655172413793,
+            "queueMin": 0,
+            "hangMin": 0.31999999999999984
+          }
+        },
+        "gainPerHour": 128.79310344827582
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #51",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 3,
+            "loadMin": 2.6,
+            "cycleMinNoQueue": 25,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H51-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 5,
+            "loadMin": 2.2,
+            "cycleMinNoQueue": 28.9,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H51-1-0",
+              "H51-1-1"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 0,
+            "loadMin": 2,
+            "cycleMinNoQueue": 17.5,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H51-2-0",
+              "H51-2-1",
+              "H51-2-2"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 8,
+            "loadMin": 3.4,
+            "cycleMinNoQueue": 29.2,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H51-3-0",
+              "H51-3-1",
+              "H51-3-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #52",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 5,
+            "loadMin": 3,
+            "cycleMinNoQueue": 28.1,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H52-0-0",
+              "H52-0-1",
+              "H52-0-2"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 0,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 23,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H2",
+            "trucks": 4,
+            "loadMin": 2.3,
+            "cycleMinNoQueue": 25.8,
+            "payload": 30,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H52-2-0",
+              "H52-2-1",
+              "H52-2-2"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 4,
+            "loadMin": 3,
+            "cycleMinNoQueue": 23.9,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H52-3-0",
+              "H52-3-1",
+              "H52-3-2"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 8,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 26.5,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H52-4-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #53",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 0,
+            "loadMin": 4.4,
+            "cycleMinNoQueue": 24.9,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H53-0-0",
+              "H53-0-1"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 5,
+            "loadMin": 4.1,
+            "cycleMinNoQueue": 25.5,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H53-1-0"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 4,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 20.5,
+            "payload": 27.5,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H53-2-0",
+              "H53-2-1",
+              "H53-2-2",
+              "H53-2-3"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 4,
+            "loadMin": 3.5,
+            "cycleMinNoQueue": 20.6,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H4",
+            "trucks": 9,
+            "loadMin": 3.3,
+            "cycleMinNoQueue": 28.8,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H53-4-0",
+              "H53-4-1",
+              "H53-4-2",
+              "H53-4-3"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #54",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 6,
+            "loadMin": 4.4,
+            "cycleMinNoQueue": 20.5,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H54-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 8,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 25.5,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H54-1-0",
+              "H54-1-1",
+              "H54-1-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #55",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 7,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 28,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H55-0-0",
+              "H55-0-1",
+              "H55-0-2",
+              "H55-0-3"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 4,
+            "loadMin": 3.8,
+            "cycleMinNoQueue": 16.9,
+            "payload": 24,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H55-1-0",
+              "H55-1-1"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 9,
+            "loadMin": 3.7,
+            "cycleMinNoQueue": 22.2,
+            "payload": 27.5,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H55-2-0",
+              "H55-2-1",
+              "H55-2-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #56",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 3,
+            "loadMin": 4.4,
+            "cycleMinNoQueue": 16.6,
+            "payload": 27.5,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H56-0-0",
+              "H56-0-1",
+              "H56-0-2",
+              "H56-0-3"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 9,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 19.3,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": false,
+            "movableTruckIds": [
+              "H56-1-0",
+              "H56-1-1",
+              "H56-1-2"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 1,
+            "loadMin": 2.6,
+            "cycleMinNoQueue": 20.4,
+            "payload": 40,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H56-2-0",
+              "H56-2-1",
+              "H56-2-2"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 8,
+            "loadMin": 3.4,
+            "cycleMinNoQueue": 19.8,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H56-3-0",
+              "H56-3-1"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 12,
+            "loadMin": 3.5,
+            "cycleMinNoQueue": 26.4,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": false,
+            "movableTruckIds": [
+              "H56-4-0",
+              "H56-4-1",
+              "H56-4-2",
+              "H56-4-3"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #57",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 7,
+            "loadMin": 3.1,
+            "cycleMinNoQueue": 22.4,
+            "payload": 30,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": []
+          },
+          {
+            "id": "H1",
+            "trucks": 12,
+            "loadMin": 4.4,
+            "cycleMinNoQueue": 27.1,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H57-1-0",
+              "H57-1-1"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 4,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 15.2,
+            "payload": 27.5,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H57-2-0",
+              "H57-2-1",
+              "H57-2-2",
+              "H57-2-3"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 12,
+            "loadMin": 3.7,
+            "cycleMinNoQueue": 26.8,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H57-3-0",
+              "H57-3-1"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 0,
+            "loadMin": 3.7,
+            "cycleMinNoQueue": 26.4,
+            "payload": 24,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H57-4-0"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H3",
+        "toFleetId": "H4",
+        "unitIds": [
+          "H57-3-0",
+          "H57-3-1"
+        ],
+        "before": {
+          "from": {
+            "mf": 1.6567164179104479,
+            "prodPerHour": 538.3783783783782,
+            "queueMin": 17.600000000000005,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0,
+            "prodPerHour": 0,
+            "queueMin": 0,
+            "hangMin": 0
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 1.380597014925373,
+            "prodPerHour": 538.3783783783782,
+            "queueMin": 10.2,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.28030303030303033,
+            "prodPerHour": 90.54545454545455,
+            "queueMin": 0,
+            "hangMin": 9.5
+          }
+        },
+        "gainPerHour": 90.5454545454545
+      }
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #58",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 4,
+            "loadMin": 3.6,
+            "cycleMinNoQueue": 18.1,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H58-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 6,
+            "loadMin": 2.3,
+            "cycleMinNoQueue": 20.7,
+            "payload": 24,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H58-1-0",
+              "H58-1-1"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 3,
+            "loadMin": 3.4,
+            "cycleMinNoQueue": 19,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": null,
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H58-2-0",
+              "H58-2-1"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": null
+    },
+    {
+      "fn": "suggestRebalance",
+      "name": "suggestRebalance: gen front rng9 #59",
+      "in": {
+        "fleets": [
+          {
+            "id": "H0",
+            "trucks": 1,
+            "loadMin": 3.2,
+            "cycleMinNoQueue": 28.8,
+            "payload": 40,
+            "truckModel": "HD465-7R",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H59-0-0"
+            ]
+          },
+          {
+            "id": "H1",
+            "trucks": 8,
+            "loadMin": 4.3,
+            "cycleMinNoQueue": 24.4,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "FMX440-8x4"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H59-1-0",
+              "H59-1-1"
+            ]
+          },
+          {
+            "id": "H2",
+            "trucks": 10,
+            "loadMin": 4.4,
+            "cycleMinNoQueue": 15.2,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": null,
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H59-2-0",
+              "H59-2-1",
+              "H59-2-2"
+            ]
+          },
+          {
+            "id": "H3",
+            "trucks": 3,
+            "loadMin": 3,
+            "cycleMinNoQueue": 17.2,
+            "payload": 40,
+            "truckModel": "HD785-7",
+            "acceptsTruckModels": [
+              "HD785-7",
+              "HD465-7R"
+            ],
+            "material": "OB",
+            "active": true,
+            "movableTruckIds": [
+              "H59-3-0"
+            ]
+          },
+          {
+            "id": "H4",
+            "trucks": 4,
+            "loadMin": 2.3,
+            "cycleMinNoQueue": 21.4,
+            "payload": 27.5,
+            "truckModel": "FMX440-8x4",
+            "acceptsTruckModels": [
+              "HD465-7R",
+              "FMX440-8x4"
+            ],
+            "material": "COAL",
+            "active": true,
+            "movableTruckIds": [
+              "H59-4-0",
+              "H59-4-1",
+              "H59-4-2"
+            ]
+          }
+        ],
+        "opts": null
+      },
+      "out": {
+        "fromFleetId": "H2",
+        "toFleetId": "H0",
+        "unitIds": [
+          "H59-2-0",
+          "H59-2-1",
+          "H59-2-2"
+        ],
+        "before": {
+          "from": {
+            "mf": 2.8947368421052633,
+            "prodPerHour": 311.24999999999994,
+            "queueMin": 28.8,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.1527777777777778,
+            "prodPerHour": 69.16666666666667,
+            "queueMin": 0,
+            "hangMin": 24.4
+          }
+        },
+        "after": {
+          "from": {
+            "mf": 2.0263157894736845,
+            "prodPerHour": 311.24999999999994,
+            "queueMin": 15.600000000000005,
+            "hangMin": 0
+          },
+          "to": {
+            "mf": 0.6111111111111112,
+            "prodPerHour": 276.6666666666667,
+            "queueMin": 0,
+            "hangMin": 2.8
+          }
+        },
+        "gainPerHour": 207.5
       }
     },
     {

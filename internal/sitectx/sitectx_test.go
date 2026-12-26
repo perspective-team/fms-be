@@ -179,7 +179,7 @@ func TestActiveProfileEnv(t *testing.T) {
 	}
 	// byte-identical to resolveSiteProfileId (S:site-profile.ts), the env is trimmed and not escaped
 	_, err := ActiveProfile(t.Context(), nil, " ni\"kel ")
-	if want := `SITE_PROFILE "ni"kel" tidak dikenal. Pilihan: bka, wbn.`; err == nil || err.Error() != want {
+	if want := `SITE_PROFILE "ni"kel" tidak dikenal. Pilihan: bka, wbn, mbma.`; err == nil || err.Error() != want {
 		t.Errorf("unknown env: %v, want %s", err, want)
 	}
 }
@@ -353,7 +353,7 @@ func checkSamples(t *testing.T, c *Ctx) {
 	if u.Roster.A == nil || u.Roster.B == nil || u.FleetID == nil {
 		t.Errorf("DT-101 roster/fleet = %+v %v", u.Roster, u.FleetID)
 	}
-	if f, ok := c.Fleets.Get("F1"); !ok || f.Calibration.TruckModel == "" || f.Calibration.LoadMin <= 0 || f.LoaderUnitID == "" {
+	if f, ok := c.Fleets.Get("F1"); !ok || f.Calibration.TruckModel == "" || f.Calibration.LoadMin <= 0 || f.LoadGeofenceID == nil || *f.LoadGeofenceID == "" {
 		t.Errorf("F1 = %+v", f)
 	}
 }

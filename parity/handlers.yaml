@@ -96,6 +96,10 @@
   session: true
   body: false
   query: false
+- handler: GET /api/brand/{file}
+  session: false
+  body: false
+  query: false
 - handler: GET /api/breakdowns
   session: true
   body: false
@@ -169,6 +173,10 @@
   body: false
   query: false
 - handler: GET /api/map/layout
+  session: false
+  body: false
+  query: false
+- handler: GET /api/map/site/{file}
   session: false
   body: false
   query: false
@@ -412,6 +420,10 @@
   session: true
   body: true
   query: false
+- handler: PATCH /api/site/road-nodes/{id}
+  session: true
+  body: true
+  query: false
 - handler: PATCH /api/site/road-points/{id}
   session: true
   body: true
@@ -573,6 +585,10 @@
   body: true
   query: false
 - handler: POST /api/site/overlays/preview
+  session: true
+  body: true
+  query: false
+- handler: POST /api/site/road-nodes
   session: true
   body: true
   query: false

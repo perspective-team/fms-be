@@ -3,6 +3,8 @@ package geo
 import (
 	"math"
 	"slices"
+
+	"github.com/perspective-team/fms-be/internal/jsmath"
 )
 
 // Site Editor road drawing helpers of the old domain (packages/domain/src/road-edit.ts):
@@ -209,6 +211,86 @@ func CutOffBy(g *RoadGraph, edgeID string, patch EdgePatch, nodeIDs []string) []
 		if _, ok := g.nodeIdx[n]; ok && linked(g, n) && !linked(g2, n) {
 			out = append(out, n)
 		}
+	}
+	return out
+}
+
+// NodeWarpM is NODE_WARP_M: how far along an edge the bend reaches when its node is moved (m).
+const NodeWarpM = 30
+
+// Ends of an edge that WarpLineEnd moves.
+const (
+	WarpStart = "start"
+	WarpEnd   = "end"
+	WarpBoth  = "both"
+)
+
+// warpMinReachM and warpReachPerShift give the default reach: 3 x the shift, at least 50 m.
+const (
+	warpMinReachM     = 50
+	warpReachPerShift = 3
+	warpCosHalf       = 0.5 // the raised cosine weight 0.5 * (1 + cos)
+)
+
+// WarpLineEnd is warpLineEnd: the end of the line moves to `to` and every point follows in the same direction, fully
+// at the moved end and fading (cosine) to zero falloff metres along the line; later points stay. falloff <= 0 means
+// the default (3 x the shift, min 50 m, max the line length). A loop edge (end WarpBoth) moves as a whole.
+func WarpLineEnd(coords []LonLat, to LonLat, end string, proj Projection, falloff float64) []LonLat {
+	out := slices.Clone(coords)
+	if len(out) == 0 {
+		return out
+	}
+	pts := make([]XY, len(coords))
+	for i, c := range coords {
+		pts[i] = proj.ToXY(c[0], c[1])
+	}
+	anchor := pts[0]
+	if end == WarpEnd {
+		anchor = pts[len(pts)-1]
+	}
+	target := proj.ToXY(to[0], to[1])
+	dx, dy := target.X-anchor.X, target.Y-anchor.Y
+	shift := func(p XY, w float64) LonLat { return proj.ToLonLat(p.X+float64(dx*w), p.Y+float64(dy*w)) }
+	if end == WarpBoth {
+		for i, p := range pts {
+			out[i] = shift(p, 1)
+		}
+		return out
+	}
+	order := make([]int, len(pts))
+	for k := range order {
+		order[k] = k
+		if end != WarpStart {
+			order[k] = len(pts) - 1 - k
+		}
+	}
+	total := 0.0
+	for i := 1; i < len(pts); i++ {
+		total += Dist(pts[i-1], pts[i])
+	}
+	reach := falloff
+	if reach <= 0 {
+		reach = math.Max(warpMinReachM, warpReachPerShift*jsmath.Hypot(dx, dy))
+	}
+	reach = math.Min(total, reach)
+	acc := 0.0
+	for k, i := range order {
+		if k > 0 {
+			acc += Dist(pts[order[k-1]], pts[i])
+		}
+		if acc >= reach {
+			break
+		}
+		w := 1.0
+		if reach != 0 {
+			w = warpCosHalf * (1 + math.Cos(math.Pi*acc/reach))
+		}
+		out[i] = shift(pts[i], w)
+	}
+	if end == WarpStart {
+		out[0] = to
+	} else {
+		out[len(out)-1] = to
 	}
 	return out
 }

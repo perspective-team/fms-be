@@ -94,8 +94,11 @@ func edSeedSite(t *testing.T, pool *pgxpool.Pool) {
 		    '[{"edge":"E02","dir":"forward"},{"edge":"E05","dir":"forward"}]', 900),
 		   ('R-F1-RETURN', 'F1 return', 'return', 'LP01', 'ROM', '{LP01,JA,ROM}',
 		    '[{"edge":"E05","dir":"reverse"},{"edge":"E02","dir":"reverse"}]', 900)`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code, haul_route_id, return_route_id, is_active)
-		   VALUES ('F1', 'Fleet 1', 'EX-01', 'OB', 'R-F1-HAUL', 'R-F1-RETURN', true)`,
+		// a fleet is keyed on a loading front (fleet_front_key); the front has no road node here
+		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Front 1', 'loading',
+		   ST_Multi(ST_GeomFromText('POLYGON((116.90 -0.70, 116.901 -0.70, 116.901 -0.701, 116.90 -0.701, 116.90 -0.70))', 4326)))`,
+		`INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, haul_route_id, return_route_id, is_active)
+		   VALUES ('F1', 'Fleet 1', 'EX-01', 'OB', 'GF-LZ-01', 'R-F1-HAUL', 'R-F1-RETURN', true)`,
 	)
 	if _, err := RebuildRouteGeom(t.Context(), pool, nil); err != nil {
 		t.Fatal(err)

@@ -3,6 +3,7 @@ package mining
 import (
 	"cmp"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"strconv"
@@ -110,14 +111,18 @@ type FleetCycleBase struct {
 	HaulKm          float64 `json:"haulKm"`
 }
 
-// CycleBaseParams are the inputs of NewFleetCycleBase.
+// DefaultLoadMin is DEFAULT_LOAD_MIN: the load time per truck (minutes) of a front that has none set in the Site Editor.
+const DefaultLoadMin = 3.5
+
+// CycleBaseParams are the inputs of NewFleetCycleBase. LoadMin is the load time per truck of the front (minutes);
+// Passes is only kept in the calibration history (a front fleet has 0, the old `passes ?? 0`).
 type CycleBaseParams struct {
-	Passes       float64        `json:"passes"`
-	LoaderCycleS float64        `json:"loaderCycleS"`
-	TruckDumpS   float64        `json:"truckDumpS"`
-	Speeds       TruckSpeedSpec `json:"speeds"`
-	Haul         []PlanStep     `json:"haul"`
-	Ret          []PlanStep     `json:"ret"`
+	LoadMin    float64        `json:"loadMin"`
+	Passes     float64        `json:"passes,omitempty"`
+	TruckDumpS float64        `json:"truckDumpS"`
+	Speeds     TruckSpeedSpec `json:"speeds"`
+	Haul       []PlanStep     `json:"haul"`
+	Ret        []PlanStep     `json:"ret"`
 }
 
 // loadMinutes is the time to load one truck: the passes of the loader plus the set-up, in minutes.
@@ -127,7 +132,7 @@ func loadMinutes(passes, loaderCycleS float64) float64 {
 
 // NewFleetCycleBase is fleetCycleBase.
 func NewFleetCycleBase(p CycleBaseParams) FleetCycleBase {
-	loadMin := loadMinutes(p.Passes, p.LoaderCycleS)
+	loadMin := p.LoadMin
 	haulLoaded := TravelMinutes(p.Haul, p.Speeds, true)
 	returnEmpty := TravelMinutes(p.Ret, p.Speeds, false)
 	dumpMin := (p.TruckDumpS + dumpSetupSec) / minutesPerHourFP
@@ -275,8 +280,9 @@ func ToCalibration(base FleetCycleBase, plan FleetPlanFigures, meta CalibrationM
 type ModelPayloads map[string]map[string]float64
 
 // DominantTruckModel is dominantTruckModel: the truck model with most trucks (a tie: the smaller code); without trucks
-// the first model the loader can load (loaderModels, in the key order of its `passes` object) that has a payload for the
-// material. false is the old null.
+// the first model that has a payload for the material. loaderModels non-nil (the old excavator flow: the key order of
+// its `passes` object) limits it to models the loader can load; nil is every model of payloads in code order. false is
+// the old null.
 func DominantTruckModel(truckModels, loaderModels []string, payloads ModelPayloads, material string) (string, bool) {
 	if len(truckModels) > 0 {
 		count := map[string]int{}
@@ -295,7 +301,12 @@ func DominantTruckModel(truckModels, loaderModels []string, payloads ModelPayloa
 		})
 		return order[0], true
 	}
-	for _, model := range loaderModels {
+	candidates := loaderModels
+	if candidates == nil {
+		// Object.keys(payloads).sort(): UTF-16 code unit order, the same as byte order for these ASCII codes
+		candidates = slices.Sorted(maps.Keys(payloads))
+	}
+	for _, model := range candidates {
 		if payloads[model][material] > 0 {
 			return model, true
 		}

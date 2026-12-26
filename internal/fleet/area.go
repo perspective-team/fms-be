@@ -34,7 +34,7 @@ func (s *Service) ActiveFleetsAtArea(ctx context.Context, db DBTX, g *geo.RoadGr
 	}
 	out := []AreaFleet{}
 	for _, f := range rows {
-		isLoad, isDump := eqStr(f.LoadGeofenceID, &geofenceID), eqStr(f.DumpGeofenceID, &geofenceID)
+		isLoad, isDump := f.LoadGeofenceID == geofenceID, eqStr(f.DumpGeofenceID, &geofenceID)
 		if !f.IsActive || (!isLoad && !isDump) {
 			continue
 		}

@@ -72,7 +72,7 @@ func newEnv(t *testing.T) *env {
 		   ('HD785-7', 'OB', 40), ('HD465-7R', 'OB', 24), ('FMX440-8x4', 'COAL', 30)`,
 		`INSERT INTO geofence (id, name, type, material_code, geom)
 		   VALUES ('GF-LZ-01', 'Muat 1', 'loading', 'OB', ST_Multi(ST_GeomFromText('POLYGON((0 0,0 1,1 1,0 0))', 4326)))`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code, is_active) VALUES ('F1', 'Fleet 1', 'EX-01', 'OB', true)`,
+		`INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, is_active) VALUES ('F1', 'Fleet 1', 'EX-01', 'OB', 'GF-LZ-01', true)`,
 		// one cycle inside the 30 days before the site clock, one far before it
 		`INSERT INTO cycle (unit_id, material_code, shift_date, shift_code, load_end_at, dump_end_at, payload) VALUES
 		   ('DT-101', 'OB', '2026-11-06', 'DS', '2026-11-06T01:00:00Z', '2026-11-06T01:10:00Z', 40),

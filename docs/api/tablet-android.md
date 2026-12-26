@@ -78,12 +78,28 @@ Urutan layar sesudah login (ikuti `GET /api/tablet/state`):
 1. `p2h.done` masih `false`: tampilkan form P2H dari `p2h.template`, kirim `POST /api/tablet/p2h`.
 2. `fitCheck.done` masih `false` dan tidak ada `breakdown`: form bugar selamat, kirim `POST /api/tablet/fit-check`.
 3. Layar utama. Mulai kerja lewat `POST /api/tablet/start-work`.
-4. Selesai shift: `GET /api/tablet/shift-summary` untuk dialog, lalu `POST /api/tablet/shift-end` dengan HM akhir.
+4. Selesai shift: `GET /api/tablet/shift-summary` untuk dialog, lalu `POST /api/tablet/shift-end`.
+
+### HM awal dan HM akhir
+
+- Isian HM diisi dulu dengan HM sistem: `p2h.lastHm` di state untuk HM awal, `hmEnd` di shift-summary untuk HM akhir.
+  Operator boleh menggantinya, lalu kirim angkanya di `hm`. Angka di bawah batas ditolak: `p2h.prevHm` untuk HM awal,
+  HM awal sesi untuk HM akhir (kalau sesi belum punya HM awal, HM terakhir unit).
+- `hm` boleh tidak dikirim, tapi jangan dikirim `null` (jawabannya 400). Tanpa `hm`, server menyimpan HM sistem.
+  Shift selesai juga boleh tanpa body.
+- `p2h.lastHm` dan `hmEnd` bisa `null` kalau unit belum pernah punya HM. Biarkan isian kosong, P2H dan Shift selesai
+  tetap bisa dikirim.
 
 Di `GET /api/tablet/state`, `assignment` untuk truk yang punya fleet juga membawa `dumpOverridden` (true kalau area
 dump truk ini diganti dispatcher, beda dari area dump fleet) dan `pending` (null, atau perintah yang menunggu
 berlaku: `{id, kind, status, dumpName, loaderUnitId, fleetName}`). Kartu loader, support, atau tanpa penugasan tidak
 punya dua key itu.
+
+`fleet.loaderUnitId` di state bisa `null`: sejak fleet dikunci ke front loading (lama `9834d03`), fleet tanpa
+excavator tetap sah. Jangan anggap selalu ada kode loader; tampilkan nama front (`fleet.loadName`) kalau kosong.
+
+`ritase` di state adalah jumlah ritase operator di shift ini dari semua unit yang dia pakai, beda dari `rit` di posisi
+unit. `shift.timeZone` dan `shift.tzLabel` (juga ada di roster) adalah zona waktu site: tampilkan semua jam di zona itu.
 
 ### Peta dasar dan overlay
 
@@ -139,10 +155,10 @@ data: {"type":"units","data":[{"id":"DT-101","lat":-0.51,"lon":117.12,"spd":24.5
 | `order` | Perintah dispatcher | Kalau `unitId` unit ini dan `status` `sent`: tampilkan perintah (perintah baru menggantikan yang lama), lalu ambil ulang state. |
 | `order_updated` | Perubahan perintah, atau `{kind: "assignment"}` / `{kind: "fleet"}` | `kind` assignment/fleet: ambil ulang state. Status selain `sent`: hapus perintah itu dari layar. |
 | `breakdown_updated` | `{id, unitId, status, ...}` | Ambil ulang state. Status `resolved` untuk unit ini: perbaikan selesai, logout lalu ke layar login. |
-| `cycle` | `{unitId, rit, status, ...}` | `status` `valid` untuk unit ini: ritase bertambah. |
+| `cycle` | `{unitId, rit, operatorId, operatorRit, status, ...}` | `status` `valid` untuk unit ini: ritase bertambah. Kalau `operatorId` sama dengan operator yang login, pakai `operatorRit` sebagai `ritase` (bisa `null`: jangan diubah). |
 | `zone` | `{unitId, geofenceId, kind: "enter" atau "exit", ts}` | Tampilkan banner zona (nama dan tipe dari `/api/tablet/geofences`). |
 | `alert`, `alert_updated` | Alert unit ini | Boleh diabaikan di tablet. |
-| `site_changed` | `{kind: "road"}`, `{kind: "timezone"}`, `{kind: "basemap"}`, `{kind: "overlay", id}` | `road`: ambil ulang `/api/tablet/roads`. `timezone`: gambar ulang jam. `basemap`, `overlay`: ambil ulang `/api/tablet/map`. |
+| `site_changed` | `{kind: "road"}`, `{kind: "basemap"}`, `{kind: "overlay", id}` | `road`: ambil ulang `/api/tablet/roads`. `basemap`, `overlay`: ambil ulang `/api/tablet/map`. |
 
 Jenis lain yang belum dikenal: abaikan saja, jangan crash. Server bisa menambah jenis baru nanti.
 

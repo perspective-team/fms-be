@@ -60,7 +60,10 @@ func newFixture(t *testing.T) *fixture {
 		   ('LV-01', 'M-LV', 'light_vehicle', NULL, 0, '{}')`,
 		`INSERT INTO material (code, name, unit, kind, sort, color) VALUES
 		   ('OB', 'Overburden', 'BCM', 'waste', 1, 'chart-1'), ('COAL', 'Coal', 'TON', 'product', 2, 'chart-2')`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code, calibration) VALUES ('F1', 'Fleet 1', 'EX-01', 'OB', '{}')`,
+		// a fleet is keyed on a loading front (fleet_front_key), without an excavator
+		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Area Front EX-01', 'loading',
+		   ST_Multi(ST_Buffer(ST_SetSRID(ST_MakePoint(116.81, -0.649), 4326)::geography, 40)::geometry))`,
+		`INSERT INTO fleet (id, name, material_code, load_geofence_id, calibration) VALUES ('F1', 'Fleet 1', 'OB', 'GF-LZ-01', '{}')`,
 		`INSERT INTO fleet_assignment (unit_id, fleet_id, started_at) VALUES ('DT-101', 'F1', '2019-01-01T00:00:00Z')`,
 		`INSERT INTO delay_code (code, category, name) VALUES
 		   ('S06', 'standby', 'Menunggu perintah'), ('D01', 'delay', 'Antri')

@@ -45,7 +45,7 @@ type P2HOutput struct {
 // P2H is POST /api/tablet/p2h.
 func (h *Handler) P2H(ctx context.Context, in *P2HInputBody) (*P2HOutput, error) {
 	b := in.Body
-	r, err := h.svc.P2H(ctx, auth.TabletFrom(ctx), P2HInput{Items: b.Items, Reasons: b.Reasons, HM: *b.HM, Note: b.Note})
+	r, err := h.svc.P2H(ctx, auth.TabletFrom(ctx), P2HInput{Items: b.Items, Reasons: b.Reasons, HM: b.HM, Note: b.Note})
 	if err != nil {
 		return nil, err
 	}
@@ -95,6 +95,7 @@ type ShiftSummaryDTO struct {
 	HmStart       *jsjson.Num           `json:"hmStart"`
 	PrevHm        *jsjson.Num           `json:"prevHm"`
 	LiveHm        *jsjson.Num           `json:"liveHm" doc:"The unit's last HM from telemetry (\"Pakai HM terakhir\")."`
+	HmEnd         *jsjson.Num           `json:"hmEnd" doc:"HM end by the system (the largest known HM): the first value of the HM end field. Null: the unit has no HM at all."`
 	MaterialNames jsjson.Object[string] `json:"materialNames" doc:"Material code to name."`
 }
 
@@ -114,7 +115,7 @@ func (h *Handler) ShiftSummary(ctx context.Context, _ *struct{}) (*ShiftSummaryO
 	d := ShiftSummaryDTO{
 		Summary: r.Summary, LoginAt: jsjson.Time(r.LoginAt), EndsAt: jsjson.Time(r.EndsAt), ShiftCode: string(r.Shift.Code),
 		ShiftName: r.Shift.Name, ShiftDate: r.Shift.ShiftDate, HmStart: numPtr(r.HmStart), PrevHm: numPtr(r.PrevHm),
-		LiveHm: numPtr(r.LiveHm),
+		LiveHm: numPtr(r.LiveHm), HmEnd: numPtr(r.HmEnd),
 	}
 	for _, m := range r.Materials {
 		d.MaterialNames.Set(m.Code, m.Name)
@@ -129,9 +130,6 @@ type ShiftEndDTO struct {
 	Summary opsession.Summary `json:"summary"`
 }
 
-// ShiftEndInput is POST /api/tablet/shift-end.
-type ShiftEndInput struct{ Body ShiftEndBody }
-
 // ShiftEndOutput is `ok(shiftEnd(...))` with the delete cookie of session.destroy().
 type ShiftEndOutput struct {
 	SetCookie string `header:"Set-Cookie"`
@@ -142,8 +140,7 @@ type ShiftEndOutput struct {
 
 // ShiftEnd is POST /api/tablet/shift-end.
 func (h *Handler) ShiftEnd(ctx context.Context, in *ShiftEndInput) (*ShiftEndOutput, error) {
-	confirm := in.Body.ConfirmLargeGap != nil && *in.Body.ConfirmLargeGap
-	sum, err := h.svc.ShiftEnd(ctx, auth.TabletFrom(ctx), *in.Body.HM, confirm)
+	sum, err := h.svc.ShiftEnd(ctx, auth.TabletFrom(ctx), in.in.HM, in.in.ConfirmLargeGap)
 	if err != nil {
 		return nil, err
 	}

@@ -15,6 +15,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/alert"
 	"github.com/perspective-team/fms-be/internal/attendance"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/brand"
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/chat"
 	"github.com/perspective-team/fms-be/internal/corrective"
@@ -80,8 +81,8 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 			return tabletSvc.EndSessionsAfterRepair(ctx, unitID, at, actor)
 		}))
 	photos := operator.NewService(d.pool)
-	settingsSvc := settings.NewService(d.pool, d.rdb, d.site) // the one effective config cache (10 s), shared with the reports
-	weatherSvc := weather.NewService(d.pool, d.rdb)           // shared with the reports and the demo
+	settingsSvc := settings.NewService(d.pool, d.rdb) // the one effective config cache (10 s), shared with the reports
+	weatherSvc := weather.NewService(d.pool, d.rdb)   // shared with the reports and the demo
 	reportRepo := report.NewRepository(d.pool)
 	reports := report.NewService(reportRepo, settingsSvc, weatherSvc, d.rdb)
 	tabletSvc = tablet.NewService(d.pool, d.rdb, d.store, breakdowns, photos, d.roads)
@@ -112,6 +113,7 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc), auth.RequireAccess(d.store, access.KeySettings))
 	siteprofile.RegisterRoutes(api, siteprofile.NewHandler(siteprofile.NewService(d.pool, d.rdb)),
 		auth.RequireRole(d.store, access.RoleDeveloper))
+	brand.RegisterRoutes(api) // logos of the active brand (open)
 	weather.RegisterRoutes(api, weather.NewHandler(weatherSvc), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
 	shiftplan.RegisterRoutes(api, shiftplan.NewHandler(shiftplan.NewService(d.pool, d.rdb, d.site)), d.store)
 	material.RegisterRoutes(api, material.NewHandler(material.NewAdminService(d.pool, d.rdb)), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyMaster))
@@ -124,12 +126,13 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	trail.RegisterRoutes(api, trail.NewHandler(trail.NewService(d.pool), d.rdb), d.store)
 
 	// Site editor: roads and road points (any login reads, `site_editor` writes).
-	road.RegisterEditorRoutes(api, road.NewEditorHandler(road.NewEditorService(d.pool, d.rdb, d.roads)),
+	roadEditor := road.NewEditorService(d.pool, d.rdb, d.roads)
+	road.RegisterEditorRoutes(api, road.NewEditorHandler(roadEditor),
 		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeySiteEditor))
 	sitemap.RegisterRoutes(api, sitemap.NewHandler(siteMaps), d.store, requireTablet) // base maps, site and tablet map
 
 	// Site editor: geofences and destination boxes (any login reads, `site_editor` or `master` writes).
-	geofence.RegisterEditorRoutes(api, geofence.NewEditorHandler(geofence.NewEditorService(d.pool, d.rdb, d.roads, fleetSvc)),
+	geofence.RegisterEditorRoutes(api, geofence.NewEditorHandler(geofence.NewEditorService(d.pool, d.rdb, roadEditor, fleetSvc)),
 		auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeySiteEditor, access.KeyMaster))
 	// Demo Panel: 404 when DEMO_PANEL_ENABLED is false, before the session check.
 	demo.RegisterRoutes(api, demo.NewHandler(demo.NewService(d.pool, d.rdb, dispatchSvc, chat.NewService(d.pool, d.rdb), weatherSvc, d.roads)),

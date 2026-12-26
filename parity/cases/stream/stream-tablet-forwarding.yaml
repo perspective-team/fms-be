@@ -1,12 +1,12 @@
 name: stream-tablet-forwarding
 role: tablet-a
 # What the tablet of DT-101 gets: everything on its own channel ui:unit:DT-101, nothing from another unit channel,
-# on the global channel only clock, site_changed road and timezone (geofence and the rest are dropped).
-# Read: snapshot, clock, own message, site_changed road, site_changed timezone, clock.
+# on the global channel only clock and site_changed road (geofence, timezone and the rest are dropped).
+# Read: snapshot, clock, own message, site_changed road, clock.
 expect_status: 200
 sse:
   path: /api/tablet/stream
-  read_events: 6
+  read_events: 5
   read_events_before_publish: 2
   publish:
     - channel: ui:unit:DT-101

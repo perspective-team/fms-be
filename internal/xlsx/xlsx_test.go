@@ -14,6 +14,7 @@ import (
 	"github.com/xuri/excelize/v2"
 
 	"github.com/perspective-team/fms-be/internal/i18n"
+	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
@@ -32,7 +33,11 @@ func zone(t *testing.T, name string) *time.Location {
 }
 
 func inZone(ctx context.Context, tz string) context.Context {
-	return sitestate.WithState(ctx, sitestate.State{DisplayTZ: tz})
+	loc, err := time.LoadLocation(tz)
+	if err != nil {
+		panic(err)
+	}
+	return sitestate.WithState(ctx, sitestate.State{Calendar: shift.Calendar{Loc: loc}})
 }
 
 func build(ctx context.Context, t *testing.T, sheets ...Sheet) []byte {
@@ -102,7 +107,7 @@ func zipPart(t *testing.T, b []byte, name string) string {
 	return ""
 }
 
-// TestWallClock is excel.test.ts: the hour in the cell is the wall clock of the display zone.
+// TestWallClock is excel.test.ts: the hour in the cell is the wall clock of the site zone.
 func TestWallClock(t *testing.T) {
 	at := time.Date(2026, 11, 13, 23, 30, 0, 0, time.UTC)
 	if got, want := WallClock(at, zone(t, wita)).Format(time.RFC3339Nano), "2026-11-14T07:30:00Z"; got != want {
@@ -136,7 +141,7 @@ func TestExcelDatesWallClock(t *testing.T) {
 	}
 }
 
-// Without site state the display zone is the old default, WITA.
+// Without site state the site zone is the old default, WITA.
 func TestExcelDatesDefaultZone(t *testing.T) {
 	at := time.Date(2026, 12, 3, 0, 30, 0, 0, time.UTC)
 	sheet := Sheet{Name: "T", Columns: []Column{{Header: "Waktu", Key: "at"}}, Rows: []map[string]any{{"at": at}}}
@@ -168,7 +173,7 @@ func TestExcelDateSerial(t *testing.T) {
 			t.Errorf("%s: number format %v, want %q", cell, got.CustomNumFmt, want)
 		}
 	}
-	// the display zone moves the wall clock: 00:02:02 UTC is 08:02:02 in WITA
+	// the site zone moves the wall clock: 00:02:02 UTC is 08:02:02 in WITA
 	f = open(t, build(inZone(t.Context(), wita), t, sheet))
 	if got, want := raw(t, f, "S", "A5"), "46023.334745370375"; got != want { // from JS: 25569 + Date.UTC(2026,0,1,8,2,2) / 86400000
 		t.Errorf("WITA serial %s, want %s", got, want)
@@ -505,10 +510,19 @@ func TestAttachment(t *testing.T) {
 	}
 }
 
+// The author is the name of the active brand, in the exports and in the plain template.
 func TestDocProps(t *testing.T) {
-	f := open(t, build(t.Context(), t, Sheet{Name: "S", Columns: []Column{{Header: "K", Key: "k"}}}))
-	p, err := f.GetDocProps()
-	if err != nil || p.Creator != "Perspective FMS" {
-		t.Errorf("props %+v %v", p, err)
+	for id, want := range map[string]string{"": "Beyond The Pit", "enigma": "Enigma"} {
+		ctx := sitestate.WithState(t.Context(), sitestate.State{Brand: id})
+		plain, err := Plain(ctx, []PlainSheet{{Name: "S"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, file := range [][]byte{build(ctx, t, Sheet{Name: "S", Columns: []Column{{Header: "K", Key: "k"}}}), plain} {
+			p, err := open(t, file).GetDocProps()
+			if err != nil || p.Creator != want || p.LastModifiedBy != want {
+				t.Errorf("brand %q: props %+v %v", id, p, err)
+			}
+		}
 	}
 }

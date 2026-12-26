@@ -14,6 +14,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
+	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/unitops/redisrec"
 )
@@ -182,9 +183,9 @@ func TestProductionShape(t *testing.T) {
 	e := newHTTP(t)
 	ds := e.dsInfo(t, testDay)
 	at := func(min int) time.Time { return ds.Start.Add(time.Duration(min) * time.Minute) }
-	ins := `INSERT INTO cycle (unit_id, operator_id, fleet_id, loader_unit_id, material_code, shift_date, shift_code, load_end_at, dump_end_at,
-	    queue_load_s, load_s, haul_s, dump_s, return_s, total_s, payload, status, suspect_reason)
-	  VALUES ($1, 'OPR-1001', 'F1', 'EX-01', 'OB', $2::date, 'DS', $3, $3, 60, 120, 300, 40, 200, 720, $4, $5, $6)`
+	ins := `INSERT INTO cycle (unit_id, operator_id, fleet_id, loader_unit_id, load_geofence_id, material_code, shift_date, shift_code, load_end_at,
+	    dump_end_at, queue_load_s, load_s, haul_s, dump_s, return_s, total_s, payload, status, suspect_reason)
+	  VALUES ($1, 'OPR-1001', 'F1', 'EX-01', 'GF-LZ-01', 'OB', $2::date, 'DS', $3, $3, 60, 120, 300, 40, 200, 720, $4, $5, $6)`
 	e.exec(t, ins, "DT-101", testDay, at(10), 100, "valid", nil)
 	e.exec(t, ins, "DT-101", testDay, at(70), 50, "valid", nil)
 	e.exec(t, ins, "DT-102", testDay, at(20), 5, "suspect", "payload_rendah")
@@ -203,11 +204,11 @@ func TestProductionShape(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]string{
-		"units":      `[{"unitId":"DT-101","operatorName":"Agus","fleetId":"F1","loaderUnitId":"EX-01","materialCode":"OB","ritase":2,"volume":150,"avgPayload":75,"avgCycleS":720,"avgQueueS":60,"workH":2,"ritPerHour":1}]`,
-		"fleets":     `[{"fleetId":"F1","loaderUnitId":"EX-01","materialCode":"OB","ritase":2,"volume":150,"queueLoadS":60,"loadS":120,"haulS":300,"queueDumpS":0,"dumpS":40,"returnS":200,"totalS":720,"queueHours":0.03333333333333333}]`,
-		"daily":      `[{"day":"2020-03-02","materialCode":"OB","volume":150,"ritase":2,"target":12500,"materialName":"Overburden"}]`,
-		"excavators": `[{"loaderUnitId":"EX-01","volume":150,"materialCode":"OB","workH":4,"perHour":37.5}]`,
-		"suspects":   `[{"id":3,"unitId":"DT-102","dumpEndAt":"2020-03-01T22:20:00.000Z","suspectReason":"payload_rendah","fleetId":"F1","payload":5}]`,
+		"units":    `[{"unitId":"DT-101","operatorName":"Agus","fleetId":"F1","frontName":"GF-LZ-01","materialCode":"OB","ritase":2,"volume":150,"avgPayload":75,"avgCycleS":720,"avgQueueS":60,"workH":2,"ritPerHour":1}]`,
+		"fleets":   `[{"fleetId":"F1","fleetName":"Fleet 1","materialCode":"OB","ritase":2,"volume":150,"queueLoadS":60,"loadS":120,"haulS":300,"queueDumpS":0,"dumpS":40,"returnS":200,"totalS":720,"queueHours":0.03333333333333333}]`,
+		"daily":    `[{"day":"2020-03-02","materialCode":"OB","volume":150,"ritase":2,"target":12500,"materialName":"Overburden"}]`,
+		"fronts":   `[{"frontId":"GF-LZ-01","frontName":"GF-LZ-01","volume":150,"materialCode":"OB","ritase":2}]`,
+		"suspects": `[{"id":3,"unitId":"DT-102","dumpEndAt":"2020-03-01T22:20:00.000Z","suspectReason":"payload_rendah","fleetId":"F1","payload":5}]`,
 	}
 	for k, w := range want {
 		if g := string(got.Data[k]); g != w {
@@ -218,11 +219,11 @@ func TestProductionShape(t *testing.T) {
 		t.Errorf("period is not the first key: %.80s", rec.Body)
 	}
 	if len(got.Data) != 6 {
-		t.Errorf("data has %d keys, want 6 (period, units, fleets, daily, excavators, suspects)", len(got.Data))
+		t.Errorf("data has %d keys, want 6 (period, units, fleets, daily, fronts, suspects)", len(got.Data))
 	}
 	// the cycles route lists the same cycles, suspect ones included, newest first
 	cyc := e.get(t, "/api/production/cycles?unit=DT-102&"+dayQuery, "dispatcher")
-	wantCyc := `{"data":[{"id":3,"dumpEndAt":"2020-03-01T22:20:00.000Z","fleetId":"F1","loaderUnitId":"EX-01","payload":5,"payloadSource":"nominal","queueLoadS":60,"loadS":120,"haulS":300,"dumpS":40,"returnS":200,"totalS":720,"status":"suspect","suspectReason":"payload_rendah","source":"geofence"}]}`
+	wantCyc := `{"data":[{"id":3,"dumpEndAt":"2020-03-01T22:20:00.000Z","fleetId":"F1","frontName":"GF-LZ-01","payload":5,"payloadSource":"nominal","queueLoadS":60,"loadS":120,"haulS":300,"dumpS":40,"returnS":200,"totalS":720,"status":"suspect","suspectReason":"payload_rendah","source":"geofence"}]}`
 	expect(t, cyc, http.StatusOK, wantCyc)
 }
 
@@ -301,11 +302,54 @@ func TestBreakdownStatsShape(t *testing.T) {
 	}
 }
 
+// fromAt/toAt on a report route: a free range of period=custom, both ends cut to the site clock, over from and to. The
+// checks in zod order are in the periodQuery vectors.
+func TestAtRange(t *testing.T) {
+	e := newHTTP(t)
+	if err := e.rdb.HSet(t.Context(), realtime.KeySimClock, "simTime", "2026-11-05T06:00:00.000Z").Err(); err != nil {
+		t.Fatal(err)
+	}
+	period := func(path string) string {
+		t.Helper()
+		rec := e.get(t, path, "dispatcher")
+		var got struct {
+			Data struct {
+				Period json.RawMessage `json:"period"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &got); rec.Code != http.StatusOK || err != nil {
+			t.Fatalf("%s: %d %s", path, rec.Code, rec.Body)
+		}
+		return string(got.Data.Period)
+	}
+	const base = "/api/breakdowns/stats?"
+	for q, want := range map[string]string{
+		"period=custom&fromAt=2026-11-05T00:00:00Z&toAt=2026-11-05T10:00:00%2B08:00": `{"label":"5 Nov 2026 08.00 sampai 5 Nov 2026 10.00","from":"2026-11-05T00:00:00.000Z","to":"2026-11-05T02:00:00.000Z","preset":"custom"}`,
+		// the end is cut to now
+		"period=custom&from=2026-10-01&fromAt=2026-11-05T00:00:00.1239Z&toAt=2026-11-06T00:00:00Z": `{"label":"5 Nov 2026 08.00 sampai 5 Nov 2026 14.00","from":"2026-11-05T00:00:00.123Z","to":"2026-11-05T06:00:00.000Z","preset":"custom"}`,
+		// a range after now is empty at now
+		"period=custom&fromAt=2026-11-05T08:00:00Z&toAt=2026-11-05T09:00:00Z": `{"label":"5 Nov 2026 14.00 sampai 5 Nov 2026 14.00","from":"2026-11-05T06:00:00.000Z","to":"2026-11-05T06:00:00.000Z","preset":"custom"}`,
+		// without period=custom the times are checked but not used
+		"fromAt=2026-11-05T00:00:00Z&toAt=2026-11-05T02:00:00Z": `{"label":"Hari ini, 5 Nov 2026","from":"2026-11-04T22:00:00.000Z","to":"2026-11-05T06:00:00.000Z","preset":"today"}`,
+	} {
+		if got := period(base + q); got != want {
+			t.Errorf("%s\n got %s\nwant %s", q, got, want)
+		}
+	}
+	reversed := "fromAt=2026-11-05T00:00:00Z&toAt=2026-11-04T00:00:00Z"
+	for _, path := range []string{base, "/api/production?", "/api/fuel?", "/api/safety?"} {
+		expect(t, e.get(t, path+reversed, "dispatcher"), http.StatusBadRequest,
+			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."}}`)
+	}
+	expect(t, e.do(t, http.MethodGet, base+reversed, "dispatcher", "", "en"), http.StatusBadRequest,
+		`{"error":{"code":"VALIDATION","message":"The submitted data is not valid (toAt): End time must be after start time, at most 92 days."}}`)
+}
+
 // An empty database: every list is [] and every ratio null, never a null list (the old code had no nil lists).
 func TestEmptyReports(t *testing.T) {
 	e := newHTTP(t)
 	for path, want := range map[string]string{
-		"/api/production":       `"units":[],"fleets":[],"daily":[],"excavators":[],"suspects":[]}`,
+		"/api/production":       `"units":[],"fleets":[],"daily":[],"fronts":[],"suspects":[]}`,
 		"/api/fuel":             `"units":[],"fleets":[],"refuels":[]}`,
 		"/api/safety":           `"events":[],"operators":[],"violations":[],"fatigue":[],"counts":{"minor":0,"major":0,"critical":0}}`,
 		"/api/breakdowns/stats": `"categories":[],"summary":{"count":0,"mttrMin":null,"responseMin":null},"mtbfH":null,"perUnit":[]}`,
@@ -431,7 +475,7 @@ func TestOverspeedPatch(t *testing.T) { //nolint:cyclop // one scenario, many in
 
 	// an event that does not exist: 404 with the old text, nothing written
 	expect(t, patch("/api/safety/overspeed/99", `{"status":"closed"}`), http.StatusNotFound,
-		`{"error":{"code":"NOT_FOUND","message":"Event overspeed tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`)
+		`{"error":{"code":"NOT_FOUND","message":"Kejadian overspeed tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`)
 
 	// a second resolve changes the event again but finds no open alert: no publish
 	e.rec.Reset()

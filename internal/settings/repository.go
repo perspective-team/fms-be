@@ -21,11 +21,10 @@ const queryTimeout = 5 * time.Second
 const (
 	keyRules   = "rules"
 	keyTargets = "targets"
-	keyDisplay = "display"
 )
 
-// overrides are the raw values of the site_setting rows `rules`, `targets` and `display`; nil when the row is missing.
-type overrides struct{ rules, targets, display json.RawMessage }
+// overrides are the raw values of the site_setting rows `rules` and `targets`; nil when the row is missing.
+type overrides struct{ rules, targets json.RawMessage }
 
 // loadOverrides is loadSettings (DB:settings.ts:15) without the validation, which siteconfig.MergeRules and MergeTargets
 // do (a value they refuse is ignored as a whole, like safeParse).
@@ -43,8 +42,6 @@ func loadOverrides(ctx context.Context, db dbgen.DBTX) (overrides, error) {
 			o.rules = r.Value
 		case keyTargets:
 			o.targets = r.Value
-		case keyDisplay:
-			o.display = r.Value
 		}
 	}
 	return o, nil

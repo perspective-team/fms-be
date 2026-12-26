@@ -1,5 +1,5 @@
 // fleetIssueText of A:lib/fleet-setting.ts: the message of each validateFleetDraft issue, in both languages, with and
-// without the loader name, a reference and unit lists of 0, 1 and 2 codes. apps/web/src/lib is loaded from the old
+// without the front name, a reference and unit lists of 0, 1 and 2 codes. apps/web/src/lib is loaded from the old
 // working tree (run.sh guards it and sets the app's tsconfig, like the i18n-data module).
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -10,10 +10,10 @@ type Mod = Record<string, unknown>;
 const CODES: [string, string][] = [
   ['name', 'name_required'],
   ['name', 'name_taken'],
-  ['loader', 'loader_required'],
-  ['loader', 'loader_in_use'],
-  ['loader', 'loader_no_load_area'],
-  ['loader', 'load_area_no_node'],
+  ['front', 'front_required'],
+  ['front', 'front_in_use'],
+  ['front', 'front_inactive'],
+  ['front', 'load_area_no_node'],
   ['material', 'material_required'],
   ['material', 'material_inactive'],
   ['dump', 'dump_required'],
@@ -32,11 +32,11 @@ export async function build(ctx: Ctx): Promise<void> {
   const imp = (p: string): Promise<Mod> => import(pathToFileURL(join(old, p)).href) as Promise<Mod>;
   const i18n = (await imp('apps/web/src/lib/i18n/index.ts')) as { setActiveLocale: (l: 'id' | 'en') => void };
   const setting = (await imp('apps/web/src/lib/fleet-setting.ts')) as {
-    fleetIssueText: (i: unknown, names: { loader?: string | null }) => string;
+    fleetIssueText: (i: unknown, names: { front?: string | null }) => string;
   };
   for (const locale of ['id', 'en'] as const)
     for (const [field, code] of CODES)
-      for (const loader of [null, 'EX-05'])
+      for (const front of [null, 'Area Front EX-05'])
         for (const [ref, unitIds] of [
           [undefined, undefined],
           ['Fleet EX-02', []],
@@ -46,10 +46,10 @@ export async function build(ctx: Ctx): Promise<void> {
           const issue: Record<string, unknown> = { field, code };
           if (ref !== undefined) issue.ref = ref;
           if (unitIds !== undefined) issue.unitIds = unitIds;
-          const name = `${locale} ${code} loader=${loader} ref=${ref ?? '-'} units=${unitIds?.length ?? '-'}`;
-          ctx.case('fleetIssueText', name, { locale, issue, loader }, () => {
+          const name = `${locale} ${code} front=${front} ref=${ref ?? '-'} units=${unitIds?.length ?? '-'}`;
+          ctx.case('fleetIssueText', name, { locale, issue, front }, () => {
             i18n.setActiveLocale(locale);
-            return setting.fleetIssueText(issue, { loader });
+            return setting.fleetIssueText(issue, { front });
           });
         }
 }

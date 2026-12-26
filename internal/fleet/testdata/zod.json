@@ -2,11 +2,11 @@
  {
   "label": "ok",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": true,
   "value": {
    "name": "Fleet Baru",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [
@@ -19,11 +19,11 @@
  {
   "label": "ok defaults",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\"}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\"}",
   "ok": true,
   "value": {
    "name": "Fleet Baru",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [],
@@ -33,11 +33,11 @@
  {
   "label": "ok name trimmed",
   "schema": "draft",
-  "body": "{\"name\":\"  Fleet Baru  \",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"  Fleet Baru  \",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": true,
   "value": {
    "name": "Fleet Baru",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [
@@ -50,11 +50,11 @@
  {
   "label": "ok unknown key dropped",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"foo\":1}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"foo\":1}",
   "ok": true,
   "value": {
    "name": "Fleet Baru",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [
@@ -121,7 +121,7 @@
  {
   "label": "name missing",
   "schema": "draft",
-  "body": "{\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (name)",
   "id": "Input tidak valid: diharapkan string, diterima undefined",
@@ -130,7 +130,7 @@
  {
   "label": "name null",
   "schema": "draft",
-  "body": "{\"name\":null,\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":null,\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (name)",
   "id": "Input tidak valid: diharapkan string, diterima null",
@@ -139,7 +139,7 @@
  {
   "label": "name number",
   "schema": "draft",
-  "body": "{\"name\":5,\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":5,\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (name)",
   "id": "Input tidak valid: diharapkan string, diterima number",
@@ -148,7 +148,7 @@
  {
   "label": "name empty",
   "schema": "draft",
-  "body": "{\"name\":\"\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (name)",
   "id": "Isi nama fleet minimal 3 huruf.",
@@ -157,7 +157,7 @@
  {
   "label": "name short",
   "schema": "draft",
-  "body": "{\"name\":\"ab\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"ab\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (name)",
   "id": "Isi nama fleet minimal 3 huruf.",
@@ -166,7 +166,7 @@
  {
   "label": "name spaces short",
   "schema": "draft",
-  "body": "{\"name\":\"  ab  \",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"  ab  \",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (name)",
   "id": "Isi nama fleet minimal 3 huruf.",
@@ -175,11 +175,11 @@
  {
   "label": "name three",
   "schema": "draft",
-  "body": "{\"name\":\"abc\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"abc\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": true,
   "value": {
    "name": "abc",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [
@@ -192,11 +192,11 @@
  {
   "label": "name long ok",
   "schema": "draft",
-  "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": true,
   "value": {
    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [
@@ -209,7 +209,7 @@
  {
   "label": "name long",
   "schema": "draft",
-  "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (name)",
   "id": "Nama fleet maksimal 60 huruf.",
@@ -218,7 +218,7 @@
  {
   "label": "name long spaces",
   "schema": "draft",
-  "body": "{\"name\":\"  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  \",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  \",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (name)",
   "id": "Nama fleet maksimal 60 huruf.",
@@ -227,7 +227,7 @@
  {
   "label": "name emoji short",
   "schema": "draft",
-  "body": "{\"name\":\"😀😀\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"😀😀\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (name)",
   "id": "Isi nama fleet minimal 3 huruf.",
@@ -236,11 +236,11 @@
  {
   "label": "name emoji three",
   "schema": "draft",
-  "body": "{\"name\":\"😀😀😀\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"😀😀😀\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": true,
   "value": {
    "name": "😀😀😀",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [
@@ -253,11 +253,11 @@
  {
   "label": "name sixty emoji",
   "schema": "draft",
-  "body": "{\"name\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": true,
   "value": {
    "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [
@@ -270,79 +270,79 @@
  {
   "label": "name sixtyone emoji",
   "schema": "draft",
-  "body": "{\"name\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (name)",
   "id": "Nama fleet maksimal 60 huruf.",
   "en": "Too big: expected string to have <=60 characters"
  },
  {
-  "label": "loader missing",
+  "label": "front missing",
   "schema": "draft",
   "body": "{\"name\":\"Fleet Baru\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
-  "where": " (loaderUnitId)",
+  "where": " (loadGeofenceId)",
   "id": "Input tidak valid: diharapkan string, diterima undefined",
   "en": "Invalid input: expected string, received undefined"
  },
  {
-  "label": "loader null",
+  "label": "front null",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":null,\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":null,\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
-  "where": " (loaderUnitId)",
+  "where": " (loadGeofenceId)",
   "id": "Input tidak valid: diharapkan string, diterima null",
   "en": "Invalid input: expected string, received undefined"
  },
  {
-  "label": "loader number",
+  "label": "front number",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":5,\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":5,\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
-  "where": " (loaderUnitId)",
+  "where": " (loadGeofenceId)",
   "id": "Input tidak valid: diharapkan string, diterima number",
   "en": "Invalid input: expected string, received undefined"
  },
  {
-  "label": "loader empty",
+  "label": "front empty",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
-  "where": " (loaderUnitId)",
-  "id": "Kode unit tidak valid",
+  "where": " (loadGeofenceId)",
+  "id": "ID geofence tidak valid",
   "en": "CUSTOM"
  },
  {
-  "label": "loader lower",
+  "label": "front lower",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"ex-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"gf-lz-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
-  "where": " (loaderUnitId)",
-  "id": "Kode unit tidak valid",
+  "where": " (loadGeofenceId)",
+  "id": "ID geofence tidak valid",
   "en": "CUSTOM"
  },
  {
-  "label": "loader spaced",
+  "label": "front spaced",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\" EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\" GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
-  "where": " (loaderUnitId)",
-  "id": "Kode unit tidak valid",
+  "where": " (loadGeofenceId)",
+  "id": "ID geofence tidak valid",
   "en": "CUSTOM"
  },
  {
-  "label": "loader bad",
+  "label": "front bad",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
-  "where": " (loaderUnitId)",
-  "id": "Kode unit tidak valid",
+  "where": " (loadGeofenceId)",
+  "id": "ID geofence tidak valid",
   "en": "CUSTOM"
  },
  {
   "label": "material missing",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (materialCode)",
   "id": "Input tidak valid: diharapkan string, diterima undefined",
@@ -351,7 +351,7 @@
  {
   "label": "material lower",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"coal\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"coal\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (materialCode)",
   "id": "Material tidak valid",
@@ -360,7 +360,7 @@
  {
   "label": "material short",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"C\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"C\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (materialCode)",
   "id": "Material tidak valid",
@@ -369,7 +369,7 @@
  {
   "label": "material long",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"ABCDEFGHIJK\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"ABCDEFGHIJK\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (materialCode)",
   "id": "Material tidak valid",
@@ -378,7 +378,7 @@
  {
   "label": "material digit first",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"1AB\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"1AB\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (materialCode)",
   "id": "Material tidak valid",
@@ -387,7 +387,7 @@
  {
   "label": "material number",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":1,\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":1,\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (materialCode)",
   "id": "Input tidak valid: diharapkan string, diterima number",
@@ -396,7 +396,7 @@
  {
   "label": "dump missing",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (dumpGeofenceId)",
   "id": "Input tidak valid: diharapkan string, diterima undefined",
@@ -405,7 +405,7 @@
  {
   "label": "dump null",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":null,\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":null,\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (dumpGeofenceId)",
   "id": "Input tidak valid: diharapkan string, diterima null",
@@ -414,7 +414,7 @@
  {
   "label": "dump bad",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (dumpGeofenceId)",
   "id": "ID geofence tidak valid",
@@ -423,7 +423,7 @@
  {
   "label": "dump lower",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"gf-dz-rom\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"gf-dz-rom\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (dumpGeofenceId)",
   "id": "ID geofence tidak valid",
@@ -432,7 +432,7 @@
  {
   "label": "dump other prefix",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"X-DZ\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"X-DZ\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (dumpGeofenceId)",
   "id": "ID geofence tidak valid",
@@ -441,7 +441,7 @@
  {
   "label": "trucks null",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":null,\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":null,\"isActive\":true}",
   "ok": false,
   "where": " (truckIds)",
   "id": "Input tidak valid: diharapkan array, diterima null",
@@ -450,7 +450,7 @@
  {
   "label": "trucks string",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":\"DT-305\",\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":\"DT-305\",\"isActive\":true}",
   "ok": false,
   "where": " (truckIds)",
   "id": "Input tidak valid: diharapkan array, diterima string",
@@ -459,7 +459,7 @@
  {
   "label": "trucks object",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":{},\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":{},\"isActive\":true}",
   "ok": false,
   "where": " (truckIds)",
   "id": "Input tidak valid: diharapkan array, diterima object",
@@ -468,11 +468,11 @@
  {
   "label": "trucks empty ok",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[],\"isActive\":true}",
   "ok": true,
   "value": {
    "name": "Fleet Baru",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [],
@@ -482,7 +482,7 @@
  {
   "label": "trucks item number",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[5],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[5],\"isActive\":true}",
   "ok": false,
   "where": " (truckIds.0)",
   "id": "Input tidak valid: diharapkan string, diterima number",
@@ -491,7 +491,7 @@
  {
   "label": "trucks item null",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[null],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[null],\"isActive\":true}",
   "ok": false,
   "where": " (truckIds.0)",
   "id": "Input tidak valid: diharapkan string, diterima null",
@@ -500,7 +500,7 @@
  {
   "label": "trucks item bad",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"bad\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"bad\"],\"isActive\":true}",
   "ok": false,
   "where": " (truckIds.1)",
   "id": "Kode unit tidak valid",
@@ -509,11 +509,11 @@
  {
   "label": "trucks duplicate ok",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-305\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-305\"],\"isActive\":true}",
   "ok": true,
   "value": {
    "name": "Fleet Baru",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [
@@ -524,13 +524,13 @@
   }
  },
  {
-  "label": "trucks twenty ok",
+  "label": "trucks twentyone ok",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\"],\"isActive\":true}",
   "ok": true,
   "value": {
    "name": "Fleet Baru",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [
@@ -553,42 +553,118 @@
     "DT-116",
     "DT-117",
     "DT-118",
-    "DT-119"
+    "DT-119",
+    "DT-120"
    ],
    "isActive": true
   }
  },
  {
-  "label": "trucks twentyone",
+  "label": "trucks sixty ok",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\"],\"isActive\":true}",
-  "ok": false,
-  "where": " (truckIds)",
-  "id": "Terlalu besar: diharapkan array memiliki <=20 item",
-  "en": "Too big: expected array to have <=20 items"
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\"],\"isActive\":true}",
+  "ok": true,
+  "value": {
+   "name": "Fleet Baru",
+   "loadGeofenceId": "GF-LZ-05",
+   "materialCode": "COAL",
+   "dumpGeofenceId": "GF-DZ-ROM",
+   "truckIds": [
+    "DT-100",
+    "DT-101",
+    "DT-102",
+    "DT-103",
+    "DT-104",
+    "DT-105",
+    "DT-106",
+    "DT-107",
+    "DT-108",
+    "DT-109",
+    "DT-110",
+    "DT-111",
+    "DT-112",
+    "DT-113",
+    "DT-114",
+    "DT-115",
+    "DT-116",
+    "DT-117",
+    "DT-118",
+    "DT-119",
+    "DT-120",
+    "DT-121",
+    "DT-122",
+    "DT-123",
+    "DT-124",
+    "DT-125",
+    "DT-126",
+    "DT-127",
+    "DT-128",
+    "DT-129",
+    "DT-130",
+    "DT-131",
+    "DT-132",
+    "DT-133",
+    "DT-134",
+    "DT-135",
+    "DT-136",
+    "DT-137",
+    "DT-138",
+    "DT-139",
+    "DT-140",
+    "DT-141",
+    "DT-142",
+    "DT-143",
+    "DT-144",
+    "DT-145",
+    "DT-146",
+    "DT-147",
+    "DT-148",
+    "DT-149",
+    "DT-150",
+    "DT-151",
+    "DT-152",
+    "DT-153",
+    "DT-154",
+    "DT-155",
+    "DT-156",
+    "DT-157",
+    "DT-158",
+    "DT-159"
+   ],
+   "isActive": true
+  }
  },
  {
-  "label": "trucks twentyone with bad item",
+  "label": "trucks sixtyone",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"bad\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\"],\"isActive\":true}",
   "ok": false,
   "where": " (truckIds)",
-  "id": "Terlalu besar: diharapkan array memiliki <=20 item",
-  "en": "Too big: expected array to have <=20 items"
+  "id": "Satu fleet maksimal 60 hauler.",
+  "en": "Too big: expected array to have <=60 items"
+ },
+ {
+  "label": "trucks sixtyone with bad item",
+  "schema": "draft",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"bad\"],\"isActive\":true}",
+  "ok": false,
+  "where": " (truckIds)",
+  "id": "Satu fleet maksimal 60 hauler.",
+  "en": "Too big: expected array to have <=60 items"
  },
  {
   "label": "trucks bad item first of many",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"bad\",\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"bad\",\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\"],\"isActive\":true}",
   "ok": false,
   "where": " (truckIds)",
-  "id": "Terlalu besar: diharapkan array memiliki <=20 item",
-  "en": "Too big: expected array to have <=20 items"
+  "id": "Satu fleet maksimal 60 hauler.",
+  "en": "Too big: expected array to have <=60 items"
  },
  {
   "label": "active string",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":\"true\"}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":\"true\"}",
   "ok": false,
   "where": " (isActive)",
   "id": "Input tidak valid: diharapkan boolean, diterima string",
@@ -597,7 +673,7 @@
  {
   "label": "active null",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":null}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":null}",
   "ok": false,
   "where": " (isActive)",
   "id": "Input tidak valid: diharapkan boolean, diterima null",
@@ -606,7 +682,7 @@
  {
   "label": "active number",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":1}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":1}",
   "ok": false,
   "where": " (isActive)",
   "id": "Input tidak valid: diharapkan boolean, diterima number",
@@ -615,11 +691,11 @@
  {
   "label": "active false ok",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":false}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":false}",
   "ok": true,
   "value": {
    "name": "Fleet Baru",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [
@@ -632,7 +708,7 @@
  {
   "label": "two bad fields",
   "schema": "draft",
-  "body": "{\"name\":\"a\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"x\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
+  "body": "{\"name\":\"a\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"x\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}",
   "ok": false,
   "where": " (name)",
   "id": "Isi nama fleet minimal 3 huruf.",
@@ -641,7 +717,7 @@
  {
   "label": "bad truck before bad active",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"x\"],\"isActive\":\"x\"}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"x\"],\"isActive\":\"x\"}",
   "ok": false,
   "where": " (truckIds.0)",
   "id": "Kode unit tidak valid",
@@ -650,7 +726,7 @@
  {
   "label": "bad name and bad truck",
   "schema": "draft",
-  "body": "{\"name\":\"a\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[5],\"isActive\":true}",
+  "body": "{\"name\":\"a\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[5],\"isActive\":true}",
   "ok": false,
   "where": " (name)",
   "id": "Isi nama fleet minimal 3 huruf.",
@@ -760,24 +836,24 @@
   }
  },
  {
-  "label": "loader only",
+  "label": "front only",
   "schema": "update",
-  "body": "{\"loaderUnitId\":\"EX-05\"}",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\"}",
   "ok": true,
   "value": {
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "truckIds": [],
    "isActive": true,
    "confirmRouteChange": false
   }
  },
  {
-  "label": "loader bad",
+  "label": "front bad",
   "schema": "update",
-  "body": "{\"loaderUnitId\":\"x\"}",
+  "body": "{\"loadGeofenceId\":\"x\"}",
   "ok": false,
-  "where": " (loaderUnitId)",
-  "id": "Kode unit tidak valid",
+  "where": " (loadGeofenceId)",
+  "id": "ID geofence tidak valid",
   "en": "CUSTOM"
  },
  {
@@ -838,13 +914,13 @@
   "en": "Invalid input: expected array, received undefined"
  },
  {
-  "label": "trucks twentyone",
+  "label": "trucks sixtyone",
   "schema": "update",
-  "body": "{\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\"]}",
+  "body": "{\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\"]}",
   "ok": false,
   "where": " (truckIds)",
-  "id": "Terlalu besar: diharapkan array memiliki <=20 item",
-  "en": "Too big: expected array to have <=20 items"
+  "id": "Satu fleet maksimal 60 hauler.",
+  "en": "Too big: expected array to have <=60 items"
  },
  {
   "label": "active only",
@@ -887,11 +963,11 @@
  {
   "label": "all fields",
   "schema": "update",
-  "body": "{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"confirmRouteChange\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"confirmRouteChange\":true}",
   "ok": true,
   "value": {
    "name": "Fleet Baru",
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [
@@ -905,7 +981,7 @@
  {
   "label": "two bad",
   "schema": "update",
-  "body": "{\"name\":\"a\",\"loaderUnitId\":\"x\"}",
+  "body": "{\"name\":\"a\",\"loadGeofenceId\":\"x\"}",
   "ok": false,
   "where": " (name)",
   "id": "Isi nama fleet minimal 3 huruf.",
@@ -923,10 +999,10 @@
  {
   "label": "ok",
   "schema": "preview",
-  "body": "{\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\"]}",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\"]}",
   "ok": true,
   "value": {
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [
@@ -937,10 +1013,10 @@
  {
   "label": "ok no trucks",
   "schema": "preview",
-  "body": "{\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\"}",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\"}",
   "ok": true,
   "value": {
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": []
@@ -949,10 +1025,10 @@
  {
   "label": "ok fleet",
   "schema": "preview",
-  "body": "{\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":\"F2\"}",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":\"F2\"}",
   "ok": true,
   "value": {
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": [],
@@ -962,7 +1038,7 @@
  {
   "label": "fleet bad",
   "schema": "preview",
-  "body": "{\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":\"x\"}",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":\"x\"}",
   "ok": false,
   "where": " (fleetId)",
   "id": "Fleet tidak valid",
@@ -971,7 +1047,7 @@
  {
   "label": "fleet null",
   "schema": "preview",
-  "body": "{\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":null}",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":null}",
   "ok": false,
   "where": " (fleetId)",
   "id": "Input tidak valid: diharapkan string, diterima null",
@@ -980,7 +1056,7 @@
  {
   "label": "fleet number",
   "schema": "preview",
-  "body": "{\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":2}",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":2}",
   "ok": false,
   "where": " (fleetId)",
   "id": "Input tidak valid: diharapkan string, diterima number",
@@ -989,7 +1065,7 @@
  {
   "label": "fleet empty",
   "schema": "preview",
-  "body": "{\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":\"\"}",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":\"\"}",
   "ok": false,
   "where": " (fleetId)",
   "id": "Fleet tidak valid",
@@ -998,7 +1074,7 @@
  {
   "label": "fleet four digits",
   "schema": "preview",
-  "body": "{\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":\"F1234\"}",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":\"F1234\"}",
   "ok": false,
   "where": " (fleetId)",
   "id": "Fleet tidak valid",
@@ -1007,10 +1083,10 @@
  {
   "label": "name given is dropped",
   "schema": "preview",
-  "body": "{\"name\":\"x\",\"isActive\":false,\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\"}",
+  "body": "{\"name\":\"x\",\"isActive\":false,\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\"}",
   "ok": true,
   "value": {
-   "loaderUnitId": "EX-05",
+   "loadGeofenceId": "GF-LZ-05",
    "materialCode": "COAL",
    "dumpGeofenceId": "GF-DZ-ROM",
    "truckIds": []
@@ -1021,7 +1097,7 @@
   "schema": "preview",
   "body": "{}",
   "ok": false,
-  "where": " (loaderUnitId)",
+  "where": " (loadGeofenceId)",
   "id": "Input tidak valid: diharapkan string, diterima undefined",
   "en": "Invalid input: expected string, received undefined"
  },
@@ -1035,42 +1111,42 @@
   "en": "Invalid input: expected object, received undefined"
  },
  {
-  "label": "loader bad",
+  "label": "front bad",
   "schema": "preview",
-  "body": "{\"loaderUnitId\":\"x\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\"}",
+  "body": "{\"loadGeofenceId\":\"x\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\"}",
   "ok": false,
-  "where": " (loaderUnitId)",
-  "id": "Kode unit tidak valid",
+  "where": " (loadGeofenceId)",
+  "id": "ID geofence tidak valid",
   "en": "CUSTOM"
  },
  {
-  "label": "trucks twentyone",
+  "label": "trucks sixtyone",
   "schema": "preview",
-  "body": "{\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\"]}",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\"]}",
   "ok": false,
   "where": " (truckIds)",
-  "id": "Terlalu besar: diharapkan array memiliki <=20 item",
-  "en": "Too big: expected array to have <=20 items"
+  "id": "Satu fleet maksimal 60 hauler.",
+  "en": "Too big: expected array to have <=60 items"
  },
  {
-  "label": "bad fleet and bad loader",
+  "label": "bad fleet and bad front",
   "schema": "preview",
-  "body": "{\"loaderUnitId\":\"x\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":\"x\"}",
+  "body": "{\"loadGeofenceId\":\"x\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"fleetId\":\"x\"}",
   "ok": false,
-  "where": " (loaderUnitId)",
-  "id": "Kode unit tidak valid",
+  "where": " (loadGeofenceId)",
+  "id": "ID geofence tidak valid",
   "en": "CUSTOM"
  },
  {
   "label": "ok",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
   "ok": true,
   "value": {
    "items": [
     {
      "name": "Fleet Baru",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1086,13 +1162,13 @@
  {
   "label": "ok defaults",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"n\":3}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"n\":3}]}",
   "ok": true,
   "value": {
    "items": [
     {
      "name": "Fleet Baru",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [],
@@ -1105,13 +1181,13 @@
  {
   "label": "ok fifty",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet 0\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2},{\"name\":\"Fleet 1\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":3},{\"name\":\"Fleet 2\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":4},{\"name\":\"Fleet 3\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":5},{\"name\":\"Fleet 4\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":6},{\"name\":\"Fleet 5\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":7},{\"name\":\"Fleet 6\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":8},{\"name\":\"Fleet 7\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":9},{\"name\":\"Fleet 8\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":10},{\"name\":\"Fleet 9\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":11},{\"name\":\"Fleet 10\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":12},{\"name\":\"Fleet 11\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":13},{\"name\":\"Fleet 12\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":14},{\"name\":\"Fleet 13\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":15},{\"name\":\"Fleet 14\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":16},{\"name\":\"Fleet 15\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":17},{\"name\":\"Fleet 16\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":18},{\"name\":\"Fleet 17\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":19},{\"name\":\"Fleet 18\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":20},{\"name\":\"Fleet 19\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":21},{\"name\":\"Fleet 20\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":22},{\"name\":\"Fleet 21\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":23},{\"name\":\"Fleet 22\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":24},{\"name\":\"Fleet 23\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":25},{\"name\":\"Fleet 24\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":26},{\"name\":\"Fleet 25\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":27},{\"name\":\"Fleet 26\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":28},{\"name\":\"Fleet 27\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":29},{\"name\":\"Fleet 28\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":30},{\"name\":\"Fleet 29\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":31},{\"name\":\"Fleet 30\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":32},{\"name\":\"Fleet 31\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":33},{\"name\":\"Fleet 32\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":34},{\"name\":\"Fleet 33\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":35},{\"name\":\"Fleet 34\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":36},{\"name\":\"Fleet 35\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":37},{\"name\":\"Fleet 36\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":38},{\"name\":\"Fleet 37\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":39},{\"name\":\"Fleet 38\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":40},{\"name\":\"Fleet 39\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":41},{\"name\":\"Fleet 40\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":42},{\"name\":\"Fleet 41\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":43},{\"name\":\"Fleet 42\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":44},{\"name\":\"Fleet 43\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":45},{\"name\":\"Fleet 44\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":46},{\"name\":\"Fleet 45\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":47},{\"name\":\"Fleet 46\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":48},{\"name\":\"Fleet 47\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":49},{\"name\":\"Fleet 48\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":50},{\"name\":\"Fleet 49\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":51}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet 0\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2},{\"name\":\"Fleet 1\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":3},{\"name\":\"Fleet 2\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":4},{\"name\":\"Fleet 3\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":5},{\"name\":\"Fleet 4\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":6},{\"name\":\"Fleet 5\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":7},{\"name\":\"Fleet 6\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":8},{\"name\":\"Fleet 7\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":9},{\"name\":\"Fleet 8\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":10},{\"name\":\"Fleet 9\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":11},{\"name\":\"Fleet 10\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":12},{\"name\":\"Fleet 11\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":13},{\"name\":\"Fleet 12\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":14},{\"name\":\"Fleet 13\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":15},{\"name\":\"Fleet 14\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":16},{\"name\":\"Fleet 15\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":17},{\"name\":\"Fleet 16\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":18},{\"name\":\"Fleet 17\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":19},{\"name\":\"Fleet 18\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":20},{\"name\":\"Fleet 19\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":21},{\"name\":\"Fleet 20\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":22},{\"name\":\"Fleet 21\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":23},{\"name\":\"Fleet 22\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":24},{\"name\":\"Fleet 23\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":25},{\"name\":\"Fleet 24\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":26},{\"name\":\"Fleet 25\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":27},{\"name\":\"Fleet 26\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":28},{\"name\":\"Fleet 27\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":29},{\"name\":\"Fleet 28\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":30},{\"name\":\"Fleet 29\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":31},{\"name\":\"Fleet 30\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":32},{\"name\":\"Fleet 31\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":33},{\"name\":\"Fleet 32\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":34},{\"name\":\"Fleet 33\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":35},{\"name\":\"Fleet 34\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":36},{\"name\":\"Fleet 35\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":37},{\"name\":\"Fleet 36\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":38},{\"name\":\"Fleet 37\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":39},{\"name\":\"Fleet 38\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":40},{\"name\":\"Fleet 39\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":41},{\"name\":\"Fleet 40\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":42},{\"name\":\"Fleet 41\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":43},{\"name\":\"Fleet 42\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":44},{\"name\":\"Fleet 43\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":45},{\"name\":\"Fleet 44\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":46},{\"name\":\"Fleet 45\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":47},{\"name\":\"Fleet 46\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":48},{\"name\":\"Fleet 47\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":49},{\"name\":\"Fleet 48\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":50},{\"name\":\"Fleet 49\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":51}]}",
   "ok": true,
   "value": {
    "items": [
     {
      "name": "Fleet 0",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1123,7 +1199,7 @@
     },
     {
      "name": "Fleet 1",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1135,7 +1211,7 @@
     },
     {
      "name": "Fleet 2",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1147,7 +1223,7 @@
     },
     {
      "name": "Fleet 3",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1159,7 +1235,7 @@
     },
     {
      "name": "Fleet 4",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1171,7 +1247,7 @@
     },
     {
      "name": "Fleet 5",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1183,7 +1259,7 @@
     },
     {
      "name": "Fleet 6",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1195,7 +1271,7 @@
     },
     {
      "name": "Fleet 7",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1207,7 +1283,7 @@
     },
     {
      "name": "Fleet 8",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1219,7 +1295,7 @@
     },
     {
      "name": "Fleet 9",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1231,7 +1307,7 @@
     },
     {
      "name": "Fleet 10",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1243,7 +1319,7 @@
     },
     {
      "name": "Fleet 11",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1255,7 +1331,7 @@
     },
     {
      "name": "Fleet 12",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1267,7 +1343,7 @@
     },
     {
      "name": "Fleet 13",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1279,7 +1355,7 @@
     },
     {
      "name": "Fleet 14",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1291,7 +1367,7 @@
     },
     {
      "name": "Fleet 15",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1303,7 +1379,7 @@
     },
     {
      "name": "Fleet 16",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1315,7 +1391,7 @@
     },
     {
      "name": "Fleet 17",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1327,7 +1403,7 @@
     },
     {
      "name": "Fleet 18",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1339,7 +1415,7 @@
     },
     {
      "name": "Fleet 19",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1351,7 +1427,7 @@
     },
     {
      "name": "Fleet 20",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1363,7 +1439,7 @@
     },
     {
      "name": "Fleet 21",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1375,7 +1451,7 @@
     },
     {
      "name": "Fleet 22",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1387,7 +1463,7 @@
     },
     {
      "name": "Fleet 23",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1399,7 +1475,7 @@
     },
     {
      "name": "Fleet 24",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1411,7 +1487,7 @@
     },
     {
      "name": "Fleet 25",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1423,7 +1499,7 @@
     },
     {
      "name": "Fleet 26",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1435,7 +1511,7 @@
     },
     {
      "name": "Fleet 27",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1447,7 +1523,7 @@
     },
     {
      "name": "Fleet 28",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1459,7 +1535,7 @@
     },
     {
      "name": "Fleet 29",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1471,7 +1547,7 @@
     },
     {
      "name": "Fleet 30",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1483,7 +1559,7 @@
     },
     {
      "name": "Fleet 31",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1495,7 +1571,7 @@
     },
     {
      "name": "Fleet 32",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1507,7 +1583,7 @@
     },
     {
      "name": "Fleet 33",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1519,7 +1595,7 @@
     },
     {
      "name": "Fleet 34",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1531,7 +1607,7 @@
     },
     {
      "name": "Fleet 35",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1543,7 +1619,7 @@
     },
     {
      "name": "Fleet 36",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1555,7 +1631,7 @@
     },
     {
      "name": "Fleet 37",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1567,7 +1643,7 @@
     },
     {
      "name": "Fleet 38",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1579,7 +1655,7 @@
     },
     {
      "name": "Fleet 39",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1591,7 +1667,7 @@
     },
     {
      "name": "Fleet 40",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1603,7 +1679,7 @@
     },
     {
      "name": "Fleet 41",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1615,7 +1691,7 @@
     },
     {
      "name": "Fleet 42",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1627,7 +1703,7 @@
     },
     {
      "name": "Fleet 43",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1639,7 +1715,7 @@
     },
     {
      "name": "Fleet 44",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1651,7 +1727,7 @@
     },
     {
      "name": "Fleet 45",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1663,7 +1739,7 @@
     },
     {
      "name": "Fleet 46",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1675,7 +1751,7 @@
     },
     {
      "name": "Fleet 47",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1687,7 +1763,7 @@
     },
     {
      "name": "Fleet 48",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1699,7 +1775,7 @@
     },
     {
      "name": "Fleet 49",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1715,13 +1791,13 @@
  {
   "label": "ok unknown keys dropped",
   "schema": "import",
-  "body": "{\"foo\":1,\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2,\"status\":\"new\",\"dumpName\":\"ROM\",\"errors\":[]}]}",
+  "body": "{\"foo\":1,\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2,\"status\":\"new\",\"dumpName\":\"ROM\",\"errors\":[]}]}",
   "ok": true,
   "value": {
    "items": [
     {
      "name": "Fleet Baru",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1737,13 +1813,13 @@
  {
   "label": "ok n max",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":10000}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":10000}]}",
   "ok": true,
   "value": {
    "items": [
     {
      "name": "Fleet Baru",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1759,13 +1835,13 @@
  {
   "label": "ok n float int",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
   "ok": true,
   "value": {
    "items": [
     {
      "name": "Fleet Baru",
-     "loaderUnitId": "EX-05",
+     "loadGeofenceId": "GF-LZ-05",
      "materialCode": "COAL",
      "dumpGeofenceId": "GF-DZ-ROM",
      "truckIds": [
@@ -1853,7 +1929,7 @@
  {
   "label": "items fiftyone",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet 0\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2},{\"name\":\"Fleet 1\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":3},{\"name\":\"Fleet 2\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":4},{\"name\":\"Fleet 3\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":5},{\"name\":\"Fleet 4\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":6},{\"name\":\"Fleet 5\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":7},{\"name\":\"Fleet 6\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":8},{\"name\":\"Fleet 7\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":9},{\"name\":\"Fleet 8\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":10},{\"name\":\"Fleet 9\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":11},{\"name\":\"Fleet 10\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":12},{\"name\":\"Fleet 11\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":13},{\"name\":\"Fleet 12\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":14},{\"name\":\"Fleet 13\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":15},{\"name\":\"Fleet 14\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":16},{\"name\":\"Fleet 15\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":17},{\"name\":\"Fleet 16\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":18},{\"name\":\"Fleet 17\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":19},{\"name\":\"Fleet 18\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":20},{\"name\":\"Fleet 19\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":21},{\"name\":\"Fleet 20\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":22},{\"name\":\"Fleet 21\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":23},{\"name\":\"Fleet 22\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":24},{\"name\":\"Fleet 23\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":25},{\"name\":\"Fleet 24\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":26},{\"name\":\"Fleet 25\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":27},{\"name\":\"Fleet 26\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":28},{\"name\":\"Fleet 27\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":29},{\"name\":\"Fleet 28\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":30},{\"name\":\"Fleet 29\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":31},{\"name\":\"Fleet 30\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":32},{\"name\":\"Fleet 31\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":33},{\"name\":\"Fleet 32\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":34},{\"name\":\"Fleet 33\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":35},{\"name\":\"Fleet 34\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":36},{\"name\":\"Fleet 35\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":37},{\"name\":\"Fleet 36\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":38},{\"name\":\"Fleet 37\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":39},{\"name\":\"Fleet 38\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":40},{\"name\":\"Fleet 39\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":41},{\"name\":\"Fleet 40\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":42},{\"name\":\"Fleet 41\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":43},{\"name\":\"Fleet 42\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":44},{\"name\":\"Fleet 43\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":45},{\"name\":\"Fleet 44\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":46},{\"name\":\"Fleet 45\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":47},{\"name\":\"Fleet 46\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":48},{\"name\":\"Fleet 47\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":49},{\"name\":\"Fleet 48\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":50},{\"name\":\"Fleet 49\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":51},{\"name\":\"Fleet 50\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":52}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet 0\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2},{\"name\":\"Fleet 1\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":3},{\"name\":\"Fleet 2\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":4},{\"name\":\"Fleet 3\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":5},{\"name\":\"Fleet 4\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":6},{\"name\":\"Fleet 5\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":7},{\"name\":\"Fleet 6\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":8},{\"name\":\"Fleet 7\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":9},{\"name\":\"Fleet 8\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":10},{\"name\":\"Fleet 9\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":11},{\"name\":\"Fleet 10\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":12},{\"name\":\"Fleet 11\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":13},{\"name\":\"Fleet 12\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":14},{\"name\":\"Fleet 13\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":15},{\"name\":\"Fleet 14\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":16},{\"name\":\"Fleet 15\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":17},{\"name\":\"Fleet 16\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":18},{\"name\":\"Fleet 17\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":19},{\"name\":\"Fleet 18\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":20},{\"name\":\"Fleet 19\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":21},{\"name\":\"Fleet 20\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":22},{\"name\":\"Fleet 21\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":23},{\"name\":\"Fleet 22\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":24},{\"name\":\"Fleet 23\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":25},{\"name\":\"Fleet 24\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":26},{\"name\":\"Fleet 25\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":27},{\"name\":\"Fleet 26\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":28},{\"name\":\"Fleet 27\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":29},{\"name\":\"Fleet 28\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":30},{\"name\":\"Fleet 29\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":31},{\"name\":\"Fleet 30\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":32},{\"name\":\"Fleet 31\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":33},{\"name\":\"Fleet 32\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":34},{\"name\":\"Fleet 33\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":35},{\"name\":\"Fleet 34\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":36},{\"name\":\"Fleet 35\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":37},{\"name\":\"Fleet 36\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":38},{\"name\":\"Fleet 37\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":39},{\"name\":\"Fleet 38\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":40},{\"name\":\"Fleet 39\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":41},{\"name\":\"Fleet 40\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":42},{\"name\":\"Fleet 41\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":43},{\"name\":\"Fleet 42\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":44},{\"name\":\"Fleet 43\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":45},{\"name\":\"Fleet 44\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":46},{\"name\":\"Fleet 45\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":47},{\"name\":\"Fleet 46\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":48},{\"name\":\"Fleet 47\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":49},{\"name\":\"Fleet 48\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":50},{\"name\":\"Fleet 49\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":51},{\"name\":\"Fleet 50\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":52}]}",
   "ok": false,
   "where": " (items)",
   "id": "Maksimal 50 fleet sekali import.",
@@ -1862,7 +1938,7 @@
  {
   "label": "items fiftyone with bad item",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet 0\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2},{\"name\":\"Fleet 1\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":3},{\"name\":\"Fleet 2\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":4},{\"name\":\"Fleet 3\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":5},{\"name\":\"Fleet 4\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":6},{\"name\":\"Fleet 5\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":7},{\"name\":\"Fleet 6\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":8},{\"name\":\"Fleet 7\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":9},{\"name\":\"Fleet 8\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":10},{\"name\":\"Fleet 9\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":11},{\"name\":\"Fleet 10\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":12},{\"name\":\"Fleet 11\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":13},{\"name\":\"Fleet 12\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":14},{\"name\":\"Fleet 13\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":15},{\"name\":\"Fleet 14\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":16},{\"name\":\"Fleet 15\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":17},{\"name\":\"Fleet 16\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":18},{\"name\":\"Fleet 17\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":19},{\"name\":\"Fleet 18\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":20},{\"name\":\"Fleet 19\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":21},{\"name\":\"Fleet 20\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":22},{\"name\":\"Fleet 21\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":23},{\"name\":\"Fleet 22\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":24},{\"name\":\"Fleet 23\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":25},{\"name\":\"Fleet 24\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":26},{\"name\":\"Fleet 25\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":27},{\"name\":\"Fleet 26\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":28},{\"name\":\"Fleet 27\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":29},{\"name\":\"Fleet 28\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":30},{\"name\":\"Fleet 29\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":31},{\"name\":\"Fleet 30\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":32},{\"name\":\"Fleet 31\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":33},{\"name\":\"Fleet 32\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":34},{\"name\":\"Fleet 33\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":35},{\"name\":\"Fleet 34\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":36},{\"name\":\"Fleet 35\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":37},{\"name\":\"Fleet 36\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":38},{\"name\":\"Fleet 37\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":39},{\"name\":\"Fleet 38\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":40},{\"name\":\"Fleet 39\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":41},{\"name\":\"Fleet 40\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":42},{\"name\":\"Fleet 41\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":43},{\"name\":\"Fleet 42\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":44},{\"name\":\"Fleet 43\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":45},{\"name\":\"Fleet 44\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":46},{\"name\":\"Fleet 45\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":47},{\"name\":\"Fleet 46\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":48},{\"name\":\"Fleet 47\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":49},{\"name\":\"Fleet 48\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":50},{\"name\":\"Fleet 49\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":51},{\"name\":\"a\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet 0\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2},{\"name\":\"Fleet 1\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":3},{\"name\":\"Fleet 2\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":4},{\"name\":\"Fleet 3\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":5},{\"name\":\"Fleet 4\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":6},{\"name\":\"Fleet 5\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":7},{\"name\":\"Fleet 6\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":8},{\"name\":\"Fleet 7\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":9},{\"name\":\"Fleet 8\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":10},{\"name\":\"Fleet 9\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":11},{\"name\":\"Fleet 10\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":12},{\"name\":\"Fleet 11\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":13},{\"name\":\"Fleet 12\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":14},{\"name\":\"Fleet 13\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":15},{\"name\":\"Fleet 14\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":16},{\"name\":\"Fleet 15\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":17},{\"name\":\"Fleet 16\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":18},{\"name\":\"Fleet 17\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":19},{\"name\":\"Fleet 18\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":20},{\"name\":\"Fleet 19\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":21},{\"name\":\"Fleet 20\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":22},{\"name\":\"Fleet 21\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":23},{\"name\":\"Fleet 22\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":24},{\"name\":\"Fleet 23\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":25},{\"name\":\"Fleet 24\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":26},{\"name\":\"Fleet 25\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":27},{\"name\":\"Fleet 26\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":28},{\"name\":\"Fleet 27\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":29},{\"name\":\"Fleet 28\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":30},{\"name\":\"Fleet 29\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":31},{\"name\":\"Fleet 30\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":32},{\"name\":\"Fleet 31\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":33},{\"name\":\"Fleet 32\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":34},{\"name\":\"Fleet 33\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":35},{\"name\":\"Fleet 34\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":36},{\"name\":\"Fleet 35\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":37},{\"name\":\"Fleet 36\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":38},{\"name\":\"Fleet 37\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":39},{\"name\":\"Fleet 38\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":40},{\"name\":\"Fleet 39\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":41},{\"name\":\"Fleet 40\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":42},{\"name\":\"Fleet 41\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":43},{\"name\":\"Fleet 42\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":44},{\"name\":\"Fleet 43\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":45},{\"name\":\"Fleet 44\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":46},{\"name\":\"Fleet 45\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":47},{\"name\":\"Fleet 46\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":48},{\"name\":\"Fleet 47\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":49},{\"name\":\"Fleet 48\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":50},{\"name\":\"Fleet 49\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":51},{\"name\":\"a\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
   "ok": false,
   "where": " (items)",
   "id": "Maksimal 50 fleet sekali import.",
@@ -1889,7 +1965,7 @@
  {
   "label": "item name short",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"ab\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"ab\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
   "ok": false,
   "where": " (items.0.name)",
   "id": "Isi nama fleet minimal 3 huruf.",
@@ -1898,25 +1974,25 @@
  {
   "label": "item name long",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
   "ok": false,
   "where": " (items.0.name)",
   "id": "Nama fleet maksimal 60 huruf.",
   "en": "Too big: expected string to have <=60 characters"
  },
  {
-  "label": "item loader bad",
+  "label": "item front bad",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"x\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"x\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
   "ok": false,
-  "where": " (items.0.loaderUnitId)",
-  "id": "Kode unit tidak valid",
+  "where": " (items.0.loadGeofenceId)",
+  "id": "ID geofence tidak valid",
   "en": "CUSTOM"
  },
  {
   "label": "item material bad",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"x\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"x\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
   "ok": false,
   "where": " (items.0.materialCode)",
   "id": "Material tidak valid",
@@ -1925,7 +2001,7 @@
  {
   "label": "item dump bad",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"x\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"x\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
   "ok": false,
   "where": " (items.0.dumpGeofenceId)",
   "id": "ID geofence tidak valid",
@@ -1934,25 +2010,25 @@
  {
   "label": "item trucks bad",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"x\"],\"isActive\":true,\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"x\"],\"isActive\":true,\"n\":2}]}",
   "ok": false,
   "where": " (items.0.truckIds.0)",
   "id": "Kode unit tidak valid",
   "en": "CUSTOM"
  },
  {
-  "label": "item trucks twentyone",
+  "label": "item trucks sixtyone",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\"],\"isActive\":true,\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\"],\"isActive\":true,\"n\":2}]}",
   "ok": false,
   "where": " (items.0.truckIds)",
-  "id": "Terlalu besar: diharapkan array memiliki <=20 item",
-  "en": "Too big: expected array to have <=20 items"
+  "id": "Satu fleet maksimal 60 hauler.",
+  "en": "Too big: expected array to have <=60 items"
  },
  {
   "label": "item active bad",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":\"x\",\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":\"x\",\"n\":2}]}",
   "ok": false,
   "where": " (items.0.isActive)",
   "id": "Input tidak valid: diharapkan boolean, diterima string",
@@ -1961,7 +2037,7 @@
  {
   "label": "item n missing",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true}]}",
   "ok": false,
   "where": " (items.0.n)",
   "id": "Input tidak valid: diharapkan number, diterima undefined",
@@ -1970,7 +2046,7 @@
  {
   "label": "item n null",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":null}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":null}]}",
   "ok": false,
   "where": " (items.0.n)",
   "id": "Input tidak valid: diharapkan number, diterima null",
@@ -1979,7 +2055,7 @@
  {
   "label": "item n string",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":\"2\"}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":\"2\"}]}",
   "ok": false,
   "where": " (items.0.n)",
   "id": "Input tidak valid: diharapkan number, diterima string",
@@ -1988,7 +2064,7 @@
  {
   "label": "item n zero",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":0}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":0}]}",
   "ok": false,
   "where": " (items.0.n)",
   "id": "Terlalu kecil: diharapkan number menjadi >=1",
@@ -1997,7 +2073,7 @@
  {
   "label": "item n negative",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":-1}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":-1}]}",
   "ok": false,
   "where": " (items.0.n)",
   "id": "Terlalu kecil: diharapkan number menjadi >=1",
@@ -2006,7 +2082,7 @@
  {
   "label": "item n too big",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":10001}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":10001}]}",
   "ok": false,
   "where": " (items.0.n)",
   "id": "Terlalu besar: diharapkan number menjadi <=10000",
@@ -2015,7 +2091,7 @@
  {
   "label": "item n float",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2.5}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2.5}]}",
   "ok": false,
   "where": " (items.0.n)",
   "id": "Input tidak valid: diharapkan int, diterima number",
@@ -2024,7 +2100,7 @@
  {
   "label": "item n bool",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":true}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":true}]}",
   "ok": false,
   "where": " (items.0.n)",
   "id": "Input tidak valid: diharapkan number, diterima boolean",
@@ -2033,7 +2109,7 @@
  {
   "label": "item n huge",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":100000000000000000000}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":100000000000000000000}]}",
   "ok": false,
   "where": " (items.0.n)",
   "id": "Terlalu besar: diharapkan int menjadi <=9007199254740991",
@@ -2042,7 +2118,7 @@
  {
   "label": "item n huge negative",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":-100000000000000000000}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":-100000000000000000000}]}",
   "ok": false,
   "where": " (items.0.n)",
   "id": "Terlalu kecil: diharapkan int menjadi >=-9007199254740991",
@@ -2051,7 +2127,7 @@
  {
   "label": "item n negative float",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":-1.5}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":-1.5}]}",
   "ok": false,
   "where": " (items.0.n)",
   "id": "Input tidak valid: diharapkan int, diterima number",
@@ -2060,16 +2136,16 @@
  {
   "label": "second item bad",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2},{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"x\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":3}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2},{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"x\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":3}]}",
   "ok": false,
-  "where": " (items.1.loaderUnitId)",
-  "id": "Kode unit tidak valid",
+  "where": " (items.1.loadGeofenceId)",
+  "id": "ID geofence tidak valid",
   "en": "CUSTOM"
  },
  {
   "label": "bad name and bad n",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"a\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":0}]}",
+  "body": "{\"items\":[{\"name\":\"a\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":0}]}",
   "ok": false,
   "where": " (items.0.name)",
   "id": "Isi nama fleet minimal 3 huruf.",
@@ -2078,7 +2154,7 @@
  {
   "label": "bad n then bad second item",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":0},{\"name\":\"a\",\"loaderUnitId\":\"EX-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":0},{\"name\":\"a\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2}]}",
   "ok": false,
   "where": " (items.0.n)",
   "id": "Terlalu kecil: diharapkan number menjadi >=1",

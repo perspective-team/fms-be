@@ -328,6 +328,7 @@ export async function build(ctx: Ctx): Promise<void> {
   const cmds: [string, unknown][] = [
     ['valid bka', { cmd: 'site_profile_switch', profile: 'bka', actor: 'admin' }],
     ['valid wbn', { cmd: 'site_profile_switch', profile: 'wbn', actor: 'developer' }],
+    ['valid mbma', { cmd: 'site_profile_switch', profile: 'mbma', actor: 'developer' }],
     ['actor empty ok', { cmd: 'site_profile_switch', profile: 'wbn', actor: '' }],
     ['extra keys', { cmd: 'site_profile_switch', profile: 'bka', actor: 'a', ts: 'x', extra: 1 }],
     ['profile unknown', { cmd: 'site_profile_switch', profile: 'xyz', actor: 'a' }],

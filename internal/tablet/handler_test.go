@@ -296,12 +296,25 @@ func TestQueryErrorsOverHTTP(t *testing.T) {
 	}
 }
 
+// OPERATOR_ID_RE of S:domain-enums.ts takes one site letter after OPR- (OPR-W0001 WBN, OPR-M0001 MBMA), any capital.
+func TestOperatorIDPattern(t *testing.T) {
+	for id, want := range map[string]bool{
+		"OPR-1001": true, "OPR-W0001": true, "OPR-M0001": true, "OPR-M0382": true, "STF-01": true,
+		"OPR-m0001": false, "OPR-MB0001": false, "OPR-001": false, "STF-1": false,
+		"OPR-m0382": false, "OPR-MM382": false, "OPR-M382": false, "STF-M01": false, "OPR-10011": false,
+	} {
+		if got := operatorIDRe.MatchString(id); got != want {
+			t.Errorf("%s = %v, want %v", id, got, want)
+		}
+	}
+}
+
 func TestUnitsAndRosterShape(t *testing.T) {
 	e := newEnv(t, noon)
 	exec(t, e.pool,
 		`INSERT INTO material (code, name, unit, kind) VALUES ('OB', 'Overburden', 'BCM', 'waste')`,
 		`INSERT INTO unit (id, model_id, class, devices, is_active) VALUES ('DT-109', 'M-DT', 'dump_truck', '{"tablet":"x"}', false)`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code) VALUES ('F1', 'Fleet 1', 'DT-105', 'OB')`,
+		fleetF1[0], fleetF1[1],
 		`INSERT INTO fleet_assignment (unit_id, fleet_id, started_at) VALUES ('DT-102', 'F1', now())`,
 		`UPDATE operator SET photo_updated_at = '2026-12-01T00:00:00.5Z' WHERE id = 'OPR-1001'`)
 	h := e.server()
@@ -314,7 +327,7 @@ func TestUnitsAndRosterShape(t *testing.T) {
 			`{"id":"OPR-1001","name":"Budi","employeeNo":"K-1001","photoUpdatedAt":"2026-12-01T00:00:00.500Z","isRoster":true},`+
 			`{"id":"OPR-1003","name":"Adi","employeeNo":null,"photoUpdatedAt":null,"isRoster":false}],"others":[`+
 			`{"id":"OPR-1007","name":"Cici","employeeNo":"K-1007","photoUpdatedAt":null,"unitId":"DT-105"},`+
-			`{"id":"OPR-1009","name":"Dedi","employeeNo":null,"photoUpdatedAt":null,"unitId":"DT-102"}]}}`)
+			`{"id":"OPR-1009","name":"Dedi","employeeNo":null,"photoUpdatedAt":null,"unitId":"DT-102"}],"timeZone":"Asia/Makassar","tzLabel":"WITA"}}`)
 }
 
 // The roster photo and the session photo answer the image with the headers of operator.WritePhoto.

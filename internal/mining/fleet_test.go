@@ -85,14 +85,18 @@ func TestFleetPlanVectors(t *testing.T) {
 		"dominantTruckModel": func(t *testing.T, in, out json.RawMessage) {
 			var i struct {
 				TruckModels []string
-				Passes      jsjson.Object[float64]
+				Passes      *jsjson.Object[float64] // null = a fleet keyed on a front (no excavator)
 				Payloads    ModelPayloads
 				Material    string
 			}
 			testvec.Decode(t, in, &i)
 			var want *string
 			testvec.Decode(t, out, &want)
-			got, ok := DominantTruckModel(i.TruckModels, i.Passes.Keys(), i.Payloads, i.Material)
+			var loaderModels []string
+			if i.Passes != nil {
+				loaderModels = append([]string{}, i.Passes.Keys()...) // {} stays a list: no model, not every model
+			}
+			got, ok := DominantTruckModel(i.TruckModels, loaderModels, i.Payloads, i.Material)
 			switch {
 			case want == nil && ok:
 				t.Errorf("got %q, want null", got)

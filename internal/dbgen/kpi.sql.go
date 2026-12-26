@@ -15,7 +15,7 @@ import (
 const kpiFuelByMaterial = `-- name: KpiFuelByMaterial :many
 WITH unit_mat AS (
   SELECT fa.unit_id, f.material_code FROM fleet_assignment fa JOIN fleet f ON f.id = fa.fleet_id WHERE fa.ended_at IS NULL
-  UNION SELECT f.loader_unit_id, f.material_code FROM fleet f WHERE f.is_active
+  UNION SELECT f.loader_unit_id, f.material_code FROM fleet f WHERE f.is_active AND f.loader_unit_id IS NOT NULL
 )
 SELECT um.material_code, coalesce(sum(fh.fuel_used_l), 0)::numeric AS liter
 FROM fuel_hourly fh JOIN unit_mat um ON um.unit_id = fh.unit_id

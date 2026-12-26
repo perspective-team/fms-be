@@ -22,8 +22,9 @@ func TestLiveFixture(t *testing.T) {
 			units++
 		}
 	}
-	if units != 40 || got["live:snapshot"] == "" {
-		t.Errorf("want 40 unit keys and a snapshot, got %d units, snapshot %t", units, got["live:snapshot"] != "")
+	// 35: the bka seed has no excavators since old 2258cc9e (40 before, EX-01..EX-05 gone)
+	if units != 35 || got["live:snapshot"] == "" {
+		t.Errorf("want 35 unit keys and a snapshot, got %d units, snapshot %t", units, got["live:snapshot"] != "")
 	}
 	var kpi struct{ ShiftDate, Start, End string }
 	if err := json.Unmarshal([]byte(got["live:kpi:shift"]), &kpi); err != nil {

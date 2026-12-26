@@ -1,6 +1,7 @@
 # Task 8 (breakdowns). Units used by this directory, none by another case directory: DZ-01 (flow with alert), DZ-02
-# (resolved breakdown), FT-01 (resolve ends a tablet session), WT-01 (create and conflict), EX-04 and EX-05 (create
-# variants). Breakdowns and alerts the flows need are made by setup_sql with ids from 900001 (OVERRIDING SYSTEM VALUE), so
+# (resolved breakdown), FT-01 (resolve ends a tablet session), WT-01 (create and conflict), DZ-02, WT-01 and FT-01
+# again for the create variants and the suggestion (the fixture has no excavator since old 9834d03; each case first deletes
+# the open breakdowns of its unit). Breakdowns and alerts the flows need are made by setup_sql with ids from 900001 (OVERRIDING SYSTEM VALUE), so
 # the ids in the paths are the same on both sides. Without a session every route answers 401, before the body or the id
 # is read.
 name: breakdowns-01-no-session

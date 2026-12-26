@@ -48,6 +48,26 @@ func TestSeedRejectsBadInput(t *testing.T) {
 	}
 }
 
+// With FMS_SITE (one database per site) the seed only takes the data of that site, and takes it without --profile.
+func TestSeedKeepsToTheSite(t *testing.T) {
+	getenv := func(k string) string { return map[string]string{siteEnv: " mbma "}[k] }
+	seedErr := func(args ...string) string {
+		err := run(t.Context(), append([]string{"seed", "--dir", "../../db/fixtures"}, args...), getenv, &bytes.Buffer{})
+		if err == nil {
+			t.Fatalf("%v: no error", args)
+		}
+		return err.Error()
+	}
+	if got := seedErr("--profile", "wbn"); !strings.Contains(got, "milik site mbma") {
+		t.Errorf("other site: %s", got)
+	}
+	for _, args := range [][]string{{"--profile", "mbma"}, nil} { // past the check: only the database is missing
+		if got := seedErr(args...); !strings.Contains(got, databaseEnv+" belum diisi") {
+			t.Errorf("%v: %s", args, got)
+		}
+	}
+}
+
 func TestSeedLoadsProfile(t *testing.T) {
 	if testing.Short() {
 		t.Skip("loads the bka fixture")
@@ -64,7 +84,7 @@ func TestSeedLoadsProfile(t *testing.T) {
 	if err := run(t.Context(), args, getenv, &out); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Profil site: bka\n", "Data dimuat: alert=335 alert_activity=1060 ", " weather_log=14\n", "State live di Redis dibersihkan.", "Akun developer dibuat\n", "Seed selesai dalam "} {
+	for _, want := range []string{"Profil site: bka\n", "Data dimuat: alert=337 alert_activity=1064 ", " weather_log=15\n", "State live di Redis dibersihkan.", "Akun developer dibuat\n", "Seed selesai dalam "} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("output lacks %q:\n%s", want, out.String())
 		}

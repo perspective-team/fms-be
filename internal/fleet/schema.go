@@ -29,7 +29,7 @@ import (
 const (
 	nameMin      = 3
 	nameMax      = 60
-	maxTruckIDs  = 20
+	maxTruckIDs  = 60
 	keyPrefix    = "body"
 	typeObject   = "object"
 	typeArray    = "array"
@@ -39,7 +39,8 @@ const (
 	msgNameMax   = "Nama fleet maksimal 60 huruf."
 	msgMaterial  = "Material tidak valid"
 	msgGeofence  = "ID geofence tidak valid"
-	keyLoader    = "loaderUnitId"
+	msgTrucksMax = "Satu fleet maksimal 60 hauler."
+	keyFront     = "loadGeofenceId"
 	keyMaterial  = "materialCode"
 	keyDump      = "dumpGeofenceId"
 	keyTrucks    = "truckIds"
@@ -59,7 +60,7 @@ var (
 // DraftInput is FleetDraftInput: a new fleet after the parse (name trimmed, defaults filled).
 type DraftInput struct {
 	Name           string   `json:"name"`
-	LoaderUnitID   string   `json:"loaderUnitId"`
+	LoadGeofenceID string   `json:"loadGeofenceId"`
 	MaterialCode   string   `json:"materialCode"`
 	DumpGeofenceID string   `json:"dumpGeofenceId"`
 	TruckIDs       []string `json:"truckIds"`
@@ -70,7 +71,7 @@ type DraftInput struct {
 // (the old defaults, see above); a caller inside the service (RefreshFleetRoutes) leaves them nil to keep the fleet's own.
 type UpdateInput struct {
 	Name               *string   `json:"name,omitempty"`
-	LoaderUnitID       *string   `json:"loaderUnitId,omitempty"`
+	LoadGeofenceID     *string   `json:"loadGeofenceId,omitempty"`
 	MaterialCode       *string   `json:"materialCode,omitempty"`
 	DumpGeofenceID     *string   `json:"dumpGeofenceId,omitempty"`
 	TruckIDs           *[]string `json:"truckIds,omitempty"`
@@ -80,7 +81,7 @@ type UpdateInput struct {
 
 // PreviewInput is PreviewFleetInput after the parse.
 type PreviewInput struct {
-	LoaderUnitID   string   `json:"loaderUnitId"`
+	LoadGeofenceID string   `json:"loadGeofenceId"`
 	MaterialCode   string   `json:"materialCode"`
 	DumpGeofenceID string   `json:"dumpGeofenceId"`
 	TruckIDs       []string `json:"truckIds"`
@@ -113,6 +114,7 @@ func (z zod) issue(path, id, en string) *huma.ErrorDetail {
 var noCatalogue = map[string]string{
 	msgNameMax:     "Too big: expected string to have <=" + strconv.Itoa(nameMax) + " characters",
 	msgMaterial:    "Invalid string: must match pattern /" + materialExpr + "/",
+	msgTrucksMax:   "Too big: expected array to have <=" + strconv.Itoa(maxTruckIDs) + " items",
 	msgImportEmpty: "Too small: expected array to have >=1 items",
 	msgImportMany:  "Too big: expected array to have <=" + strconv.Itoa(importMaxItems) + " items",
 }
@@ -153,12 +155,6 @@ func (z zod) invalidType(path, expected string, v any, present bool) *huma.Error
 	return z.issue(path,
 		fmt.Sprintf("Input tidak valid: diharapkan %s, diterima %s", expected, received(v, present)),
 		fmt.Sprintf("Invalid input: expected %s, received undefined", expected))
-}
-
-// tooManyItems is too_big of an array.
-func (z zod) tooManyItems(path string, limit int) *huma.ErrorDetail {
-	n := strconv.Itoa(limit)
-	return z.issue(path, "Terlalu besar: diharapkan array memiliki <="+n+" item", "Too big: expected array to have <="+n+" items")
 }
 
 // badJSON is parseJson's 400 for a body that is not JSON (an empty body too).
@@ -226,7 +222,7 @@ func (z zod) unitID(m map[string]any, key string) (string, *huma.ErrorDetail) {
 	return z.pattern(m, key, dispatch.UnitIDRe, dispatch.MsgUnitID)
 }
 
-// truckIDs is `z.array(unitIdSchema).max(20).default([])`: a missing key is []; the length check comes before the
+// truckIDs is `z.array(unitIdSchema).max(60, msg).default([])`: a missing key is []; the length check comes before the
 // items (the oracle shows too_big first even when an item is bad).
 func (z zod) truckIDs(m map[string]any) ([]string, *huma.ErrorDetail) {
 	v, present := m[keyTrucks]
@@ -238,7 +234,7 @@ func (z zod) truckIDs(m map[string]any) ([]string, *huma.ErrorDetail) {
 		return nil, z.invalidType(keyTrucks, typeArray, v, true)
 	}
 	if len(list) > maxTruckIDs {
-		return nil, z.tooManyItems(keyTrucks, maxTruckIDs)
+		return nil, z.custom(keyTrucks, msgTrucksMax)
 	}
 	out := make([]string, 0, len(list))
 	for i, item := range list {
@@ -283,7 +279,7 @@ func (z zod) draftFields(m map[string]any) (DraftInput, []error) {
 	var e *huma.ErrorDetail
 	steps := []func(){
 		func() { in.Name, e = z.name(m) },
-		func() { in.LoaderUnitID, e = z.unitID(m, keyLoader) },
+		func() { in.LoadGeofenceID, e = z.pattern(m, keyFront, geofenceRe, msgGeofence) },
 		func() { in.MaterialCode, e = z.pattern(m, keyMaterial, materialRe, msgMaterial) },
 		func() { in.DumpGeofenceID, e = z.pattern(m, keyDump, geofenceRe, msgGeofence) },
 		func() { in.TruckIDs, e = z.truckIDs(m) },
@@ -320,7 +316,9 @@ func (z zod) update(raw []byte) (UpdateInput, []error) {
 			return optional(keyName, &in.Name, func() (string, *huma.ErrorDetail) { return z.name(m) })
 		},
 		func() *huma.ErrorDetail {
-			return optional(keyLoader, &in.LoaderUnitID, func() (string, *huma.ErrorDetail) { return z.unitID(m, keyLoader) })
+			return optional(keyFront, &in.LoadGeofenceID, func() (string, *huma.ErrorDetail) {
+				return z.pattern(m, keyFront, geofenceRe, msgGeofence)
+			})
 		},
 		func() *huma.ErrorDetail {
 			return optional(keyMaterial, &in.MaterialCode, func() (string, *huma.ErrorDetail) {
@@ -365,7 +363,7 @@ func (z zod) preview(raw []byte) (PreviewInput, []error) {
 	var in PreviewInput
 	var e *huma.ErrorDetail
 	steps := []func(){
-		func() { in.LoaderUnitID, e = z.unitID(m, keyLoader) },
+		func() { in.LoadGeofenceID, e = z.pattern(m, keyFront, geofenceRe, msgGeofence) },
 		func() { in.MaterialCode, e = z.pattern(m, keyMaterial, materialRe, msgMaterial) },
 		func() { in.DumpGeofenceID, e = z.pattern(m, keyDump, geofenceRe, msgGeofence) },
 		func() { in.TruckIDs, e = z.truckIDs(m) },

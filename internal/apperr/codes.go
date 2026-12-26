@@ -68,7 +68,7 @@ const (
 	// 409: the data changed or is in use.
 	CodeFleetInUse             Code = "FLEET_IN_USE"
 	CodeFleetNameTaken         Code = "FLEET_NAME_TAKEN"
-	CodeFleetLoaderInUse       Code = "FLEET_LOADER_IN_USE"
+	CodeFleetFrontInUse        Code = "FLEET_FRONT_IN_USE"
 	CodeFleetRouteConfirm      Code = "FLEET_ROUTE_CONFIRM"
 	CodePayloadLast            Code = "PAYLOAD_LAST"
 	CodeMaterialExists         Code = "MATERIAL_EXISTS"
@@ -83,7 +83,7 @@ const (
 	CodeReplaceReturnChanged   Code = "REPLACE_RETURN_CHANGED" // replaceConflict() in fleets.service.ts is always 409
 	CodeAccessStale            Code = "ACCESS_STALE"
 	CodeSiteProfileActive      Code = "SITE_PROFILE_ACTIVE"
-	CodeSiteProfileBusy        Code = "SITE_PROFILE_BUSY"
+	CodeSiteProfileLocked      Code = "SITE_PROFILE_LOCKED"
 	CodeMasterExists           Code = "MASTER_EXISTS"
 	CodeMasterBuiltIn          Code = "MASTER_BUILT_IN"
 	CodeMasterInUse            Code = "MASTER_IN_USE"
@@ -115,9 +115,6 @@ const (
 	CodeNoRoute             Code = "NO_ROUTE"
 	CodeDestinationNoRoad   Code = "DESTINATION_NO_ROAD"
 	CodeGeofenceNodeNoRoute Code = "GEOFENCE_NODE_NO_ROUTE"
-
-	// 503: the worker does not answer (site profile switch).
-	CodeWorkerOffline Code = "WORKER_OFFLINE"
 )
 
 // Codes added on old dev after the Phase 5 baseline (catch-up C0): unit assign (M:dispatch/dispatch.service.ts),
@@ -136,6 +133,18 @@ const (
 	CodeBasemapActive     Code = "BASEMAP_ACTIVE"     // 409
 	CodeBasemapProcessing Code = "BASEMAP_PROCESSING" // 409
 	CodeOutOfRegion       Code = "OUT_OF_REGION"      // 400, extra "suggestedEpsg" (number or null) on preview
+)
+
+// Codes from the site editor catch-up (old 1cc71e5, 5621bd9): urgent request material, road node edits.
+const (
+	CodeUrgentType             Code = "URGENT_TYPE"              // 400
+	CodeUrgentMaterial         Code = "URGENT_MATERIAL"          // 400
+	CodeUrgentTarget           Code = "URGENT_TARGET"            // 400
+	CodeDestinationMoveOverlap Code = "DESTINATION_MOVE_OVERLAP" // 400
+	CodeNodeOffRoad            Code = "NODE_OFF_ROAD"            // 400
+	CodeNodeRouteConfirm       Code = "NODE_ROUTE_CONFIRM"       // 409
+	CodeRoadRouteConfirm       Code = "ROAD_ROUTE_CONFIRM"       // 409
+	CodeNodeExists             Code = "NODE_EXISTS"              // 409
 )
 
 // statusOf is the HTTP status of each code. A read-only lookup table.
@@ -164,14 +173,14 @@ var statusOf = map[Code]int{
 	CodeConflict: http.StatusConflict, CodeP2HRequired: http.StatusConflict, CodeFitCheckDone: http.StatusConflict,
 	CodeUnitBreakdown: http.StatusConflict, CodeAlreadyOperating: http.StatusConflict, CodeNoAssignment: http.StatusConflict,
 	CodeFleetInUse: http.StatusConflict, CodeFleetNameTaken: http.StatusConflict,
-	CodeFleetLoaderInUse: http.StatusConflict, CodeFleetRouteConfirm: http.StatusConflict,
+	CodeFleetFrontInUse: http.StatusConflict, CodeFleetRouteConfirm: http.StatusConflict,
 	CodePayloadLast: http.StatusConflict, CodeMaterialExists: http.StatusConflict,
 	CodeMaterialLocked: http.StatusConflict, CodeMaterialInActiveFleet: http.StatusConflict,
 	CodeMaterialInUse: http.StatusConflict, CodeReplaceNoFleet: http.StatusConflict,
 	CodeReplaceNotBreakdown: http.StatusConflict, CodeReplaceAlready: http.StatusConflict,
 	CodeReplaceNotEligible: http.StatusConflict, CodeReplaceReturnNotReady: http.StatusConflict,
 	CodeReplaceReturnChanged: http.StatusConflict, CodeAccessStale: http.StatusConflict,
-	CodeSiteProfileActive: http.StatusConflict, CodeSiteProfileBusy: http.StatusConflict,
+	CodeSiteProfileActive: http.StatusConflict, CodeSiteProfileLocked: http.StatusConflict,
 	CodeMasterExists: http.StatusConflict, CodeMasterBuiltIn: http.StatusConflict,
 	CodeMasterInUse: http.StatusConflict, CodeMasterStale: http.StatusConflict,
 	CodeUnitLoaderActive: http.StatusConflict, CodeUnitInSession: http.StatusConflict,
@@ -191,8 +200,7 @@ var statusOf = map[Code]int{
 
 	CodeTooManyAttempts: http.StatusTooManyRequests, CodePinCooldown: http.StatusTooManyRequests,
 
-	CodeInternal:      http.StatusInternalServerError,
-	CodeWorkerOffline: http.StatusServiceUnavailable,
+	CodeInternal: http.StatusInternalServerError,
 
 	CodeUnitLoaded: http.StatusConflict, CodeUnitEmpty: http.StatusConflict,
 	CodeFileTooBig: http.StatusRequestEntityTooLarge, CodeFileType: http.StatusUnsupportedMediaType,
@@ -201,6 +209,11 @@ var statusOf = map[Code]int{
 	CodeDiskFull: http.StatusInsufficientStorage, CodeBasemapNotReady: http.StatusConflict,
 	CodeBasemapActive: http.StatusConflict, CodeBasemapProcessing: http.StatusConflict,
 	CodeOutOfRegion: http.StatusBadRequest,
+
+	CodeUrgentType: http.StatusBadRequest, CodeUrgentMaterial: http.StatusBadRequest,
+	CodeUrgentTarget: http.StatusBadRequest, CodeDestinationMoveOverlap: http.StatusBadRequest,
+	CodeNodeOffRoad: http.StatusBadRequest, CodeNodeRouteConfirm: http.StatusConflict,
+	CodeRoadRouteConfirm: http.StatusConflict, CodeNodeExists: http.StatusConflict,
 }
 
 // Status returns the HTTP status for a code. Unknown codes are treated as internal errors.

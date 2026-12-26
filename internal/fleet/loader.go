@@ -13,6 +13,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/dispatch"
 	"github.com/perspective-team/fms-be/internal/i18n"
+	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/siteclock"
 )
@@ -48,14 +49,15 @@ func (s *Service) ReplaceFleetLoader(ctx context.Context, p ReplaceParams) (Flee
 	if err != nil {
 		return FleetSaveResultDTO{}, err
 	}
-	cur, loader := d.fleet(p.FleetID), d.loader(p.ReplacementUnitID)
-	if cur == nil || loader == nil {
+	cur := d.fleet(p.FleetID)
+	loader, ok, err := loaderSpecs(ctx, s.db, p.ReplacementUnitID)
+	if err != nil {
+		return FleetSaveResultDTO{}, err
+	}
+	if cur == nil || !ok {
 		return FleetSaveResultDTO{}, apperr.NotFound(ctx, "Fleet")
 	}
-	var donor *fleetRow
-	if p.DonorFleetID != nil {
-		donor = d.fleet(*p.DonorFleetID)
-	}
+	donor := d.donor(p.DonorFleetID)
 	specs, err := modelSpecsByID(ctx, s.db)
 	if err != nil {
 		return FleetSaveResultDTO{}, err
@@ -63,20 +65,20 @@ func (s *Service) ReplaceFleetLoader(ctx context.Context, p ReplaceParams) (Flee
 	cal := cur.calibration()
 	calibration, err := calibrationJSON(mining.LoaderSwapCalibration(cal,
 		mining.LoaderSwap{
-			Passes:       valueOr(loader.Specs.Passes, cal.TruckModel, cal.PassesPerTruck),
-			LoaderCycleS: ptrOr(loader.Specs.CycleS, defaultLoaderCycleS),
+			Passes:       valueOr(loader.Passes, cal.TruckModel, cal.PassesPerTruck),
+			LoaderCycleS: ptrOr(loader.CycleS, defaultLoaderCycleS),
 		},
 		mining.SwapParams{
 			PlanParams: mining.PlanParams{
 				Trucks: float64(len(cur.TruckIDs)), Payload: d.byModel[cal.TruckModel][cur.MaterialCode],
-				TruckWorkingLph: specs[cal.TruckModel].workingLph(), LoaderWorkingLph: loader.Specs.workingLph(),
+				TruckWorkingLph: specs[cal.TruckModel].workingLph(), LoaderWorkingLph: loader.workingLph(),
 			},
 			Note: loaderSwapNote,
 		}))
 	if err != nil {
 		return FleetSaveResultDTO{}, err
 	}
-	area := cur.LoadGeofenceID
+	area := areaOf(cur)
 	at := siteclock.Now(ctx, s.rdb)
 	var freed []string
 	err = pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
@@ -118,7 +120,7 @@ func (s *Service) swapLoader(ctx context.Context, tx pgx.Tx, p ReplaceParams, cu
 	if err != nil {
 		return nil, err
 	}
-	if !found || !active || loaderNow != p.BrokenUnitID {
+	if !found || !active || !eqStr(loaderNow, &p.BrokenUnitID) {
 		return nil, replaceAlready(ctx, cur.Name)
 	}
 	freed, err := loadAreasOf(ctx, tx, p.ReplacementUnitID, area)
@@ -164,6 +166,29 @@ func (s *Service) swapLoader(ctx context.Context, tx pgx.Tx, p ReplaceParams, cu
 	return freed, err
 }
 
+// donor is the donor fleet of a replacement; nil for a free excavator or an unknown id.
+func (d *editorData) donor(id *string) *fleetRow {
+	if id == nil {
+		return nil
+	}
+	return d.fleet(*id)
+}
+
+// areaOf is the fleet's front as the old `if (area)` saw it: nil for an empty id.
+func areaOf(f *fleetRow) *string {
+	if f.LoadGeofenceID == "" {
+		return nil
+	}
+	return &f.LoadGeofenceID
+}
+
+func valueOr(o jsjson.Object[float64], key string, def float64) float64 {
+	if v, ok := o.Get(key); ok {
+		return v
+	}
+	return def
+}
+
 func nonNil(s []string) []string {
 	if s == nil {
 		return []string{}
@@ -203,7 +228,7 @@ func (s *Service) ReturnFleetLoader(ctx context.Context, p ReturnParams) (FleetI
 	if cur == nil {
 		return FleetIDDTO{}, apperr.NotFound(ctx, "Fleet")
 	}
-	area := cur.LoadGeofenceID
+	area := areaOf(cur)
 	at := siteclock.Now(ctx, s.rdb)
 	err = pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error { return s.unswapLoader(ctx, tx, p, cur, area, at) })
 	if err != nil {
@@ -226,7 +251,7 @@ func (s *Service) unswapLoader(ctx context.Context, tx pgx.Tx, p ReturnParams, c
 	if err != nil {
 		return err
 	}
-	if !found || loaderNow != p.ReplacementUnitID {
+	if !found || !eqStr(loaderNow, &p.ReplacementUnitID) {
 		return replaceReturnChanged(ctx,
 			"Alat muat {0} sudah diubah lewat Setting fleet, jadi {1} tidak dikembalikan otomatis. Atur dari Setting fleet.", cur.Name, p.BrokenUnitID)
 	}

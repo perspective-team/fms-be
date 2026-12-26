@@ -49,7 +49,7 @@ type WorkerCommand struct {
 }
 
 // siteProfiles is SITE_PROFILES (S:site-profile.ts).
-var siteProfiles = []string{"bka", "wbn"}
+var siteProfiles = []string{"bka", "wbn", "mbma"}
 
 // ParseWorkerCommand parses a cmd:worker message like workerCommandSchema.safeParse.
 func ParseWorkerCommand(raw []byte) (WorkerCommand, error) {

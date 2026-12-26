@@ -7,6 +7,7 @@ package tablet
 import (
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -20,19 +21,19 @@ import (
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
-// flowEnv is newEnv at 10.00 UTC on the old test day plus fleet F1 (loader DT-105), the delay codes, the "Lainnya"
+// flowEnv is newEnv at 10.00 UTC on the old test day plus fleet F1 (fleetF1), the delay codes, the "Lainnya"
 // category and DT-101's conversation.
 func flowEnv(t *testing.T) *env {
 	t.Helper()
 	e := newEnv(t, iso(at("10:00")))
 	exec(t, e.pool,
 		`INSERT INTO material (code, name, unit, kind) VALUES ('OB', 'Overburden', 'BCM', 'waste')`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code) VALUES ('F1', 'Fleet 1', 'DT-105', 'OB')`,
 		`INSERT INTO delay_code (code, category, name) VALUES ('S06', 'standby', 'Menunggu perintah'),
 		  ('S12', 'standby', 'Istirahat'), ('D01', 'delay', 'Antre'), ('M01', 'maintenance', 'Servis') ON CONFLICT DO NOTHING`,
 		`INSERT INTO breakdown_category (code, name) VALUES ('B09', 'Lainnya')`,
 		`INSERT INTO conversation (id, kind, unit_id, title) VALUES ('unit:DT-101', 'unit', 'DT-101', 'DT-101')`,
 	)
+	exec(t, e.pool, fleetF1...)
 	for _, u := range []string{dt101, dt102} {
 		e.rdb.Del(t.Context(), realtime.KeyLiveUnit(u))
 		t.Cleanup(func() { e.rdb.Del(t.Context(), realtime.KeyLiveUnit(u)) })
@@ -72,6 +73,15 @@ func (e *env) setLive(t *testing.T, unitID, st, rs string, spd float64) {
 		r = `"` + rs + `"`
 	}
 	v := fmt.Sprintf(`{"id":"%s","st":"%s","rs":%s,"spd":%v,"hm":100}`, unitID, st, r, spd)
+	if err := e.rdb.Set(t.Context(), realtime.KeyLiveUnit(unitID), v, 0).Err(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// liveHM is setLive for the tests that need only the telemetry HM.
+func (e *env) liveHM(t *testing.T, unitID string, hm float64) {
+	t.Helper()
+	v := fmt.Sprintf(`{"id":"%s","st":"standby","rs":null,"spd":0,"hm":%v}`, unitID, hm)
 	if err := e.rdb.Set(t.Context(), realtime.KeyLiveUnit(unitID), v, 0).Err(); err != nil {
 		t.Fatal(err)
 	}
@@ -334,14 +344,15 @@ func noAnswers() map[string]bool { return map[string]bool{} }
 func TestP2HReplayNoSideEffects(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "{}")
-	e.setLive(t, dt101, "operating", "", 0)
-	r, err := e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"a": true}, HM: 999999})
+	// telemetry went up meanwhile: a resend still does not overwrite the stored HM start
+	e.liveHM(t, dt101, 999)
+	r, err := e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"a": true}})
 	if err != nil || !r.OK || len(r.Failed) != 0 || len(r.Warnings) != 0 || r.BreakdownID != nil {
 		t.Fatalf("%+v %v", r, err)
 	}
 	e.noPublish(t)
 	var hm float64
-	if err := e.pool.QueryRow(t.Context(), `SELECT hm_login FROM operator_session WHERE id = $1`, s.SessionID).Scan(&hm); err != nil || hm == 999999 {
+	if err := e.pool.QueryRow(t.Context(), `SELECT hm_login FROM operator_session WHERE id = $1`, s.SessionID).Scan(&hm); err != nil || hm != 100 {
 		t.Errorf("hm_login %v %v", hm, err)
 	}
 }
@@ -351,7 +362,7 @@ func TestP2HFailedReplay(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, `{"failed":["oil"]}`)
 	bd := e.openBreakdown(t, dt101)
-	r, err := e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"oil": false}, Reasons: map[string]string{"oil": "bocor"}, HM: 999999})
+	r, err := e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"oil": false}, Reasons: map[string]string{"oil": "bocor"}})
 	if err != nil || r.OK || !slices.Equal(r.Failed, []string{"oil"}) || len(r.Warnings) != 0 || r.BreakdownID == nil || *r.BreakdownID != bd {
 		t.Fatalf("%+v %v", r, err)
 	}
@@ -363,7 +374,7 @@ func TestP2HConcurrent(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "")
 	e.withTemplate(t)
-	in := P2HInput{Items: map[string]bool{"a": true, "b": true}, HM: 999999}
+	in := P2HInput{Items: map[string]bool{"a": true, "b": true}}
 	type res struct {
 		r   P2HResult
 		err error
@@ -390,9 +401,9 @@ func TestP2HMustMatchTemplate(t *testing.T) {
 	s := e.open(t, dt101, true, "")
 	e.withTemplate(t)
 	msg := "Isian P2H tidak cocok dengan formulir unit ini. Muat ulang tablet lalu isi lagi."
-	_, err := e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"a": true}, HM: 999999})
+	_, err := e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"a": true}})
 	wantErr(t, err, 400, apperr.CodeBadRequest, msg)
-	_, err = e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"a": true, "b": true, "a01": true}, HM: 999999})
+	_, err = e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"a": true, "b": true, "a01": true}})
 	wantErr(t, err, 400, apperr.CodeBadRequest, msg)
 	e.noPublish(t)
 }
@@ -403,7 +414,7 @@ func TestP2HWarningSnapshot(t *testing.T) {
 	s := e.open(t, dt101, true, "")
 	e.withTemplate(t)
 	r, err := e.svc.P2H(t.Context(), s, P2HInput{
-		Items: map[string]bool{"a": true, "b": false}, Reasons: map[string]string{"b": "lampu mati"}, HM: 999999,
+		Items: map[string]bool{"a": true, "b": false}, Reasons: map[string]string{"b": "lampu mati"}, HM: f64(999999),
 	})
 	if err != nil || !r.OK || len(r.Failed) != 0 || !slices.Equal(r.Warnings, []string{"b"}) || r.BreakdownID != nil {
 		t.Fatalf("%+v %v", r, err)
@@ -414,13 +425,13 @@ func TestP2HWarningSnapshot(t *testing.T) {
 	var stored string
 	if err := e.pool.QueryRow(t.Context(), `SELECT jsonb_build_object('templateId', p2h->'templateId', 'revision', p2h->'revision',
 		'failed', p2h->'failed', 'warnings', p2h->'warnings', 'reasons', p2h->'reasons', 'findings', p2h->'findings',
-		'docNo', p2h->'docNo', 'hm', p2h->'hm', 'note', p2h->'note', 'at', p2h->'at', 'items', p2h->'items')::text
+		'docNo', p2h->'docNo', 'hm', p2h->'hm', 'hmSource', p2h->'hmSource', 'note', p2h->'note', 'at', p2h->'at', 'items', p2h->'items')::text
 		FROM operator_session WHERE id = $1`, s.SessionID).Scan(&stored); err != nil {
 		t.Fatal(err)
 	}
 	want := `{"at": "2020-03-02T10:00:00.000Z", "hm": 999999, "note": null, "docNo": "FR-X", "items": {"a": true, "b": false}, ` +
 		`"failed": [], "reasons": {"b": "lampu mati"}, "findings": {"b": {"due": "1 x 24 jam", "code": "A", "label": "Lampu kabin", ` +
-		`"action": "fix_24h"}}, "revision": "003", "warnings": ["b"], "templateId": "T-DT"}`
+		`"action": "fix_24h"}}, "hmSource": "operator", "revision": "003", "warnings": ["b"], "templateId": "T-DT"}`
 	if stored != want {
 		t.Errorf("stored p2h\n got  %s\n want %s", stored, want)
 	}
@@ -433,7 +444,7 @@ func TestP2HStopFailsIntoOpenBreakdown(t *testing.T) {
 	e.withTemplate(t)
 	bd := e.openBreakdown(t, dt101)
 	r, err := e.svc.P2H(t.Context(), s, P2HInput{
-		Items: map[string]bool{"a": false, "b": false}, Reasons: map[string]string{"a": "blong", "b": "mati"}, HM: 999999,
+		Items: map[string]bool{"a": false, "b": false}, Reasons: map[string]string{"a": "blong", "b": "mati"},
 	})
 	if err != nil || r.OK || !slices.Equal(r.Failed, []string{"a"}) || !slices.Equal(r.Warnings, []string{"b"}) ||
 		r.BreakdownID == nil || *r.BreakdownID != bd {
@@ -455,7 +466,7 @@ func TestP2HStopCreatesBreakdown(t *testing.T) {
 	s := e.open(t, dt101, true, "")
 	e.withTemplate(t)
 	r, err := e.svc.P2H(t.Context(), s, P2HInput{
-		Items: map[string]bool{"a": false, "b": true}, Reasons: map[string]string{"a": "blong"}, HM: 999999,
+		Items: map[string]bool{"a": false, "b": true}, Reasons: map[string]string{"a": "blong"},
 	})
 	if err != nil || r.OK || r.BreakdownID == nil {
 		t.Fatalf("%+v %v", r, err)
@@ -470,12 +481,63 @@ func TestP2HStopCreatesBreakdown(t *testing.T) {
 	}
 }
 
+// p2hHM is what the P2H stored: the session's HM start, and hm and hmSource of the P2H itself ("" for null).
+func (e *env) p2hHM(t *testing.T, id int64) (login *float64, hm, source string) {
+	t.Helper()
+	if err := e.pool.QueryRow(t.Context(), `SELECT hm_login::float8, coalesce(p2h->>'hm', ''), coalesce(p2h->>'hmSource', '')
+		FROM operator_session WHERE id = $1`, id).Scan(&login, &hm, &source); err != nil {
+		t.Fatal(err)
+	}
+	return login, hm, source
+}
+
+// "P2H: HM awal diambil sistem (telemetri vs HM terakhir, yang lebih besar), bukan ketikan", "P2H: HM awal ketikan
+// operator menggantikan HM sistem, sumber operator (Abel 16 Des)", plus the same number typed, telemetry behind the last
+// HM, and no HM anywhere (the stored HM start stays).
+func TestP2HSystemHM(t *testing.T) {
+	const last = 200
+	for _, c := range []struct {
+		name       string
+		prev       bool // a session of the unit that ended at HM 200
+		live       float64
+		typed      *float64
+		login      float64
+		hm, source string
+	}{
+		{"telemetry above the last HM", true, last + 12.34, nil, 212.3, "212.3", "system"},
+		{"telemetry behind the last HM", true, 150, nil, last, "200", "system"},
+		{"typed", true, 201, f64(203), 203, "203", "operator"},
+		{"typed the filled-in value", true, 201.04, f64(201), 201, "201", "system"},
+		{"typed below the telemetry", true, 220, f64(210), 210, "210", "operator"},
+		{"no HM at all", false, 0, nil, 100, "", ""},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			e := flowEnv(t)
+			if c.prev {
+				exec(t, e.pool, `INSERT INTO operator_session (unit_id, operator_id, shift_date, shift_code, login_at, logout_at, hm_login, hm_logout)
+					VALUES ('DT-102', 'OPR-1002', '2020-03-01', 'DS', '2020-03-01T06:00:00Z', '2020-03-01T10:00:00Z', 190, 200)`)
+			}
+			s := e.open(t, dt102, true, "") // no template for the unit: {} is the whole form
+			if c.live > 0 {
+				e.liveHM(t, dt102, c.live)
+			}
+			if _, err := e.svc.P2H(t.Context(), s, P2HInput{Items: noAnswers(), HM: c.typed}); err != nil {
+				t.Fatal(err)
+			}
+			login, hm, source := e.p2hHM(t, s.SessionID)
+			if login == nil || *login != c.login || hm != c.hm || source != c.source {
+				t.Errorf("hm_login %v, p2h hm %q source %q; want %v %q %q", *login, hm, source, c.login, c.hm, c.source)
+			}
+		})
+	}
+}
+
 // "P2H lolos: Standby S06, bukan Operasi".
 func TestP2HPassIsStandbyS06(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "")
 	e.withTemplate(t)
-	r, err := e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"a": true, "b": true}, HM: 999999})
+	r, err := e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"a": true, "b": true}})
 	if err != nil || !r.OK {
 		t.Fatalf("%+v %v", r, err)
 	}
@@ -488,7 +550,7 @@ func TestP2HPassDuringBreakdown(t *testing.T) {
 	s := e.open(t, dt101, true, "")
 	e.withTemplate(t)
 	e.openBreakdown(t, dt101)
-	if _, err := e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"a": true, "b": true}, HM: 999999}); err != nil {
+	if _, err := e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"a": true, "b": true}}); err != nil {
 		t.Fatal(err)
 	}
 	e.noPublish(t)
@@ -499,15 +561,20 @@ func TestP2HPassDuringBreakdown(t *testing.T) {
 func TestP2HReasonsAndHMStart(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "{}")
-	_, err := e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"a": false, "b": false}, Reasons: map[string]string{"a": ""}, HM: 1})
+	_, err := e.svc.P2H(t.Context(), s, P2HInput{Items: map[string]bool{"a": false, "b": false}, Reasons: map[string]string{"a": ""}, HM: f64(1)})
 	wantErr(t, err, 400, apperr.CodeBadRequest, "2 poin ditandai X tanpa alasan. Tulis alasan tiap poin X dulu.")
 
 	s = e.open(t, dt102, true, "")
 	exec(t, e.pool, `INSERT INTO operator_session (unit_id, operator_id, shift_date, shift_code, login_at, logout_at, hm_login, hm_logout)
 		VALUES ('DT-102', 'OPR-1002', '2020-03-01', 'DS', '2020-03-01T06:00:00Z', '2020-03-01T10:00:00Z', 200, 210.5)`)
-	_, err = e.svc.P2H(t.Context(), s, P2HInput{Items: noAnswers(), HM: 210.4})
+	_, err = e.svc.P2H(t.Context(), s, P2HInput{Items: noAnswers(), HM: f64(210.4)})
 	wantErr(t, err, 400, apperr.CodeBadRequest, "HM awal 210,4 lebih kecil dari HM terakhir unit ini (210,5). Cek lagi angka di HM meter.")
-	if r, err := e.svc.P2H(t.Context(), s, P2HInput{Items: noAnswers(), HM: 210.5}); err != nil || !r.OK {
+	var stored bool
+	if err := e.pool.QueryRow(t.Context(), `SELECT p2h IS NOT NULL FROM operator_session WHERE id = $1`, s.SessionID).Scan(&stored); err != nil || stored {
+		t.Errorf("p2h stored %v %v, want refused", stored, err)
+	}
+	e.noPublish(t)
+	if r, err := e.svc.P2H(t.Context(), s, P2HInput{Items: noAnswers(), HM: f64(210.5)}); err != nil || !r.OK {
 		t.Errorf("%+v %v", r, err)
 	}
 }
@@ -521,7 +588,7 @@ func TestP2HFillsPreviousHmEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := e.open(t, dt102, true, "")
-	if _, err := e.svc.P2H(t.Context(), s, P2HInput{Items: noAnswers(), HM: 250}); err != nil {
+	if _, err := e.svc.P2H(t.Context(), s, P2HInput{Items: noAnswers(), HM: f64(250)}); err != nil {
 		t.Fatal(err)
 	}
 	e.lines(t, concat([]string{fmt.Sprintf(`XADD evt:ops {"ts":"2020-03-02T10:00:00.000Z","actor":"OPR-1001","type":"session_hm_filled","unitId":"DT-102","sessionId":%d}`, prev)},
@@ -650,6 +717,7 @@ func summaryAt10(r ShiftSummary) bool {
 	sum := r.Summary
 	return sum.WorkSeconds == 14400 && sum.HmStart != nil && float64(*sum.HmStart) == 100 && sum.HmEnd == nil &&
 		r.HmStart != nil && *r.HmStart == 100 && r.LoginAt.Equal(at("06:00")) && r.EndsAt.Equal(at("10:00")) &&
+		r.HmEnd != nil && *r.HmEnd == 100 && // no telemetry yet: the HM start of the session
 		r.PrevHm == nil && r.Shift.Code == "DS" && r.Shift.Name == "Shift Siang"
 }
 
@@ -668,7 +736,7 @@ func TestShiftSummaryOvertime(t *testing.T) {
 func TestShiftEndBelowStart(t *testing.T) {
 	e := flowEnv(t)
 	s := e.shiftSeed(t, f64(100))
-	_, err := e.svc.ShiftEnd(t.Context(), s, 99.9, false)
+	_, err := e.svc.ShiftEnd(t.Context(), s, f64(99.9), false)
 	wantErr(t, err, 400, apperr.CodeHMBelowStart, "HM akhir 99,9 lebih kecil dari HM awal (100,0). Cek lagi angka di HM meter.")
 	if e.rowOf(t, s.SessionID).LogoutAt != nil {
 		t.Errorf("session closed")
@@ -682,16 +750,16 @@ func TestShiftEndWithoutHMStart(t *testing.T) {
 	s := e.shiftSeed(t, nil)
 	exec(t, e.pool, `INSERT INTO operator_session (unit_id, operator_id, shift_date, shift_code, login_at, logout_at, hm_login, hm_logout)
 		VALUES ('DT-101', 'OPR-1001', '2020-03-01', 'DS', '2020-03-01T06:00:00Z', '2020-03-01T10:00:00Z', 200, 210)`)
-	_, err := e.svc.ShiftEnd(t.Context(), s, 209.9, false)
+	_, err := e.svc.ShiftEnd(t.Context(), s, f64(209.9), false)
 	wantErr(t, err, 400, apperr.CodeHMBelowStart, "HM akhir 209,9 lebih kecil dari HM terakhir unit (210,0). Cek lagi angka di HM meter.")
 	if e.rowOf(t, s.SessionID).LogoutAt != nil {
 		t.Errorf("session closed")
 	}
-	if _, err := e.svc.ShiftEnd(t.Context(), s, 500, false); err != nil {
+	if _, err := e.svc.ShiftEnd(t.Context(), s, f64(500), false); err != nil {
 		t.Fatal(err)
 	}
-	if r := e.rowOf(t, s.SessionID); r.HmLogout == nil || *r.HmLogout != 500 {
-		t.Errorf("hm_logout %v", r.HmLogout)
+	if r := e.rowOf(t, s.SessionID); r.HmLogout == nil || *r.HmLogout != 500 || r.HmLogoutSrc == nil || *r.HmLogoutSrc != "operator" {
+		t.Errorf("row %+v", r)
 	}
 }
 
@@ -699,17 +767,63 @@ func TestShiftEndWithoutHMStart(t *testing.T) {
 func TestShiftEndLargeGap(t *testing.T) {
 	e := flowEnv(t)
 	s := e.shiftSeed(t, f64(100))
-	_, err := e.svc.ShiftEnd(t.Context(), s, 110, false)
+	_, err := e.svc.ShiftEnd(t.Context(), s, f64(110), false)
 	wantErr(t, err, 400, apperr.CodeHMLargeGap, "Selisih HM 10,0 jam, padahal kerja 4,0 jam. Cek lagi HM meter, lalu konfirmasi.")
 	if e.rowOf(t, s.SessionID).LogoutAt != nil {
 		t.Errorf("session closed")
 	}
-	sum, err := e.svc.ShiftEnd(t.Context(), s, 110, true)
+	sum, err := e.svc.ShiftEnd(t.Context(), s, f64(110), true)
 	if err != nil || sum.HmEnd == nil || float64(*sum.HmEnd) != 110 {
 		t.Fatalf("%+v %v", sum, err)
 	}
 	if r := e.rowOf(t, s.SessionID); r.EndReason == nil || *r.EndReason != "shift_end" {
 		t.Errorf("end reason %v", r.EndReason)
+	}
+}
+
+// "isian sama dengan HM sistem (operator tidak mengganti): sumber system" and the three cases of "tanpa isian, HM akhir
+// dari sistem (meeting 11 Des)": telemetry above the HM start, telemetry behind the last HM, no HM at all.
+func TestShiftEndSystemHM(t *testing.T) {
+	system := "system"
+	for _, c := range []struct {
+		name    string
+		hmLogin *float64
+		prev    bool // another session of the unit that ended at HM 210
+		live    float64
+		typed   *float64
+		want    *float64
+		source  *string
+	}{
+		{"typed the filled-in value", f64(100), false, 104.5, f64(104.5), f64(104.5), &system},
+		{"telemetry above the HM start", f64(100), false, 104.46, nil, f64(104.5), &system},
+		{"telemetry behind the last HM", nil, true, 150, nil, f64(210), &system},
+		{"no telemetry: the HM start", f64(100), false, 0, nil, f64(100), &system},
+		{"no HM at all", nil, false, 0, nil, nil, nil},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			e := flowEnv(t)
+			s := e.shiftSeed(t, c.hmLogin)
+			if c.prev {
+				exec(t, e.pool, `INSERT INTO operator_session (unit_id, operator_id, shift_date, shift_code, login_at, logout_at, hm_login, hm_logout)
+					VALUES ('DT-101', 'OPR-1001', '2020-03-01', 'DS', '2020-03-01T06:00:00Z', '2020-03-01T10:00:00Z', 200, 210)`)
+			}
+			if c.live > 0 {
+				e.liveHM(t, dt101, c.live)
+			}
+			pre, err := e.svc.ShiftSummary(t.Context(), e.cal, s)
+			if err != nil || !reflect.DeepEqual(pre.HmEnd, c.want) {
+				t.Errorf("summary hmEnd %v %v, want %v", pre.HmEnd, err, c.want)
+			}
+			sum, err := e.svc.ShiftEnd(t.Context(), s, c.typed, false)
+			if err != nil || !reflect.DeepEqual((*float64)(sum.HmEnd), c.want) {
+				t.Fatalf("closed with %v %v, want %v", sum.HmEnd, err, c.want)
+			}
+			row := e.rowOf(t, s.SessionID)
+			if row.EndReason == nil || *row.EndReason != "shift_end" || !reflect.DeepEqual(row.HmLogout, c.want) ||
+				!reflect.DeepEqual(row.HmLogoutSrc, c.source) {
+				t.Errorf("row %+v, want hm %v source %v", row, c.want, c.source)
+			}
+		})
 	}
 }
 
@@ -719,13 +833,14 @@ func TestShiftEndCloses(t *testing.T) {
 	r := e.login(t, dt101, budi)
 	exec(t, e.pool, `UPDATE operator_session SET login_at = '2020-03-02T06:00:00Z', hm_login = 100 WHERE id = `+itoa(r.SessionID))
 	s := auth.TabletSession{UnitID: dt101, OperatorID: budi, SessionID: r.SessionID, Token: r.Token}
+	e.liveHM(t, dt101, 104.5)
 	e.rec.Reset()
-	sum, err := e.svc.ShiftEnd(t.Context(), s, 104.5, false)
+	sum, err := e.svc.ShiftEnd(t.Context(), s, nil, false)
 	if err != nil || sum.HmStart == nil || float64(*sum.HmStart) != 100 || float64(*sum.HmEnd) != 104.5 || sum.WorkSeconds != 14400 {
 		t.Fatalf("%+v %v", sum, err)
 	}
 	row := e.rowOf(t, s.SessionID)
-	if *row.EndReason != "shift_end" || *row.HmLogout != 104.5 || *row.HmLogoutSrc != "operator" || !row.LogoutAt.Equal(at("10:00")) {
+	if *row.EndReason != "shift_end" || *row.HmLogout != 104.5 || *row.HmLogoutSrc != "system" || !row.LogoutAt.Equal(at("10:00")) {
 		t.Errorf("row %+v", row)
 	}
 	now := iso(at("10:00"))
@@ -745,7 +860,7 @@ func TestShiftEndInBreakdown(t *testing.T) {
 	e := flowEnv(t)
 	s := e.shiftSeed(t, f64(100))
 	e.openBreakdown(t, dt101)
-	if _, err := e.svc.ShiftEnd(t.Context(), s, 104, false); err != nil {
+	if _, err := e.svc.ShiftEnd(t.Context(), s, nil, false); err != nil {
 		t.Fatal(err)
 	}
 	if got := e.statusSets(t); len(got) != 0 {
@@ -761,11 +876,11 @@ func TestShiftEndInBreakdown(t *testing.T) {
 func TestShiftEndTwiceUnauthorized(t *testing.T) {
 	e := flowEnv(t)
 	s := e.shiftSeed(t, f64(100))
-	if _, err := e.svc.ShiftEnd(t.Context(), s, 104, false); err != nil {
+	if _, err := e.svc.ShiftEnd(t.Context(), s, nil, false); err != nil {
 		t.Fatal(err)
 	}
 	e.rec.Reset()
-	_, err := e.svc.ShiftEnd(t.Context(), s, 104, false)
+	_, err := e.svc.ShiftEnd(t.Context(), s, nil, false)
 	wantErr(t, err, 401, apperr.CodeTabletLoginRequired, "")
 	e.noPublish(t)
 }

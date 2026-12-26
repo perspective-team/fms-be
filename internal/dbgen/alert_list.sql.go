@@ -128,17 +128,18 @@ const alertListRows = `-- name: AlertListRows :many
 SELECT id, type, severity, unit_id, title, message, location_label, status, created_at, target_roles,
   ST_X(geom) AS lon, ST_Y(geom) AS lat
 FROM alert
-WHERE created_at >= $1::timestamptz AND created_at <= $2::timestamptz
-  AND ($3::bool OR $4::text = ANY(target_roles))
-  AND (cardinality($5::text[]) = 0 OR status = ANY($5::text[]))
-  AND (cardinality($6::text[]) = 0 OR type = ANY($6::text[]))
-  AND (cardinality($7::text[]) = 0 OR severity = ANY($7::text[]))
-  AND ($8::text IS NULL OR unit_id = $8::text)
+WHERE ($1::bool OR (created_at >= $2::timestamptz AND created_at <= $3::timestamptz))
+  AND ($4::bool OR $5::text = ANY(target_roles))
+  AND (cardinality($6::text[]) = 0 OR status = ANY($6::text[]))
+  AND (cardinality($7::text[]) = 0 OR type = ANY($7::text[]))
+  AND (cardinality($8::text[]) = 0 OR severity = ANY($8::text[]))
+  AND ($9::text IS NULL OR unit_id = $9::text)
 ORDER BY created_at DESC
-LIMIT $9::int
+LIMIT $10::int
 `
 
 type AlertListRowsParams struct {
+	AnyTime  bool
 	Since    time.Time
 	Until    time.Time
 	SeesAll  bool
@@ -167,10 +168,11 @@ type AlertListRowsRow struct {
 
 // Old text: M:alerts/alerts.repository.ts listAlerts (:21), countOpen (:36), getAlert (:44). Only the placeholders changed,
 // except that the filters the old code added or left out in JS are static here: `@sees_all OR role = ANY(target_roles)`
-// for `seesAllAlerts(role) ? ” : ...`, and an empty list or a NULL unit for "no filter". The old LIMIT was a placeholder
-// too. lon and lat come back as `any` for the reason given in alert.sql.
+// for `seesAllAlerts(role) ? ” : ...`, `@any_time` for `onlyOpen ? sql`true` : ...`, and an empty list or a NULL unit for
+// "no filter". The old LIMIT was a placeholder too. lon and lat come back as `any` for the reason given in alert.sql.
 func (q *Queries) AlertListRows(ctx context.Context, arg AlertListRowsParams) ([]AlertListRowsRow, error) {
 	rows, err := q.db.Query(ctx, alertListRows,
+		arg.AnyTime,
 		arg.Since,
 		arg.Until,
 		arg.SeesAll,

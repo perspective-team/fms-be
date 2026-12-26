@@ -44,6 +44,13 @@ const (
 	dedi  = "OPR-1009" // crew A, roster DT-102
 )
 
+// fleetF1 inserts fleet F1 (material OB, which must exist) keyed on the loading front GF-LZ-01, without an excavator.
+var fleetF1 = []string{
+	`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Front 1', 'loading',
+	   ST_Multi(ST_GeomFromText('POLYGON((116.85 -0.62, 116.851 -0.62, 116.851 -0.621, 116.85 -0.621, 116.85 -0.62))', 4326)))`,
+	`INSERT INTO fleet (id, name, load_geofence_id, material_code) VALUES ('F1', 'Fleet 1', 'GF-LZ-01', 'OB')`,
+}
+
 type env struct {
 	pool  *pgxpool.Pool
 	rdb   *redis.Client

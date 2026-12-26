@@ -1,0 +1,13 @@
+# Undo the way point of roads-nodes: drop the segment and node it added, give E19 back its ends and line, so the
+# route and road cases after this see the seed road net again. The request reads the restored roads.
+name: roads-nodes-cleanup
+role: dispatcher
+setup_sql:
+  - "DELETE FROM road_segment WHERE id NOT IN (SELECT id FROM parity_bak_segs)"
+  - "UPDATE road_segment s SET from_node = b.from_node, to_node = b.to_node, length_m = b.length_m, geom = b.geom, updated_at = b.updated_at FROM parity_bak_e19 b WHERE s.id = b.id"
+  - "DELETE FROM road_node WHERE id NOT IN (SELECT id FROM parity_bak_nodes)"
+  - "DROP TABLE parity_bak_e19, parity_bak_nodes, parity_bak_segs"
+method: GET
+path: /api/site/roads
+expect_status: 200
+tables: [road_segment, road_node]

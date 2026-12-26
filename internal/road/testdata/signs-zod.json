@@ -98,8 +98,8 @@
   "body": "{\"lon\":116.8,\"lat\":-0.62,\"signType\":\"stop\"}",
   "ok": false,
   "where": " (lon)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "lon edge low ok",
@@ -119,20 +119,29 @@
   "body": "{\"lon\":116.9,\"lat\":-0.62,\"signType\":\"stop\"}",
   "ok": false,
   "where": " (lon)",
-  "id": "Terlalu besar: diharapkan number menjadi <=116.89",
-  "en": "Too big: expected number to be <=116.89"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
-  "label": "lon edge high ok",
+  "label": "lon edge high",
   "schema": "create",
-  "body": "{\"lon\":116.89,\"lat\":-0.62,\"signType\":\"stop\"}",
+  "body": "{\"lon\":116.887496,\"lat\":-0.62,\"signType\":\"stop\"}",
   "ok": true,
   "value": {
-   "lon": 116.89,
+   "lon": 116.887496,
    "lat": -0.62,
    "signType": "stop",
    "direction": "both"
   }
+ },
+ {
+  "label": "lon old edge high",
+  "schema": "create",
+  "body": "{\"lon\":116.89,\"lat\":-0.62,\"signType\":\"stop\"}",
+  "ok": false,
+  "where": " (lon)",
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "lat missing",
@@ -149,8 +158,8 @@
   "body": "{\"lon\":116.85,\"lat\":-0.7,\"signType\":\"stop\"}",
   "ok": false,
   "where": " (lat)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=-0.65",
-  "en": "Too small: expected number to be >=-0.65"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "lat edge low ok",
@@ -170,8 +179,8 @@
   "body": "{\"lon\":116.85,\"lat\":-0.5,\"signType\":\"stop\"}",
   "ok": false,
   "where": " (lat)",
-  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
-  "en": "Too big: expected number to be <=-0.59"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "lat edge high ok",
@@ -694,8 +703,8 @@
   "body": "{\"lon\":1,\"lat\":1,\"signType\":\"stop\"}",
   "ok": false,
   "where": " (lon)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "two bad fields lat then type",
@@ -703,8 +712,8 @@
   "body": "{\"lon\":116.85,\"lat\":1,\"signType\":\"x\"}",
   "ok": false,
   "where": " (lat)",
-  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
-  "en": "Too big: expected number to be <=-0.59"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "bad label and direction",
@@ -1895,8 +1904,8 @@
   "body": "{\"items\":[{\"kind\":\"sign\",\"block\":\"RAMBU_STOP\",\"signType\":\"stop\",\"lon\":116,\"lat\":-0.62}]}",
   "ok": false,
   "where": " (items.0.lon)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "import lon high",
@@ -1904,8 +1913,8 @@
   "body": "{\"items\":[{\"kind\":\"sign\",\"block\":\"RAMBU_STOP\",\"signType\":\"stop\",\"lon\":117,\"lat\":-0.62}]}",
   "ok": false,
   "where": " (items.0.lon)",
-  "id": "Terlalu besar: diharapkan number menjadi <=116.89",
-  "en": "Too big: expected number to be <=116.89"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "import lat missing",
@@ -1922,8 +1931,8 @@
   "body": "{\"items\":[{\"kind\":\"sign\",\"block\":\"RAMBU_STOP\",\"signType\":\"stop\",\"lon\":116.85,\"lat\":-1}]}",
   "ok": false,
   "where": " (items.0.lat)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=-0.65",
-  "en": "Too small: expected number to be >=-0.65"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "import lat high",
@@ -1931,8 +1940,8 @@
   "body": "{\"items\":[{\"kind\":\"sign\",\"block\":\"RAMBU_STOP\",\"signType\":\"stop\",\"lon\":116.85,\"lat\":0}]}",
   "ok": false,
   "where": " (items.0.lat)",
-  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
-  "en": "Too big: expected number to be <=-0.59"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "import second item bad",
@@ -1940,8 +1949,8 @@
   "body": "{\"items\":[{\"kind\":\"sign\",\"block\":\"RAMBU_STOP\",\"signType\":\"stop\",\"lon\":116.85,\"lat\":-0.62},{\"kind\":\"sign\",\"block\":\"RAMBU_STOP\",\"signType\":\"stop\",\"lon\":1,\"lat\":-0.62}]}",
   "ok": false,
   "where": " (items.1.lon)",
-  "id": "Terlalu kecil: diharapkan number menjadi >=116.81",
-  "en": "Too small: expected number to be >=116.81"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "import third item bad kind",
@@ -1958,8 +1967,8 @@
   "body": "{\"items\":[{\"kind\":\"sign\",\"block\":\"RAMBU_STOP\",\"signType\":\"stop\",\"lon\":116.85,\"lat\":5},{\"kind\":\"x\",\"block\":\"RAMBU_STOP\",\"signType\":\"stop\",\"lon\":116.85,\"lat\":-0.62}]}",
   "ok": false,
   "where": " (items.0.lat)",
-  "id": "Terlalu besar: diharapkan number menjadi <=-0.59",
-  "en": "Too big: expected number to be <=-0.59"
+  "id": "Titik di luar area site",
+  "en": "Invalid input"
  },
  {
   "label": "import 500 ok",

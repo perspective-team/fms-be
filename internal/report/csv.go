@@ -25,7 +25,7 @@ var (
 	csvQuoteRe   = regexp.MustCompile(`[",\r\n]`)
 )
 
-// csvCell is csvCell of M:reports/csv.ts: numbers raw (JS String), a time as the wall clock of the display zone
+// csvCell is csvCell of M:reports/csv.ts: numbers raw (JS String), a time as the wall clock of the site zone
 // ("2026-11-14 07:30"), text guarded against formulas with a leading quote, then RFC 4180 quoted when needed.
 func csvCell(v any, loc *time.Location) string {
 	var s string

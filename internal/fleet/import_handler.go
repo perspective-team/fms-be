@@ -43,7 +43,7 @@ const (
 type FleetImportRowDTO struct {
 	N              int      `json:"n" doc:"Row number in the Excel sheet."`
 	Name           string   `json:"name"`
-	LoaderUnitID   *string  `json:"loaderUnitId"`
+	LoadGeofenceID *string  `json:"loadGeofenceId"`
 	MaterialCode   *string  `json:"materialCode"`
 	DumpGeofenceID *string  `json:"dumpGeofenceId"`
 	TruckIDs       []string `json:"truckIds"`
@@ -173,7 +173,7 @@ func (h *Handler) ImportPreview(ctx context.Context, in *FleetImportPreviewReque
 	}
 	for i, r := range p.Rows {
 		out.Body.Data.Rows[i] = FleetImportRowDTO{
-			N: r.N, Name: r.Draft.Name, LoaderUnitID: r.Draft.LoaderUnitID, MaterialCode: r.Draft.MaterialCode,
+			N: r.N, Name: r.Draft.Name, LoadGeofenceID: r.Draft.LoadGeofenceID, MaterialCode: r.Draft.MaterialCode,
 			DumpGeofenceID: r.Draft.DumpGeofenceID, TruckIDs: r.Draft.TruckIDs, IsActive: r.Draft.IsActive,
 			DumpName: r.DumpName, Status: r.Status, Errors: r.Errors,
 		}

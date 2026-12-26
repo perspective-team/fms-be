@@ -34,6 +34,18 @@ steps:
     expect_status: 400
   - method: POST
     path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi", dueDate: "2026-12-20", fromAt: null }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi", dueDate: "2026-12-20", toAt: "2026-12-01T00:00:00" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
+    body: { problemKey: "dc:D01", title: "Judul ok", pic: "Budi", dueDate: "2026-12-20", fromAt: "2026-12-01T00:00:00Z" }
+    expect_status: 400
+  - method: POST
+    path: /api/corrective-actions
     body: { title: "Judul ok", pic: "Budi", dueDate: "2026-12-20" }
     expect_status: 400
   - method: POST

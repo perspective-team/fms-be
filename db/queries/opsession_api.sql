@@ -24,8 +24,12 @@ UPDATE operator_session s
 SET hm_logout = @hm::numeric, hm_logout_source = 'next_operator',
     summary = jsonb_set(coalesce(s.summary, '{}'::jsonb), '{hmEnd}', to_jsonb(@hm::numeric))
 FROM last
-WHERE s.id = last.id AND s.hm_logout IS NULL AND s.end_reason IN ('replaced', 'timeout')
+WHERE s.id = last.id AND s.hm_logout IS NULL AND s.end_reason IN ('replaced', 'timeout', 'shift_end')
 RETURNING s.id;
+
+-- name: OpsessionOperatorShiftRitase :one
+SELECT count(*)::int AS n FROM cycle
+WHERE shift_date = @shift_date::date AND shift_code = @shift_code AND operator_id = @operator_id::text AND status = 'valid';
 
 -- name: OpsessionLoginAt :one
 SELECT login_at FROM operator_session WHERE id = @id;

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"math"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -98,6 +99,7 @@ func TestGraphVectors(t *testing.T) {
 		"nearestNode":    v.nearestNode,
 		"snapEndpoint":   v.snapEndpoint,
 		"splitLineAt":    v.splitLineAt,
+		"warpLineEnd":    v.warpLineEnd,
 		"splitEdgeRefs":  vecSplitEdgeRefs,
 		"repairEdgeRefs": v.repairEdgeRefs,
 		"cutOffBy":       v.cutOffBy,
@@ -340,6 +342,30 @@ func (v *graphEnv) snapEndpoint(t *testing.T, in, out json.RawMessage) {
 	testvec.Rel(t, "atM", float64(want.AtM), got.AtM, relProj)
 	testvec.Rel(t, "lon", float64(want.LonLat[0]), got.LonLat[0], relProj)
 	testvec.Rel(t, "lat", float64(want.LonLat[1]), got.LonLat[1], relProj)
+}
+
+// warpLineEnd: every point within relProj (projection, cos).
+func (v *graphEnv) warpLineEnd(t *testing.T, in, out json.RawMessage) {
+	var i struct {
+		Coords  []LonLat
+		To      LonLat
+		End     string
+		Falloff *float64
+	}
+	var want [][2]testvec.Num
+	testvec.Decode(t, in, &i)
+	testvec.Decode(t, out, &want)
+	falloff := 0.0
+	if i.Falloff != nil {
+		falloff = *i.Falloff
+	}
+	got := WarpLineEnd(i.Coords, i.To, i.End, v.proj, falloff)
+	if len(got) != len(want) {
+		t.Fatalf("length: got %d, want %d", len(got), len(want))
+	}
+	for k := range want {
+		checkLonLat(t, "p"+strconv.Itoa(k), want[k], got[k])
+	}
 }
 
 func checkLonLat(t *testing.T, field string, want [2]testvec.Num, got LonLat) {

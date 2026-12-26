@@ -26,6 +26,8 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/jsstr"
+	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
@@ -56,8 +58,8 @@ const (
 	polygonsMin, polygonsMax = 1, 8
 	radiusMin, radiusMax     = 10, 2000
 	pointLen                 = 2 // [lon, lat]
-	lonMin, lonMax           = 116.81, 116.89
-	latMin, latMax           = -0.65, -0.59
+	loadMinMin, loadMinMax   = 0.5, 30
+	targetMax                = 1_000_000
 )
 
 // Messages of the schema (translated by the catalogue) and the patterns.
@@ -67,9 +69,20 @@ const (
 	msgName      = "Nama minimal 3 huruf"
 	msgLoader    = "Excavator tidak valid"
 	msgNeedLimit = "Zona speed wajib punya batas speed"
-	msgParent    = "Kotak destination wajib punya area kerja"
+	msgParent    = "Kotak antrian wajib punya area kerja"
 	msgNode      = "Titik tidak valid"
 	msgNothing   = "Tidak ada yang diubah"
+	msgLoadMin   = "Waktu muat minimal 0,5 menit"
+	msgLoadMax   = "Waktu muat maksimal 30 menit"
+	msgUrgType   = "Request material cuma untuk processor"
+	msgUrgMat    = "Request material wajib punya material"
+	msgUrgTarget = "Target cuma untuk request material"
+
+	keyLoadMin  = "loadMin"
+	keyUrgent   = "urgent"
+	keyTarget   = "urgentTarget"
+	keyMoveEnd  = "moveRoadEnd"
+	keyParentID = "parentId"
 
 	keyName     = "name"
 	keyType     = "type"
@@ -133,10 +146,19 @@ type CreateInput struct {
 	SpeedLimitKmh *int16
 	MaterialCode  *string
 	LoaderUnitID  *string
+	LoadMin       *jsjson.Num
 	IsActive      bool
+	Urgent        bool
+	UrgentTarget  *Target
 	Geometry      Geometry
 	Shape         Shape
 	ParentID      *string
+}
+
+// Target is urgentTarget after parse: {unit, value}, other keys dropped.
+type Target struct {
+	Unit  string     `json:"unit"`
+	Value jsjson.Num `json:"value"`
 }
 
 // Opt is an optional nullable patch field: Set false when the key was not sent, Val nil for a sent null.
@@ -146,18 +168,22 @@ type Opt[T any] struct {
 }
 
 // UpdateInput is updateGeofenceSchema after parse. Keys are the sent keys of the patch in schema order (Object.keys of
-// the zod result), without expectUpdatedAt, nodeId and confirmRouteChange.
+// the zod result), without expectUpdatedAt, nodeId, confirmRouteChange and moveRoadEnd.
 type UpdateInput struct {
 	Name               *string
 	Type               *string
 	SpeedLimitKmh      Opt[int16]
 	MaterialCode       Opt[string]
 	LoaderUnitID       Opt[string]
+	LoadMin            Opt[jsjson.Num]
 	IsActive           *bool
+	Urgent             *bool
+	UrgentTarget       Opt[Target]
 	Geometry           *Geometry
 	Shape              *Shape
 	NodeID             Opt[string]
 	ConfirmRouteChange bool
+	MoveRoadEnd        *bool
 	ExpectUpdatedAt    *time.Time
 	Keys               []string
 }
@@ -169,8 +195,11 @@ type zIssue struct {
 	abort bool
 }
 
-// coll gathers the issues of one union option in zod's order.
-type coll struct{ issues []zIssue }
+// coll gathers the issues of one union option in zod's order. ctx carries the site whose box the points must lie in.
+type coll struct {
+	ctx    context.Context
+	issues []zIssue
+}
 
 func (c *coll) add(path string, is zodx.Issue, abort bool) {
 	c.issues = append(c.issues, zIssue{path, is, abort})
@@ -195,11 +224,29 @@ func typeOf(v any, present bool) string {
 	return zodx.JSType(v)
 }
 
-// num is z.number().min(lo).max(hi): another type or a number that is not finite stops; the bounds continue.
-func (c *coll) num(path string, v any, lo, hi float64) (jsjson.Num, bool) {
+// number is z.number(): another type or a number that is not finite stops the option.
+func (c *coll) number(path string, v any) (float64, bool) {
 	f, ok := v.(float64)
 	if !ok || math.IsInf(f, 0) {
 		c.add(path, zodx.InvalidType(zodx.TypeNumber, zodx.JSType(v)), true)
+		return 0, false
+	}
+	return f, true
+}
+
+// coord is siteLon or siteLat: a point outside the site continues.
+func (c *coll) coord(path string, v any, inSite func(context.Context, float64) bool) (jsjson.Num, bool) {
+	f, ok := c.number(path, v)
+	if ok && !inSite(c.ctx, f) {
+		c.add(path, sitestate.OutsideSite, false)
+	}
+	return jsjson.Num(f), ok
+}
+
+// num is z.number().min(lo).max(hi): the bounds continue.
+func (c *coll) num(path string, v any, lo, hi float64) (jsjson.Num, bool) {
+	f, ok := c.number(path, v)
+	if !ok {
 		return 0, false
 	}
 	switch {
@@ -233,8 +280,8 @@ func (c *coll) position(path string, v any) ([2]jsjson.Num, bool) {
 	if !ok {
 		return [2]jsjson.Num{}, false
 	}
-	lon, ok1 := c.num(join(path, "0"), arr[0], lonMin, lonMax)
-	lat, ok2 := c.num(join(path, "1"), arr[1], latMin, latMax)
+	lon, ok1 := c.coord(join(path, "0"), arr[0], sitestate.LonInSite)
+	lat, ok2 := c.coord(join(path, "1"), arr[1], sitestate.LatInSite)
 	return [2]jsjson.Num{lon, lat}, ok1 && ok2
 }
 
@@ -285,13 +332,13 @@ func (c *coll) polygon(path string, v any) [][][2]jsjson.Num {
 }
 
 // geometry is z.union([polygonSchema, multiPolygonSchema]). It returns the first issue (nil when it parses).
-func geometry(path string, v any, present bool) (Geometry, *zIssue) {
+func geometry(ctx context.Context, path string, v any, present bool) (Geometry, *zIssue) {
 	m, ok := v.(map[string]any)
 	if !present || !ok {
 		return Geometry{}, &zIssue{path: path, is: invalidUnion}
 	}
 	kind, _ := m[keyType].(string)
-	var c coll
+	c := coll{ctx: ctx}
 	g := Geometry{Type: kind}
 	cp := join(path, "coordinates")
 	switch kind {
@@ -330,7 +377,7 @@ func (c *coll) first(path string) *zIssue {
 }
 
 // shape is shapeSchema: {kind: 'polygon'} | {kind: 'circle', center, radiusM}. Other keys are dropped.
-func shape(path string, v any) (Shape, *zIssue) {
+func shape(ctx context.Context, path string, v any) (Shape, *zIssue) {
 	m, ok := v.(map[string]any)
 	if !ok {
 		return Shape{}, &zIssue{path: path, is: invalidUnion}
@@ -339,7 +386,7 @@ func shape(path string, v any) (Shape, *zIssue) {
 	case shapePoly:
 		return Shape{Kind: shapePoly}, nil
 	case shapeCircle:
-		var c coll
+		c := coll{ctx: ctx}
 		center, _ := c.position(join(path, "center"), m["center"])
 		r, _ := c.num(join(path, "radiusM"), m["radiusM"], radiusMin, radiusMax)
 		return Shape{Kind: shapeCircle, Center: &center, RadiusM: &r}, c.first(path)
@@ -361,7 +408,10 @@ func (z zod) fail(i *zIssue) []error {
 }
 
 // customMsgs are the messages of the schema: the catalogue translates them, not zod.
-var customMsgs = []string{msgID, msgOpenRing, msgName, msgLoader, msgNeedLimit, msgParent, msgNode, msgNothing}
+var customMsgs = []string{
+	msgID, msgOpenRing, msgName, msgLoader, msgNeedLimit, msgParent, msgNode, msgNothing,
+	msgLoadMin, msgLoadMax, msgUrgType, msgUrgMat, msgUrgTarget,
+}
 
 func custom(path, msg string) *zIssue { return &zIssue{path: path, is: zodx.Issue{ID: msg, EN: msg}} }
 
@@ -504,6 +554,58 @@ func boolean(m map[string]any, key string) (bool, *zIssue) {
 	return b, nil
 }
 
+// loadMin is z.number().min(0.5, msg).max(30, msg).nullable() of a sent key.
+func loadMin(m map[string]any) (*jsjson.Num, *zIssue) {
+	v := m[keyLoadMin]
+	if v == nil {
+		return nil, nil
+	}
+	f, ok := v.(float64)
+	switch {
+	case !ok || math.IsInf(f, 0):
+		return nil, &zIssue{path: keyLoadMin, is: zodx.InvalidType(zodx.TypeNumber, zodx.JSType(v))}
+	case f < loadMinMin:
+		return nil, custom(keyLoadMin, msgLoadMin)
+	case f > loadMinMax:
+		return nil, custom(keyLoadMin, msgLoadMax)
+	}
+	n := jsjson.Num(f)
+	return &n, nil
+}
+
+// urgentTarget is z.object({unit: z.enum(URGENT_TARGET_UNITS), value: z.number().positive().max(1e6)}).nullable() of
+// a sent key: the unit issue comes before the value issue (key order).
+func urgentTarget(m map[string]any) (*Target, *zIssue) {
+	v := m[keyTarget]
+	if v == nil {
+		return nil, nil
+	}
+	o, ok := v.(map[string]any)
+	if !ok {
+		return nil, invalid(keyTarget, zodx.TypeObject, v, true)
+	}
+	unit, e := enum(o, "unit", mining.UrgentTargetUnits)
+	if e != nil {
+		e.path = join(keyTarget, e.path)
+		return nil, e
+	}
+	path := join(keyTarget, "value")
+	raw, present := o["value"]
+	f, ok := raw.(float64)
+	var is zodx.Issue
+	switch {
+	case !ok || math.IsInf(f, 0):
+		return nil, invalid(path, zodx.TypeNumber, raw, present)
+	case f <= 0:
+		is = zodx.NumBound(zodx.TypeNumber, ">", "0")
+	case f > targetMax:
+		is = zodx.NumBound(zodx.TypeNumber, "<=", strconv.Itoa(targetMax))
+	default:
+		return &Target{Unit: unit, Value: jsjson.Num(f)}, nil
+	}
+	return nil, &zIssue{path: path, is: is}
+}
+
 // createGeofence is createGeofenceSchema.parse.
 func (z zod) createGeofence(raw []byte) (CreateInput, []error) {
 	m, errs := z.object(raw)
@@ -519,31 +621,52 @@ func (z zod) createGeofence(raw []byte) (CreateInput, []error) {
 		func() { in.SpeedLimitKmh, e = speed(m) },
 		func() { in.MaterialCode, e = nullableStr(m, keyMaterial, material) },
 		func() { in.LoaderUnitID, e = nullableStr(m, keyLoader, pattern(keyLoader, unitIDRe, msgLoader)) },
+		func() { in.LoadMin, e = loadMin(m) },
 		func() {
 			if given(keyActive) {
 				in.IsActive, e = boolean(m, keyActive)
 			}
 		},
-		func() { in.Geometry, e = geometry(keyGeometry, m[keyGeometry], given(keyGeometry)) },
 		func() {
-			if given(keyShape) {
-				in.Shape, e = shape(keyShape, m[keyShape])
+			if given(keyUrgent) {
+				in.Urgent, e = boolean(m, keyUrgent)
 			}
 		},
-		func() { in.ParentID, e = nullableStr(m, "parentId", pattern("parentId", idRe, msgID)) },
+		func() { in.UrgentTarget, e = urgentTarget(m) },
+		func() { in.Geometry, e = geometry(z.ctx, keyGeometry, m[keyGeometry], given(keyGeometry)) },
+		func() {
+			if given(keyShape) {
+				in.Shape, e = shape(z.ctx, keyShape, m[keyShape])
+			}
+		},
+		func() { in.ParentID, e = nullableStr(m, keyParentID, pattern(keyParentID, idRe, msgID)) },
 	}
 	for _, step := range steps {
 		if step(); e != nil {
 			return CreateInput{}, z.fail(e)
 		}
 	}
-	if in.Type == typeSpeedZone && in.SpeedLimitKmh == nil {
-		return CreateInput{}, z.fail(custom(keySpeed, msgNeedLimit))
-	}
-	if (in.Type == typeDestination) != (in.ParentID != nil) {
-		return CreateInput{}, z.fail(custom("parentId", msgParent))
+	if e := createRefine(in); e != nil {
+		return CreateInput{}, z.fail(e)
 	}
 	return in, nil
+}
+
+// createRefine is the refines of the create object, in order.
+func createRefine(in CreateInput) *zIssue {
+	switch {
+	case in.Type == typeSpeedZone && in.SpeedLimitKmh == nil:
+		return custom(keySpeed, msgNeedLimit)
+	case (in.Type == typeDestination) != (in.ParentID != nil):
+		return custom(keyParentID, msgParent)
+	case in.Urgent && in.Type != typeDumping:
+		return custom(keyUrgent, msgUrgType)
+	case in.Urgent && in.MaterialCode == nil:
+		return custom(keyMaterial, msgUrgMat)
+	case !in.Urgent && in.UrgentTarget != nil:
+		return custom(keyTarget, msgUrgTarget)
+	}
+	return nil
 }
 
 // updateGeofence is updateGeofenceSchema.parse: every field optional, at least one besides expectUpdatedAt and
@@ -561,14 +684,25 @@ func (z zod) updateGeofence(raw []byte) (UpdateInput, []error) {
 	}{
 		{keyName, func() { p.Name, e = ptr(name(m)) }},
 		{keyType, func() { p.Type, e = ptr(enum(m, keyType, updateTypes)) }},
-		{keySpeed, func() { p.SpeedLimitKmh.Val, e = speed(m) }},
-		{keyMaterial, func() { p.MaterialCode.Val, e = nullableStr(m, keyMaterial, material) }},
-		{keyLoader, func() { p.LoaderUnitID.Val, e = nullableStr(m, keyLoader, pattern(keyLoader, unitIDRe, msgLoader)) }},
+		// a sent key also marks its Opt as set (an issue returns before p is used)
+		{keySpeed, func() { p.SpeedLimitKmh.Val, e = speed(m); p.SpeedLimitKmh.Set = true }},
+		{keyMaterial, func() { p.MaterialCode.Val, e = nullableStr(m, keyMaterial, material); p.MaterialCode.Set = true }},
+		{keyLoader, func() {
+			p.LoaderUnitID.Val, e = nullableStr(m, keyLoader, pattern(keyLoader, unitIDRe, msgLoader))
+			p.LoaderUnitID.Set = true
+		}},
+		{keyLoadMin, func() { p.LoadMin.Val, e = loadMin(m); p.LoadMin.Set = true }},
 		{keyActive, func() { p.IsActive, e = ptr(boolean(m, keyActive)) }},
-		{keyGeometry, func() { p.Geometry, e = ptr(geometry(keyGeometry, m[keyGeometry], true)) }},
-		{keyShape, func() { p.Shape, e = ptr(shape(keyShape, m[keyShape])) }},
-		{keyNode, func() { p.NodeID.Val, e = nullableStr(m, keyNode, pattern(keyNode, nodeRe, msgNode)) }},
+		{keyUrgent, func() { p.Urgent, e = ptr(boolean(m, keyUrgent)) }},
+		{keyTarget, func() { p.UrgentTarget.Val, e = urgentTarget(m); p.UrgentTarget.Set = true }},
+		{keyGeometry, func() { p.Geometry, e = ptr(geometry(z.ctx, keyGeometry, m[keyGeometry], true)) }},
+		{keyShape, func() { p.Shape, e = ptr(shape(z.ctx, keyShape, m[keyShape])) }},
+		{keyNode, func() {
+			p.NodeID.Val, e = nullableStr(m, keyNode, pattern(keyNode, nodeRe, msgNode))
+			p.NodeID.Set = true
+		}},
 		{keyConfirm, func() { p.ConfirmRouteChange, e = boolean(m, keyConfirm) }},
+		{keyMoveEnd, func() { p.MoveRoadEnd, e = ptr(boolean(m, keyMoveEnd)) }},
 		{keyExpect, func() { p.ExpectUpdatedAt, e = expectUpdatedAt(m[keyExpect]) }},
 	}
 	changes := false
@@ -579,20 +713,11 @@ func (z zod) updateGeofence(raw []byte) (UpdateInput, []error) {
 		if st.run(); e != nil {
 			return UpdateInput{}, z.fail(e)
 		}
-		switch st.key {
-		case keySpeed:
-			p.SpeedLimitKmh.Set = true
-		case keyMaterial:
-			p.MaterialCode.Set = true
-		case keyLoader:
-			p.LoaderUnitID.Set = true
-		case keyNode:
-			p.NodeID.Set = true
-		}
-		if st.key != keyExpect && st.key != keyConfirm {
+		control := st.key == keyExpect || st.key == keyConfirm || st.key == keyMoveEnd
+		if !control {
 			changes = true
 		}
-		if st.key != keyExpect && st.key != keyConfirm && st.key != keyNode {
+		if !control && st.key != keyNode {
 			p.Keys = append(p.Keys, st.key)
 		}
 	}

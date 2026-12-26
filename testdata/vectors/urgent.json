@@ -1,0 +1,380 @@
+{
+  "meta": {
+    "source": "perspective-fms 2258cc9e@2258cc9ed567e097fbd13bafdc8428336cb6a4f4",
+    "node": "v24.22.1",
+    "icu": "78.3"
+  },
+  "fixtures": {},
+  "cases": [
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: test rit 40",
+      "in": {
+        "v": {
+          "unit": "rit",
+          "value": 40
+        }
+      },
+      "out": {
+        "unit": "rit",
+        "value": 40
+      }
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: test volume string",
+      "in": {
+        "v": {
+          "unit": "volume",
+          "value": "1200.5"
+        }
+      },
+      "out": {
+        "unit": "volume",
+        "value": 1200.5
+      }
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: test ton",
+      "in": {
+        "v": {
+          "unit": "ton",
+          "value": 10
+        }
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: test rit 0",
+      "in": {
+        "v": {
+          "unit": "rit",
+          "value": 0
+        }
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: test null",
+      "in": {
+        "v": null
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: test string",
+      "in": {
+        "v": "40"
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen negative",
+      "in": {
+        "v": {
+          "unit": "rit",
+          "value": -1
+        }
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen value missing",
+      "in": {
+        "v": {
+          "unit": "rit"
+        }
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen value null",
+      "in": {
+        "v": {
+          "unit": "volume",
+          "value": null
+        }
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen value true",
+      "in": {
+        "v": {
+          "unit": "rit",
+          "value": true
+        }
+      },
+      "out": {
+        "unit": "rit",
+        "value": 1
+      }
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen value empty string",
+      "in": {
+        "v": {
+          "unit": "rit",
+          "value": ""
+        }
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen value spaces",
+      "in": {
+        "v": {
+          "unit": "rit",
+          "value": " 7 "
+        }
+      },
+      "out": {
+        "unit": "rit",
+        "value": 7
+      }
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen value hex",
+      "in": {
+        "v": {
+          "unit": "rit",
+          "value": "0x10"
+        }
+      },
+      "out": {
+        "unit": "rit",
+        "value": 16
+      }
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen value text",
+      "in": {
+        "v": {
+          "unit": "rit",
+          "value": "abc"
+        }
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen value array one",
+      "in": {
+        "v": {
+          "unit": "rit",
+          "value": [
+            3
+          ]
+        }
+      },
+      "out": {
+        "unit": "rit",
+        "value": 3
+      }
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen value object",
+      "in": {
+        "v": {
+          "unit": "rit",
+          "value": {}
+        }
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen value fraction",
+      "in": {
+        "v": {
+          "unit": "volume",
+          "value": 0.25
+        }
+      },
+      "out": {
+        "unit": "volume",
+        "value": 0.25
+      }
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen extra key",
+      "in": {
+        "v": {
+          "unit": "rit",
+          "value": 2,
+          "x": 1
+        }
+      },
+      "out": {
+        "unit": "rit",
+        "value": 2
+      }
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen array",
+      "in": {
+        "v": []
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen number",
+      "in": {
+        "v": 5
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen bool",
+      "in": {
+        "v": true
+      },
+      "out": null
+    },
+    {
+      "fn": "parseUrgentTarget",
+      "name": "parseUrgentTarget: gen empty object",
+      "in": {
+        "v": {}
+      },
+      "out": null
+    },
+    {
+      "fn": "urgentTargetMet",
+      "name": "urgentTargetMet: test rit 2 of 3",
+      "in": {
+        "t": {
+          "unit": "rit",
+          "value": 3
+        },
+        "done": {
+          "rit": 2,
+          "volume": 999
+        }
+      },
+      "out": false
+    },
+    {
+      "fn": "urgentTargetMet",
+      "name": "urgentTargetMet: test rit 3 of 3",
+      "in": {
+        "t": {
+          "unit": "rit",
+          "value": 3
+        },
+        "done": {
+          "rit": 3,
+          "volume": 0
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "urgentTargetMet",
+      "name": "urgentTargetMet: test volume rounding",
+      "in": {
+        "t": {
+          "unit": "volume",
+          "value": 100
+        },
+        "done": {
+          "rit": 9,
+          "volume": 99.996
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "urgentTargetMet",
+      "name": "urgentTargetMet: test volume short",
+      "in": {
+        "t": {
+          "unit": "volume",
+          "value": 100
+        },
+        "done": {
+          "rit": 9,
+          "volume": 99.9
+        }
+      },
+      "out": false
+    },
+    {
+      "fn": "urgentTargetMet",
+      "name": "urgentTargetMet: gen volume exact edge",
+      "in": {
+        "t": {
+          "unit": "volume",
+          "value": 100
+        },
+        "done": {
+          "rit": 0,
+          "volume": 99.995
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "urgentTargetMet",
+      "name": "urgentTargetMet: gen volume over",
+      "in": {
+        "t": {
+          "unit": "volume",
+          "value": 100
+        },
+        "done": {
+          "rit": 0,
+          "volume": 150
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "urgentTargetMet",
+      "name": "urgentTargetMet: gen rit fraction target",
+      "in": {
+        "t": {
+          "unit": "rit",
+          "value": 2.5
+        },
+        "done": {
+          "rit": 2,
+          "volume": 0
+        }
+      },
+      "out": false
+    },
+    {
+      "fn": "urgentTargetMet",
+      "name": "urgentTargetMet: gen rit over",
+      "in": {
+        "t": {
+          "unit": "rit",
+          "value": 2.5
+        },
+        "done": {
+          "rit": 3,
+          "volume": 0
+        }
+      },
+      "out": true
+    }
+  ]
+}

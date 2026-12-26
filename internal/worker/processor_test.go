@@ -519,8 +519,10 @@ func testCycleFleet(t *testing.T, e *env) {
 	p.sc.Units.Set("DT-101", info)
 	p.setUnit(liveUnit("DT-101", nil))
 	end := tsBase + 600_000
+	// the bka seed has no excavators since 9834d03 (fleets keyed on a front): the cycle has no loader and the fleet whose
+	// front it loaded at (F1, GF-LZ-01) owns it, not the truck's own F2
 	p.handleCycle(p.units["DT-101"], &cycleRecord{
-		Status: cycleValid, LoaderUnitID: ptr("EX-01"), LoadGeofenceID: ptr("GF-LZ-01"), MaterialCode: ptr("OB"),
+		Status: cycleValid, LoadGeofenceID: ptr("GF-LZ-01"), MaterialCode: ptr("OB"),
 		DumpEndAt: end, LoadEndAt: end - 300_000,
 	}, end)
 	// the record has no dump area: onCycle gets undefined (old test 09a6923), here nil

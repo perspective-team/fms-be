@@ -22,6 +22,8 @@ import (
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/siteconfig"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/unitops/redisrec"
 )
 
@@ -112,6 +114,7 @@ func TestDxfService(t *testing.T) {
 		{"PreviewDxfSample", testPreviewDxfSample},
 		{"PreviewDxfWrongEPSG", testPreviewDxfWrongEPSG},
 		{"PreviewDxfFarFile", testPreviewDxfFarFile},
+		{"PreviewDxfOtherSite", testPreviewDxfOtherSite},
 		{"ImportDxfSample", testImportDxfSample},
 		{"ImportDxfTwiceMakesNoTwins", testImportDxfTwiceMakesNoTwins},
 		{"ImportDxfRemembersBlockMapping", testImportDxfRemembersBlockMapping},
@@ -506,6 +509,18 @@ func previewTally(t *testing.T, p DxfPreview) (signs, stas int, speeds []int) {
 	return signs, stas, speeds
 }
 
+// siteRadiusM: half the diagonal of the map, never below 2 km, and 4 x 4 km when the file has no size.
+func TestSignSiteRadius(t *testing.T) {
+	for _, c := range []struct {
+		size *[2]float64
+		want float64
+	}{{&[2]float64{6400, 4725}, 3977.6}, {&[2]float64{100, 100}, 2000}, {nil, 2828.4}} {
+		if got := signSiteRadius(siteconfig.SiteMeta{SizeM: c.size}); math.Abs(got-c.want) > 0.1 {
+			t.Errorf("%v: %.1f, want %.1f", c.size, got, c.want)
+		}
+	}
+}
+
 // dxf-import.service.test.ts "EPSG salah": every row is outside the site.
 func testPreviewDxfWrongEPSG(t *testing.T, e *signEnv) {
 	p := e.preview(t, "dxf-near-site.dxf", signEpsgWrong)
@@ -533,6 +548,19 @@ func testPreviewDxfFarFile(t *testing.T, e *signEnv) {
 		if r.Status != DxfStatusFar {
 			t.Errorf("row %d status %s, want far", r.N, r.Status)
 		}
+	}
+}
+
+// The site circle is around the map center of the active profile (meta.Center), not a fixed bka point: the bka sample
+// that is inside on bka is outside when the site is mbma (Morowali).
+func testPreviewDxfOtherSite(t *testing.T, e *signEnv) {
+	ctx := sitestate.WithState(t.Context(), sitestate.State{Profile: "mbma"})
+	p, err := e.svc.PreviewDxf(ctx, readDxf(t, "dxf-near-site.dxf"), signEpsgSite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !p.Outside || len(p.Rows) != 14 {
+		t.Errorf("mbma: outside %v rows %d, want true 14", p.Outside, len(p.Rows))
 	}
 }
 

@@ -1,7 +1,7 @@
-# The stats of the running shift: a hauler, a loader and a support unit.
+# The stats of the running shift: a hauler, a dozer and a support unit (no excavators since old 9834d03).
 name: units-stats-ok
 role: dispatcher
 steps:
   - { method: GET, path: /api/units/DT-101, expect_status: 200 }
-  - { method: GET, path: /api/units/EX-01, expect_status: 200 }
+  - { method: GET, path: /api/units/DZ-01, expect_status: 200 }
   - { method: GET, path: /api/units/GR-01, expect_status: 200 }

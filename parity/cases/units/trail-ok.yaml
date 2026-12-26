@@ -1,7 +1,10 @@
-# The three windows of the page, with and without a fleet, an empty fleetId (no filter) and a fleet nobody drove.
+# The five windows of the page (72 and 168 read merged cells), with and without a fleet, an empty fleetId (no filter)
+# and a fleet nobody drove.
 name: trail-ok
 role: dispatcher
 steps:
+  - { method: GET, path: /api/site/trail, query: { hours: "72" }, expect_status: 200 }
+  - { method: GET, path: /api/site/trail, query: { hours: "168", fleetId: F1 }, expect_status: 200 }
   - { method: GET, path: /api/site/trail, query: { hours: "1" }, expect_status: 200 }
   - { method: GET, path: /api/site/trail, query: { hours: "8" }, expect_status: 200 }
   - { method: GET, path: /api/site/trail, query: { hours: "24" }, expect_status: 200 }

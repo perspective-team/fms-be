@@ -122,10 +122,10 @@ func newEnv(t *testing.T) *env {
 	return e
 }
 
-// newDraft is the draft of the old test: EX-05 / COAL / ROM with DT-305 and DT-306.
+// newDraft is the draft of the old test: GF-LZ-05 / COAL / ROM with DT-305 and DT-306.
 func newDraft() DraftInput {
 	return DraftInput{
-		Name: "Fleet Uji", LoaderUnitID: "EX-05", MaterialCode: "COAL", DumpGeofenceID: "GF-DZ-ROM",
+		Name: "Fleet Uji", LoadGeofenceID: "GF-LZ-05", MaterialCode: "COAL", DumpGeofenceID: "GF-DZ-ROM",
 		TruckIDs: []string{"DT-305", "DT-306"}, IsActive: true,
 	}
 }

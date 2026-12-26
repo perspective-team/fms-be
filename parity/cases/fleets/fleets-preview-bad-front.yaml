@@ -1,0 +1,6 @@
+name: fleets-preview-bad-front
+role: dispatcher
+method: POST
+path: /api/fleets/preview
+body: { loadGeofenceId: gf-lz-05, materialCode: COAL, dumpGeofenceId: GF-DZ-ROM }
+expect_status: 400

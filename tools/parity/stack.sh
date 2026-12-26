@@ -147,6 +147,10 @@ create_dbs() {
 		# A parallel plan (picked or not depending on load, e.g. make check on the same Postgres) changes row order, and
 		# with it float sums and tied rows (reports-overview-30d, reports-stats-30d on 10 Dec). Serial plans keep it stable.
 		docker compose exec -T db psql -U fms -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$name\" SET max_parallel_workers_per_gather = 0" >/dev/null
+		# ANALYZE samples 300 x target rows at random, so the two databases got other row estimates, another hash
+		# aggregate size and other tied row order (25 Dec, reports-stats-mtd, reports-overview-mtd). A sample bigger than
+		# every table reads all rows: the same statistics on both sides (cmd_reset analyzes right after the seed).
+		docker compose exec -T db psql -U fms -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$name\" SET default_statistics_target = 10000" >/dev/null
 	done
 }
 
@@ -234,6 +238,9 @@ cmd_reset() {
 	# auth_session (fms-be only) is not in the fixture: tokens of an earlier run must not outlive a reset
 	docker compose exec -T db psql -U fms -d "$new_db" -v ON_ERROR_STOP=1 -c "TRUNCATE auth_session" >/dev/null
 	clear_site_map_rows
+	# full-sample statistics now (create_dbs), not whenever autovacuum gets to each database
+	docker compose exec -T db psql -U fms -d "$old_db" -v ON_ERROR_STOP=1 -c "ANALYZE" >/dev/null
+	docker compose exec -T db psql -U fms -d "$new_db" -v ON_ERROR_STOP=1 -c "ANALYZE" >/dev/null
 	site_maps fresh
 	compose up -d --wait --no-deps redis-parity-old redis-parity-new
 	local svc

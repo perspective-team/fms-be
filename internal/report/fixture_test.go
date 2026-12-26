@@ -45,7 +45,7 @@ func newFixture(t *testing.T) *fixture {
 		t.Fatal(err)
 	}
 	f := &fixture{pool: pool, rdb: rdb, repo: NewRepository(pool), cal: cal}
-	f.svc = NewService(f.repo, settings.NewService(pool, rdb, sitestate.NewProvider(pool, rdb)), weather.NewService(pool, rdb), rdb)
+	f.svc = NewService(f.repo, settings.NewService(pool, rdb), weather.NewService(pool, rdb), rdb)
 	f.ctx = sitestate.WithState(t.Context(), sitestate.State{Calendar: cal, Profile: sitestate.DefaultProfile})
 	for _, q := range []string{
 		`INSERT INTO equipment_model (id, class, brand, model, icon, specs) VALUES
@@ -58,10 +58,14 @@ func newFixture(t *testing.T) *fixture {
 		   ('EX-01', 'M-EX', 'excavator'), ('EX-03', 'M-EX', 'excavator'), ('EX-04', 'M-EX', 'excavator')`,
 		`INSERT INTO material (code, name, unit, kind, sort, color) VALUES
 		   ('OB', 'Overburden', 'BCM', 'waste', 1, 'chart-1'), ('COAL', 'Coal', 'TON', 'product', 2, 'chart-2')`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code, calibration) VALUES
-		   ('F1', 'Fleet 1', 'EX-01', 'OB', '{"productivity_per_hour": 400}'),
-		   ('F3', 'Fleet 3', 'EX-03', 'COAL', '{}'),
-		   ('F4', 'Fleet 4', 'EX-04', 'OB', '{"productivity_per_hour": 300}')`,
+		// fleets are keyed on a loading front (fleet_front_key); the loader stays as history
+		`INSERT INTO geofence (id, name, type, geom) SELECT g, g, 'loading',
+		   ST_Multi(ST_GeomFromText('POLYGON((116.85 -0.62, 116.851 -0.62, 116.851 -0.621, 116.85 -0.621, 116.85 -0.62))', 4326))
+		 FROM unnest(ARRAY['GF-LZ-01', 'GF-LZ-03', 'GF-LZ-04']) AS g`,
+		`INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, calibration) VALUES
+		   ('F1', 'Fleet 1', 'EX-01', 'OB', 'GF-LZ-01', '{"productivity_per_hour": 400}'),
+		   ('F3', 'Fleet 3', 'EX-03', 'COAL', 'GF-LZ-03', '{}'),
+		   ('F4', 'Fleet 4', 'EX-04', 'OB', 'GF-LZ-04', '{"productivity_per_hour": 300}')`,
 		`INSERT INTO delay_code (code, category, name) VALUES
 		   ('S01', 'standby', 'Tunggu muat'), ('D01', 'delay', 'Antri'), ('S03', 'standby', 'ISHOMA')
 		 ON CONFLICT (code) DO NOTHING`,

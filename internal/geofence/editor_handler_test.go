@@ -136,7 +136,7 @@ func TestEditorHTTPFlow(t *testing.T) {
 	}
 	code, list := as(http.MethodGet, "/api/site/geofences", "")
 	if code != http.StatusOK || !strings.HasPrefix(list, `{"data":{"type":"FeatureCollection","features":[{"type":"Feature","id":"`) ||
-		!strings.Contains(list, `"nodeManual":false,"isActive":true,"source":"site","shape":{"kind":"polygon"},"updatedAt":"`) {
+		!strings.Contains(list, `"nodeManual":false,"urgent":false,"isActive":true,"source":"site","shape":{"kind":"polygon"},"updatedAt":"`) {
 		t.Fatalf("list %d %.400s", code, list)
 	}
 	w.expect(t, req{method: http.MethodPatch, path: "/api/site/geofences/x_1", body: `{`, token: w.disp}, http.StatusBadRequest,
@@ -163,7 +163,7 @@ func TestEditorHTTPFlow(t *testing.T) {
 		t.Errorf("edited row not listed: %.200s", list[strings.Index(list, id):])
 	}
 	w.expect(t, req{method: http.MethodPost, path: "/api/site/geofences/" + id + "/destination", token: w.disp}, http.StatusBadRequest,
-		`{"error":{"code":"DESTINATION_PARENT","message":"Kotak destination cuma untuk area front atau processor. Pilih area kerja dulu."}}`)
+		`{"error":{"code":"DESTINATION_PARENT","message":"Kotak antrian cuma untuk area front atau processor. Pilih area kerja dulu."}}`)
 	w.expect(t, req{method: http.MethodPost, path: "/api/site/geofences/GF-LZ-01/destination", token: w.disp}, http.StatusOK,
 		`{"data":{"id":"GF-DS-LZ-01"}}`)
 	w.expect(t, req{method: http.MethodDelete, path: "/api/site/geofences/" + id, token: w.disp}, http.StatusOK, `{"data":{"id":"`+id+`"}}`)

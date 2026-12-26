@@ -207,6 +207,16 @@ func TestScenariosShape(t *testing.T) {
 	}
 }
 
+// mbma has no scenarios (an empty list, not null) but has its own fleets and units for a reset.
+func TestMbmaFiles(t *testing.T) {
+	if m, err := loadScenarios("mbma"); err != nil || m.list == nil || len(m.ids) != 0 {
+		t.Errorf("mbma %v %v", m, err)
+	}
+	if s, err := loadSeed("mbma"); err != nil || len(s.fleets) != 4 || len(s.initial) != 191 || len(s.routes) == 0 {
+		t.Errorf("mbma seed: %d fleets, %d units, %d routes, %v", len(s.fleets), len(s.initial), len(s.routes), err)
+	}
+}
+
 // TestAccessDemo: no session 401 everywhere; a role without the dispatch key 403 on every action even with a bad
 // body or id (demo.controller.test.ts "tanpa hak akses: ditolak sebelum reset jalan"); the list only needs a login.
 func TestAccessDemo(t *testing.T) {
@@ -359,14 +369,15 @@ func TestResetRestoresSeedFleets(t *testing.T) {
 	wantSCN06Again(t, e)
 }
 
-// dispatcherChanges: a dispatcher made an active fleet F6 with EX-05, changed F2 and moved DT-305 into F6.
+// dispatcherChanges: a dispatcher made an active fleet F6 on the front GF-LZ-05 (no excavator), changed F2 and moved
+// DT-305 into F6.
 func dispatcherChanges(t *testing.T, e *env) {
 	t.Helper()
 	for _, q := range []string{
 		`INSERT INTO route (id, name, kind, fleet_id, from_node, to_node, node_ids, edges, length_m, geom)
 		 SELECT replace(id, 'F5', 'F6'), name, kind, NULL, from_node, to_node, node_ids, edges, length_m, geom FROM route WHERE id IN ('R-F5-HAUL', 'R-F5-RETURN')`,
 		`INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, dump_geofence_id, haul_route_id, return_route_id, is_active, calibration)
-		 SELECT 'F6', 'Fleet EX-02 baru', 'EX-05', 'COAL', 'GF-LZ-05', 'GF-DZ-ROM', 'R-F6-HAUL', 'R-F6-RETURN', true, calibration FROM fleet WHERE id = 'F5'`,
+		 SELECT 'F6', 'Fleet EX-02 baru', NULL, 'COAL', 'GF-LZ-05', 'GF-DZ-ROM', 'R-F6-HAUL', 'R-F6-RETURN', true, calibration FROM fleet WHERE id = 'F5'`,
 		`UPDATE route SET fleet_id = 'F6' WHERE id IN ('R-F6-HAUL', 'R-F6-RETURN')`,
 		`UPDATE fleet SET name = 'Fleet Barat', dump_geofence_id = 'GF-DZ-T2', calibration = '{}' WHERE id = 'F2'`,
 		`UPDATE fleet SET name = 'Fleet EX-02' WHERE id = 'F6'`,

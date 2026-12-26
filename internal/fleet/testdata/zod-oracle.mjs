@@ -1,4 +1,4 @@
-// Oracle for fleet validation (zod.json): the schemas of M:fleets/fleets.schema.ts (dev) run with the zod of the old repo
+// Oracle for fleet validation (zod.json): the schemas of M:fleets/fleets.schema.ts (2258cc9e) run with the zod of the old repo
 // node_modules (read only), then the first issue rendered like zodMessage in apps/web/src/server/http.ts.
 // "en" is CUSTOM for a message of the schema: the catalogue translates those, not zod.
 // Regenerate (Node 24; the old repo is only read):
@@ -22,10 +22,10 @@ const geofenceIdSchema = z.string().regex(/^GF-[A-Z0-9-]+$/, 'ID geofence tidak 
 
 const fleetDraftSchema = z.object({
   name: z.string().trim().min(3, 'Isi nama fleet minimal 3 huruf.').max(60, 'Nama fleet maksimal 60 huruf.'),
-  loaderUnitId: unitIdSchema,
+  loadGeofenceId: geofenceIdSchema,
   materialCode: z.string().regex(/^[A-Z][A-Z0-9_]{1,9}$/, 'Material tidak valid'),
   dumpGeofenceId: geofenceIdSchema,
-  truckIds: z.array(unitIdSchema).max(20).default([]),
+  truckIds: z.array(unitIdSchema).max(60, 'Satu fleet maksimal 60 hauler.').default([]),
   isActive: z.boolean().default(true),
 })
 const updateFleetSchema = fleetDraftSchema
@@ -62,7 +62,7 @@ function render(err) {
 
 const base = {
   name: 'Fleet Baru',
-  loaderUnitId: 'EX-05',
+  loadGeofenceId: 'GF-LZ-05',
   materialCode: 'COAL',
   dumpGeofenceId: 'GF-DZ-ROM',
   truckIds: ['DT-305', 'DT-306'],
@@ -75,7 +75,7 @@ const u = (label, input) => add('update', label, input)
 const p = (label, input) => add('preview', label, input)
 
 d('ok', base)
-d('ok defaults', { name: 'Fleet Baru', loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM' })
+d('ok defaults', { name: 'Fleet Baru', loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM' })
 d('ok name trimmed', { ...base, name: '  Fleet Baru  ' })
 d('ok unknown key dropped', { ...base, foo: 1 })
 d('empty object', {})
@@ -98,13 +98,13 @@ d('name emoji short', { ...base, name: '\u{1F600}\u{1F600}' })
 d('name emoji three', { ...base, name: '\u{1F600}\u{1F600}\u{1F600}' })
 d('name sixty emoji', { ...base, name: '\u{1F600}'.repeat(60) })
 d('name sixtyone emoji', { ...base, name: '\u{1F600}'.repeat(61) })
-d('loader missing', { ...base, loaderUnitId: undefined })
-d('loader null', { ...base, loaderUnitId: null })
-d('loader number', { ...base, loaderUnitId: 5 })
-d('loader empty', { ...base, loaderUnitId: '' })
-d('loader lower', { ...base, loaderUnitId: 'ex-05' })
-d('loader spaced', { ...base, loaderUnitId: ' EX-05' })
-d('loader bad', { ...base, loaderUnitId: 'EX05' })
+d('front missing', { ...base, loadGeofenceId: undefined })
+d('front null', { ...base, loadGeofenceId: null })
+d('front number', { ...base, loadGeofenceId: 5 })
+d('front empty', { ...base, loadGeofenceId: '' })
+d('front lower', { ...base, loadGeofenceId: 'gf-lz-05' })
+d('front spaced', { ...base, loadGeofenceId: ' GF-LZ-05' })
+d('front bad', { ...base, loadGeofenceId: 'GF-' })
 d('material missing', { ...base, materialCode: undefined })
 d('material lower', { ...base, materialCode: 'coal' })
 d('material short', { ...base, materialCode: 'C' })
@@ -125,10 +125,11 @@ d('trucks item null', { ...base, truckIds: [null] })
 d('trucks item bad', { ...base, truckIds: ['DT-305', 'bad'] })
 d('trucks duplicate ok', { ...base, truckIds: ['DT-305', 'DT-305'] })
 const many = (n) => Array.from({ length: n }, (_, i) => `DT-${100 + i}`)
-d('trucks twenty ok', { ...base, truckIds: many(20) })
-d('trucks twentyone', { ...base, truckIds: many(21) })
-d('trucks twentyone with bad item', { ...base, truckIds: [...many(20), 'bad'] })
-d('trucks bad item first of many', { ...base, truckIds: ['bad', ...many(20)] })
+d('trucks twentyone ok', { ...base, truckIds: many(21) })
+d('trucks sixty ok', { ...base, truckIds: many(60) })
+d('trucks sixtyone', { ...base, truckIds: many(61) })
+d('trucks sixtyone with bad item', { ...base, truckIds: [...many(60), 'bad'] })
+d('trucks bad item first of many', { ...base, truckIds: ['bad', ...many(60)] })
 d('active string', { ...base, isActive: 'true' })
 d('active null', { ...base, isActive: null })
 d('active number', { ...base, isActive: 1 })
@@ -147,43 +148,43 @@ u('name only', { name: 'Fleet Baru' })
 u('name short', { name: 'ab' })
 u('name null', { name: null })
 u('name undefined with confirm', { confirmRouteChange: true, name: undefined })
-u('loader only', { loaderUnitId: 'EX-05' })
-u('loader bad', { loaderUnitId: 'x' })
+u('front only', { loadGeofenceId: 'GF-LZ-05' })
+u('front bad', { loadGeofenceId: 'x' })
 u('material only', { materialCode: 'COAL' })
 u('dump only', { dumpGeofenceId: 'GF-DZ-ROM' })
 u('trucks only', { truckIds: ['DT-305'] })
 u('trucks empty', { truckIds: [] })
 u('trucks null', { truckIds: null })
-u('trucks twentyone', { truckIds: many(21) })
+u('trucks sixtyone', { truckIds: many(61) })
 u('active only', { isActive: false })
 u('active null', { isActive: null })
 u('confirm string', { confirmRouteChange: 'yes', name: 'Fleet Baru' })
 u('confirm null', { confirmRouteChange: null, name: 'Fleet Baru' })
 u('all fields', { ...base, confirmRouteChange: true })
-u('two bad', { name: 'a', loaderUnitId: 'x' })
+u('two bad', { name: 'a', loadGeofenceId: 'x' })
 u('bad confirm and bad name', { confirmRouteChange: 5, name: 'a' })
 
-p('ok', { loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', truckIds: ['DT-305'] })
-p('ok no trucks', { loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM' })
-p('ok fleet', { loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 'F2' })
-p('fleet bad', { loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 'x' })
-p('fleet null', { loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: null })
-p('fleet number', { loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 2 })
-p('fleet empty', { loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: '' })
-p('fleet four digits', { loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 'F1234' })
-p('name given is dropped', { name: 'x', isActive: false, loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM' })
+p('ok', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', truckIds: ['DT-305'] })
+p('ok no trucks', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM' })
+p('ok fleet', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 'F2' })
+p('fleet bad', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 'x' })
+p('fleet null', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: null })
+p('fleet number', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 2 })
+p('fleet empty', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: '' })
+p('fleet four digits', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 'F1234' })
+p('name given is dropped', { name: 'x', isActive: false, loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM' })
 p('empty', {})
 p('null', null)
-p('loader bad', { loaderUnitId: 'x', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM' })
-p('trucks twentyone', { loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', truckIds: many(21) })
-p('bad fleet and bad loader', { loaderUnitId: 'x', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 'x' })
+p('front bad', { loadGeofenceId: 'x', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM' })
+p('trucks sixtyone', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', truckIds: many(61) })
+p('bad fleet and bad front', { loadGeofenceId: 'x', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 'x' })
 
 // importFleetsSchema (Task 24): `items` of draft rows with the Excel row number n
 const im = (label, input) => add('import', label, input)
 const item = (o = {}) => ({ ...base, n: 2, ...o })
 const items = (k) => Array.from({ length: k }, (_, i) => item({ name: `Fleet ${i}`, n: i + 2 }))
 im('ok', { items: [item()] })
-im('ok defaults', { items: [{ name: 'Fleet Baru', loaderUnitId: 'EX-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', n: 3 }] })
+im('ok defaults', { items: [{ name: 'Fleet Baru', loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', n: 3 }] })
 im('ok fifty', { items: items(50) })
 im('ok unknown keys dropped', { foo: 1, items: [item({ status: 'new', dumpName: 'ROM', errors: [] })] })
 im('ok n max', { items: [item({ n: 10000 })] })
@@ -202,11 +203,11 @@ im('item null', { items: [null] })
 im('item string', { items: ['x'] })
 im('item name short', { items: [item({ name: 'ab' })] })
 im('item name long', { items: [item({ name: 'x'.repeat(61) })] })
-im('item loader bad', { items: [item({ loaderUnitId: 'x' })] })
+im('item front bad', { items: [item({ loadGeofenceId: 'x' })] })
 im('item material bad', { items: [item({ materialCode: 'x' })] })
 im('item dump bad', { items: [item({ dumpGeofenceId: 'x' })] })
 im('item trucks bad', { items: [item({ truckIds: ['x'] })] })
-im('item trucks twentyone', { items: [item({ truckIds: many(21) })] })
+im('item trucks sixtyone', { items: [item({ truckIds: many(61) })] })
 im('item active bad', { items: [item({ isActive: 'x' })] })
 im('item n missing', { items: [item({ n: undefined })] })
 im('item n null', { items: [item({ n: null })] })
@@ -219,7 +220,7 @@ im('item n bool', { items: [item({ n: true })] })
 im('item n huge', { items: [item({ n: 1e20 })] })
 im('item n huge negative', { items: [item({ n: -1e20 })] })
 im('item n negative float', { items: [item({ n: -1.5 })] })
-im('second item bad', { items: [item(), item({ loaderUnitId: 'x', n: 3 })] })
+im('second item bad', { items: [item(), item({ loadGeofenceId: 'x', n: 3 })] })
 im('bad name and bad n', { items: [item({ name: 'a', n: 0 })] })
 im('bad n then bad second item', { items: [item({ n: 0 }), item({ name: 'a' })] })
 

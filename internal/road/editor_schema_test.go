@@ -65,6 +65,40 @@ type edRoadPatch struct {
 	WidthM        *int16  `json:"widthM,omitempty"`
 	TwoWay        *bool   `json:"twoWay,omitempty"`
 	IsActive      *bool   `json:"isActive,omitempty"`
+	// Coordinates and ConfirmRouteChange: the oracle has no parsed patch with confirmRouteChange false
+	Coordinates        []geo.LonLat `json:"coordinates,omitempty"`
+	ConfirmRouteChange *bool        `json:"confirmRouteChange,omitempty"`
+}
+
+func edTrue(b bool) *bool {
+	if !b {
+		return nil
+	}
+	return &b
+}
+
+// edNodeMove is the parsed moveNodeSchema: only the keys that were given (color null stays).
+func edNodeMove(in MoveNodeInput, body string) map[string]any {
+	out := map[string]any{}
+	if in.Lon != nil {
+		out["lon"], out["lat"] = *in.Lon, *in.Lat
+	}
+	if in.ColorSet {
+		out["color"] = in.Color
+	}
+	if strings.Contains(body, `"confirmRouteChange"`) {
+		out["confirmRouteChange"] = in.ConfirmRouteChange
+	}
+	return out
+}
+
+// edNodeCreate is the parsed createNodeSchema (color null and missing both print as given in the body).
+func edNodeCreate(in CreateNodeInput, body string) map[string]any {
+	out := map[string]any{"lon": in.Lon, "lat": in.Lat}
+	if strings.Contains(body, `"color"`) {
+		out["color"] = in.Color
+	}
+	return out
 }
 
 type edStaBody struct {
@@ -87,7 +121,18 @@ func (c edZodCase) run(ctx context.Context) (any, []error) {
 		return edRoad(in), errs
 	case "road-update":
 		in, errs := z.updateRoad([]byte(c.Body))
-		return edRoadPatch{in.RoadName, in.Kind, in.SpeedLimitKmh, in.WidthM, in.TwoWay, in.IsActive}, errs
+		return edRoadPatch{
+			in.RoadName, in.Kind, in.SpeedLimitKmh, in.WidthM, in.TwoWay, in.IsActive, in.Coordinates,
+			edTrue(in.ConfirmRouteChange),
+		}, errs
+	case "node-move":
+		in, errs := z.moveNode([]byte(c.Body))
+		return edNodeMove(in, c.Body), errs
+	case "node-create":
+		in, errs := z.createNode([]byte(c.Body))
+		return edNodeCreate(in, c.Body), errs
+	case "node-id":
+		return c.Body, z.nodeID(c.Body)
 	case "sta-create":
 		in, errs := z.createSta([]byte(c.Body))
 		return edStaBody(in), errs
@@ -181,6 +226,8 @@ func TestEditorBodyNotJSON(t *testing.T) {
 			"road update": func() []error { _, e := z.updateRoad([]byte(body)); return e },
 			"sta create":  func() []error { _, e := z.createSta([]byte(body)); return e },
 			"sta update":  func() []error { _, e := z.updateSta([]byte(body)); return e },
+			"node move":   func() []error { _, e := z.moveNode([]byte(body)); return e },
+			"node create": func() []error { _, e := z.createNode([]byte(body)); return e },
 		} {
 			errs := run()
 			if len(errs) != 1 || !strings.Contains(errs[0].Error(), "bukan JSON") {

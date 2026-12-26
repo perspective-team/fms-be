@@ -903,7 +903,7 @@
           "id": {
             "type": "string"
           },
-          "loaderUnitId": {
+          "loadName": {
             "type": "string"
           },
           "materialName": {
@@ -916,7 +916,7 @@
         "required": [
           "id",
           "name",
-          "loaderUnitId",
+          "loadName",
           "materialName"
         ],
         "type": "object"
@@ -1604,6 +1604,9 @@
           "isActive": {
             "type": "boolean"
           },
+          "loadGeofenceId": {
+            "type": "string"
+          },
           "loadLat": {
             "format": "double",
             "type": "number"
@@ -1613,27 +1616,6 @@
             "type": "number"
           },
           "loadName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loaderCrewAName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loaderCrewBName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loaderModel": {
-            "type": "string"
-          },
-          "loaderUnitId": {
             "type": "string"
           },
           "materialCode": {
@@ -1658,20 +1640,17 @@
         "required": [
           "id",
           "name",
-          "loaderUnitId",
-          "loaderModel",
           "materialCode",
           "materialName",
           "materialUnit",
           "isActive",
+          "loadGeofenceId",
           "loadName",
           "dumpName",
           "haulKm",
           "calibration",
           "loadLon",
           "loadLat",
-          "loaderCrewAName",
-          "loaderCrewBName",
           "pitName"
         ],
         "type": "object"
@@ -2506,17 +2485,13 @@
             "type": "string"
           },
           "lat": {
-            "description": "Latitude of a free point.",
+            "description": "Latitude of a free point, inside the map of the active site (about 1 km of slack).",
             "format": "double",
-            "maximum": -0.59,
-            "minimum": -0.65,
             "type": "number"
           },
           "lon": {
-            "description": "Longitude of a free point.",
+            "description": "Longitude of a free point, inside the map of the active site (about 1 km of slack).",
             "format": "double",
-            "maximum": 116.9,
-            "minimum": 116.8,
             "type": "number"
           },
           "nodeId": {
@@ -2875,6 +2850,16 @@
       "EditorNodeProps": {
         "additionalProperties": true,
         "properties": {
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "degree": {
+            "format": "int64",
+            "type": "integer"
+          },
           "id": {
             "type": "string"
           },
@@ -2892,7 +2877,9 @@
           "id",
           "kind",
           "name",
-          "source"
+          "source",
+          "color",
+          "degree"
         ],
         "type": "object"
       },
@@ -3201,13 +3188,30 @@
       "FeaturePropsDTO": {
         "additionalProperties": true,
         "properties": {
+          "fleets": {
+            "type": "string"
+          },
           "n": {
             "format": "int32",
             "type": "integer"
+          },
+          "nu": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "unitN": {
+            "type": "string"
+          },
+          "units": {
+            "type": "string"
           }
         },
         "required": [
-          "n"
+          "n",
+          "nu",
+          "units",
+          "unitN",
+          "fleets"
         ],
         "type": "object"
       },
@@ -3371,33 +3375,9 @@
             "type": "boolean"
           },
           "loadGeofenceId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loadName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loaderCrewAName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loaderCrewBName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loaderModel": {
             "type": "string"
           },
-          "loaderUnitId": {
+          "loadName": {
             "type": "string"
           },
           "materialCode": {
@@ -3443,8 +3423,6 @@
           "id",
           "name",
           "isActive",
-          "loaderUnitId",
-          "loaderModel",
           "materialCode",
           "materialName",
           "materialUnit",
@@ -3453,8 +3431,6 @@
           "dumpGeofenceId",
           "dumpName",
           "haulKm",
-          "loaderCrewAName",
-          "loaderCrewBName",
           "truckIds",
           "calibration",
           "mfPlan",
@@ -3536,6 +3512,49 @@
           "prodPerHour",
           "queueMin",
           "hangMin"
+        ],
+        "type": "object"
+      },
+      "FleetFrontDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "loadMin": {
+            "format": "double",
+            "type": "number"
+          },
+          "materialCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "nodeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "usedBy": {
+            "$ref": "#/components/schemas/FleetUsedByDTO"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nodeId",
+          "isActive",
+          "materialCode",
+          "loadMin",
+          "usedBy"
         ],
         "type": "object"
       },
@@ -3720,7 +3739,7 @@
           "isActive": {
             "type": "boolean"
           },
-          "loaderUnitId": {
+          "loadGeofenceId": {
             "type": [
               "string",
               "null"
@@ -3762,7 +3781,7 @@
         "required": [
           "n",
           "name",
-          "loaderUnitId",
+          "loadGeofenceId",
           "materialCode",
           "dumpGeofenceId",
           "truckIds",
@@ -3815,72 +3834,6 @@
         },
         "required": [
           "data"
-        ],
-        "type": "object"
-      },
-      "FleetLoadAreaDTO": {
-        "additionalProperties": true,
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "materialCode": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "name": {
-            "type": "string"
-          },
-          "nodeId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "nodeId",
-          "isActive",
-          "materialCode"
-        ],
-        "type": "object"
-      },
-      "FleetLoaderDTO": {
-        "additionalProperties": true,
-        "properties": {
-          "loadArea": {
-            "$ref": "#/components/schemas/FleetLoadAreaDTO"
-          },
-          "modelId": {
-            "type": "string"
-          },
-          "passes": {
-            "additionalProperties": {
-              "format": "double",
-              "type": "number"
-            },
-            "type": "object"
-          },
-          "unitId": {
-            "type": "string"
-          },
-          "usedBy": {
-            "$ref": "#/components/schemas/FleetUsedByDTO"
-          }
-        },
-        "required": [
-          "unitId",
-          "modelId",
-          "passes",
-          "loadArea",
-          "usedBy"
         ],
         "type": "object"
       },
@@ -3953,13 +3906,13 @@
             "type": "boolean"
           },
           "loadGeofenceId": {
+            "type": "string"
+          },
+          "loaderUnitId": {
             "type": [
               "string",
               "null"
             ]
-          },
-          "loaderUnitId": {
-            "type": "string"
           },
           "materialCode": {
             "type": "string"
@@ -4224,9 +4177,9 @@
               "null"
             ]
           },
-          "loaders": {
+          "fronts": {
             "items": {
-              "$ref": "#/components/schemas/FleetLoaderDTO"
+              "$ref": "#/components/schemas/FleetFrontDTO"
             },
             "type": [
               "array",
@@ -4254,7 +4207,7 @@
         },
         "required": [
           "fleets",
-          "loaders",
+          "fronts",
           "dumps",
           "trucks",
           "materials"
@@ -4543,6 +4496,10 @@
           "isActive": {
             "type": "boolean"
           },
+          "loadMin": {
+            "format": "double",
+            "type": "number"
+          },
           "loaderUnitId": {
             "type": [
               "string",
@@ -4592,6 +4549,18 @@
           "updatedAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "urgent": {
+            "type": "boolean"
+          },
+          "urgentClosedByTarget": {
+            "type": "boolean"
+          },
+          "urgentProgress": {
+            "$ref": "#/components/schemas/UrgentProgressOut"
+          },
+          "urgentTarget": {
+            "$ref": "#/components/schemas/Target"
           }
         },
         "required": [
@@ -4604,6 +4573,7 @@
           "loaderUnitId",
           "nodeId",
           "nodeManual",
+          "urgent",
           "isActive",
           "source",
           "shape",
@@ -6386,7 +6356,7 @@
         "additionalProperties": true,
         "properties": {
           "hm": {
-            "description": "Required. Number 0 to 999999.9: HM start read from the unit's HM meter (hours)."
+            "description": "Optional number 0 to 999999.9 (not null): HM start typed by the operator (hours). Left out: the system HM, the lastHm of the state."
           },
           "items": {
             "description": "Required. Object: every item of the unit's P2H form, true = safe, false = X. Keys ^[a-z0-9_]{1,16}$."
@@ -6650,18 +6620,18 @@
               "null"
             ]
           },
-          "excavators": {
+          "fleets": {
             "items": {
-              "$ref": "#/components/schemas/ReportExcavatorDTO"
+              "$ref": "#/components/schemas/ReportFleetCycleDTO"
             },
             "type": [
               "array",
               "null"
             ]
           },
-          "fleets": {
+          "fronts": {
             "items": {
-              "$ref": "#/components/schemas/ReportFleetCycleDTO"
+              "$ref": "#/components/schemas/ReportFrontDTO"
             },
             "type": [
               "array",
@@ -6695,7 +6665,7 @@
           "units",
           "fleets",
           "daily",
-          "excavators",
+          "fronts",
           "suspects"
         ],
         "type": "object"
@@ -6851,7 +6821,10 @@
             "type": "number"
           },
           "loaderUnitId": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "materialCode": {
             "type": "string"
@@ -7151,37 +7124,6 @@
         ],
         "type": "object"
       },
-      "ReportExcavatorDTO": {
-        "additionalProperties": true,
-        "properties": {
-          "loaderUnitId": {
-            "type": "string"
-          },
-          "materialCode": {
-            "type": "string"
-          },
-          "perHour": {
-            "format": "double",
-            "type": "number"
-          },
-          "volume": {
-            "format": "double",
-            "type": "number"
-          },
-          "workH": {
-            "format": "double",
-            "type": "number"
-          }
-        },
-        "required": [
-          "loaderUnitId",
-          "volume",
-          "materialCode",
-          "workH",
-          "perHour"
-        ],
-        "type": "object"
-      },
       "ReportFatigueDTO": {
         "additionalProperties": true,
         "properties": {
@@ -7239,6 +7181,9 @@
           "fleetId": {
             "type": "string"
           },
+          "fleetName": {
+            "type": "string"
+          },
           "haulS": {
             "format": "double",
             "type": "number"
@@ -7246,12 +7191,6 @@
           "loadS": {
             "format": "double",
             "type": "number"
-          },
-          "loaderUnitId": {
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "materialCode": {
             "type": "string"
@@ -7287,7 +7226,7 @@
         },
         "required": [
           "fleetId",
-          "loaderUnitId",
+          "fleetName",
           "materialCode",
           "ritase",
           "volume",
@@ -7320,6 +7259,36 @@
         "required": [
           "hour",
           "fleetId",
+          "ritase"
+        ],
+        "type": "object"
+      },
+      "ReportFrontDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "frontId": {
+            "type": "string"
+          },
+          "frontName": {
+            "type": "string"
+          },
+          "materialCode": {
+            "type": "string"
+          },
+          "ritase": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "frontId",
+          "frontName",
+          "volume",
+          "materialCode",
           "ritase"
         ],
         "type": "object"
@@ -8223,7 +8192,7 @@
               "null"
             ]
           },
-          "loaderUnitId": {
+          "frontName": {
             "type": [
               "string",
               "null"
@@ -8262,7 +8231,7 @@
           "unitId",
           "operatorName",
           "fleetId",
-          "loaderUnitId",
+          "frontName",
           "materialCode",
           "ritase",
           "volume",
@@ -8294,6 +8263,12 @@
               "null"
             ]
           },
+          "frontName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "haulS": {
             "format": "int32",
             "type": [
@@ -8309,12 +8284,6 @@
             "format": "int32",
             "type": [
               "integer",
-              "null"
-            ]
-          },
-          "loaderUnitId": {
-            "type": [
-              "string",
               "null"
             ]
           },
@@ -8363,7 +8332,7 @@
           "id",
           "dumpEndAt",
           "fleetId",
-          "loaderUnitId",
+          "frontName",
           "payload",
           "payloadSource",
           "queueLoadS",
@@ -8761,13 +8730,23 @@
           },
           "shiftName": {
             "type": "string"
+          },
+          "timeZone": {
+            "description": "Time zone of the site (IANA). Show every time in this zone.",
+            "type": "string"
+          },
+          "tzLabel": {
+            "description": "Short label of the zone, for example WITA.",
+            "type": "string"
           }
         },
         "required": [
           "shiftName",
           "crew",
           "operators",
-          "others"
+          "others",
+          "timeZone",
+          "tzLabel"
         ],
         "type": "object"
       },
@@ -9594,24 +9573,6 @@
         ],
         "type": "object"
       },
-      "SettingsDisplayBody": {
-        "additionalProperties": true,
-        "properties": {
-          "timezone": {
-            "description": "Optional. Asia/Jakarta (WIB), Asia/Makassar (WITA) or Asia/Jayapura (WIT). Left out: not changed."
-          }
-        },
-        "type": "object"
-      },
-      "SettingsDisplayView": {
-        "additionalProperties": true,
-        "properties": {
-          "timezone": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
       "SettingsFuelRules": {
         "additionalProperties": true,
         "properties": {
@@ -9665,9 +9626,6 @@
       "SettingsOverrides": {
         "additionalProperties": true,
         "properties": {
-          "display": {
-            "$ref": "#/components/schemas/SettingsDisplayView"
-          },
           "rules": {
             "$ref": "#/components/schemas/SettingsRuleOverrides"
           },
@@ -9681,8 +9639,7 @@
         },
         "required": [
           "rules",
-          "targets",
-          "display"
+          "targets"
         ],
         "type": "object"
       },
@@ -9723,9 +9680,6 @@
       "SettingsSaveBody": {
         "additionalProperties": true,
         "properties": {
-          "display": {
-            "$ref": "#/components/schemas/SettingsDisplayBody"
-          },
           "rules": {
             "$ref": "#/components/schemas/SettingsRuleOverrides",
             "description": "Required. Rule overrides; a value equal to site.json is not stored."
@@ -9750,15 +9704,11 @@
             },
             "description": "Material code to target per shift, every material, in the order of the material list.",
             "type": "object"
-          },
-          "timezone": {
-            "type": "string"
           }
         },
         "required": [
           "rules",
-          "targets",
-          "timezone"
+          "targets"
         ],
         "type": "object"
       },
@@ -9824,7 +9774,11 @@
             "type": "boolean"
           },
           "hm": {
-            "description": "Required. Number 0 to 999999.9: HM end read from the unit's HM meter (hours)."
+            "description": "HM end typed by the operator (hours), not null. Left out: the system HM, the hmEnd of the shift summary.",
+            "format": "double",
+            "maximum": 999999.9,
+            "minimum": 0,
+            "type": "number"
           }
         },
         "type": "object"
@@ -10044,6 +9998,11 @@
             "format": "date-time",
             "type": "string"
           },
+          "hmEnd": {
+            "description": "HM end by the system (the largest known HM): the first value of the HM end field. Null: the unit has no HM at all.",
+            "format": "double",
+            "type": "number"
+          },
           "hmStart": {
             "format": "double",
             "type": "number"
@@ -10091,6 +10050,7 @@
           "hmStart",
           "prevHm",
           "liveHm",
+          "hmEnd",
           "materialNames"
         ],
         "type": "object"
@@ -10458,7 +10418,8 @@
             "description": "The profile before the switch.",
             "enum": [
               "bka",
-              "wbn"
+              "wbn",
+              "mbma"
             ],
             "type": "string"
           },
@@ -10472,7 +10433,8 @@
           "profile": {
             "enum": [
               "bka",
-              "wbn"
+              "wbn",
+              "mbma"
             ],
             "type": "string"
           },
@@ -10520,7 +10482,8 @@
           "id": {
             "enum": [
               "bka",
-              "wbn"
+              "wbn",
+              "mbma"
             ],
             "type": "string"
           },
@@ -10553,7 +10516,8 @@
           "active": {
             "enum": [
               "bka",
-              "wbn"
+              "wbn",
+              "mbma"
             ],
             "type": "string"
           },
@@ -10593,7 +10557,7 @@
         "additionalProperties": true,
         "properties": {
           "profile": {
-            "description": "Required. The profile to switch to: bka or wbn."
+            "description": "Required. The profile to switch to: bka, wbn or mbma."
           }
         },
         "type": "object"
@@ -10744,6 +10708,11 @@
               "null"
             ]
           },
+          "ritase": {
+            "description": "Valid trips of this operator in the shift of the session. live.rit stays the count of the unit.",
+            "format": "int32",
+            "type": "integer"
+          },
           "rules": {
             "$ref": "#/components/schemas/StateRulesDTO"
           },
@@ -10765,6 +10734,7 @@
           "operator",
           "fleet",
           "live",
+          "ritase",
           "delayCodes",
           "quickMessages",
           "breakdownCategories",
@@ -10856,7 +10826,10 @@
             ]
           },
           "loaderUnitId": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "materialCode": {
             "type": "string"
@@ -10989,6 +10962,12 @@
             "type": "boolean"
           },
           "lastHm": {
+            "description": "HM by the system (largest of prevHm and the telemetry HM): the first value of the HM start field.",
+            "format": "double",
+            "type": "number"
+          },
+          "prevHm": {
+            "description": "The unit's last recorded HM: a typed HM start may not be lower.",
             "format": "double",
             "type": "number"
           },
@@ -10999,6 +10978,7 @@
         "required": [
           "done",
           "lastHm",
+          "prevHm",
           "template"
         ],
         "type": "object"
@@ -11112,6 +11092,14 @@
           },
           "theme": {
             "type": "string"
+          },
+          "timeZone": {
+            "description": "Time zone of the site (IANA). Show every time in this zone.",
+            "type": "string"
+          },
+          "tzLabel": {
+            "description": "Short label of the zone, for example WITA.",
+            "type": "string"
           }
         },
         "required": [
@@ -11119,7 +11107,9 @@
           "name",
           "date",
           "theme",
-          "endsAt"
+          "endsAt",
+          "timeZone",
+          "tzLabel"
         ],
         "type": "object"
       },
@@ -11499,7 +11489,7 @@
         "additionalProperties": true,
         "properties": {
           "operatorId": {
-            "description": "Required. Operator id, for example OPR-1001 (^(?:OPR-W?\\d{4}|STF-\\d{2})$).",
+            "description": "Required. Operator id, for example OPR-1001 (^(?:OPR-[A-Z]?\\d{4}|STF-\\d{2})$).",
             "type": "string"
           },
           "pin": {
@@ -11633,6 +11623,23 @@
         ],
         "type": "object"
       },
+      "Target": {
+        "additionalProperties": true,
+        "properties": {
+          "unit": {
+            "type": "string"
+          },
+          "value": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "unit",
+          "value"
+        ],
+        "type": "object"
+      },
       "TrailDTO": {
         "additionalProperties": true,
         "properties": {
@@ -11681,6 +11688,100 @@
         },
         "required": [
           "data"
+        ],
+        "type": "object"
+      },
+      "UIContextDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "brand": {
+            "description": "Active brand id (FMS_BRAND, else the brand of the site profile, else btp), the same as GET /api/brand/brand.json.",
+            "type": "string"
+          },
+          "profile": {
+            "description": "Active site profile id (bka, wbn, mbma).",
+            "type": "string"
+          },
+          "session": {
+            "$ref": "#/components/schemas/UISessionDTO",
+            "description": "The control room session of the request, null without a valid one."
+          },
+          "shiftSchedule": {
+            "$ref": "#/components/schemas/ShiftScheduleDTO",
+            "description": "Without a session only the version in force now; with one also the scheduled changes."
+          },
+          "siteTimeZone": {
+            "description": "IANA zone of the site; every time is shown and shift hours are read in it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "siteTimeZone",
+          "brand",
+          "shiftSchedule",
+          "session"
+        ],
+        "type": "object"
+      },
+      "UIContextOutputBody": {
+        "additionalProperties": true,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UIContextDTO"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UISessionDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "access": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "home": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user": {
+            "$ref": "#/components/schemas/UIUserDTO"
+          }
+        },
+        "required": [
+          "user",
+          "access",
+          "home"
+        ],
+        "type": "object"
+      },
+      "UIUserDTO": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
         ],
         "type": "object"
       },
@@ -12117,10 +12218,16 @@
       "UnitHistoryDayDTO": {
         "additionalProperties": true,
         "properties": {
+          "begin": {
+            "description": "Start of the part of the day that is in the period.",
+            "format": "date-time",
+            "type": "string"
+          },
           "date": {
             "type": "string"
           },
           "end": {
+            "description": "End of the part of the day that is in the period.",
             "format": "date-time",
             "type": "string"
           },
@@ -12138,6 +12245,7 @@
             ]
           },
           "start": {
+            "description": "Start of the calendar day.",
             "format": "date-time",
             "type": "string"
           }
@@ -12145,6 +12253,7 @@
         "required": [
           "date",
           "start",
+          "begin",
           "end",
           "ritase",
           "segments"
@@ -13196,6 +13305,24 @@
         ],
         "type": "object"
       },
+      "UrgentProgressOut": {
+        "additionalProperties": true,
+        "properties": {
+          "rit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "volume": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "rit",
+          "volume"
+        ],
+        "type": "object"
+      },
       "UserDTO": {
         "additionalProperties": true,
         "properties": {
@@ -13571,6 +13698,26 @@
             }
           },
           {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+              "type": "string"
+            }
+          },
+          {
             "description": "One of all, auth, failed, change, tablet. Default all.",
             "explode": false,
             "in": "query",
@@ -13690,6 +13837,56 @@
         "operationId": "alerts-list",
         "parameters": [
           {
+            "description": "One of shift, today, 7d, 30d, mtd, custom: the created time of the alerts, like the reports. Default today (the production day). Not used with hours, nor when status lists only open, acknowledged and in_progress (unfinished alerts always show).",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, 7d, 30d, mtd, custom: the created time of the alerts, like the reports. Default today (the production day). Not used with hours, nor when status lists only open, acknowledged and in_progress (unfinished alerts always show).",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+              "type": "string"
+            }
+          },
+          {
             "description": "Comma list of open, acknowledged, in_progress, resolved, dismissed.",
             "explode": false,
             "in": "query",
@@ -13730,12 +13927,12 @@
             }
           },
           {
-            "description": "Hours back from now, 1 to 744. Default 24.",
+            "description": "Hours back from now, 1 to 744, instead of the period (the bell of the top bar).",
             "explode": false,
             "in": "query",
             "name": "hours",
             "schema": {
-              "description": "Hours back from now, 1 to 744. Default 24.",
+              "description": "Hours back from now, 1 to 744, instead of the period (the bell of the top bar).",
               "type": "string"
             }
           },
@@ -13792,7 +13989,7 @@
             "description": "Error"
           }
         },
-        "summary": "Alerts of the last hours for the role, and how many are open",
+        "summary": "Alerts of a period for the role, and how many are open",
         "tags": [
           "alerts"
         ]
@@ -14392,6 +14589,62 @@
         ]
       }
     },
+    "/api/brand/{file}": {
+      "get": {
+        "operationId": "brand-file",
+        "parameters": [
+          {
+            "description": "A file name listed in brand.json of the active brand, for example logo-on-dark.svg.",
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "description": "A file name listed in brand.json of the active brand, for example logo-on-dark.svg.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Logo, favicon or app icon of the active brand, open without a session",
+        "tags": [
+          "site"
+        ]
+      }
+    },
     "/api/breakdowns": {
       "get": {
         "operationId": "breakdowns-board",
@@ -14535,6 +14788,26 @@
             "name": "to",
             "schema": {
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
               "type": "string"
             }
           }
@@ -16191,7 +16464,7 @@
         ]
       },
       "post": {
-        "description": "JSON body: name (3 to 60 characters, trimmed), loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 20), isActive (optional, default true). Saves the fleet with its haul and return routes and gives each truck an assign_fleet order.",
+        "description": "JSON body: name (3 to 60 characters, trimmed), loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 60), isActive (optional, default true). Saves the fleet with its haul and return routes and gives each truck an assign_fleet order.",
         "operationId": "fleets-create",
         "requestBody": {
           "content": {
@@ -16427,7 +16700,7 @@
     },
     "/api/fleets/preview": {
       "post": {
-        "description": "JSON body: loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 20, default none), fleetId (optional: an existing fleet keeps its stored routes when nothing changed).",
+        "description": "JSON body: loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 60, default none), fleetId (optional: an existing fleet keeps its stored routes when nothing changed).",
         "operationId": "fleets-preview",
         "requestBody": {
           "content": {
@@ -16791,6 +17064,26 @@
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
               "type": "string"
             }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -16872,6 +17165,26 @@
             "name": "to",
             "schema": {
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
               "type": "string"
             }
           },
@@ -17031,6 +17344,62 @@
           }
         },
         "summary": "Map layer of the active site profile (pit, disposal, label) as GeoJSON, open without a session",
+        "tags": [
+          "site"
+        ]
+      }
+    },
+    "/api/map/site/{file}": {
+      "get": {
+        "operationId": "map-site-file",
+        "parameters": [
+          {
+            "description": "site-meta.json, road-nodes.geojson, road-network.geojson, km-markers.geojson, cameras.geojson, contours.geojson, or basemap-dark, basemap-dark@2x, basemap-light and basemap-light@2x with .webp.",
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "description": "site-meta.json, road-nodes.geojson, road-network.geojson, km-markers.geojson, cameras.geojson, contours.geojson, or basemap-dark, basemap-dark@2x, basemap-light and basemap-light@2x with .webp.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Map file of the active site profile (site meta, roads, KM markers, cameras, contours, base map image), open without a session",
         "tags": [
           "site"
         ]
@@ -18748,6 +19117,26 @@
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
               "type": "string"
             }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -18792,7 +19181,7 @@
             "description": "Error"
           }
         },
-        "summary": "Production per unit, fleet, day, excavator and the suspect cycles of a period",
+        "summary": "Production per unit, fleet, day, loading front and the suspect cycles of a period",
         "tags": [
           "reports"
         ]
@@ -18829,6 +19218,26 @@
             "name": "to",
             "schema": {
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
               "type": "string"
             }
           },
@@ -18924,6 +19333,26 @@
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
               "type": "string"
             }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -19005,6 +19434,26 @@
             "name": "to",
             "schema": {
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
               "type": "string"
             }
           },
@@ -19174,6 +19623,26 @@
             "name": "to",
             "schema": {
               "description": "End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt.",
               "type": "string"
             }
           }
@@ -19403,7 +19872,7 @@
             "description": "Error"
           }
         },
-        "summary": "Save the rule and target overrides and the display zone; the worker loads them without a restart",
+        "summary": "Save the rule and target overrides; the worker loads them without a restart",
         "tags": [
           "settings"
         ]
@@ -19513,7 +19982,7 @@
             "description": "Error"
           }
         },
-        "summary": "Ask the worker to seed again with another profile (data is replaced, developer only)",
+        "summary": "Locked: always 409 SITE_PROFILE_LOCKED (SITE_PROFILE_ACTIVE for the active one). A site is changed on the server, each site has its own database (developer only)",
         "tags": [
           "settings"
         ]
@@ -20895,6 +21364,146 @@
         ]
       }
     },
+    "/api/site/road-nodes": {
+      "post": {
+        "description": "JSON body: lon and lat (inside the site box), color (optional way point colour token or null). The point sticks to the nearest active road within 25 m, which is split there (409 NODE_EXISTS near a node or an end of the segment, 400 NODE_OFF_ROAD off the road).",
+        "operationId": "site-road-nodes-create",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorIDOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Add a way point on a road",
+        "tags": [
+          "roads"
+        ]
+      }
+    },
+    "/api/site/road-nodes/{id}": {
+      "patch": {
+        "description": "JSON body: lon and lat together (a new place), color (way point colour token, null for the default), confirmRouteChange. The segments at the node bend with it and the routes through them are rebuilt; an active fleet route needs confirmRouteChange true (409 NODE_ROUTE_CONFIRM).",
+        "operationId": "site-road-nodes-move",
+        "parameters": [
+          {
+            "description": "Node id: ^[A-Z0-9_-]{1,20}$.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Node id: ^[A-Z0-9_-]{1,20}$.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorIDOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Move a road node or change its colour",
+        "tags": [
+          "roads"
+        ]
+      }
+    },
     "/api/site/road-points": {
       "get": {
         "operationId": "site-road-points-list",
@@ -21154,7 +21763,7 @@
     },
     "/api/site/road-signs": {
       "post": {
-        "description": "JSON body: lon (116.81 to 116.89), lat (-0.65 to -0.59), signType (speed_limit, uphill, downhill, sharp_curve, intersection, stop, equipment_area, dust, no_overtaking or text), speedLimitKmh (integer 5 to 80, required for speed_limit), label (1 to 40 characters, required for text), direction (forward, reverse or both, default both). The sign sticks to the nearest active road within 30 m; a sign of the same type within 1 m is reused.",
+        "description": "JSON body: lon and lat (inside the map of the active site, plus 0.01 degree), signType (speed_limit, uphill, downhill, sharp_curve, intersection, stop, equipment_area, dust, no_overtaking or text), speedLimitKmh (integer 5 to 80, required for speed_limit), label (1 to 40 characters, required for text), direction (forward, reverse or both, default both). The sign sticks to the nearest active road within 30 m; a sign of the same type within 1 m is reused.",
         "operationId": "road-signs-create",
         "requestBody": {
           "content": {
@@ -21664,7 +22273,7 @@
         ]
       },
       "patch": {
-        "description": "JSON body with at least one of roadName, kind, speedLimitKmh, widthM, twoWay, isActive (same rules as create). Closing a road or making it one way is refused while an active fleet uses it (409 ROAD_IN_FLEET) or when it is the only road to an important node (409 ROAD_CUTS_OFF).",
+        "description": "JSON body with at least one of roadName, kind, speedLimitKmh, widthM, twoWay, isActive (same rules as create), coordinates (2 to 2000 hinges, the ends stay at their nodes), plus confirmRouteChange. Closing a road or making it one way is refused while an active fleet uses it (409 ROAD_IN_FLEET) or when it is the only road to an important node (409 ROAD_CUTS_OFF); new hinges on an active fleet route need confirmRouteChange (409 ROAD_ROUTE_CONFIRM).",
         "operationId": "site-roads-update",
         "parameters": [
           {
@@ -22110,12 +22719,12 @@
         "operationId": "site-trail",
         "parameters": [
           {
-            "description": "Window in hours back from the site clock: 1, 8 or 24 (required).",
+            "description": "Window in hours back from the site clock: 1, 8, 24, 72 or 168 (required).",
             "explode": false,
             "in": "query",
             "name": "hours",
             "schema": {
-              "description": "Window in hours back from the site clock: 1, 8 or 24 (required).",
+              "description": "Window in hours back from the site clock: 1, 8, 24, 72 or 168 (required).",
               "type": "string"
             }
           },
@@ -22172,7 +22781,7 @@
             "description": "Error"
           }
         },
-        "summary": "Where the haulers drove in the last 1, 8 or 24 hours, as grid segments with the number of passes",
+        "summary": "Where the haulers drove in the last 1, 8, 24, 72 or 168 hours, as grid segments with the passes and units, snapped to the roads",
         "tags": [
           "site"
         ]
@@ -23971,7 +24580,7 @@
     },
     "/api/tablet/p2h": {
       "post": {
-        "description": "Send the P2H (pre-start check) once per session. Every item of the unit's form must be answered; an X item needs a reason. Passed: the unit goes Standby S06. An X item with a stop code opens a breakdown (B09) and `ok` is false. A resend (lost response, double tap) gets the stored answer and changes nothing.",
+        "description": "Send the P2H (pre-start check) once per session. Every item of the unit's form must be answered; an X item needs a reason. Passed: the unit goes Standby S06. An X item with a stop code opens a breakdown (B09) and `ok` is false. Without `hm` the HM start is the system HM (`p2h.lastHm` of the state). A resend (lost response, double tap) gets the stored answer and changes nothing.",
         "operationId": "tablet-p2h",
         "requestBody": {
           "content": {
@@ -24022,7 +24631,7 @@
                 }
               }
             },
-            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON; an X item has no reason; the answers do not match the unit's form (reload the state); or the HM start is below the unit's last HM\n- `VALIDATION`: a field is missing or invalid (the message names the field)"
+            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON; an X item has no reason; the answers do not match the unit's form (reload the state); or a typed HM start is below the unit's last HM\n- `VALIDATION`: a field is missing or invalid (the message names the field)"
           },
           "401": {
             "content": {
@@ -24564,7 +25173,7 @@
     },
     "/api/tablet/shift-end": {
       "post": {
-        "description": "Shift end: checks the HM end, closes the session with its summary, holds the unit (Standby S07 unless breakdown), revokes the token and clears the cookie. A second call (double tap, lost response) gets 401 TABLET_LOGIN_REQUIRED: the session is already closed, go to the login screen.",
+        "description": "Shift end: checks the typed HM end (without `hm`, or without a body, it is the system HM and nothing is checked), closes the session with its summary, holds the unit (Standby S07 unless breakdown), revokes the token and clears the cookie. A second call (double tap, lost response) gets 401 TABLET_LOGIN_REQUIRED: the session is already closed, go to the login screen.",
         "operationId": "tablet-shift-end",
         "requestBody": {
           "content": {
@@ -24573,8 +25182,7 @@
                 "$ref": "#/components/schemas/ShiftEndBody"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -24622,7 +25230,7 @@
                 }
               }
             },
-            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON\n- `VALIDATION`: a field is missing or invalid (the message names the field)\n- `HM_BELOW_START`: the HM end is below the HM start (or the unit's last HM)\n- `HM_LARGE_GAP`: the HM gap is much larger than the work time: ask the operator, then resend with `confirmLargeGap: true`"
+            "description": "Bad Request. `error.code`:\n\n- `BAD_REQUEST`: the body is not valid JSON\n- `VALIDATION`: a field is missing or invalid (the message names the field)\n- `HM_BELOW_START`: the typed HM end is below the HM start (or the unit's last HM)\n- `HM_LARGE_GAP`: the HM gap is much larger than the work time: ask the operator, then resend with `confirmLargeGap: true`"
           },
           "401": {
             "content": {
@@ -24731,7 +25339,7 @@
     },
     "/api/tablet/shift-summary": {
       "get": {
-        "description": "The session so far (work time, ritase, status times) for the Shift end dialog; the session stays open. `liveHm` is the unit's last HM from telemetry.",
+        "description": "The session so far (work time, ritase, status times) for the Shift end dialog; the session stays open. `liveHm` is the unit's last HM from telemetry, `hmEnd` the system HM: the first value of the HM end field.",
         "operationId": "tablet-shift-summary",
         "responses": {
           "200": {
@@ -25001,7 +25609,7 @@
     },
     "/api/tablet/state": {
       "get": {
-        "description": "Everything the tablet screen needs in one call: shift, session, unit, operator, fleet and route steps, the live unit, delay codes, quick messages, breakdown categories, messages, broadcasts, the open breakdown, open orders and their route, the assignment, the P2H form (while the P2H is not done) and the fit check state. Call it after login, after every reconnect of the stream and whenever an event says to refetch.",
+        "description": "Everything the tablet screen needs in one call: shift, session, unit, operator, fleet and route steps, the live unit, the ritase of the operator this shift (`ritase`, all units), delay codes, quick messages, breakdown categories, messages, broadcasts, the open breakdown, open orders and their route, the assignment, the P2H form (while the P2H is not done) and the fit check state. Call it after login, after every reconnect of the stream and whenever an event says to refetch.",
         "operationId": "tablet-state",
         "responses": {
           "200": {
@@ -25311,7 +25919,7 @@
     },
     "/api/tablet/stream": {
       "get": {
-        "description": "Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error (the message is always Indonesian). The stream starts with `retry: 3000`. Every event is one `data:` line holding `{\"type\": ..., \"data\": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` `{units: UnitLive[], kpi: null}` (when the live snapshot exists) and `clock` `{simTime, speed, paused, weather?}`, then:\n\n- `units`: UnitLite[] of the own unit and units within 500 m on every tick, farther units every 5th tick\n- `clock`: the site clock\n- `message`: a new message (MessageDTO; a `conversationId` starting `broadcast:` is a broadcast), or `{kind: \"read\", conversationId, ids, readAt, reader}`\n- `order`, `order_updated`: dispatcher orders of the unit (`order_updated` kind `assignment` or `fleet`: refetch the state)\n- `breakdown_updated`: the unit's breakdown changed; status `resolved` means log in again\n- `cycle`: a ritase was recorded `{unitId, rit, status}`\n- `zone`: `{unitId, geofenceId, kind: enter|exit, ts}`\n- `alert`, `alert_updated`: alerts of the unit\n- `site_changed`: `{kind: road|timezone}` (refetch roads, redraw the clock)\n\nIgnore unknown types. The server checks the session every minute and ends the stream once it is closed (Shift end, another login, timeout): the reconnect then gets 401 TABLET_LOGIN_REQUIRED. Nothing missed while disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect.",
+        "description": "Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error (the message is always Indonesian). The stream starts with `retry: 3000`. Every event is one `data:` line holding `{\"type\": ..., \"data\": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` `{units: UnitLive[], kpi: null}` (when the live snapshot exists) and `clock` `{simTime, speed, paused, weather?}`, then:\n\n- `units`: UnitLite[] of the own unit and units within 500 m on every tick, farther units every 5th tick\n- `clock`: the site clock\n- `message`: a new message (MessageDTO; a `conversationId` starting `broadcast:` is a broadcast), or `{kind: \"read\", conversationId, ids, readAt, reader}`\n- `order`, `order_updated`: dispatcher orders of the unit (`order_updated` kind `assignment` or `fleet`: refetch the state)\n- `breakdown_updated`: the unit's breakdown changed; status `resolved` means log in again\n- `cycle`: a ritase was recorded `{unitId, rit, operatorId, operatorRit, status}` (`operatorRit`: the trips of that operator this shift, or null)\n- `zone`: `{unitId, geofenceId, kind: enter|exit, ts}`\n- `alert`, `alert_updated`: alerts of the unit\n- `site_changed`: `{kind: road|basemap|overlay}` (refetch the roads, or the map)\n\nIgnore unknown types. The server checks the session every minute and ends the stream once it is closed (Shift end, another login, timeout): the reconnect then gets 401 TABLET_LOGIN_REQUIRED. Nothing missed while disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect.",
         "operationId": "tablet-stream",
         "responses": {
           "200": {
@@ -25478,6 +26086,73 @@
         "summary": "Units that carry a tablet (unit picker)",
         "tags": [
           "tablet"
+        ]
+      }
+    },
+    "/api/ui/context": {
+      "get": {
+        "operationId": "ui-context",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "fms_session",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UIContextOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Site profile, zones, shift schedule and the session of the request, for server-rendered screens (no session needed)",
+        "tags": [
+          "site"
         ]
       }
     },
@@ -25717,12 +26392,52 @@
             }
           },
           {
-            "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+            "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
             "explode": false,
             "in": "query",
             "name": "period",
             "schema": {
-              "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+              "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
               "type": "string"
             }
           }
@@ -25790,22 +26505,52 @@
             }
           },
           {
-            "description": "Calendar days of the site, 1 to 30. Default 7.",
+            "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
             "explode": false,
             "in": "query",
-            "name": "days",
+            "name": "period",
             "schema": {
-              "description": "Calendar days of the site, 1 to 30. Default 7.",
+              "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
               "type": "string"
             }
           },
           {
-            "description": "Days back from today, 0 to 30 (yesterday is 1). Default 0.",
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
             "explode": false,
             "in": "query",
-            "name": "offset",
+            "name": "from",
             "schema": {
-              "description": "Days back from today, 0 to 30 (yesterday is 1). Default 0.",
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
               "type": "string"
             }
           }
@@ -25852,7 +26597,7 @@
             "description": "Error"
           }
         },
-        "summary": "History over calendar days: status bars, totals, events, breakdowns and operators",
+        "summary": "History of a period: status bars per calendar day, totals, events, breakdowns and operators",
         "tags": [
           "units"
         ]
@@ -25873,12 +26618,52 @@
             }
           },
           {
-            "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+            "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
             "explode": false,
             "in": "query",
             "name": "period",
             "schema": {
-              "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+              "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
               "type": "string"
             }
           }
@@ -25946,12 +26731,52 @@
             }
           },
           {
-            "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+            "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
             "explode": false,
             "in": "query",
             "name": "period",
             "schema": {
-              "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+              "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
               "type": "string"
             }
           }
@@ -26019,12 +26844,52 @@
             }
           },
           {
-            "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+            "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
             "explode": false,
             "in": "query",
             "name": "period",
             "schema": {
-              "description": "One of shift, today, yesterday, 7d, 30d. Default shift.",
+              "description": "One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Start date YYYY-MM-DD (production day), used by period=custom.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now.",
               "type": "string"
             }
           }
@@ -26092,12 +26957,42 @@
             }
           },
           {
-            "description": "Hours back from the site clock, 0.25 to 24. Default 1.",
+            "description": "One of shift, today, custom. Default today. Not used with hours.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "description": "One of shift, today, custom. Default today. Not used with hours.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of period=custom, ISO datetime with offset.",
+            "explode": false,
+            "in": "query",
+            "name": "fromAt",
+            "schema": {
+              "description": "Start of period=custom, ISO datetime with offset.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of period=custom, ISO datetime with offset, after fromAt and at most 24 hours later; cut to now.",
+            "explode": false,
+            "in": "query",
+            "name": "toAt",
+            "schema": {
+              "description": "End of period=custom, ISO datetime with offset, after fromAt and at most 24 hours later; cut to now.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hours back from the site clock, 0.25 to 24, instead of the period (older clients).",
             "explode": false,
             "in": "query",
             "name": "hours",
             "schema": {
-              "description": "Hours back from the site clock, 0.25 to 24. Default 1.",
+              "description": "Hours back from the site clock, 0.25 to 24, instead of the period (older clients).",
               "type": "string"
             }
           }
@@ -26144,7 +27039,7 @@
             "description": "Error"
           }
         },
-        "summary": "GPS track, markers and activity band of the last hours, for the playback",
+        "summary": "GPS track, markers and activity band of a period of at most 24 hours, for the playback",
         "tags": [
           "units"
         ]

@@ -12,7 +12,7 @@ import (
 )
 
 // dataFS holds the master files copied from the old repo by tools/sitedata/sync.sh: the bka (data/master) files flat in
-// data/, the wbn (data/profiles/wbn) ones in data/wbn/.
+// data/, the wbn and mbma (data/profiles/<id>) ones in data/wbn/ and data/mbma/.
 //
 //go:embed data
 var dataFS embed.FS
@@ -42,7 +42,7 @@ type BuiltInSets struct {
 	Quick    Set // codes of every kind of quick-messages.json
 }
 
-// BuiltIn reads the sets of the profile (bka, wbn). A file the profile does not have is read from the bka copy, like
+// BuiltIn reads the sets of the profile (bka, wbn, mbma). A file the profile does not have is read from the bka copy, like
 // profilePath (S:config.ts:67); an unknown profile is siteconfig.ErrUnknownProfile.
 func BuiltIn(profile string) (BuiltInSets, error) {
 	// the unit ids are the keys of the initial status map of units.json (siteconfig reads that file); it also checks the profile

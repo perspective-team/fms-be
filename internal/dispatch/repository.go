@@ -242,7 +242,7 @@ func routeOf(ctx context.Context, db DBTX, id string) (*dbgen.DispatchApiRouteRo
 	return &r, nil
 }
 
-// fleetLoaders is every fleet id with its loader unit, in id order (the part of the old fleets() the tablet uses).
+// fleetLoaders is every fleet id with its name, in id order (the part of the old fleets() the tablet uses).
 func fleetLoaders(ctx context.Context, db DBTX) ([]dbgen.DispatchApiFleetLoadersRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
@@ -281,7 +281,7 @@ func openAssignmentOf(ctx context.Context, db DBTX, unitID string) (openAssignme
 func loaderFleetOf(ctx context.Context, db DBTX, unitID string) (loaderFleetRow, bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	r, err := dbgen.New(db).DispatchApiLoaderFleet(ctx, unitID)
+	r, err := dbgen.New(db).DispatchApiLoaderFleet(ctx, &unitID)
 	return found(r, err, "fleet of loader "+unitID)
 }
 

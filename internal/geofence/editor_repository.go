@@ -14,6 +14,8 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/perspective-team/fms-be/internal/dbgen"
+	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/urgent"
 )
 
 // nodeSnapMaxM is NODE_SNAP_MAX_M: how far a stop point may lie from the edge of its area (m).
@@ -108,10 +110,100 @@ func fitDestination(ctx context.Context, tx pgx.Tx, geometry []byte, parentID st
 	return r, wrap("fit destination", err)
 }
 
-func reclipDestination(ctx context.Context, tx pgx.Tx, parentID string) error {
+// moveDestination moves the destination box with its work area (fromLon/fromLat: the centroid before the update) and
+// cuts it by the new shape. It returns the name of another active work area the moved box covers, "" when safe.
+func moveDestination(ctx context.Context, tx pgx.Tx, parentID string, fromLon, fromLat float64) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	return wrap("reclip destination", q(tx).GeofenceEditorReclipDestination(ctx, parentID))
+	hit, err := q(tx).GeofenceEditorMoveDestination(ctx, dbgen.GeofenceEditorMoveDestinationParams{
+		ParentID: parentID, FromLon: fromLon, FromLat: fromLat,
+	})
+	return hit, wrap("move destination", err)
+}
+
+// Answers of reactivateDestination.
+const (
+	reactivated  = "reactivated"
+	reactOverlap = "overlap"
+	reactNone    = "none"
+)
+
+// reactivateDestination: request material switched off, the old box is active again (reactivated), stays off because
+// it covers another active work area (overlap), or the area never had one (none).
+func reactivateDestination(ctx context.Context, tx pgx.Tx, parentID string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	r, err := q(tx).GeofenceEditorReactivateDestination(ctx, parentID)
+	switch {
+	case err != nil:
+		return "", wrap("reactivate destination", err)
+	case !r.Found:
+		return reactNone, nil
+	case r.Done:
+		return reactivated, nil
+	}
+	return reactOverlap, nil
+}
+
+// roadThrough is roadThroughArea's answer: the segment through the area and where on it its centroid is nearest.
+type roadThrough = dbgen.GeofenceEditorRoadThroughAreaRow
+
+// roadThroughArea is the active segment through the area nearest its centroid; nil when none crosses it.
+func roadThroughArea(ctx context.Context, tx pgx.Tx, id string) (*roadThrough, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	r, err := q(tx).GeofenceEditorRoadThroughArea(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, wrap("road through area", err)
+	}
+	return &r, nil
+}
+
+// centroidOf is the centroid of the area after the change (same transaction); ok false when the row is gone.
+func centroidOf(ctx context.Context, tx pgx.Tx, id string) (lon, lat float64, ok bool, err error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	r, err := q(tx).GeofenceEditorCentroidOf(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, 0, false, nil
+	}
+	if err != nil {
+		return 0, 0, false, wrap("centroid", err)
+	}
+	return r.Lon, r.Lat, true, nil
+}
+
+// movableStopNode is the place of the stop point when it may move with its work area (see the query); ok false when
+// it may not.
+func movableStopNode(ctx context.Context, tx pgx.Tx, nodeID, geofenceID string) (lon, lat float64, ok bool, err error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	r, err := q(tx).GeofenceEditorMovableStopNode(ctx, dbgen.GeofenceEditorMovableStopNodeParams{
+		NodeID: nodeID, GeofenceID: geofenceID, MaxM: nodeSnapMaxM,
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, 0, false, nil
+	}
+	if err != nil {
+		return 0, 0, false, wrap("movable stop node", err)
+	}
+	return r.Lon, r.Lat, true, nil
+}
+
+// activeFleetIDsAtFront are the active fleets locked to this front (Setting fleet).
+func activeFleetIDsAtFront(ctx context.Context, tx pgx.Tx, id string) ([]string, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	ids, err := q(tx).GeofenceEditorActiveFleetIDsAtFront(ctx, id)
+	return ids, wrap("fleets at front", err)
+}
+
+// urgentProgress is urgentProgress for the list (one query for every request material).
+func urgentProgress(ctx context.Context, db dbgen.DBTX, ids []string) (map[string]mining.UrgentProgress, error) {
+	return urgent.Progress(ctx, db, ids)
 }
 
 func deactivateDestination(ctx context.Context, tx pgx.Tx, parentID string) error {

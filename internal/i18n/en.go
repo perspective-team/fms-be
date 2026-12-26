@@ -17,7 +17,5 @@ var en = map[string]string{
 	"Input tidak valid: diharapkan record, diterima undefined":  "Invalid input: expected record, received undefined",
 	"Input tidak valid: diharapkan object, diterima undefined":  "Invalid input: expected object, received undefined",
 	"Input tidak valid: diharapkan boolean, diterima undefined": "Invalid input: expected boolean, received undefined",
-	"Isi horse meter awal dulu":                                 "Invalid input: expected number, received undefined",
-	"Isi horse meter akhir dulu":                                "Invalid input: expected number, received undefined",
 	"Kunci tidak valid di record":                               "Invalid key in record",
 }

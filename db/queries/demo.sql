@@ -61,7 +61,7 @@ ON CONFLICT (id) DO UPDATE SET
 -- name: DemoUpsertFleet :exec
 INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, dump_geofence_id, haul_route_id,
                    return_route_id, is_active, calibration, updated_at, updated_by)
-VALUES (sqlc.arg(id), sqlc.arg(name), sqlc.arg(loader_unit_id), sqlc.arg(material_code), sqlc.arg(load_geofence_id),
+VALUES (sqlc.arg(id), sqlc.arg(name), NULL, sqlc.arg(material_code), sqlc.arg(load_geofence_id),
         sqlc.arg(dump_geofence_id), sqlc.arg(haul_route_id), sqlc.arg(return_route_id), sqlc.arg(is_active),
         sqlc.arg(calibration), sqlc.arg(at), sqlc.narg(actor))
 ON CONFLICT (id) DO UPDATE SET
@@ -72,7 +72,7 @@ ON CONFLICT (id) DO UPDATE SET
   updated_at = EXCLUDED.updated_at, updated_by = EXCLUDED.updated_by;
 
 -- name: DemoRestoreLoadArea :exec
-UPDATE geofence SET material_code = sqlc.narg(material_code), loader_unit_id = sqlc.narg(loader_unit_id),
+UPDATE geofence SET material_code = sqlc.narg(material_code), loader_unit_id = NULL,
   updated_at = sqlc.arg(at)
 WHERE id = sqlc.arg(id);
 

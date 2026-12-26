@@ -62,7 +62,7 @@ func testCycleOnce(t *testing.T, e *env) {
 	end := tLate + 600_000
 	out := interpretation(end, geo.XY{})
 	out.Cycle = &cycleRecord{
-		Status: cycleValid, LoaderUnitID: ptr("EX-01"), LoadGeofenceID: ptr("GF-LZ-01"), DumpGeofenceID: ptr("GF-DZ-T1"),
+		Status: cycleValid, LoadGeofenceID: ptr("GF-LZ-01"), DumpGeofenceID: ptr("GF-DZ-T1"),
 		MaterialCode: ptr("OB"), LoadEndAt: end - 300_000, DumpEndAt: end, MeasuredPayload: ptr(91.256),
 	}
 	run := func(saved *State) (*Processor, []string) {
@@ -83,18 +83,30 @@ func testCycleOnce(t *testing.T, e *env) {
 	}
 	var id int64
 	var payload float64
-	err := e.pool.QueryRow(t.Context(), `SELECT id, payload FROM cycle WHERE unit_id = 'DT-106' AND dump_end_at = $1`,
-		time.UnixMilli(end)).Scan(&id, &payload)
+	var op string
+	err := e.pool.QueryRow(t.Context(), `SELECT id, payload, operator_id FROM cycle WHERE unit_id = 'DT-106' AND dump_end_at = $1`,
+		time.UnixMilli(end)).Scan(&id, &payload, &op)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := fmt.Sprintf(`{"type":"cycle","data":{"id":%d,"unitId":"DT-106","fleetId":"F1","material":"OB",`+
-		`"payload":91.256,"status":"valid","ts":"%s","rit":1}}`, id, isoMs(end))
+		`"payload":91.256,"status":"valid","ts":"%s","rit":1,"operatorId":%q,"operatorRit":1}}`, id, isoMs(end), op)
 	if evA[0] != want || payload != 91.26 {
 		t.Errorf("event %s\nwant  %s\npayload %v", evA[0], want, payload)
 	}
 	if b.units["DT-106"].LastCycleID == nil || *b.units["DT-106"].LastCycleID != id {
 		t.Errorf("restored lastCycleId = %v", b.units["DT-106"].LastCycleID)
+	}
+	// a suspect cycle counts for nobody: rit stays, operatorRit is null
+	suspect := *out.Cycle
+	suspect.Status, suspect.DumpEndAt = "suspect", end+60_000
+	out.Cycle = &suspect
+	a.it = &stubInterp{out: out}
+	a.HandleTelemetry(tlm("DT-106", end+60_000, nil))
+	flush(t, a)
+	tail := fmt.Sprintf(`"status":"suspect","ts":"%s","rit":1,"operatorId":%q,"operatorRit":null}}`, isoMs(end), op) // ts of the stub interpretation
+	if evs := events(e.rec.take(), "cycle"); len(evs) != 1 || !strings.HasSuffix(evs[0], tail) {
+		t.Errorf("suspect cycle events %v, want one ending in %s", evs, tail)
 	}
 }
 

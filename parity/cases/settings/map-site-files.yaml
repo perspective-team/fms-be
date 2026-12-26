@@ -1,0 +1,14 @@
+# The map files of the active profile, open without a session (bytes, Content-Type and Cache-Control are compared).
+name: map-site-files
+role: none
+steps:
+  - { method: GET, path: /api/map/site/site-meta.json, expect_status: 200 }
+  - { method: GET, path: /api/map/site/road-nodes.geojson, expect_status: 200 }
+  - { method: GET, path: /api/map/site/road-network.geojson, expect_status: 200 }
+  - { method: GET, path: /api/map/site/km-markers.geojson, expect_status: 200 }
+  - { method: GET, path: /api/map/site/cameras.geojson, expect_status: 200 }
+  - { method: GET, path: /api/map/site/contours.geojson, expect_status: 200 }
+  - { method: GET, path: /api/map/site/basemap-dark.webp, expect_status: 200 }
+  - { method: GET, path: "/api/map/site/basemap-dark@2x.webp", expect_status: 200 }
+  - { method: GET, path: /api/map/site/basemap-light.webp, expect_status: 200 }
+  - { method: GET, path: "/api/map/site/basemap-light@2x.webp", expect_status: 200 }

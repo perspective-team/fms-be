@@ -15,6 +15,7 @@ import (
 
 	"github.com/xuri/excelize/v2"
 
+	"github.com/perspective-team/fms-be/internal/brand"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/sitestate"
@@ -46,7 +47,7 @@ type Column struct {
 }
 
 // Sheet is one worksheet. Row values are string, float64, int64, bool, time.Time or nil; any other type is an error.
-// A time is written as the wall clock of the display zone (WallClock).
+// A time is written as the wall clock of the site zone (WallClock).
 type Sheet struct {
 	Name, Note string
 	Columns    []Column
@@ -68,7 +69,6 @@ const (
 	minWidth        = 10
 	maxWidth        = 40
 	widthPad        = 2
-	creator         = "Perspective FMS"
 	unixEpochSerial = 25569 // the Excel date serial of 1970-01-01
 	msPerDay        = 86_400_000
 	colorMuted      = "4D544D"
@@ -92,7 +92,7 @@ const (
 )
 
 // WallClock is the old wallClock: ExcelJS stores a Date as a UTC clock, so the instant is shifted to the wall clock of
-// tz (the display zone), which makes the cell show the same time as the screen. Seconds are kept, milliseconds dropped.
+// tz (the site zone), which makes the cell show the same time as the screen. Seconds are kept, milliseconds dropped.
 func WallClock(t time.Time, tz *time.Location) time.Time {
 	l := t.In(tz)
 	return time.Date(l.Year(), l.Month(), l.Day(), l.Hour(), l.Minute(), l.Second(), 0, time.UTC)
@@ -168,6 +168,15 @@ func font(bold, italic bool, size float64, color string) *excelize.Font {
 	return &excelize.Font{Bold: bold, Italic: italic, Size: size, Color: color, Family: baseFont}
 }
 
+// setCreator writes the product name of the active brand as the author of the workbook.
+func setCreator(ctx context.Context, f *excelize.File) error {
+	b, err := brand.Active(ctx)
+	if err != nil {
+		return err
+	}
+	return f.SetDocProps(&excelize.DocProperties{Creator: b.Name, LastModifiedBy: b.Name})
+}
+
 // Build writes the workbook of the sheets: row 1 the title "<title>: <sheet>", row 2 "<site>, periode <period>", row 3
 // the note, row 4 the header, data from row 5. In English, text values go through the data dictionary (translateData).
 func Build(ctx context.Context, title, periodLabel, siteName string, sheets []Sheet) ([]byte, error) {
@@ -176,7 +185,7 @@ func Build(ctx context.Context, title, periodLabel, siteName string, sheets []Sh
 	}
 	f := excelize.NewFile()
 	defer func() { _ = f.Close() }()
-	if err := f.SetDocProps(&excelize.DocProperties{Creator: creator, LastModifiedBy: creator}); err != nil {
+	if err := setCreator(ctx, f); err != nil {
 		return nil, err
 	}
 	b := &builder{
@@ -337,7 +346,7 @@ func (b *builder) setFloat(sheet, cell string, x float64) error {
 	return b.f.SetCellFloat(sheet, cell, x, prec, 64) //nolint:mnd // 64 bit float
 }
 
-// value writes one data value, then its style. A time is the ExcelJS date serial of its wall clock in the display zone
+// value writes one data value, then its style. A time is the ExcelJS date serial of its wall clock in the site zone
 // (days since 1900 as ExcelJS computes them: 25569 + ms / 86 400 000); its style, the column format or FmtDT, is set by
 // sheet. In English a string goes through the data dictionary.
 func (b *builder) value(ctx context.Context, sheet, cell string, v any, style int) error {

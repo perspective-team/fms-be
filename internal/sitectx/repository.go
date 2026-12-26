@@ -171,7 +171,7 @@ func (c *Ctx) ReloadRoads(ctx context.Context, db dbgen.DBTX) error {
 }
 
 // siteProfiles are the profile ids of S:site-profile.ts (SITE_PROFILES).
-var siteProfiles = []string{"bka", "wbn"}
+var siteProfiles = []string{"bka", "wbn", "mbma"}
 
 // ActiveProfile is the site profile to run: `env` (SITE_PROFILE, trimmed) when it is set, else the id stored in
 // site_setting `site_profile`, else bka. A set but unknown env is an error (the seed must not silently pick another
@@ -283,7 +283,7 @@ func LoadFleets(ctx context.Context, db dbgen.DBTX) ([]FleetInfo, error) {
 	for i, r := range rows {
 		f := FleetInfo{
 			ID: r.ID, Name: r.Name, LoaderUnitID: r.LoaderUnitID, MaterialCode: r.MaterialCode, IsActive: r.IsActive,
-			LoadGeofenceID: r.LoadGeofenceID, DumpGeofenceID: r.DumpGeofenceID,
+			LoadGeofenceID: &r.LoadGeofenceID, DumpGeofenceID: r.DumpGeofenceID,
 		}
 		if err := decodeLoose(r.Calibration, &f.Calibration); err != nil {
 			return nil, fmt.Errorf("sitectx: calibration of fleet %s: %w", r.ID, err)

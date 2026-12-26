@@ -1,6 +1,8 @@
 package xlsx
 
 import (
+	"context"
+
 	"github.com/xuri/excelize/v2"
 )
 
@@ -16,10 +18,10 @@ type PlainSheet struct {
 }
 
 // Plain writes the sheets in order. An empty row (no values) stays empty, like ExcelJS addRow([]).
-func Plain(sheets []PlainSheet) ([]byte, error) {
+func Plain(ctx context.Context, sheets []PlainSheet) ([]byte, error) {
 	f := excelize.NewFile()
 	defer func() { _ = f.Close() }()
-	if err := f.SetDocProps(&excelize.DocProperties{Creator: creator, LastModifiedBy: creator}); err != nil {
+	if err := setCreator(ctx, f); err != nil {
 		return nil, err
 	}
 	bold, err := f.NewStyle(&excelize.Style{Font: &excelize.Font{Bold: true}})

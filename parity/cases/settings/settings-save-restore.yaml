@@ -1,6 +1,6 @@
 name: settings-save-restore
-# save a rule, a target and another display zone, read them back, then put the old values back (nothing overridden, the
-# site zone). Both saves publish rules_changed and site_changed; the zone moves twice, so timezone events too.
+# save a rule and a target (display is what an older page still sends: accepted, not stored), read them back, then put the
+# old values back (nothing overridden). Both saves publish rules_changed and site_changed, no timezone event.
 role: admin
 steps:
   - method: PUT
@@ -12,6 +12,6 @@ steps:
     expect_status: 200
   - method: PUT
     path: /api/settings
-    body: { rules: {}, targets: { COAL: 2000 }, display: { timezone: Asia/Makassar } }
+    body: { rules: {}, targets: { COAL: 2000 } }
     expect_status: 200
 tables: [site_setting, shift_target, audit_log]

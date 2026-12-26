@@ -3,7 +3,6 @@ package unit
 import (
 	"context"
 	"errors"
-	"math"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -123,12 +122,9 @@ func timeOf(t *time.Time) *jsjson.Time {
 	return ptr(jsjson.Time(*t))
 }
 
-// Track is the body of trackController: the GPS points, markers and activity spans of the last `hours` hours before now,
-// for the playback. An unknown unit has no points (no 404, like the old controller).
-func (s *Service) Track(ctx context.Context, id string, hours float64, now time.Time) (UnitTrackDTO, error) {
-	to := now
-	// new Date(to.getTime() - hours * 3_600_000): a fractional millisecond is cut off
-	from := time.UnixMilli(int64(math.Trunc(float64(to.UnixMilli()) - float64(hours*msPerHour)))).UTC()
+// Track is the body of trackController: the GPS points, markers and activity spans of the window [from, to), for the
+// playback. An unknown unit has no points (no 404, like the old controller).
+func (s *Service) Track(ctx context.Context, id string, from, to time.Time) (UnitTrackDTO, error) {
 	points, err := s.repo.Track(ctx, id, from, to)
 	if err != nil {
 		return UnitTrackDTO{}, err

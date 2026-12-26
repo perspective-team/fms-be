@@ -172,7 +172,8 @@ type trailRow struct {
 
 func trailRows(t *testing.T, pool *pgxpool.Pool, hour time.Time) []trailRow {
 	t.Helper()
-	rs, err := pool.Query(t.Context(), `SELECT fleet_id, x1, y1, x2, y2, n FROM trail_hourly WHERE hour_start = $1 ORDER BY x1, y1, x2, y2`, hour)
+	// one hauler in the test, so one row per segment
+	rs, err := pool.Query(t.Context(), `SELECT fleet_id, x1, y1, x2, y2, n FROM trail_hourly WHERE hour_start = $1 AND unit_id = $2 ORDER BY x1, y1, x2, y2`, hour, haulerUnit)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -214,8 +215,8 @@ func addTelemetry(t *testing.T, pool *pgxpool.Pool, hour time.Time) {
 		{haulerUnit, 20 * time.Second, 117.0010},  // B again: same cell, no edge
 		{haulerUnit, 40 * time.Second, 117.0000},  // A: edge B-A, the same segment as A-B
 		{haulerUnit, 100 * time.Second, 117.0020}, // C after 60 s: gap, no edge
-		{"EX-01", 0, 117.0000},                    // not a hauler: ignored
-		{"EX-01", 10 * time.Second, 117.0010},
+		{"DZ-01", 0, 117.0000},                    // not a hauler: ignored (the fixture has no excavator since old 9834d03)
+		{"DZ-01", 10 * time.Second, 117.0010},
 	}
 	for _, p := range points {
 		mustExec(t, pool, `INSERT INTO telemetry (unit_id, ts, geom, speed_kmh) VALUES ($1, $2, ST_SetSRID(ST_MakePoint($3, $4), 4326), 10)`,
@@ -257,9 +258,9 @@ func TestRefreshTrailHourlyIdempotent(t *testing.T) {
 			t.Fatalf("run %d: rows = %+v, want %+v", run, got, want)
 		}
 	}
-	// hours older than the 26 kept are deleted
+	// hours older than the 170 kept are deleted
 	old := now.Add(-trailGrace).Truncate(time.Hour).Add(-trailKeep - time.Hour)
-	mustExec(t, pool, `INSERT INTO trail_hourly (hour_start, fleet_id, x1, y1, x2, y2, n) VALUES ($1, NULL, 1, 1, 2, 2, 1)`, old)
+	mustExec(t, pool, `INSERT INTO trail_hourly (hour_start, unit_id, fleet_id, x1, y1, x2, y2, n) VALUES ($1, $2, NULL, 1, 1, 2, 2, 1)`, old, haulerUnit)
 	if _, err := RefreshTrailHourly(t.Context(), pool, now); err != nil {
 		t.Fatal(err)
 	}

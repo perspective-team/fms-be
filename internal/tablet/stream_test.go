@@ -236,8 +236,8 @@ func TestTabletStreamClientLeavesUnsubscribes(t *testing.T) {
 	f.unsubscribed(t)
 }
 
-func TestTabletStreamSiteChangedRoadAndTimezone(t *testing.T) {
-	// route.test.ts "kind road diteruskan, kind geofence tidak" and "kind timezone diteruskan"
+func TestTabletStreamSiteChangedRoad(t *testing.T) {
+	// route.test.ts "kind road diteruskan, kind geofence tidak"; timezone is gone since 6842886c
 	f := newStream(t, time.Hour)
 	c := f.connect(t)
 	c.next(t) // retry
@@ -253,7 +253,7 @@ func TestTabletStreamSiteChangedRoadAndTimezone(t *testing.T) {
 		f.publish(t, realtime.ChannelUIEvents, ev)
 	}
 	got := strings.Join(f.collect(t, c), "\n")
-	want := `{"type":"site_changed","data":{"kind":"road"}}` + "\n" + `{"type":"site_changed","data":{"kind":"timezone"}}`
+	want := `{"type":"site_changed","data":{"kind":"road"}}`
 	if got != want {
 		t.Fatalf("got\n%s\nwant\n%s", got, want)
 	}

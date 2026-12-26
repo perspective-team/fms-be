@@ -86,24 +86,6 @@ func (r repository) trailHoursDone(ctx context.Context, first, last time.Time) (
 	return out, nil
 }
 
-// insertTrailHour sums the segments of one closed hour. A segment needs both points within 30 s, so the window
-// starts 30 s before the hour (the first point of the hour's first segment).
-func (r repository) insertTrailHour(ctx context.Context, hour time.Time) error {
-	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
-	defer cancel()
-	err := dbgen.New(r.pool).InsertTrailHour(ctx, dbgen.InsertTrailHourParams{
-		HourStart:     hour,
-		Grid:          trailGrid,
-		HaulerClasses: haulerClasses,
-		WindowFrom:    hour.Add(-trailGap),
-		WindowTo:      hour.Add(time.Hour),
-	})
-	if err != nil {
-		return fmt.Errorf("rollup: trail hour %s: %w", hour.Format(time.RFC3339), err)
-	}
-	return nil
-}
-
 func (r repository) deleteTrailBefore(ctx context.Context, first time.Time) error {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()

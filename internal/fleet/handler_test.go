@@ -124,16 +124,16 @@ func TestFleetsHTTPReads(t *testing.T) {
 	w := newWeb(t)
 	code, h, list := w.do(t, req{method: http.MethodGet, path: "/api/fleets", token: w.disp})
 	ensure(t, code == 200 && h.Get("Cache-Control") == "" &&
-		strings.HasPrefix(list, `{"data":[{"id":"F1","name":"Fleet EX-01","loaderUnitId":"EX-01","materialCode":"OB","materialName":"`) &&
+		strings.HasPrefix(list, `{"data":[{"id":"F1","name":"Fleet EX-01","loaderUnitId":null,"materialCode":"OB","materialName":"`) &&
 		strings.Contains(list, `"haulRouteId":"R-F1-HAUL","returnRouteId":"R-F1-RETURN"}`), "list %d %q %s", code, h.Get("Cache-Control"), list)
 	code, h, setting := w.do(t, req{method: http.MethodGet, path: "/api/fleets/setting", token: w.disp})
 	ensure(t, code == 200 && h.Get("Cache-Control") == "no-store" && strings.HasPrefix(setting, `{"data":{"fleets":[{"id":"F1",`) &&
 		strings.HasSuffix(setting, `]}}`), "setting %d %q %.300s", code, h.Get("Cache-Control"), setting)
-	ensure(t, containsAll(setting, `],"loaders":[{"unitId":"EX-01","modelId":`, `],"dumps":[{"id":`, `],"trucks":[{"unitId":"DT-`), "setting parts %.300s", setting)
+	ensure(t, containsAll(setting, `],"fronts":[{"id":"GF-`, `],"dumps":[{"id":`, `],"trucks":[{"unitId":"DT-`), "setting parts %.300s", setting)
 	code, pv := w.as(t, http.MethodPost, "/api/fleets/preview",
-		`{"loaderUnitId":"EX-05","materialCode":"COAL","dumpGeofenceId":"GF-DZ-ROM","truckIds":["DT-305","DT-306"],"extra":1}`)
+		`{"loadGeofenceId":"GF-LZ-05","materialCode":"COAL","dumpGeofenceId":"GF-DZ-ROM","truckIds":["DT-305","DT-306"],"extra":1}`)
 	ensure(t, code == 200 && strings.HasPrefix(pv, `{"data":{"routeChanged":true,"haul":{"edges":[{"edge":"`), "preview %d %.400s", code, pv)
-	ensure(t, containsAll(pv, `"geometry":{"type":"LineString","coordinates":[[`, `"base":{"passes":8,"loadMin":`, `"truckModel":"FMX440-8x4","mixedModels":false}}`), "preview parts %.400s", pv)
+	ensure(t, containsAll(pv, `"geometry":{"type":"LineString","coordinates":[[`, `"base":{"passes":0,"loadMin":`, `"truckModel":"FMX440-8x4","mixedModels":false}}`), "preview parts %.400s", pv)
 	ensure(t, w.env.count(t, `SELECT count(*)::int FROM fleet`) == 5, "a preview wrote a fleet")
 }
 
@@ -160,7 +160,7 @@ type saved struct {
 func TestFleetsHTTPWrites(t *testing.T) {
 	w := newWeb(t)
 	code, body := w.as(t, http.MethodPost, "/api/fleets",
-		`{"name":"  Fleet Uji ","loaderUnitId":"EX-05","materialCode":"COAL","dumpGeofenceId":"GF-DZ-ROM","truckIds":["DT-305","DT-306"]}`)
+		`{"name":"  Fleet Uji ","loadGeofenceId":"GF-LZ-05","materialCode":"COAL","dumpGeofenceId":"GF-DZ-ROM","truckIds":["DT-305","DT-306"]}`)
 	var s saved
 	if err := json.Unmarshal([]byte(body), &s); err != nil || code != http.StatusCreated || s.Data.ID != "F6" || len(s.Data.Orders) != 2 ||
 		s.Data.Orders[0].UnitID != "DT-305" || len(s.Data.Skipped) != 0 || !strings.Contains(body, `"skipped":[]`) {
@@ -179,8 +179,8 @@ func TestFleetsHTTPWrites(t *testing.T) {
 	}
 	if w.env.text(t, `SELECT title FROM conversation WHERE id = 'broadcast:F6'`) != "Fleet Uji 2" ||
 		w.env.text(t, `SELECT data::text FROM audit_log WHERE action = 'fleet_update' AND entity_id = 'F6'`) !=
-			`{"name": "Fleet Uji 2", "isActive": true, "truckIds": ["DT-305", "DT-306"], "routeChanged": false, "confirmRouteChange": false}` {
-		t.Error("conversation title or update audit")
+			`{"name": "Fleet Uji 2", "isActive": true, "truckIds": ["DT-305", "DT-306"], "loadChanged": false, "routeChanged": false, "confirmRouteChange": false}` {
+		t.Errorf("conversation title or update audit: %s", w.env.text(t, `SELECT data::text FROM audit_log WHERE action = 'fleet_update' AND entity_id = 'F6'`))
 	}
 	// an active fleet cannot be deleted; switch it off with its trucks gone first
 	code, body = w.as(t, http.MethodDelete, "/api/fleets/F6", "")
@@ -222,7 +222,7 @@ func TestFleetsHTTPErrors(t *testing.T) {
 			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (name): Isi nama fleet minimal 3 huruf.."}}`,
 		}, // the message ends with a period and the old template adds one
 		{
-			req{method: http.MethodPost, path: "/api/fleets", body: `{"name":"abc","loaderUnitId":"EX-05","materialCode":"COAL","dumpGeofenceId":"x"}`, lang: "en"},
+			req{method: http.MethodPost, path: "/api/fleets", body: `{"name":"abc","loadGeofenceId":"GF-LZ-05","materialCode":"COAL","dumpGeofenceId":"x"}`, lang: "en"},
 			400,
 			`{"error":{"code":"VALIDATION","message":"The submitted data is not valid (dumpGeofenceId): Invalid geofence ID."}}`,
 		},
@@ -240,12 +240,12 @@ func TestFleetsHTTPErrors(t *testing.T) {
 		{req{method: http.MethodDelete, path: "/api/fleets/F9"}, 404, fleetGone},
 		{req{
 			method: http.MethodPost, path: "/api/fleets/preview",
-			body: `{"loaderUnitId":"EX-05","materialCode":"COAL","dumpGeofenceId":"GF-DZ-ROM","fleetId":"F9"}`,
+			body: `{"loadGeofenceId":"GF-LZ-05","materialCode":"COAL","dumpGeofenceId":"GF-DZ-ROM","fleetId":"F9"}`,
 		}, 404, fleetGone},
 		{
 			req{
 				method: http.MethodPost, path: "/api/fleets/preview",
-				body: `{"loaderUnitId":"EX-05","materialCode":"COAL","dumpGeofenceId":"GF-DZ-ROM","fleetId":"x"}`,
+				body: `{"loadGeofenceId":"GF-LZ-05","materialCode":"COAL","dumpGeofenceId":"GF-DZ-ROM","fleetId":"x"}`,
 			},
 			400,
 			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (fleetId): Fleet tidak valid."}}`,
@@ -258,12 +258,12 @@ func TestFleetsHTTPErrors(t *testing.T) {
 }
 
 // Types the handlers send. Passes and payloads are plain Object[float64] (positive finite numbers from jsonb, the
-// alias the api already has), which CheckType does not accept, so FleetLoaderDTO, FleetTruckDTO and FleetSettingDTO are
+// alias the api already has), which CheckType does not accept, so FleetTruckDTO and FleetSettingDTO are
 // checked through their other fields.
 func TestFleetTypesCheckType(t *testing.T) {
 	for _, v := range []any{
 		FleetCardDTO{},
-		FleetLoadAreaDTO{},
+		FleetFrontDTO{},
 		FleetUsedByDTO{},
 		FleetDumpDTO{},
 		FleetMaterialDTO{},

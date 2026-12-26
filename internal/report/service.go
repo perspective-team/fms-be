@@ -233,7 +233,7 @@ func fleetCycleDTOs(rows []FleetCycleRow) []ReportFleetCycleDTO {
 	out := make([]ReportFleetCycleDTO, len(rows))
 	for i, r := range rows {
 		out[i] = ReportFleetCycleDTO{
-			FleetID: r.FleetID, LoaderUnitID: r.LoaderUnitID, MaterialCode: r.MaterialCode, Ritase: r.Ritase, Volume: num(r.Volume),
+			FleetID: r.FleetID, FleetName: r.FleetName, MaterialCode: r.MaterialCode, Ritase: r.Ritase, Volume: num(r.Volume),
 			QueueLoadS: numPtr(r.QueueLoadS), LoadS: numPtr(r.LoadS), HaulS: numPtr(r.HaulS), QueueDumpS: num(r.QueueDumpS),
 			DumpS: numPtr(r.DumpS), ReturnS: numPtr(r.ReturnS), TotalS: numPtr(r.TotalS), QueueHours: num(r.QueueHours),
 		}
@@ -350,13 +350,10 @@ func fleetHourlyRows(ctx context.Context, plans []FleetPlanRow, fleets []FleetCy
 			}
 		}
 		x := ReportFleetHourlyDTO{
-			FleetID: f.FleetID, LoaderModel: f.LoaderModel, LoaderUnitID: f.LoaderUnitID, MaterialCode: f.MaterialCode,
+			FleetID: f.FleetID, FleetName: f.FleetName, FrontName: f.FrontName, MaterialCode: f.MaterialCode,
 			PlanPerHour: numPtr(f.PlanPerHour), Actual: []*jsjson.Num{},
 		}
 		if c != nil {
-			if c.LoaderUnitID != nil {
-				x.LoaderUnitID = *c.LoaderUnitID
-			}
 			x.MaterialCode, x.Volume = c.MaterialCode, num(c.Volume)
 		}
 		for _, v := range mining.PerHourSlots(slotRows, starts, slots, to) {
@@ -425,7 +422,7 @@ func (s *Service) FleetHourlyReport(ctx context.Context, p Period) (FleetHourlyD
 	return res, nil
 }
 
-// Production is production: units, fleets, the 30 day production, excavators and the suspect cycles of the period.
+// Production is production: units, fleets, the 30 day production, loading fronts and the suspect cycles of the period.
 func (s *Service) Production(ctx context.Context, p Period) (ProductionDTO, error) {
 	cal, err := calendarOf(ctx)
 	if err != nil {
@@ -446,7 +443,7 @@ func (s *Service) Production(ctx context.Context, p Period) (ProductionDTO, erro
 	if err != nil {
 		return ProductionDTO{}, err
 	}
-	excavators, err := s.repo.ExcavatorProductivity(ctx, p.From, p.To)
+	fronts, err := s.repo.FrontProduction(ctx, p.From, p.To)
 	if err != nil {
 		return ProductionDTO{}, err
 	}
@@ -459,16 +456,16 @@ func (s *Service) Production(ctx context.Context, p Period) (ProductionDTO, erro
 		return ProductionDTO{}, err
 	}
 	out := ProductionDTO{
-		Period:     periodDTO(p),
-		Units:      make([]ReportUnitCycleDTO, len(units)),
-		Fleets:     fleetCycleDTOs(fleets),
-		Daily:      dailyDTOs(daily, mats),
-		Excavators: make([]ReportExcavatorDTO, len(excavators)),
-		Suspects:   make([]ReportSuspectDTO, len(sus)),
+		Period:   periodDTO(p),
+		Units:    make([]ReportUnitCycleDTO, len(units)),
+		Fleets:   fleetCycleDTOs(fleets),
+		Daily:    dailyDTOs(daily, mats),
+		Fronts:   make([]ReportFrontDTO, len(fronts)),
+		Suspects: make([]ReportSuspectDTO, len(sus)),
 	}
 	for i, u := range units {
 		x := ReportUnitCycleDTO{
-			UnitID: u.UnitID, OperatorName: u.OperatorName, FleetID: u.FleetID, LoaderUnitID: u.LoaderUnitID,
+			UnitID: u.UnitID, OperatorName: u.OperatorName, FleetID: u.FleetID, FrontName: u.FrontName,
 			MaterialCode: u.MaterialCode, Ritase: u.Ritase, Volume: num(u.Volume), AvgPayload: num(u.AvgPayload),
 			AvgCycleS: numPtr(u.AvgCycleS), AvgQueueS: numPtr(u.AvgQueueS), WorkH: num(u.WorkH),
 		}
@@ -477,12 +474,8 @@ func (s *Service) Production(ctx context.Context, p Period) (ProductionDTO, erro
 		}
 		out.Units[i] = x
 	}
-	for i, e := range excavators {
-		x := ReportExcavatorDTO{LoaderUnitID: e.LoaderUnitID, Volume: num(e.Volume), MaterialCode: e.MaterialCode, WorkH: num(e.WorkH)}
-		if e.WorkH > 0 {
-			x.PerHour = numPtr(ptr(e.Volume / e.WorkH))
-		}
-		out.Excavators[i] = x
+	for i, f := range fronts {
+		out.Fronts[i] = ReportFrontDTO{FrontID: f.FrontID, FrontName: f.FrontName, Volume: num(f.Volume), MaterialCode: f.MaterialCode, Ritase: f.Ritase}
 	}
 	for i, r := range sus {
 		out.Suspects[i] = ReportSuspectDTO{
@@ -521,7 +514,7 @@ func (s *Service) UnitCycles(ctx context.Context, unitID string, p Period) ([]Re
 	out := make([]ReportUnitCycleItemDTO, len(rows))
 	for i, c := range rows {
 		out[i] = ReportUnitCycleItemDTO{
-			ID: c.ID, DumpEndAt: jsjson.Time(c.DumpEndAt), FleetID: c.FleetID, LoaderUnitID: c.LoaderUnitID, Payload: num(c.Payload),
+			ID: c.ID, DumpEndAt: jsjson.Time(c.DumpEndAt), FleetID: c.FleetID, FrontName: c.FrontName, Payload: num(c.Payload),
 			PayloadSource: c.PayloadSource, QueueLoadS: c.QueueLoadS, LoadS: c.LoadS, HaulS: c.HaulS, DumpS: c.DumpS,
 			ReturnS: c.ReturnS, TotalS: c.TotalS, Status: c.Status, SuspectReason: c.SuspectReason, Source: c.Source,
 		}
@@ -763,7 +756,7 @@ func (s *Service) UpdateOverspeed(ctx context.Context, id int64, in OverspeedPat
 		return err
 	}
 	if !found {
-		return apperr.NotFound(ctx, i18n.Tr(ctx, "Event overspeed"))
+		return apperr.NotFound(ctx, i18n.Tr(ctx, "Kejadian overspeed"))
 	}
 	if alertID == nil {
 		return nil

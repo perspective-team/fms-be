@@ -1,13 +1,13 @@
 -- Old text: M:alerts/alerts.repository.ts listAlerts (:21), countOpen (:36), getAlert (:44). Only the placeholders changed,
 -- except that the filters the old code added or left out in JS are static here: `@sees_all OR role = ANY(target_roles)`
--- for `seesAllAlerts(role) ? '' : ...`, and an empty list or a NULL unit for "no filter". The old LIMIT was a placeholder
--- too. lon and lat come back as `any` for the reason given in alert.sql.
+-- for `seesAllAlerts(role) ? '' : ...`, `@any_time` for `onlyOpen ? sql`true` : ...`, and an empty list or a NULL unit for
+-- "no filter". The old LIMIT was a placeholder too. lon and lat come back as `any` for the reason given in alert.sql.
 
 -- name: AlertListRows :many
 SELECT id, type, severity, unit_id, title, message, location_label, status, created_at, target_roles,
   ST_X(geom) AS lon, ST_Y(geom) AS lat
 FROM alert
-WHERE created_at >= @since::timestamptz AND created_at <= @until::timestamptz
+WHERE (@any_time::bool OR (created_at >= @since::timestamptz AND created_at <= @until::timestamptz))
   AND (@sees_all::bool OR @role::text = ANY(target_roles))
   AND (cardinality(@status::text[]) = 0 OR status = ANY(@status::text[]))
   AND (cardinality(@type::text[]) = 0 OR type = ANY(@type::text[]))

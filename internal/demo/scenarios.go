@@ -2,7 +2,7 @@ package demo
 
 // The site files the Demo Panel reads (masterFiles.demoScenarios(), fleets(), units(), quickMessages() and
 // siteFiles.routes(), geofences() of S:master.ts), copies of the old repo made by tools/sitedata/sync.sh. bka is
-// data/, wbn is data/wbn/; a file the profile lacks falls back to the bka one (S:config.ts:67 profilePath).
+// data/, wbn is data/wbn/, mbma is data/mbma/; a file the profile lacks falls back to the bka one (S:config.ts:67 profilePath).
 
 import (
 	"bytes"
@@ -23,8 +23,8 @@ import (
 //go:embed data
 var dataFS embed.FS
 
-// profileDirs is where each profile's copies live; only wbn has its own.
-var profileDirs = map[string]string{"wbn": "data/wbn/"}
+// profileDirs is where each profile's copies live; bka has none of its own here.
+var profileDirs = map[string]string{"wbn": "data/wbn/", "mbma": "data/mbma/"}
 
 func readFile(profile, name string) ([]byte, error) {
 	if dir, ok := profileDirs[profile]; ok {
@@ -155,7 +155,6 @@ func stringify(raw json.RawMessage) (json.RawMessage, error) {
 type seedFleet struct {
 	ID           string          `json:"id"`
 	Name         string          `json:"name"`
-	LoaderID     string          `json:"loader_id"`
 	Material     string          `json:"material"`
 	LoadGeofence string          `json:"load_geofence"`
 	DumpGeofence string          `json:"dump_geofence"`
@@ -178,11 +177,11 @@ type seedRoute struct {
 	LengthM  float64       `json:"length_m"`
 }
 
-// loadArea is one loading area of geofences.geojson (loadAreas of the old demo service).
+// loadArea is one loading area of geofences.geojson (loadAreas of the old demo service): its material; the reset
+// clears its excavator (fleets are keyed on a front).
 type loadArea struct {
 	ID           string
 	MaterialCode *string
-	LoaderUnitID *string
 }
 
 // seedData is everything the reset reads from the files of one profile.
@@ -251,7 +250,6 @@ func loadSeed(profile string) (seedData, error) {
 		}
 		d.loadAreas = append(d.loadAreas, loadArea{
 			ID: jsString(f.Properties["id"]), MaterialCode: strOrNil(f.Properties["material"]),
-			LoaderUnitID: strOrNil(f.Properties["loader_unit_id"]),
 		})
 	}
 	for _, u := range units.Units {

@@ -112,6 +112,13 @@ Tahap 5 (8 Des):
   - Keanehan lama disalin apa adanya: `GET /api/site/basemaps` menulis status `MISSING_FILE` dan publish saat dibaca, order baru diam-diam membatalkan `next_dump` yang sedang menunggu.
   - Image simulator dan mapconv dibangun ulang dari `09a6923`.
   - Deploy mapconv (C7, 10 Des): compose memakai `pull_policy: never` supaya image lokal tidak diam-diam ditimpa; di server isi `MAPCONV_PULL_POLICY=missing` supaya image ditarik kalau belum ada. Image lokal dibangun dengan `make mapconv-build`.
+- D-P5-15 Catch-up ke lama `1b7ae31` (merge `dev` lama `cb54d43`, 12 Des; cabang `feat/catchup-1b7ae31`, gabungan `feat/catchup-site-editor` dan `feat/catchup-trail`). Image parity lama `fms-parity-old-web:cb54d43` (sama dengan `:current`). Handler jadi 170 (plus `POST /api/site/road-nodes` dan `PATCH /api/site/road-nodes/{id}`). Keputusan dan keanehan lama yang disalin:
+  - Laporan produksi, per fleet dan ritase ikut lama `9834d03`: kunci loading front (`load_geofence_id`), bukan excavator. `loaderUnitId`/`excavators` di JSON diganti `fleetName`, `frontName` dan `fronts`; kolom Excel `Front loading`.
+  - Seed lama tidak punya excavator lagi. Case parity yang memakai `EX-*` dipindah ke unit yang masih ada (`DZ-01`, `DZ-02`, `WT-01`, `FT-01`), login tablet loader jadi `DZ-01`, foto operator jadi `OPR-1035`. Guard `UNIT_LOADER_ACTIVE` hanya dites di Go (`internal/master/admin_test.go`), di parity unit itu sudah 404.
+  - Jalur ganti loader (`ReplaceFleetLoader`) tidak bisa dicapai lagi dari seed lama, jadi tidak dites parity. Jalur kembali (`POST /api/dispatch/replace/return`) dites lewat riwayat buatan tangan (`replacements-21`, dibersihkan `replacements-22`).
+  - Disalin apa adanya: `chat_control.sql` broadcast ke `ui:unit:null`; editor geofence `patch.materialCode ?? cur` (null tidak menghapus material); "ID simpul tidak valid" tetap Indonesia di EN (regex, kamus zod lama); jendela trail yang salah dijawab `Invalid input` di EN (refine tanpa terjemahan, pola `refineIssue`).
+  - Tes `kpi_test`: asersi lama "loader rusak" tidak berlaku di seed tanpa excavator; tes Go bercabang kalau fleet tidak punya loader (`LoaderID` nil).
+  - Commit lama sesudah `cb54d43` (dev lama sampai `2258cc9e`) tidak diport di sini; itu kerja cabang `fms-be-c2-*`.
 
 Tahap 5 (rencana 6 Des, keputusan di `docs/superpowers/plans/2026-12-06-phase-5-domains.md`). Nomor D-P5-1 dan D-P5-2 di rencana sudah terpakai di atas, jadi di sini jadi D-P5-13 dan D-P5-14; D-P5-3 sampai 9 sama dengan rencana (dirujuk di kode):
 - D-P5-13 (rencana D-P5-1) Kamus pesan: seluruh kamus lama (`EN`, `EN_DATA`, `EN_PATTERNS`) dibuang ke `internal/i18n/data/en.json` oleh script (`tools/i18n/sync.sh`), bukan disalin tangan per handler. `internal/i18n/en.go` hanya teks khusus fms-be. Alasan: 21 task domain akan mengedit satu map dan ada teks yang terlewat.
@@ -119,7 +126,8 @@ Tahap 5 (rencana 6 Des, keputusan di `docs/superpowers/plans/2026-12-06-phase-5-
 - D-P5-3 Parity Excel membandingkan nama dan urutan sheet, nilai mentah dan tipe tiap sel, `Content-Type` dan `Content-Disposition`. Gaya, lebar, font, merge, freeze pane dan metadata tidak dibandingkan; dikunci tes unit `internal/xlsx`.
 - D-P5-4 DXF: lama pakai npm `dxf-parser`; Go menulis pembaca sendiri untuk bagian yang dibaca (`INSERT`, `POINT`, `TEXT`, `MTEXT`), dibuktikan vector `dxf` dari `parseDxf` lama.
 - D-P5-5 Upload dibaca sebagai `RawBody` plus `mime/multipart` stdlib, supaya semua kode dan teks error ukuran dan file lama tetap sama.
-- D-P5-6 Ganti profil site di parity: harness juga subscribe `cmd:worker`, jadi `POST /api/settings/site-profile` sampai jalur 2xx di dua sisi. `503 WORKER_OFFLINE` hanya dites di Go. Tanpa worker job tetap antre, case berikutnya dapat `SITE_PROFILE_BUSY` (sama di dua sisi).
+- D-P5-6 Ganti profil site di parity: harness juga subscribe `cmd:worker`. Sejak repo lama `e8817d3e` ganti site dari web dikunci (satu database per site): `POST /api/settings/site-profile` selalu 409 (`SITE_PROFILE_LOCKED`, atau `SITE_PROFILE_ACTIVE`), jadi handler ini tidak punya jawaban 2xx lagi dan gate `* /api/*` harus mengecualikannya. Kode `SITE_PROFILE_BUSY` dan `WORKER_OFFLINE` dihapus.
+- Satu database per site (kejar-ketinggalan ke `2258cc9e`): api cuma mengambil yang perlu untuk menjalankan site yang sudah dipilih, yaitu `FMS_SITE` (subfolder peta dan penjaga seed) dan `FMS_BRAND`. Perintah pindah site (`make site`, `APP_DB`) tidak diport, menunggu desain multi-site.
 - D-P5-7 Case demo di `parity/cases/zz-demo/`, jalan paling akhir, karena reset demo menulis ulang baris yang dibaca case lain.
 - D-P5-8 Gerbang per gelombang: implementer tidak menjalankan stack parity (satu stack, port tetap). Controller menggabung, menjalankan gerbang, dan mengembalikan beda ke task pemilik handler.
 - D-P5-9 `GET /api/units` dan `/api/units/{id}` membaca key `live:*` yang sama dengan lama; stack parity mendapatnya dari `parity/live-fixture.json`, jadi nilai live sama dengan sendirinya.
@@ -162,7 +170,8 @@ Disalin apa adanya (parity dulu), tidak diperbaiki sebelum lu putuskan. "Kalau s
 - Logout menjawab 500 kalau database atau pencabutan sesi gagal. Go meniru.
 - `touchTablet` dengan Redis mati: `requireTablet` lama menunggu `touchTablet` tanpa `catch`, jadi error Redis menjadi 500 (dicek di `tablet.service.ts` lama, branch `dev`). Go sama (`auth.Store.TouchTablet` mengembalikan error). Hanya timer 60 detik di stream tablet lama yang menelan errornya (`.catch(() => {})`).
 - Teks validasi Inggris dari zod selalu berakhir "received undefined": `zodMessage` lama menyusun ulang teks dari isu yang sudah jadi, yang tidak punya `input`. Go meniru lewat `httpx.invalidType`.
-- Body tablet: teks khusus `hm` ("Isi horse meter awal dulu" dan "... akhir dulu") hanya ada dalam Bahasa Indonesia; Inggris memakai teks bawaan zod.
+- HM tablet (lama `2258cc9e`): angka yang diketik sama dengan HM sistem dicatat sebagai `system`, bukan `operator`. HM akhir yang kosong diisi dari HM awal operator berikutnya, tapi tidak untuk sesi yang ditutup karena `logout` atau `repaired`, padahal komentar lama bilang diisi. Go meniru.
+- `GET /api/alerts` dengan filter status yang belum selesai saja (`open`, `acknowledged`, `in_progress`) mengabaikan periode seluruhnya, juga batas "sampai sekarang". Go meniru.
 - `POST /api/auth/logout` tanpa sesi control yang hidup menjawab 401 UNAUTHORIZED tanpa cookie (proxy lama). Bearer tablet yang dikirim ke sini dibiarkan dan juga dapat 401.
 
 ## Bug backend lama yang disalin di Tahap 5
@@ -341,7 +350,7 @@ C1 (assign unit):
 C4a (basemap dan tile):
 - `GET /api/site/basemaps` menulis data saat dibaca (status `failed` plus `MISSING_FILE`, `is_active=false`) dan publish `site_changed basemap` tanpa id.
 - `SIZE_MISMATCH` membatalkan baris, tapi file gabungan tetap tertinggal di disk.
-- `deactivate` tidak cek status; cek "di luar site" memakai kotak site tetap (bka dan wbn sama di `09a6923`).
+- `deactivate` tidak cek status; cek "di luar site" memakai batas peta profil aktif (sejak `e8817d3e`; sebelumnya kotak tetap).
 - Route tile hanya membaca file, tidak pernah `site_basemap`: baris yang sudah dihapus tapi filenya tertinggal tetap melayani tile.
 
 C4b (overlay desain):
@@ -374,6 +383,19 @@ T27 (Demo Panel):
 - `length_m` rute seed ditulis apa adanya, tidak dihitung ulang sesudah perbaikan edge.
 - `restoreSeedFleets` menjalankan satu query per rute, fleet, area dan percakapan di dalam loop.
 - Bahasa `fmtTime` di teks broadcast SCN-09 ikut bahasa request.
+
+Kejar-ketinggalan ke `2258cc9e` (profil site, merek, batas site):
+- `GET /api/map/site/constructor` (dan nama bawaan objek JS lain) dijawab 500, bukan 404.
+- "Titik di luar area site" dan "Satu fleet maksimal 60 hauler." tidak ada di kamus lama, jadi bahasa Inggris menampilkan teks bawaan zod. Teks hauler juga berakhir dua titik.
+- Pesan `SITE_PROFILE_LOCKED` menyuruh menjalankan `make site-prod`, padahal perintah itu cuma ada di repo lama.
+- `GET /api/map/site/*` bisa dibaca tanpa login, sama seperti `proxy.ts` lama yang membiarkan `/map/*` terbuka.
+- `POST /api/dispatch/orders` dengan beberapa isian salah: Go menyebut `label` lebih dulu daripada `lon`, urutan issue lama belum dipastikan sama untuk semua kombinasi (hanya kombinasi di case parity yang terbukti).
+- `POST /api/settings/site-profile` selalu 409 sejak lama `e8817d3e` (site dikunci), jadi handler ini tidak punya case 2xx. Sesuai `parity/README.md` (bagian gate) handler itu tidak bisa lulus gate: dengan glob `* /api/*` baris "no 2xx case" untuknya adalah satu-satunya alasan gagal yang diterima, case 409-nya tetap harus sama.
+- Proyeksi peta (`SITE_ORIGIN` bka) tetap dipakai worker, graf jalan, editor dan tablet untuk semua profil. Site mbma sekitar 5 derajat dari situ. Efek yang diukur sekitar 0,12% di arah timur-barat (paling banyak sekitar 46 m di jarak 37 km); utara-selatan tidak terpengaruh. Hanya pratinjau DXF rambu yang sudah memakai titik tengah peta profil aktif.
+- `siteclock.Now` memakai jam dinding kalau `HGET sim:clock` tidak menjawab dalam 300 ms; `siteNow` lama menunggu tanpa batas. Saat laptop sangat berat, satu run `TestStateShapeAndOrder` (26 Des) dapat `loginAt` jam dinding, diulang 8 kali lulus. Kalau beda ini tidak diinginkan: naikkan batasnya atau tunggu seperti lama (keputusan Abel, belum diubah).
+- Seed bka sejak lama `2258cc9e` tanpa excavator: `EX-01` sampai `EX-05` hilang dari `parity/live-fixture.json` dan golden replay (35 unit live, dulu 40). Case "bukan truk" sekarang memakai `GR-01`.
+- Saran pindah truk tetap Bahasa Indonesia di mode Inggris kalau nama fleet memuat spasi (misal "Fleet EX-02"): pola `^Pindahkan (.+) dari (\S+) ke (\S+)` di `internal/i18n/data.go` sama dengan `en.ts` lama. Ketemu di e2e fms-fe 26 Des; fms-fe sudah melonggarkan polanya sendiri, Go belum (keputusan Abel). Saran: longgarkan juga di Go sesudah parity.
+- `GET` yang dibatalkan browser (misal pindah halaman) dicatat `server error` level ERROR dengan `context canceled` dan status 500 (`logServerError` di `internal/platform/httpx/huma.go`). Klien sudah pergi, jadi tidak ada yang melihat jawabannya, tapi log error jadi ramai. Belum diubah (keputusan Abel). Saran: catat sebagai INFO kalau konteks request memang dibatalkan.
 
 Risiko parity yang diketahui (10 Des, hanya dicatat):
 - Query laporan lama (`reports-safety-*`, `reports-type-overspeed-*`) tidak punya pemecah seri untuk operator dengan skor sama, jadi urutan operator yang seri bisa beda antar run dan case bisa gagal acak. Sudah lulus saat diulang. Perbaikannya butuh `ORDER BY` pemecah seri di dua sisi, dan sisi lama tidak boleh diubah, jadi cuma dicatat.

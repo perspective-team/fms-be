@@ -1,10 +1,11 @@
-# hours is required and must be 1, 8 or 24; then the fleet; both languages.
+# hours is required and must be 1, 8, 24, 72 or 168; then the fleet; both languages (the new window text has no English, so English says "Invalid input").
 name: trail-errors
 role: dispatcher
 steps:
   - { method: GET, path: /api/site/trail, expect_status: 400 }
   - { method: GET, path: /api/site/trail, query: { hours: "" }, expect_status: 400 }
   - { method: GET, path: /api/site/trail, query: { hours: "2" }, expect_status: 400 }
+  - { method: GET, path: /api/site/trail, query: { hours: "720" }, expect_status: 400 }
   - { method: GET, path: /api/site/trail, query: { hours: abc }, expect_status: 400 }
   - { method: GET, path: /api/site/trail, query: { hours: Infinity }, expect_status: 400 }
   - { method: GET, path: /api/site/trail, query: { hours: "1", fleetId: x }, expect_status: 400 }

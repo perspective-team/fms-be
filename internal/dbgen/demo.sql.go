@@ -280,25 +280,19 @@ func (q *Queries) DemoResolveAlerts(ctx context.Context, arg DemoResolveAlertsPa
 }
 
 const demoRestoreLoadArea = `-- name: DemoRestoreLoadArea :exec
-UPDATE geofence SET material_code = $1, loader_unit_id = $2,
-  updated_at = $3
-WHERE id = $4
+UPDATE geofence SET material_code = $1, loader_unit_id = NULL,
+  updated_at = $2
+WHERE id = $3
 `
 
 type DemoRestoreLoadAreaParams struct {
 	MaterialCode *string
-	LoaderUnitID *string
 	At           time.Time
 	ID           string
 }
 
 func (q *Queries) DemoRestoreLoadArea(ctx context.Context, arg DemoRestoreLoadAreaParams) error {
-	_, err := q.db.Exec(ctx, demoRestoreLoadArea,
-		arg.MaterialCode,
-		arg.LoaderUnitID,
-		arg.At,
-		arg.ID,
-	)
+	_, err := q.db.Exec(ctx, demoRestoreLoadArea, arg.MaterialCode, arg.At, arg.ID)
 	return err
 }
 
@@ -363,9 +357,9 @@ func (q *Queries) DemoUpsertConversation(ctx context.Context, arg DemoUpsertConv
 const demoUpsertFleet = `-- name: DemoUpsertFleet :exec
 INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, dump_geofence_id, haul_route_id,
                    return_route_id, is_active, calibration, updated_at, updated_by)
-VALUES ($1, $2, $3, $4, $5,
-        $6, $7, $8, $9,
-        $10, $11, $12)
+VALUES ($1, $2, NULL, $3, $4,
+        $5, $6, $7, $8,
+        $9, $10, $11)
 ON CONFLICT (id) DO UPDATE SET
   name = EXCLUDED.name, loader_unit_id = EXCLUDED.loader_unit_id, material_code = EXCLUDED.material_code,
   load_geofence_id = EXCLUDED.load_geofence_id, dump_geofence_id = EXCLUDED.dump_geofence_id,
@@ -377,9 +371,8 @@ ON CONFLICT (id) DO UPDATE SET
 type DemoUpsertFleetParams struct {
 	ID             string
 	Name           string
-	LoaderUnitID   string
 	MaterialCode   string
-	LoadGeofenceID *string
+	LoadGeofenceID string
 	DumpGeofenceID *string
 	HaulRouteID    *string
 	ReturnRouteID  *string
@@ -393,7 +386,6 @@ func (q *Queries) DemoUpsertFleet(ctx context.Context, arg DemoUpsertFleetParams
 	_, err := q.db.Exec(ctx, demoUpsertFleet,
 		arg.ID,
 		arg.Name,
-		arg.LoaderUnitID,
 		arg.MaterialCode,
 		arg.LoadGeofenceID,
 		arg.DumpGeofenceID,

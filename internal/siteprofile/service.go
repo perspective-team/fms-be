@@ -1,6 +1,6 @@
-// Package siteprofile is the site profile of the control room: the profile list and the switch job of Pengaturan
-// (developer only) and the map layer file (GET /api/map/layout). Port of M:site-profile. The api never runs the
-// seed: a switch only queues a job in Redis and tells the worker (cmd:worker), which seeds again.
+// Package siteprofile is the site profile of the control room: the profile list and the last switch job of Pengaturan
+// (developer only) and the map files (GET /api/map/layout and /api/map/site/{file}). Port of M:site-profile. A switch
+// from the web is locked: every site has its own database, so the server is started on another one instead.
 package siteprofile
 
 import (
@@ -18,7 +18,6 @@ import (
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/format"
 	"github.com/perspective-team/fms-be/internal/i18n"
-	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/siteconfig"
 	"github.com/perspective-team/fms-be/internal/sitectx"
@@ -26,31 +25,44 @@ import (
 )
 
 // Profiles is SITE_PROFILES (S:site-profile.ts), in the order of the list.
-var Profiles = []string{"bka", "wbn"}
+var Profiles = []string{"bka", "wbn", "mbma"}
 
-// The job states and steps of siteProfileJobSchema, and the command of workerCommandSchema.
-const (
-	stateQueued  = "queued"
-	stateRunning = "running"
-	stepQueued   = "queued"
-	cmdSwitch    = "site_profile_switch"
-	// jobStale is SITE_PROFILE_JOB_STALE_MS: a queue or run older than this is stuck (the worker died midway).
-	jobStale = 30 * time.Minute
-	// redisTimeout bounds the Redis calls of one request.
-	redisTimeout = 5 * time.Second
-)
+// redisTimeout bounds the Redis read of one request.
+const redisTimeout = 5 * time.Second
 
+// The states and steps of siteProfileJobSchema.
 var (
-	jobStates = []string{stateQueued, stateRunning, "done", "error"}
-	jobSteps  = []string{stepQueued, "stopping", "master", "history", "summary"}
+	jobStates = []string{"queued", "running", "done", "error"}
+	jobSteps  = []string{"queued", "stopping", "master", "history", "summary"}
 )
 
-// SiteProfileJob is the switch status in site_profile:job (SiteProfileJob): written here (queued) and by the worker (running,
-// result). Fields in the order of the schema.
+// siteFiles is SITE_FILES: the map files GET /api/map/site/{file} serves, with their content type.
+var siteFiles = map[string]string{
+	"site-meta.json":        contentTypeJSON,
+	"road-nodes.geojson":    contentTypeGeoJSON,
+	"road-network.geojson":  contentTypeGeoJSON,
+	"km-markers.geojson":    contentTypeGeoJSON,
+	"cameras.geojson":       contentTypeGeoJSON,
+	"contours.geojson":      contentTypeGeoJSON,
+	"basemap-dark.webp":     contentTypeWebP,
+	"basemap-dark@2x.webp":  contentTypeWebP,
+	"basemap-light.webp":    contentTypeWebP,
+	"basemap-light@2x.webp": contentTypeWebP,
+}
+
+// objectKeys are the names every JS object answers to. The old SITE_FILES was a plain object, so asking for one of them
+// passed its check and failed on the missing file: 500 instead of 404 (old bug, copied).
+var objectKeys = []string{
+	"constructor", "toString", "toLocaleString", "valueOf", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable",
+	"__proto__", "__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__",
+}
+
+// SiteProfileJob is the switch status in site_profile:job (SiteProfileJob), written by the worker. Fields in the order of the
+// schema.
 type SiteProfileJob struct {
 	State       string  `json:"state" enum:"queued,running,done,error"`
-	Profile     string  `json:"profile" enum:"bka,wbn"`
-	From        string  `json:"from" enum:"bka,wbn" doc:"The profile before the switch."`
+	Profile     string  `json:"profile" enum:"bka,wbn,mbma"`
+	From        string  `json:"from" enum:"bka,wbn,mbma" doc:"The profile before the switch."`
 	Actor       string  `json:"actor"`
 	Step        string  `json:"step" enum:"queued,stopping,master,history,summary"`
 	Message     *string `json:"message" doc:"Raw error text of the seed."`
@@ -60,7 +72,7 @@ type SiteProfileJob struct {
 
 // SiteProfileOption is one entry of the profile list (SiteProfileOption).
 type SiteProfileOption struct {
-	ID        string `json:"id" enum:"bka,wbn"`
+	ID        string `json:"id" enum:"bka,wbn,mbma"`
 	SiteName  string `json:"siteName"`
 	Region    string `json:"region"`
 	Timezone  string `json:"timezone"`
@@ -68,18 +80,17 @@ type SiteProfileOption struct {
 	Commodity string `json:"commodity"`
 }
 
-// SiteProfileStatus is what GET and a successful POST return: the active profile, the choices and the last switch.
+// SiteProfileStatus is what GET returns: the active profile, the choices and the last switch.
 type SiteProfileStatus struct {
-	Active   string              `json:"active" enum:"bka,wbn"`
+	Active   string              `json:"active" enum:"bka,wbn,mbma"`
 	Profiles []SiteProfileOption `json:"profiles"`
 	Job      *SiteProfileJob     `json:"job"`
 }
 
-// Service reads the profile state and queues switches. Safe for concurrent use.
+// Service reads the profile state and the map files. Safe for concurrent use.
 type Service struct {
 	pool *pgxpool.Pool
 	rdb  redis.Cmdable
-	now  func() time.Time
 
 	mu      sync.Mutex
 	layouts map[string][]byte // by profile: the embedded files never change, so one conversion each
@@ -87,7 +98,7 @@ type Service struct {
 
 // NewService returns a Service on the api's pool and Redis client.
 func NewService(pool *pgxpool.Pool, rdb redis.Cmdable) *Service {
-	return &Service{pool: pool, rdb: rdb, now: time.Now, layouts: map[string][]byte{}}
+	return &Service{pool: pool, rdb: rdb, layouts: map[string][]byte{}}
 }
 
 func describe(id string) (SiteProfileOption, error) {
@@ -158,17 +169,6 @@ func (s *Service) readJob(ctx context.Context) (*SiteProfileJob, error) {
 	return parseJob(raw), nil
 }
 
-// busy is siteProfileJobBusy: queued or running, and requested less than 30 minutes ago. A requestedAt that does not
-// parse is NaN in the old code, so the job is not busy.
-func busy(j *SiteProfileJob, now time.Time) bool {
-	if j == nil || (j.State != stateQueued && j.State != stateRunning) {
-		return false
-	}
-	// shortcut: RFC 3339 only, JS Date.parse takes more forms; the web and the worker always write toISOString().
-	t, err := time.Parse(time.RFC3339Nano, j.RequestedAt)
-	return err == nil && now.UnixMilli()-t.UnixMilli() < jobStale.Milliseconds()
-}
-
 // Status is status(): the active profile, the profile list and the last switch job.
 func (s *Service) Status(ctx context.Context) (SiteProfileStatus, error) {
 	active, err := sitectx.ActiveProfile(ctx, s.pool, "")
@@ -190,71 +190,45 @@ func (s *Service) Status(ctx context.Context) (SiteProfileStatus, error) {
 	return out, nil
 }
 
-func (s *Service) saveJob(ctx context.Context, j *SiteProfileJob) error {
-	b, err := jsjson.Marshal(j)
+// RequestSwitch is requestSwitch, which always refuses: a switch here seeded the one database again, so the data of the
+// current site was lost. Every site has its own database now and a server changes site by starting on another one.
+func (s *Service) RequestSwitch(ctx context.Context, profile string) error {
+	active, err := sitectx.ActiveProfile(ctx, s.pool, "")
 	if err != nil {
 		return err
 	}
-	return s.rdb.Set(ctx, realtime.KeySiteProfileJob, b, 0).Err()
+	if profile == active {
+		return apperr.New(apperr.CodeSiteProfileActive, i18n.Tr(ctx, "Profil ini sudah aktif. Pilih profil lain."), nil)
+	}
+	return apperr.New(apperr.CodeSiteProfileLocked, i18n.Tr(ctx,
+		"Ganti site sekarang lewat server supaya data site lain tidak hilang. Jalankan make site-prod SITE={0} di server.", profile), nil)
 }
 
-// RequestSwitch is requestSwitch: queue the job, tell the worker, and give the new status. Without a worker listening
-// the job is put back as it was (or removed) and the data does not change.
-func (s *Service) RequestSwitch(ctx context.Context, profile, actor string) (SiteProfileStatus, error) {
-	active, err := sitectx.ActiveProfile(ctx, s.pool, "")
-	if err != nil {
-		return SiteProfileStatus{}, err
+// profileOf is the profile of the request state, bka outside a request.
+func profileOf(ctx context.Context) string {
+	if p := sitestate.From(ctx).Profile; p != "" {
+		return p
 	}
-	if profile == active {
-		return SiteProfileStatus{}, apperr.New(apperr.CodeSiteProfileActive, i18n.Tr(ctx, "Profil ini sudah aktif. Pilih profil lain."), nil)
-	}
-	prev, err := s.readJob(ctx)
-	if err != nil {
-		return SiteProfileStatus{}, err
-	}
-	now := s.now()
-	if busy(prev, now) {
-		return SiteProfileStatus{}, apperr.New(apperr.CodeSiteProfileBusy,
-			i18n.Tr(ctx, "Ganti profil site masih berjalan. Tunggu sampai selesai, lalu coba lagi."), nil)
-	}
-	rctx, cancel := context.WithTimeout(ctx, redisTimeout)
-	defer cancel()
-	job := &SiteProfileJob{
-		State: stateQueued, Profile: profile, From: active, Actor: actor, Step: stepQueued, RequestedAt: jsjson.ISO(now),
-	}
-	if err := s.saveJob(rctx, job); err != nil {
-		return SiteProfileStatus{}, fmt.Errorf("siteprofile: simpan job: %w", err)
-	}
-	cmd, err := jsjson.Marshal(realtime.WorkerCommand{Cmd: cmdSwitch, Profile: profile, Actor: actor})
-	if err != nil {
-		return SiteProfileStatus{}, err
-	}
-	receivers, err := s.rdb.Publish(rctx, realtime.ChannelWorkerCommand, cmd).Result()
-	if err != nil {
-		return SiteProfileStatus{}, fmt.Errorf("siteprofile: kirim perintah: %w", err)
-	}
-	if receivers == 0 {
-		if prev != nil {
-			err = s.saveJob(rctx, prev)
-		} else {
-			err = s.rdb.Del(rctx, realtime.KeySiteProfileJob).Err()
+	return sitestate.DefaultProfile
+}
+
+// SiteFile is siteFile(): a map file of the active profile as it is on disk (the bka one when the profile has none) and
+// its content type; ok is false for a name outside the fixed list, so the name never becomes a path.
+func (s *Service) SiteFile(ctx context.Context, name string) (body []byte, contentType string, ok bool, err error) {
+	contentType, ok = siteFiles[name]
+	if !ok {
+		if slices.Contains(objectKeys, name) {
+			err = fmt.Errorf("siteprofile: no map file %q", name)
 		}
-		if err != nil {
-			return SiteProfileStatus{}, fmt.Errorf("siteprofile: kembalikan job: %w", err)
-		}
-		return SiteProfileStatus{}, apperr.New(apperr.CodeWorkerOffline,
-			i18n.Tr(ctx, "Worker tidak jalan, profil tidak diganti. Nyalakan worker (make up atau make dev) lalu coba lagi."), nil)
+		return nil, "", false, err
 	}
-	return s.Status(ctx)
+	body, err = siteconfig.SiteFile(profileOf(ctx), name)
+	return body, contentType, err == nil, err
 }
 
 // Layout is layout(): the map layer file of the active profile (pit, disposal, label) as the JSON the old route sent.
-// The profile is the one of the request state, bka outside a request.
 func (s *Service) Layout(ctx context.Context) ([]byte, error) {
-	profile := sitestate.From(ctx).Profile
-	if profile == "" {
-		profile = sitestate.DefaultProfile
-	}
+	profile := profileOf(ctx)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if b, ok := s.layouts[profile]; ok {

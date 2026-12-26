@@ -16,6 +16,6 @@ func RegisterRoutes(api huma.API, h *Handler, settings func(huma.Context, func(h
 	}, h.Get)
 	huma.Register(api, huma.Operation{
 		OperationID: "settings-save", Method: http.MethodPut, Path: "/api/settings", Tags: tags,
-		Summary: "Save the rule and target overrides and the display zone; the worker loads them without a restart", Middlewares: huma.Middlewares{settings},
+		Summary: "Save the rule and target overrides; the worker loads them without a restart", Middlewares: huma.Middlewares{settings},
 	}, h.Save)
 }

@@ -7,6 +7,7 @@ package fleet
 import (
 	"context"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -86,13 +87,13 @@ func (s *Service) publishSite(ctx context.Context, kind, id, unitID string) erro
 }
 
 // mapUnique turns the unique index errors of a fleet write into the old 409s; any other error is returned as it is.
-func mapUnique(ctx context.Context, err error, name, loader string) error {
+func mapUnique(ctx context.Context, err error, name, front string) error {
 	switch {
 	case dispatch.IsUniqueViolation(err, "fleet_name_key"):
 		return apperr.New(apperr.CodeFleetNameTaken, i18n.Tr(ctx, "Nama {0} sudah dipakai fleet lain. Pakai nama lain.", name), err)
 	case dispatch.IsUniqueViolation(err, "fleet_active_loader_key", "fleet_active_load_area_key"):
-		return apperr.New(apperr.CodeFleetLoaderInUse, i18n.Tr(ctx,
-			"{0} atau area front-nya baru saja dipakai fleet aktif lain. Muat ulang lalu pilih excavator lain.", loader), err)
+		return apperr.New(apperr.CodeFleetFrontInUse, i18n.Tr(ctx,
+			"{0} baru saja dipakai fleet aktif lain. Muat ulang lalu pilih front lain.", front), err)
 	}
 	return err
 }
@@ -126,16 +127,16 @@ type createPlan struct {
 }
 
 func (s *Service) planCreate(ctx context.Context, d *editorData, in DraftInput) (*createPlan, error) {
-	pl, err := s.computePlan(ctx, d, planInput{in.LoaderUnitID, in.MaterialCode, in.DumpGeofenceID, in.TruckIDs}, nil)
+	pl, err := s.computePlan(ctx, d, planInput{in.LoadGeofenceID, in.MaterialCode, in.DumpGeofenceID, in.TruckIDs}, nil)
 	if err != nil {
 		return nil, err
 	}
-	loader := d.loader(in.LoaderUnitID)
-	if loader == nil || loader.AreaID == nil {
+	front := d.front(in.LoadGeofenceID)
+	if front == nil {
 		return nil, noRoute(ctx) // computePlan already refused it; kept so a caller that skipped the checks cannot panic
 	}
 	return &createPlan{
-		input: in, plan: pl, areaID: *loader.AreaID, materialChanged: !eqStr(loader.AreaMaterial, &in.MaterialCode),
+		input: in, plan: pl, areaID: front.ID, materialChanged: !eqStr(front.MaterialCode, &in.MaterialCode),
 		calibration: mining.ToCalibration(pl.base, pl.figures, mining.CalibrationMeta{
 			TruckModel: pl.truckModel, UnitLabel: pl.unit, Note: calibrationNote,
 		}),
@@ -164,7 +165,7 @@ func insertCreate(ctx context.Context, tx pgx.Tx, c *createPlan, actor string, a
 		return "", err
 	}
 	err = insertFleet(ctx, tx, fleetWrite{
-		ID: id, Name: in.Name, LoaderUnitID: in.LoaderUnitID, MaterialCode: in.MaterialCode, LoadGeofenceID: c.areaID,
+		ID: id, Name: in.Name, MaterialCode: in.MaterialCode, LoadGeofenceID: c.areaID,
 		DumpGeofenceID: in.DumpGeofenceID, IsActive: in.IsActive, Calibration: c.calibration, Actor: actor, At: at,
 	})
 	if err != nil {
@@ -187,7 +188,7 @@ func (s *Service) afterCreate(ctx context.Context, id string, c *createPlan, act
 	if c.materialChanged {
 		area = &c.areaID
 	}
-	if err := s.announce(ctx, id, c.input.IsActive, actor, at, []string{c.input.LoaderUnitID}, area); err != nil {
+	if err := s.announce(ctx, id, c.input.IsActive, actor, at, nil, area); err != nil {
 		return FleetSaveResultDTO{}, err
 	}
 	moves := make([]truckMove, len(c.input.TruckIDs))
@@ -202,7 +203,7 @@ func (s *Service) afterCreate(ctx context.Context, id string, c *createPlan, act
 // asDraft is the input as the validation reads it.
 func (in DraftInput) asDraft() mining.FleetDraft {
 	return mining.FleetDraft{
-		Name: in.Name, LoaderUnitID: &in.LoaderUnitID, MaterialCode: &in.MaterialCode, DumpGeofenceID: &in.DumpGeofenceID,
+		Name: in.Name, LoadGeofenceID: &in.LoadGeofenceID, MaterialCode: &in.MaterialCode, DumpGeofenceID: &in.DumpGeofenceID,
 		TruckIDs: in.TruckIDs, IsActive: in.IsActive,
 	}
 }
@@ -228,17 +229,18 @@ func (s *Service) Create(ctx context.Context, in DraftInput, actor string) (Flee
 		return err
 	})
 	if err != nil {
-		return FleetSaveResultDTO{}, mapUnique(ctx, err, in.Name, in.LoaderUnitID)
+		return FleetSaveResultDTO{}, mapUnique(ctx, err, in.Name, deref(d.frontName(&in.LoadGeofenceID)))
 	}
 	return s.afterCreate(ctx, id, c, actor, at)
 }
 
 // ------------------------------------------------------------------ update
 
-// updateAudit is `{ ...patch, routeChanged }` of the old updateFleet.
+// updateAudit is `{ ...patch, routeChanged, loadChanged }` of the old updateFleet.
 type updateAudit struct {
 	UpdateInput
 	RouteChanged bool `json:"routeChanged"`
+	LoadChanged  bool `json:"loadChanged"`
 }
 
 func orString(p *string, def string) string {
@@ -259,13 +261,13 @@ func (s *Service) Update(ctx context.Context, id string, patch UpdateInput, acto
 	if cur == nil {
 		return FleetSaveResultDTO{}, apperr.NotFound(ctx, "Fleet")
 	}
-	loaderID, material := orString(patch.LoaderUnitID, cur.LoaderUnitID), orString(patch.MaterialCode, cur.MaterialCode)
+	frontID, material := orString(patch.LoadGeofenceID, cur.LoadGeofenceID), orString(patch.MaterialCode, cur.MaterialCode)
 	dumpID := cur.DumpGeofenceID
 	if patch.DumpGeofenceID != nil {
 		dumpID = patch.DumpGeofenceID
 	}
 	draft := mining.FleetDraft{
-		Name: orString(patch.Name, cur.Name), LoaderUnitID: &loaderID, MaterialCode: &material, DumpGeofenceID: dumpID,
+		Name: orString(patch.Name, cur.Name), LoadGeofenceID: &frontID, MaterialCode: &material, DumpGeofenceID: dumpID,
 		TruckIDs: cur.TruckIDs, IsActive: cur.IsActive,
 	}
 	if patch.TruckIDs != nil {
@@ -285,39 +287,43 @@ func (s *Service) Update(ctx context.Context, id string, patch UpdateInput, acto
 
 // applyUpdate is the second half of updateFleet, after the checks that need no routes.
 func (s *Service) applyUpdate(ctx context.Context, d *editorData, cur *fleetRow, draft mining.FleetDraft, patch UpdateInput, actor string) (FleetSaveResultDTO, error) {
-	loader := d.loader(*draft.LoaderUnitID)
-	if loader == nil || loader.AreaID == nil || draft.DumpGeofenceID == nil {
-		return FleetSaveResultDTO{}, noRoute(ctx) // the validation made sure of all three
+	front := d.front(*draft.LoadGeofenceID)
+	if front == nil || draft.DumpGeofenceID == nil {
+		return FleetSaveResultDTO{}, noRoute(ctx) // the validation made sure of both
 	}
-	areaID, dumpID := *loader.AreaID, *draft.DumpGeofenceID
-	routeChanged, err := s.updateRouteChanged(ctx, d, cur, loader, *draft.LoaderUnitID, dumpID)
+	areaID, dumpID := front.ID, *draft.DumpGeofenceID
+	routeChanged, err := s.updateRouteChanged(ctx, d, cur, front, dumpID)
 	if err != nil {
 		return FleetSaveResultDTO{}, err
 	}
+	// the load time of the front changed in the Site Editor: the calibration is calculated again, the route stays (no
+	// orders to the trucks)
+	loadChanged := math.Abs(cur.calibration().LoadMin-loadMinOf(front)) >= loadMinTolerance
 	if routeChanged && cur.IsActive && len(cur.TruckIDs) > 0 && !patch.ConfirmRouteChange {
 		return FleetSaveResultDTO{}, apperr.New(apperr.CodeFleetRouteConfirm, i18n.Tr(ctx,
 			"Rute {0} berubah dan {1} truk menerima perintah baru. Konfirmasi dulu sebelum menyimpan.", cur.Name, len(cur.TruckIDs)), nil)
 	}
 	var pl *plan
-	if routeChanged {
-		pl, err = s.computePlan(ctx, d, planInput{*draft.LoaderUnitID, *draft.MaterialCode, dumpID, draft.TruckIDs}, cur)
+	if routeChanged || loadChanged {
+		pl, err = s.computePlan(ctx, d, planInput{areaID, *draft.MaterialCode, dumpID, draft.TruckIDs}, cur)
 		if err != nil {
 			return FleetSaveResultDTO{}, err
 		}
 	}
-	materialChanged := !eqStr(loader.AreaMaterial, draft.MaterialCode)
+	materialChanged := !eqStr(front.MaterialCode, draft.MaterialCode)
 	at := siteclock.Now(ctx, s.rdb)
 	err = pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-		return writeUpdate(ctx, tx, cur, draft, pl, updateRefs{areaID: areaID, dumpID: dumpID, materialChanged: materialChanged}, actor, at, patch, routeChanged)
+		refs := updateRefs{areaID: areaID, dumpID: dumpID, materialChanged: materialChanged}
+		return writeUpdate(ctx, tx, cur, draft, pl, refs, actor, at, updateAudit{UpdateInput: patch, RouteChanged: routeChanged, LoadChanged: loadChanged})
 	})
 	if err != nil {
-		return FleetSaveResultDTO{}, mapUnique(ctx, err, draft.Name, *draft.LoaderUnitID)
+		return FleetSaveResultDTO{}, mapUnique(ctx, err, draft.Name, front.Name)
 	}
 	var area *string
 	if materialChanged {
 		area = &areaID
 	}
-	if err := s.announce(ctx, cur.ID, draft.IsActive, actor, at, []string{cur.LoaderUnitID, *draft.LoaderUnitID}, area); err != nil {
+	if err := s.announce(ctx, cur.ID, draft.IsActive, actor, at, nil, area); err != nil {
 		return FleetSaveResultDTO{}, err
 	}
 	res := s.moveTrucks(ctx, updateMoves(cur, draft, routeChanged), actor)
@@ -325,15 +331,13 @@ func (s *Service) applyUpdate(ctx context.Context, d *editorData, cur *fleetRow,
 	return res, nil
 }
 
-// updateRouteChanged: the loader, the loading area or the dumping area changed, a stop point moved, or a road of the saved
-// routes is off.
-func (s *Service) updateRouteChanged(ctx context.Context, d *editorData, cur *fleetRow, loader *loaderRow, loaderID, dumpID string) (bool, error) {
+// updateRouteChanged: the front or the dumping area changed, a stop point moved, or a road of the saved routes is off.
+func (s *Service) updateRouteChanged(ctx context.Context, d *editorData, cur *fleetRow, front *frontRow, dumpID string) (bool, error) {
 	var dumpNode *string
 	if x := d.dump(dumpID); x != nil {
 		dumpNode = x.NodeID
 	}
-	if loaderID != cur.LoaderUnitID || !eqStr(loader.AreaID, cur.LoadGeofenceID) || !eqStr(&dumpID, cur.DumpGeofenceID) ||
-		stopMoved(cur, loader.AreaNodeID, dumpNode) {
+	if front.ID != cur.LoadGeofenceID || !eqStr(&dumpID, cur.DumpGeofenceID) || stopMoved(cur, front.NodeID, dumpNode) {
 		return true, nil
 	}
 	return s.usesInactiveRoad(ctx, s.db, cur.HaulRouteID, cur.ReturnRouteID)
@@ -347,7 +351,7 @@ type updateRefs struct {
 
 // writeUpdate is the transaction of updateFleet: new routes and calibration when the plan has them, the fleet, the
 // material of the loading area, the audit row.
-func writeUpdate(ctx context.Context, tx pgx.Tx, cur *fleetRow, draft mining.FleetDraft, pl *plan, r updateRefs, actor string, at time.Time, patch UpdateInput, routeChanged bool) error {
+func writeUpdate(ctx context.Context, tx pgx.Tx, cur *fleetRow, draft mining.FleetDraft, pl *plan, r updateRefs, actor string, at time.Time, auditData updateAudit) error {
 	var calibration []byte
 	if pl != nil && pl.haulWrite != nil && pl.retWrite != nil {
 		haulID, retID := haulRouteID(cur.ID), returnRouteID(cur.ID)
@@ -363,6 +367,8 @@ func writeUpdate(ctx context.Context, tx pgx.Tx, cur *fleetRow, draft mining.Fle
 		if err := upsertFleetRoute(ctx, tx, routeWriteOf(retID, routeKindReturn, cur.ID, draft.Name, pl.retWrite), actor); err != nil {
 			return err
 		}
+	}
+	if pl != nil {
 		var err error
 		calibration, err = calibrationJSON(mining.ToCalibration(pl.base, pl.figures, mining.CalibrationMeta{
 			TruckModel: pl.truckModel, UnitLabel: pl.unit, Note: calibrationNote,
@@ -372,7 +378,7 @@ func writeUpdate(ctx context.Context, tx pgx.Tx, cur *fleetRow, draft mining.Fle
 		}
 	}
 	err := updateFleet(ctx, tx, cur.ID, fleetPatch{
-		Name: &draft.Name, LoaderUnitID: draft.LoaderUnitID, MaterialCode: draft.MaterialCode, LoadGeofenceID: &r.areaID,
+		Name: &draft.Name, MaterialCode: draft.MaterialCode, LoadGeofenceID: &r.areaID,
 		DumpGeofenceID: &r.dumpID, IsActive: &draft.IsActive, Calibration: calibration, Actor: actor, At: at,
 	})
 	if err != nil {
@@ -383,7 +389,7 @@ func writeUpdate(ctx context.Context, tx pgx.Tx, cur *fleetRow, draft mining.Fle
 			return err
 		}
 	}
-	return audit(ctx, tx, actor, auditUpdate, cur.ID, updateAudit{UpdateInput: patch, RouteChanged: routeChanged})
+	return audit(ctx, tx, actor, auditUpdate, cur.ID, auditData)
 }
 
 // updateMoves are the orders after an update: trucks that joined, trucks that left (no fleet), and, when the route
@@ -456,7 +462,7 @@ func (s *Service) Delete(ctx context.Context, id, actor string) (FleetIDDTO, err
 	if err != nil {
 		return FleetIDDTO{}, err
 	}
-	if err := s.announce(ctx, id, false, actor, at, []string{cur.LoaderUnitID}, nil); err != nil {
+	if err := s.announce(ctx, id, false, actor, at, nil, nil); err != nil {
 		return FleetIDDTO{}, err
 	}
 	return FleetIDDTO{ID: id}, nil

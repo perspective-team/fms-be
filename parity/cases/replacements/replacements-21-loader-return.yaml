@@ -1,25 +1,24 @@
-# Breakdown 900262 is over (resolved here): EX-02 goes back to F2 (loader, loading areas and the old calibration), a
-# second return is 404, and a new replace is 409 REPLACE_NOT_BREAKDOWN. F2 is the seed fleet again for later directories
-# (only updated_at and updated_by changed).
+# Returning an excavator replacement made before fleets were keyed on a front (old 9834d03 removed the replace flow and
+# the excavators from the seed, but the return route stays). The setup makes that history by hand on the inactive F5:
+# EX-91 broke down (resolved), EX-92 took over. The return puts EX-91 back as loader of F5 and its front GF-LZ-05 with
+# the saved calibration (the current one, so F5 keeps it); a second return is 404. replacements-22-loader-cleanup removes
+# the rows and the two units again.
 name: replacements-21-loader-return
 role: dispatcher
 setup_sql:
-  - "UPDATE breakdown SET status = 'resolved', resolved_at = '2026-12-03T00:30:00Z' WHERE id = 900262"
+  - "INSERT INTO unit (id, model_id, class, created_at, updated_at) VALUES ('EX-91', 'PC850-8', 'excavator', '2026-12-03T00:00:00Z', '2026-12-03T00:00:00Z'), ('EX-92', 'PC850-8', 'excavator', '2026-12-03T00:00:00Z', '2026-12-03T00:00:00Z') ON CONFLICT DO NOTHING"
+  - "DELETE FROM loader_replacement WHERE id = 900091"
+  - "DELETE FROM breakdown WHERE id = 900091"
+  - "INSERT INTO breakdown (id, unit_id, category_code, source, status, reported_at, resolved_at) OVERRIDING SYSTEM VALUE VALUES (900091, 'EX-91', 'B01', 'dispatcher', 'resolved', '2026-12-03T00:00:00Z', '2026-12-03T00:30:00Z')"
+  - "UPDATE fleet SET loader_unit_id = 'EX-92' WHERE id = 'F5'"
+  - "INSERT INTO loader_replacement (id, breakdown_id, fleet_id, broken_unit_id, replacement_unit_id, prev_calibration, created_at) SELECT 900091, 900091, 'F5', 'EX-91', 'EX-92', calibration, '2026-12-03T00:05:00Z' FROM fleet WHERE id = 'F5'"
 steps:
   - method: POST
     path: /api/dispatch/replace/return
-    body: { breakdownId: 900262 }
+    body: { breakdownId: 900091 }
     expect_status: 200
   - method: POST
     path: /api/dispatch/replace/return
-    body: { breakdownId: 900262 }
+    body: { breakdownId: 900091 }
     expect_status: 404
-  - method: POST
-    path: /api/dispatch/replace
-    body: { brokenUnitId: EX-02, replacementUnitId: EX-05 }
-    expect_status: 409
-  - method: GET
-    path: /api/dispatch/replacements
-    query: { unitId: EX-02 }
-    expect_status: 200
 tables: [fleet, geofence, loader_replacement, audit_log, breakdown]

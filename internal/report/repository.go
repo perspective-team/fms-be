@@ -92,7 +92,7 @@ type DailyProductionRow struct {
 // when no cycle has the figure.
 type FleetCycleRow struct {
 	FleetID      string
-	LoaderUnitID *string
+	FleetName    string
 	MaterialCode string
 	Ritase       int32
 	Volume       float64
@@ -141,11 +141,11 @@ type FleetSlotRow struct {
 	Volume     float64
 }
 
-// FleetPlanRow is a fleet with its loader model and the planned productivity per hour (Setting fleet calibration).
+// FleetPlanRow is a fleet with its loading front and the planned productivity per hour (Setting fleet calibration).
 type FleetPlanRow struct {
 	FleetID      string
-	LoaderUnitID string
-	LoaderModel  string
+	FleetName    string
+	FrontName    string
 	MaterialCode string
 	PlanPerHour  *float64
 }
@@ -173,12 +173,12 @@ type FuelFleetRow struct {
 }
 
 // UnitCycleRow is UnitCycleRow of the old repository: the cycle figures of one unit, with the operator, fleet and
-// loader of its last cycle.
+// loading front of its last cycle.
 type UnitCycleRow struct {
 	UnitID       string
 	OperatorName *string
 	FleetID      *string
-	LoaderUnitID *string
+	FrontName    *string
 	MaterialCode string
 	Ritase       int32
 	Volume       float64
@@ -188,12 +188,13 @@ type UnitCycleRow struct {
 	WorkH        float64
 }
 
-// ExcavatorRow is the volume and the work hours of one loader.
-type ExcavatorRow struct {
-	LoaderUnitID string
+// FrontRow is the volume and ritase of one loading front.
+type FrontRow struct {
+	FrontID      string
+	FrontName    string
 	Volume       float64
 	MaterialCode string
-	WorkH        float64
+	Ritase       int32
 }
 
 // OperatorSafetyRow is the overspeed counts and the work hours of one operator.
@@ -345,14 +346,15 @@ func (r *Repository) ProductionDaily(ctx context.Context, from, to time.Time) ([
 }
 
 const cycleByFleetSQL = `
-SELECT c.fleet_id, max(c.loader_unit_id) AS loader_unit_id, max(c.material_code) AS material_code,
+SELECT c.fleet_id, max(f.name) AS fleet_name, max(c.material_code) AS material_code,
        count(*)::int AS ritase, sum(c.payload) AS volume,
        avg(c.queue_load_s)::float8 AS queue_load_s, avg(c.load_s)::float8 AS load_s, avg(c.haul_s)::float8 AS haul_s,
        avg(coalesce(c.queue_dump_s, 0))::float8 AS queue_dump_s, avg(c.dump_s)::float8 AS dump_s,
        avg(c.return_s) FILTER (WHERE c.return_s IS NOT NULL AND c.return_s < 7200)::float8 AS return_s,
        avg(c.total_s) FILTER (WHERE c.total_s IS NOT NULL AND c.total_s < 7200)::float8 AS total_s,
        (sum(coalesce(c.queue_load_s, 0)) / 3600.0)::float8 AS queue_hours
-FROM cycle c WHERE c.dump_end_at >= $1 AND c.dump_end_at < $2 AND c.status <> 'suspect' AND c.fleet_id IS NOT NULL
+FROM cycle c JOIN fleet f ON f.id = c.fleet_id
+WHERE c.dump_end_at >= $1 AND c.dump_end_at < $2 AND c.status <> 'suspect' AND c.fleet_id IS NOT NULL
 GROUP BY c.fleet_id ORDER BY c.fleet_id`
 
 // CycleByFleet is cycleByFleet: the average cycle times, ritase and volume of each fleet.
@@ -490,7 +492,7 @@ const loaderFleetSQL = `
       WHERE dump_end_at >= {{FROM}} AND dump_end_at < {{TO}} AND status <> 'suspect'
         AND loader_unit_id IS NOT NULL AND fleet_id IS NOT NULL
       GROUP BY 1, 2
-      UNION ALL SELECT loader_unit_id, id, 0 FROM fleet WHERE is_active
+      UNION ALL SELECT loader_unit_id, id, 0 FROM fleet WHERE is_active AND loader_unit_id IS NOT NULL
     ) x
     ORDER BY unit_id, n DESC, fleet_id`
 
@@ -627,11 +629,11 @@ func (r *Repository) FleetShiftSlots(ctx context.Context, from, to time.Time, sh
 }
 
 const fleetPlansSQL = `
-SELECT f.id AS fleet_id, f.loader_unit_id, m.brand || ' ' || m.model AS loader_model, f.material_code,
+SELECT f.id AS fleet_id, f.name AS fleet_name, g.name AS front_name, f.material_code,
        (f.calibration->>'productivity_per_hour')::float8 AS plan_per_hour
-FROM fleet f JOIN unit u ON u.id = f.loader_unit_id JOIN equipment_model m ON m.id = u.model_id ORDER BY f.id`
+FROM fleet f JOIN geofence g ON g.id = f.load_geofence_id ORDER BY length(f.id), f.id`
 
-// FleetPlans is fleetPlans: every fleet with its loader model and the planned productivity per hour.
+// FleetPlans is fleetPlans: every fleet with its loading front and the planned productivity per hour.
 func (r *Repository) FleetPlans(ctx context.Context) ([]FleetPlanRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
@@ -709,21 +711,22 @@ WITH a AS (
          avg(total_s) FILTER (WHERE total_s < 7200)::float8 AS avg_cycle_s, avg(queue_load_s)::float8 AS avg_queue_s
   FROM cycle WHERE dump_end_at >= $1 AND dump_end_at < $2 AND status <> 'suspect' GROUP BY unit_id
 ), c AS (
-  -- operator/fleet/loader dari ritase terakhir (lewat index unit, bukan array_agg yang mengurutkan semua baris)
-  SELECT a.*, l.operator_id, l.fleet_id, l.loader_unit_id FROM a
+  -- operator/fleet/front dari ritase terakhir (lewat index unit, bukan array_agg yang mengurutkan semua baris)
+  SELECT a.*, l.operator_id, l.fleet_id, l.load_geofence_id FROM a
   CROSS JOIN LATERAL (
-    SELECT operator_id, fleet_id, loader_unit_id FROM cycle
+    SELECT operator_id, fleet_id, load_geofence_id FROM cycle
     WHERE unit_id = a.unit_id AND dump_end_at = a.last_at AND status <> 'suspect' ORDER BY id DESC LIMIT 1
   ) l
 ), w AS (
   SELECT unit_id, (sum(seconds) / 3600)::float8 AS work_h FROM ({{SRC}}) s WHERE status IN ('operating', 'delay') GROUP BY unit_id
 )
-SELECT c.unit_id, o.full_name AS operator_name, c.fleet_id, c.loader_unit_id, c.material_code, c.ritase, c.volume, c.avg_payload,
-       c.avg_cycle_s, c.avg_queue_s, coalesce(w.work_h, 0) AS work_h
-FROM c LEFT JOIN w USING (unit_id) LEFT JOIN operator o ON o.id = c.operator_id ORDER BY c.unit_id`
+SELECT c.unit_id, o.full_name AS operator_name, c.fleet_id, g.name AS front_name, c.material_code, c.ritase, c.volume,
+       c.avg_payload, c.avg_cycle_s, c.avg_queue_s, coalesce(w.work_h, 0) AS work_h
+FROM c LEFT JOIN w USING (unit_id) LEFT JOIN operator o ON o.id = c.operator_id
+LEFT JOIN geofence g ON g.id = c.load_geofence_id ORDER BY c.unit_id`
 
-// CyclesByUnit is cyclesByUnit: ritase, volume, average cycle and work hours per unit, operator, fleet and loader
-// taken from the unit's last cycle.
+// CyclesByUnit is cyclesByUnit: ritase, volume, average cycle and work hours per unit, operator, fleet and loading
+// front taken from the unit's last cycle.
 func (r *Repository) CyclesByUnit(ctx context.Context, from, to time.Time) ([]UnitCycleRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
@@ -757,26 +760,19 @@ func (r *Repository) Suspects(ctx context.Context, from, to time.Time) ([]Suspec
 	return nonNil(rows), nil
 }
 
-const excavatorProductivitySQL = `
-WITH p AS (
-  SELECT loader_unit_id, max(material_code) AS material_code, sum(payload) AS volume FROM cycle
-  WHERE dump_end_at >= $1 AND dump_end_at < $2 AND status <> 'suspect' AND loader_unit_id IS NOT NULL GROUP BY 1
-), w AS (
-  SELECT unit_id, (sum(seconds) / 3600)::float8 AS work_h FROM ({{SRC}}) s WHERE status IN ('operating', 'delay') GROUP BY unit_id
-)
-SELECT p.loader_unit_id, p.volume, p.material_code, coalesce(w.work_h, 0) AS work_h
-FROM p LEFT JOIN w ON w.unit_id = p.loader_unit_id ORDER BY p.loader_unit_id`
+const frontProductionSQL = `
+SELECT c.load_geofence_id AS front_id, g.name AS front_name, sum(c.payload)::float8 AS volume,
+       max(c.material_code) AS material_code, count(*)::int AS ritase
+FROM cycle c JOIN geofence g ON g.id = c.load_geofence_id
+WHERE c.dump_end_at >= $1 AND c.dump_end_at < $2 AND c.status <> 'suspect'
+GROUP BY 1, 2 ORDER BY 1`
 
-// ExcavatorProductivity is excavatorProductivity: the volume and the work hours of each loader.
-func (r *Repository) ExcavatorProductivity(ctx context.Context, from, to time.Time) ([]ExcavatorRow, error) {
+// FrontProduction is frontProduction: volume and ritase per loading front (excavators are not tracked since fleets are
+// keyed on a front, old 9834d03).
+func (r *Repository) FrontProduction(ctx context.Context, from, to time.Time) ([]FrontRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	a := &args{v: []any{from, to}}
-	src, err := r.stateSeconds(ctx, a, from, to)
-	if err != nil {
-		return nil, err
-	}
-	return collect[ExcavatorRow](ctx, r.pool, "excavator productivity", fill(excavatorProductivitySQL, "SRC", src), a)
+	return collect[FrontRow](ctx, r.pool, "front production", frontProductionSQL, &args{v: []any{from, to}})
 }
 
 // Overspeeds is overspeeds: the 500 latest overspeed events, of one unit when unitID is not nil.

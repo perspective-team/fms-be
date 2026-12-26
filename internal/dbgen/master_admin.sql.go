@@ -16,7 +16,7 @@ SELECT name FROM fleet WHERE loader_unit_id = $1 AND is_active ORDER BY id
 `
 
 // activeFleetsOfLoader (master.repository.ts:174)
-func (q *Queries) MasterAdminActiveFleetsOfLoader(ctx context.Context, loaderUnitID string) ([]string, error) {
+func (q *Queries) MasterAdminActiveFleetsOfLoader(ctx context.Context, loaderUnitID *string) ([]string, error) {
 	rows, err := q.db.Query(ctx, masterAdminActiveFleetsOfLoader, loaderUnitID)
 	if err != nil {
 		return nil, err

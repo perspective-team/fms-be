@@ -1,0 +1,13 @@
+# A switch from the web is refused since old commit e8817d3e (one database per site): 409 SITE_PROFILE_LOCKED with the
+# command for the server, no job written and nothing sent on cmd:worker. The third step is the English text.
+name: site-profile-post-locked
+role: developer-p
+setup_sql:
+  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-dev', 'Parity Dev', 'developer', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
+redis_setup:
+  - [DEL, "site_profile:job"]
+steps:
+  - { method: POST, path: /api/settings/site-profile, body: { profile: wbn }, expect_status: 409 }
+  - { method: POST, path: /api/settings/site-profile, body: { profile: mbma }, expect_status: 409 }
+  - { method: POST, path: /api/settings/site-profile, body: { profile: mbma }, headers: { Cookie: fms_lang=en }, expect_status: 409 }
+redis_keys: ["site_profile:job"]

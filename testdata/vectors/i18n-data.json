@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms dev@f185bc0d76ac09df8da534934114a15fbe147afc",
+    "source": "perspective-fms 2258cc9e@2258cc9ed567e097fbd13bafdc8428336cb6a4f4",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -672,19 +672,19 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: data Aktifkan EX-05",
+      "name": "translateData: data Aktifkan Fleet EX-05",
       "in": {
-        "text": "Aktifkan EX-05"
+        "text": "Aktifkan Fleet EX-05"
       },
-      "out": "Activate EX-05"
+      "out": "Activate Fleet EX-05"
     },
     {
       "fn": "translateData",
-      "name": "translateData: data DT-305 dan DT-306 yang standby di parkiran ditugaskan ke EX-05 (coal getting Pit Selatan).",
+      "name": "translateData: data DT-305 dan DT-306 yang standby di parkiran ditugaskan ke Fleet EX-05 (coal getting Pit Selatan).",
       "in": {
-        "text": "DT-305 dan DT-306 yang standby di parkiran ditugaskan ke EX-05 (coal getting Pit Selatan)."
+        "text": "DT-305 dan DT-306 yang standby di parkiran ditugaskan ke Fleet EX-05 (coal getting Pit Selatan)."
       },
-      "out": "DT-305 and DT-306, on standby in the parking area, are assigned to EX-05 (coal getting at Pit Selatan)."
+      "out": "DT-305 and DT-306, on standby in the parking area, are assigned to Fleet EX-05 (coal getting at Pit Selatan)."
     },
     {
       "fn": "translateData",

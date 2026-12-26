@@ -44,6 +44,59 @@ func TestEditorOnBkaSeed(t *testing.T) {
 	}
 	edBkaLifecycle(t, pool, svc)
 	edBkaSta(t, svc)
+	edBkaNodes(t, pool, svc)
+	edBkaHinges(t, pool, svc)
+}
+
+// edBkaNodes is roads-nodes: refusals that move nothing, then a colour set on WS and taken off.
+func edBkaNodes(t *testing.T, pool *pgxpool.Pool, svc *EditorService) {
+	t.Helper()
+	ctx, actor := t.Context(), "dispatcher"
+	_, err := svc.CreateNode(ctx, CreateNodeInput{Lon: edFree[0], Lat: edFree[1]}, actor)
+	edWant(t, err, apperr.CodeNodeOffRoad, "")
+	_, err = svc.CreateNode(ctx, CreateNodeInput{Lon: 116.856384, Lat: -0.633127}, actor)
+	edWant(t, err, apperr.CodeNodeExists, "")
+	_, err = svc.MoveNode(ctx, "N-999", MoveNodeInput{Color: new("chart-1"), ColorSet: true}, actor)
+	edWant(t, err, apperr.CodeNotFound, "")
+	_, err = svc.MoveNode(ctx, "J3", MoveNodeInput{Lon: new(116.8), Lat: new(-0.6)}, actor)
+	edWant(t, err, apperr.CodeNodeRouteConfirm, "")
+	_, err = svc.Update(ctx, "E05", UpdateRoadInput{Coordinates: []geo.LonLat{{116.8, -0.6}, {116.81, -0.61}}}, actor)
+	edWant(t, err, apperr.CodeRoadRouteConfirm, "")
+	for _, c := range []*string{new("chart-3"), nil} {
+		if _, err := svc.MoveNode(ctx, "WS", MoveNodeInput{Color: c, ColorSet: true}, actor); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var props string
+	if err := pool.QueryRow(ctx, `SELECT props::text FROM road_node WHERE id = 'WS'`).Scan(&props); err != nil || props != `{"facility": "workshop"}` {
+		t.Errorf("WS props %s (%v)", props, err)
+	}
+}
+
+// edBkaHinges is roads-hinges: a bend added in the middle of a new road keeps both ends at their nodes.
+func edBkaHinges(t *testing.T, pool *pgxpool.Pool, svc *EditorService) {
+	t.Helper()
+	ctx, actor := t.Context(), "dispatcher"
+	r, err := svc.Create(ctx, edRoad2("JC-02", edWsEnd, edFree), actor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := []geo.LonLat{{116.8565, -0.6332}, {116.8572, -0.6345}, {116.8563, -0.6359}}
+	if _, err := svc.Update(ctx, r.ID, UpdateRoadInput{Coordinates: line}, actor); err != nil {
+		t.Fatal(err)
+	}
+	var n int
+	var off float64
+	if err := pool.QueryRow(ctx, `SELECT ST_NPoints(s.geom), ST_Distance(ST_StartPoint(s.geom), a.geom) + ST_Distance(ST_EndPoint(s.geom), b.geom)
+	  FROM road_segment s JOIN road_node a ON a.id = s.from_node JOIN road_node b ON b.id = s.to_node WHERE s.id = $1`, r.ID).Scan(&n, &off); err != nil {
+		t.Fatal(err)
+	}
+	if n != 3 || off > 1e-9 {
+		t.Errorf("points %d, ends %v off their nodes", n, off)
+	}
+	if _, err := svc.Remove(ctx, r.ID, actor); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // edBkaRefusals are the requests of roads-guards.

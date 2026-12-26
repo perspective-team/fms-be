@@ -7,9 +7,11 @@ import (
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/chat"
 	"github.com/perspective-team/fms-be/internal/dispatch"
+	"github.com/perspective-team/fms-be/internal/format"
 	"github.com/perspective-team/fms-be/internal/geo"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/master"
+	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
@@ -35,6 +37,7 @@ type StateDTO struct {
 	Operator            *StateOperatorDTO         `json:"operator"`
 	Fleet               *StateFleetDTO            `json:"fleet"`
 	Live                rawJSON                   `json:"live"`
+	Ritase              int32                     `json:"ritase" doc:"Valid trips of this operator in the shift of the session. live.rit stays the count of the unit."`
 	DelayCodes          []StateDelayCodeDTO       `json:"delayCodes"`
 	QuickMessages       []master.QuickMessage     `json:"quickMessages"`
 	BreakdownCategories []master.Category         `json:"breakdownCategories"`
@@ -52,11 +55,13 @@ type StateDTO struct {
 
 // StateShiftDTO is `shift` (tablet.service.ts:762); endsAt is the end of the session's own shift.
 type StateShiftDTO struct {
-	Code   string      `json:"code"`
-	Name   string      `json:"name"`
-	Date   string      `json:"date"`
-	Theme  string      `json:"theme"`
-	EndsAt jsjson.Time `json:"endsAt"`
+	Code     string      `json:"code"`
+	Name     string      `json:"name"`
+	Date     string      `json:"date"`
+	Theme    string      `json:"theme"`
+	EndsAt   jsjson.Time `json:"endsAt"`
+	TimeZone string      `json:"timeZone" doc:"Time zone of the site (IANA). Show every time in this zone."`
+	TzLabel  string      `json:"tzLabel" doc:"Short label of the zone, for example WITA."`
 }
 
 // StateSessionDTO is `session` (tablet.service.ts:770).
@@ -93,7 +98,7 @@ type StateOperatorDTO struct {
 type StateFleetDTO struct {
 	ID           string    `json:"id"`
 	Name         string    `json:"name"`
-	LoaderUnitID string    `json:"loaderUnitId"`
+	LoaderUnitID *string   `json:"loaderUnitId"` // null: fleet keyed on a front
 	MaterialCode string    `json:"materialCode"`
 	MaterialUnit string    `json:"materialUnit"`
 	LoadName     *string   `json:"loadName"`
@@ -142,7 +147,8 @@ type StateOrderRouteDTO struct {
 // StateP2hDTO is `p2h` (tablet.service.ts:802).
 type StateP2hDTO struct {
 	Done     bool                 `json:"done"`
-	LastHm   *jsjson.Num          `json:"lastHm"`
+	LastHm   *jsjson.Num          `json:"lastHm" doc:"HM by the system (largest of prevHm and the telemetry HM): the first value of the HM start field."`
+	PrevHm   *jsjson.Num          `json:"prevHm" doc:"The unit's last recorded HM: a typed HM start may not be lower."`
 	Template *StateP2hTemplateDTO `json:"template"`
 }
 
@@ -207,9 +213,10 @@ func stateDTO(st *State) StateDTO {
 		Now: jsjson.Time(st.Now),
 		Shift: StateShiftDTO{
 			Code: string(st.Shift.Code), Name: st.Shift.Name, Date: st.Shift.ShiftDate, Theme: st.Theme,
-			EndsAt: jsjson.Time(st.EndsAt),
+			EndsAt: jsjson.Time(st.EndsAt), TimeZone: st.TimeZone, TzLabel: format.TZLabel(st.TimeZone),
 		},
 		Session:             StateSessionDTO{LoginAt: jsjson.Time(st.Now), UnitKind: st.UnitKind},
+		Ritase:              st.Ritase,
 		DelayCodes:          make([]StateDelayCodeDTO, len(st.DelayCodes)),
 		QuickMessages:       st.QuickMessages,
 		BreakdownCategories: st.Categories,
@@ -219,9 +226,11 @@ func stateDTO(st *State) StateDTO {
 		Rules:               StateRulesDTO{ChatBlockOverKmh: jsjson.Num(st.ChatBlockOverKmh)},
 		Orders:              st.Orders,
 		Assignment:          st.Assignment,
-		P2h:                 StateP2hDTO{Done: st.P2H.Done, LastHm: stateNum(st.P2H.PrevHm)},
-		FitCheck:            StateFitCheckDTO{Done: st.FitCheckDone},
-		Loaders:             st.Loaders,
+		P2h: StateP2hDTO{
+			Done: st.P2H.Done, LastHm: stateNum(shift.SystemHM(st.P2H.PrevHm, st.Live.hm())), PrevHm: stateNum(st.P2H.PrevHm),
+		},
+		FitCheck: StateFitCheckDTO{Done: st.FitCheckDone},
+		Loaders:  st.Loaders,
 	}
 	if d.QuickMessages == nil {
 		d.QuickMessages = []master.QuickMessage{} // `quick.operator_to_dispatcher ?? []`
@@ -250,9 +259,6 @@ func stateDTO(st *State) StateDTO {
 	}
 	if st.Live != nil {
 		d.Live = rawJSON{st.Live.Raw}
-		if d.P2h.LastHm == nil { // `p2hState.prevHm ?? u?.hm ?? null`
-			d.P2h.LastHm = stateNum(st.Live.HM)
-		}
 	}
 	for i, c := range st.DelayCodes {
 		d.DelayCodes[i] = StateDelayCodeDTO{Code: c.Code, Category: c.Category, Name: c.Name, Pinned: c.Pinned, Uses: c.Uses}

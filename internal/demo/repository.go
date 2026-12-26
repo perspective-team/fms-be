@@ -146,7 +146,7 @@ func upsertSeedFleets(ctx context.Context, q *dbgen.Queries, d seedData, actor *
 	for _, f := range d.fleets {
 		load, dump, haul, ret := f.LoadGeofence, f.DumpGeofence, f.HaulRoute, f.ReturnRoute
 		err := q.DemoUpsertFleet(ctx, dbgen.DemoUpsertFleetParams{
-			ID: f.ID, Name: f.Name, LoaderUnitID: f.LoaderID, MaterialCode: f.Material, LoadGeofenceID: &load,
+			ID: f.ID, Name: f.Name, MaterialCode: f.Material, LoadGeofenceID: load,
 			DumpGeofenceID: &dump, HaulRouteID: &haul, ReturnRouteID: &ret, IsActive: f.Active,
 			Calibration: f.Calibration, At: at, Actor: actor,
 		})
@@ -156,7 +156,7 @@ func upsertSeedFleets(ctx context.Context, q *dbgen.Queries, d seedData, actor *
 	}
 	for _, a := range d.loadAreas {
 		err := q.DemoRestoreLoadArea(ctx, dbgen.DemoRestoreLoadAreaParams{
-			MaterialCode: a.MaterialCode, LoaderUnitID: a.LoaderUnitID, At: at, ID: a.ID,
+			MaterialCode: a.MaterialCode, At: at, ID: a.ID,
 		})
 		if err != nil {
 			return err

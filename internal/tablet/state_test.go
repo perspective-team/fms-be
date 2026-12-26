@@ -15,17 +15,17 @@ import (
 
 // stateKeys is the key order of the state() literal (tablet.service.ts:760-815).
 var stateKeys = []string{
-	"now", "shift", "session", "unit", "operator", "fleet", "live", "delayCodes", "quickMessages", "breakdownCategories",
+	"now", "shift", "session", "unit", "operator", "fleet", "live", "ritase", "delayCodes", "quickMessages", "breakdownCategories",
 	"messages", "broadcasts", "breakdown", "rules", "orders", "orderRoute", "assignment", "p2h", "fitCheck", "loaders",
 }
 
-// seedFleet: fleet F1 (loader EX-01, material OB) with a haul route over E1 then E2 (a right turn at junction N2) and
+// seedFleet: fleet F1 (front GF-LZ-01 without an excavator, material OB) with a haul route over E1 then E2 (a right turn at junction N2) and
 // no return route; DT-101 is in it.
 func (e *env) seedFleet(t *testing.T) {
 	t.Helper()
 	exec(t, e.pool,
-		`INSERT INTO equipment_model (id, class, brand, model, icon) VALUES ('M-EX', 'excavator', 'Komatsu', 'PC2000', 'ex')`,
-		`INSERT INTO unit (id, model_id, class, devices) VALUES ('EX-01', 'M-EX', 'excavator', '{}')`,
+		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Front 1', 'loading',
+		   ST_Multi(ST_GeomFromText('POLYGON((116.85 -0.62, 116.851 -0.62, 116.851 -0.621, 116.85 -0.621, 116.85 -0.62))', 4326)))`,
 		`INSERT INTO material (code, name, kind, unit) VALUES ('OB', 'Overburden', 'waste', 'BCM') ON CONFLICT (code) DO NOTHING`,
 		`INSERT INTO road_node (id, kind, name, geom) VALUES
 		   ('N1', 'junction', 'N1', ST_SetSRID(ST_MakePoint(116.85, -0.62), 4326)),
@@ -39,8 +39,8 @@ func (e *env) seedFleet(t *testing.T) {
 		`INSERT INTO route (id, name, kind, from_node, to_node, edges, geom) VALUES ('R-HAUL', 'Haul F1', 'haul', 'N1', 'N3',
 		   '[{"edge":"E1","dir":"forward"},{"edge":"E2","dir":"forward"}]',
 		   ST_GeomFromText('LINESTRING(116.85 -0.62, 116.85 -0.61, 116.86 -0.61)', 4326))`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code, haul_route_id, calibration)
-		   VALUES ('F1', 'Fleet 1', 'EX-01', 'OB', 'R-HAUL', '{"ritase_per_truck_per_shift": 6}')`,
+		`INSERT INTO fleet (id, name, load_geofence_id, material_code, haul_route_id, calibration)
+		   VALUES ('F1', 'Fleet 1', 'GF-LZ-01', 'OB', 'R-HAUL', '{"ritase_per_truck_per_shift": 6}')`,
 		`INSERT INTO fleet_assignment (unit_id, fleet_id, started_at) VALUES ('DT-101', 'F1', '2026-11-07T00:00:00Z')`,
 	)
 }
@@ -115,7 +115,7 @@ func TestStateShapeAndOrder(t *testing.T) {
 	}
 	stEqual(t, "now", stField(t, d, "now"), `"`+noon+`"`)
 	stEqual(t, "shift", stField(t, d, "shift"),
-		`{"code":"DS","name":"Shift Siang","date":"2026-11-07","theme":"light","endsAt":"2026-11-07T10:00:00.000Z"}`)
+		`{"code":"DS","name":"Shift Siang","date":"2026-11-07","theme":"light","endsAt":"2026-11-07T10:00:00.000Z","timeZone":"Asia/Makassar","tzLabel":"WITA"}`)
 	stEqual(t, "session", stField(t, d, "session"),
 		`{"loginAt":"`+noon+`","hmStart":null,"unitKind":"hauler","workStarted":false}`)
 	stEqual(t, "unit", stField(t, d, "unit"),
@@ -173,9 +173,10 @@ func TestStateShapeAndOrder(t *testing.T) {
 	if a := stObject(t, stField(t, d, "assignment")); len(a.Keys()) == 0 || a.Keys()[0] != "kind" {
 		t.Errorf("assignment %s", stField(t, d, "assignment"))
 	}
-	stKeys(t, stField(t, d, "p2h"), "done", "lastHm", "template")
+	stKeys(t, stField(t, d, "p2h"), "done", "lastHm", "prevHm", "template")
+	stEqual(t, "ritase", stField(t, d, "ritase"), `0`)
 	stEqual(t, "fitCheck", stField(t, d, "fitCheck"), `{"done":false}`)
-	stEqual(t, "loaders", stField(t, d, "loaders"), `{"F1":"EX-01"}`)
+	stEqual(t, "loaders", stField(t, d, "loaders"), `{"F1":"Fleet 1"}`)
 }
 
 // TestStateDumpOverride: a truck with its own dump area (fleet_assignment.dump_geofence_id) gets the shortest road path
@@ -239,8 +240,7 @@ func TestStateDumpOverride(t *testing.T) {
 	}
 }
 
-// Before the P2H the template of the unit's class goes along (items in sort order) and lastHm falls back to the live
-// HM; after it the template is null.
+// Before the P2H the template of the unit's class goes along (items in sort order) and lastHm is the live HM, prevHm null; after it the template is null.
 func TestStateBeforeP2HSendsTemplate(t *testing.T) {
 	e := newEnv(t, noon)
 	ctx := context.WithoutCancel(t.Context())
@@ -255,19 +255,20 @@ func TestStateBeforeP2HSendsTemplate(t *testing.T) {
 		   ('T-DT', 'b', 'A', 'Mesin', 2, 'Oli', NULL, 'A'), ('T-DT', 'a', 'A', 'Mesin', 1, 'Rem', 'Operator', 'AA')`,
 	)
 	h, cookie, d := e.state(t)
-	stEqual(t, "p2h", stField(t, d, "p2h"), `{"done":false,"lastHm":1234.5,"template":{"id":"T-DT","docNo":"FR-1",`+
+	stEqual(t, "p2h", stField(t, d, "p2h"), `{"done":false,"lastHm":1234.5,"prevHm":null,"template":{"id":"T-DT","docNo":"FR-1",`+
 		`"revision":"003","title":"P2H DT","unitClasses":["dump_truck"],"notes":["Kode AA: stop"],"dangerCodes":{"AA":{"action":"stop"}},`+
 		`"items":[{"key":"a","pic":"Operator","sort":1,"label":"Rem","dangerCode":"AA","sectionCode":"A","sectionTitle":"Mesin"},`+
 		`{"key":"b","pic":null,"sort":2,"label":"Oli","dangerCode":"A","sectionCode":"A","sectionTitle":"Mesin"}]}}`)
 	exec(t, e.pool, `UPDATE operator_session SET p2h = '{}', hm_login = 1240 WHERE id = 1`)
 	d = e.getState(t, h, cookie)
-	stEqual(t, "p2h after", stField(t, d, "p2h"), `{"done":true,"lastHm":1234.5,"template":null}`)
+	stEqual(t, "p2h after", stField(t, d, "p2h"), `{"done":true,"lastHm":1234.5,"prevHm":null,"template":null}`)
 	stEqual(t, "session after", stField(t, d, "session"),
 		`{"loginAt":"`+noon+`","hmStart":1240,"unitKind":"hauler","workStarted":false}`)
 }
 
-// lastHm is `p2hState.prevHm ?? u?.hm`: the unit's HM from its other tablet sessions wins over the live HM.
-func TestStatePrevHmBeatsLiveHm(t *testing.T) {
+// lastHm is `systemHm(p2hState.prevHm, u?.hm)`: the larger of the unit's HM from its other tablet sessions and the live
+// HM, to 0.1; prevHm is the recorded one alone.
+func TestStateLastHmIsLargest(t *testing.T) {
 	e := newEnv(t, noon)
 	ctx := context.WithoutCancel(t.Context())
 	e.rdb.Set(ctx, realtime.KeyLiveUnit(dt101), `{"id":"DT-101","st":"standby","spd":0,"hm":1234.5}`, 0)
@@ -276,7 +277,33 @@ func TestStatePrevHmBeatsLiveHm(t *testing.T) {
 	exec(t, e.pool, `INSERT INTO operator_session (unit_id, operator_id, shift_date, shift_code, login_at, logout_at,
 		   hm_login, hm_logout, source)
 		 VALUES ('DT-101', 'OPR-1001', '2026-11-06', 'NS', '2026-11-06T10:00:00Z', '2026-11-06T22:00:00Z', 1200, 1211.5, 'tablet')`)
-	stEqual(t, "p2h", stField(t, e.getState(t, h, cookie), "p2h"), `{"done":false,"lastHm":1211.5,"template":null}`)
+	stEqual(t, "p2h", stField(t, e.getState(t, h, cookie), "p2h"), `{"done":false,"lastHm":1234.5,"prevHm":1211.5,"template":null}`)
+	e.rdb.Set(ctx, realtime.KeyLiveUnit(dt101), `{"id":"DT-101","st":"standby","spd":0,"hm":1199.96}`, 0)
+	stEqual(t, "telemetry behind", stField(t, e.getState(t, h, cookie), "p2h"), `{"done":false,"lastHm":1211.5,"prevHm":1211.5,"template":null}`)
+}
+
+// ritase counts the valid trips of the operator (on any unit) in the shift of the session; live.rit stays the unit's.
+func TestStateRitaseOfOperator(t *testing.T) {
+	e := newEnv(t, noon)
+	e.seedFleet(t)
+	h, cookie, _ := e.state(t)
+	cycle := func(unit, operator, date, code, dumpAt, status string) {
+		t.Helper()
+		if _, err := e.pool.Exec(t.Context(), `INSERT INTO cycle (unit_id, operator_id, material_code, shift_date, shift_code, load_end_at, dump_end_at,
+			payload, payload_source, status) VALUES ($1, $2, 'OB', $3, $4, $5::timestamptz - interval '10 minutes', $5::timestamptz, 40, 'nominal', $6)`,
+			unit, operator, date, code, dumpAt, status); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cycle("DT-101", "OPR-1001", "2026-11-07", "DS", "2026-11-07T01:00:00Z", "valid")
+	cycle("DT-102", "OPR-1001", "2026-11-07", "DS", "2026-11-07T02:00:00Z", "valid")   // another unit counts
+	cycle("DT-101", "OPR-1001", "2026-11-07", "DS", "2026-11-07T03:00:00Z", "suspect") // not valid
+	cycle("DT-101", "OPR-1002", "2026-11-07", "DS", "2026-11-07T03:10:00Z", "valid")   // another operator
+	cycle("DT-101", "OPR-1001", "2026-11-06", "NS", "2026-11-06T15:00:00Z", "valid")   // another shift
+	stEqual(t, "ritase", stField(t, e.getState(t, h, cookie), "ritase"), `2`)
+	// the session's shift counts, not the current one
+	exec(t, e.pool, `UPDATE operator_session SET shift_date = '2026-11-06', shift_code = 'NS' WHERE logout_at IS NULL`)
+	stEqual(t, "ritase of the session's shift", stField(t, e.getState(t, h, cookie), "ritase"), `1`)
 }
 
 // broadcasts: the last 5 of broadcast:all plus the fleet's, sorted by createdAt (stable: all before fleet on a tie),

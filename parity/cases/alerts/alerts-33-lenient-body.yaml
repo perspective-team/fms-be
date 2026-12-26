@@ -1,12 +1,13 @@
 # A body zod refuses is `{}` (the old controller: `parseJson(...).catch(() => ({}))`): the action still runs with no note
 # and no assignee. A body that is not JSON, an array, a note that is not a string or is over 500 characters, an assignee over
 # 80 (which drops the note too). The note action then has nothing to write (400), and 500 characters with an unknown key are
-# fine. Each ack is on its own alert (ids from 910041).
+# fine. Each ack is on its own alert (ids from 910041), one second apart: the unique index alert_worker_once_key (Q-P3-4)
+# refuses two idle alerts of one unit at the same time.
 name: alerts-33-lenient-body
 role: dispatcher
 setup_sql:
   - "DELETE FROM alert WHERE id >= 910000"
-  - "INSERT INTO alert (id, type, severity, unit_id, title, target_roles, created_at) OVERRIDING SYSTEM VALUE SELECT 910040 + n, 'idle', 'info', 'LV-01', 'Idle LV-01', '{dispatcher}', '2026-12-03T00:30:00Z' FROM generate_series(1, 9) AS n"
+  - "INSERT INTO alert (id, type, severity, unit_id, title, target_roles, created_at) OVERRIDING SYSTEM VALUE SELECT 910040 + n, 'idle', 'info', 'LV-01', 'Idle LV-01', '{dispatcher}', '2026-12-03T00:30:00Z'::timestamptz + n * interval '1 second' FROM generate_series(1, 9) AS n"
   - "INSERT INTO alert_activity (alert_id, ts, actor, action) SELECT id, created_at, 'system', 'created' FROM alert WHERE id >= 910041 AND id <= 910049"
 steps:
   - method: POST

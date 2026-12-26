@@ -2,5 +2,5 @@ name: fleets-preview-bad-fleet-id
 role: dispatcher
 method: POST
 path: /api/fleets/preview
-body: { loaderUnitId: EX-05, materialCode: COAL, dumpGeofenceId: GF-DZ-ROM, fleetId: x }
+body: { loadGeofenceId: GF-LZ-05, materialCode: COAL, dumpGeofenceId: GF-DZ-ROM, fleetId: x }
 expect_status: 400

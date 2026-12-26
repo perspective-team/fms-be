@@ -1,7 +1,0 @@
-name: tablet-shift-end-bad-hm-missing
-role: tablet-d
-method: POST
-path: /api/tablet/shift-end
-body:
-  confirmLargeGap: false
-expect_status: 400

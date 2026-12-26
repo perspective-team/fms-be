@@ -1,10 +1,10 @@
-# A field of the second item is wrong: the path names the item (items.1.loaderUnitId).
+# A field of the second item is wrong: the path names the item (items.1.loadGeofenceId).
 name: fleet-import-bad-item
 role: dispatcher
 method: POST
 path: /api/fleets/import
 body:
   items:
-    - { name: Fleet Impor Parity, loaderUnitId: EX-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, n: 2 }
-    - { name: Fleet Impor Dua, loaderUnitId: x, materialCode: OB, dumpGeofenceId: GF-DZ-T2, n: 3 }
+    - { name: Fleet Impor Parity, loadGeofenceId: GF-LZ-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, n: 2 }
+    - { name: Fleet Impor Dua, loadGeofenceId: x, materialCode: OB, dumpGeofenceId: GF-DZ-T2, n: 3 }
 expect_status: 400

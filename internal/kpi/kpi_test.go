@@ -190,7 +190,16 @@ func testBrokenTruck(t *testing.T, e env) {
 	if want := float64(all.MF) * (n - 1) / n; float64(bd.MF) < want-0.05 || float64(bd.MF) > want+0.05 {
 		t.Errorf("mf %v, want about %v", bd.MF, want) // toBeCloseTo(x, 1)
 	}
-	if ex := run(all.LoaderID); ex.MF != 0 {
+	// The old test breaks `all?.loaderId ?? ''` and wants MF 0. Since 9834d03 the seeded fleets are keyed on a front with
+	// no loader, so the old assertion fails on the old seed too; here a fleet without a loader keeps its MF
+	// (`loaderUp = !f.loaderUnitId || ...`) and one with a loader still drops to 0.
+	if all.LoaderID == nil {
+		if ex := run(""); ex.MF != all.MF {
+			t.Errorf("no loader: mf %v, want %v", ex.MF, all.MF)
+		}
+		return
+	}
+	if ex := run(*all.LoaderID); ex.MF != 0 {
 		t.Errorf("loader broken: mf %v, want 0", ex.MF)
 	}
 }
@@ -198,8 +207,8 @@ func testBrokenTruck(t *testing.T, e env) {
 // testSharedLoaderFuel is W:kpi.test.ts case 3.
 func testSharedLoaderFuel(t *testing.T, e env) {
 	tx := e.begin(t)
-	var loader, mat string
-	if err := tx.QueryRow(t.Context(), `SELECT loader_unit_id, material_code FROM fleet WHERE is_active ORDER BY id LIMIT 1`).Scan(&loader, &mat); err != nil {
+	var front, mat string
+	if err := tx.QueryRow(t.Context(), `SELECT load_geofence_id, material_code FROM fleet WHERE is_active ORDER BY id LIMIT 1`).Scan(&front, &mat); err != nil {
 		t.Fatal(err)
 	}
 	var other string
@@ -210,8 +219,8 @@ func testSharedLoaderFuel(t *testing.T, e env) {
 	})
 	var c Computer
 	before := e.compute(t, &c, tx, nil, e.at)
-	if _, err := tx.Exec(t.Context(), `INSERT INTO fleet (id, name, loader_unit_id, material_code, is_active)
-		VALUES ('F-UJI', 'Uji', $1, $2, false)`, loader, other); err != nil {
+	if _, err := tx.Exec(t.Context(), `INSERT INTO fleet (id, name, load_geofence_id, material_code, is_active)
+		VALUES ('F-UJI', 'Uji', $1, $2, false)`, front, other); err != nil {
 		t.Fatal(err)
 	}
 	after := e.compute(t, &c, tx, nil, e.at)

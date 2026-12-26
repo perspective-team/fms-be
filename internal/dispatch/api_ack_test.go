@@ -288,7 +288,7 @@ func TestFleetLoaders(t *testing.T) {
 		t.Fatal(err)
 	}
 	b, err := jsjson.Marshal(got)
-	if err != nil || string(b) != `{"F1":"EX-01","F5":"EX-05"}` {
+	if err != nil || string(b) != `{"F1":"Fleet EX-01","F5":"Fleet EX-05"}` {
 		t.Errorf("loaders = %s, %v", b, err)
 	}
 }

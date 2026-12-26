@@ -9,19 +9,15 @@ import (
 
 // summarySource is what unitsShiftSummary reads besides the hour meters; a part the role may not see stays empty.
 type summarySource struct {
-	trucks  []report.UnitCycleRow
-	loaders []report.ExcavatorRow
-	fuel    []report.FuelUnitRow
-	mats    []report.Material
+	trucks []report.UnitCycleRow
+	fuel   []report.FuelUnitRow
+	mats   []report.Material
 }
 
-// loadSummary reads the production (trucks, loaders, materials) with the production key and the fuel with the fuel key.
+// loadSummary reads the production (trucks, materials) with the production key and the fuel with the fuel key.
 func (s *Service) loadSummary(ctx context.Context, from, to time.Time, can Access) (src summarySource, err error) {
 	if can.Production {
 		if src.trucks, err = s.reports.CyclesByUnit(ctx, from, to); err != nil {
-			return src, err
-		}
-		if src.loaders, err = s.reports.ExcavatorProductivity(ctx, from, to); err != nil {
 			return src, err
 		}
 		if src.mats, err = s.reports.Materials(ctx); err != nil {
@@ -39,9 +35,9 @@ type produced struct {
 	code   string
 }
 
-// Summary is unitsShiftSummary: one row per active unit. A truck has the volume of its own cycles, an excavator the
-// volume of the cycles it loaded. Without the production key the volume and the unit are null, without the fuel key the
-// liters are.
+// Summary is unitsShiftSummary: one row per active unit. A truck has the volume of its own cycles; other units have no
+// production (excavators are not tracked since fleets are keyed on a front). Without the production key the volume and
+// the unit are null, without the fuel key the liters are.
 func (s *Service) Summary(ctx context.Context, from, to time.Time, can Access) ([]UnitSummaryRowDTO, error) {
 	hm, err := s.repo.LastHm(ctx, nil)
 	if err != nil {
@@ -58,9 +54,6 @@ func (s *Service) Summary(ctx context.Context, from, to time.Time, can Access) (
 	prod := map[string]produced{}
 	for _, t := range src.trucks {
 		prod[t.UnitID] = produced{t.Volume, t.MaterialCode}
-	}
-	for _, l := range src.loaders { // a loader is rated by what it loaded
-		prod[l.LoaderUnitID] = produced{l.Volume, l.MaterialCode}
 	}
 	used := make(map[string]float64, len(src.fuel))
 	for _, f := range src.fuel {

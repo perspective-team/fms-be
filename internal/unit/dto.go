@@ -261,8 +261,9 @@ type UnitSegmentDTO struct {
 // UnitHistoryDayDTO is one calendar day of the site in the history.
 type UnitHistoryDayDTO struct {
 	Date     string           `json:"date"`
-	Start    jsjson.Time      `json:"start"`
-	End      jsjson.Time      `json:"end"`
+	Start    jsjson.Time      `json:"start" doc:"Start of the calendar day."`
+	Begin    jsjson.Time      `json:"begin" doc:"Start of the part of the day that is in the period."`
+	End      jsjson.Time      `json:"end" doc:"End of the part of the day that is in the period."`
 	Ritase   int32            `json:"ritase"`
 	Segments []UnitSegmentDTO `json:"segments"`
 }

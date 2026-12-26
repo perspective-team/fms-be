@@ -130,8 +130,11 @@ func newPool(t *testing.T) *pgxpool.Pool {
 		`INSERT INTO unit (id, model_id, class) VALUES ('EX-02', 'PC1250-8', 'excavator')`,
 		`INSERT INTO unit (id, model_id, class) VALUES ('EX-04', 'PC1250-8', 'excavator')`,
 		`INSERT INTO material (code, name, unit, kind) VALUES ('OB', 'Overburden', 'BCM', 'waste') ON CONFLICT DO NOTHING`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code) VALUES ('F2', 'Fleet EX-02', 'EX-02', 'OB')`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code) VALUES ('F4', 'Fleet EX-04', 'EX-04', 'OB')`,
+		`INSERT INTO geofence (id, name, type, geom) VALUES
+		   ('GF-LZ-02', 'Area Front EX-02', 'loading', ST_Multi(ST_GeomFromText('POLYGON((110 -3, 110.001 -3, 110.001 -3.001, 110 -3))', 4326))),
+		   ('GF-LZ-04', 'Area Front EX-04', 'loading', ST_Multi(ST_GeomFromText('POLYGON((111 -3, 111.001 -3, 111.001 -3.001, 111 -3))', 4326)))`,
+		`INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id) VALUES ('F2', 'Fleet EX-02', 'EX-02', 'OB', 'GF-LZ-02')`,
+		`INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id) VALUES ('F4', 'Fleet EX-04', 'EX-04', 'OB', 'GF-LZ-04')`,
 		`INSERT INTO operator (id, full_name, crew, role) VALUES ('OPR-1001', 'N', 'A', 'operator')`,
 	} {
 		exec(t, pool, q)
@@ -341,7 +344,7 @@ func snapshotCtx() *sitectx.Ctx {
 	}
 	fleet := func(id, loader string, ct float64) sitectx.FleetInfo {
 		return sitectx.FleetInfo{
-			ID: id, Name: "Fleet " + loader, LoaderUnitID: loader, MaterialCode: "OB", IsActive: true,
+			ID: id, Name: "Fleet " + loader, LoaderUnitID: &loader, MaterialCode: "OB", IsActive: true,
 			Calibration: sitectx.FleetCalibration{LoadMin: 2.8, CycleTimeMinNoQueue: ct, TruckModel: "HD465-7R"},
 		}
 	}
@@ -474,11 +477,12 @@ func checkOpenEvents(t *testing.T, h *harness, id int64) {
 	t.Helper()
 	alert := h.events[0]
 	if alert.unitID != "" || !strings.HasPrefix(alert.json, `{"type":"alert","data":{"id":`) ||
-		!strings.Contains(alert.json, `"type":"dispatch_suggestion","severity":"info","unitId":null,"title":"Saran dispatch: DT-208 & DT-209 ke EX-04"`) ||
+		!strings.Contains(alert.json, `"type":"dispatch_suggestion","severity":"info","unitId":null,"title":"Saran dispatch: DT-208 & DT-209 ke Fleet EX-04"`) ||
 		!strings.Contains(alert.json, `"createdAt":"2030-03-02T03:00:00.000Z","targetRoles":["dispatcher"],"lat":null,"lon":null}}`) {
 		t.Errorf("alert event = %s", alert.json)
 	}
-	reason := "Pindahkan DT-208 & DT-209 dari EX-02 ke EX-04. Antri EX-02 6,5 jadi 0,9 mnt/rit, produksi naik ~99 BCM/jam."
+	// fleet names since the front key (old 9834d03), not the loader units
+	reason := "Pindahkan DT-208 & DT-209 dari Fleet EX-02 ke Fleet EX-04. Antri Fleet EX-02 6,5 jadi 0,9 mnt/rit, produksi naik ~99 BCM/jam."
 	sug := h.events[1]
 	wantPrefix := `{"type":"suggestion","data":{"id":` + jsonInt(id) + `,"status":"open","reason":"` + reason +
 		`","unitIds":["DT-208","DT-209"],"fromFleetId":"F2","toFleetId":"F4","expected":{"before":{"F2":{"mf":`

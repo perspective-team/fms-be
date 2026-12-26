@@ -18,6 +18,9 @@ steps:
   - { method: GET, path: /api/activity, query: { limit: "1.5" }, expect_status: 400 }
   - { method: GET, path: /api/activity, query: { period: custom, from: "2026-12-03", to: "2026-12-01", kind: zzz }, expect_status: 400 }
   - { method: GET, path: /api/activity, query: { period: custom, from: "2026-12-03", to: "2026-12-01", limit: "0" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { toAt: besok, kind: zzz }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { fromAt: "2026-12-02T00:00:00Z" }, expect_status: 400 }
+  - { method: GET, path: /api/activity, query: { fromAt: "2026-12-02T00:00:00Z", kind: zzz }, expect_status: 400 }
   - { method: GET, path: /api/activity, query: { format: xlsx, kind: zzz }, expect_status: 400 }
   - method: GET
     path: /api/activity

@@ -125,10 +125,11 @@ func (q *Queries) ReportBreakdownHoursOfCategory(ctx context.Context, arg Report
 }
 
 const reportCyclesForUnit = `-- name: ReportCyclesForUnit :many
-SELECT id, dump_end_at, fleet_id, loader_unit_id, payload, payload_source, queue_load_s, load_s, haul_s, dump_s, return_s, total_s,
-       status, suspect_reason, source
-FROM cycle WHERE unit_id = $1::text AND dump_end_at >= $2::timestamptz AND dump_end_at < $3::timestamptz
-ORDER BY dump_end_at DESC LIMIT 500
+SELECT c.id, c.dump_end_at, c.fleet_id, g.name AS front_name, c.payload, c.payload_source, c.queue_load_s, c.load_s,
+       c.haul_s, c.dump_s, c.return_s, c.total_s, c.status, c.suspect_reason, c.source
+FROM cycle c LEFT JOIN geofence g ON g.id = c.load_geofence_id
+WHERE c.unit_id = $1::text AND c.dump_end_at >= $2::timestamptz AND c.dump_end_at < $3::timestamptz
+ORDER BY c.dump_end_at DESC LIMIT 500
 `
 
 type ReportCyclesForUnitParams struct {
@@ -141,7 +142,7 @@ type ReportCyclesForUnitRow struct {
 	ID            int64
 	DumpEndAt     time.Time
 	FleetID       *string
-	LoaderUnitID  *string
+	FrontName     *string
 	Payload       float64
 	PayloadSource string
 	QueueLoadS    *int32
@@ -168,7 +169,7 @@ func (q *Queries) ReportCyclesForUnit(ctx context.Context, arg ReportCyclesForUn
 			&i.ID,
 			&i.DumpEndAt,
 			&i.FleetID,
-			&i.LoaderUnitID,
+			&i.FrontName,
 			&i.Payload,
 			&i.PayloadSource,
 			&i.QueueLoadS,

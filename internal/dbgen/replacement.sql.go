@@ -15,7 +15,7 @@ const replacementActiveFleetOfLoader = `-- name: ReplacementActiveFleetOfLoader 
 SELECT id FROM fleet WHERE loader_unit_id = $1 AND is_active ORDER BY id LIMIT 1
 `
 
-func (q *Queries) ReplacementActiveFleetOfLoader(ctx context.Context, unitID string) (string, error) {
+func (q *Queries) ReplacementActiveFleetOfLoader(ctx context.Context, unitID *string) (string, error) {
 	row := q.db.QueryRow(ctx, replacementActiveFleetOfLoader, unitID)
 	var id string
 	err := row.Scan(&id)

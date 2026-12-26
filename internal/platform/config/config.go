@@ -4,7 +4,9 @@ package config
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 	_ "time/tzdata" // embedded zone database, so SITE_TZ works on minimal images
 
@@ -42,7 +44,16 @@ type Config struct {
 	// SiteMapsDir is the folder of the uploaded base maps (`uploads/`, `tiles/`), shared with the mapconv container
 	// (SITE_MAPS_DIR; empty is data/local/site-maps under the working directory, which is the repo root for make dev,
 	// like `process.env.SITE_MAPS_DIR || resolveRepoPath('data/local/site-maps')` of S:config.ts).
+	// Load adds the FMS_SITE subfolder.
 	SiteMapsDir string `env:"SITE_MAPS_DIR" envDefault:"data/local/site-maps"`
+
+	// Site is the site whose database this server runs (FMS_SITE: bka, wbn or mbma; empty: one database, no subfolder).
+	// Every site has its own database but the base map ids (BM-0001) start again in each, so the maps go in a subfolder
+	// of SiteMapsDir. It does not pick the site profile: that is `site_profile` in the database.
+	Site string `env:"FMS_SITE"`
+	// Brand is the folder of internal/brand/data with the product name and logos (FMS_BRAND; empty or unknown: the brand
+	// of the site profile, else btp).
+	Brand string `env:"FMS_BRAND"`
 }
 
 const (
@@ -82,6 +93,10 @@ func Load() (Config, error) {
 	}
 	if cfg.DemoPanelEnabled, err = boolEnv("DEMO_PANEL_ENABLED", true); err != nil {
 		return Config{}, err
+	}
+	cfg.Site = strings.TrimSpace(cfg.Site)
+	if cfg.Site != "" {
+		cfg.SiteMapsDir = filepath.Join(cfg.SiteMapsDir, cfg.Site)
 	}
 	return cfg, nil
 }

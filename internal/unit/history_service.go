@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/jsmath"
 	"github.com/perspective-team/fms-be/internal/shift"
 )
 
@@ -16,6 +17,8 @@ const (
 	// eventMinS: a non-operating span of at least this many seconds is listed as an event.
 	eventMinS  = 5 * 60
 	eventLimit = 150
+	// maxDayRows: a range of 92 days (report.MaxCustomDays) can touch 93 calendar days.
+	maxDayRows = 93
 )
 
 // historyData is what getUnitHistory reads for one window.
@@ -44,10 +47,22 @@ func (s *Service) loadHistory(ctx context.Context, id string, from, to time.Time
 	return d, err
 }
 
-// History is getUnitHistory: the unit over `days` calendar days of the site. offset 0 runs up to the site clock `now`
-// (today, 7 days, ...); offset n stops at the end of the day n days ago (yesterday is days 1, offset 1). 404 for an
-// unknown unit.
-func (s *Service) History(ctx context.Context, id string, days int, now time.Time, offset int) (UnitHistoryDTO, error) {
+// historyDayStarts is the start (ms) of every calendar day of the site that [from, to) touches: at least one, at most
+// maxDayRows (the latest).
+func historyDayStarts(from, to time.Time, loc *time.Location) []int64 {
+	first := shift.StartOfSiteDay(from, loc).UnixMilli()
+	last := shift.StartOfSiteDay(time.UnixMilli(max(from.UnixMilli(), to.UnixMilli()-1)), loc).UnixMilli()
+	n := min(int64(jsmath.Round(float64(last-first)/dayMs))+1, maxDayRows)
+	out := make([]int64, n)
+	for i := range out {
+		out[i] = last - (n-1-int64(i))*dayMs
+	}
+	return out
+}
+
+// History is getUnitHistory: the unit over the period [from, to) of the unit page. The totals, events, breakdowns and
+// operators are exact for that range; the status bars are per calendar day of the site. 404 for an unknown unit.
+func (s *Service) History(ctx context.Context, id string, from, to time.Time) (UnitHistoryDTO, error) {
 	found, err := s.repo.Exists(ctx, id)
 	if err != nil {
 		return UnitHistoryDTO{}, err
@@ -59,15 +74,6 @@ func (s *Service) History(ctx context.Context, id string, days int, now time.Tim
 	if err != nil {
 		return UnitHistoryDTO{}, err
 	}
-	today := shift.StartOfSiteDay(now, cal.Loc).UnixMilli() - int64(offset)*dayMs
-	dayStarts := make([]int64, days)
-	for i := range dayStarts {
-		dayStarts[i] = today - int64(days-1-i)*dayMs
-	}
-	from, to := time.UnixMilli(dayStarts[0]).UTC(), now
-	if offset > 0 {
-		to = time.UnixMilli(today + dayMs).UTC()
-	}
 	d, err := s.loadHistory(ctx, id, from, to, cal.Loc.String())
 	if err != nil {
 		return UnitHistoryDTO{}, err
@@ -75,7 +81,7 @@ func (s *Service) History(ctx context.Context, id string, days int, now time.Tim
 	toMs := to.UnixMilli()
 	out := UnitHistoryDTO{
 		UnitID: id, From: jsjson.Time(from), To: jsjson.Time(to),
-		Days:       historyDays(d, dayStarts, toMs, cal),
+		Days:       historyDays(d, from, to, cal.Loc),
 		Totals:     make([]UnitTotalDTO, len(d.totals)),
 		Events:     historyEvents(d.islands, toMs),
 		Breakdowns: make([]UnitBreakdownDTO, len(d.breakdowns)),
@@ -94,8 +100,9 @@ func (s *Service) History(ctx context.Context, id string, days int, now time.Tim
 }
 
 // historyDays is the days of the window: the daily bar (timelineByDay over the merged runs), the ritase of the day and
-// the end of the day, cut at the end of the window.
-func historyDays(d historyData, dayStarts []int64, toMs int64, cal shift.Calendar) []UnitHistoryDayDTO {
+// the part [begin, end) of the day that is in the window.
+func historyDays(d historyData, from, to time.Time, loc *time.Location) []UnitHistoryDayDTO {
+	dayStarts := historyDayStarts(from, to, loc)
 	spans := make([]StatusSpan, len(d.islands))
 	for i, x := range d.islands {
 		spans[i] = StatusSpan{Status: x.Status, From: x.StartedAt.UnixMilli(), To: x.EndedAt.UnixMilli()}
@@ -107,13 +114,14 @@ func historyDays(d historyData, dayStarts []int64, toMs int64, cal shift.Calenda
 	}
 	days := make([]UnitHistoryDayDTO, len(dayStarts))
 	for i, start := range dayStarts {
-		date := shift.SiteDate(time.UnixMilli(start), cal.Loc)
+		date := shift.SiteDate(time.UnixMilli(start), loc)
 		segments := make([]UnitSegmentDTO, len(bars[i]))
 		for j, seg := range bars[i] {
 			segments[j] = UnitSegmentDTO{Status: seg.Status, From: jsjson.TimeMs(seg.From), To: jsjson.TimeMs(seg.To)}
 		}
 		days[i] = UnitHistoryDayDTO{
-			Date: date, Start: jsjson.TimeMs(start), End: jsjson.TimeMs(min(start+dayMs, toMs)),
+			Date: date, Start: jsjson.TimeMs(start),
+			Begin: jsjson.TimeMs(max(start, from.UnixMilli())), End: jsjson.TimeMs(min(start+dayMs, to.UnixMilli())),
 			Ritase: ritaseByDay[date], Segments: segments,
 		}
 	}

@@ -9,24 +9,25 @@ import (
 )
 
 // FleetIssueText is fleetIssueText of A:lib/fleet-setting.ts: the message of one issue of the editor, what is wrong and
-// what to do. loader is the loader unit code of the draft (nil: the word "Alat muat"), which fills {0} of the loader texts.
-func FleetIssueText(ctx context.Context, issue mining.FleetIssue, loader *string) string {
+// what to do. front is the name of the draft's loading front (nil: the words "Front ini"), which fills {0} of the
+// front texts.
+func FleetIssueText(ctx context.Context, issue mining.FleetIssue, front *string) string {
 	tr := func(id string, args ...any) string { return i18n.Tr(ctx, id, args...) }
-	name := tr("Alat muat")
-	if loader != nil {
-		name = *loader
+	name := tr("Front ini")
+	if front != nil {
+		name = *front
 	}
 	switch issue.Field {
 	case mining.FieldName:
 		return nameText(tr, issue)
-	case mining.FieldLoader:
-		return loaderText(tr, issue, name)
+	case mining.FieldFront:
+		return frontText(tr, issue, name)
 	case mining.FieldMaterial:
 		return materialText(tr, issue)
 	case mining.FieldDump:
 		return dumpText(tr, issue)
 	}
-	return trucksText(tr, issue, name)
+	return trucksText(tr, issue)
 }
 
 type trFunc = func(id string, args ...any) string
@@ -38,16 +39,16 @@ func nameText(tr trFunc, issue mining.FleetIssue) string {
 	return tr("Isi nama fleet minimal 3 huruf.")
 }
 
-func loaderText(tr trFunc, issue mining.FleetIssue, name string) string {
+func frontText(tr trFunc, issue mining.FleetIssue, name string) string {
 	switch issue.Code {
-	case mining.IssueLoaderInUse:
-		return tr("{0} sedang dipakai {1} yang aktif. Nonaktifkan {1} dulu atau pilih excavator lain.", name, issue.Ref)
-	case mining.IssueLoaderNoLoadArea:
-		return tr("{0} belum punya area front aktif. Buat area front untuk {0} di Site Editor dulu.", name)
+	case mining.IssueFrontInUse:
+		return tr("{0} sedang dipakai {1} yang aktif. Nonaktifkan {1} dulu atau pilih front lain.", name, issue.Ref)
+	case mining.IssueFrontInactive:
+		return tr("{0} nonaktif. Aktifkan di Site Editor atau pilih front lain.", name)
 	case mining.IssueLoadAreaNoNode:
-		return tr("Area front {0} belum terhubung ke jalan. Perluas area front di Site Editor.", name)
+		return tr("{0} belum terhubung ke jalan. Perluas area front di Site Editor.", name)
 	}
-	return tr("Pilih alat muat.")
+	return tr("Pilih front loading.")
 }
 
 func materialText(tr trFunc, issue mining.FleetIssue) string {
@@ -71,11 +72,11 @@ func dumpText(tr trFunc, issue mining.FleetIssue) string {
 	return tr("Pilih titik buang.")
 }
 
-func trucksText(tr trFunc, issue mining.FleetIssue, name string) string {
+func trucksText(tr trFunc, issue mining.FleetIssue) string {
 	units := strings.Join(issue.UnitIDs, ", ")
 	switch issue.Code {
 	case mining.IssueTruckModelIncompatible:
-		return tr("{0} tidak bisa dimuat {1}. Pilih truk lain.", units, name)
+		return tr("{0} tidak dikenal atau bukan hauler. Pilih truk lain.", units)
 	case mining.IssueTruckNoPayload:
 		return tr("Payload {0} untuk material ini belum diisi. Isi di Master Data atau pilih truk lain.", units)
 	case mining.IssueTruckUnavailable:

@@ -89,8 +89,10 @@ func newEnv(t *testing.T) *env {
 		`INSERT INTO material (code, name, unit, kind) VALUES ('OB', 'Overburden', 'BCM', 'waste') ON CONFLICT DO NOTHING`,
 		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES
 		   ('dispatcher', 'Dina Dispatcher', 'dispatcher', 'x'), ('safety', 'Dewi', 'safety', 'x')`,
-		`INSERT INTO fleet (id, name, loader_unit_id, material_code, is_active, calibration)
-		   VALUES ('F1', 'Fleet EX-01', 'EX-01', 'OB', true, '{}')`,
+		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Front 1', 'loading',
+		   ST_Multi(ST_GeomFromText('POLYGON((116.85 -0.62, 116.851 -0.62, 116.851 -0.621, 116.85 -0.621, 116.85 -0.62))', 4326)))`,
+		`INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, is_active, calibration)
+		   VALUES ('F1', 'Fleet EX-01', 'EX-01', 'OB', 'GF-LZ-01', true, '{}')`,
 		`INSERT INTO fleet_assignment (unit_id, fleet_id, started_at) VALUES
 		   ('DT-103', 'F1', '2030-03-02T00:30:00Z'), ('DT-305', 'F1', '2030-03-02T00:30:00Z')`,
 		`INSERT INTO fleet_assignment (unit_id, fleet_id, started_at, ended_at) VALUES

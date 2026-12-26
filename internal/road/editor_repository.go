@@ -343,17 +343,156 @@ func deleteSegment(ctx context.Context, db dbgen.DBTX, id string) error {
 	return nil
 }
 
+// Entities of the audit rows of the editor.
+const (
+	entitySegment = "road_segment"
+	entityNode    = "road_node"
+)
+
 // audit writes the audit_log row of a change (entity road_segment, the id of the segment).
 func audit(ctx context.Context, db dbgen.DBTX, actor, action, id string, data any) error {
+	return auditAs(ctx, db, actor, action, id, data, entitySegment)
+}
+
+// auditAs is audit with the entity of the row (road_segment or road_node).
+func auditAs(ctx context.Context, db dbgen.DBTX, actor, action, id string, data any, entity string) error {
 	raw, err := json.Marshal(data)
 	if err != nil {
 		return fmt.Errorf("road: audit data: %w", err)
 	}
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	err = dbgen.New(db).RoadEditorAudit(ctx, dbgen.RoadEditorAuditParams{Actor: &actor, Action: action, EntityID: id, Data: raw})
+	err = dbgen.New(db).RoadEditorAudit(ctx, dbgen.RoadEditorAuditParams{
+		Actor: &actor, Action: action, Entity: entity, EntityID: id, Data: raw,
+	})
 	if err != nil {
 		return fmt.Errorf("road: audit %s %s: %w", action, id, err)
+	}
+	return nil
+}
+
+// NodeRow is a node locked for a change (nodeForUpdate); Props is its props jsonb.
+type NodeRow struct {
+	ID, Kind, Name, Source string
+	Props                  json.RawMessage
+}
+
+// nodeForUpdate reads and locks a node; nil when there is none.
+func nodeForUpdate(ctx context.Context, db dbgen.DBTX, id string) (*NodeRow, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	r, err := dbgen.New(db).RoadEditorNodeForUpdate(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil //nolint:nilnil // nil is the old `null`: no such node
+	}
+	if err != nil {
+		return nil, fmt.Errorf("road: node %s: %w", id, err)
+	}
+	return &NodeRow{ID: r.ID, Kind: r.Kind, Name: r.Name, Source: r.Source, Props: r.Props}, nil
+}
+
+// setNodeProps changes the props of a node only (the way point colour), its place stays.
+func setNodeProps(ctx context.Context, db dbgen.DBTX, id string, props json.RawMessage) error {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	if err := dbgen.New(db).RoadEditorSetNodeProps(ctx, dbgen.RoadEditorSetNodePropsParams{ID: id, Props: props}); err != nil {
+		return fmt.Errorf("road: props of node %s: %w", id, err)
+	}
+	return nil
+}
+
+// segmentIDsAtNode are the segments with an end at the node.
+func segmentIDsAtNode(ctx context.Context, db dbgen.DBTX, nodeID string) ([]string, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	ids, err := dbgen.New(db).RoadEditorSegmentIDsAtNode(ctx, nodeID)
+	if err != nil {
+		return nil, fmt.Errorf("road: segments at node %s: %w", nodeID, err)
+	}
+	if ids == nil {
+		ids = []string{}
+	}
+	return ids, nil
+}
+
+// moveNodeGeom sets the place and props of a node; its segments are bent apart (segmentLinesAtNode, setSegmentLine).
+func moveNodeGeom(ctx context.Context, db dbgen.DBTX, id string, at geo.LonLat, props json.RawMessage) error {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	err := dbgen.New(db).RoadEditorMoveNodeGeom(ctx, dbgen.RoadEditorMoveNodeGeomParams{ID: id, Lon: at[0], Lat: at[1], Props: props})
+	if err != nil {
+		return fmt.Errorf("road: move node %s: %w", id, err)
+	}
+	return nil
+}
+
+// segmentLine is a segment at a node with its line, locked.
+type segmentLine struct {
+	ID, FromNode, ToNode string
+	Coordinates          []geo.LonLat
+}
+
+func segmentLinesAtNode(ctx context.Context, db dbgen.DBTX, nodeID string) ([]segmentLine, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	rows, err := dbgen.New(db).RoadEditorSegmentLinesAtNode(ctx, nodeID)
+	if err != nil {
+		return nil, fmt.Errorf("road: lines at node %s: %w", nodeID, err)
+	}
+	out := make([]segmentLine, len(rows))
+	for i, r := range rows {
+		out[i] = segmentLine{ID: r.ID, FromNode: r.FromNode, ToNode: r.ToNode}
+		if err := json.Unmarshal(r.Coordinates, &out[i].Coordinates); err != nil {
+			return nil, fmt.Errorf("road: coordinates of segment %s: %w", r.ID, err)
+		}
+	}
+	return out, nil
+}
+
+// segmentEnds are the places of the two end nodes of a segment (ok false when there is no such segment).
+func segmentEnds(ctx context.Context, db dbgen.DBTX, id string) (from, to geo.LonLat, ok bool, err error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	r, err := dbgen.New(db).RoadEditorSegmentEnds(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return from, to, false, nil
+	}
+	if err != nil {
+		return from, to, false, fmt.Errorf("road: ends of segment %s: %w", id, err)
+	}
+	return geo.LonLat{r.Fx, r.Fy}, geo.LonLat{r.Tx, r.Ty}, true, nil
+}
+
+// replacePointsOnSegment puts the manual STA and signs of a segment on its new line again.
+func replacePointsOnSegment(ctx context.Context, db dbgen.DBTX, id string) error {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	if err := dbgen.New(db).RoadEditorReplacePointsOnSegment(ctx, id); err != nil {
+		return fmt.Errorf("road: points of segment %s: %w", id, err)
+	}
+	return nil
+}
+
+// replacePointsAtNode puts the manual STA and signs of the segments at a node on their new lines again.
+func replacePointsAtNode(ctx context.Context, db dbgen.DBTX, nodeID string) error {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	if err := dbgen.New(db).RoadEditorReplacePointsAtNode(ctx, nodeID); err != nil {
+		return fmt.Errorf("road: points at node %s: %w", nodeID, err)
+	}
+	return nil
+}
+
+// setSegmentLine replaces the line of a segment, its length counted again.
+func setSegmentLine(ctx context.Context, db dbgen.DBTX, id string, coords []geo.LonLat) error {
+	line, err := lineJSON(coords)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	if err := dbgen.New(db).RoadEditorSetSegmentLine(ctx, dbgen.RoadEditorSetSegmentLineParams{ID: id, Line: line}); err != nil {
+		return fmt.Errorf("road: line of segment %s: %w", id, err)
 	}
 	return nil
 }
@@ -369,10 +508,25 @@ func keyNodeIDs(ctx context.Context, db dbgen.DBTX) ([]string, error) {
 	return ids, nil
 }
 
-// Node is a road_node as the map shows it; Lon and Lat are the stored coordinates, not rounded.
+// Node is a road_node as the map shows it; Lon and Lat are the stored coordinates, not rounded. Color is props.color
+// when it is a string (the way point colour token), else nil.
 type Node struct {
 	ID, Kind, Name, Source string
 	Lon, Lat               float64
+	Color                  *string
+	Degree                 int // segments with an end here (roadsGeo only): >= 3 a junction, 1 the end of a road
+}
+
+// colorOf is `typeof props.color === 'string' ? props.color : null`.
+func colorOf(props []byte) *string {
+	var p map[string]any
+	if json.Unmarshal(props, &p) != nil {
+		return nil
+	}
+	if c, ok := p[keyColor].(string); ok {
+		return &c
+	}
+	return nil
 }
 
 // nodes is loadRoadNodes.
@@ -391,7 +545,10 @@ func nodes(ctx context.Context, db dbgen.DBTX) ([]Node, error) {
 		if err := json.Unmarshal(r.Geometry, &pt); err != nil {
 			return nil, fmt.Errorf("road: geometry of node %s: %w", r.ID, err)
 		}
-		out[i] = Node{ID: r.ID, Kind: r.Kind, Name: r.Name, Source: r.Source, Lon: pt.Coordinates[0], Lat: pt.Coordinates[1]}
+		out[i] = Node{
+			ID: r.ID, Kind: r.Kind, Name: r.Name, Source: r.Source, Lon: pt.Coordinates[0], Lat: pt.Coordinates[1],
+			Color: colorOf(r.Props),
+		}
 	}
 	return out, nil
 }

@@ -1,0 +1,14 @@
+# Undo the history of replacements-21-loader-return, so later directories see the seed again (F5 and GF-LZ-05 without a
+# loader, no EX-91 or EX-92). The request reads nothing written here: EX-91 is gone, so 404 on both sides.
+name: replacements-22-loader-cleanup
+role: dispatcher
+setup_sql:
+  - "UPDATE fleet SET loader_unit_id = NULL WHERE id = 'F5'"
+  - "UPDATE geofence SET loader_unit_id = NULL WHERE loader_unit_id IN ('EX-91', 'EX-92')"
+  - "DELETE FROM loader_replacement WHERE id = 900091"
+  - "DELETE FROM breakdown WHERE id = 900091"
+  - "DELETE FROM unit WHERE id IN ('EX-91', 'EX-92')"
+method: GET
+path: /api/dispatch/replacements
+query: { unitId: EX-91 }
+expect_status: 404

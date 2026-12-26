@@ -1,0 +1,8 @@
+name: settings-save-old-zone
+# the display zone was a setting once: any value in the body is ignored now, not refused
+role: admin
+method: PUT
+path: /api/settings
+body: { rules: {}, targets: {}, display: { timezone: Asia/Tokyo } }
+expect_status: 200
+tables: [site_setting, shift_target, audit_log]

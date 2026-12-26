@@ -59,6 +59,7 @@ func (s *EditorService) Geo(ctx context.Context) (*EditorGeo, error) {
 			speedSigned[sg.SegmentID] = true
 		}
 	}
+	setDegree(nodeRows, segs)
 	chain := make([]geo.StaSegment, len(segs))
 	segActive := make(map[string]bool, len(segs))
 	for i := range segs {
@@ -92,4 +93,18 @@ func (s *EditorService) Geo(ctx context.Context) (*EditorGeo, error) {
 		})
 	}
 	return &EditorGeo{Segments: segs, Nodes: nodeRows, Sta: sta, Signs: signRows}, nil
+}
+
+// setDegree is the number of segments at each node (a loop counts once).
+func setDegree(nodeRows []Node, segs []Segment) {
+	degree := map[string]int{}
+	for _, sg := range segs {
+		degree[sg.FromNode]++
+		if sg.ToNode != sg.FromNode {
+			degree[sg.ToNode]++
+		}
+	}
+	for i := range nodeRows {
+		nodeRows[i].Degree = degree[nodeRows[i].ID]
+	}
 }

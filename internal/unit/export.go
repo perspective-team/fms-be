@@ -11,6 +11,7 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/siteconfig"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/xlsx"
@@ -105,7 +106,7 @@ func (s *Service) Export(ctx context.Context, ids []string, now time.Time, can A
 	if err != nil {
 		return nil, "", err
 	}
-	rng, err := ResolveRange(ctx, periodShift, now, cal)
+	rng, err := ResolveRange(ctx, report.PeriodQuery{Period: report.PresetShift}, now, cal)
 	if err != nil {
 		return nil, "", err
 	}

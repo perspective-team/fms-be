@@ -461,7 +461,8 @@ type haulArea struct {
 // haul: zones, cycle and activity of a hauler (dump truck, ADT).
 func (it *Interpreter) haul(r *unitRt, s Sample, unitID string, meta UnitMeta, out *Interpretation) {
 	a := it.haulArea(r, s, meta, out.XY, out.Zones)
-	atLoader := false
+	// a front without a tracked excavator (fleet keyed on a front, 9 Dec): stopping inside the front is at the loader
+	atLoader := !truthy(a.loaderID) && a.loadZone != nil
 	if truthy(a.loaderID) {
 		if lp, ok := it.loaderPos[*a.loaderID]; ok {
 			atLoader = geo.Dist(lp, out.XY) <= atLoaderM

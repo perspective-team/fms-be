@@ -8,15 +8,15 @@ steps:
     path: /api/fleets/import
     body:
       items:
-        - { name: Fleet Impor Parity, loaderUnitId: EX-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, truckIds: [], isActive: false, n: 3 }
-        - { name: fleet ex-01, loaderUnitId: EX-01, materialCode: OB, dumpGeofenceId: GF-DZ-T1, n: 5 }
+        - { name: Fleet Impor Parity, loadGeofenceId: GF-LZ-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, truckIds: [], isActive: false, n: 3 }
+        - { name: fleet ex-01, loadGeofenceId: GF-LZ-01, materialCode: OB, dumpGeofenceId: GF-DZ-T1, n: 5 }
     expect_status: 201
   - method: POST
     path: /api/fleets/import
     body:
       items:
-        - { name: Fleet Impor Parity, loaderUnitId: EX-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, truckIds: [], isActive: false, n: 3 }
-        - { name: fleet ex-01, loaderUnitId: EX-01, materialCode: OB, dumpGeofenceId: GF-DZ-T1, n: 5 }
+        - { name: Fleet Impor Parity, loadGeofenceId: GF-LZ-04, materialCode: OB, dumpGeofenceId: GF-DZ-T2, truckIds: [], isActive: false, n: 3 }
+        - { name: fleet ex-01, loadGeofenceId: GF-LZ-01, materialCode: OB, dumpGeofenceId: GF-DZ-T1, n: 5 }
     expect_status: 201
   - method: DELETE
     path: /api/fleets/F6

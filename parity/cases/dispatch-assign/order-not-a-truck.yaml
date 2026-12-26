@@ -2,6 +2,7 @@ name: dispatch-assign-order-not-a-truck
 role: dispatcher
 method: POST
 path: /api/dispatch/orders
-body: { unitId: EX-01, kind: next_dump, dumpGeofenceId: GF-DZ-B1 }
+# not a dump truck: GR-01 (the bka seed has no excavators since old 2258cc9e, so EX-01 is unknown: 404)
+body: { unitId: GR-01, kind: next_dump, dumpGeofenceId: GF-DZ-B1 }
 expect_status: 400
 tables: [dispatch_order]

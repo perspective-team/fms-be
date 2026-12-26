@@ -16,6 +16,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
@@ -83,8 +84,8 @@ type CreateOrderBody struct {
 	FleetID    *string  `json:"fleetId,omitempty" nullable:"true" doc:"Destination fleet, for example F2 (^F\\d{1,3}$). Required for assign_fleet, next_load and load_now; null takes the truck out of its fleet."`
 	ReasonCode *string  `json:"reasonCode,omitempty" pattern:"^S\\d{2}$" doc:"Standby reason code, for example S06."`
 	NodeID     *string  `json:"nodeId,omitempty" maxLength:"20" doc:"Road node to go to. go_to needs a node or lon and lat."`
-	Lon        *float64 `json:"lon,omitempty" minimum:"116.8" maximum:"116.9" doc:"Longitude of a free point."`
-	Lat        *float64 `json:"lat,omitempty" minimum:"-0.65" maximum:"-0.59" doc:"Latitude of a free point."`
+	Lon        *float64 `json:"lon,omitempty" doc:"Longitude of a free point, inside the map of the active site (about 1 km of slack)."`
+	Lat        *float64 `json:"lat,omitempty" doc:"Latitude of a free point, inside the map of the active site (about 1 km of slack)."`
 	Label      *string  `json:"label,omitempty" maxLength:"80" doc:"Name of the destination."`
 	Note       *string  `json:"note,omitempty" doc:"Note for the operator, trimmed, at most 300 characters."`
 	RouteID    *string  `json:"routeId,omitempty" pattern:"^R-[A-Z0-9-]+$" doc:"Route to follow, for example R-C-01. Required for follow_route."`
@@ -98,8 +99,8 @@ type CreateOrderRequest struct {
 	Body    CreateOrderBody
 }
 
-// Resolve reports the zod issues Huma's tags cannot: a missing unitId or kind, the custom unit and fleet messages, the
-// note after the trim, then the three refine messages (which zod runs only when the fields themselves passed).
+// Resolve reports the zod issues Huma's tags cannot: a missing unitId or kind, the custom unit and fleet messages, a point
+// outside the site, the note after the trim, then the three refine messages (which zod runs only when the fields themselves passed).
 func (in *CreateOrderRequest) Resolve(ctx huma.Context) []error {
 	b := &in.Body
 	if errs := zodx.FirstIssue(ctx, zodx.StringRule{Location: "body.unitId", Value: b.UnitID, Missing: zodx.MissingKey, Re: UnitIDRe, Msg: MsgUnitID}); errs != nil {
@@ -112,6 +113,12 @@ func (in *CreateOrderRequest) Resolve(ctx huma.Context) []error {
 	}
 	if b.FleetID != nil && !FleetIDRe.MatchString(*b.FleetID) {
 		return zodx.BodyIssue(ctx, "fleetId", MsgFleetID)
+	}
+	if b.Lon != nil && !sitestate.LonInSite(ctx.Context(), *b.Lon) {
+		return sitestate.OutsideSite.At(ctx.Context(), zodx.Body, "lon")
+	}
+	if b.Lat != nil && !sitestate.LatInSite(ctx.Context(), *b.Lat) {
+		return sitestate.OutsideSite.At(ctx.Context(), zodx.Body, "lat")
 	}
 	if b.Note != nil {
 		*b.Note = jsstr.Trim(*b.Note)

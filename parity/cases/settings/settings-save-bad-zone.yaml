@@ -1,6 +1,0 @@
-name: settings-save-bad-zone
-role: admin
-method: PUT
-path: /api/settings
-body: { rules: {}, targets: {}, display: { timezone: Asia/Tokyo } }
-expect_status: 400

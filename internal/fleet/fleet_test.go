@@ -17,8 +17,9 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 )
 
-// createdLines are what a saved fleet announces: the worker, the simulator, the screens, then the loader tablet.
-func createdLines(id, loader string, active bool) []string {
+// createdLines are what a saved fleet announces: the worker, the simulator, the screens. A fleet keyed on a front
+// has no loader tablet to tell.
+func createdLines(id string, active bool) []string {
 	site := `{"type":"site_changed","data":{"kind":"fleets","id":"` + id + `"}}`
 	a := "false"
 	if active {
@@ -28,8 +29,6 @@ func createdLines(id, loader string, active bool) []string {
 		`XADD evt:ops {"ts":"` + simNow + `","actor":"dispatcher","type":"fleet_changed","fleetId":"` + id + `","active":` + a + `}`,
 		`PUBLISH cmd:sim {"cmd":"fleets_changed"}`,
 		"PUBLISH ui:events " + site,
-		"PUBLISH ui:events " + site,
-		"PUBLISH ui:unit:" + loader + " " + site,
 	}
 }
 
@@ -64,7 +63,7 @@ func TestCreateFleet(t *testing.T) {
 	ensure(t, strings.Contains(cal, `"truck_model": "FMX440-8x4"`) &&
 		strings.Contains(cal, `"note": "Dihitung otomatis dari rute dan batas kecepatan (Setting fleet)."`), "calibration %s", cal)
 	got := e.rec.Lines()
-	ensure(t, slices.Equal(got[:5], createdLines("F6", "EX-05", true)), "announcements\n got  %q\n want %q", got[:5], createdLines("F6", "EX-05", true))
+	ensure(t, slices.Equal(got[:3], createdLines("F6", true)), "announcements\n got  %q\n want %q", got[:3], createdLines("F6", true))
 	orders := e.sentOrders(t, "DT-305", "DT-306")
 	ensure(t, len(orders) == 2, "orders %+v", orders)
 	for i, u := range []string{"DT-305", "DT-306"} {
@@ -87,7 +86,7 @@ func TestCreateFleetSkipsTruckThatFails(t *testing.T) {
 func TestPreviewFleet(t *testing.T) {
 	e := newEnv(t)
 	p, err := e.svc.Preview(t.Context(), PreviewInput{
-		LoaderUnitID: "EX-05", MaterialCode: "COAL", DumpGeofenceID: "GF-DZ-ROM", TruckIDs: []string{"DT-305", "DT-306"},
+		LoadGeofenceID: "GF-LZ-05", MaterialCode: "COAL", DumpGeofenceID: "GF-DZ-ROM", TruckIDs: []string{"DT-305", "DT-306"},
 	})
 	mustOK(t, err)
 	ensure(t, math.Abs(float64(p.Base.HaulKm)-3.59) <= 0.005, "haulKm %v", p.Base.HaulKm)
@@ -95,18 +94,18 @@ func TestPreviewFleet(t *testing.T) {
 	// a new fleet's edges come from the road graph: `edge` before `dir`
 	raw, err := p.Haul.Edges.MarshalJSON()
 	ensure(t, err == nil && strings.HasPrefix(string(raw), `[{"edge":"`), "edges %s %v", raw, err)
-	_, err = e.svc.Preview(t.Context(), PreviewInput{LoaderUnitID: "EX-05", MaterialCode: "COAL", DumpGeofenceID: "GF-DZ-ROM", FleetID: ptr("F9")})
+	_, err = e.svc.Preview(t.Context(), PreviewInput{LoadGeofenceID: "GF-LZ-05", MaterialCode: "COAL", DumpGeofenceID: "GF-DZ-ROM", FleetID: ptr("F9")})
 	_ = appErr(t, err, apperr.CodeNotFound)
 }
 
 func ptr[T any](v T) *T { return &v }
 
-// An existing fleet whose loader and areas did not change shows its stored routes: `dir` before `edge`, the key order
+// An existing fleet whose front and dump did not change shows its stored routes: `dir` before `edge`, the key order
 // of jsonb, as JSON.parse of the stored text gave it.
 func TestPreviewStoredRoute(t *testing.T) {
 	e := newEnv(t)
 	p, err := e.svc.Preview(t.Context(), PreviewInput{
-		LoaderUnitID: "EX-02", MaterialCode: "OB", DumpGeofenceID: "GF-DZ-B1", TruckIDs: []string{"DT-201"}, FleetID: ptr("F2"),
+		LoadGeofenceID: "GF-LZ-02", MaterialCode: "OB", DumpGeofenceID: "GF-DZ-B1", TruckIDs: []string{"DT-201"}, FleetID: ptr("F2"),
 	})
 	mustOK(t, err)
 	raw, _ := p.Haul.Edges.MarshalJSON()
@@ -181,22 +180,22 @@ func TestRouteConfirm409(t *testing.T) {
 	}
 }
 
-func TestLoaderInUseRefused(t *testing.T) {
+func TestFrontInUseRefused(t *testing.T) {
 	e := newEnv(t)
 	in := newDraft()
-	in.LoaderUnitID, in.MaterialCode, in.DumpGeofenceID, in.TruckIDs = "EX-02", "OB", "GF-DZ-B1", []string{}
+	in.LoadGeofenceID, in.MaterialCode, in.DumpGeofenceID, in.TruckIDs = "GF-LZ-02", "OB", "GF-DZ-B1", []string{}
 	_, err := e.svc.Create(t.Context(), in, dispatcher)
 	ae := appErr(t, err, apperr.CodeFleetInvalid)
-	ensure(t, ae.GetStatus() == 400 && strings.Contains(ae.Message, "EX-02"), "%d %q", ae.GetStatus(), ae.Message)
+	ensure(t, ae.GetStatus() == 400 && strings.Contains(ae.Message, "Fleet EX-02"), "%d %q", ae.GetStatus(), ae.Message)
 	// the English text goes through the same issue text
 	_, err = e.svc.Create(i18n.WithLocale(t.Context(), i18n.LocaleEN), in, dispatcher)
 	en := appErr(t, err, apperr.CodeFleetInvalid)
-	ensure(t, en.Message != ae.Message && strings.Contains(en.Message, "EX-02"), "english %q", en.Message)
-	_, err = e.svc.Create(t.Context(), DraftInput{Name: "Fleet Uji", LoaderUnitID: "EX-05", MaterialCode: "COAL", DumpGeofenceID: "GF-DZ-ROM", TruckIDs: []string{}, IsActive: true}, dispatcher)
+	ensure(t, en.Message != ae.Message && strings.Contains(en.Message, "Fleet EX-02"), "english %q", en.Message)
+	_, err = e.svc.Create(t.Context(), DraftInput{Name: "Fleet Uji", LoadGeofenceID: "GF-LZ-05", MaterialCode: "COAL", DumpGeofenceID: "GF-DZ-ROM", TruckIDs: []string{}, IsActive: true}, dispatcher)
 	mustOK(t, err)
-	// F5 uses EX-05 too and is switched on now: the dispatch service refuses
+	// F5 uses front GF-LZ-05 too and is switched on now: the dispatch service refuses
 	_, err = e.orders.SetFleet(t.Context(), "F5", true, dispatcher, nil)
-	_ = appErr(t, err, apperr.CodeFleetLoaderInUse)
+	_ = appErr(t, err, apperr.CodeFleetFrontInUse)
 	ensure(t, e.count(t, `SELECT count(*)::int FROM fleet WHERE id = 'F5' AND NOT is_active`) == 1, "F5 became active")
 }
 
@@ -213,7 +212,7 @@ func (e *env) raceCreate(t *testing.T, in DraftInput, other func()) error {
 		_, err := insertCreate(t.Context(), tx, c, dispatcher, time.Date(2026, 12, 7, 2, 0, 0, 0, time.UTC), "")
 		return err
 	})
-	return mapUnique(t.Context(), err, in.Name, in.LoaderUnitID)
+	return mapUnique(t.Context(), err, in.Name, *d.frontName(&in.LoadGeofenceID))
 }
 
 // A fleet that passed the checks but lost a race on the name index answers 409 FLEET_NAME_TAKEN, and writes nothing.
@@ -222,17 +221,17 @@ func TestFleetNameTaken(t *testing.T) {
 	routes := e.count(t, `SELECT count(*)::int FROM route`)
 	err := e.raceCreate(t, newDraft(), func() {
 		// the other dispatcher saved a fleet with this name (any case, any spaces) after the checks
-		e.exec(t, `INSERT INTO fleet (id, name, loader_unit_id, material_code, is_active) VALUES ('F9', ' FLEET uji ', 'EX-01', 'COAL', false)`)
+		e.exec(t, `INSERT INTO fleet (id, name, load_geofence_id, material_code, is_active) VALUES ('F9', ' FLEET uji ', 'GF-LZ-01', 'COAL', false)`)
 	})
 	ae := appErr(t, err, apperr.CodeFleetNameTaken)
 	ensure(t, ae.GetStatus() == 409 && ae.Message == "Nama Fleet Uji sudah dipakai fleet lain. Pakai nama lain.", "%d %q", ae.GetStatus(), ae.Message)
 	ensure(t, e.count(t, `SELECT count(*)::int FROM route`) == routes && e.count(t, `SELECT count(*)::int FROM fleet WHERE id = 'F6'`) == 0, "the refused save left rows behind")
 }
 
-// The same race on the excavator: another fleet became active with it after the checks.
-func TestFleetLoaderTakenRace(t *testing.T) {
+// The same race on the front: another fleet became active on it after the checks (index fleet_active_load_area_key).
+func TestFleetFrontTakenRace(t *testing.T) {
 	e := newEnv(t)
 	err := e.raceCreate(t, newDraft(), func() { e.exec(t, `UPDATE fleet SET is_active = true WHERE id = 'F5'`) })
-	ae := appErr(t, err, apperr.CodeFleetLoaderInUse)
+	ae := appErr(t, err, apperr.CodeFleetFrontInUse)
 	ensure(t, ae.GetStatus() == 409 && strings.Contains(ae.Message, "EX-05"), "%d %q", ae.GetStatus(), ae.Message)
 }

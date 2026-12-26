@@ -1,6 +1,6 @@
 // Dispatch suggestion event (W:dispatch.ts evaluate): the bytes of the `suggestion` UI event for the fleets of
 // internal/dispatch TestEventsThroughPublish. apps/worker is not importable without a database, so the reason and the
-// event literal below are copied from dev:apps/worker/src/dispatch.ts:250-293; the numbers come from the old domain.
+// event literal below are copied from dev:apps/worker/src/dispatch.ts (cb54d43) evaluate; the numbers come from the old domain.
 import type { Ctx } from '../export.ts';
 
 type Fn = (...args: unknown[]) => unknown;
@@ -40,8 +40,9 @@ export async function build(ctx: Ctx): Promise<void> {
   ctx.case('suggestionEvent', 'test F2 over, F4 under', { snapshots }, () => {
     const s = (mf.suggestRebalance as Fn)(snapshots) as Suggestion;
     const id = 1; // first suggestion of a fresh database
-    const fromName = 'EX-02';
-    const toName = 'EX-04';
+    // fleet names (from?.name) since 9834d03; the Go test fleets are named "Fleet <loader>"
+    const fromName = 'Fleet EX-02';
+    const toName = 'Fleet EX-04';
     const unit = (mat.unitLabel as Fn)('BCM') as string;
     const units = [...s.unitIds].sort();
     const reason =

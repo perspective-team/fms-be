@@ -29,6 +29,6 @@ Di kasus ini kode lama melempar error atau berputar selamanya, Go mengembalikan 
 - Pre-commit hook memeriksa working tree, bukan isi yang di-stage.
 - `internal/platform/httpx/fallback.go:42`: jawaban 405 memakai kode `BAD_REQUEST` karena backend lama tidak punya kode khusus untuk metode salah. Android harus membaca status HTTP, bukan kodenya.
 - `db/queries/road.sql` `RoadSigns` beda bentuk dari `listSigns` lama, nilai sama (Task 14). `tablet.sql`, `tablet_flow.sql`, `road_graph.sql` dibiarkan terpisah (Task 14).
-- Bentuk SQL beda dari lama, angka sama: `db/queries/trail.sql` (mentah dan rollup dua query, dijumlah di Go; lama satu UNION ALL) dan `db/queries/alert_list.sql` (penjaga NULL dan `cardinality`, bukan SQL dirangkai).
+- Bentuk SQL beda dari lama, angka sama: `db/queries/alert_list.sql` (penjaga NULL dan `cardinality`, bukan SQL dirangkai).
 - `geo.GeofenceIndex.Load` tidak aman dipanggil bersamaan dengan pembaca. Aman sekarang karena worker memproses di satu goroutine. Kalau suatu hari ada goroutine lain yang membaca indeks, bangun indeks baru lalu tukar lewat `atomic.Pointer`.
 - Parity sudah jalan ke stack sendiri (web lama :3291, database dan Redis terpisah, Fase 4 Task 1), bukan ke demo, jadi butir lama "parity ke instance khusus tes" ditutup.

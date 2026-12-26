@@ -30,22 +30,22 @@ func ids(prefix string, from, to int) []string {
 
 var (
 	rF2 = ReplacementFleet{
-		ID: "F2", Name: "Fleet EX-02", IsActive: true, LoaderUnitID: "EX-02",
+		ID: "F2", Name: "Fleet EX-02", IsActive: true, LoaderUnitID: sp("EX-02"),
 		LoaderPasses: map[string]float64{"HD465-7R": 5, "HD785-7": 8, "HD-FAKE": 6}, MaterialCode: "OB",
 		LoadMin: 2.8, CycleMinNoQueue: 18.7, TruckIDs: ids("DT-", 201, 209),
 	}
 	rF1 = ReplacementFleet{
-		ID: "F1", Name: "Fleet EX-01", IsActive: true, LoaderUnitID: "EX-01",
+		ID: "F1", Name: "Fleet EX-01", IsActive: true, LoaderUnitID: sp("EX-01"),
 		LoaderPasses: map[string]float64{"HD785-7": 5}, MaterialCode: "OB",
 		LoadMin: 3.1, CycleMinNoQueue: 23.2, TruckIDs: ids("DT-", 101, 107),
 	}
 	rF3 = ReplacementFleet{
-		ID: "F3", Name: "Fleet EX-03", IsActive: true, LoaderUnitID: "EX-03",
+		ID: "F3", Name: "Fleet EX-03", IsActive: true, LoaderUnitID: sp("EX-03"),
 		LoaderPasses: map[string]float64{"FMX440-8x4": 8, "HD465-7R": 6}, MaterialCode: "COAL",
 		LoadMin: 4, CycleMinNoQueue: 28.6, TruckIDs: ids("DT-", 301, 304),
 	}
 	rF4 = ReplacementFleet{
-		ID: "F4", Name: "Fleet EX-04", IsActive: true, LoaderUnitID: "EX-04",
+		ID: "F4", Name: "Fleet EX-04", IsActive: true, LoaderUnitID: sp("EX-04"),
 		LoaderPasses: map[string]float64{"HD465-7R": 5, "HD785-7": 8}, MaterialCode: "OB",
 		LoadMin: 2.8, CycleMinNoQueue: 24.2, TruckIDs: ids("DT-", 210, 213),
 	}

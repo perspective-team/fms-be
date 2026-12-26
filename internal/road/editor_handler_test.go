@@ -143,8 +143,8 @@ func TestEditorListShape(t *testing.T) {
 	if !strings.HasPrefix(body, `{"data":{"segments":{"type":"FeatureCollection","features":[{"type":"Feature","id":"E18",`) {
 		t.Errorf("segments first: %.200s", body)
 	}
-	// ROM: coordinates as stored (116.85, -0.62), properties id, kind, name, source
-	const rom = `{"type":"Feature","id":"ROM","geometry":{"type":"Point","coordinates":[116.85,-0.62]},"properties":{"id":"ROM","kind":"facility","name":"ROM","source":"site"}}`
+	// ROM: coordinates as stored (116.85, -0.62), properties id, kind, name, source, color, degree (E02 and E21)
+	const rom = `{"type":"Feature","id":"ROM","geometry":{"type":"Point","coordinates":[116.85,-0.62]},"properties":{"id":"ROM","kind":"facility","name":"ROM","source":"site","color":null,"degree":2}}`
 	if !strings.Contains(body, `"nodes":{"type":"FeatureCollection","features":[`+`{"type":"Feature","id":"FS",`) || !strings.Contains(body, rom) {
 		t.Errorf("nodes: %s", body)
 	}
@@ -284,7 +284,7 @@ func TestEditorHTTPValidation(t *testing.T) {
 		{edReq{method: http.MethodDelete, path: "/api/site/roads/x"}, 400, bad(": ID ruas tidak valid")},
 		{edReq{method: http.MethodDelete, path: "/api/site/roads/x", lang: "en"}, 400, badEN(": Invalid segment ID")},
 		{edReq{method: http.MethodPost, path: "/api/site/road-points", body: `{`}, 400, edNotJSON},
-		{edReq{method: http.MethodPost, path: "/api/site/road-points", body: `{"lon":1,"lat":1}`}, 400, bad(" (lon): Terlalu kecil: diharapkan number menjadi >=116.81")},
+		{edReq{method: http.MethodPost, path: "/api/site/road-points", body: `{"lon":1,"lat":1}`}, 400, bad(" (lon): Titik di luar area site")},
 		{edReq{method: http.MethodPost, path: "/api/site/road-points", body: `{"lon":116.85,"lat":-0.62,"label":""}`}, 400, bad(" (label): Terlalu kecil: diharapkan string memiliki >=1 karakter")},
 		{edReq{method: http.MethodPatch, path: "/api/site/road-points/E02", body: `{`}, 400, bad(": ID STA tidak valid")},
 		{edReq{method: http.MethodPatch, path: "/api/site/road-points/STA-0001", body: `{}`}, 400, bad(": Tidak ada yang diubah")},

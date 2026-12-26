@@ -65,7 +65,7 @@ func (c zodCase) run(ctx context.Context) (any, []error) {
 		out := make([]map[string]any, len(items))
 		for i, it := range items {
 			out[i] = map[string]any{
-				"name": it.Name, "loaderUnitId": it.LoaderUnitID, "materialCode": it.MaterialCode,
+				"name": it.Name, "loadGeofenceId": it.LoadGeofenceID, "materialCode": it.MaterialCode,
 				"dumpGeofenceId": it.DumpGeofenceID, "truckIds": it.TruckIDs, "isActive": it.IsActive, "n": it.N,
 			}
 		}
@@ -167,7 +167,7 @@ func TestUpdateKeepsDraftDefaults(t *testing.T) {
 		t.Errorf("%+v %v", in, errs)
 	}
 	in, errs = newZod(t.Context()).update([]byte(`{"name":"Fleet Baru"}`))
-	if errs != nil || in.Name == nil || *in.Name != "Fleet Baru" || in.LoaderUnitID != nil {
+	if errs != nil || in.Name == nil || *in.Name != "Fleet Baru" || in.LoadGeofenceID != nil {
 		t.Errorf("%+v %v", in, errs)
 	}
 }

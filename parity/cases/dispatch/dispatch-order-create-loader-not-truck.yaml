@@ -1,7 +1,7 @@
 name: dispatch-order-create-loader-not-truck
 role: dispatcher
-# a fleet move is for dump trucks only: 400 BAD_REQUEST
+# a fleet move is for dump trucks only: 400 BAD_REQUEST. GR-01, not EX-01: the bka seed has no excavators since old 2258cc9e (EX-01 is 404)
 method: POST
 path: /api/dispatch/orders
-body: { unitId: EX-01, kind: assign_fleet, fleetId: F1 }
+body: { unitId: GR-01, kind: assign_fleet, fleetId: F1 }
 expect_status: 400

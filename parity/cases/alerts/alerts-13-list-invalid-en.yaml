@@ -32,3 +32,28 @@ steps:
     headers: { Cookie: fms_lang=en }
     query: { limit: "0" }
     expect_status: 400
+  - method: GET
+    path: /api/alerts
+    headers: { Cookie: fms_lang=en }
+    query: { period: bogus }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    headers: { Cookie: fms_lang=en }
+    query: { from: "2026-02-30" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    headers: { Cookie: fms_lang=en }
+    query: { fromAt: "2026-11-01" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    headers: { Cookie: fms_lang=en }
+    query: { period: custom, from: "2026-11-02", to: "2026-11-01" }
+    expect_status: 400
+  - method: GET
+    path: /api/alerts
+    headers: { Cookie: fms_lang=en }
+    query: { period: custom, fromAt: "2026-11-02T00:00:00Z", toAt: "2026-11-01T00:00:00Z" }
+    expect_status: 400

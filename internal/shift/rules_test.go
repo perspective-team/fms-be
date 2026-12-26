@@ -195,6 +195,19 @@ func TestShiftRulesVectors(t *testing.T) {
 			testvec.Exact(t, "gapHours", float64(want.GapHours), got.GapHours)
 			sameBool(t, "largeGap", want.LargeGap, got.LargeGap)
 		},
+		"systemHm": func(t *testing.T, in, out json.RawMessage) {
+			var i struct{ Values []*float64 }
+			var want *float64
+			testvec.Decode(t, in, &i)
+			testvec.Decode(t, out, &want)
+			got := SystemHM(i.Values...)
+			if (got == nil) != (want == nil) {
+				t.Fatalf("got %v, want %v", got, want)
+			}
+			if got != nil {
+				testvec.Exact(t, "hm", *want, *got)
+			}
+		},
 		"sessionTimedOut": func(t *testing.T, in, out json.RawMessage) {
 			var i struct {
 				ShiftEnd, SimNow time.Time
