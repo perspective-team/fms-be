@@ -95,6 +95,9 @@ dump truk ini diganti dispatcher, beda dari area dump fleet) dan `pending` (null
 berlaku: `{id, kind, status, dumpName, loaderUnitId, fleetName}`). Kartu loader, support, atau tanpa penugasan tidak
 punya dua key itu.
 
+`fleet.loaderUnitId` di state bisa `null`: sejak fleet dikunci ke front loading (lama `9834d03`), fleet tanpa
+excavator tetap sah. Jangan anggap selalu ada kode loader; tampilkan nama front (`fleet.loadName`) kalau kosong.
+
 `ritase` di state adalah jumlah ritase operator di shift ini dari semua unit yang dia pakai, beda dari `rit` di posisi
 unit. `shift.timeZone` dan `shift.tzLabel` (juga ada di roster) adalah zona waktu site: tampilkan semua jam di zona itu.
 
