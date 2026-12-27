@@ -5,7 +5,7 @@ go 1.27
 toolchain go1.27.5
 
 require (
-	github.com/amacneil/dbmate/v2 v2.38.2
+	github.com/amacneil/dbmate/v2 v2.39.0
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/danielgtaylor/huma/v2 v2.41.0
 	github.com/jackc/pgx/v5 v5.13.0
