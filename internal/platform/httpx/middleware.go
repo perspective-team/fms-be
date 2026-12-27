@@ -117,9 +117,17 @@ func AccessLog(next http.Handler) http.Handler {
 	})
 }
 
+// statusClientClosed is nginx's 499: the client left before the answer. Only in the access log, never sent.
+const statusClientClosed = 499
+
 func logRequest(r *http.Request, sw *statusWriter, start time.Time) {
+	status := sw.status
+	// Reads only: other methods ignore the client's cancel (detachWrites), so their 500 is real.
+	if read := r.Method == http.MethodGet || r.Method == http.MethodHead; read && status == http.StatusInternalServerError && clientGone(r.Context()) {
+		status = statusClientClosed
+	}
 	slog.InfoContext(r.Context(), "request", "request_id", RequestIDFrom(r.Context()),
-		"method", r.Method, "path", r.URL.Path, "status", sw.status, "duration", time.Since(start).String())
+		"method", r.Method, "path", r.URL.Path, "status", status, "duration", time.Since(start).String())
 }
 
 // Wrap applies RequestID (outermost, so every log line has an id), AccessLog, SecurityHeaders, Locale, then Recover.
