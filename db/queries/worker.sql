@@ -68,4 +68,4 @@ RETURNING id;
 
 -- name: WorkerShiftRitase :many
 SELECT unit_id, count(*)::int AS n FROM cycle
-WHERE shift_date = @shift_date AND shift_code = @shift_code AND status = 'valid' GROUP BY unit_id;
+WHERE shift_date = @shift_date AND shift_code = @shift_code AND status <> 'suspect' GROUP BY unit_id;

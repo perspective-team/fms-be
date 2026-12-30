@@ -23,7 +23,7 @@ const seenOpsMax = 5000
 var reloadOps = map[string]bool{
 	"shift_schedule_changed": true, "materials_changed": true, "units_changed": true, "fleet_changed": true,
 	"geofence_changed": true, "road_changed": true, "rules_changed": true, "demo_reset": true,
-	"suggestion_evaluate": true,
+	"suggestion_evaluate": true, "cycles_corrected": true,
 }
 
 func jsBool(b bool) string { return strconv.FormatBool(b) }
@@ -47,7 +47,7 @@ func jsInt(n *int64) string {
 func OpsDedupeExtra(e realtime.Ops) string {
 	switch v := e.(type) {
 	case realtime.OpsStatusSet:
-		return string(v.Status) + ":" + jsStr(v.ReasonCode)
+		return string(v.Status) + ":" + jsStr(v.ReasonCode) + ":" + deref(v.EventID)
 	case realtime.OpsBreakdownUpdated:
 		return v.Status
 	case realtime.OpsSimOperatorSession:
@@ -139,6 +139,9 @@ func (p *Processor) HandleOps(ctx context.Context, e realtime.Ops) error {
 }
 
 func (p *Processor) applyOps(ctx context.Context, e realtime.Ops) error {
+	if p.lateSimStatus(e) {
+		return nil
+	}
 	if !reloadOps[e.OpsType()] && p.alreadySeen(e) {
 		return nil
 	}
@@ -152,15 +155,26 @@ func (p *Processor) applyOps(ctx context.Context, e realtime.Ops) error {
 	if done, err := p.applyReload(ctx, e); done {
 		return err
 	}
-	p.applyUnitOps(e, ts)
-	return nil // unknown types are ignored
+	p.applyUnitOps(e, ts) //nolint:contextcheck // Task 16 API: publishes with its own timeout
+	return nil            // unknown types are ignored
+}
+
+// lateSimStatus is a status of the simulated operator that arrives after a tablet login: ignored before the dedupe, so it
+// does not use up the key of the same status from the tablet.
+func (p *Processor) lateSimStatus(e realtime.Ops) bool {
+	v, ok := e.(realtime.OpsStatusSet)
+	if !ok || v.Actor != "sim_operator" {
+		return false
+	}
+	u := p.units[v.UnitID]
+	return u != nil && truthy(u.SessionOperatorID.Val)
 }
 
 // applyUnitOps handles the unit and site events (W:processor.ts:777-885).
 func (p *Processor) applyUnitOps(e realtime.Ops, ts int64) {
 	switch v := e.(type) {
 	case realtime.OpsStatusSet:
-		p.setOpStatus(v.UnitID, mining.UnitStatus(v.Status), v.ReasonCode, v.Source, ts)
+		p.setOpStatus(v.UnitID, mining.UnitStatus(v.Status), v.ReasonCode, v.Source, ts, v.Queued != nil && *v.Queued)
 	case realtime.OpsBreakdownReported:
 		p.onBreakdown(v, ts)
 	case realtime.OpsBreakdownUpdated:
@@ -169,13 +183,9 @@ func (p *Processor) applyUnitOps(e realtime.Ops, ts int64) {
 		p.onFleetAssigned(v)
 	case realtime.OpsOrderCreated:
 		// a new order replaces an Assign that is not in effect yet (the web already cancelled it in the DB)
-		if p.dispatch != nil {
-			p.dispatch.OnOrderGone(v.UnitID, nil, &v.OrderID)
-		}
+		p.onOrderGone(v.UnitID, nil, &v.OrderID)
 	case realtime.OpsOrderCancelled:
-		if p.dispatch != nil {
-			p.dispatch.OnOrderGone(v.UnitID, &v.OrderID, nil)
-		}
+		p.onOrderGone(v.UnitID, &v.OrderID, nil)
 	case realtime.OpsRefuelRecorded:
 		p.onRefuel(v, ts)
 	case realtime.OpsOrderAcked:
@@ -188,6 +198,12 @@ func (p *Processor) applyUnitOps(e realtime.Ops, ts int64) {
 		p.onSessionHMFilled(v, ts)
 	case realtime.OpsWeatherChanged:
 		p.onWeather(v, ts)
+	}
+}
+
+func (p *Processor) onOrderGone(unitID string, orderID, keep *int64) {
+	if p.dispatch != nil {
+		p.dispatch.OnOrderGone(unitID, orderID, keep)
 	}
 }
 
@@ -239,6 +255,13 @@ func (p *Processor) applyReload(ctx context.Context, e realtime.Ops) (bool, erro
 		return true, nil
 	case "units_changed":
 		return true, p.reloadUnits(ctx)
+	case "cycles_corrected":
+		// trips still queued must be counted too
+		if err := p.w.Flush(ctx, false); err != nil {
+			return true, err
+		}
+		s := p.shiftAt(p.Now)
+		return true, p.LoadRitase(ctx, s.ShiftDate, string(s.Code))
 	case "materials_changed":
 		if err := p.sc.ReloadMaterials(ctx, p.pool); err != nil {
 			return true, err
@@ -330,7 +353,7 @@ func (p *Processor) handleTimedOutSession(ctx context.Context, s opsession.OpenS
 		// mark first, so the next Standby interval is not recorded under the old operator
 		u.applySessionEvent(nil, true)
 		p.operatorChanged(ctx, u.ID, jsjson.ISO(at), nil)
-		p.setOpStatus(u.ID, mining.StatusStandby, ptr(mining.NoOperatorReason), sourceTablet, at.UnixMilli())
+		p.setOpStatus(u.ID, mining.StatusStandby, ptr(mining.NoOperatorReason), sourceTablet, at.UnixMilli(), false)
 		cmd := SimCommandTablet{Cmd: "tablet", UnitID: u.ID, Attached: false, Hold: true}
 		pctx, cancel := context.WithTimeout(ctx, publishTimeout)
 		err := realtime.PublishSim(pctx, p.rdb, cmd)

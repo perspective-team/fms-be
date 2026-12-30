@@ -29,9 +29,12 @@ const (
 	tamperMinKmh = 5
 	tamperMinLph = 5
 	msPerMin     = 60_000
-	secPerMin    = 60
-	gpsFixNone   = "none"
-	dmsDrowsy    = "drowsy"
+	// standby_moving: a unit the control room set to Standby drives faster than this for this long.
+	standbyMoveKmh = 5
+	standbyMoveMs  = 60_000
+	secPerMin      = 60
+	gpsFixNone     = "none"
+	dmsDrowsy      = "drowsy"
 )
 
 func num(f float64) *jsjson.Num {
@@ -64,6 +67,14 @@ func (p *Processor) HandleTelemetry(raw realtime.Telemetry) {
 	if raw.GPSFix == gpsFixNone && u.LastTs > 0 {
 		t.Lon, t.Lat = float64(u.Lon), float64(u.Lat)
 	}
+	if raw.HM != nil {
+		t.HM = ptr(*raw.HM + info.HmOffset)
+	}
+	// a payload sensor (PLM, weighbridge) is trusted over the geofence logic when the sample carries it (F-7)
+	var sensorLoaded *bool
+	if t.Payload != nil {
+		sensorLoaded = ptr(*t.Payload >= payloadLoadedMin)
+	}
 	r := p.it.Process(interp.Sample{
 		TS: t.TSMs, Lon: t.Lon, Lat: t.Lat, SpeedKmh: t.SpeedKmh, HeadingDeg: t.HeadingDeg, Ignition: t.Ignition,
 		FuelInLph: t.FuelInLph, FuelOutLph: t.FuelOutLph, FuelTotalL: t.FuelTotalL, Payload: t.Payload,
@@ -79,7 +90,7 @@ func (p *Processor) HandleTelemetry(raw realtime.Telemetry) {
 		u.Offline = false
 		p.resolveOffline(u.ID, ts)
 	}
-	p.updateUnit(u, info, t, r)
+	p.updateUnit(u, info, t, r, sensorLoaded)
 	p.splitAtShift(u, ts)
 	p.applyStatus(u, r, t.SpeedKmh)
 	p.saveTrail(u, t, ts)
@@ -90,8 +101,9 @@ func (p *Processor) HandleTelemetry(raw realtime.Telemetry) {
 		})
 	}
 	p.handleZones(u, r)
-	p.handleCycleOutputs(u, r)
+	p.handleCycleOutputs(u, r, sensorLoaded)
 	p.leftLoaded(u, t, r, ts)
+	p.checkStandbyMoving(u, t.SpeedKmh, ts)
 	if t.DMS != nil {
 		p.handleDms(u, *t.DMS, t.Lon, t.Lat, ts)
 	}
@@ -125,9 +137,9 @@ func (p *Processor) resolveOffline(unitID string, ts int64) {
 	})
 }
 
-func (p *Processor) handleCycleOutputs(u *LiveUnit, r *interp.Interpretation) {
+func (p *Processor) handleCycleOutputs(u *LiveUnit, r *interp.Interpretation, sensorLoaded *bool) {
 	if r.Cycle != nil {
-		p.handleCycle(u, r.Cycle, r.TS)
+		p.handleCycle(u, r.Cycle, r.TS, sensorLoaded)
 	}
 	if r.CycleClose != nil {
 		p.closeCycle(u, *r.CycleClose)
@@ -152,7 +164,9 @@ func (p *Processor) applyStatus(u *LiveUnit, r *interp.Interpretation, speedKmh 
 }
 
 // updateUnit copies the sample and its interpretation into the live state.
-func (p *Processor) updateUnit(u *LiveUnit, info sitectx.UnitInfo, t realtime.Telemetry, r *interp.Interpretation) {
+func (p *Processor) updateUnit(u *LiveUnit, info sitectx.UnitInfo, t realtime.Telemetry, r *interp.Interpretation,
+	sensorLoaded *bool,
+) {
 	u.Lon, u.Lat, u.Spd, u.Hdg, u.Ign = jsjson.Num(t.Lon), jsjson.Num(t.Lat), jsjson.Num(t.SpeedKmh), jsjson.Num(t.HeadingDeg), t.Ignition
 	switch {
 	case t.Payload != nil:
@@ -172,14 +186,13 @@ func (p *Processor) updateUnit(u *LiveUnit, info sitectx.UnitInfo, t realtime.Te
 		u.Limit = num(*r.LimitKmh)
 	}
 	u.Ovs = r.OverspeedActive
-	// a payload sensor (PLM, weighbridge) is trusted over the geofence logic when the sample carries it (F-7)
 	u.Loaded = r.Loaded
-	if t.Payload != nil {
-		u.Loaded = *t.Payload >= payloadLoadedMin
+	if sensorLoaded != nil {
+		u.Loaded = *sensorLoaded
 	}
 	// next_dump takes effect at the next load end (empty to loaded)
 	if mining.IsHauler(info.Cls) && p.dispatch != nil {
-		p.dispatch.OnLoadState(u.ID, u.Loaded, r.TS)
+		p.dispatch.OnLoadState(u.ID, u.Loaded, r.TS, r.Loaded)
 	}
 	if t.FuelInLph != nil && t.FuelOutLph != nil {
 		u.FuelLph = num(math.Max(0, *t.FuelInLph-*t.FuelOutLph))
@@ -251,6 +264,30 @@ func (p *Processor) leftLoaded(u *LiveUnit, t realtime.Telemetry, r *interp.Inte
 	})
 }
 
+// checkStandbyMoving: a unit the control room set to Standby has been driving for more than a minute; one alert until the
+// status is set again.
+func (p *Processor) checkStandbyMoving(u *LiveUnit, speedKmh float64, ts int64) {
+	if u.OpStatus != mining.StatusStandby || u.OpSource != sourceDispatcher || speedKmh <= standbyMoveKmh {
+		u.StandbyMoveSince = nil
+		return
+	}
+	if u.StandbyMoveSince == nil {
+		u.StandbyMoveSince = &ts
+	}
+	if (u.StandbyMoveAlerted != nil && *u.StandbyMoveAlerted) || ts-*u.StandbyMoveSince < standbyMoveMs {
+		return
+	}
+	u.StandbyMoveAlerted = ptr(true)
+	lon, lat := float64(u.Lon), float64(u.Lat)
+	p.alert(alert.New{
+		Type: "standby_moving", Severity: sevWarning, UnitID: ptr(u.ID), Title: u.ID + " bergerak saat Standby",
+		Message: ptr("Control room mengatur unit ini Standby, tapi unit berjalan lebih dari 1 menit. Ubah statusnya kalau " +
+			"unit memang bekerja."),
+		LocationLabel: ptr(p.sc.Locator.Describe(lon, lat).Label), Lon: &lon, Lat: &lat,
+		TargetRoles: []string{roleDispatcher}, CreatedAt: time.UnixMilli(ts),
+	})
+}
+
 // handleDms turns a dashcam event into a fatigue alert for the logged-in operator (Safety > Fatigue operator).
 func (p *Processor) handleDms(u *LiveUnit, level string, lon, lat float64, ts int64) {
 	var last int64
@@ -295,8 +332,8 @@ func (p *Processor) idleAlert(u *LiveUnit, t realtime.Telemetry, r *interp.Inter
 	p.alert(alert.New{
 		Type: "idle", Severity: sevInfo, UnitID: ptr(u.ID),
 		Title: u.ID + " idle lebih dari " + jsNumber(mm) + " menit",
-		Message: ptr("Mesin hidup tanpa bergerak di luar area kerja. BBM terbuang selama idle tercatat di laporan " +
-			"BBM."),
+		Message: ptr("Mesin hidup tanpa bergerak di luar area kerja. Fuel terbuang selama idle tercatat di laporan " +
+			"Fuel."),
 		LocationLabel: ptr(p.sc.Locator.Describe(t.Lon, t.Lat).Label), Lon: ptr(t.Lon), Lat: ptr(t.Lat),
 		TargetRoles: []string{roleDispatcher},
 		// new Date(x) truncates a fractional ms toward zero
@@ -312,7 +349,7 @@ func (p *Processor) tamperAlert(u *LiveUnit, t realtime.Telemetry, ts int64) {
 	}
 	u.TamperAlertAt = ts
 	p.alert(alert.New{
-		Type: "fuel_anomaly", Severity: sevWarning, UnitID: ptr(u.ID), Title: "Sensor BBM " + u.ID + " janggal",
+		Type: "fuel_anomaly", Severity: sevWarning, UnitID: ptr(u.ID), Title: "Sensor fuel " + u.ID + " janggal",
 		Message: ptr("Aliran balik hampir sama dengan aliran masuk saat unit bekerja. Cek flow meter, kemungkinan " +
 			"dimanipulasi."),
 		TargetRoles: []string{roleDispatcher, "maintenance"}, CreatedAt: time.UnixMilli(ts), Lon: ptr(t.Lon), Lat: ptr(t.Lat),

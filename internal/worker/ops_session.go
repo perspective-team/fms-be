@@ -35,8 +35,20 @@ func (p *Processor) onSessionHMFilled(e realtime.OpsSessionHMFilled, ts int64) {
 
 func eqVal(s *string, v string) bool { return s != nil && *s == v }
 
+// releaseSimOperator takes the operator of a sim login off every other unit it was on.
+func (p *Processor) releaseSimOperator(u *LiveUnit, e realtime.OpsSimOperatorSession) {
+	p.eachUnit(func(other *LiveUnit) {
+		if other == u || !eqVal(other.SimOperatorID.Val, e.OperatorID) {
+			return
+		}
+		other.SimOperatorID = defined[string](nil)
+		p.operatorChanged(context.Background(), other.ID, e.RawTS(), nil)
+	})
+}
+
 // onSimSession: a simulated operator logs in or out; the worker writes the `source = 'sim'` session. A unit held by a
-// real tablet is ignored. Attribution does not change (sim operator = roster) (W:processor.ts:951).
+// real tablet is ignored. The operator counts for the shift of the login; a replacement mid-shift opens a new status
+// interval, and the operator's previous unit loses it (W:processor.ts onSimSession).
 func (p *Processor) onSimSession(e realtime.OpsSimOperatorSession, ts int64) {
 	u := p.units[e.UnitID]
 	if u == nil {
@@ -47,9 +59,16 @@ func (p *Processor) onSimSession(e realtime.OpsSimOperatorSession, ts int64) {
 		if truthy(u.SessionOperatorID.Val) {
 			return
 		}
-		u.SimOperatorID = defined(ptr(e.OperatorID))
+		loginShift := shiftKey(p.shiftAt(ts))
+		replaced := truthy(u.SimOperatorID.Val) && *u.SimOperatorID.Val != e.OperatorID && eqVal(u.SimShiftKey, loginShift)
+		p.releaseSimOperator(u, e)
+		u.SimOperatorID, u.SimShiftKey = defined(ptr(e.OperatorID)), &loginShift
 		// a held unit the simulator releases at shift start is attributed to the roster again
 		u.NoOperator = ptr(false)
+		if replaced {
+			u.LogShiftKey = "" // force a new interval in the name of the replacement
+			p.transition(u, ts, u.Status, u.Reason, u.Activity, u.OpSource)
+		}
 		p.w.Enqueue("sim-session", func(ctx context.Context, db dbwriter.DB) error {
 			s := p.shiftAt(ts)
 			r, err := opsession.OpenSim(ctx, db, opsession.OpenSimParams{

@@ -18,30 +18,37 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/pgnum"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/shift"
+	"github.com/perspective-team/fms-be/internal/shiftclose"
 	"github.com/perspective-team/fms-be/internal/sitectx"
 	"github.com/perspective-team/fms-be/internal/urgent"
 )
 
 const (
 	cycleValid     = "valid"
+	cycleSuspect   = "suspect"
 	payloadNominal = "nominal"
 	minPathPoints  = 2
 	payloadScale   = 100 // payload is stored with 2 decimals
 )
 
-// CycleEvent is the `cycle` UI event data (W:processor.ts:726 literal order). Rit counts the trips of the unit,
-// OperatorRit those of the operator in the shift of the cycle (null without an operator or for a suspect cycle).
+// CycleEvent is the `cycle` UI event data (literal order of W:processor.ts handleCycle). Rit counts the trips of the unit
+// in the shift, OperatorRit those of the operator in the shift of the cycle, OperatorDayRit and UnitDayRit those of the
+// whole production day. The last three are null for a suspect cycle, the operator ones also without an operator.
 type CycleEvent struct {
-	ID          *int64      `json:"id"`
-	UnitID      string      `json:"unitId"`
-	FleetID     *string     `json:"fleetId"`
-	Material    string      `json:"material"`
-	Payload     jsjson.Num  `json:"payload"`
-	Status      string      `json:"status"`
-	TS          jsjson.Time `json:"ts"`
-	Rit         int         `json:"rit"`
-	OperatorID  *string     `json:"operatorId"`
-	OperatorRit *int32      `json:"operatorRit"`
+	ID             *int64      `json:"id"`
+	UnitID         string      `json:"unitId"`
+	FleetID        *string     `json:"fleetId"`
+	Material       string      `json:"material"`
+	Payload        jsjson.Num  `json:"payload"`
+	Status         string      `json:"status"`
+	TS             jsjson.Time `json:"ts"`
+	Rit            int         `json:"rit"`
+	OperatorID     *string     `json:"operatorId"`
+	ShiftDate      string      `json:"shiftDate"`
+	ShiftCode      string      `json:"shiftCode"`
+	OperatorRit    *int32      `json:"operatorRit"`
+	OperatorDayRit *int32      `json:"operatorDayRit"`
+	UnitDayRit     *int32      `json:"unitDayRit"`
 }
 
 // jsDate is `new Date(x)` of a fractional ms value: truncated toward zero.
@@ -121,7 +128,7 @@ func (p *Processor) cyclePayload(info sitectx.UnitInfo, c *detect.CycleRecord, m
 }
 
 // handleCycle books a finished cycle (W:processor.ts:644).
-func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
+func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64, sensorLoaded *bool) {
 	info, ok := p.sc.Units.Get(u.ID)
 	if !ok {
 		return
@@ -130,7 +137,7 @@ func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
 	payload, source := p.cyclePayload(info, c, material)
 	s := p.shiftAt(c.DumpEndAt)
 	key := shiftKey(s)
-	p.cycleDispatch(u.ID, info, c, fleetID)
+	p.cycleDispatch(u.ID, info, c, fleetID, sensorLoaded)
 	if c.Status == cycleValid {
 		if u.RitShiftKey != key {
 			u.RitShiftKey, u.Rit = key, 0
@@ -153,6 +160,18 @@ func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
 	}
 	valid := c.Status == cycleValid
 	p.w.Enqueue("cycle", func(ctx context.Context, db dbwriter.DB) error {
+		if valid {
+			reason, err := lateTripReason(ctx, db, arg)
+			if err != nil {
+				return err
+			}
+			if reason != "" { // kept for a retry of this job, which then does not take the trip off again
+				valid, arg.Status, arg.SuspectReason = false, cycleSuspect, &reason
+				if u.RitShiftKey == key {
+					u.Rit--
+				}
+			}
+		}
 		id, ok, err := insertCycle(ctx, db, arg)
 		if err != nil || !ok {
 			return err // !ok: a replayed batch, this cycle is already booked (#5)
@@ -165,45 +184,73 @@ func (p *Processor) handleCycle(u *LiveUnit, c *detect.CycleRecord, ts int64) {
 		if err := p.closeUrgent(ctx, db, valid, c.DumpGeofenceID, ts); err != nil {
 			return err
 		}
-		operatorRit, err := cycleOperatorRit(ctx, db, valid, arg.OperatorID, s)
+		operatorRit, operatorDayRit, unitDayRit, err := cycleRitase(ctx, db, valid, arg)
 		if err != nil {
 			return err
 		}
 		p.publishAfterCommit(ctx, realtime.Event{Type: "cycle", Data: CycleEvent{
-			ID: &id, UnitID: u.ID, FleetID: fleetID, Material: material, Payload: jsjson.Num(payload), Status: c.Status,
+			ID: &id, UnitID: u.ID, FleetID: fleetID, Material: material, Payload: jsjson.Num(payload), Status: arg.Status,
 			TS: jsjson.TimeMs(ts), Rit: u.Rit, // rit as it is when the job runs, like the old closure
-			OperatorID: arg.OperatorID, OperatorRit: operatorRit,
+			OperatorID: arg.OperatorID, ShiftDate: s.ShiftDate, ShiftCode: string(s.Code), OperatorRit: operatorRit,
+			OperatorDayRit: operatorDayRit, UnitDayRit: unitDayRit,
 		}}, u.ID)
 		return nil
 	})
 }
 
 // cycleDispatch tells dispatch about a finished cycle: a valid one counts for the fleet, and a truck that really dumped
-// ("load without dump" did not) is done with its own dump area. OnDumped after OnCycle, so a dump_now is checked
-// against its dump area first.
-func (p *Processor) cycleDispatch(unitID string, info sitectx.UnitInfo, c *detect.CycleRecord, fleetID *string) {
+// ("load without dump" did not) is done with its own dump area. OnDumped before OnCycle, so a dump_now is closed before a
+// next_load moves the truck.
+func (p *Processor) cycleDispatch(unitID string, info sitectx.UnitInfo, c *detect.CycleRecord, fleetID *string,
+	sensorLoaded *bool,
+) {
 	if p.dispatch == nil {
 		return
 	}
-	if c.Status == cycleValid {
-		p.dispatch.OnCycle(unitID, fleetID, c.DumpEndAt, c.DumpGeofenceID)
-	}
 	if mining.IsHauler(info.Cls) && (c.SuspectReason == nil || *c.SuspectReason != detect.ReasonNoDump) {
-		p.dispatch.OnDumped(unitID)
+		p.dispatch.OnDumped(unitID, c, sensorLoaded)
+	}
+	if c.Status == cycleValid {
+		p.dispatch.OnCycle(unitID, fleetID, c.DumpEndAt)
 	}
 }
 
-// cycleOperatorRit is the operator's ritase this shift for the cycle event, counted in the database after the insert, so
-// it survives a worker restart and a replay (tablet); nil for an invalid cycle or a cycle without an operator.
-func cycleOperatorRit(ctx context.Context, db dbwriter.DB, valid bool, operatorID *string, s shift.Info) (*int32, error) {
-	if !valid || !truthy(operatorID) {
-		return nil, nil
+// lateTripReason is why a valid trip must not count: its shift is already closed, or the control room added it by hand
+// ("" = it counts). The shift lock keeps a close or a correction from slipping in before this transaction commits.
+func lateTripReason(ctx context.Context, db dbwriter.DB, c cycleRow) (string, error) {
+	k := shiftclose.Key{Date: string(c.ShiftDate), Code: c.ShiftCode}
+	if err := shiftclose.Lock(ctx, db, k); err != nil {
+		return "", err
 	}
-	n, err := opsession.OperatorShiftRitase(ctx, db, *operatorID, s.ShiftDate, s.Code)
+	closed, err := shiftclose.IsClosed(ctx, db, k)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
-	return &n, nil
+	if closed {
+		return "shift_closed", nil
+	}
+	near, err := shiftclose.TripNear(ctx, db, c.UnitID, c.DumpEndAt, true)
+	if err != nil || !near {
+		return "", err
+	}
+	return "duplicate", nil
+}
+
+// cycleRitase are the counts of the cycle event (operator this shift, operator and unit this production day), read from the
+// database after the insert, so they survive a worker restart and a replay (tablet); nil for an invalid cycle, the
+// operator ones also without an operator.
+func cycleRitase(ctx context.Context, db dbwriter.DB, valid bool, c cycleRow) (opShift, opDay, unitDay *int32, err error) {
+	if !valid {
+		return nil, nil, nil, nil
+	}
+	n, err := opsession.TabletRitase(ctx, db, c.OperatorID, c.UnitID, string(c.ShiftDate), shift.Code(c.ShiftCode))
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	if truthy(c.OperatorID) {
+		opShift, opDay = &n.OperatorShift, &n.OperatorDay
+	}
+	return opShift, opDay, &n.UnitDay, nil
 }
 
 // closeUrgent: a request material with a target closes itself once a valid trip dumped there meets the target; the

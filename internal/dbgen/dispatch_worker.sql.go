@@ -26,6 +26,91 @@ func (q *Queries) DispatchClearDumpOverride(ctx context.Context, arg DispatchCle
 	return err
 }
 
+const dispatchCloseDumpNow = `-- name: DispatchCloseDumpNow :many
+UPDATE dispatch_order
+SET status = CASE WHEN $1::timestamptz IS NULL THEN 'cancelled' ELSE 'completed' END,
+    completed_at = $1::timestamptz
+WHERE unit_id = $2 AND kind = 'dump_now' AND status IN ('acknowledged', 'in_progress')
+  AND target->>'dumpGeofenceId' = $3::text
+RETURNING id, unit_id, kind, fleet_id, status, target, created_by, created_at, acknowledged_at, completed_at, suggestion_id
+`
+
+type DispatchCloseDumpNowParams struct {
+	DoneAt         *time.Time
+	UnitID         string
+	DumpGeofenceID string
+}
+
+type DispatchCloseDumpNowRow struct {
+	ID             int64
+	UnitID         string
+	Kind           string
+	FleetID        *string
+	Status         string
+	Target         json.RawMessage
+	CreatedBy      *string
+	CreatedAt      time.Time
+	AcknowledgedAt *time.Time
+	CompletedAt    *time.Time
+	SuggestionID   *int64
+}
+
+func (q *Queries) DispatchCloseDumpNow(ctx context.Context, arg DispatchCloseDumpNowParams) ([]DispatchCloseDumpNowRow, error) {
+	rows, err := q.db.Query(ctx, dispatchCloseDumpNow, arg.DoneAt, arg.UnitID, arg.DumpGeofenceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DispatchCloseDumpNowRow
+	for rows.Next() {
+		var i DispatchCloseDumpNowRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.UnitID,
+			&i.Kind,
+			&i.FleetID,
+			&i.Status,
+			&i.Target,
+			&i.CreatedBy,
+			&i.CreatedAt,
+			&i.AcknowledgedAt,
+			&i.CompletedAt,
+			&i.SuggestionID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const dispatchCloseReplaced = `-- name: DispatchCloseReplaced :exec
+UPDATE dispatch_order
+SET status = CASE WHEN kind IN ('assign_fleet', 'load_now') THEN 'completed' ELSE 'cancelled' END,
+    completed_at = CASE WHEN kind IN ('assign_fleet', 'load_now') THEN $1::timestamptz ELSE completed_at END
+WHERE unit_id = $2 AND id < $3 AND kind = ANY($4::text[]) AND status IN ('acknowledged', 'in_progress')
+`
+
+type DispatchCloseReplacedParams struct {
+	At     time.Time
+	UnitID string
+	ByID   int64
+	Kinds  []string
+}
+
+func (q *Queries) DispatchCloseReplaced(ctx context.Context, arg DispatchCloseReplacedParams) error {
+	_, err := q.db.Exec(ctx, dispatchCloseReplaced,
+		arg.At,
+		arg.UnitID,
+		arg.ByID,
+		arg.Kinds,
+	)
+	return err
+}
+
 const dispatchCompleteInProgress = `-- name: DispatchCompleteInProgress :one
 UPDATE dispatch_order SET status = 'completed', completed_at = $1::timestamptz
 WHERE id = $2 AND status = 'in_progress'
@@ -86,11 +171,11 @@ func (q *Queries) DispatchSetDumpOverride(ctx context.Context, arg DispatchSetDu
 }
 
 const dispatchWaitingOrders = `-- name: DispatchWaitingOrders :many
-SELECT DISTINCT ON (unit_id) id, unit_id, kind, fleet_id, status, target, created_by, created_at, acknowledged_at,
+SELECT DISTINCT ON (unit_id, kind = 'dump_now') id, unit_id, kind, fleet_id, status, target, created_by, created_at, acknowledged_at,
        completed_at, suggestion_id
 FROM dispatch_order
 WHERE kind IN ('next_dump', 'next_load', 'dump_now') AND status = 'in_progress'
-ORDER BY unit_id, created_at DESC, id DESC
+ORDER BY unit_id, kind = 'dump_now', created_at DESC, id DESC
 `
 
 type DispatchWaitingOrdersRow struct {
