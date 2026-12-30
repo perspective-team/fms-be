@@ -219,7 +219,7 @@ func TestFleetsHTTPErrors(t *testing.T) {
 		{
 			req{method: http.MethodPost, path: "/api/fleets", body: `{"name":"ab"}`},
 			400,
-			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (name): Isi nama fleet minimal 3 huruf.."}}`,
+			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (name): Isi nama fleet minimal 3 huruf."}}`,
 		}, // the message ends with a period and the old template adds one
 		{
 			req{method: http.MethodPost, path: "/api/fleets", body: `{"name":"abc","loadGeofenceId":"GF-LZ-05","materialCode":"COAL","dumpGeofenceId":"x"}`, lang: "en"},

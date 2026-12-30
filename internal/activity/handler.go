@@ -67,7 +67,7 @@ func (h *Handler) List(ctx context.Context, in *Query) (*huma.StreamResponse, er
 	}
 	b, err := jsjson.Marshal(ActivityOutputBody{Data: dataDTO(d)})
 	if err != nil {
-		return nil, apperr.New(apperr.CodeInternal, apperr.InternalMessage, fmt.Errorf("activity: encode: %w", err))
+		return nil, apperr.Internal(ctx, fmt.Errorf("activity: encode: %w", err))
 	}
 	return &huma.StreamResponse{Body: func(hc huma.Context) {
 		_, w := humago.Unwrap(hc)

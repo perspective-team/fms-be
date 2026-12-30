@@ -328,7 +328,7 @@ func TestUpdateProfileNikTaken(t *testing.T) {
 func TestUpdateProfileValidation(t *testing.T) {
 	s := newSrv(t)
 	v := func(where, text string) string {
-		return `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid` + where + `: ` + text + `."}}`
+		return `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid` + where + `: ` + strings.TrimSuffix(text, ".") + `."}}`
 	}
 	for _, c := range []struct {
 		name, payload, want string
@@ -362,5 +362,5 @@ func TestUpdateProfileValidation(t *testing.T) {
 		method: http.MethodPatch, path: "/api/operators/OPR-1002", user: "admin", body: []byte(`{"name":"a","employeeNo":null}`),
 		header: map[string]string{"Content-Type": "application/json", "Cookie": "fms_lang=en"},
 	})
-	check(t, rec, http.StatusBadRequest, `{"error":{"code":"VALIDATION","message":"The submitted data is not valid (name): Name of at least 2 characters.."}}`)
+	check(t, rec, http.StatusBadRequest, `{"error":{"code":"VALIDATION","message":"The submitted data is not valid (name): Name of at least 2 characters."}}`)
 }

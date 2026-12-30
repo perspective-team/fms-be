@@ -51,7 +51,7 @@ func RequireSession(c *Core) func(huma.Context, func(huma.Context)) {
 	return func(ctx huma.Context, next func(huma.Context)) {
 		s, err := c.RequireSession(ctx.Context(), humaToken(ctx, KindControl))
 		if err != nil {
-			WriteError(ctx, AsError(err))
+			WriteError(ctx, AsError(ctx.Context(), err))
 			return
 		}
 		next(huma.WithValue(ctx, sessionKey{}, s))
@@ -64,7 +64,7 @@ func requireAccount(c *Core) func(huma.Context, func(huma.Context)) {
 		s, err := c.Session(ctx.Context(), humaToken(ctx, KindControl))
 		switch {
 		case err != nil:
-			WriteError(ctx, internal(err))
+			WriteError(ctx, apperr.Internal(ctx.Context(), err))
 		case s == nil:
 			WriteError(ctx, apperr.Unauthorized(ctx.Context()))
 		default:
@@ -99,7 +99,7 @@ func RequireAccess(s *Store, keys ...string) func(huma.Context, func(huma.Contex
 		}
 		m, err := s.Access().Get(ctx.Context())
 		if err != nil {
-			WriteError(ctx, internal(err))
+			WriteError(ctx, apperr.Internal(ctx.Context(), err))
 			return
 		}
 		if len(keys) > 0 && !hasAny(m, u.Role, keys) {
@@ -130,19 +130,19 @@ func RequireRole(s *Store, roles ...string) func(huma.Context, func(huma.Context
 func requireUser(ctx huma.Context, s *Store) (huma.Context, ControlUser, bool) {
 	sess, u, err := s.core.Authorize(ctx.Context(), humaToken(ctx, KindControl), s.siteID, ctx.Method())
 	if err != nil {
-		WriteError(ctx, AsError(err))
+		WriteError(ctx, AsError(ctx.Context(), err))
 		return nil, ControlUser{}, false
 	}
 	return huma.WithValue(huma.WithValue(ctx, sessionKey{}, sess), userKey{}, *u), *u, true
 }
 
 // AsError is err when it is one of ours, else a 500.
-func AsError(err error) *apperr.Error {
+func AsError(ctx context.Context, err error) *apperr.Error {
 	var e *apperr.Error
 	if errors.As(err, &e) {
 		return e
 	}
-	return internal(err)
+	return apperr.Internal(ctx, err)
 }
 
 func hasAny(m access.Map, role string, keys []string) bool {
@@ -160,7 +160,7 @@ func RequireTablet(s *Store) func(huma.Context, func(huma.Context)) {
 	return func(ctx huma.Context, next func(huma.Context)) {
 		t, err := s.tabletOf(ctx.Context(), humaToken(ctx, KindTablet))
 		if err != nil {
-			WriteError(ctx, internal(err))
+			WriteError(ctx, apperr.Internal(ctx.Context(), err))
 			return
 		}
 		if t == nil {
@@ -169,10 +169,6 @@ func RequireTablet(s *Store) func(huma.Context, func(huma.Context)) {
 		}
 		next(huma.WithValue(ctx, tabletKey{}, *t))
 	}
-}
-
-func internal(err error) *apperr.Error {
-	return apperr.New(apperr.CodeInternal, apperr.InternalMessage, err)
 }
 
 // WriteError writes the error contract from middleware (Huma's transformers do not run here), logging 5xx causes

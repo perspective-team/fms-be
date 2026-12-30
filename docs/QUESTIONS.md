@@ -386,8 +386,7 @@ T27 (Demo Panel):
 
 Kejar-ketinggalan ke `2258cc9e` (profil site, merek, batas site):
 - `GET /api/map/site/constructor` (dan nama bawaan objek JS lain) dijawab 500, bukan 404.
-- "Titik di luar area site" dan "Satu fleet maksimal 60 hauler." tidak ada di kamus lama, jadi bahasa Inggris menampilkan teks bawaan zod. Teks hauler juga berakhir dua titik.
-- Pesan `SITE_PROFILE_LOCKED` menyuruh menjalankan `make site-prod`, padahal perintah itu cuma ada di repo lama.
+- "Titik di luar area site" dan "Satu fleet maksimal 60 hauler." tidak ada di kamus lama, jadi bahasa Inggris menampilkan teks bawaan zod.
 - `GET /api/map/site/*` bisa dibaca tanpa login, sama seperti `proxy.ts` lama yang membiarkan `/map/*` terbuka.
 - `POST /api/dispatch/orders` dengan beberapa isian salah: Go menyebut `label` lebih dulu daripada `lon`, urutan issue lama belum dipastikan sama untuk semua kombinasi (hanya kombinasi di case parity yang terbukti).
 - `POST /api/settings/site-profile` selalu 409 sejak lama `e8817d3e` (site dikunci), jadi handler ini tidak punya case 2xx. Sesuai `parity/README.md` (bagian gate) handler itu tidak bisa lulus gate: dengan glob `* /api/*` baris "no 2xx case" untuknya adalah satu-satunya alasan gagal yang diterima, case 409-nya tetap harus sama.

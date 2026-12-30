@@ -67,7 +67,7 @@ func (f *front) route(w http.ResponseWriter, r *http.Request, id, route string) 
 	default:
 		s, _, err := f.core.Authorize(r.Context(), auth.RequestToken(r, auth.KindControl), id, r.Method)
 		if err != nil {
-			f.refuse(w, r, auth.AsError(err))
+			f.refuse(w, r, auth.AsError(r.Context(), err))
 			return
 		}
 		f.serveSite(w, r.WithContext(auth.WithSession(r.Context(), s)), id)
@@ -78,7 +78,7 @@ func (f *front) serveSite(w http.ResponseWriter, r *http.Request, id string) {
 	h, err := f.sites.handler(r.Context(), id)
 	switch {
 	case err != nil:
-		f.refuse(w, r, auth.AsError(err))
+		f.refuse(w, r, auth.AsError(r.Context(), err))
 	case h == nil:
 		f.refuse(w, r, auth.SiteNotFound(r.Context()))
 	default:

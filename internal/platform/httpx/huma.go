@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"reflect"
+	"strings"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -107,7 +108,7 @@ func toAppError(ctx context.Context, status int, msg string, errs []error) *appe
 		} else {
 			cause = fmt.Errorf("%s: %w", msg, cause)
 		}
-		return apperr.New(apperr.CodeInternal, apperr.InternalMessage, cause)
+		return apperr.Internal(ctx, cause)
 	case status == http.StatusUnprocessableEntity:
 		return validationError(ctx, errs)
 	case status == http.StatusBadRequest && (msg == humaValidationFailed || msg == humaBodyRequired):
@@ -137,5 +138,5 @@ func validationError(ctx context.Context, errs []error) *apperr.Error {
 			text = errs[0].Error()
 		}
 	}
-	return apperr.New(apperr.CodeValidation, i18n.Tr(ctx, "Data yang dikirim tidak valid{0}: {1}.", where, text), nil)
+	return apperr.New(apperr.CodeValidation, i18n.Tr(ctx, "Data yang dikirim tidak valid{0}: {1}.", where, strings.TrimSuffix(text, ".")), nil)
 }

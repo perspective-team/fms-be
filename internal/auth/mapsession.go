@@ -62,7 +62,7 @@ func (s *Store) CheckMapSession(ctx context.Context, cookie func(name string) st
 		}
 		ok, err := s.mayOpenMap(ctx, kind, token)
 		if err != nil {
-			return internal(err)
+			return apperr.Internal(ctx, err)
 		}
 		if ok {
 			s.maps.remember(key, now)
