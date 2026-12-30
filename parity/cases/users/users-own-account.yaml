@@ -1,0 +1,7 @@
+# Nobody switches off or lowers their own account.
+name: users-own-account
+role: developer-p
+steps:
+  - { method: PUT, path: /api/users/parity-dev/status, body: { isActive: false }, expect_status: 409 }
+  - { method: PUT, path: /api/users/parity-dev/global-role, body: { globalRole: null }, expect_status: 409 }
+tables: [core.account]

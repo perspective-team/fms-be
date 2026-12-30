@@ -1,0 +1,9 @@
+name: settings-quick-login
+role: developer-p
+steps:
+  - { method: GET, path: /api/settings/quick-login, expect_status: 200 }
+  - { method: PUT, path: /api/settings/quick-login, body: { enabled: true }, expect_status: 200 }
+  - { method: GET, path: /api/settings/quick-login, expect_status: 200 }
+  - { method: PUT, path: /api/settings/quick-login, body: { enabled: ya }, expect_status: 400 }
+  - { method: PUT, path: /api/settings/quick-login, body: { enabled: false }, expect_status: 200 }
+tables: [core.app_setting, core.audit_log]

@@ -1,0 +1,18 @@
+# Fuel, status and hour meter of the night shift before.
+name: cutover-fuel-status-hm
+role: admin
+setup_sql:
+  - "INSERT INTO operator_session (id, operator_id, unit_id, shift_date, shift_code, login_at, logout_at, source) OVERRIDING SYSTEM VALUE VALUES (970101, 'OPR-1015', 'DT-103', '2026-12-02', 'NS', '2026-12-02T10:30:00Z', '2026-12-02T21:30:00Z', 'tablet')"
+steps:
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: fuel, unitId: DT-101, liters: 400 }, expect_status: 200 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: fuel, unitId: DT-101, liters: 400 }, expect_status: 400 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: fuel, unitId: DT-101, liters: 0 }, expect_status: 200 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: fuel, unitId: DT-101, liters: 250 }, expect_status: 200 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: status, unitId: DT-102, from: "2026-12-02T14:00:00Z", to: "2026-12-02T14:30:00Z", status: standby, reasonCode: S01, reason: Tunggu muat }, expect_status: 200 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: status, unitId: DT-102, from: "2026-12-02T14:00:00Z", to: "2026-12-02T14:30:00Z", status: standby, reasonCode: D01 }, expect_status: 400 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: status, unitId: DT-102, from: "2026-12-02T14:30:00Z", to: "2026-12-02T14:00:00Z", status: operating, reasonCode: null }, expect_status: 400 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: session_hm, id: 970101, hmLogin: 1000, hmLogout: 1009.5 }, expect_status: 200 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: session_hm, id: 970101, hmLogin: 1000, hmLogout: 999 }, expect_status: 400 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: session_hm, id: 999999999, hmLogin: 1, hmLogout: 2 }, expect_status: 404 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: lain }, expect_status: 400 }
+tables: [fuel_event, unit_state, unit_state_daily, operator_session, audit_log]

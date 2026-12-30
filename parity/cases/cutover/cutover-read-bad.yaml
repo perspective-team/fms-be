@@ -1,0 +1,7 @@
+name: cutover-read-bad
+role: admin
+steps:
+  - { method: GET, path: /api/cutover, expect_status: 400 }
+  - { method: GET, path: /api/cutover/states, query: { shiftDate: "2026-12-02", shiftCode: NS }, expect_status: 400 }
+  - { method: GET, path: /api/cutover/trips, query: { shiftDate: besok, shiftCode: NS, unitId: DT-101 }, expect_status: 400 }
+  - { method: GET, path: /api/cutover, query: { shiftDate: "2026-12-09", shiftCode: NS }, expect_status: 400 }

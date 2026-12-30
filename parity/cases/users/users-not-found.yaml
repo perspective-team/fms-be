@@ -1,0 +1,6 @@
+name: users-not-found
+role: developer-p
+steps:
+  - { method: PUT, path: /api/users/tidak-ada/status, body: { isActive: false }, expect_status: 404 }
+  - { method: POST, path: /api/users/tidak-ada/password, body: {}, expect_status: 404 }
+  - { method: PUT, path: /api/users/tidak-ada/global-role, body: { globalRole: null }, expect_status: 404 }

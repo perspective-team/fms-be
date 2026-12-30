@@ -1,0 +1,8 @@
+name: tablet-sync-other
+role: tablet-f
+setup_sql:
+  - "ALTER TABLE operator_session ALTER COLUMN id RESTART WITH 970301"
+steps:
+  - { method: GET, path: /api/tablet/state, expect_status: 200 }
+  - { method: POST, path: /api/tablet/sync, body: { items: [{ clientId: parity-sync-11, sessionId: 970301, unitId: DT-106, at: "2026-12-03T01:59:00Z", kind: status, payload: { status: standby, reasonCode: S01 } }] }, expect_status: 200 }
+tables: [tablet_sync]

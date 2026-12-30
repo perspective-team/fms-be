@@ -1,0 +1,8 @@
+name: cutover-read
+role: admin
+steps:
+  - { method: GET, path: /api/cutover/shifts, expect_status: 200 }
+  - { method: GET, path: /api/cutover, query: { shiftDate: "2026-12-02", shiftCode: NS }, expect_status: 200 }
+  - { method: GET, path: /api/cutover/states, query: { shiftDate: "2026-12-02", shiftCode: NS, unitId: DT-101 }, expect_status: 200 }
+  - { method: GET, path: /api/cutover/trips, query: { shiftDate: "2026-12-02", shiftCode: NS, unitId: DT-101 }, expect_status: 200 }
+  - { method: GET, path: /api/cutover, query: { shiftDate: "2026-12-03", shiftCode: DS }, expect_status: 200 }

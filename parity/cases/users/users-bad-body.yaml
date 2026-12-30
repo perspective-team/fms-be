@@ -1,0 +1,12 @@
+name: users-bad-body
+role: developer-p
+steps:
+  - { method: POST, path: /api/users, body: { username: A, fullName: X, grants: [] }, expect_status: 400 }
+  - { method: POST, path: /api/users, body: { username: parity-x, fullName: X, grants: [] }, expect_status: 400 }
+  - { method: POST, path: /api/users, body: { username: parity-x, fullName: X, globalRole: admin_pusat, grants: [{ siteId: bka, roleId: safety }] }, expect_status: 400 }
+  - { method: POST, path: /api/users, body: { username: parity-x, fullName: X, grants: [{ siteId: bka, roleId: safety }, { siteId: bka, roleId: manager }] }, expect_status: 400 }
+  - { method: POST, path: /api/users, body: { username: parity-x, fullName: "", grants: [{ siteId: bka, roleId: safety }] }, expect_status: 400 }
+  - { method: PUT, path: /api/users/safety/sites/bka, body: {}, expect_status: 400 }
+  - { method: PUT, path: /api/users/safety/status, body: { isActive: ya }, expect_status: 400 }
+  - { method: PUT, path: /api/users/safety/global-role, body: { globalRole: owner }, expect_status: 400 }
+tables: [core.account, core.account_site]

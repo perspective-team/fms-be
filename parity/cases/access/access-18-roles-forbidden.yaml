@@ -1,0 +1,6 @@
+name: access-18-roles-forbidden
+role: admin
+steps:
+  - { method: POST, path: /api/access/roles, body: { name: Parity Mandor, baseRole: dispatcher, keys: [live, units], homeKey: live }, expect_status: 403 }
+  - { method: PATCH, path: /api/access/roles/safety, body: { name: X, baseRole: safety, version: 0 }, expect_status: 403 }
+  - { method: DELETE, path: /api/access/roles/safety, expect_status: 403 }

@@ -1,0 +1,4 @@
+name: sites-tv-ok
+role: developer-p
+steps:
+  - { method: GET, path: /api/sites/tv, expect_status: 200 }

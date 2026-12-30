@@ -1,0 +1,11 @@
+name: settings-fleet-limit
+role: developer-p
+steps:
+  - { method: GET, path: /api/settings/fleet-limit, expect_status: 200 }
+  - { method: PUT, path: /api/settings/fleet-limit, body: { maxTrucks: 30 }, expect_status: 200 }
+  - { method: GET, path: /api/settings/fleet-limit, expect_status: 200 }
+  - { method: PUT, path: /api/settings/fleet-limit, body: { maxTrucks: 0 }, expect_status: 400 }
+  - { method: PUT, path: /api/settings/fleet-limit, body: { maxTrucks: 201 }, expect_status: 400 }
+  - { method: PUT, path: /api/settings/fleet-limit, body: { maxTrucks: 1.5 }, expect_status: 400 }
+  - { method: GET, path: /api/dispatch/board, expect_status: 200 }
+tables: [site_setting, audit_log]

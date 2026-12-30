@@ -1,0 +1,11 @@
+name: unit-control-status
+role: dispatcher
+setup_sql:
+  - "UPDATE breakdown SET status = 'resolved', resolved_at = '2026-12-03T01:00:00Z' WHERE unit_id = 'DT-204' AND status <> 'resolved'"
+steps:
+  - { method: POST, path: /api/units/DT-204/status, body: { status: standby, reasonCode: S01, note: Tunggu alat muat }, expect_status: 200 }
+  - { method: POST, path: /api/units/DT-204/status, body: { status: standby }, expect_status: 400 }
+  - { method: POST, path: /api/units/DT-204/status, body: { status: delay, reasonCode: S01 }, expect_status: 400 }
+  - { method: POST, path: /api/units/DT-204/status, body: { status: breakdown }, expect_status: 400 }
+  - { method: POST, path: /api/units/TIDAK-ADA/status, body: { status: standby, reasonCode: S01 }, expect_status: 404 }
+tables: [audit_log, message]

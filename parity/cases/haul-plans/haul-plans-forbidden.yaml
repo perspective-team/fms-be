@@ -1,0 +1,6 @@
+name: haul-plans-forbidden
+role: safety
+steps:
+  - { method: GET, path: /api/haul-plans, expect_status: 403 }
+  - { method: POST, path: /api/haul-plans, body: { group: internal, plans: [{ month: 2026-12, productionTon: 120000, distanceM: 4200, fuelL: 90000, fuelRatio: 0.18, ewhH: 5000, paUnits: 12, uaUnits: 10.5, rainH: 30, fogH: 0, slipperyH: 12 }] }, expect_status: 403 }
+  - { method: POST, path: /api/haul-plans/preview, expect_status: 403 }

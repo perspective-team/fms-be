@@ -1,0 +1,9 @@
+name: users-forbidden
+role: admin
+steps:
+  - { method: GET, path: /api/users, expect_status: 403 }
+  - { method: POST, path: /api/users, body: {}, expect_status: 403 }
+  - { method: PUT, path: /api/users/safety/status, body: { isActive: false }, expect_status: 403 }
+  - { method: PUT, path: /api/users/safety/sites/bka, body: { roleId: manager }, expect_status: 403 }
+  - { method: PUT, path: /api/users/safety/global-role, body: { globalRole: null }, expect_status: 403 }
+  - { method: POST, path: /api/users/safety/password, body: {}, expect_status: 403 }

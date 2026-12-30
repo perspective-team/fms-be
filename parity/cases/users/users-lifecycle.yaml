@@ -1,0 +1,16 @@
+# One account from start to end. The first password is random on each side (allow.yaml), the hash is left out.
+name: users-lifecycle
+role: developer-p
+steps:
+  - { method: POST, path: /api/users, body: { username: parity-new, fullName: Parity Baru, title: Mandor, globalRole: null, grants: [{ siteId: bka, roleId: safety }] }, expect_status: 201 }
+  - { method: POST, path: /api/users, body: { username: parity-new, fullName: Parity Baru, title: Mandor, globalRole: null, grants: [{ siteId: bka, roleId: safety }] }, expect_status: 409 }
+  - { method: PUT, path: /api/users/parity-new/sites/bka, body: { roleId: manager }, expect_status: 200 }
+  - { method: PUT, path: /api/users/parity-new/sites/bka, body: { isActive: false }, expect_status: 200 }
+  - { method: PUT, path: /api/users/parity-new/sites/bka, body: { isActive: true }, expect_status: 200 }
+  - { method: PUT, path: /api/users/parity-new/status, body: { isActive: false }, expect_status: 200 }
+  - { method: PUT, path: /api/users/parity-new/status, body: { isActive: true }, expect_status: 200 }
+  - { method: PUT, path: /api/users/parity-new/global-role, body: { globalRole: admin_pusat }, expect_status: 200 }
+  - { method: PUT, path: /api/users/parity-new/global-role, body: { globalRole: null }, expect_status: 200 }
+  - { method: POST, path: /api/users/parity-new/password, body: {}, expect_status: 200 }
+  - { method: GET, path: /api/users, expect_status: 200 }
+tables: [core.account, core.account_site, core.audit_log]

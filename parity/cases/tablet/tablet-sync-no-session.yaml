@@ -1,0 +1,4 @@
+name: tablet-sync-no-session
+role: none
+steps:
+  - { method: POST, path: /api/tablet/sync, body: { items: [] }, expect_status: 401 }

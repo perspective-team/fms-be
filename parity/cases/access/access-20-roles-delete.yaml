@@ -1,0 +1,11 @@
+name: access-20-roles-delete
+role: developer-p
+setup_sql:
+  - "DELETE FROM core.role WHERE name = 'Parity Mandor'"
+  - "INSERT INTO core.role (id, name, sort, home_key, base_role) VALUES ('parity_x', 'Parity X', 98, 'live', 'dispatcher')"
+steps:
+  - { method: DELETE, path: /api/access/roles/parity_x, expect_status: 200 }
+  - { method: DELETE, path: /api/access/roles/parity_x, expect_status: 404 }
+  - { method: GET, path: /api/access, expect_status: 200 }
+redis_keys: ["access:version"]
+tables: [core.role, core.role_access, core.audit_log]

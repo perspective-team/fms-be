@@ -1,0 +1,5 @@
+name: sites-list-developer-p
+role: developer-p
+steps:
+  - { method: GET, path: /api/sites, expect_status: 200 }
+  - { method: GET, path: /api/site/preview, expect_status: 200 }

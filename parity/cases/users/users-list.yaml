@@ -1,0 +1,4 @@
+name: users-list
+role: developer-p
+steps:
+  - { method: GET, path: /api/users, expect_status: 200 }

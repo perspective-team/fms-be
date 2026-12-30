@@ -1,0 +1,7 @@
+name: settings-developer-no-session
+role: none
+steps:
+  - { method: GET, path: /api/settings/fleet-limit, expect_status: 401 }
+  - { method: PUT, path: /api/settings/fleet-limit, body: { maxTrucks: 30 }, expect_status: 401 }
+  - { method: GET, path: /api/settings/quick-login, expect_status: 401 }
+  - { method: PUT, path: /api/settings/quick-login, body: { enabled: true }, expect_status: 401 }

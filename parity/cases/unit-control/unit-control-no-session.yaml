@@ -1,0 +1,6 @@
+name: unit-control-no-session
+role: none
+steps:
+  - { method: POST, path: /api/units/DT-101/hm, body: { hm: 5000 }, expect_status: 401 }
+  - { method: POST, path: /api/units/DT-101/operator, body: { operatorId: OPR-1016 }, expect_status: 401 }
+  - { method: POST, path: /api/units/DT-101/status, body: { status: operating }, expect_status: 401 }

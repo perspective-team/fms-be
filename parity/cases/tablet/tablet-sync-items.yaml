@@ -1,0 +1,13 @@
+# What a tablet kept while offline, sent twice: the second answer is the stored one. Every item has its own outcome.
+name: tablet-sync-items
+role: tablet-e
+setup_sql:
+  - "DELETE FROM breakdown WHERE unit_id = 'DT-105' AND status <> 'resolved'"
+  - "ALTER TABLE operator_session ALTER COLUMN id RESTART WITH 970201"
+steps:
+  - { method: POST, path: /api/tablet/sync, body: { items: [{ clientId: parity-sync-01, sessionId: 970201, unitId: DT-105, at: "2026-12-03T01:59:00Z", kind: message, payload: { body: Ban kempes, quickCode: Q01 } }, { clientId: parity-sync-02, sessionId: 970201, unitId: DT-105, at: "2026-12-03T01:58:00Z", kind: status, payload: { status: standby, reasonCode: S01 } }, { clientId: parity-sync-03, sessionId: 970201, unitId: DT-105, at: "2026-12-03T01:57:00Z", kind: status, payload: { status: operating } }, { clientId: parity-sync-04, kind: lain }, { clientId: parity-sync-05, sessionId: 1, unitId: DT-105, at: "2026-12-03T01:59:30Z", kind: status, payload: { status: standby, reasonCode: S02 } }, { clientId: parity-sync-06, sessionId: 970201, unitId: DT-105, at: "2026-12-03T01:59:40Z", kind: breakdown, payload: { categoryCode: B01, note: Mesin panas } }] }, expect_status: 200 }
+  - { method: POST, path: /api/tablet/sync, body: { items: [{ clientId: parity-sync-01, sessionId: 970201, unitId: DT-105, at: "2026-12-03T01:59:00Z", kind: message, payload: { body: Ban kempes, quickCode: Q01 } }, { clientId: parity-sync-02, sessionId: 970201, unitId: DT-105, at: "2026-12-03T01:58:00Z", kind: status, payload: { status: standby, reasonCode: S01 } }, { clientId: parity-sync-03, sessionId: 970201, unitId: DT-105, at: "2026-12-03T01:57:00Z", kind: status, payload: { status: operating } }, { clientId: parity-sync-04, kind: lain }, { clientId: parity-sync-05, sessionId: 1, unitId: DT-105, at: "2026-12-03T01:59:30Z", kind: status, payload: { status: standby, reasonCode: S02 } }, { clientId: parity-sync-06, sessionId: 970201, unitId: DT-105, at: "2026-12-03T01:59:40Z", kind: breakdown, payload: { categoryCode: B01, note: Mesin panas } }] }, expect_status: 200 }
+  - { method: GET, path: /api/tablet/state, expect_status: 200 }
+  - { method: POST, path: /api/tablet/sync, body: { items: [] }, expect_status: 400 }
+  - { method: POST, path: /api/tablet/sync, body: { items: [{ kind: status }] }, expect_status: 400 }
+tables: [tablet_sync, breakdown, message]
