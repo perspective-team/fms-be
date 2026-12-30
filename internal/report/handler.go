@@ -28,7 +28,7 @@ func (h *Handler) period(ctx context.Context, q PeriodQuery) (Period, error) {
 }
 
 // Production is GET /api/production.
-func (h *Handler) Production(ctx context.Context, in *PeriodInput) (*ProductionOutput, error) {
+func (h *Handler) Production(ctx context.Context, in *HaulPeriodInput) (*ProductionOutput, error) {
 	p, err := h.period(ctx, in.PeriodQuery)
 	if err != nil {
 		return nil, err
@@ -58,7 +58,7 @@ func (h *Handler) UnitCycles(ctx context.Context, in *UnitCyclesInput) (*UnitCyc
 }
 
 // Fuel is GET /api/fuel.
-func (h *Handler) Fuel(ctx context.Context, in *PeriodInput) (*FuelOutput, error) {
+func (h *Handler) Fuel(ctx context.Context, in *HaulPeriodInput) (*FuelOutput, error) {
 	p, err := h.period(ctx, in.PeriodQuery)
 	if err != nil {
 		return nil, err

@@ -19,6 +19,8 @@ const (
 	KeyGeofences   = "geofences"
 	KeySiteEditor  = "site_editor"
 	KeyMaintenance = "maintenance"
+	KeyCutover     = "cutover"
+	KeyPerformance = "performance"
 	KeyProduction  = "production"
 	KeyFuel        = "fuel"
 	KeySafety      = "safety"
@@ -31,22 +33,24 @@ const (
 	KeyActivity    = "activity"
 )
 
-// Roles that code decides on (S:domain-enums.ts ROLES has six; the others only come from the map).
+// Roles that code decides on. A custom role is judged by its base role, which is always one of the built-in roles.
 const (
-	RoleAdmin     = "admin"
-	RoleDeveloper = "developer"
+	RoleAdmin        = "admin"
+	RoleCentralAdmin = "central_admin"
+	RoleDeveloper    = "developer"
+	RoleOwner        = "owner"
 )
 
 // Catalog is ACCESS_KEYS in catalog order, which is also the menu order (ACCESS_CATALOG). Read only.
 var Catalog = []string{
 	KeyLive, KeyUnits, KeyOverview, KeyAlerts, KeyAttendance, KeyOperators, KeyCameras, KeyDispatch, KeyChat,
-	KeyGeofences, KeySiteEditor, KeyMaintenance, KeyProduction, KeyFuel, KeySafety, KeyPlayback, KeyReports,
+	KeyGeofences, KeySiteEditor, KeyMaintenance, KeyCutover, KeyPerformance, KeyProduction, KeyFuel, KeySafety, KeyPlayback, KeyReports,
 	KeyMaster, KeySettings, KeyShifts, KeyAccess, KeyActivity,
 }
 
 // lockedTo lists keys only some roles may own (S:access.ts lockedTo); keys not listed are open to all.
 var lockedTo = map[string][]string{
-	KeyAccess:   {RoleAdmin, RoleDeveloper},
+	KeyAccess:   {RoleAdmin, RoleCentralAdmin, RoleDeveloper},
 	KeyActivity: {RoleDeveloper},
 }
 

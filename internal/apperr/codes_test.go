@@ -145,6 +145,20 @@ func TestCustomCodeStatusSiteEditor(t *testing.T) {
 	})
 }
 
+func TestMultiSiteCodes(t *testing.T) {
+	checkCodeStatus(t, []codeCase{
+		{apperr.CodePasswordChangeRequired, "PASSWORD_CHANGE_REQUIRED", http.StatusForbidden},
+		{apperr.CodeUsernameTaken, "USERNAME_TAKEN", http.StatusConflict},
+		{apperr.CodeRoleNameTaken, "ROLE_NAME_TAKEN", http.StatusConflict},
+		{apperr.CodeRoleBuiltin, "ROLE_BUILTIN", http.StatusBadRequest},
+		{apperr.CodeRoleInUse, "ROLE_IN_USE", http.StatusConflict},
+		{apperr.CodeFleetLimit, "FLEET_LIMIT", http.StatusBadRequest},
+		{apperr.CodeHaulPlanFile, "HAUL_PLAN_FILE", http.StatusBadRequest},
+		{apperr.CodeHaulPlanTooBig, "HAUL_PLAN_TOO_BIG", http.StatusRequestEntityTooLarge},
+		{apperr.CodeUnavailable, "UNAVAILABLE", http.StatusServiceUnavailable},
+	})
+}
+
 type codeCase struct {
 	code apperr.Code
 	wire string

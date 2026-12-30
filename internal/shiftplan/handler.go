@@ -211,7 +211,7 @@ type UIContextInput struct {
 	Session       string `cookie:"fms_session"`
 }
 
-// UISessionDTO is the logged-in user, the menu keys of the role and the page after login (null: no page at all).
+// UISessionDTO is the logged-in user on this site, the menu keys of the role and the page after login (null: no page).
 type UISessionDTO struct {
 	User   UIUserDTO `json:"user"`
 	Access []string  `json:"access"`
@@ -220,19 +220,62 @@ type UISessionDTO struct {
 
 // UIUserDTO is the user of UISessionDTO.
 type UIUserDTO struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Role     string `json:"role" doc:"Role id on this site; a custom role has its own id."`
+	BaseRole string `json:"baseRole" doc:"The built-in role behind Role."`
+	RoleName string `json:"roleName"`
+}
+
+// UISiteDTO is the site of the address.
+type UISiteDTO struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
-	Role string `json:"role"`
+}
+
+// UIAccountSiteDTO is a site the account may open.
+type UIAccountSiteDTO struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	RoleID string `json:"roleId"`
+}
+
+// UIAccountDTO is the logged-in account, whatever the site.
+type UIAccountDTO struct {
+	ID                 string             `json:"id"`
+	Name               string             `json:"name"`
+	GlobalRole         *string            `json:"globalRole" enum:"developer,central_admin"`
+	MustChangePassword bool               `json:"mustChangePassword" doc:"Only the change password page may be shown."`
+	Sites              []UIAccountSiteDTO `json:"sites"`
+}
+
+// UIQuickLoginUserDTO is a demo account of the login page.
+type UIQuickLoginUserDTO struct {
+	ID       string  `json:"id"`
+	FullName string  `json:"fullName"`
+	Title    *string `json:"title"`
+}
+
+// UIQuickLoginDTO is what the quick login of the login page needs.
+type UIQuickLoginDTO struct {
+	Users    []UIQuickLoginUserDTO `json:"users"`
+	Password string                `json:"password"`
 }
 
 // UIContextDTO is what every server-rendered screen needs. New in fms-be (fms-fe Phase 6): the old Next pages read
-// it straight from the database, so it has no old counterpart and no parity case.
+// it straight from the database, so it has no old counterpart and no parity case. Called at /{site}/api/ui/context for a
+// page of a site and at /api/ui/context for the pages without one (login, sites, users, password).
 type UIContextDTO struct {
-	Profile       string           `json:"profile" doc:"Active site profile id (bka, wbn, mbma)."`
-	SiteTimeZone  string           `json:"siteTimeZone" doc:"IANA zone of the site; every time is shown and shift hours are read in it."`
-	Brand         string           `json:"brand" doc:"Active brand id (FMS_BRAND, else the brand of the site profile, else btp), the same as GET /api/brand/brand.json."`
-	ShiftSchedule ShiftScheduleDTO `json:"shiftSchedule" doc:"Without a session only the version in force now; with one also the scheduled changes."`
-	Session       *UISessionDTO    `json:"session" doc:"The control room session of the request, null without a valid one."`
+	Brand            string            `json:"brand" doc:"Active brand id (FMS_BRAND, else the brand of the site profile, else btp), the same as GET /api/brand/brand.json."`
+	LegacyTabletSite *string           `json:"legacyTabletSite" doc:"Site of tablets that still open /tablet without a site; null: that address is 404."`
+	QuickLogin       *UIQuickLoginDTO  `json:"quickLogin" doc:"Null when the quick login is off."`
+	Account          *UIAccountDTO     `json:"account" doc:"The control room account of the request, null without a valid session."`
+	Site             *UISiteDTO        `json:"site,omitempty" doc:"Only at a site address, like every field below."`
+	Profile          string            `json:"profile,omitempty" doc:"Data profile of the site (bka, wbn, mbma)."`
+	SiteTimeZone     string            `json:"siteTimeZone,omitempty" doc:"IANA zone of the site; every time is shown and shift hours are read in it."`
+	ShiftSchedule    *ShiftScheduleDTO `json:"shiftSchedule,omitempty" doc:"Without a session only the version in force now; with one also the scheduled changes."`
+	HasHaulGroups    *bool             `json:"hasHaulGroups,omitempty" doc:"The site splits hauling into internal and external."`
+	Session          **UISessionDTO    `json:"session,omitempty" doc:"The session on this site; null without an account that may open it."`
 }
 
 // UIContextOutput is `{ data: UIContextDTO }`.
@@ -260,7 +303,8 @@ func (h *Handler) UIContext(store *auth.Store) func(context.Context, *UIContextI
 		s := sitestate.From(ctx)
 		out := &UIContextOutput{}
 		d := &out.Body.Data
-		d.Profile, d.Brand, d.ShiftSchedule = s.Profile, b.ID, sched.Body.Data
+		var session *UISessionDTO
+		d.Profile, d.Brand, d.ShiftSchedule, d.Session = s.Profile, b.ID, &sched.Body.Data, &session
 		if s.Calendar.Loc != nil {
 			d.SiteTimeZone = s.Calendar.Loc.String()
 		}
@@ -273,9 +317,9 @@ func (h *Handler) UIContext(store *auth.Store) func(context.Context, *UIContextI
 		if err != nil {
 			return nil, err
 		}
-		d.Session = &UISessionDTO{User: UIUserDTO{ID: u.UserID, Name: u.Name, Role: u.Role}, Access: access.KeysOf(m, u.Role)}
+		session = &UISessionDTO{User: UIUserDTO{ID: u.UserID, Name: u.Name, Role: u.Role}, Access: access.KeysOf(m, u.Role)}
 		if home, ok := access.HomeFor(m, u.Role); ok {
-			d.Session.Home = &home
+			session.Home = &home
 		}
 		return out, nil
 	}

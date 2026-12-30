@@ -27,7 +27,10 @@ func accessOutput(d Data) *AccessOutput {
 		dto.UpdatedAt = &t
 	}
 	for i, r := range d.Roles {
-		dto.Roles[i] = AccessRoleDTO(r)
+		dto.Roles[i] = AccessRoleDTO{
+			ID: r.ID, Name: r.Name, BaseRole: r.ID, IsBuiltin: true, FullAccess: r.FullAccess, HomeKey: r.HomeKey,
+			UserCount: r.UserCount, Keys: r.Keys,
+		}
 	}
 	for i, c := range catalog {
 		dto.Catalog[i] = AccessCatalogItemDTO{
@@ -68,9 +71,9 @@ func (h *Handler) History(ctx context.Context, _ *struct{}) (*AccessHistoryOutpu
 	for i, r := range rows {
 		changes := make([]AccessRoleChangeDTO, len(r.Changes))
 		for j, c := range r.Changes {
-			changes[j] = AccessRoleChangeDTO(c)
+			changes[j] = AccessRoleChangeDTO{Added: c.Added, HomeTo: c.HomeTo, RoleID: c.RoleID, Removed: c.Removed, HomeFrom: c.HomeFrom}
 		}
-		out.Body.Data[i] = AccessHistoryItemDTO{ID: r.ID, At: jsjson.Time(r.At), By: r.ByName, Changes: changes}
+		out.Body.Data[i] = AccessHistoryItemDTO{ID: r.ID, At: jsjson.Time(r.At), By: r.ByName, Action: "access_update", Changes: changes}
 	}
 	return out, nil
 }

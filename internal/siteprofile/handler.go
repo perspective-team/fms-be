@@ -3,7 +3,6 @@ package siteprofile
 import (
 	"context"
 	"net/http"
-	"slices"
 
 	"github.com/danielgtaylor/huma/v2"
 
@@ -16,9 +15,6 @@ const (
 	contentTypeGeoJSON = "application/geo+json"
 	contentTypeWebP    = "image/webp"
 	mapCache           = "private, max-age=300"
-	// enumMessage is the Huma enum text httpx turns into zod's
-	// `Pilihan tidak valid: diharapkan salah satu dari "bka"|"wbn"|"mbma"`.
-	enumMessage = `expected value to be one of "bka, wbn, mbma"`
 )
 
 // Handler serves the site profile routes.
@@ -62,46 +58,4 @@ func (h *Handler) SiteFile(ctx context.Context, in *SiteFileInput) (*huma.Stream
 		return nil, apperr.NotFound(ctx, i18n.Tr(ctx, "File peta"))
 	}
 	return mapResponse(b, contentType), nil
-}
-
-// SiteProfileStatusOutput is `ok(status())`.
-type SiteProfileStatusOutput struct {
-	Body struct {
-		Data SiteProfileStatus `json:"data"`
-	}
-}
-
-// Get is GET /api/settings/site-profile (developer only, checked by the route middleware).
-func (h *Handler) Get(ctx context.Context, _ *struct{}) (*SiteProfileStatusOutput, error) {
-	st, err := h.svc.Status(ctx)
-	if err != nil {
-		return nil, err
-	}
-	out := &SiteProfileStatusOutput{}
-	out.Body.Data = st
-	return out, nil
-}
-
-// SiteProfileSwitchBody is switchSiteProfileSchema: `{ profile }`, one of Profiles. The value is any JSON value that Resolve
-// checks, because zod's enum says "invalid option" also for a wrong type (Huma would say "expected string").
-type SiteProfileSwitchBody struct {
-	Profile any `json:"profile,omitempty" doc:"Required. The profile to switch to: bka, wbn or mbma."`
-}
-
-// SwitchInput is POST /api/settings/site-profile.
-type SwitchInput struct{ Body SiteProfileSwitchBody }
-
-// Resolve reports a missing or unknown profile like the zod enum.
-func (in *SwitchInput) Resolve(_ huma.Context) []error {
-	if p, ok := in.Body.Profile.(string); !ok || !slices.Contains(Profiles, p) {
-		// Value "" (a string) makes httpx quote the options, as zod does for a string input
-		return []error{&huma.ErrorDetail{Location: "body.profile", Message: enumMessage, Value: ""}}
-	}
-	return nil
-}
-
-// Switch is POST /api/settings/site-profile: always a 409, see RequestSwitch. The output type keeps the 202 the old route
-// still declares in the spec.
-func (h *Handler) Switch(ctx context.Context, in *SwitchInput) (*SiteProfileStatusOutput, error) {
-	return nil, h.svc.RequestSwitch(ctx, in.Body.Profile.(string)) //nolint:forcetypeassert // Resolve checked it
 }

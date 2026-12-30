@@ -42,7 +42,7 @@ func numPtr(f *float64) *jsjson.Num {
 
 // ---- time model ----
 
-// ReportTimeModelDTO is TimeModel of the old domain: seconds per bucket and the PA, MA, UA and EU fractions (null when
+// ReportTimeModelDTO is TimeModel of the old domain: seconds per bucket and the PA, UA and EU fractions (null when
 // their denominator is 0).
 type ReportTimeModelDTO struct {
 	W       jsjson.Num  `json:"W"`
@@ -54,7 +54,6 @@ type ReportTimeModelDTO struct {
 	EWH     jsjson.Num  `json:"EWH"`
 	SRain   jsjson.Num  `json:"SRain"`
 	PA      *jsjson.Num `json:"PA"`
-	MA      *jsjson.Num `json:"MA"`
 	UA      *jsjson.Num `json:"UA"`
 	EU      *jsjson.Num `json:"EU"`
 }
@@ -70,7 +69,6 @@ type ReportClassTimeDTO struct {
 // ReportAvailabilityDTO is `targets.availability_pct` of site.json.
 type ReportAvailabilityDTO struct {
 	PA jsjson.Num `json:"PA"`
-	MA jsjson.Num `json:"MA"`
 	UA jsjson.Num `json:"UA"`
 	EU jsjson.Num `json:"EU"`
 }
@@ -113,12 +111,11 @@ type ReportConstraintDTO struct {
 	CumPct jsjson.Num `json:"cumPct"`
 }
 
-// ReportUnitModelDTO is one entry of `unitModels`: PA, MA, UA, EU and EWH of a production unit.
+// ReportUnitModelDTO is one entry of `unitModels`: PA, UA, EU and EWH of a production unit.
 type ReportUnitModelDTO struct {
 	UnitID string      `json:"unitId"`
 	Cls    string      `json:"cls"`
 	PA     *jsjson.Num `json:"PA"`
-	MA     *jsjson.Num `json:"MA"`
 	UA     *jsjson.Num `json:"UA"`
 	EU     *jsjson.Num `json:"EU"`
 	EWH    jsjson.Num  `json:"EWH"`
@@ -142,6 +139,7 @@ type ReportOverviewFuelDTO struct {
 // `jsjson.Object[*jsjson.Num]` and `jsjson.Object[jsjson.Num]` (see the task report).
 type OverviewDTO struct {
 	Period             ReportPeriodDTO             `json:"period"`
+	Haul               *HaulReportDTO              `json:"haul" doc:"Null on a site without haul groups."`
 	Production         []ReportOverviewMaterialDTO `json:"production"`
 	StripRatio         *jsjson.Num                 `json:"stripRatio"`
 	StripRatioPlan     jsjson.Num                  `json:"stripRatioPlan"`
@@ -158,6 +156,85 @@ type OverviewDTO struct {
 	UnitModels         []ReportUnitModelDTO        `json:"unitModels"`
 	Fuel               ReportOverviewFuelDTO       `json:"fuel"`
 }
+
+// ---- hauling internal/external ----
+
+// HaulFigurePlanDTO is the plan up to now and to the end of the period; null when a month has no plan.
+type HaulFigurePlanDTO struct {
+	Now  *jsjson.Num `json:"now"`
+	Full *jsjson.Num `json:"full"`
+}
+
+// HaulFigureDTO is an actual with its plan.
+type HaulFigureDTO struct {
+	Actual jsjson.Num        `json:"actual"`
+	Plan   HaulFigurePlanDTO `json:"plan"`
+}
+
+// HaulRatioDTO is the fuel ratio in liters per ton km.
+type HaulRatioDTO struct {
+	Actual *jsjson.Num `json:"actual"`
+	Plan   *jsjson.Num `json:"plan"`
+}
+
+// HaulUnitsDTO is the average number of trucks per state over the period.
+type HaulUnitsDTO struct {
+	Running   jsjson.Num `json:"running"`
+	Breakdown jsjson.Num `json:"breakdown"`
+	Standby   jsjson.Num `json:"standby"`
+}
+
+// HaulGroupDTO is one haul group of the reports.
+type HaulGroupDTO struct {
+	Group      string        `json:"group" enum:"internal,external"`
+	Ritase     jsjson.Num    `json:"ritase"`
+	Production HaulFigureDTO `json:"production" doc:"Tons."`
+	Fuel       HaulFigureDTO `json:"fuel" doc:"Liters."`
+	Ewh        HaulFigureDTO `json:"ewh" doc:"Hours."`
+	TonKm      jsjson.Num    `json:"tonKm"`
+	FuelRatio  HaulRatioDTO  `json:"fuelRatio"`
+	Units      HaulUnitsDTO  `json:"units"`
+}
+
+// HaulPointDTO is one point of the plan and actual chart.
+type HaulPointDTO struct {
+	T      jsjson.Time `json:"t"`
+	Plan   *jsjson.Num `json:"plan"`
+	Actual *jsjson.Num `json:"actual"`
+}
+
+// HaulReportDTO is `haul` of the overview.
+type HaulReportDTO struct {
+	View   string         `json:"view" enum:"internal,external,all"`
+	Daily  bool           `json:"daily" doc:"The points are production days, else hours."`
+	Groups []HaulGroupDTO `json:"groups"`
+	Points []HaulPointDTO `json:"points"`
+}
+
+// HaulViewDTO is `haul` of the production report.
+type HaulViewDTO struct {
+	View string `json:"view" enum:"internal,external,all"`
+}
+
+// HaulFuelDTO is `haul` of the fuel report.
+type HaulFuelDTO struct {
+	View   string         `json:"view" enum:"internal,external,all"`
+	Groups []HaulGroupDTO `json:"groups"`
+}
+
+// HaulQuery is the haul tab of a report. The old controller never refused a value: anything unknown is `all`.
+type HaulQuery struct {
+	Haul string `query:"haul" doc:"internal, external or all (default; also for an unknown value). Ignored on a site without haul groups."`
+}
+
+// HaulPeriodInput is the input of the reports with haul tabs.
+type HaulPeriodInput struct {
+	PeriodQuery
+	HaulQuery
+}
+
+// Resolve checks the period.
+func (in *HaulPeriodInput) Resolve(ctx huma.Context) []error { return in.PeriodQuery.Resolve(ctx) }
 
 // ---- production ----
 
@@ -227,6 +304,7 @@ type ReportSuspectDTO struct {
 // ProductionDTO is the object of `production` (GET /api/production).
 type ProductionDTO struct {
 	Period   ReportPeriodDTO       `json:"period"`
+	Haul     *HaulViewDTO          `json:"haul" doc:"Null on a site without haul groups."`
 	Units    []ReportUnitCycleDTO  `json:"units"`
 	Fleets   []ReportFleetCycleDTO `json:"fleets"`
 	Daily    []ReportDailyDTO      `json:"daily"`
@@ -279,6 +357,7 @@ type ReportFuelFleetDTO struct {
 	Liter        jsjson.Num  `json:"liter"`
 	MaterialName string      `json:"materialName"`
 	MaterialUnit string      `json:"materialUnit"`
+	TonKm        *jsjson.Num `json:"tonKm" doc:"Null on a site without haul groups; else ratio and target are liters per ton km."`
 	Ratio        *jsjson.Num `json:"ratio"`
 	Target       *jsjson.Num `json:"target"`
 }
@@ -301,6 +380,7 @@ type ReportRefuelDTO struct {
 type FuelDTO struct {
 	Period    ReportPeriodDTO      `json:"period"`
 	Threshold jsjson.Num           `json:"threshold"`
+	Haul      *HaulFuelDTO         `json:"haul" doc:"Null on a site without haul groups."`
 	Units     []ReportFuelUnitDTO  `json:"units"`
 	Fleets    []ReportFuelFleetDTO `json:"fleets"`
 	Refuels   []ReportRefuelDTO    `json:"refuels"`
@@ -403,12 +483,13 @@ type ReportBreakdownSummaryDTO struct {
 	ResponseMin *jsjson.Num `json:"responseMin"`
 }
 
-// ReportBreakdownUnitDTO is one entry of `perUnit`: PA, MA and the breakdown hours of a production unit.
+// ReportBreakdownUnitDTO is one entry of `perUnit`: PA, UA, EWH and the breakdown hours of a production unit.
 type ReportBreakdownUnitDTO struct {
 	UnitID     string      `json:"unitId"`
 	Cls        string      `json:"cls"`
 	PA         *jsjson.Num `json:"pa"`
-	MA         *jsjson.Num `json:"ma"`
+	UA         *jsjson.Num `json:"ua"`
+	EwhH       jsjson.Num  `json:"ewhH"`
 	BreakdownH jsjson.Num  `json:"breakdownH"`
 }
 
@@ -470,13 +551,14 @@ const (
 // overspeedStatuses are the values of z.enum(['acknowledged', 'coached', 'closed']).
 var overspeedStatuses = []string{"acknowledged", "coached", "closed"}
 
-// PeriodInput is the input of the routes that take only the period (production, fuel, safety, breakdown stats), checked
+// PeriodInput is the input of the routes that take only the period (safety, breakdown stats), checked
 // like periodQuery.
 type PeriodInput struct{ PeriodQuery }
 
 // UnitCyclesInput is GET /api/production/cycles?unit=: the unit is checked before the period (unitCyclesController).
 type UnitCyclesInput struct {
 	PeriodQuery
+	HaulQuery
 	Unit string `query:"unit" doc:"Unit code (required), for example DT-101."`
 }
 

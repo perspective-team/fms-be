@@ -70,7 +70,7 @@ func (s *Service) Performance(ctx context.Context, id string, r Range) (UnitPerf
 	m := mining.ComputeTimeModel(sec, rainStandby)
 	out := UnitPerformanceDTO{
 		Period: periodDTO(r), AsLoader: asLoader, MaterialUnit: prod.MaterialUnit, Volume: num(prod.Volume), AvgCycleS: numPtr(prod.AvgCycleS),
-		Model: UnitTimeModelDTO{PA: numPtr(m.PA), MA: numPtr(m.MA), UA: numPtr(m.UA), EU: numPtr(m.EU), EWH: num(m.EWH)},
+		Model: UnitTimeModelDTO{PA: numPtr(m.PA), UA: numPtr(m.UA), EU: numPtr(m.EU), EWH: num(m.EWH)},
 		Hours: UnitHoursDTO{Operating: num(sec[mining.StatusOperating]), Delay: num(m.Delay), Standby: num(m.S), Breakdown: num(m.R)},
 		Daily: make([]UnitDailyDTO, len(daily)),
 	}

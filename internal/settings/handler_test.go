@@ -65,7 +65,8 @@ func newEnv(t *testing.T) *env {
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(pool, rdb)))
-	RegisterRoutes(api, NewHandler(svc), auth.RequireAccess(store, access.KeySettings))
+	RegisterRoutes(api, NewHandler(svc), auth.RequireAccess(store, access.KeySettings),
+		auth.RequireRole(store, access.RoleDeveloper))
 	e := &env{pool: pool, rdb: rdb, rec: rec, svc: svc, h: httpx.Wrap(mux), tok: map[string]string{}}
 	for _, u := range []string{"admin", "dispatcher", "developer"} {
 		tok, err := store.IssueControl(t.Context(), u)

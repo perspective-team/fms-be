@@ -24,7 +24,7 @@ const (
 	// maxSafeInt is Number.MAX_SAFE_INTEGER, the bound of zod's .int().
 	maxSafeInt = 1<<53 - 1
 	// maxKeys is ACCESS_KEYS.length, the most keys one role can have.
-	maxKeys = 22
+	maxKeys = 24
 	// maxRoles is ROLES.length.
 	maxRoles = 6
 	// listJoin is how Huma lists enum values, which httpx turns into the zod text.
@@ -34,7 +34,7 @@ const (
 // SaveRoleBody is one entry of `roles`.
 type SaveRoleBody struct {
 	ID      *string  `json:"id,omitempty" doc:"Required. One of dispatcher, safety, manager, maintenance, admin, developer."`
-	Keys    []string `json:"keys,omitempty" doc:"Required. Menu keys of the catalog, at most 22."`
+	Keys    []string `json:"keys,omitempty" doc:"Required. Menu keys of the catalog, at most 24."`
 	HomeKey *string  `json:"homeKey,omitempty" doc:"Required. A key of the catalog, one of the checked keys."`
 }
 
@@ -176,6 +176,39 @@ func resolveRole(ctx huma.Context, loc string, elem map[string]any) (RoleInput, 
 	return out, nil
 }
 
+// AccessRoleCreateBody is createRoleSchema.
+type AccessRoleCreateBody struct {
+	Name     *string  `json:"name,omitempty" doc:"Required. Spaces are collapsed and trimmed, 1 to 40 characters."`
+	BaseRole *string  `json:"baseRole,omitempty" doc:"Required. One of manager, dispatcher, safety, maintenance."`
+	Keys     []string `json:"keys,omitempty" doc:"Required. Menu keys of the catalog, at most 24."`
+	HomeKey  *string  `json:"homeKey,omitempty" doc:"Required. A key of the catalog, one of the checked keys."`
+}
+
+// RoleCreateInput is POST /api/access/roles.
+type RoleCreateInput struct {
+	RawBody []byte
+	Body    AccessRoleCreateBody
+}
+
+// AccessRoleUpdateBody is updateRoleSchema.
+type AccessRoleUpdateBody struct {
+	Name     *string  `json:"name,omitempty" doc:"Required. Spaces are collapsed and trimmed, 1 to 40 characters."`
+	BaseRole *string  `json:"baseRole,omitempty" doc:"Required. One of manager, dispatcher, safety, maintenance."`
+	Version  *float64 `json:"version,omitempty" doc:"Required. The version the user saw; a different one now is 409 ACCESS_STALE."`
+}
+
+// RoleUpdateInput is PATCH /api/access/roles/{id}.
+type RoleUpdateInput struct {
+	ID      string `path:"id" doc:"Id of a custom role."`
+	RawBody []byte
+	Body    AccessRoleUpdateBody
+}
+
+// RoleDeleteInput is DELETE /api/access/roles/{id}.
+type RoleDeleteInput struct {
+	ID string `path:"id" doc:"Id of a custom role."`
+}
+
 // ---- outputs ----
 
 // The DTO names are unique across the api on purpose: Huma names a schema after its Go type and panics on a clash.
@@ -193,9 +226,11 @@ type AccessCatalogItemDTO struct {
 type AccessRoleDTO struct {
 	ID         string   `json:"id"`
 	Name       string   `json:"name"`
+	BaseRole   string   `json:"baseRole" doc:"The built-in role a custom role is based on (which alerts it gets); its own id for a built-in role."`
+	IsBuiltin  bool     `json:"isBuiltin"`
 	FullAccess bool     `json:"fullAccess"`
 	HomeKey    string   `json:"homeKey"`
-	UserCount  int32    `json:"userCount" doc:"Active accounts with the role."`
+	UserCount  int32    `json:"userCount" doc:"Active accounts with active access to this site and this role."`
 	Keys       []string `json:"keys" doc:"Every key the role may open, in catalog order."`
 }
 
@@ -203,9 +238,10 @@ type AccessRoleDTO struct {
 type AccessDataDTO struct {
 	Roles     []AccessRoleDTO        `json:"roles"`
 	Catalog   []AccessCatalogItemDTO `json:"catalog"`
-	Version   int64                  `json:"version" doc:"Id of the last access_update audit row, 0 when never changed."`
+	Version   int64                  `json:"version" doc:"Id of the last access or role audit row, 0 when never changed."`
 	UpdatedAt *jsjson.Time           `json:"updatedAt"`
 	UpdatedBy *string                `json:"updatedBy"`
+	CanEdit   bool                   `json:"canEdit" doc:"Only central_admin and developer may save or change roles."`
 }
 
 // AccessOutput is `ok(await service.get())`.
@@ -223,14 +259,26 @@ type AccessRoleChangeDTO struct {
 	RoleID   string   `json:"roleId"`
 	Removed  []string `json:"removed"`
 	HomeFrom string   `json:"homeFrom"`
+	RoleName *string  `json:"roleName,omitempty" doc:"Only for a custom role: its name at the time."`
+}
+
+// AccessRoleEditDTO is what a role_update changed (old RoleEdit).
+type AccessRoleEditDTO struct {
+	Name             string `json:"name"`
+	BaseRole         string `json:"baseRole"`
+	PreviousName     string `json:"previousName"`
+	PreviousBaseRole string `json:"previousBaseRole"`
 }
 
 // AccessHistoryItemDTO is one change of the history (old AccessHistoryItem).
 type AccessHistoryItemDTO struct {
-	ID      int64                 `json:"id"`
-	At      jsjson.Time           `json:"at"`
-	By      *string               `json:"by"`
-	Changes []AccessRoleChangeDTO `json:"changes"`
+	ID       int64                 `json:"id"`
+	At       jsjson.Time           `json:"at"`
+	By       *string               `json:"by"`
+	Action   string                `json:"action" enum:"access_update,role_create,role_update,role_delete"`
+	RoleName *string               `json:"roleName" doc:"The name of the role at the time; null for access_update."`
+	RoleEdit *AccessRoleEditDTO    `json:"roleEdit" doc:"Only for role_update; null for old rows without the values before."`
+	Changes  []AccessRoleChangeDTO `json:"changes"`
 }
 
 // AccessHistoryOutput is `ok(await service.history())`.

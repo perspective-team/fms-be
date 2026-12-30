@@ -207,7 +207,7 @@ func timeModelBy(rows []StatusSecondsRow, rainStandby []weather.StandbyRow) time
 func timeModelDTO(m mining.TimeModel) ReportTimeModelDTO {
 	return ReportTimeModelDTO{
 		W: num(m.W), S: num(m.S), R: num(m.R), T: num(m.T), Delay: num(m.Delay), Offline: num(m.Offline), EWH: num(m.EWH),
-		SRain: num(m.SRain), PA: numPtr(m.PA), MA: numPtr(m.MA), UA: numPtr(m.UA), EU: numPtr(m.EU),
+		SRain: num(m.SRain), PA: numPtr(m.PA), UA: numPtr(m.UA), EU: numPtr(m.EU),
 	}
 }
 
@@ -277,7 +277,7 @@ func (s *Service) Overview(ctx context.Context, p Period) (OverviewDTO, error) {
 		StripRatioPlan: num(cfg.Targets.StripRatioPlan),
 		FuelRatio:      fuelRatio,
 		AvailabilityTarget: ReportAvailabilityDTO{
-			PA: num(cfg.Targets.AvailabilityPct.PA), MA: num(cfg.Targets.AvailabilityPct.MA),
+			PA: num(cfg.Targets.AvailabilityPct.PA),
 			UA: num(cfg.Targets.AvailabilityPct.UA), EU: num(cfg.Targets.AvailabilityPct.EU),
 		},
 		TimeModel:   timeModelDTO(tm.overall),
@@ -683,7 +683,7 @@ func orDefault(n *jsjson.Num, def float64) float64 {
 	return float64(*n)
 }
 
-// BreakdownStats is breakdownStats: breakdowns per category, MTTR, response time, MTBF and the PA, MA and breakdown hours
+// BreakdownStats is breakdownStats: breakdowns per category, MTTR, response time, MTBF and the PA, UA, EWH and breakdown hours
 // per production unit (worst PA first).
 func (s *Service) BreakdownStats(ctx context.Context, p Period) (BreakdownStatsDTO, error) {
 	stats, err := s.repo.BreakdownStats(ctx, p.From, p.To)
@@ -703,7 +703,7 @@ func (s *Service) BreakdownStats(ctx context.Context, p Period) (BreakdownStatsD
 		}
 		opH += u.model.W / secondsPerHour
 		perUnit = append(perUnit, ReportBreakdownUnitDTO{
-			UnitID: u.unitID, Cls: u.cls, PA: numPtr(u.model.PA), MA: numPtr(u.model.MA),
+			UnitID: u.unitID, Cls: u.cls, PA: numPtr(u.model.PA), UA: numPtr(u.model.UA), EwhH: num(u.model.EWH / secondsPerHour),
 			BreakdownH: num((secondsOf(u.seconds, string(mining.StatusBreakdown)) + secondsOf(u.seconds, string(mining.StatusMaintenance))) / secondsPerHour),
 		})
 	}
@@ -899,7 +899,7 @@ func fillOverviewLists(out *OverviewDTO, tm timeModels, hourly []HourlyProductio
 	for _, u := range tm.perUnit {
 		if isProduction(u.cls) {
 			out.UnitModels = append(out.UnitModels, ReportUnitModelDTO{
-				UnitID: u.unitID, Cls: u.cls, PA: numPtr(u.model.PA), MA: numPtr(u.model.MA), UA: numPtr(u.model.UA),
+				UnitID: u.unitID, Cls: u.cls, PA: numPtr(u.model.PA), UA: numPtr(u.model.UA),
 				EU: numPtr(u.model.EU), EWH: num(u.model.EWH),
 			})
 		}

@@ -172,6 +172,18 @@ var tabletDocs = map[string]opDoc{
 		"zone banners. Refetch on a stream reconnect; retry every 30 s while it fails."},
 	"tablet-roads": {session: true, desc: "Road segments and signs (two FeatureCollections) for the map. Refetch on " +
 		"`site_changed` kind `road` and on a stream reconnect."},
+	"tablet-sync": {
+		tokenOptional: true, desc: "Send the taps that waited for the network, newest first in effect: the newest valid status " +
+			"applies, older ones are only recorded. The cookie (or Bearer) names the operator; its session may be closed or " +
+			"expired by now, then the items are kept as a record. Drop every item that has a result; one without a result " +
+			"failed on the server, keep it and send it again. Safe to resend: a `clientId` is applied once.",
+		errs: []errDoc{
+			errBadJSON,
+			{apperr.CodeValidation, "`items` is empty or over 100, or an item has no valid `clientId`"},
+			{apperr.CodeTabletLoginRequired, "no tablet cookie of this site: go to the login screen"},
+			{apperr.CodeUnavailable, "Redis is down: keep the items and try again later"},
+		},
+	},
 	"tablet-stream": {session: true, desc: tabletStreamDesc},
 }
 
@@ -189,16 +201,19 @@ const tabletStreamDesc = sseIntro + "First `snapshot` `{units: UnitLive[], kpi: 
 	"- `order`, `order_updated`: dispatcher orders of the unit (`order_updated` kind `assignment` or `fleet`: refetch " +
 	"the state)\n" +
 	"- `breakdown_updated`: the unit's breakdown changed; status `resolved` means log in again\n" +
-	"- `cycle`: a ritase was recorded `{unitId, rit, operatorId, operatorRit, status}` (`operatorRit`: the trips of that operator this shift, or null)\n" +
+	"- `cycle`: a ritase was recorded `{unitId, rit, operatorId, operatorRit, status, shiftDate, shiftCode, operatorDayRit, unitDayRit}` " +
+	"(`operatorRit`: the trips of that operator this shift, or null; `*DayRit`: the trips of the production day)\n" +
 	"- `zone`: `{unitId, geofenceId, kind: enter|exit, ts}`\n" +
 	"- `alert`, `alert_updated`: alerts of the unit\n" +
-	"- `site_changed`: `{kind: road|basemap|overlay}` (refetch the roads, or the map)\n\n" +
+	"- `site_changed`: `{kind: road|basemap|overlay|cutover}` (refetch the roads, the map, or the state)\n" +
+	"- `heartbeat`: `{}` every 5 s; none for 15 s means the connection is dead\n\n" +
 	"Ignore unknown types. The server checks the session every minute and ends the stream once it is closed " +
 	"(Shift end, another login, timeout): the reconnect then gets 401 TABLET_LOGIN_REQUIRED. Nothing missed while " +
 	"disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect."
 
 const controlStreamDesc = sseIntro + "First `snapshot` and `clock`, then every `ui:events` event the role may see " +
-	"(units, clock, kpi, alerts, orders, messages, site changes). Control room only."
+	"(units, clock, kpi, alerts, orders, messages, site changes). The access is checked again every 30 s: `site_changed` `{kind: \"access\"}` when the role " +
+	"changed, the end of the stream when the account may no longer open the site."
 
 // documentAPI adds the hand-written parts to the spec. It panics on a tablet operation without a doc entry, so a new
 // route cannot ship undocumented (the openapi tests and `make openapi` run it).
@@ -225,6 +240,7 @@ func documentAPI(oapi *huma.OpenAPI) {
 		documentControl(me.Get)
 	}
 
+	documentServers(oapi)
 	for _, item := range oapi.Paths {
 		for _, op := range []*huma.Operation{item.Get, item.Post} {
 			if op == nil || !slices.Contains(op.Tags, "tablet") {
@@ -236,6 +252,38 @@ func documentAPI(oapi *huma.OpenAPI) {
 				panic(fmt.Sprintf("tablet operation %s has no entry in tabletDocs (cmd/api/apidoc.go)", op.OperationID))
 			}
 			documentTablet(op, doc)
+		}
+	}
+}
+
+// globalPaths are the routes without a site in the address; everything else is served at /{site}/api/... only.
+var globalPaths = []string{"/api/auth/", "/api/health", "/api/brand/", "/api/users", "/api/sites"}
+
+// uiContextPath is served at both addresses.
+const uiContextPath = "/api/ui/context"
+
+func isGlobalPath(path string) bool {
+	return slices.ContainsFunc(globalPaths, func(g string) bool {
+		return path == g || strings.HasPrefix(path, strings.TrimSuffix(g, "/")+"/")
+	})
+}
+
+// documentServers says per path at which address it is served: the paths themselves stay `/api/...`.
+func documentServers(oapi *huma.OpenAPI) {
+	global := &huma.Server{URL: "/", Description: "Without a site."}
+	site := &huma.Server{
+		URL: "/{site}", Description: "Under the address of a site; 404 NOT_FOUND for a site that is unknown, inactive or not " +
+			"open to the account.",
+		Variables: map[string]*huma.ServerVariable{"site": {Default: "site", Description: "Site id, for example mbma."}},
+	}
+	for path, item := range oapi.Paths {
+		switch {
+		case path == uiContextPath:
+			item.Servers = []*huma.Server{global, site}
+		case isGlobalPath(path):
+			item.Servers = []*huma.Server{global}
+		default:
+			item.Servers = []*huma.Server{site}
 		}
 	}
 }

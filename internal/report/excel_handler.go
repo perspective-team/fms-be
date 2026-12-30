@@ -82,7 +82,7 @@ type OverviewOutput struct {
 }
 
 // Overview is GET /api/reports/overview (access `overview` or `reports`).
-func (h *Handler) Overview(ctx context.Context, in *PeriodInput) (*OverviewOutput, error) {
+func (h *Handler) Overview(ctx context.Context, in *HaulPeriodInput) (*OverviewOutput, error) {
 	p, err := h.period(ctx, in.PeriodQuery)
 	if err != nil {
 		return nil, err

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 
+	"github.com/perspective-team/fms-be/internal/dispatch"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 )
 
@@ -32,6 +33,7 @@ type FleetCardDTO struct {
 	ID             string      `json:"id"`
 	Name           string      `json:"name"`
 	IsActive       bool        `json:"isActive"`
+	HaulGroup      *string     `json:"haulGroup" enum:"internal,external"`
 	MaterialCode   string      `json:"materialCode"`
 	MaterialName   string      `json:"materialName"`
 	MaterialUnit   string      `json:"materialUnit"`
@@ -95,6 +97,8 @@ type FleetMaterialDTO struct {
 
 // FleetSettingDTO is FleetSetting (A:lib/fleet-setting.ts:70): everything the Setting fleet screen shows.
 type FleetSettingDTO struct {
+	MaxTrucks int                `json:"maxTrucks" doc:"The most haulers one fleet of this site may have."`
+	Moves     []dispatch.MoveDTO `json:"moves" doc:"Fleet moves that are ordered but not in force; they count for the limit."`
 	Fleets    []FleetCardDTO     `json:"fleets"`
 	Fronts    []FleetFrontDTO    `json:"fronts"`
 	Dumps     []FleetDumpDTO     `json:"dumps"`

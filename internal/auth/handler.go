@@ -91,6 +91,7 @@ type LoginInput struct {
 	Body struct {
 		Username bodyString `json:"username" required:"false" doc:"Username (required). Trimmed and lower-cased; 1 to 64 characters."`
 		Password bodyString `json:"password" required:"false" doc:"Password (required), 1 to 128 characters."`
+		Next     *string    `json:"next,omitempty" doc:"Page asked for before the login, at most 300 characters; used only when it is a page of a site the account may open."`
 	}
 	client client
 }
@@ -131,7 +132,6 @@ func (in *LoginInput) Resolve(ctx huma.Context) []error {
 type userDTO struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
-	Role string `json:"role"`
 }
 
 // LoginOutput is ok({ user, redirectTo }) (auth.controller.ts:26) plus the session cookie.
@@ -168,7 +168,7 @@ func (h *Handler) Login(ctx context.Context, in *LoginInput) (*LoginOutput, erro
 	hdr := http.Header{}
 	h.store.SetCookie(hdr, KindControl, tok)
 	out.SetCookie = hdr.Get("Set-Cookie")
-	out.Body.Data.User = userDTO{ID: u.ID, Name: u.FullName, Role: u.Role}
+	out.Body.Data.User = userDTO{ID: u.ID, Name: u.FullName}
 	out.Body.Data.RedirectTo = redirectFallback
 	if home, ok := access.HomeFor(m, u.Role); ok {
 		out.Body.Data.RedirectTo = home
@@ -223,7 +223,7 @@ func (h *Handler) Logout(ctx context.Context, in *LogoutInput) (*LogoutOutput, e
 	return out, nil
 }
 
-// MeOutput is ok({ user, access }) (auth.controller.ts:42).
+// MeOutput is ok({ user, mustChangePassword, sites }) (auth.controller.ts:42).
 type MeOutput struct {
 	Body struct {
 		Data meDTO `json:"data"`
@@ -231,19 +231,48 @@ type MeOutput struct {
 }
 
 type meDTO struct {
-	User   userDTO  `json:"user"`
-	Access []string `json:"access"`
+	User               userDTO         `json:"user"`
+	MustChangePassword bool            `json:"mustChangePassword"`
+	Sites              []AuthMeSiteDTO `json:"sites" doc:"The sites the account may open."`
+}
+
+// AuthMeSiteDTO is a site the account may open, with its role there.
+type AuthMeSiteDTO struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	RoleID string `json:"roleId"`
+}
+
+// AuthPasswordBody is passwordSchema.
+type AuthPasswordBody struct {
+	CurrentPassword *string `json:"currentPassword,omitempty" doc:"Required, 1 to 128 characters."`
+	NewPassword     *string `json:"newPassword,omitempty" doc:"Required, at least 12 characters and at most 72 bytes."`
+}
+
+// PasswordInput is POST /api/auth/password.
+type PasswordInput struct {
+	RawBody []byte
+	Body    AuthPasswordBody
+}
+
+// AuthPasswordDTO is `{ redirectTo }`.
+type AuthPasswordDTO struct {
+	RedirectTo string `json:"redirectTo"`
+}
+
+// PasswordOutput is the answer of a password change plus the new session cookie (the old sessions end).
+type PasswordOutput struct {
+	SetCookie string `header:"Set-Cookie"`
+	Body      struct {
+		Data AuthPasswordDTO `json:"data"`
+	}
 }
 
 // Me is meController; the session check is RequireUser.
 func (h *Handler) Me(ctx context.Context, _ *struct{}) (*MeOutput, error) {
 	u := UserFrom(ctx)
-	m, err := h.store.Access().Get(ctx)
-	if err != nil {
-		return nil, err
-	}
 	out := &MeOutput{}
-	out.Body.Data.User = userDTO{ID: u.UserID, Name: u.Name, Role: u.Role}
-	out.Body.Data.Access = access.KeysOf(m, u.Role)
+	out.Body.Data.User = userDTO{ID: u.UserID, Name: u.Name}
+	out.Body.Data.Sites = []AuthMeSiteDTO{}
 	return out, nil
 }

@@ -145,6 +145,7 @@ type ReportSheetDTO struct {
 type ReportBookDTO struct {
 	Title       string           `json:"title"`
 	PeriodLabel string           `json:"periodLabel"`
+	Haul        *string          `json:"haul" enum:"internal,external,all" doc:"The haul tab of the report, null when it has none."`
 	Sheets      []ReportSheetDTO `json:"sheets"`
 }
 
@@ -559,7 +560,7 @@ func (b reportBuilder) availability(withCategories bool) ([]ReportSheetDTO, erro
 			Name: b.tr("PA per unit"),
 			Columns: []ReportColumnDTO{
 				textCol(hUnit, kUnitID, w9), textCol(b.tr(hClass), kCls, w12), numCol("PA", "pa", xlsx.FmtPct, 0),
-				numCol("MA", "ma", xlsx.FmtPct, 0), numCol(b.tr(hBreakdownH), "breakdownH", xlsx.FmtDec1, w15),
+				numCol("UA", "ua", xlsx.FmtPct, 0), numCol("EWH", "ewhH", xlsx.FmtDec1, 0), numCol(b.tr(hBreakdownH), "breakdownH", xlsx.FmtDec1, w15),
 			},
 			Rows: perUnit,
 		},
@@ -568,7 +569,7 @@ func (b reportBuilder) availability(withCategories bool) ([]ReportSheetDTO, erro
 			Columns: []ReportColumnDTO{
 				textCol(b.tr(hClass), kCls, w14), numCol(b.tr("Operasi (jam)"), "op", xlsx.FmtDec1, w13),
 				numCol(b.tr("Delay (jam)"), "de", xlsx.FmtDec1, w12), numCol(b.tr("Standby (jam)"), "sb", xlsx.FmtDec1, w13),
-				numCol(b.tr(hBreakdownH), "bd", xlsx.FmtDec1, w15), numCol("PA", "pa", xlsx.FmtPct, 0), numCol("MA", "ma", xlsx.FmtPct, 0),
+				numCol(b.tr(hBreakdownH), "bd", xlsx.FmtDec1, w15), numCol("PA", "pa", xlsx.FmtPct, 0),
 				numCol("UA", "ua", xlsx.FmtPct, 0), numCol("EU", "eu", xlsx.FmtPct, 0),
 			},
 			Rows: b.timeByClassRows(o.TimeByClass),
@@ -602,7 +603,6 @@ func (b reportBuilder) timeByClassRows(list []ReportClassTimeDTO) []row {
 		r.Set("sb", num(hours(sec(mining.StatusStandby))))
 		r.Set("bd", num(hours(sec(mining.StatusBreakdown)+sec(mining.StatusMaintenance))))
 		r.Set("pa", numOrNil(c.Model.PA))
-		r.Set("ma", numOrNil(c.Model.MA))
 		r.Set("ua", numOrNil(c.Model.UA))
 		r.Set("eu", numOrNil(c.Model.EU))
 		rows[i] = r

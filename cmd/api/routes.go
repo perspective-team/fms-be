@@ -19,10 +19,12 @@ import (
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/chat"
 	"github.com/perspective-team/fms-be/internal/corrective"
+	"github.com/perspective-team/fms-be/internal/cutover"
 	"github.com/perspective-team/fms-be/internal/demo"
 	"github.com/perspective-team/fms-be/internal/dispatch"
 	"github.com/perspective-team/fms-be/internal/fleet"
 	"github.com/perspective-team/fms-be/internal/geofence"
+	"github.com/perspective-team/fms-be/internal/haulplan"
 	"github.com/perspective-team/fms-be/internal/health"
 	"github.com/perspective-team/fms-be/internal/live"
 	"github.com/perspective-team/fms-be/internal/master"
@@ -38,11 +40,14 @@ import (
 	"github.com/perspective-team/fms-be/internal/shiftplan"
 	"github.com/perspective-team/fms-be/internal/sitemap"
 	"github.com/perspective-team/fms-be/internal/siteprofile"
+	"github.com/perspective-team/fms-be/internal/sites"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/sse"
 	"github.com/perspective-team/fms-be/internal/tablet"
 	"github.com/perspective-team/fms-be/internal/trail"
 	"github.com/perspective-team/fms-be/internal/unit"
+	"github.com/perspective-team/fms-be/internal/unitcontrol"
+	"github.com/perspective-team/fms-be/internal/useradmin"
 	"github.com/perspective-team/fms-be/internal/weather"
 )
 
@@ -109,10 +114,10 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	road.RegisterSignRoutes(api, road.NewSignHandler(road.NewSignService(d.pool, d.rdb, d.roads)), d.store) // Task 22: signs and DXF import
 	overlay.RegisterRoutes(api, overlay.NewHandler(overlaySvc), d.store)                                    // C4b: pit design overlays
 
-	// Pengaturan, site profile (developer only), the map layer (open) and weather.
-	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc), auth.RequireAccess(d.store, access.KeySettings))
-	siteprofile.RegisterRoutes(api, siteprofile.NewHandler(siteprofile.NewService(d.pool, d.rdb)),
+	// Pengaturan, the map files of the site and weather.
+	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc), auth.RequireAccess(d.store, access.KeySettings),
 		auth.RequireRole(d.store, access.RoleDeveloper))
+	siteprofile.RegisterRoutes(api, siteprofile.NewHandler(siteprofile.NewService()))
 	brand.RegisterRoutes(api) // logos of the active brand (open)
 	weather.RegisterRoutes(api, weather.NewHandler(weatherSvc), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
 	shiftplan.RegisterRoutes(api, shiftplan.NewHandler(shiftplan.NewService(d.pool, d.rdb, d.site)), d.store)
@@ -137,6 +142,12 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	// Demo Panel: 404 when DEMO_PANEL_ENABLED is false, before the session check.
 	demo.RegisterRoutes(api, demo.NewHandler(demo.NewService(d.pool, d.rdb, dispatchSvc, chat.NewService(d.pool, d.rdb), weatherSvc, d.roads)),
 		demo.Enabled(d.cfg.DemoPanelEnabled), auth.RequireUser(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
+
+	cutover.RegisterRoutes(api, d.store)
+	haulplan.RegisterRoutes(api, d.store)
+	unitcontrol.RegisterRoutes(api, d.store)
+	useradmin.RegisterRoutes(api, auth.RequireUser(d.store))
+	sites.RegisterRoutes(api, auth.RequireUser(d.store))
 
 	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
 	documentAPI(api.OpenAPI())

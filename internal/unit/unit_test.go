@@ -180,7 +180,6 @@ func TestPerformance(t *testing.T) { //nolint:cyclop // one long scenario
 	}
 	near(t, "PA", (*float64)(p.Model.PA), 0.875)
 	near(t, "EU", (*float64)(p.Model.EU), 0.625)
-	near(t, "MA", (*float64)(p.Model.MA), 0.8333)
 	near(t, "UA", (*float64)(p.Model.UA), 0.7143)
 
 	ex, err := f.svc.Performance(f.ctx, "EX-01", rangeDay)

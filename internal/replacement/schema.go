@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	keyUnitID      = "unitId"
+	keyUnit        = "unit"
 	keyBroken      = "brokenUnitId"
 	keyReplacement = "replacementUnitId"
 	keyBreakdownID = "breakdownId"
@@ -56,23 +56,23 @@ func unitID(ctx context.Context, v any, given bool) (string, *zodx.Issue) {
 	return s, nil
 }
 
-// ReplacementsInput is GET /api/dispatch/replacements?unitId=: `replacementsQuerySchema.parse(Object.fromEntries(...))`.
+// ReplacementsInput is GET /api/dispatch/replacements?unit=: `replacementsQuerySchema.parse(Object.fromEntries(...))`.
 type ReplacementsInput struct {
-	UnitID string `query:"unitId" doc:"Unit code of the unit in breakdown, for example DT-204."`
+	UnitID string `query:"unit" doc:"Unit code of the unit in breakdown, for example DT-204."`
 	unitID string
 }
 
-// Resolve checks unitId (the last value of a repeated key, like Object.fromEntries).
+// Resolve checks unit (the last value of a repeated key, like Object.fromEntries).
 func (in *ReplacementsInput) Resolve(ctx huma.Context) []error {
 	u := ctx.URL()
-	vals, given := u.Query()[keyUnitID]
+	vals, given := u.Query()[keyUnit]
 	var v any
 	if given {
 		v = vals[len(vals)-1]
 	}
 	id, is := unitID(ctx.Context(), v, given)
 	if is != nil {
-		return is.At(ctx.Context(), zodx.Query, keyUnitID)
+		return is.At(ctx.Context(), zodx.Query, keyUnit)
 	}
 	in.unitID = id
 	return nil

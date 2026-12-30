@@ -42,6 +42,7 @@ type MasterUnitDTO struct {
 	Year      *int16      `json:"year"`
 	HmStart   jsjson.Num  `json:"hmStart"`
 	Devices   storedJSON  `json:"devices" doc:"Object gps_imei, fuel_flow_meter, dashcam, tablet (text or null), and any other key the unit has."`
+	HaulGroup *string     `json:"haulGroup" enum:"internal,external"`
 	FleetID   *string     `json:"fleetId"`
 	IsActive  bool        `json:"isActive"`
 	UpdatedAt jsjson.Time `json:"updatedAt"`

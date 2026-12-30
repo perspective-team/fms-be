@@ -277,6 +277,7 @@ func (r *ShiftEndInput) Resolve(ctx huma.Context) []error {
 type StatusBody struct {
 	Status     *string `json:"status,omitempty" enum:"operating,delay,standby,breakdown,maintenance,offline" doc:"Required. New status; offline and breakdown cannot be chosen on the tablet."`
 	ReasonCode *string `json:"reasonCode,omitempty" nullable:"true" pattern:"^[SDMFRP]\\d{2}$" doc:"Required, may be null. Delay code of the status (standby and delay need one)."`
+	ClientID   *string `json:"clientId,omitempty" pattern:"^[\\w-]{8,64}$" doc:"Optional id made once per tap: a resend with the same id gets the first answer and changes nothing."`
 }
 
 // StatusInput is POST /api/tablet/status; the raw body tells a missing reasonCode (zod: required) from null.
@@ -309,6 +310,7 @@ func (in *StatusInput) Resolve(ctx huma.Context) []error {
 type TabletBreakdownBody struct {
 	CategoryCode *string `json:"categoryCode,omitempty" pattern:"^B\\d{2}$" doc:"Required. Breakdown category, for example B01; B09 (Lainnya) needs a note of 3 characters."`
 	Note         *string `json:"note,omitempty" doc:"Optional description, trimmed, at most 500 characters."`
+	ClientID     *string `json:"clientId,omitempty" pattern:"^[\\w-]{8,64}$" doc:"Optional id made once per tap: a resend with the same id gets the first answer and changes nothing."`
 }
 
 // Resolve reports a missing category and a note over 500 characters after the trim.

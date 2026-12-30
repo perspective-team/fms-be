@@ -193,9 +193,9 @@ type ActivitySummaryDTO struct {
 
 // ActivityUserDTO is one choice of the User filter.
 type ActivityUserDTO struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-	Role string `json:"role"`
+	ID   string  `json:"id"`
+	Name string  `json:"name"`
+	Role *string `json:"role" doc:"Null for an account without a role on this site."`
 }
 
 // ActivityDataDTO is the old ActivityData in the key order of the old object (`{ periodLabel, ...list, summary, users }`

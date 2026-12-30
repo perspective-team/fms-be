@@ -572,6 +572,7 @@ func (s *Service) Setting(ctx context.Context) (FleetSettingDTO, error) {
 		fleetName[f.ID] = f.Name
 	}
 	out := FleetSettingDTO{
+		Moves:  []dispatch.MoveDTO{},
 		Fleets: make([]FleetCardDTO, len(d.fleets)), Fronts: make([]FleetFrontDTO, len(d.fronts)),
 		Dumps: make([]FleetDumpDTO, len(d.dumps)), Trucks: make([]FleetTruckDTO, len(d.trucks)),
 		Materials: make([]FleetMaterialDTO, len(d.materials)),

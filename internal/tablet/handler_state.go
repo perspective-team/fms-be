@@ -38,6 +38,7 @@ type StateDTO struct {
 	Fleet               *StateFleetDTO            `json:"fleet"`
 	Live                rawJSON                   `json:"live"`
 	Ritase              int32                     `json:"ritase" doc:"Valid trips of this operator in the shift of the session. live.rit stays the count of the unit."`
+	RitaseToday         StateRitaseTodayDTO       `json:"ritaseToday"`
 	DelayCodes          []StateDelayCodeDTO       `json:"delayCodes"`
 	QuickMessages       []master.QuickMessage     `json:"quickMessages"`
 	BreakdownCategories []master.Category         `json:"breakdownCategories"`
@@ -64,8 +65,19 @@ type StateShiftDTO struct {
 	TzLabel  string      `json:"tzLabel" doc:"Short label of the zone, for example WITA."`
 }
 
+// StateRitaseTodayDTO is the ritase of the production day beside the one of the shift.
+type StateRitaseTodayDTO struct {
+	OperatorDay   int32       `json:"operatorDay"`
+	OperatorShift int32       `json:"operatorShift"`
+	UnitDay       int32       `json:"unitDay"`
+	ShiftDate     string      `json:"shiftDate"`
+	ShiftCode     string      `json:"shiftCode" enum:"DS,NS"`
+	ResetAt       jsjson.Time `json:"resetAt" doc:"When the day count starts again: the next day shift."`
+}
+
 // StateSessionDTO is `session` (tablet.service.ts:770).
 type StateSessionDTO struct {
+	ID          int64       `json:"id"`
 	LoginAt     jsjson.Time `json:"loginAt"`
 	HmStart     *jsjson.Num `json:"hmStart"`
 	UnitKind    string      `json:"unitKind"`

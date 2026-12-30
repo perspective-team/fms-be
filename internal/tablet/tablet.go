@@ -37,6 +37,7 @@ type RosterOtherDTO struct {
 type RosterDTO struct {
 	ShiftName string              `json:"shiftName"`
 	Crew      string              `json:"crew"`
+	Expected  *string             `json:"expected" doc:"Id of the operator the roster puts on the unit this shift, null when nobody or not on the list."`
 	Operators []RosterOperatorDTO `json:"operators"`
 	Others    []RosterOtherDTO    `json:"others"`
 	TimeZone  string              `json:"timeZone" doc:"Time zone of the site (IANA). Show every time in this zone."`

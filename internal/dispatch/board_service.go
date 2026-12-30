@@ -83,13 +83,21 @@ type SuggestionDTO struct {
 	Status      string       `json:"status"`
 }
 
-// BoardDTO is the Dispatch board: `{ now, fleets, trucks, orders, suggestions }`.
+// MoveDTO is an open order that moves a truck to a fleet (old FleetMove).
+type MoveDTO struct {
+	UnitID  string  `json:"unitId"`
+	FleetID *string `json:"fleetId"`
+}
+
+// BoardDTO is the Dispatch board: `{ now, fleets, trucks, orders, moves, suggestions, maxTrucks }`.
 type BoardDTO struct {
 	Now         jsjson.Time     `json:"now"`
 	Fleets      []BoardFleetDTO `json:"fleets"`
 	Trucks      []BoardTruckDTO `json:"trucks"`
 	Orders      []OrderDTO      `json:"orders"`
+	Moves       []MoveDTO       `json:"moves" doc:"Fleet moves that are ordered but not in force; they count for the limit."`
 	Suggestions []SuggestionDTO `json:"suggestions"`
+	MaxTrucks   int             `json:"maxTrucks" doc:"The most haulers one fleet of this site may have."`
 }
 
 // Board is the whole Dispatch screen in one read (old board()): the fleets with the pit of their loading area, the dump
@@ -127,7 +135,7 @@ func (s *APIService) Board(ctx context.Context) (BoardDTO, error) {
 	}
 	out := BoardDTO{
 		Now: jsjson.Time(now), Fleets: make([]BoardFleetDTO, len(fleets)), Trucks: make([]BoardTruckDTO, len(trucks)),
-		Orders: orders, Suggestions: make([]SuggestionDTO, len(open)),
+		Orders: orders, Moves: []MoveDTO{}, Suggestions: make([]SuggestionDTO, len(open)),
 	}
 	for i, f := range fleets {
 		out.Fleets[i] = fleetDTO(f, pits)
