@@ -49,6 +49,8 @@ Beda yang diizinkan ada di `parity/worker-allow.yaml`. Tiap baris wajib punya al
 
 ## Parity ke backend lama
 
+Di `feat/catchup-6c092b5` stack parity dan `make replay` belum disesuaikan ke multi-site (task 7), jadi keduanya belum bisa jalan.
+
 Stack terpisah untuk membandingkan backend lama (Next.js) dan backend baru (Go) dalam kondisi data yang sama. Tidak ada worker dan simulator. Stack ini tidak pernah menyentuh demo lama (Postgres 5433, Redis 6380, web 3200) dan tidak menyentuh Redis dev fms-be (6390). Case yang menulis tidak boleh divalidasi dengan web lama lawan dirinya sendiri di database yang sama (terhitung dua kali); lihat `tools/parity/README.md`. Detail ada di situ juga.
 
 | Bagian | Alamat |

@@ -33,8 +33,8 @@ flowchart LR
 ```
 
 - `cmd/api`: REST dan SSE (aliran event live). Tidak menyimpan state di memori, jadi bisa dijalankan lebih dari satu.
-- `cmd/worker`: mengolah telemetri jadi data turunan. Hanya satu yang aktif, worker kedua menunggu sebagai cadangan.
-- `cmd/fmsctl`: migrasi database dan isi data awal.
+- `cmd/worker`: mengolah telemetri jadi data turunan. Satu proses per site; di satu site hanya satu yang aktif, yang kedua menunggu sebagai cadangan.
+- `cmd/fmsctl`: tambah site, migrasi database dan isi data awal.
 - `mapconv`: mengubah peta dasar yang di-upload jadi tile. Memakai image worker `perspective-fms`, tidak ditulis ulang di Go.
 
 Alur kode di API: route, handler, service, repository; satu paket per domain. Alasan desain: [docs/DESIGN.md](docs/DESIGN.md).
@@ -55,7 +55,7 @@ make setup
 make dev
 ```
 
-`make setup` cukup sekali: membuat `.env`, menyalakan Postgres dan Redis, migrasi, lalu mengisi data contoh kalau database masih kosong. `make dev` menjalankan API dan worker. Keduanya bisa makan beberapa menit di kali pertama, karena mengunduh dan membangun semuanya dari nol. Cek di terminal lain:
+`make setup` cukup sekali: membuat `.env`, menyalakan Postgres dan Redis, lalu membuat site bka dan mengisi data contoh kalau masih kosong. `make dev` menjalankan API (semua site, alamat `/<site>/api/...`) dan satu worker per site. Keduanya bisa makan beberapa menit di kali pertama, karena mengunduh dan membangun semuanya dari nol. Cek di terminal lain:
 
 ```bash
 curl localhost:4000/api/health
@@ -75,15 +75,17 @@ Semua setelan ada di `.env` (salinan [.env.example](.env.example), tidak ikut di
 
 | Variabel | Bawaan | Fungsi |
 | --- | --- | --- |
-| `DATABASE_URL` | wajib diisi | Alamat Postgres |
-| `REDIS_URL` | wajib diisi | Alamat Redis (versi 7.0 ke atas) |
+| `DATABASE_URL` | wajib diisi | Postgres, akun superuser; satu database (`fms_app`) untuk semua site |
+| `FMS_DB_PASSWORD_CORE`, `FMS_DB_PASSWORD_<ID>` | wajib diisi | Password akun `fms_core` dan `fms_site_<id>` |
+| `REDIS_URL` | wajib diisi | Redis 7.0 ke atas; nomor 0 untuk login, tiap site punya nomor sendiri |
 | `HTTP_ADDR` | `:4000` | Alamat dan port API |
 | `DB_PORT`, `REDIS_PORT` | `5442`, `6390` | Port Postgres dan Redis dari Docker di laptop |
 | `COOKIE_SECURE` | `false` | `true` di server ber-HTTPS |
 | `TRUST_PROXY` | `false` | `true` hanya kalau API ada di belakang proxy kita sendiri |
 | `DEMO_PANEL_ENABLED` | `true` | `false` di server klien: semua route `/api/demo` menjawab 404 |
-| `FMS_SITE` | kosong | `bka`, `wbn`, atau `mbma` kalau tiap site punya database sendiri |
-| `FMS_BRAND` | ikut profil site, lalu `btp` | Nama produk dan logo: `btp` atau `enigma` |
+| `FMS_SITE`, `FMS_REDIS_DB` | kosong | Hanya untuk worker yang dijalankan dengan tangan |
+| `LEGACY_TABLET_SITE` | kosong | Site untuk alamat tablet dan peta tanpa awalan site |
+| `FMS_BRAND` | `btp` | Nama produk dan logo: `btp` atau `enigma` |
 | `SITE_MAPS_DIR` | `data/local/site-maps` | Folder peta dasar yang di-upload |
 | `SITE_TZ` | `Asia/Makassar` | Hanya dicek valid saat start; zona yang tampil ikut profil site |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
@@ -103,13 +105,15 @@ Tulis `KEY=VALUE` tanpa tanda kutip, tanpa `$` atau `#` di nilainya. Penjelasan 
 | Perintah | Fungsi |
 | --- | --- |
 | `make setup` | Setup pertama sesudah clone, aman diulang |
-| `make dev` | API dan worker (API hot reload; worker tidak) |
-| `make worker` | Worker saja |
+| `make dev` | API dan satu worker per site (API hot reload; worker tidak) |
+| `make worker [SITE=<id>]` | Worker saja, satu per site |
 | `make infra` / `make down` | Nyalakan / matikan Postgres dan Redis |
 | `make migrate` | Jalankan migrasi database |
 | `make migrate-new name=<nama>` | Buat file migrasi baru |
-| `make seed PROFILE=<bka, wbn, atau mbma>` | Isi ulang database. **Data lama hilang** |
-| `make reset` | Kosongkan database lokal, migrasi, isi ulang. **Data lama hilang** |
+| `make site-add SITE=<bka, wbn, atau mbma>` | Tambah site dan isi datanya kalau kosong |
+| `make site-list` | Daftar site dan nomor Redis-nya |
+| `make seed SITE=<bka, wbn, atau mbma>` | Isi ulang satu site. **Data lama site itu hilang** |
+| `make reset [SITE=<id>]` | Buang database lokal (semua site), buat lagi satu site (bawaan bka). **Data lama hilang** |
 | `make gen` | Buat ulang kode dari query SQL |
 | `make openapi` | Buat ulang `docs/api/openapi.json` |
 | `make test` | Semua tes |
@@ -168,7 +172,7 @@ Repo ini belum punya compose produksi atau deploy otomatis ([issue #27](https://
 | Database `fms_test` tidak ada | Volume Docker lama. Buat manual: [docs/CONFIGURATION.md](docs/CONFIGURATION.md) |
 | Perubahan kode worker tidak terasa | Worker tidak ikut hot reload, jalankan ulang `make dev` |
 | Koneksi database putus sesudah `make infra` atau `make dev` di worktree lain | Compose membuat ulang container karena foldernya beda. Data aman, jalankan ulang perintah yang putus |
-| Upload peta berhenti di `queued` | `mapconv` belum jalan: `make mapconv-build`, lalu `make mapconv` |
+| Upload peta berhenti di `queued` | `mapconv` belum jalan: `make mapconv-build`, lalu `make mapconv SITE=<id>` |
 
 ## Dokumentasi
 

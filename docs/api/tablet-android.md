@@ -4,8 +4,9 @@ Untuk Bang Kholil. Isinya cara aplikasi Android ngobrol dengan server FMS: login
 cara menangani error. Daftar lengkap endpoint, isi body, dan bentuk jawaban ada di `docs/api/openapi.json`
 (buka di Swagger Editor atau impor ke Postman). Dokumen ini menjelaskan aturan mainnya.
 
-`openapi.json` sudah memuat kontrak multi-site yang belum jalan: alamat `/{site}/...` dan `POST /api/tablet/sync`
-belum bisa dipakai. Tetap panggil `/api/...` seperti sekarang.
+Alamat tablet sekarang per site: `https://SERVER/<site>/api/...` (contoh `/mbma/api/tablet/login`). Alamat tanpa site
+(`/api/tablet/...`, `/api/map/...`) hanya jalan kalau server mengisi `LEGACY_TABLET_SITE`, selain itu 404. Token hanya
+berlaku di site tempat login. `POST /api/tablet/sync` ada di `openapi.json` tetapi belum jadi (menjawab 500 `INTERNAL`).
 
 Semua contoh memakai `https://SERVER` sebagai alamat server. Simpan alamat ini di pengaturan aplikasi, jangan
 ditulis mati di kode.
@@ -112,8 +113,8 @@ unit. `shift.timeZone` dan `shift.tzLabel` (juga ada di roster) adalah zona wakt
   FeatureCollection.
 - Tile: `GET /api/map/tiles/{id}/{z}/{x}/{y}?v=<version>`, gambar `image/webp`. **Sementara tile cuma menerima
   cookie `fms_tablet`, belum Bearer** (sama dengan server lama). Kirim token sebagai `Cookie: fms_tablet=<token>`
-  untuk request tile. Semua jawaban selain 200 tanpa body: 204 kalau tile itu kosong, 404 kalau peta atau nomor tile
-  salah, 401 kalau tanpa sesi.
+  untuk request tile. 204 (tanpa body) kalau tile itu kosong, 404 tanpa body kalau peta atau nomor
+  tile salah, 404 dengan JSON error kalau tanpa sesi.
 - Ambil ulang `GET /api/tablet/map` kalau datang `site_changed` dengan `kind` `basemap` atau `overlay` (lihat
   bagian 4). Stream tablet meneruskan dua jenis itu (task C2, sudah masuk 10 Des). Ambil ulang peta juga saat
   sambung ulang stream, karena event yang lewat selama putus tidak dikirim ulang.
