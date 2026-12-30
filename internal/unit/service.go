@@ -2,7 +2,9 @@ package unit
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -11,13 +13,18 @@ import (
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/master"
+	"github.com/perspective-team/fms-be/internal/platform/redisx"
+	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/weather"
 )
 
-const msPerHour = 3_600_000
+const (
+	msPerHour       = 3_600_000
+	expectedTimeout = 300 * time.Millisecond
+)
 
 var errNoSite = errors.New("unit: no site state in the context")
 
@@ -98,10 +105,14 @@ func (s *Service) Stats(ctx context.Context, id string, now time.Time) (UnitStat
 	if err != nil {
 		return UnitStatsDTO{}, err
 	}
+	live, err := s.live(ctx, id)
+	if err != nil {
+		return UnitStatsDTO{}, err
+	}
 	out := UnitStatsDTO{
 		ShiftDate: sh.ShiftDate, ShiftCode: string(sh.Code), Ritase: stats.Ritase, Volume: num(stats.Volume),
 		AvgCycleS: numPtr(stats.AvgCycleS), AvgQueueS: numPtr(stats.AvgQueueS), FuelUsedL: num(stats.FuelUsedL), Overspeed: stats.Overspeed,
-		LoginAt: timeOf(login),
+		LoginAt: timeOf(login), ExpectedOperatorID: s.expectedOperator(ctx, id), Live: live,
 	}
 	if len(hm) > 0 {
 		out.HmLast = ptr(num(hm[0].Hm))
@@ -110,6 +121,33 @@ func (s *Service) Stats(ctx context.Context, id string, now time.Time) (UnitStat
 		out.HmBreakdown, out.HmBreakdownAt, out.HmBreakdownEngineSeconds = ptr(num(bd.HM)), timeOf(&bd.ReportedAt), bd.EngineSeconds
 	}
 	return out, nil
+}
+
+// expectedOperator is the operator the control room picked, waiting for the login on the tablet; Redis trouble is nil.
+func (s *Service) expectedOperator(ctx context.Context, id string) *string {
+	op, err := redisx.Race(ctx, expectedTimeout, func(ctx context.Context) (string, error) {
+		return s.rdb.Get(ctx, realtime.KeyTabletExpected(id)).Result()
+	})
+	if err != nil {
+		return nil
+	}
+	return &op
+}
+
+// live is liveUnit: what the worker last said about the unit, nil when the unit has not sent anything.
+func (s *Service) live(ctx context.Context, id string) (*UnitLiveNowDTO, error) {
+	raw, err := s.rdb.Get(ctx, realtime.KeyLiveUnit(id)).Bytes()
+	if errors.Is(err, redis.Nil) {
+		return nil, nil //nolint:nilnil // nil means no live data
+	}
+	if err != nil {
+		return nil, fmt.Errorf("unit: live %s: %w", id, err)
+	}
+	var out UnitLiveNowDTO
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return nil, fmt.Errorf("unit: live %s: %w", id, err)
+	}
+	return &out, nil
 }
 
 func ptr[T any](v T) *T { return &v }

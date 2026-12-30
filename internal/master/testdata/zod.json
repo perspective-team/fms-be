@@ -249,6 +249,60 @@
   "en": "CUSTOM"
  },
  {
+  "label": "unit-create haul internal ok",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"haulGroup\":\"internal\"}",
+  "ok": true,
+  "audit": {
+   "id": "DT-990",
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10,
+   "haulGroup": "internal",
+   "gpsImei": null,
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true
+  }
+ },
+ {
+  "label": "unit-create haul null ok",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"haulGroup\":null}",
+  "ok": true,
+  "audit": {
+   "id": "DT-990",
+   "modelId": "HD785-7",
+   "year": 2024,
+   "hmStart": 10,
+   "haulGroup": null,
+   "gpsImei": null,
+   "fuelFlowMeter": null,
+   "dashcam": null,
+   "tablet": "TAB-990",
+   "isActive": true
+  }
+ },
+ {
+  "label": "unit-create haul bad",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"haulGroup\":\"x\"}",
+  "ok": false,
+  "where": " (haulGroup)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"internal\"|\"external\"",
+  "en": "Invalid option: expected one of \"internal\"|\"external\""
+ },
+ {
+  "label": "unit-create haul number",
+  "schema": "unit-create",
+  "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"gpsImei\":null,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true,\"haulGroup\":1}",
+  "ok": false,
+  "where": " (haulGroup)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"internal\"|\"external\"",
+  "en": "Invalid option: expected one of \"internal\"|\"external\""
+ },
+ {
   "label": "unit-create gps missing",
   "schema": "unit-create",
   "body": "{\"id\":\" dt-990 \",\"modelId\":\"HD785-7\",\"year\":2024,\"hmStart\":10,\"fuelFlowMeter\":null,\"dashcam\":null,\"tablet\":\"TAB-990\",\"isActive\":true}",

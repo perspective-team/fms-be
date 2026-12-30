@@ -23,7 +23,7 @@ func RegisterRoutes(api huma.API, h *Handler, anyUser, master func(huma.Context,
 		keyNote  = "The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. "
 		stale    = "expectUpdatedAt (optional ISO date-time with Z or an offset): the updatedAt the form was opened with, a different one is 409 MASTER_STALE. "
 		unitBody = bodyNote + "[id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), " +
-			"hmStart (0 to 999999), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive. "
+			"hmStart (0 to 999999), haulGroup (optional: internal, external or null; left out on an update it stays), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive. "
 		operatorBody = bodyNote + "[id (create only; like OPR-1050 or OPR-W0001),] name (2 to 80), employeeNo (NIK: 4 to 30 characters A-Z 0-9 -, or null), " +
 			"crew (A or B), role (operator, operator_spare, supervisor, mechanic), title (up to 60 or null), simperNumber (up to 40 or null), " +
 			"simperPermits (comma separated, up to 160 or null), simperExpiry (YYYY-MM-DD or null; required when there is a simperNumber), isActive, " +

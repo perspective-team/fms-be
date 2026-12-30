@@ -6903,8 +6903,8 @@
           "modelId",
           "year",
           "hmStart",
-          "devices",
           "haulGroup",
+          "devices",
           "fleetId",
           "isActive",
           "updatedAt"
@@ -15319,7 +15319,7 @@
             "type": "number"
           },
           "expectedOperatorId": {
-            "description": "Operator the roster puts on the unit this shift.",
+            "description": "Operator the control room picked for the unit, not logged in on the tablet yet.",
             "type": [
               "string",
               "null"
@@ -17057,12 +17057,12 @@
             }
           },
           {
-            "description": "Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, system).",
+            "description": "Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, standby_moving, system).",
             "explode": false,
             "in": "query",
             "name": "type",
             "schema": {
-              "description": "Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, system).",
+              "description": "Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, standby_moving, system).",
               "type": "string"
             }
           },
@@ -17244,7 +17244,7 @@
     },
     "/api/alerts/{id}/{action}": {
       "post": {
-        "description": "action is ack, assign, note, resolve or dismiss. The optional JSON body {\"note\": up to 500 characters, \"assignee\": up to 80} is trimmed; a body that does not fit is ignored. A breakdown alert is acknowledged, assigned (to a mechanic) and resolved through its breakdown.",
+        "description": "action is ack, assign, note, resolve or dismiss. The optional JSON body {\"note\": up to 500 characters, \"assignee\": up to 80} is trimmed; a body that does not fit is 400. A breakdown alert is acknowledged, assigned (to a mechanic) and resolved through its breakdown.",
         "operationId": "alerts-action",
         "parameters": [
           {
@@ -22938,7 +22938,7 @@
     },
     "/api/master/units": {
       "post": {
-        "description": "JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive. ",
+        "description": "JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), haulGroup (optional: internal, external or null; left out on an update it stays), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive. ",
         "operationId": "master-units-create",
         "requestBody": {
           "content": {
@@ -23076,7 +23076,7 @@
         ]
       },
       "patch": {
-        "description": "The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive. expectUpdatedAt (optional ISO date-time with Z or an offset): the updatedAt the form was opened with, a different one is 409 MASTER_STALE. ",
+        "description": "The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), haulGroup (optional: internal, external or null; left out on an update it stays), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive. expectUpdatedAt (optional ISO date-time with Z or an offset): the updatedAt the form was opened with, a different one is 409 MASTER_STALE. ",
         "operationId": "master-units-update",
         "parameters": [
           {

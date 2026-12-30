@@ -2,6 +2,7 @@ package unit
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -259,7 +260,25 @@ func TestListAndStatsShape(t *testing.T) {
 
 	e.cycle(t, "2020-03-02T01:00:00Z", 20, "valid")
 	expect(t, e.get(t, "/api/units/DT-101", "dispatcher", ""), http.StatusOK,
-		`{"data":{"shiftDate":"2020-03-02","shiftCode":"DS","ritase":0,"volume":0,"avgCycleS":null,"avgQueueS":null,"fuelUsedL":0,"overspeed":0,"hmLast":100,"hmBreakdown":null,"hmBreakdownAt":null,"hmBreakdownEngineSeconds":null,"loginAt":null}}`)
+		`{"data":{"shiftDate":"2020-03-02","shiftCode":"DS","ritase":0,"volume":0,"avgCycleS":null,"avgQueueS":null,"fuelUsedL":0,"overspeed":0,"hmLast":100,"hmBreakdown":null,"hmBreakdownAt":null,"hmBreakdownEngineSeconds":null,"loginAt":null,"expectedOperatorId":null,"live":null}}`)
+
+	// the operator picked in the control room and the live data of the worker
+	for k, v := range map[string]string{
+		realtime.KeyTabletExpected("DT-101"): "OPR-1002",
+		realtime.KeyLiveUnit("DT-101"):       `{"id":"DT-101","st":"operating","fuelLph":51.5,"hm":101,"ts":"2020-03-02T04:59:58.000Z"}`,
+		realtime.KeyLiveUnit("DT-102"):       `{"id":"DT-102","st":"operating","fuelLph":null,"ts":"2020-03-02T04:59:59.000Z"}`,
+	} {
+		if err := e.rdb.Set(t.Context(), k, v, 0).Err(); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { e.rdb.Del(context.WithoutCancel(t.Context()), k) })
+	}
+	if got := e.get(t, "/api/units/DT-101", "dispatcher", "").Body.String(); !strings.Contains(got, `"expectedOperatorId":"OPR-1002","live":{"fuelLph":51.5,"ts":"2020-03-02T04:59:58.000Z"}}}`) {
+		t.Errorf("DT-101 = %s", got)
+	}
+	if got := e.get(t, "/api/units/DT-102", "dispatcher", "").Body.String(); !strings.Contains(got, `"expectedOperatorId":null,"live":{"fuelLph":null,"ts":"2020-03-02T04:59:59.000Z"}}}`) {
+		t.Errorf("DT-102 = %s", got)
+	}
 }
 
 // The summary of a role without the production and fuel keys has the volume, the unit and the liters null.

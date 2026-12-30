@@ -15,6 +15,7 @@ var (
 	operatorRoles    = []string{"operator", "operator_spare", "supervisor", "mechanic"}
 	delayCategories  = []string{"standby", "delay", "maintenance"}
 	quickKinds       = []string{"operator_to_dispatcher", "dispatcher_to_operator", "broadcast"}
+	haulGroups       = []string{"internal", "external"}
 	operatorCrews    = []string{"A", "B"}
 	updatedAtPattern = buildDatetimePattern()
 )
@@ -108,15 +109,17 @@ const (
 // UnitInput is unitCreateSchema and unitUpdateSchema after zod: strings trimmed, the id upper case. ID is empty for
 // an update (the key is in the URL). The json tags are the keys of the audit row (`{ ...input }`).
 type UnitInput struct {
-	ID            string  `json:"id,omitempty"`
-	ModelID       string  `json:"modelId"`
-	Year          *int16  `json:"year"`
-	HmStart       float64 `json:"hmStart"`
-	GpsImei       *string `json:"gpsImei"`
-	FuelFlowMeter *string `json:"fuelFlowMeter"`
-	Dashcam       *string `json:"dashcam"`
-	Tablet        *string `json:"tablet"`
-	IsActive      bool    `json:"isActive"`
+	ID      string  `json:"id,omitempty"`
+	ModelID string  `json:"modelId"`
+	Year    *int16  `json:"year"`
+	HmStart float64 `json:"hmStart"`
+	// HaulGroup is nil when the body leaves it out: an update keeps the old one.
+	HaulGroup     **string `json:"haulGroup,omitempty"`
+	GpsImei       *string  `json:"gpsImei"`
+	FuelFlowMeter *string  `json:"fuelFlowMeter"`
+	Dashcam       *string  `json:"dashcam"`
+	Tablet        *string  `json:"tablet"`
+	IsActive      bool     `json:"isActive"`
 	// ExpectUpdatedAt is the updatedAt the form was opened with (update only); a different one is MASTER_STALE.
 	ExpectUpdatedAt *string `json:"expectUpdatedAt,omitempty"`
 }

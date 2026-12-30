@@ -2,6 +2,7 @@ package shiftplan
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -191,8 +192,8 @@ func (u *UIContext) site(h *Handler, siteID string) func(context.Context, *UICon
 			return nil, err
 		}
 		groups, err := hasHaulGroups(ctx, h.svc.pool)
-		if err != nil {
-			return nil, err
+		if err != nil { // only hides the internal and external split; every screen needs the rest
+			slog.ErrorContext(ctx, "shiftplan: haul groups", "err", err)
 		}
 		var session *UISessionDTO
 		if s != nil {

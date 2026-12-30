@@ -94,10 +94,14 @@ func wantError(t *testing.T, rec *httptest.ResponseRecorder, status int, code, m
 	}
 }
 
-// requireAccess('overview') runs first on all three routes: no session is 401, a role without `overview` (safety,
+// requireAccess('performance') runs first on all three routes: no session is 401, a role without `performance` (safety,
 // maintenance) is 403, also with a body or id that would fail (never a 400); the roles with the key reach the handler.
 func TestAccessCorrective(t *testing.T) {
 	e := newHTTP(t)
+	// the key of the Overview screen does not open them
+	if _, err := e.pool.Exec(t.Context(), `INSERT INTO test_role_access (role_id, access_key) VALUES ('safety', 'overview') ON CONFLICT DO NOTHING`); err != nil {
+		t.Fatal(err)
+	}
 	for _, c := range []struct{ method, path, body string }{
 		{http.MethodGet, pathAll, ""},
 		{http.MethodPost, pathAll, "nope"},

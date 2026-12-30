@@ -408,8 +408,8 @@ func TestAlertListValidation(t *testing.T) {
 	const (
 		statusID = `Pilihan tidak valid: diharapkan salah satu dari "open"|"acknowledged"|"in_progress"|"resolved"|"dismissed"`
 		statusEN = `Invalid option: expected one of "open"|"acknowledged"|"in_progress"|"resolved"|"dismissed"`
-		typeID   = `Pilihan tidak valid: diharapkan salah satu dari "breakdown"|"overspeed"|"fuel_anomaly"|"geofence_violation"|"idle"|"offline"|"dispatch_suggestion"|"hm_missing"|"fatigue"|"fit_to_work"|"left_dump_loaded"|"system"`
-		typeEN   = `Invalid option: expected one of "breakdown"|"overspeed"|"fuel_anomaly"|"geofence_violation"|"idle"|"offline"|"dispatch_suggestion"|"hm_missing"|"fatigue"|"fit_to_work"|"left_dump_loaded"|"system"`
+		typeID   = `Pilihan tidak valid: diharapkan salah satu dari "breakdown"|"overspeed"|"fuel_anomaly"|"geofence_violation"|"idle"|"offline"|"dispatch_suggestion"|"hm_missing"|"fatigue"|"fit_to_work"|"left_dump_loaded"|"standby_moving"|"system"`
+		typeEN   = `Invalid option: expected one of "breakdown"|"overspeed"|"fuel_anomaly"|"geofence_violation"|"idle"|"offline"|"dispatch_suggestion"|"hm_missing"|"fatigue"|"fit_to_work"|"left_dump_loaded"|"standby_moving"|"system"`
 		sevID    = `Pilihan tidak valid: diharapkan salah satu dari "info"|"warning"|"critical"`
 		sevEN    = `Invalid option: expected one of "info"|"warning"|"critical"`
 		unitPat  = `^[A-Z0-9]{1,10}(?:[ -][A-Z0-9]{1,8}){1,3}$`
@@ -465,7 +465,7 @@ func TestAlertListValidation(t *testing.T) {
 		r.en = true
 		wantError(t, e.call(t, r), http.StatusBadRequest, "VALIDATION", badEN+" ("+c.where+"): "+c.en+".")
 	}
-	for _, q := range []string{"", "status=,open,,", "status=", "hours=%205%20", "hours=0x10", "hours=%2B5", "hours=5.", "limit=500", "unit=DT-101", "type=breakdown,idle&severity=critical,"} {
+	for _, q := range []string{"", "status=,open,,", "status=", "hours=%205%20", "hours=0x10", "hours=%2B5", "hours=5.", "limit=500", "unit=DT-101", "type=breakdown,idle&severity=critical,", "type=standby_moving"} {
 		if rec := e.call(t, req{method: http.MethodGet, path: "/api/alerts?" + q, user: safetyUser}); rec.Code != http.StatusOK {
 			t.Errorf("?%s = %d: %s", q, rec.Code, rec.Body)
 		}
@@ -664,24 +664,39 @@ func TestAlertActionRules(t *testing.T) {
 	e.published(t, 0)
 }
 
-// A body that zod refuses is `{}` (the old controller `.catch(() => ({}))`), and an empty body too: the action still runs,
-// with no note and no assignee.
-func TestAlertLenientBody(t *testing.T) {
+// Ported from alerts.controller.test.ts: an empty body is `{}` and the action runs, any other body has to fit the schema
+// (parseJsonOrEmpty) and a refused one changes nothing.
+func TestAlertActionBody(t *testing.T) {
 	e := newEnv(t)
-	long := strings.Repeat("x", 501)
-	for _, body := range []string{``, `nope`, `[]`, `null`, `5`, `{"note":5}`, `{"note":null}`, `{"note":"` + long + `"}`, `{"note":"ok","assignee":"` + strings.Repeat("y", 81) + `"}`} {
+	for _, body := range []string{``, "  ", `{}`, `{"extra":1}`} {
 		a := e.add(t, typeOver, "warning", ptr(unitA), []string{"dispatcher"}, ago(time.Hour))
 		if rec := e.post(t, a.ID, "ack", body, "dispatcher1"); rec.Code != http.StatusOK {
-			t.Errorf("ack with %.20q = %d: %s", body, rec.Code, rec.Body)
+			t.Errorf("ack with %q = %d: %s", body, rec.Code, rec.Body)
 		}
 		e.published(t, 1)
 		if acts := activities(t, e.pool, a.ID); len(acts) != 1 || acts[0].Note != nil {
-			t.Errorf("ack with %.20q: activity = %+v, want one row without a note", body, acts)
+			t.Errorf("ack with %q: activity = %+v, want one row without a note", body, acts)
 		}
 	}
-	// the note of a refused body is not taken for the note action either
 	a := e.add(t, typeOver, "warning", ptr(unitA), []string{"dispatcher"}, ago(time.Hour))
-	wantError(t, e.post(t, a.ID, "note", `{"note":"`+long+`"}`, "dispatcher1"), http.StatusBadRequest, "BAD_REQUEST", "Catatan masih kosong. Tulis catatan lalu kirim lagi.")
+	wantError(t, e.post(t, a.ID, "ack", `nope`, "dispatcher1"), http.StatusBadRequest, "BAD_REQUEST", "Body permintaan bukan JSON yang valid.")
+	long := `{"note":"` + strings.Repeat("x", 501) + `"}`
+	for _, c := range []struct{ body, where, id, en string }{
+		{`[]`, "", "Input tidak valid: diharapkan object, diterima array", "Invalid input: expected object, received undefined"},
+		{`null`, "", "Input tidak valid: diharapkan object, diterima null", "Invalid input: expected object, received undefined"},
+		{`{"note":5}`, " (note)", "Input tidak valid: diharapkan string, diterima number", "Invalid input: expected string, received undefined"},
+		{`{"note":null}`, " (note)", "Input tidak valid: diharapkan string, diterima null", "Invalid input: expected string, received undefined"},
+		{long, " (note)", "Terlalu besar: diharapkan string memiliki <=500 karakter", "Too big: expected string to have <=500 characters"},
+		{`{"note":"ok","assignee":"` + strings.Repeat("y", 81) + `"}`, " (assignee)", "Terlalu besar: diharapkan string memiliki <=80 karakter", "Too big: expected string to have <=80 characters"},
+	} {
+		wantError(t, e.post(t, a.ID, "resolve", c.body, "dispatcher1"), http.StatusBadRequest, "VALIDATION", "Data yang dikirim tidak valid"+c.where+": "+c.id+".")
+		rec := e.call(t, req{method: http.MethodPost, path: fmt.Sprintf("/api/alerts/%d/resolve", a.ID), body: c.body, user: "dispatcher1", en: true})
+		wantError(t, rec, http.StatusBadRequest, "VALIDATION", "The submitted data is not valid"+c.where+": "+c.en+".")
+	}
+	if s := e.status(t, a.ID); s != "open" || len(activities(t, e.pool, a.ID)) != 0 {
+		t.Errorf("a refused body wrote something: %s", s)
+	}
+	e.published(t, 0)
 	// unknown keys are stripped and the 500th character is allowed
 	if rec := e.post(t, a.ID, "note", `{"note":"`+strings.Repeat("z", 500)+`","extra":1}`, "dispatcher1"); rec.Code != http.StatusOK {
 		t.Errorf("note of 500 characters = %d: %s", rec.Code, rec.Body)

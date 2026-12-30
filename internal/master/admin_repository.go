@@ -134,6 +134,7 @@ func insertUnit(ctx context.Context, db dbtx, u UnitInput, cls string, loader bo
 	if err != nil {
 		return fmt.Errorf("master: devices of %s: %w", u.ID, err)
 	}
+	group := haulGroup(u)
 	var role *string
 	if loader {
 		l := roleLoader
@@ -142,6 +143,7 @@ func insertUnit(ctx context.Context, db dbtx, u UnitInput, cls string, loader bo
 	_, err = timed(ctx, "insert unit "+u.ID, func(ctx context.Context) (struct{}, error) {
 		return struct{}{}, dbgen.New(db).MasterAdminInsertUnit(ctx, dbgen.MasterAdminInsertUnitParams{
 			ID: u.ID, ModelID: u.ModelID, Class: cls, Year: u.Year, HmStart: u.HmStart, Role: role, Devices: devices, IsActive: u.IsActive,
+			HaulGroup: group,
 		})
 	})
 	if err != nil {
@@ -153,6 +155,14 @@ func insertUnit(ctx context.Context, db dbtx, u UnitInput, cls string, loader bo
 	return nil
 }
 
+// haulGroup is `haulGroup ?? null` of the input.
+func haulGroup(u UnitInput) *string {
+	if u.HaulGroup == nil {
+		return nil
+	}
+	return *u.HaulGroup
+}
+
 // updateUnit writes the unit; the devices are merged into the old ones (other keys, like payload_source, stay). ok is
 // false when there is no such unit.
 func updateUnit(ctx context.Context, db dbtx, id string, u UnitInput, cls string) (bool, error) {
@@ -160,9 +170,11 @@ func updateUnit(ctx context.Context, db dbtx, id string, u UnitInput, cls string
 	if err != nil {
 		return false, fmt.Errorf("master: devices of %s: %w", id, err)
 	}
+	group := haulGroup(u)
 	_, ok, err := found(timed(ctx, "update unit "+id, func(ctx context.Context) (string, error) {
 		return dbgen.New(db).MasterAdminUpdateUnit(ctx, dbgen.MasterAdminUpdateUnitParams{
 			ID: id, ModelID: u.ModelID, Class: cls, Year: u.Year, HmStart: u.HmStart, Devices: devices, IsActive: u.IsActive,
+			KeepHaulGroup: u.HaulGroup == nil, HaulGroup: group,
 		})
 	}))
 	if err != nil || !ok {

@@ -250,7 +250,7 @@ func (q *Queries) ChatMessageByID(ctx context.Context, id int64) (ChatMessageByI
 }
 
 const chatTouchConversation = `-- name: ChatTouchConversation :exec
-UPDATE conversation SET last_message_at = $1::timestamptz WHERE id = $2
+UPDATE conversation SET last_message_at = greatest(last_message_at, $1::timestamptz) WHERE id = $2
 `
 
 type ChatTouchConversationParams struct {
@@ -258,6 +258,7 @@ type ChatTouchConversationParams struct {
 	ID string
 }
 
+// greatest: a message sent late (offline tablet) keeps the newer time.
 func (q *Queries) ChatTouchConversation(ctx context.Context, arg ChatTouchConversationParams) error {
 	_, err := q.db.Exec(ctx, chatTouchConversation, arg.At, arg.ID)
 	return err

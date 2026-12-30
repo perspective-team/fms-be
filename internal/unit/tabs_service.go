@@ -10,11 +10,14 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsmath"
 	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/report"
+	"github.com/perspective-team/fms-be/internal/siteconfig"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 const (
-	secondsPerHour = 3600
-	msPerSecond    = 1000
+	secondsPerHour   = 3600
+	secondsPerMinute = 60
+	msPerSecond      = 1000
 )
 
 // loaderOf is the class check of every tab: 404 for an unknown unit, else whether the unit is a loader (excavator or
@@ -33,6 +36,15 @@ func (s *Service) loaderOf(ctx context.Context, id string) (bool, error) {
 // seconds is Math.round((to - from) / 1000) on JS Dates.
 func seconds(from, to int64) jsjson.Num { return num(jsmath.Round(float64(to-from) / msPerSecond)) }
 
+// production is unitProduction with the cycle limit of the site (rules.ritase.max_cycle_min, 10 hours at mbma).
+func (s *Service) production(ctx context.Context, id string, r Range, asLoader bool) (Production, error) {
+	cfg, err := siteconfig.Load(sitestate.From(ctx).Profile)
+	if err != nil {
+		return Production{}, err
+	}
+	return s.repo.UnitProduction(ctx, id, r.From, r.To, asLoader, cfg.Rules.Ritase.MaxCycleMin*secondsPerMinute)
+}
+
 // Performance is unitPerformance: ritase, volume, cycle phases, the time model and the hours of a unit in a period. A
 // loader has no ritase and no phases (its volume is what it loaded).
 func (s *Service) Performance(ctx context.Context, id string, r Range) (UnitPerformanceDTO, error) {
@@ -40,7 +52,7 @@ func (s *Service) Performance(ctx context.Context, id string, r Range) (UnitPerf
 	if err != nil {
 		return UnitPerformanceDTO{}, err
 	}
-	prod, err := s.repo.UnitProduction(ctx, id, r.From, r.To, asLoader)
+	prod, err := s.production(ctx, id, r, asLoader)
 	if err != nil {
 		return UnitPerformanceDTO{}, err
 	}
@@ -220,7 +232,7 @@ func (s *Service) Fuel(ctx context.Context, id string, r Range) (UnitFuelDTO, er
 	if err != nil {
 		return UnitFuelDTO{}, err
 	}
-	prod, err := s.repo.UnitProduction(ctx, id, r.From, r.To, asLoader)
+	prod, err := s.production(ctx, id, r, asLoader)
 	if err != nil {
 		return UnitFuelDTO{}, err
 	}

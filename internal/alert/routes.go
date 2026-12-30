@@ -30,7 +30,7 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 		OperationID: "alerts-action", Method: http.MethodPost, Path: "/api/alerts/{id}/{action}", Tags: tags,
 		Summary: "Acknowledge, assign, note, resolve or dismiss an alert",
 		Description: "action is ack, assign, note, resolve or dismiss. The optional JSON body {\"note\": up to 500 characters, " +
-			"\"assignee\": up to 80} is trimmed; a body that does not fit is ignored. A breakdown alert is acknowledged, " +
+			"\"assignee\": up to 80} is trimmed; a body that does not fit is 400. A breakdown alert is acknowledged, " +
 			"assigned (to a mechanic) and resolved through its breakdown.",
 		Middlewares: huma.Middlewares{actionGuard(store)},
 	}, h.Act)
