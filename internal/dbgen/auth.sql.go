@@ -7,104 +7,26 @@ package dbgen
 
 import (
 	"context"
-	"encoding/json"
 )
 
-const authControlUser = `-- name: AuthControlUser :one
-SELECT u.id, u.full_name, u.role, u.is_active
-FROM auth_session s
-JOIN app_user u ON u.id = s.user_id
-WHERE s.token_hash = $1 AND s.kind = 'control' AND s.revoked_at IS NULL AND s.expires_at > now()
-`
-
-type AuthControlUserRow struct {
-	ID       string
-	FullName string
-	Role     string
-	IsActive bool
-}
-
-// A live control token joined to its user. findUserById (A:server/modules/auth/auth.repository.ts:14) selects
-// id, full_name, role, is_active by id; currentUser checks is_active in code, so does the caller here.
-func (q *Queries) AuthControlUser(ctx context.Context, tokenHash []byte) (AuthControlUserRow, error) {
-	row := q.db.QueryRow(ctx, authControlUser, tokenHash)
-	var i AuthControlUserRow
-	err := row.Scan(
-		&i.ID,
-		&i.FullName,
-		&i.Role,
-		&i.IsActive,
-	)
-	return i, err
-}
-
-const authFindUser = `-- name: AuthFindUser :one
-SELECT id, full_name, role, title, password_hash, is_active FROM app_user WHERE id = $1
-`
-
-type AuthFindUserRow struct {
-	ID           string
-	FullName     string
-	Role         string
-	Title        *string
-	PasswordHash string
-	IsActive     bool
-}
-
-// findUserById (A:server/modules/auth/auth.repository.ts:14).
-func (q *Queries) AuthFindUser(ctx context.Context, id string) (AuthFindUserRow, error) {
-	row := q.db.QueryRow(ctx, authFindUser, id)
-	var i AuthFindUserRow
-	err := row.Scan(
-		&i.ID,
-		&i.FullName,
-		&i.Role,
-		&i.Title,
-		&i.PasswordHash,
-		&i.IsActive,
-	)
-	return i, err
-}
-
-const authInsertAudit = `-- name: AuthInsertAudit :exec
-INSERT INTO audit_log (actor, action, entity, entity_id, data)
-VALUES ($1, $2, 'app_user', $1, $3)
-`
-
-type AuthInsertAuditParams struct {
-	Actor  *string
-	Action string
-	Data   json.RawMessage
-}
-
-// insertAudit (A:server/modules/auth/auth.repository.ts:21): entity_id is the actor.
-func (q *Queries) AuthInsertAudit(ctx context.Context, arg AuthInsertAuditParams) error {
-	_, err := q.db.Exec(ctx, authInsertAudit, arg.Actor, arg.Action, arg.Data)
-	return err
-}
-
 const authInsertSession = `-- name: AuthInsertSession :exec
-INSERT INTO auth_session (token_hash, kind, user_id, unit_id, operator_id, operator_session_id, expires_at)
-VALUES ($1, $2, $3, $4, $5,
-        $6, now() + make_interval(secs => $7::double precision))
+INSERT INTO auth_session (token_hash, kind, unit_id, operator_id, operator_session_id, expires_at)
+VALUES ($1, 'tablet', $2::text, $3::text,
+        $4::bigint, now() + make_interval(secs => $5::double precision))
 `
 
 type AuthInsertSessionParams struct {
 	TokenHash         []byte
-	Kind              string
-	UserID            *string
-	UnitID            *string
-	OperatorID        *string
-	OperatorSessionID *int64
+	UnitID            string
+	OperatorID        string
+	OperatorSessionID int64
 	TtlSeconds        float64
 }
 
-// D-P4-1: one row per issued token; expires_at = now() + TTL (old iron-session ttl, A:server/auth/session.ts:16).
+// D-P4-1: one row per tablet token; expires_at = now() + TTL (old iron-session ttl, A:server/auth/session.ts).
 func (q *Queries) AuthInsertSession(ctx context.Context, arg AuthInsertSessionParams) error {
 	_, err := q.db.Exec(ctx, authInsertSession,
 		arg.TokenHash,
-		arg.Kind,
-		arg.UserID,
 		arg.UnitID,
 		arg.OperatorID,
 		arg.OperatorSessionID,
@@ -113,22 +35,15 @@ func (q *Queries) AuthInsertSession(ctx context.Context, arg AuthInsertSessionPa
 	return err
 }
 
-const authLiveSession = `-- name: AuthLiveSession :one
+const authLiveTablet = `-- name: AuthLiveTablet :one
 SELECT EXISTS (
-  SELECT 1 FROM auth_session
-  WHERE token_hash = $1 AND kind = $2 AND revoked_at IS NULL AND expires_at > now()
+  SELECT 1 FROM auth_session WHERE token_hash = $1 AND kind = 'tablet' AND revoked_at IS NULL AND expires_at > now()
 ) AS live
 `
 
-type AuthLiveSessionParams struct {
-	TokenHash []byte
-	Kind      string
-}
-
-// A live token of the kind, whatever its user or operator_session: the map tile check (old hasSession only unsealed
-// the cookie, A:server/modules/site-map/basemap.controller.ts; D-P5-10).
-func (q *Queries) AuthLiveSession(ctx context.Context, arg AuthLiveSessionParams) (bool, error) {
-	row := q.db.QueryRow(ctx, authLiveSession, arg.TokenHash, arg.Kind)
+// A live tablet token, whatever its operator_session: the map tile check (old mapAccess only opened the cookie).
+func (q *Queries) AuthLiveTablet(ctx context.Context, tokenHash []byte) (bool, error) {
+	row := q.db.QueryRow(ctx, authLiveTablet, tokenHash)
 	var live bool
 	err := row.Scan(&live)
 	return live, err
@@ -141,76 +56,6 @@ UPDATE auth_session SET revoked_at = now() WHERE token_hash = $1 AND revoked_at 
 func (q *Queries) AuthRevokeSession(ctx context.Context, tokenHash []byte) error {
 	_, err := q.db.Exec(ctx, authRevokeSession, tokenHash)
 	return err
-}
-
-const authRoleAccess = `-- name: AuthRoleAccess :many
-SELECT role_id, access_key FROM role_access
-`
-
-// loadAccessMap (DB:repo/access.ts:13).
-func (q *Queries) AuthRoleAccess(ctx context.Context) ([]RoleAccess, error) {
-	rows, err := q.db.Query(ctx, authRoleAccess)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []RoleAccess
-	for rows.Next() {
-		var i RoleAccess
-		if err := rows.Scan(&i.RoleID, &i.AccessKey); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const authRoles = `-- name: AuthRoles :many
-SELECT id, full_access, home_key FROM role
-`
-
-type AuthRolesRow struct {
-	ID         string
-	FullAccess bool
-	HomeKey    string
-}
-
-// loadAccessMap (DB:repo/access.ts:11).
-func (q *Queries) AuthRoles(ctx context.Context) ([]AuthRolesRow, error) {
-	rows, err := q.db.Query(ctx, authRoles)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []AuthRolesRow
-	for rows.Next() {
-		var i AuthRolesRow
-		if err := rows.Scan(&i.ID, &i.FullAccess, &i.HomeKey); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const authSessionUserID = `-- name: AuthSessionUserID :one
-SELECT user_id::text AS user_id FROM auth_session
-WHERE token_hash = $1 AND kind = 'control' AND revoked_at IS NULL AND expires_at > now()
-`
-
-// The user a live control token names, active or not: old logoutController recorded session.userId from the cookie
-// without checking the user (A:server/modules/auth/auth.controller.ts:33).
-func (q *Queries) AuthSessionUserID(ctx context.Context, tokenHash []byte) (string, error) {
-	row := q.db.QueryRow(ctx, authSessionUserID, tokenHash)
-	var user_id string
-	err := row.Scan(&user_id)
-	return user_id, err
 }
 
 const authTabletSession = `-- name: AuthTabletSession :one
@@ -236,4 +81,71 @@ func (q *Queries) AuthTabletSession(ctx context.Context, tokenHash []byte) (Auth
 	var i AuthTabletSessionRow
 	err := row.Scan(&i.UnitID, &i.OperatorID, &i.OperatorSessionID)
 	return i, err
+}
+
+const coreRoleAccess = `-- name: CoreRoleAccess :many
+SELECT role_id, access_key FROM core.role_access
+`
+
+func (q *Queries) CoreRoleAccess(ctx context.Context) ([]CoreRoleAccess, error) {
+	rows, err := q.db.Query(ctx, coreRoleAccess)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CoreRoleAccess
+	for rows.Next() {
+		var i CoreRoleAccess
+		if err := rows.Scan(&i.RoleID, &i.AccessKey); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const coreRoles = `-- name: CoreRoles :many
+SELECT id, name, base_role, is_builtin, sort, full_access, home_key FROM core.role ORDER BY sort, id
+`
+
+type CoreRolesRow struct {
+	ID         string
+	Name       string
+	BaseRole   string
+	IsBuiltin  bool
+	Sort       int16
+	FullAccess bool
+	HomeKey    string
+}
+
+// loadAccessMap and loadRoles (DB:repo/access.ts) in one read.
+func (q *Queries) CoreRoles(ctx context.Context) ([]CoreRolesRow, error) {
+	rows, err := q.db.Query(ctx, coreRoles)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CoreRolesRow
+	for rows.Next() {
+		var i CoreRolesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.BaseRole,
+			&i.IsBuiltin,
+			&i.Sort,
+			&i.FullAccess,
+			&i.HomeKey,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

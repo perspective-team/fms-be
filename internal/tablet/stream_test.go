@@ -36,7 +36,7 @@ func newStream(t *testing.T, seenEvery time.Duration) *streamFixture {
 	clear()
 	t.Cleanup(clear)
 	f := &streamFixture{env: e, token: e.login(t, dt101, budi).Token}
-	f.hub = sse.NewHub(e.rdb, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	f.hub = sse.NewHub(e.rdb, "", slog.New(slog.NewTextHandler(io.Discard, nil)))
 	t.Cleanup(f.hub.Close)
 	h := NewStreamHandler(e.pool, e.rdb, e.store, f.hub)
 	h.seenEvery = seenEvery

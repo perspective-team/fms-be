@@ -14,9 +14,8 @@ import (
 
 	"github.com/xuri/excelize/v2"
 
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/jsjson"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/xlsx"
 )
 
@@ -152,7 +151,7 @@ func TestAccessReportsExcel(t *testing.T) {
 	// the manager role cut down to the overview key (a role outside the six built-in ones has no access at all)
 	e.exec(t, `DELETE FROM test_role_access WHERE role_id = 'manager' AND access_key <> 'overview'`)
 	e.exec(t, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('ovonly', 'Ov', 'manager', 'x')`)
-	tok, err := auth.NewStore(e.pool, e.rdb, config.Config{}).IssueControl(t.Context(), "ovonly")
+	tok, err := authtest.IssueControl(t.Context(), authtest.Store(t, e.pool, e.rdb), "ovonly")
 	if err != nil {
 		t.Fatal(err)
 	}

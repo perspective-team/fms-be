@@ -137,7 +137,7 @@ func (s *EditorService) announce(ctx context.Context, id, actor string) {
 // checkFields: the linked excavator is for a front only.
 func checkFields(ctx context.Context, typ string, loader *string) error {
 	if typ != "" && typ != typeLoading && loader != nil && *loader != "" {
-		return apperr.BadRequest(i18n.Tr(ctx, "Excavator terkait hanya untuk area front. Kosongkan excavator atau ganti tipe."))
+		return apperr.BadRequest(i18n.Tr(ctx, "Excavator terkait hanya untuk front loading. Kosongkan excavator atau ganti tipe."))
 	}
 	return nil
 }
@@ -165,7 +165,7 @@ func checkPolygon(ctx context.Context, tx pgx.Tx, geometry []byte) error {
 
 func destinationParentError(ctx context.Context) error {
 	return apperr.New(apperr.CodeDestinationParent,
-		i18n.Tr(ctx, "Kotak antrian cuma untuk area front atau processor. Pilih area kerja dulu."), nil)
+		i18n.Tr(ctx, "Kotak antrean hanya untuk front loading atau dumping point. Pilih area kerja dulu."), nil)
 }
 
 // fit cuts the part of a destination box that covers its work area; refused when nothing is left, it covers another
@@ -177,13 +177,13 @@ func fit(ctx context.Context, tx pgx.Tx, geometry []byte, parentID string) (json
 		return nil, err
 	case f.Geometry == nil:
 		return nil, apperr.New(apperr.CodeDestinationEmpty,
-			i18n.Tr(ctx, "Kotak antrian habis tertimpa area kerja. Gambar kotak di road masuk, di luar area."), nil)
+			i18n.Tr(ctx, "Kotak antrean habis tertimpa area kerja. Gambar kotak di jalan masuk, di luar area."), nil)
 	case f.Overlaps:
 		return nil, apperr.New(apperr.CodeDestinationOverlap,
-			i18n.Tr(ctx, "Kotak antrian menimpa area kerja lain. Perkecil atau geser kotak."), nil)
+			i18n.Tr(ctx, "Kotak antrean menimpa area kerja lain. Perkecil atau geser kotak."), nil)
 	case f.GapM > destinationMaxGapM:
 		return nil, apperr.New(apperr.CodeDestinationTooFar,
-			i18n.Tr(ctx, "Kotak antrian lebih dari 30 m dari area kerjanya. Geser kotak sampai menempel area."), nil)
+			i18n.Tr(ctx, "Kotak antrean lebih dari 30 m dari area kerjanya. Geser kotak sampai menempel area."), nil)
 	}
 	return f.Geometry, nil
 }
@@ -350,7 +350,7 @@ func (s *EditorService) createDestination(ctx context.Context, tx pgx.Tx, in Cre
 	}
 	if has {
 		return Created{}, apperr.New(apperr.CodeDestinationExists,
-			i18n.Tr(ctx, "Area ini sudah punya kotak antrian. Ubah bentuknya atau buat ulang dari road masuk."), nil)
+			i18n.Tr(ctx, "Area ini sudah punya kotak antrean. Ubah bentuknya atau buat ulang dari jalan masuk."), nil)
 	}
 	fitted, err := fit(ctx, tx, geometry, parentID)
 	if err != nil {
@@ -386,7 +386,7 @@ func (s *EditorService) RebuildDestination(ctx context.Context, parentID, actor 
 		}
 		if dest == nil {
 			return apperr.New(apperr.CodeDestinationNoRoad,
-				i18n.Tr(ctx, "Belum ada road yang memotong batas area ini. Gambar kotak antrian manual."), nil)
+				i18n.Tr(ctx, "Belum ada jalan yang memotong batas area ini. Gambar kotak antrean manual."), nil)
 		}
 		id = *dest
 		return audit(ctx, tx, actor, auditRebuild, id, map[string]any{"parentId": parentID})
@@ -628,13 +628,13 @@ func checkUrgent(ctx context.Context, cur *current, curProps map[string]json.Raw
 	switch {
 	case st.on && typ != typeDumping:
 		return st, apperr.New(apperr.CodeUrgentType,
-			i18n.Tr(ctx, "Request material cuma untuk processor. Ganti tipe area dulu."), nil)
+			i18n.Tr(ctx, "Request material hanya untuk dumping point. Ganti tipe area dulu."), nil)
 	case st.on && material == nil:
 		return st, apperr.New(apperr.CodeUrgentMaterial,
 			i18n.Tr(ctx, "Request material wajib punya material. Pilih material dulu."), nil)
 	case !st.on && p.UrgentTarget.Val != nil:
 		return st, apperr.New(apperr.CodeUrgentTarget,
-			i18n.Tr(ctx, "Target cuma untuk request material. Nyalakan Request material dulu."), nil)
+			i18n.Tr(ctx, "Target hanya untuk request material. Nyalakan Request material dulu."), nil)
 	}
 	st.changed = p.Urgent != nil && *p.Urgent != was
 	st.restart = st.on && (st.changed || (p.IsActive != nil && *p.IsActive && !cur.IsActive))
@@ -788,7 +788,7 @@ func (s *EditorService) followStopPoint(ctx context.Context, tx pgx.Tx, cur *cur
 	}
 	if fleet != "" && !confirm {
 		return nil, apperr.New(apperr.CodeGeofenceRouteConfirm, i18n.Tr(ctx,
-			"Ujung road di titik {0} ikut digeser bersama area, dan dipakai rute fleet aktif {1}. Konfirmasi dulu sebelum menyimpan.",
+			"Ujung jalan di titik {0} ikut digeser bersama area, dan dipakai rute fleet aktif {1}. Konfirmasi dulu sebelum menyimpan.",
 			nodeID, fleet), nil)
 	}
 	to := geo.LonLat{from[0] + dLon, from[1] + dLat}
@@ -841,7 +841,7 @@ func updateGeometry(ctx context.Context, tx pgx.Tx, cur *current, p *UpdateInput
 	}
 	if p.Type != nil || p.MaterialCode.Set || p.LoaderUnitID.Set {
 		return nil, apperr.New(apperr.CodeDestinationLocked,
-			i18n.Tr(ctx, "Tipe, area kerja, material, dan excavator kotak antrian tidak bisa diubah."), nil)
+			i18n.Tr(ctx, "Tipe, area kerja, material, dan excavator kotak antrean tidak bisa diubah."), nil)
 	}
 	if geometry == nil {
 		return nil, nil
@@ -877,7 +877,7 @@ func (s *EditorService) checkUpdate(ctx context.Context, tx pgx.Tx, cur *current
 	work := isWork(typ)
 	if p.NodeID.Set && !work {
 		return false, apperr.New(apperr.CodeGeofenceNodeType,
-			i18n.Tr(ctx, "Titik henti cuma untuk area front atau processor. Ganti tipe area dulu."), nil)
+			i18n.Tr(ctx, "Titik henti hanya untuk front loading atau dumping point. Ganti tipe area dulu."), nil)
 	}
 	return work, nil
 }
@@ -909,7 +909,7 @@ func followDestination(ctx context.Context, tx pgx.Tx, cur *current, curProps ma
 			return err
 		}
 		return apperr.New(apperr.CodeDestinationMoveOverlap, i18n.Tr(ctx,
-			"Kotak antrian ikut tergeser dan menimpa {0}. Geser area lebih sedikit atau edit kotaknya dulu.", hit), nil)
+			"Kotak antrean ikut tergeser dan menimpa {0}. Geser area lebih sedikit atau edit kotaknya dulu.", hit), nil)
 	}
 	return nil
 }
@@ -967,7 +967,7 @@ func (s *EditorService) stopPoint(ctx context.Context, tx pgx.Tx, cur *current, 
 		}
 		if !ok {
 			return nil, apperr.New(apperr.CodeGeofenceNodeFar, i18n.Tr(ctx,
-				"Titik {0} tidak ada atau lebih dari 20 m dari area. Pilih titik road di dalam atau dekat area.", *p.NodeID.Val), nil)
+				"Titik {0} tidak ada atau lebih dari 20 m dari area. Pilih titik jalan di dalam atau dekat area.", *p.NodeID.Val), nil)
 		}
 		return p.NodeID.Val, nil
 	}
@@ -1038,9 +1038,9 @@ func (s *EditorService) routeGuard(ctx context.Context, tx pgx.Tx, graph *geo.Ro
 		if f.Connected {
 			continue
 		}
-		msg := i18n.Tr(ctx, "Area ini dipakai fleet aktif {0} dan harus punya titik henti di road. Perluas area sampai mencakup simpul road.", f.Name)
+		msg := i18n.Tr(ctx, "Area ini dipakai fleet aktif {0} dan harus punya titik henti di jalan. Perluas area sampai mencakup simpul jalan.", f.Name)
 		if node != nil && *node != "" {
-			msg = i18n.Tr(ctx, "Titik {0} tidak tersambung lewat road ke pasangan fleet aktif {1}. Pilih titik lain.", *node, f.Name)
+			msg = i18n.Tr(ctx, "Titik {0} tidak tersambung lewat jalan ke pasangan fleet aktif {1}. Pilih titik lain.", *node, f.Name)
 		}
 		return nil, apperr.New(apperr.CodeGeofenceNodeNoRoute, msg, nil)
 	}
@@ -1054,7 +1054,7 @@ func (s *EditorService) routeGuard(ctx context.Context, tx pgx.Tx, graph *geo.Ro
 	}
 	if len(names) > 0 && !confirm {
 		return nil, apperr.New(apperr.CodeGeofenceRouteConfirm, i18n.Tr(ctx,
-			"Rute {0} ikut dihitung ulang dan {1} truk menerima perintah baru. Konfirmasi dulu sebelum menyimpan.",
+			"Rute {0} ikut dihitung ulang dan sampai {1} truk menerima perintah baru. Konfirmasi dulu sebelum menyimpan.",
 			strings.Join(names, ", "), itoa(trucks)), nil)
 	}
 	ids := make([]string, len(fleets))
@@ -1075,7 +1075,7 @@ func (s *EditorService) Remove(ctx context.Context, id, actor string) error {
 			return apperr.NotFound(ctx, "Geofence")
 		case cur.Type == typeDestination:
 			return apperr.New(apperr.CodeDestinationDelete, i18n.Tr(ctx,
-				"Kotak antrian ikut area kerjanya, tidak bisa dihapus sendiri. Buat ulang dari road masuk atau ubah bentuknya."), nil)
+				"Kotak antrean ikut area kerjanya, tidak bisa dihapus sendiri. Buat ulang dari jalan masuk atau ubah bentuknya."), nil)
 		}
 		if string(propsOf(cur.Props)["source"]) != `"editor"` {
 			return apperr.Conflict(i18n.Tr(ctx, "Geofence bawaan peta site tidak bisa dihapus. Nonaktifkan saja kalau tidak dipakai."))

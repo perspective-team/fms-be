@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/i18n"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 )
 
@@ -23,12 +23,13 @@ type httpEnv struct {
 
 func newHTTPEnv(t *testing.T) *httpEnv {
 	t.Helper()
-	return serve(newBoardEnv(t))
+	return serve(t, newBoardEnv(t))
 }
 
 // serve puts the routes on a new session store (and so a new role access cache).
-func serve(e *boardEnv) *httpEnv {
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+func serve(t *testing.T, e *boardEnv) *httpEnv {
+	t.Helper()
+	store := authtest.Store(t, e.pool, e.rdb)
 	mux := http.NewServeMux()
 	RegisterRoutes(httpx.NewAPI(mux), NewHandler(e.svc), store)
 	return &httpEnv{boardEnv: e, h: httpx.Wrap(mux), store: store}
@@ -48,7 +49,7 @@ func (e *httpEnv) call(t *testing.T, r req) *httptest.ResponseRecorder {
 	}
 	var cookies []string
 	if r.user != "" {
-		tok, err := e.store.IssueControl(t.Context(), r.user)
+		tok, err := authtest.IssueControl(t.Context(), e.store, r.user)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -177,7 +178,7 @@ func TestAccessBreakdowns(t *testing.T) {
 		t.Fatal(err)
 	}
 	// a new store: the old one cached the role map
-	again := serve(e.boardEnv)
+	again := serve(t, e.boardEnv)
 	again.expect(t, req{method: http.MethodGet, path: "/api/breakdowns", user: "safety"}, http.StatusForbidden, wantForbidden)
 }
 

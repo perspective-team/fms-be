@@ -167,6 +167,16 @@ type CoreAuditLog struct {
 	Data     json.RawMessage
 }
 
+type CoreAuthSession struct {
+	TokenHash     []byte
+	AccountID     string
+	PasswordStamp string
+	CreatedAt     time.Time
+	RenewedAt     time.Time
+	ExpiresAt     time.Time
+	RevokedAt     *time.Time
+}
+
 type CoreRole struct {
 	ID          string
 	Name        string

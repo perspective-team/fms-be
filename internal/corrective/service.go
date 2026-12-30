@@ -175,7 +175,7 @@ func (s *Service) Create(ctx context.Context, in CreateInput, userID string, now
 		return CorrectiveActionDTO{}, err
 	}
 	if !found {
-		return CorrectiveActionDTO{}, apperr.BadRequest(i18n.Tr(ctx, "Kendala tidak dikenal. Muat ulang Ringkasan lalu pilih kendala dari pareto."))
+		return CorrectiveActionDTO{}, apperr.BadRequest(i18n.Tr(ctx, "Kendala tidak dikenal. Muat ulang Performance lalu pilih kendala dari pareto."))
 	}
 	cal := sitestate.From(ctx).Calendar
 	if cal.Loc == nil {

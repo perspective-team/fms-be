@@ -96,5 +96,13 @@ func KeysOf(m Map, role string) []string {
 	return out
 }
 
-// SeesAllAlerts: these roles see every alert, not only alerts aimed at their role.
-func SeesAllAlerts(role string) bool { return role == RoleAdmin || role == RoleDeveloper }
+// SeesAllAlerts: these base roles see every alert, not only alerts aimed at their role.
+func SeesAllAlerts(baseRole string) bool {
+	return baseRole == RoleAdmin || baseRole == RoleCentralAdmin || baseRole == RoleDeveloper || baseRole == RoleOwner
+}
+
+// CanManageRoles: a role counts on every site, so the admin of one site may look at the menus per role, not change them.
+func CanManageRoles(role string) bool { return role == RoleCentralAdmin || role == RoleDeveloper }
+
+// ReadOnly: the role may only look; every request that changes data is refused, whatever menus it has (isReadOnlyRole).
+func ReadOnly(role string) bool { return role == RoleOwner }

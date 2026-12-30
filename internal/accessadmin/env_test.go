@@ -13,9 +13,9 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -30,15 +30,17 @@ const (
 
 type env struct {
 	pool  *pgxpool.Pool
+	core  *pgxpool.Pool
 	rdb   *redis.Client
 	rec   *redisrec.Recorder
 	store *auth.Store
-	admin string // control token of the admin account (has the `access` key)
+	admin string // control token of the central admin account, who may change roles
+	site  string // control token of a site admin: the `access` key, but only to look
 	disp  string // control token of a role without it
 }
 
-// newEnv is a migrated database (the default access of the migrations) with two accounts: `admin` (full name
-// "Admin Sistem", like the old seed) and `dispatcher`.
+// newEnv is a migrated database (the default access of the migrations) with three accounts: `admin` (full name
+// "Admin Sistem", central admin), `siteadmin` and `dispatcher`.
 func newEnv(t *testing.T) *env {
 	t.Helper()
 	pool := migratetest.Migrated(t)
@@ -47,18 +49,19 @@ func newEnv(t *testing.T) *env {
 	t.Cleanup(func() { clearRedis(t, rdb) })
 	if _, err := pool.Exec(t.Context(),
 		`INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
-		   ('admin', 'Admin Sistem', 'admin', 'x', true), ('dispatcher', 'Rizky', 'dispatcher', 'x', true)`); err != nil {
+		   ('admin', 'Admin Sistem', 'central_admin', 'x', true), ('siteadmin', 'Andi', 'admin', 'x', true), ('dispatcher', 'Rizky', 'dispatcher', 'x', true)`); err != nil {
 		t.Fatal(err)
 	}
-	e := &env{pool: pool, rdb: rdb, store: auth.NewStore(pool, rdb, config.Config{})}
-	e.admin, e.disp = e.token(t, "admin"), e.token(t, "dispatcher")
+	e := &env{pool: pool, rdb: rdb, store: authtest.Store(t, pool, rdb)}
+	e.core = e.store.Core().Pool()
+	e.admin, e.site, e.disp = e.token(t, "admin"), e.token(t, "siteadmin"), e.token(t, "dispatcher")
 	e.rec = redisrec.Attach(rdb)
 	return e
 }
 
 func (e *env) token(t *testing.T, user string) string {
 	t.Helper()
-	tok, err := e.store.IssueControl(t.Context(), user)
+	tok, err := authtest.IssueControl(t.Context(), e.store, user)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,14 +73,11 @@ func clearRedis(t *testing.T, rdb *redis.Client) {
 	rdb.Del(context.WithoutCancel(t.Context()), realtime.KeyAccessVersion)
 }
 
-func (e *env) server() http.Handler { return e.serverWith(e.rdb) }
-
-// serverWith builds the api with the service on its own Redis client (the session store keeps e.rdb).
-func (e *env) serverWith(rdb redis.Cmdable) http.Handler {
+func (e *env) server() http.Handler {
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(e.pool, e.rdb)))
-	RegisterRoutes(api, NewHandler(NewService(e.pool, rdb, e.store.Access())), e.store)
+	RegisterRoutes(api, NewHandler(NewService(e.store.Core(), e.pool)), e.store)
 	return httpx.Wrap(mux)
 }
 
@@ -131,6 +131,8 @@ type accessData struct {
 	Roles []struct {
 		ID         string   `json:"id"`
 		Name       string   `json:"name"`
+		BaseRole   string   `json:"baseRole"`
+		IsBuiltin  bool     `json:"isBuiltin"`
 		FullAccess bool     `json:"fullAccess"`
 		HomeKey    string   `json:"homeKey"`
 		UserCount  int      `json:"userCount"`
@@ -141,6 +143,7 @@ type accessData struct {
 		LockedTo []string `json:"lockedTo"`
 	} `json:"catalog"`
 	Version   int64   `json:"version"`
+	CanEdit   bool    `json:"canEdit"`
 	UpdatedAt *string `json:"updatedAt"`
 	UpdatedBy *string `json:"updatedBy"`
 }
@@ -175,7 +178,7 @@ func saveBody(version int64, role string, keys []string, home string) string {
 func (e *env) count(t *testing.T, query string, args ...any) int {
 	t.Helper()
 	var n int
-	if err := e.pool.QueryRow(t.Context(), query, args...).Scan(&n); err != nil {
+	if err := e.core.QueryRow(t.Context(), query, args...).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	return n

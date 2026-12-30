@@ -450,7 +450,7 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"destination\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
   "ok": false,
   "where": " (parentId)",
-  "id": "Kotak antrian wajib punya area kerja",
+  "id": "Kotak antrean wajib punya area kerja",
   "en": "CUSTOM"
  },
  {
@@ -507,7 +507,7 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"parentId\":\"GF-LZ-01\"}",
   "ok": false,
   "where": " (parentId)",
-  "id": "Kotak antrian wajib punya area kerja",
+  "id": "Kotak antrean wajib punya area kerja",
   "en": "CUSTOM"
  },
  {
@@ -582,7 +582,7 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"speed_zone\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]}}",
   "ok": false,
   "where": " (speedLimitKmh)",
-  "id": "Zona speed wajib punya batas speed",
+  "id": "Zona batas kecepatan wajib punya batas kecepatan",
   "en": "CUSTOM"
  },
  {
@@ -591,7 +591,7 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"speed_zone\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"speedLimitKmh\":null}",
   "ok": false,
   "where": " (speedLimitKmh)",
-  "id": "Zona speed wajib punya batas speed",
+  "id": "Zona batas kecepatan wajib punya batas kecepatan",
   "en": "CUSTOM"
  },
  {
@@ -600,7 +600,7 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"speed_zone\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"parentId\":\"GF-LZ-01\"}",
   "ok": false,
   "where": " (speedLimitKmh)",
-  "id": "Zona speed wajib punya batas speed",
+  "id": "Zona batas kecepatan wajib punya batas kecepatan",
   "en": "CUSTOM"
  },
  {
@@ -3357,7 +3357,7 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgentTarget\":{\"unit\":\"rit\",\"value\":4}}",
   "ok": false,
   "where": " (urgentTarget)",
-  "id": "Target cuma untuk request material",
+  "id": "Target hanya untuk request material",
   "en": "CUSTOM"
  },
  {
@@ -3513,7 +3513,7 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"speed_zone\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgent\":true}",
   "ok": false,
   "where": " (speedLimitKmh)",
-  "id": "Zona speed wajib punya batas speed",
+  "id": "Zona batas kecepatan wajib punya batas kecepatan",
   "en": "CUSTOM"
  },
  {

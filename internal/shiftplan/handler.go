@@ -7,11 +7,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
-	"github.com/perspective-team/fms-be/internal/brand"
 	"github.com/perspective-team/fms-be/internal/jsjson"
-	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 // Handler serves the shift schedule routes.
@@ -202,125 +199,4 @@ func (h *Handler) ClientSchedule(ctx context.Context, _ *struct{}) (*ShiftSchedu
 		out.Body.Data.Versions[i] = ShiftWireDTO(v)
 	}
 	return out, nil
-}
-
-// UIContextInput reads the control room token like every guarded route (cookie, or Bearer), but a missing or
-// unknown token is no error here: the login and tablet screens call this before any session exists.
-type UIContextInput struct {
-	Authorization string `header:"Authorization"`
-	Session       string `cookie:"fms_session"`
-}
-
-// UISessionDTO is the logged-in user on this site, the menu keys of the role and the page after login (null: no page).
-type UISessionDTO struct {
-	User   UIUserDTO `json:"user"`
-	Access []string  `json:"access"`
-	Home   *string   `json:"home"`
-}
-
-// UIUserDTO is the user of UISessionDTO.
-type UIUserDTO struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Role     string `json:"role" doc:"Role id on this site; a custom role has its own id."`
-	BaseRole string `json:"baseRole" doc:"The built-in role behind Role."`
-	RoleName string `json:"roleName"`
-}
-
-// UISiteDTO is the site of the address.
-type UISiteDTO struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-}
-
-// UIAccountSiteDTO is a site the account may open.
-type UIAccountSiteDTO struct {
-	ID     string `json:"id"`
-	Name   string `json:"name"`
-	RoleID string `json:"roleId"`
-}
-
-// UIAccountDTO is the logged-in account, whatever the site.
-type UIAccountDTO struct {
-	ID                 string             `json:"id"`
-	Name               string             `json:"name"`
-	GlobalRole         *string            `json:"globalRole" enum:"developer,central_admin"`
-	MustChangePassword bool               `json:"mustChangePassword" doc:"Only the change password page may be shown."`
-	Sites              []UIAccountSiteDTO `json:"sites"`
-}
-
-// UIQuickLoginUserDTO is a demo account of the login page.
-type UIQuickLoginUserDTO struct {
-	ID       string  `json:"id"`
-	FullName string  `json:"fullName"`
-	Title    *string `json:"title"`
-}
-
-// UIQuickLoginDTO is what the quick login of the login page needs.
-type UIQuickLoginDTO struct {
-	Users    []UIQuickLoginUserDTO `json:"users"`
-	Password string                `json:"password"`
-}
-
-// UIContextDTO is what every server-rendered screen needs. New in fms-be (fms-fe Phase 6): the old Next pages read
-// it straight from the database, so it has no old counterpart and no parity case. Called at /{site}/api/ui/context for a
-// page of a site and at /api/ui/context for the pages without one (login, sites, users, password).
-type UIContextDTO struct {
-	Brand            string            `json:"brand" doc:"Active brand id (FMS_BRAND, else the brand of the site profile, else btp), the same as GET /api/brand/brand.json."`
-	LegacyTabletSite *string           `json:"legacyTabletSite" doc:"Site of tablets that still open /tablet without a site; null: that address is 404."`
-	QuickLogin       *UIQuickLoginDTO  `json:"quickLogin" doc:"Null when the quick login is off."`
-	Account          *UIAccountDTO     `json:"account" doc:"The control room account of the request, null without a valid session."`
-	Site             *UISiteDTO        `json:"site,omitempty" doc:"Only at a site address, like every field below."`
-	Profile          string            `json:"profile,omitempty" doc:"Data profile of the site (bka, wbn, mbma)."`
-	SiteTimeZone     string            `json:"siteTimeZone,omitempty" doc:"IANA zone of the site; every time is shown and shift hours are read in it."`
-	ShiftSchedule    *ShiftScheduleDTO `json:"shiftSchedule,omitempty" doc:"Without a session only the version in force now; with one also the scheduled changes."`
-	HasHaulGroups    *bool             `json:"hasHaulGroups,omitempty" doc:"The site splits hauling into internal and external."`
-	Session          **UISessionDTO    `json:"session,omitempty" doc:"The session on this site; null without an account that may open it."`
-}
-
-// UIContextOutput is `{ data: UIContextDTO }`.
-type UIContextOutput struct {
-	Body struct {
-		Data UIContextDTO `json:"data"`
-	}
-}
-
-// UIContext returns the handler of GET /api/ui/context (no session needed; nothing secret without one).
-func (h *Handler) UIContext(store *auth.Store) func(context.Context, *UIContextInput) (*UIContextOutput, error) {
-	return func(ctx context.Context, in *UIContextInput) (*UIContextOutput, error) {
-		u, err := store.UserByToken(ctx, auth.PickToken(in.Authorization, in.Session))
-		if err != nil {
-			return nil, err
-		}
-		sched, err := h.ClientSchedule(ctx, nil)
-		if err != nil {
-			return nil, err
-		}
-		b, err := brand.Active(ctx)
-		if err != nil {
-			return nil, err
-		}
-		s := sitestate.From(ctx)
-		out := &UIContextOutput{}
-		d := &out.Body.Data
-		var session *UISessionDTO
-		d.Profile, d.Brand, d.ShiftSchedule, d.Session = s.Profile, b.ID, &sched.Body.Data, &session
-		if s.Calendar.Loc != nil {
-			d.SiteTimeZone = s.Calendar.Loc.String()
-		}
-		if u == nil {
-			// scheduled changes stay behind the session (GET /api/site/shift-schedule)
-			d.ShiftSchedule.Versions = d.ShiftSchedule.Versions[:min(1, len(d.ShiftSchedule.Versions))]
-			return out, nil
-		}
-		m, err := store.Access().Get(ctx)
-		if err != nil {
-			return nil, err
-		}
-		session = &UISessionDTO{User: UIUserDTO{ID: u.UserID, Name: u.Name, Role: u.Role}, Access: access.KeysOf(m, u.Role)}
-		if home, ok := access.HomeFor(m, u.Role); ok {
-			session.Home = &home
-		}
-		return out, nil
-	}
 }

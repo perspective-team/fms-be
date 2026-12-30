@@ -66,7 +66,7 @@ func (s *EditorService) createSta(ctx context.Context, tx pgx.Tx, in CreateStaIn
 	}
 	if at == nil {
 		return CreatedSta{}, false, apperr.New(apperr.CodeStaNoRoad,
-			i18n.Tr(ctx, "Titik STA lebih dari 30 m dari road. Klik lebih dekat ke road."), nil)
+			i18n.Tr(ctx, "Titik STA lebih dari 30 m dari jalan. Klik lebih dekat ke jalan."), nil)
 	}
 	same, err := samePointAt(ctx, tx, samePointKey{SegmentID: at.SegmentID, Kind: "sta", OffsetM: at.OffsetM})
 	if err != nil {

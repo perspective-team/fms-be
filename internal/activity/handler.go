@@ -37,7 +37,7 @@ func dataDTO(d Data) ActivityDataDTO {
 		out.Items[i] = dto
 	}
 	for i, u := range d.Users {
-		out.Users[i] = ActivityUserDTO{ID: u.ID, Name: u.Name, Role: &d.Users[i].Role}
+		out.Users[i] = ActivityUserDTO(u)
 	}
 	return out
 }

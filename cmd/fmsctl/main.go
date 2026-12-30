@@ -290,7 +290,7 @@ func seedSite(ctx context.Context, o seedOptions, dbURL string, getenv func(stri
 	}
 	defer pool.Close()
 	if o.ifEmpty {
-		has, err := seed.HasData(ctx, pool)
+		has, err := hasData(ctx, dbURL, o.profile)
 		if err != nil {
 			return fmt.Errorf("cek isi database: %w", err)
 		}
@@ -321,6 +321,20 @@ func seedSite(ctx context.Context, o seedOptions, dbURL string, getenv func(stri
 	clearRedis(ctx, getenv(redisEnv), row.RedisDB, out)
 	_, _ = fmt.Fprintf(out, "Seed selesai dalam %.1f dtk\n", time.Since(start).Seconds())
 	return nil
+}
+
+// hasData looks as the site account: a superuser must not read objects that account could have replaced.
+func hasData(ctx context.Context, dbURL, siteID string) (bool, error) {
+	u, err := database.AsRole(dbURL, database.SiteAccount(siteID), siteID)
+	if err != nil {
+		return false, err
+	}
+	pool, err := database.Open(ctx, u)
+	if err != nil {
+		return false, err
+	}
+	defer pool.Close()
+	return seed.HasData(ctx, pool)
 }
 
 func openCore(ctx context.Context, dbURL string, getenv func(string) string) (*pgxpool.Pool, error) {

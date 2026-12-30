@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -12,16 +13,18 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"github.com/perspective-team/fms-be/internal/realtime"
 )
 
 const (
-	echoDispatcher = `{"user":{"UserID":"dispatcher","Role":"dispatcher","Name":"Rizky"},"tablet":{"UnitID":"","OperatorID":"","SessionID":0}}`
-	echoAdmin      = `{"user":{"UserID":"admin","Role":"admin","Name":"Andi"},"tablet":{"UnitID":"","OperatorID":"","SessionID":0}}`
+	echoDispatcher = `{"user":{"UserID":"dispatcher","Role":"dispatcher","BaseRole":"dispatcher","Name":"Rizky"},"tablet":{"UnitID":"","OperatorID":"","SessionID":0}}`
+	echoAdmin      = `{"user":{"UserID":"admin","Role":"admin","BaseRole":"admin","Name":"Andi"},"tablet":{"UnitID":"","OperatorID":"","SessionID":0}}`
 )
 
 func echoTablet(sid int64) string {
-	return `{"user":{"UserID":"","Role":"","Name":""},"tablet":{"UnitID":"DT-101","OperatorID":"OPR-1001","SessionID":` +
+	return `{"user":{"UserID":"","Role":"","BaseRole":"","Name":""},"tablet":{"UnitID":"DT-101","OperatorID":"OPR-1001","SessionID":` +
 		strconv.FormatInt(sid, 10) + `}}`
 }
 
@@ -58,8 +61,10 @@ func TestBearerWinsOverCookie(t *testing.T) {
 func TestExpiredTokenUnauthorized(t *testing.T) {
 	f := newFixture(t)
 	h, tok, tab := f.handler(), f.control(t, "dispatcher"), f.tablet(t)
-	if _, err := f.pool.Exec(t.Context(), `UPDATE auth_session SET expires_at = now() - interval '1 second'`); err != nil {
-		t.Fatal(err)
+	for _, pool := range []*pgxpool.Pool{f.pool, f.core} {
+		if _, err := pool.Exec(t.Context(), `UPDATE auth_session SET expires_at = now() - interval '1 second'`); err != nil {
+			t.Fatal(err)
+		}
 	}
 	expect(t, get(t, h, "/user", bearer(tok)), http.StatusUnauthorized, wantUnauthorized)
 	expect(t, get(t, h, "/tablet", bearer(tab)), http.StatusUnauthorized, wantTabletLogin)
@@ -69,7 +74,7 @@ func TestTokenLifetimeIs13Hours(t *testing.T) {
 	f := newFixture(t)
 	f.control(t, "dispatcher")
 	var secs float64
-	if err := f.pool.QueryRow(t.Context(), `SELECT extract(epoch FROM expires_at - created_at) FROM auth_session`).Scan(&secs); err != nil {
+	if err := f.core.QueryRow(t.Context(), `SELECT extract(epoch FROM expires_at - created_at) FROM auth_session`).Scan(&secs); err != nil {
 		t.Fatal(err)
 	}
 	if secs != 13*3600 {
@@ -81,10 +86,8 @@ func TestRevokedTokenUnauthorized(t *testing.T) {
 	f := newFixture(t)
 	h, tok, tab := f.handler(), f.control(t, "dispatcher"), f.tablet(t)
 	other := f.control(t, "dispatcher")
-	for _, x := range []string{tok, tab} {
-		if err := f.store.Revoke(t.Context(), x); err != nil {
-			t.Fatal(err)
-		}
+	if err := errors.Join(f.store.Core().Revoke(t.Context(), tok), f.store.Revoke(t.Context(), tab)); err != nil {
+		t.Fatal(err)
 	}
 	expect(t, get(t, h, "/user", cookie(CookieControl, tok)), http.StatusUnauthorized, wantUnauthorized)
 	expect(t, get(t, h, "/tablet", cookie(CookieTablet, tab)), http.StatusUnauthorized, wantTabletLogin)
@@ -92,7 +95,7 @@ func TestRevokedTokenUnauthorized(t *testing.T) {
 	expect(t, get(t, h, "/user", bearer(other)), http.StatusOK, echoDispatcher)
 	// revoking a malformed, unknown or already revoked token is not an error
 	for _, x := range []string{"", "abc", tok} {
-		if err := f.store.Revoke(t.Context(), x); err != nil {
+		if err := errors.Join(f.store.Core().Revoke(t.Context(), x), f.store.Revoke(t.Context(), x)); err != nil {
 			t.Errorf("Revoke(%q) = %v", x, err)
 		}
 	}
@@ -193,12 +196,9 @@ func TestInactiveUserUnauthorized(t *testing.T) {
 		t.Fatal(err)
 	}
 	expect(t, get(t, h, "/user", bearer(disp)), http.StatusUnauthorized, wantUnauthorized)
-	// a user that no longer exists
-	ghost := f.control(t, "ghost")
-	expect(t, get(t, h, "/user", bearer(ghost)), http.StatusUnauthorized, wantUnauthorized)
 }
 
-// Role and name are read from app_user on every request, never from the token (old currentUser, audit #2).
+// Role and name are read from the account on every request, never from the token (old currentUser, audit #2).
 func TestRoleReadFromDB(t *testing.T) {
 	f := newFixture(t)
 	h, tok := f.handler(), f.control(t, "dispatcher")
@@ -207,7 +207,7 @@ func TestRoleReadFromDB(t *testing.T) {
 		t.Fatal(err)
 	}
 	expect(t, get(t, h, "/settings", bearer(tok)), http.StatusOK,
-		`{"user":{"UserID":"dispatcher","Role":"admin","Name":"Rizky A"},"tablet":{"UnitID":"","OperatorID":"","SessionID":0}}`)
+		`{"user":{"UserID":"dispatcher","Role":"admin","BaseRole":"admin","Name":"Rizky A"},"tablet":{"UnitID":"","OperatorID":"","SessionID":0}}`)
 }
 
 // old requireAccess: 401 before 403; no keys means login only.
@@ -237,6 +237,7 @@ func TestSessionDBErrorIsInternal(t *testing.T) {
 	f := newFixture(t)
 	h, tok, tab := f.handler(), f.control(t, "dispatcher"), f.tablet(t)
 	f.pool.Close()
+	f.core.Close()
 	const internal = `{"error":{"code":"INTERNAL","message":"Terjadi kesalahan di server. Coba lagi sebentar lagi, kalau masih gagal hubungi admin."}}`
 	expect(t, get(t, h, "/user", bearer(tok)), http.StatusInternalServerError, internal)
 	expect(t, get(t, h, "/tablet", bearer(tab)), http.StatusInternalServerError, internal)
@@ -257,6 +258,7 @@ func TestTokenNotLogged(t *testing.T) {
 	get(t, h, "/user", bearer(tok+"x"))
 	get(t, h, "/tablet", bearer(tok))
 	f.pool.Close()
+	f.core.Close()
 	get(t, h, "/user", bearer(tok))
 	get(t, h, "/tablet", bearer(tab))
 

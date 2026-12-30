@@ -23,7 +23,7 @@ import (
 
 const (
 	msgUnitID     = "Kode unit tidak valid"
-	msgTrackRange = "Rentang playback harus diisi, akhir sesudah awal, maksimal 24 jam"
+	msgTrackRange = "Rentang playback harus diisi, akhir setelah awal, maksimal 24 jam"
 
 	maxExportIDs  = 100
 	minTrackHours = 0.25

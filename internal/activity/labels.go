@@ -56,6 +56,9 @@ var actionLabel = map[string]string{
 	"basemap.upload": "Upload peta dasar", "basemap.activate": "Pakai peta dasar",
 	"basemap.deactivate": "Kembali ke peta bawaan", "basemap.delete": "Hapus peta dasar",
 	"breakdown.eta": "Ubah perkiraan selesai breakdown", "breakdown.hm": "Ubah HM breakdown",
+	"cutover_cycle_add": "Tambah ritase", "cutover_cycle_edit": "Ubah ritase", "cutover_cycle_void": "Jangan hitung",
+	"cutover_cycle_accept": "Hitung ritase", "cutover_fuel": "Ubah fuel shift", "cutover_session_hm": "Ubah HM sesi operator",
+	"cutover_status": "Ubah riwayat status unit", "cutover_close": "Tutup shift", "cutover_reopen": "Buka lagi shift",
 	"delay_code_create": "Tambah kode delay", "delay_code_update": "Ubah kode delay", "delay_code_delete": "Hapus kode delay",
 	"demo_reset": "Reset demo", "fleet_create": "Tambah fleet", "fleet_update": "Ubah fleet", "fleet_delete": "Hapus fleet",
 	"fleet_loader_replace": "Ganti excavator fleet", "fleet_loader_return": "Kembalikan excavator fleet",
@@ -68,6 +71,8 @@ var actionLabel = map[string]string{
 	"operator_photo_update": "Ganti foto operator", "operator_photo_delete": "Hapus foto operator",
 	"operator_profile_update": "Ubah profil operator",
 	"quick_message_create":    "Tambah pesan cepat", "quick_message_update": "Ubah pesan cepat", "quick_message_delete": "Hapus pesan cepat",
+	"quick_login_update": "Ubah saklar Masuk cepat", "fleet_limit_update": "Ubah batas hauler per fleet",
+	"role_create": "Tambah role", "role_update": "Ubah role", "role_delete": "Hapus role",
 	"road_create": "Tambah jalan", "road_update": "Ubah jalan", "road_delete": "Hapus jalan", "road_dxf_import": "Import jalan dari DXF",
 	"road_sign_create": "Tambah rambu", "road_sign_update": "Ubah rambu", "road_sign_delete": "Hapus rambu",
 	"road_sta_create": "Tambah STA", "road_sta_update": "Ubah STA", "road_sta_delete": "Hapus STA",
@@ -75,13 +80,18 @@ var actionLabel = map[string]string{
 	"shift_schedule_update": "Ubah jam shift", "shift_schedule_cancel": "Batalkan perubahan jam shift",
 	"site_profile_switch": "Ganti profil site",
 	"unit_assign":         "Kirim penugasan unit", "unit_assign_cancel": "Batalkan penugasan unit", "unit_create": "Tambah unit", "unit_update": "Ubah unit",
-	"unit_delete": "Hapus unit", "user_add": "Tambah pengguna", "user_update": "Ubah pengguna",
+	"unit_delete": "Hapus unit", "unit_status_set": "Ubah status unit dari control room",
+	"unit_operator_set": "Pilih operator unit dari control room", "unit_hm_set": "Ubah HM unit",
+	"user_access": "Ubah akses site pengguna", "user_add": "Tambah pengguna", "user_create": "Tambah pengguna",
+	"user_global_role": "Ubah role semua site", "user_password_change": "Ganti password",
+	"user_password_reset": "Reset password pengguna", "user_status": "Ubah status akun", "user_update": "Ubah pengguna",
 }
 
 // failReason is FAIL_REASON: why a login failed.
 var failReason = map[string]string{
 	"unknown_user": "Username tidak terdaftar", "wrong_password": "Password salah", "inactive": "Akun nonaktif",
-	"rate_limited": "Diblokir sementara (terlalu banyak percobaan)",
+	"quick_login_off": "Masuk cepat dimatikan",
+	"rate_limited":    "Diblokir sementara (terlalu banyak percobaan)",
 }
 
 // roleNames is ROLE_NAMES plus the operator role of the tablet rows.
@@ -203,12 +213,48 @@ func detailOf(ctx context.Context, it Item) string {
 		}
 		return out
 	case kindChange:
-		switch {
-		case it.EntityID != nil:
-			return *it.EntityID
-		case it.Entity != nil:
-			return *it.Entity
-		}
+		return changeDetail(ctx, it)
 	}
 	return ""
+}
+
+// changeDetail is the kind `change` of activityDetail.
+func changeDetail(ctx context.Context, it Item) string {
+	is := func(p *string, want string) bool { return p != nil && *p == want }
+	if is(it.Entity, "role") { // the id of a role made by an admin is random, its name is in the data
+		if name := roleDetail(it.Data); name != "" {
+			return name
+		}
+	}
+	switch {
+	case is(it.EntityID, "fleet_limit"):
+		return i18n.Tr(ctx, "{0} jadi {1}", it.Data.str("from"), it.Data.str("to"))
+	case is(it.Entity, "app_setting"):
+		if to, _ := it.Data.field("to"); to.v == true {
+			return i18n.Tr(ctx, "Dinyalakan")
+		}
+		return i18n.Tr(ctx, "Dimatikan")
+	case it.EntityID != nil:
+		return *it.EntityID
+	case it.Entity != nil:
+		return *it.Entity
+	}
+	return ""
+}
+
+// roleDetail is the name of the role of a role row, or the names of the roles whose access changed.
+func roleDetail(d jsValue) string {
+	if name, ok := d.text("name"); ok {
+		return name
+	}
+	changes, _ := d.field("changes")
+	list, _ := changes.v.([]jsValue)
+	names := make([]string, len(list))
+	for i, c := range list {
+		var ok bool
+		if names[i], ok = c.text("roleName"); !ok {
+			names[i], _ = c.text("roleId")
+		}
+	}
+	return strings.Join(names, ", ")
 }

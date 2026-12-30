@@ -51,9 +51,12 @@ type Config struct {
 	// RedisDB is the Redis number of that site (FMS_REDIS_DB). The worker checks it against core.site before its first
 	// Redis call.
 	RedisDB int `env:"FMS_REDIS_DB" envDefault:"0"`
-	// Brand is the folder of internal/brand/data with the product name and logos (FMS_BRAND; empty or unknown: the brand
-	// of the site profile, else btp).
+	// Brand is the folder of internal/brand/data with the product name and logos, for every site (FMS_BRAND; empty or
+	// unknown: btp).
 	Brand string `env:"FMS_BRAND"`
+	// LegacyTabletSite is the site of the tablet and map addresses without a site (LEGACY_TABLET_SITE): Android apps whose
+	// server address does not name one. Empty: those addresses are 404.
+	LegacyTabletSite string `env:"LEGACY_TABLET_SITE"`
 }
 
 const (
@@ -94,7 +97,7 @@ func Load() (Config, error) {
 	if cfg.DemoPanelEnabled, err = boolEnv("DEMO_PANEL_ENABLED", true); err != nil {
 		return Config{}, err
 	}
-	cfg.Site = strings.TrimSpace(cfg.Site)
+	cfg.Site, cfg.LegacyTabletSite = strings.TrimSpace(cfg.Site), strings.TrimSpace(cfg.LegacyTabletSite)
 	return cfg, nil
 }
 

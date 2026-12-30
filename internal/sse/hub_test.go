@@ -32,7 +32,7 @@ func (c *collector) events() []Event {
 
 func newTestHub(t *testing.T, rdb *redis.Client) *Hub {
 	t.Helper()
-	h := NewHub(rdb, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	h := NewHub(rdb, "", slog.New(slog.NewTextHandler(io.Discard, nil)))
 	t.Cleanup(h.Close)
 	return h
 }
@@ -115,7 +115,7 @@ func TestHubPanickingListenerSkipped(t *testing.T) {
 
 func TestHubCloseEndsSubscriptionAndIsIdempotent(t *testing.T) {
 	rdb := testenv.Redis(t)
-	h := NewHub(rdb, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	h := NewHub(rdb, "", slog.New(slog.NewTextHandler(io.Discard, nil)))
 	var c collector
 	h.Subscribe(c.add)
 	subscribed(t, rdb)

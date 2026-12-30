@@ -28,6 +28,16 @@ type seedUser struct {
 	PasswordEnv string  `json:"password_env"` // empty: a demo account with the demo password
 }
 
+// DemoPassword is demoPassword: the password of the demo accounts, the same on every site. The login page shows it while the
+// quick login is on.
+func DemoPassword() (string, error) {
+	var f usersFile
+	if err := json.Unmarshal(usersJSON, &f); err != nil {
+		return "", fmt.Errorf("users.json: %w", err)
+	}
+	return f.PasswordDemo, nil
+}
+
 // Skipped is an account the seed did not create, with the reason.
 type Skipped struct{ Username, Reason string }
 

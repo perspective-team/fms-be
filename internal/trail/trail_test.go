@@ -15,9 +15,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -68,14 +67,14 @@ func newEnv(t *testing.T) *env {
 	} {
 		e.exec(t, q)
 	}
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(pool, rdb)))
 	RegisterRoutes(api, NewHandler(NewService(pool), rdb), store)
 	e.h = httpx.Wrap(mux)
 	for _, id := range []string{"dispatcher", "nokeys"} {
-		tok, err := store.IssueControl(t.Context(), id)
+		tok, err := authtest.IssueControl(t.Context(), store, id)
 		if err != nil {
 			t.Fatal(err)
 		}

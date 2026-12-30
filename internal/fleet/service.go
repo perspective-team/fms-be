@@ -222,7 +222,7 @@ func validate(ctx context.Context, draft mining.FleetDraft, d *editorData, editi
 
 func noRoute(ctx context.Context) error {
 	return apperr.New(apperr.CodeNoRoute, i18n.Tr(ctx,
-		"Titik buang tidak tersambung ke titik muat lewat jalan. Pilih titik buang lain atau perluas areanya."), nil)
+		"Dumping point tidak tersambung ke front loading lewat jalan. Pilih dumping point lain atau perluas areanya."), nil)
 }
 
 // routeGeo is RouteGeo: a route with its line.

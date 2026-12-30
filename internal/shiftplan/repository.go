@@ -108,3 +108,10 @@ func audit(ctx context.Context, db dbgen.DBTX, actor, action string, entityID in
 	}
 	return nil
 }
+
+// hasHaulGroups is hasHaulGroups (M:reports/reports.service.ts): a unit or a fleet belongs to a haul group.
+func hasHaulGroups(ctx context.Context, db dbgen.DBTX) (bool, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	return dbgen.New(db).ShiftHasHaulGroups(ctx)
+}

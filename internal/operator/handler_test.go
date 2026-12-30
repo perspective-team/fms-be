@@ -11,9 +11,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/sitestate"
@@ -50,10 +49,10 @@ func newSrv(t *testing.T) *srv {
 			t.Fatal(err)
 		}
 	}
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	tokens := map[string]string{}
 	for _, u := range []string{"admin", "safety", "maintenance", "nobody"} {
-		tok, err := store.IssueControl(t.Context(), u)
+		tok, err := authtest.IssueControl(t.Context(), store, u)
 		if err != nil {
 			t.Fatal(err)
 		}

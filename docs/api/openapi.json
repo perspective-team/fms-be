@@ -514,7 +514,7 @@
             ]
           },
           "id": {
-            "description": "a<audit id>, s<session id>i (tablet in) or s<session id>o (tablet out).",
+            "description": "a<audit id>, c<id in the audit of all sites>, s<session id>i (tablet in) or s<session id>o (tablet out).",
             "type": "string"
           },
           "ip": {
@@ -8288,10 +8288,12 @@
         "additionalProperties": true,
         "properties": {
           "enabled": {
-            "description": "Required.",
             "type": "boolean"
           }
         },
+        "required": [
+          "enabled"
+        ],
         "type": "object"
       },
       "QuickLoginDTO": {
@@ -10976,7 +10978,7 @@
         "additionalProperties": true,
         "properties": {
           "roles": {
-            "description": "Required. 1 to 6 roles; only the roles sent are changed.",
+            "description": "Required. 1 to 100 roles; only the roles sent are changed.",
             "items": {
               "$ref": "#/components/schemas/SaveRoleBody"
             },
@@ -10986,7 +10988,7 @@
             ]
           },
           "version": {
-            "description": "Required. The version the user saw: a whole number from 0, the id of the last access_update audit row. A different one now means someone else saved: 409.",
+            "description": "Required. The version the user saw: a whole number from 0, the id of the last access or role audit row. A different one now means someone else saved: 409.",
             "format": "double",
             "type": "number"
           }
@@ -11001,7 +11003,7 @@
             "type": "string"
           },
           "id": {
-            "description": "Required. One of dispatcher, safety, manager, maintenance, admin, developer.",
+            "description": "Required. Id of a role.",
             "type": "string"
           },
           "keys": {
@@ -13957,7 +13959,7 @@
             "description": "The control room account of the request, null without a valid session."
           },
           "brand": {
-            "description": "Active brand id (FMS_BRAND, else the brand of the site profile, else btp), the same as GET /api/brand/brand.json.",
+            "description": "Active brand id (FMS_BRAND, else btp), the same as GET /api/brand/brand.json.",
             "type": "string"
           },
           "hasHaulGroups": {
@@ -22028,7 +22030,7 @@
             "description": "Error"
           }
         },
-        "summary": "One WebP tile of a base map (control room or tablet cookie; empty 401, 404, 204)",
+        "summary": "One WebP tile of a base map (control room login of the site, or its tablet cookie; else 404; empty 404 and 204 without a tile)",
         "tags": [
           "site-map"
         ]

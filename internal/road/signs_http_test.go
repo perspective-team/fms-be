@@ -15,9 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/i18n"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
@@ -39,17 +38,17 @@ type signWeb struct {
 func newSignWeb(t *testing.T) *signWeb {
 	t.Helper()
 	e := newSignEnv(t)
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+	store := authtest.Store(t, e.pool, e.rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(e.pool, e.rdb)))
 	RegisterSignRoutes(api, NewSignHandler(e.svc), store)
 	w := &signWeb{h: httpx.Wrap(mux), env: e}
 	var err error
-	if w.dispatcher, err = store.IssueControl(t.Context(), "dispatcher"); err != nil {
+	if w.dispatcher, err = authtest.IssueControl(t.Context(), store, "dispatcher"); err != nil {
 		t.Fatal(err)
 	}
-	if w.safety, err = store.IssueControl(t.Context(), "safety"); err != nil {
+	if w.safety, err = authtest.IssueControl(t.Context(), store, "safety"); err != nil {
 		t.Fatal(err)
 	}
 	return w
@@ -191,7 +190,7 @@ func testSignsHTTPFlow(t *testing.T, w *signWeb) {
 		{pathSigns + "/RS-1", `{`, "", 400, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: ID rambu tidak valid."}}`},
 		{pathSigns + "/RS-0001", `{`, "", 400, signNotJSON},
 		{pathSigns + "/RS-0001", `{"speedLimitKmh":4}`, "", 400, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (speedLimitKmh): Terlalu kecil: diharapkan number menjadi >=5."}}`},
-		{pathSigns + "/RS-0001", `{"speedLimitKmh":null}`, "", 400, `{"error":{"code":"SIGN_LIMIT_REQUIRED","message":"Rambu batas speed butuh angka batas (5 sampai 80 km/jam)."}}`},
+		{pathSigns + "/RS-0001", `{"speedLimitKmh":null}`, "", 400, `{"error":{"code":"SIGN_LIMIT_REQUIRED","message":"Rambu batas kecepatan butuh angka batas (5 sampai 80 km/jam)."}}`},
 		{pathSigns + "/RS-0001", `{"speedLimitKmh":null}`, "en", 400, `{"error":{"code":"SIGN_LIMIT_REQUIRED","message":"A speed limit sign needs a limit (5 to 80 km/h)."}}`},
 		{pathSigns + "/RS-0009", `{"isActive":false}`, "", 404, `{"error":{"code":"NOT_FOUND","message":"Rambu tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`},
 		{pathSigns + "/RS-0009", `{"isActive":false}`, "en", 404, `{"error":{"code":"NOT_FOUND","message":"Road sign not found. Reload the page, then try again."}}`},
@@ -210,14 +209,14 @@ func testSignsHTTPFlow(t *testing.T, w *signWeb) {
 		{`{`, signNotJSON},
 		{`{"lon":116.85,"lat":-0.62}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (signType): Pilihan tidak valid: diharapkan salah satu dari \"speed_limit\"|\"uphill\"|\"downhill\"|\"sharp_curve\"|\"intersection\"|\"stop\"|\"equipment_area\"|\"dust\"|\"no_overtaking\"|\"text\"."}}`},
 		{`{"lon":117,"lat":-0.62,"signType":"stop"}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (lon): Titik di luar area site."}}`},
-		{`{"lon":116.85,"lat":-0.62,"signType":"speed_limit"}`, `{"error":{"code":"SIGN_LIMIT_REQUIRED","message":"Rambu batas speed butuh angka batas (5 sampai 80 km/jam)."}}`},
+		{`{"lon":116.85,"lat":-0.62,"signType":"speed_limit"}`, `{"error":{"code":"SIGN_LIMIT_REQUIRED","message":"Rambu batas kecepatan butuh angka batas (5 sampai 80 km/jam)."}}`},
 		{`{"lon":116.85,"lat":-0.62,"signType":"text"}`, `{"error":{"code":"SIGN_TEXT_REQUIRED","message":"Rambu teks bebas butuh isi teks."}}`},
 	} {
 		w.expect(t, signReq{method: http.MethodPost, path: pathSigns, token: w.dispatcher, body: c.body}, http.StatusBadRequest, c.want)
 	}
 	// 116.85, -0.62 is in the box but 200 m or more from the roads of E03; a far point has no road
 	w.expect(t, signReq{method: http.MethodPost, path: pathSigns, token: w.dispatcher, body: `{"lon":116.8874,"lat":-0.5901,"signType":"stop"}`},
-		http.StatusBadRequest, `{"error":{"code":"SIGN_NO_ROAD","message":"Rambu lebih dari 30 m dari road. Klik lebih dekat ke road."}}`)
+		http.StatusBadRequest, `{"error":{"code":"SIGN_NO_ROAD","message":"Rambu lebih dari 30 m dari jalan. Klik lebih dekat ke jalan."}}`)
 }
 
 func fmtFloat(f float64) string { return strconv.FormatFloat(f, 'f', -1, 64) }
@@ -342,7 +341,7 @@ func testDxfImportHTTP(t *testing.T, w *signWeb) {
 		{`{"items":[]}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (items): Terlalu kecil: diharapkan array memiliki >=1 item."}}`},
 		{`{"items":[{"kind":"x"}]}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (items.0.kind): Pilihan tidak valid: diharapkan salah satu dari \"sign\"|\"sta\"."}}`},
 		{`{"items":[{"kind":"sta","lon":116.85,"lat":-0.62}]}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (items.0.block): Input tidak valid: diharapkan string, diterima undefined."}}`},
-		{`{"items":[{"kind":"sta","block":null,"lon":116.85,"lat":-0.62}]}`, `{"error":{"code":"DXF_ROW_INVALID","message":"Baris 1 tidak valid: lebih dari 30 m dari road. Pratinjau ulang lalu simpan."}}`},
+		{`{"items":[{"kind":"sta","block":null,"lon":116.85,"lat":-0.62}]}`, `{"error":{"code":"DXF_ROW_INVALID","message":"Baris 1 tidak valid: lebih dari 30 m dari jalan. Pratinjau ulang lalu simpan."}}`},
 	} {
 		w.expect(t, signReq{method: http.MethodPost, path: pathImport, token: w.dispatcher, body: c.body}, http.StatusBadRequest, c.want)
 	}

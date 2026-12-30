@@ -520,7 +520,7 @@ func (b reportBuilder) overspeed() ([]ReportSheetDTO, error) {
 			Name: b.tr("Kejadian overspeed"),
 			Columns: []ReportColumnDTO{
 				numCol(b.tr(hTime), kTs, xlsx.FmtDT, w18), textCol(hUnit, kUnitID, w9), textCol(hOperator, "operatorName", w22),
-				textCol(b.tr("Lokasi"), "locationLabel", w34), numCol(b.tr("Speed tertinggi"), "maxSpeedKmh", xlsx.FmtInt, w15),
+				textCol(b.tr("Lokasi"), "locationLabel", w34), numCol(b.tr("Kecepatan tertinggi"), "maxSpeedKmh", xlsx.FmtInt, w15),
 				numCol(b.tr("Batas"), "speedLimitKmh", xlsx.FmtInt, 0), numCol(b.tr("Durasi (dtk)"), "durationS", xlsx.FmtInt, w12),
 				textCol(b.tr("Tingkat"), "sev", w10), textCol("Status", "status", w12),
 			},

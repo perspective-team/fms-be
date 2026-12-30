@@ -47,13 +47,13 @@ var catalog = []CatalogItem{
 	{access.KeyActivity, groupSystem, "Log aktivitas", "Siapa masuk, kapan, dari mana, dan perubahan data"},
 }
 
-// roles is ROLES (S:domain-enums.ts): the order of the changes of a save.
-var roles = []string{"dispatcher", "safety", "manager", "maintenance", "admin", "developer"}
+// customBaseRoles is CUSTOM_BASE_ROLES: what a custom role may be based on.
+var customBaseRoles = []string{"manager", "dispatcher", "safety", "maintenance"}
 
-// roleNames is ROLE_NAMES (S:access.ts), the label of a role in messages (translated at use).
+// roleNames is ROLE_NAMES (S:access.ts), the label of a built-in role in messages (translated at use).
 var roleNames = map[string]string{
 	"dispatcher": "Dispatcher", "safety": "Safety", "manager": "Manajemen", "maintenance": "Maintenance",
-	"admin": "Admin", "developer": "Developer",
+	access.RoleAdmin: "Admin", access.RoleCentralAdmin: "Admin pusat", access.RoleDeveloper: "Developer", access.RoleOwner: "Owner",
 }
 
 // keyLabels maps a key to the Indonesian label of the catalog.

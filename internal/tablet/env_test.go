@@ -14,10 +14,10 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 	"github.com/perspective-team/fms-be/internal/operator"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/road"
@@ -99,7 +99,7 @@ func newEnv(t *testing.T, simTime string) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	return &env{
 		pool: pool, rdb: rdb, rec: redisrec.Attach(rdb), store: store, cal: cal,
 		svc: NewService(pool, rdb, store, breakdown.NewService(pool, rdb), operator.NewService(pool), road.NewGraphCache(pool)),

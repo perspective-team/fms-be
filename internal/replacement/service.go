@@ -462,7 +462,7 @@ func (s *Service) Replace(ctx context.Context, in ReplaceInput, actor string) (R
 	switch {
 	case d.Kind == KindNotNeeded && *d.Reason == ReasonUnsupported:
 		return ReplaceResultDTO{}, apperr.BadRequest(i18n.Tr(ctx,
-			"Cari pengganti cuma untuk hauler (dump truck, ADT) dan alat muat (excavator, wheel loader)."))
+			"Cari pengganti hanya untuk hauler (dump truck, ADT) dan alat muat (excavator, wheel loader)."))
 	case d.Kind == KindNotNeeded && *d.Reason == ReasonNotInBd:
 		return ReplaceResultDTO{}, notBreakdown(ctx, in.BrokenUnitID)
 	case d.Kind != KindTruck:

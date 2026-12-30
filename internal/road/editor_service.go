@@ -319,7 +319,7 @@ func (s *EditorService) draft(ctx context.Context, tx pgx.Tx, in CreateRoadInput
 	}
 	if taken {
 		return nil, start, end, apperr.New(apperr.CodeRoadCodeExists,
-			i18n.Tr(ctx, "Kode road {0} sudah dipakai. Pakai kode lain.", in.RoadCode), nil)
+			i18n.Tr(ctx, "Kode jalan {0} sudah dipakai. Pakai kode lain.", in.RoadCode), nil)
 	}
 	g, err := buildGraph(ctx, tx)
 	if err != nil {
@@ -330,7 +330,7 @@ func (s *EditorService) draft(ctx context.Context, tx pgx.Tx, in CreateRoadInput
 	end = geo.SnapEndpoint(g, coords[len(coords)-1], snapMaxM)
 	if sameAnchor(start, end) {
 		return nil, start, end, apperr.New(apperr.CodeRoadSameAnchor,
-			i18n.Tr(ctx, "Kedua ujung road menempel ke simpul atau ruas yang sama. Pindahkan salah satu ujung."), nil)
+			i18n.Tr(ctx, "Kedua ujung jalan menempel ke simpul atau ruas yang sama. Pindahkan salah satu ujung."), nil)
 	}
 	coords[0], coords[len(coords)-1] = start.LonLat, end.LonLat
 	length, err := lengthOf(ctx, tx, coords)
@@ -339,7 +339,7 @@ func (s *EditorService) draft(ctx context.Context, tx pgx.Tx, in CreateRoadInput
 	}
 	if length < minLengthM {
 		return nil, start, end, apperr.New(apperr.CodeRoadTooShort,
-			i18n.Tr(ctx, "Road terlalu pendek (minimal 20 m). Tambah titik lebih jauh."), nil)
+			i18n.Tr(ctx, "Jalan terlalu pendek (minimal 20 m). Tambah titik lebih jauh."), nil)
 	}
 	return coords, start, end, nil
 }
@@ -511,7 +511,7 @@ func (s *EditorService) checkClose(ctx context.Context, tx pgx.Tx, id string, pa
 	cut := geo.CutOffBy(g, id, change, key)
 	if len(cut) > 0 {
 		return apperr.New(apperr.CodeRoadCutsOff,
-			i18n.Tr(ctx, "Ruas {0} satu-satunya road ke {1}. Buat road pengganti dulu.", id, strings.Join(cut[:min(len(cut), maxCutOffShown)], ", ")), nil)
+			i18n.Tr(ctx, "Ruas {0} satu-satunya jalan ke {1}. Buat jalan pengganti dulu.", id, strings.Join(cut[:min(len(cut), maxCutOffShown)], ", ")), nil)
 	}
 	return nil
 }
@@ -529,7 +529,7 @@ func (s *EditorService) Remove(ctx context.Context, id, actor string) (string, e
 		}
 		if cur.Source != sourceEditor {
 			return apperr.New(apperr.CodeRoadSite,
-				i18n.Tr(ctx, "Road bawaan site tidak bisa dihapus. Nonaktifkan saja kalau tidak dipakai."), nil)
+				i18n.Tr(ctx, "Jalan bawaan site tidak bisa dihapus. Nonaktifkan saja kalau tidak dipakai."), nil)
 		}
 		used, err := usedByRoute(ctx, tx, id)
 		if err != nil {

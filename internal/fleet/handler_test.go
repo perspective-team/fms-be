@@ -12,8 +12,8 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/jsjson"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
@@ -36,17 +36,17 @@ func newWeb(t *testing.T) *web {
 	t.Helper()
 	e := newEnv(t)
 	e.exec(t, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('uji_safety', 'Dewi', 'safety', 'x')`)
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+	store := authtest.Store(t, e.pool, e.rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(e.pool, e.rdb)))
 	RegisterRoutes(api, NewHandler(e.svc), auth.RequireAccess(store), auth.RequireAccess(store, access.KeyDispatch))
 	w := &web{h: httpx.Wrap(mux), env: e}
 	var err error
-	if w.disp, err = store.IssueControl(t.Context(), dispatcher); err != nil {
+	if w.disp, err = authtest.IssueControl(t.Context(), store, dispatcher); err != nil {
 		t.Fatal(err)
 	}
-	if w.safety, err = store.IssueControl(t.Context(), "uji_safety"); err != nil {
+	if w.safety, err = authtest.IssueControl(t.Context(), store, "uji_safety"); err != nil {
 		t.Fatal(err)
 	}
 	return w

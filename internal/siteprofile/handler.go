@@ -23,7 +23,7 @@ type Handler struct{ svc *Service }
 // NewHandler returns a Handler on the service.
 func NewHandler(svc *Service) *Handler { return &Handler{svc: svc} }
 
-// Layout is GET /api/map/layout, open without a session like the old /map/* files (map of control room and tablet). The
+// Layout is GET /api/map/layout, behind the map session check (map of control room and tablet). The
 // answer is the raw `NextResponse.json(layout(), { cache-control })` of layoutController: GeoJSON with no `{ data }`,
 // because it is the URL of a MapLibre source.
 func (h *Handler) Layout(ctx context.Context, _ *struct{}) (*huma.StreamResponse, error) {
@@ -48,7 +48,7 @@ type SiteFileInput struct {
 	File string `path:"file" doc:"site-meta.json, road-nodes.geojson, road-network.geojson, km-markers.geojson, cameras.geojson, contours.geojson, or basemap-dark, basemap-dark@2x, basemap-light and basemap-light@2x with .webp."`
 }
 
-// SiteFile is GET /api/map/site/{file}, open without a session like the layout: a map file of the active profile, raw.
+// SiteFile is GET /api/map/site/{file}, like the layout: a map file of the active profile, raw.
 func (h *Handler) SiteFile(ctx context.Context, in *SiteFileInput) (*huma.StreamResponse, error) {
 	b, contentType, ok, err := h.svc.SiteFile(ctx, in.File)
 	if err != nil {

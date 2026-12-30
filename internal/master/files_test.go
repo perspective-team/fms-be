@@ -69,7 +69,7 @@ func TestBuiltInSetsMbma(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !m.Operator.Has("OPR-M0001") || m.Operator.Has("OPR-1001") || len(m.Unit) != 191 || m.Unit.Has("DT-101") {
+	if !m.Operator.Has("OPR-M0001") || m.Operator.Has("OPR-1001") || len(m.Unit) != 193 || m.Unit.Has("DT-101") {
 		t.Errorf("%d operators, %d units", len(m.Operator), len(m.Unit))
 	}
 	if !m.Delay.Has("S01") || !m.Quick.Has("Q01") {

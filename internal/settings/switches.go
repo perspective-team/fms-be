@@ -43,11 +43,8 @@ type QuickLoginOutput struct {
 
 // QuickLoginBody is quickLoginSchema.
 type QuickLoginBody struct {
-	Enabled *bool `json:"enabled,omitempty" doc:"Required."`
+	Enabled bool `json:"enabled"`
 }
 
 // QuickLoginInput is PUT /api/settings/quick-login.
-type QuickLoginInput struct {
-	RawBody []byte
-	Body    QuickLoginBody
-}
+type QuickLoginInput struct{ Body QuickLoginBody }

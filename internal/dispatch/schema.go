@@ -38,7 +38,7 @@ const (
 	msgPickRoute   = "Pilih rute"
 	msgPickPoint   = "Pilih titik tujuan"
 	msgPickLoading = "Pilih front loading tujuan" // not in the old dictionary: English says "Invalid input" (refineIssue)
-	msgPickDumping = "Pilih area dumping tujuan"  // idem
+	msgPickDumping = "Pilih dumping point tujuan" // idem
 )
 
 // Limits of dispatch.schema.ts.

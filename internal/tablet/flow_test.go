@@ -243,7 +243,7 @@ func TestStartWorkNoAssignment(t *testing.T) {
 	s := e.open(t, dt102, false, "{}")
 	e.setLive(t, dt102, "standby", "S06", 0)
 	_, err := e.svc.StartWork(t.Context(), s)
-	wantErr(t, err, 409, apperr.CodeNoAssignment, "Belum ada penugasan. Tunggu arahan dispatcher.")
+	wantErr(t, err, 409, apperr.CodeNoAssignment, "Belum ada penugasan. Tunggu dispatcher.")
 	e.noPublish(t)
 }
 

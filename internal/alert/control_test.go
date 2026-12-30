@@ -17,8 +17,8 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/i18n"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -117,7 +117,7 @@ func newEnv(t *testing.T) *env {
 	}
 	flow := &fakeFlow{state: map[int64]*BreakdownState{}}
 	svc := NewService(pool, rdb, flow)
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	e := &env{pool: pool, rdb: rdb, svc: svc, flow: flow, store: store, feed: ps.Channel()}
 	e.h = e.serve(store)
 	return e
@@ -146,7 +146,7 @@ func (e *env) call(t *testing.T, r req) *httptest.ResponseRecorder {
 	}
 	var cookies []string
 	if r.user != "" {
-		tok, err := e.store.IssueControl(t.Context(), r.user)
+		tok, err := authtest.IssueControl(t.Context(), e.store, r.user)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -420,7 +420,7 @@ func TestAlertListValidation(t *testing.T) {
 		periodEN = `Invalid option: expected one of "shift"|"today"|"7d"|"30d"|"mtd"|"custom"`
 		customID = "Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal"
 		customEN = "Custom period is at most 92 days, and the end date cannot be before the start date"
-		rangeID  = "Waktu akhir harus sesudah waktu awal, maksimal 92 hari"
+		rangeID  = "Waktu akhir harus setelah waktu awal, maksimal 92 hari"
 		rangeEN  = "End time must be after start time, at most 92 days"
 	)
 	for _, c := range []struct{ query, where, id, en string }{
@@ -856,7 +856,7 @@ func TestAccessAlerts(t *testing.T) {
 	if _, err := e.pool.Exec(t.Context(), `DELETE FROM test_role_access WHERE role_id = 'safety' AND access_key <> 'live'`); err != nil {
 		t.Fatal(err)
 	}
-	live := serveAgain(e)
+	live := serveAgain(t, e)
 	for _, r := range routes[:2] {
 		r.user = safetyUser
 		if r.path == "/api/alerts/abc" {
@@ -879,7 +879,7 @@ func TestAccessAlerts(t *testing.T) {
 	if _, err := e.pool.Exec(t.Context(), `DELETE FROM test_role_access WHERE role_id = 'safety'`); err != nil {
 		t.Fatal(err)
 	}
-	none := serveAgain(e)
+	none := serveAgain(t, e)
 	for _, r := range routes {
 		r.user = safetyUser
 		wantError(t, none.call(t, r), http.StatusForbidden, "FORBIDDEN", forbidden)
@@ -887,8 +887,9 @@ func TestAccessAlerts(t *testing.T) {
 }
 
 // serveAgain is the same routes on a new session store: the old one cached the role map.
-func serveAgain(e *env) *env {
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+func serveAgain(t *testing.T, e *env) *env {
+	t.Helper()
+	store := authtest.Store(t, e.pool, e.rdb)
 	again := *e
 	again.store, again.h = store, e.serve(store)
 	return &again

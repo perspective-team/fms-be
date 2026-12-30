@@ -12,6 +12,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/jsstr"
 )
 
 // The body is saveAccessSchema (M:access/access.schema.ts). Huma checks the JSON types; Resolve walks the raw body and
@@ -24,24 +25,25 @@ const (
 	// maxSafeInt is Number.MAX_SAFE_INTEGER, the bound of zod's .int().
 	maxSafeInt = 1<<53 - 1
 	// maxKeys is ACCESS_KEYS.length, the most keys one role can have.
-	maxKeys = 24
-	// maxRoles is ROLES.length.
-	maxRoles = 6
+	maxKeys  = 24
+	maxRoles = 100
+	maxID    = 64
+	maxName  = 40
 	// listJoin is how Huma lists enum values, which httpx turns into the zod text.
 	listJoin = ", "
 )
 
 // SaveRoleBody is one entry of `roles`.
 type SaveRoleBody struct {
-	ID      *string  `json:"id,omitempty" doc:"Required. One of dispatcher, safety, manager, maintenance, admin, developer."`
+	ID      *string  `json:"id,omitempty" doc:"Required. Id of a role."`
 	Keys    []string `json:"keys,omitempty" doc:"Required. Menu keys of the catalog, at most 24."`
 	HomeKey *string  `json:"homeKey,omitempty" doc:"Required. A key of the catalog, one of the checked keys."`
 }
 
 // SaveBody is saveAccessSchema.
 type SaveBody struct {
-	Version *float64       `json:"version,omitempty" doc:"Required. The version the user saw: a whole number from 0, the id of the last access_update audit row. A different one now means someone else saved: 409."`
-	Roles   []SaveRoleBody `json:"roles,omitempty" doc:"Required. 1 to 6 roles; only the roles sent are changed."`
+	Version *float64       `json:"version,omitempty" doc:"Required. The version the user saw: a whole number from 0, the id of the last access or role audit row. A different one now means someone else saved: 409."`
+	Roles   []SaveRoleBody `json:"roles,omitempty" doc:"Required. 1 to 100 roles; only the roles sent are changed."`
 }
 
 // SaveInput is PUT /api/access; the raw body tells a missing key from null.
@@ -143,12 +145,22 @@ func checkVersion(n float64) []error {
 // resolveRole checks one entry of roles (id, keys, homeKey) and returns it.
 func resolveRole(ctx huma.Context, loc string, elem map[string]any) (RoleInput, []error) {
 	var out RoleInput
-	id, _ := elem["id"].(string)
-	if !slices.Contains(roles, id) {
-		return out, enumIssue(loc+".id", roles)
+	if absent, null := isNullOrMissing(elem, "id"); absent {
+		return out, missing(ctx, loc+".id", "string", null)
 	}
-	out.ID = id
+	out.ID, _ = elem["id"].(string)
+	switch n := jsstr.CodePoints(out.ID); {
+	case n < 1:
+		return out, detail(loc+".id", "expected length >= 1", nil)
+	case n > maxID:
+		return out, detail(loc+".id", "expected length <= "+strconv.Itoa(maxID), nil)
+	}
 
+	return resolveAccess(ctx, loc, elem, out)
+}
+
+// resolveAccess checks keys and homeKey into out.
+func resolveAccess(ctx huma.Context, loc string, elem map[string]any, out RoleInput) (RoleInput, []error) {
 	if absent, null := isNullOrMissing(elem, "keys"); absent {
 		return out, missing(ctx, loc+".keys", "array", null)
 	}
@@ -188,6 +200,43 @@ type AccessRoleCreateBody struct {
 type RoleCreateInput struct {
 	RawBody []byte
 	Body    AccessRoleCreateBody
+
+	fields RoleFields
+}
+
+// Resolve is createRoleSchema.
+func (in *RoleCreateInput) Resolve(ctx huma.Context) []error {
+	var top map[string]any
+	if json.Unmarshal(in.RawBody, &top) != nil || top == nil {
+		return nil
+	}
+	var errs []error
+	if in.fields.Name, in.fields.BaseRole, errs = resolveRoleFields(ctx, top); errs != nil {
+		return errs
+	}
+	a, errs := resolveAccess(ctx, "body", top, RoleInput{})
+	in.fields.Keys, in.fields.HomeKey = a.Keys, a.HomeKey
+	return errs
+}
+
+// resolveRoleFields is roleFieldsSchema.
+func resolveRoleFields(ctx huma.Context, top map[string]any) (name, baseRole string, errs []error) {
+	if absent, null := isNullOrMissing(top, "name"); absent {
+		return "", "", missing(ctx, "body.name", "string", null)
+	}
+	raw, _ := top["name"].(string)
+	name = strings.Join(strings.FieldsFunc(raw, jsstr.IsSpace), " ")
+	if name == "" {
+		return "", "", detail("body.name", i18n.Tr(ctx.Context(), "Isi nama role"), nil)
+	}
+	if jsstr.CodePoints(name) > maxName {
+		return "", "", detail("body.name", "expected length <= "+strconv.Itoa(maxName), nil)
+	}
+	baseRole, _ = top["baseRole"].(string)
+	if !slices.Contains(customBaseRoles, baseRole) {
+		return "", "", enumIssue("body.baseRole", customBaseRoles)
+	}
+	return name, baseRole, nil
 }
 
 // AccessRoleUpdateBody is updateRoleSchema.
@@ -202,6 +251,27 @@ type RoleUpdateInput struct {
 	ID      string `path:"id" doc:"Id of a custom role."`
 	RawBody []byte
 	Body    AccessRoleUpdateBody
+
+	name, baseRole string
+	version        int64
+}
+
+// Resolve is updateRoleSchema.
+func (in *RoleUpdateInput) Resolve(ctx huma.Context) []error {
+	var top map[string]any
+	if json.Unmarshal(in.RawBody, &top) != nil || top == nil {
+		return nil
+	}
+	var errs []error
+	if in.name, in.baseRole, errs = resolveRoleFields(ctx, top); errs != nil {
+		return errs
+	}
+	if absent, null := isNullOrMissing(top, "version"); absent {
+		return missing(ctx, "body.version", "number", null)
+	}
+	version, _ := top["version"].(float64)
+	in.version = int64(version)
+	return checkVersion(version)
 }
 
 // RoleDeleteInput is DELETE /api/access/roles/{id}.

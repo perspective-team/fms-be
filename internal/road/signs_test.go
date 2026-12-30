@@ -274,7 +274,7 @@ func testCreateSignRules(t *testing.T, e *signEnv) {
 	flon, flat := e.along(t, segE03, 0.5, 60)
 	_, err = e.svc.Create(t.Context(), signCreate{Lon: flon, Lat: flat, SignType: "stop", Direction: "both"}, signActor)
 	ae := signErr(t, err, apperr.CodeSignNoRoad)
-	if ae.Message != "Rambu lebih dari 30 m dari road. Klik lebih dekat ke road." {
+	if ae.Message != "Rambu lebih dari 30 m dari jalan. Klik lebih dekat ke jalan." {
 		t.Errorf("message %q", ae.Message)
 	}
 	// 30 m is the limit: a point 29 m away sticks, 31 m does not
@@ -685,7 +685,7 @@ func testImportDxfRowInvalid(t *testing.T, e *signEnv) {
 	bad := importItem{Kind: DxfKindSign, Block: strPtr("RAMBU_STOP"), SignType: &stop, Lon: 116.8564, Lat: -0.6358}
 	_, err := e.svc.ImportDxf(t.Context(), append(slices.Clone(items), bad), signActor)
 	ae := signErr(t, err, apperr.CodeDxfRowInvalid)
-	want := "Baris " + strconv.Itoa(len(items)+1) + " tidak valid: lebih dari 30 m dari road. Pratinjau ulang lalu simpan."
+	want := "Baris " + strconv.Itoa(len(items)+1) + " tidak valid: lebih dari 30 m dari jalan. Pratinjau ulang lalu simpan."
 	if len(items) != 12 || ae.Message != want {
 		t.Errorf("%d rows, message %q, want %q", len(items), ae.Message, want)
 	}
@@ -722,7 +722,7 @@ func testImportDxfRowRules(t *testing.T, e *signEnv) {
 	signWant(t, err, apperr.CodeDxfRowInvalid)
 	_, err = e.svc.ImportDxf(t.Context(), []importItem{limit}, signActor)
 	if ae := signErr(t, err, apperr.CodeDxfRowInvalid); ae.Message !=
-		"Baris 1 tidak valid: Rambu batas speed butuh angka batas (5 sampai 80 km/jam).. Pratinjau ulang lalu simpan." {
+		"Baris 1 tidak valid: Rambu batas kecepatan butuh angka batas (5 sampai 80 km/jam).. Pratinjau ulang lalu simpan." {
 		t.Errorf("message %q", ae.Message)
 	}
 	text := sign()

@@ -10,9 +10,8 @@ import (
 	"time"
 
 	"github.com/perspective-team/fms-be/internal/access"
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/jsjson"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sitestate"
@@ -37,7 +36,7 @@ type httpEnv struct {
 func newHTTP(t *testing.T) *httpEnv {
 	t.Helper()
 	f := newFixture(t)
-	store := auth.NewStore(f.pool, f.rdb, config.Config{})
+	store := authtest.Store(t, f.pool, f.rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(f.pool, f.rdb)))
@@ -55,7 +54,7 @@ func newHTTP(t *testing.T) *httpEnv {
 		f.exec(t, q)
 	}
 	for _, id := range []string{"dispatcher", "safety", "nokeys", "onlyfuel"} {
-		tok, err := store.IssueControl(t.Context(), id)
+		tok, err := authtest.IssueControl(t.Context(), store, id)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -339,7 +338,7 @@ func TestAtRange(t *testing.T) {
 	reversed := "fromAt=2026-11-05T00:00:00Z&toAt=2026-11-04T00:00:00Z"
 	for _, path := range []string{base, "/api/production?", "/api/fuel?", "/api/safety?"} {
 		expect(t, e.get(t, path+reversed, "dispatcher"), http.StatusBadRequest,
-			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."}}`)
+			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (toAt): Waktu akhir harus setelah waktu awal, maksimal 92 hari."}}`)
 	}
 	expect(t, e.do(t, http.MethodGet, base+reversed, "dispatcher", "", "en"), http.StatusBadRequest,
 		`{"error":{"code":"VALIDATION","message":"The submitted data is not valid (toAt): End time must be after start time, at most 92 days."}}`)

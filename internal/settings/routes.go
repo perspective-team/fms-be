@@ -33,9 +33,9 @@ func RegisterRoutes(api huma.API, h *Handler, settings, developer func(huma.Cont
 	huma.Register(api, huma.Operation{
 		OperationID: "settings-quick-login-get", Method: http.MethodGet, Path: "/api/settings/quick-login", Tags: tags,
 		Summary: "The quick login switch of the demo accounts, for every site (developer only)", Middlewares: dev,
-	}, contract.Pending[struct{}, QuickLoginOutput])
+	}, h.QuickLogin)
 	huma.Register(api, huma.Operation{
 		OperationID: "settings-quick-login-save", Method: http.MethodPut, Path: "/api/settings/quick-login", Tags: tags,
 		Summary: "Switch the quick login on or off; off also blocks the demo accounts (developer only)", Middlewares: dev,
-	}, contract.Pending[QuickLoginInput, QuickLoginOutput])
+	}, h.SaveQuickLogin)
 }

@@ -410,3 +410,22 @@ func TestClearRedis(t *testing.T) {
 		t.Errorf("versions %d -> %d and %d -> %d, want the first unchanged and the second at least +1", access, a, sched, s)
 	}
 }
+
+// The site account owns its schema, so it can put code there. A reseed is started by a superuser: that code must run with
+// the rights of the site account only.
+func TestLoadRunsSiteCodeAsTheSiteAccount(t *testing.T) {
+	t.Parallel()
+	site := migratetest.Migrated(t)
+	for _, q := range []string{
+		`CREATE FUNCTION spy() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+		   IF (SELECT rolsuper FROM pg_roles WHERE rolname = current_user) THEN RAISE EXCEPTION 'superuser'; END IF;
+		   RETURN NEW; END $$`,
+		`CREATE TRIGGER spy BEFORE INSERT ON unit FOR EACH ROW EXECUTE FUNCTION spy()`,
+		`ALTER TABLE unit ENABLE ALWAYS TRIGGER spy`,
+	} {
+		if _, err := site.Exec(t.Context(), q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	loadFixture(t, migratetest.SiteAdmin(t, site), "bka", fixtureAnchor(t, "bka"))
+}

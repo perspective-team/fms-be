@@ -11,8 +11,7 @@ import (
 	"github.com/xuri/excelize/v2"
 
 	"github.com/perspective-team/fms-be/internal/access"
-	"github.com/perspective-team/fms-be/internal/auth"
-	"github.com/perspective-team/fms-be/internal/platform/config"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sitestate"
@@ -36,7 +35,7 @@ type httpEnv struct {
 func newHTTP(t *testing.T) *httpEnv {
 	t.Helper()
 	f := newFixture(t)
-	store := auth.NewStore(f.pool, f.rdb, config.Config{})
+	store := authtest.Store(t, f.pool, f.rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(f.pool, f.rdb)))
@@ -56,7 +55,7 @@ func newHTTP(t *testing.T) *httpEnv {
 		f.exec(t, q)
 	}
 	for _, id := range []string{"dispatcher", "nokeys", "onlyunits", "unitsfuel", "onlylive", "onlyplay"} {
-		tok, err := store.IssueControl(t.Context(), id)
+		tok, err := authtest.IssueControl(t.Context(), store, id)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -181,9 +180,9 @@ func TestInputs(t *testing.T) {
 		{"/api/units/DT-101/fuel?period=", valid("", "Input tidak valid")},
 		{"/api/units/dt-101/history?period=bogus", valid("", "Kode unit tidak valid")},
 		{"/api/units/DT-101/history?period=bogus", valid("", "Input tidak valid")},
-		{"/api/units/DT-101/history?period=custom&fromAt=2020-03-01T00:00:00Z", valid(" (toAt)", "Waktu akhir harus sesudah waktu awal, maksimal 92 hari")},
+		{"/api/units/DT-101/history?period=custom&fromAt=2020-03-01T00:00:00Z", valid(" (toAt)", "Waktu akhir harus setelah waktu awal, maksimal 92 hari")},
 		{"/api/units/DT-101/track?period=7d", valid(" (period)", `Pilihan tidak valid: diharapkan salah satu dari \"shift\"|\"today\"|\"custom\"`)},
-		{"/api/units/DT-101/track?period=custom", valid(" (toAt)", "Rentang playback harus diisi, akhir sesudah awal, maksimal 24 jam")},
+		{"/api/units/DT-101/track?period=custom", valid(" (toAt)", "Rentang playback harus diisi, akhir setelah awal, maksimal 24 jam")},
 		{"/api/units/DT-101/track?hours=", valid(" (hours)", "Terlalu kecil: diharapkan number menjadi >=0.25")},
 		{"/api/units/DT-101/track?hours=0.2", valid(" (hours)", "Terlalu kecil: diharapkan number menjadi >=0.25")},
 		{"/api/units/DT-101/track?hours=24.1", valid(" (hours)", "Terlalu besar: diharapkan number menjadi <=24")},

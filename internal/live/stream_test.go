@@ -16,8 +16,8 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -58,8 +58,8 @@ func newFixture(t *testing.T) *fixture {
 	}
 	clear()
 	t.Cleanup(clear)
-	f := &fixture{pool: pool, rdb: rdb, store: auth.NewStore(pool, rdb, config.Config{})}
-	f.hub = sse.NewHub(rdb, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	f := &fixture{pool: pool, rdb: rdb, store: authtest.Store(t, pool, rdb)}
+	f.hub = sse.NewHub(rdb, "", slog.New(slog.NewTextHandler(io.Discard, nil)))
 	t.Cleanup(f.hub.Close)
 	mux := http.NewServeMux()
 	RegisterRoutes(mux, NewHandler(f.store, f.hub, rdb))
@@ -70,7 +70,7 @@ func newFixture(t *testing.T) *fixture {
 
 func (f *fixture) token(t *testing.T, user string) string {
 	t.Helper()
-	tok, err := f.store.IssueControl(t.Context(), user)
+	tok, err := authtest.IssueControl(t.Context(), f.store, user)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -10,8 +10,10 @@ import (
 	"net/http/httptest"
 	"reflect"
 	"regexp"
-	"slices"
+	"strings"
 	"testing"
+
+	"github.com/perspective-team/fms-be/internal/platform/httpx"
 )
 
 const (
@@ -373,58 +375,59 @@ func TestClientScheduleTrimmed(t *testing.T) {
 func TestUIContext(t *testing.T) {
 	e := newEnv(t, nowDS)
 	h := e.server()
-	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK,
-		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","brand":"btp","shiftSchedule":{"versions":[{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}]},"session":null}}`)
-	// the brand is brand.Active: FMS_BRAND when it names a brand, else the site's (bka names none), else btp
-	for id, want := range map[string]string{"enigma": "enigma", "nope": "btp"} {
-		w := do(t, e.serverBrand(id), call{method: http.MethodGet, path: "/api/ui/context"})
-		var got struct {
-			Data struct {
-				Brand string `json:"brand"`
-			} `json:"data"`
-		}
-		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || w.Code != http.StatusOK || got.Data.Brand != want {
-			t.Errorf("FMS_BRAND %s: %d brand %q, want %q (%v)", id, w.Code, got.Data.Brand, want, err)
-		}
-	}
-	// a scheduled change stays behind the session (GET /api/site/shift-schedule): only the version in force now
-	e.save(t, h, saveA)
 	cur := `{"effectiveFrom":null,"transitionStart":null,"dsStart":"06:00","nsStart":"18:00","dsIshomaStart":"11:30","nsIshomaStart":"23:30"}`
 	next := `{"effectiveFrom":"2026-11-07T23:00:00.000Z","transitionStart":"2026-11-07T10:00:00.000Z","dsStart":"07:00","nsStart":"19:00","dsIshomaStart":"12:30","nsIshomaStart":"00:30"}`
+	site := `"site":{"id":"bka","name":"Site bka"},"profile":"bka","siteTimeZone":"Asia/Makassar","shiftSchedule":{"versions":[` + cur
+	anonymous := `{"data":{"brand":"btp","legacyTabletSite":"bka","quickLogin":null,"account":null,` + site + `]},"hasHaulGroups":false,"session":null}}`
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK, anonymous)
+	// a scheduled change stays behind the session (GET /api/site/shift-schedule): only the version in force now. An
+	// unknown token is no session, not an error
+	e.save(t, h, saveA)
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK, anonymous)
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context", token: "nope"}), http.StatusOK, anonymous)
+
+	// with a session: the account, its role here with keys and home page, and every version
+	rec := do(t, h, call{method: http.MethodGet, path: "/api/ui/context", token: e.disp})
+	want := `{"data":{"brand":"btp","legacyTabletSite":"bka","quickLogin":null,"account":{"id":"dispatcher","name":"Rizky","globalRole":null,` +
+		`"mustChangePassword":false,"sites":[{"id":"bka","name":"Site bka","roleId":"dispatcher"}]},` + site + `,` + next + `]},"hasHaulGroups":false,` +
+		`"session":{"user":{"id":"dispatcher","name":"Rizky","role":"dispatcher","baseRole":"dispatcher","roleName":"Dispatcher"},"access":["live","units",`
+	if got := rec.Body.String(); rec.Code != http.StatusOK || !strings.HasPrefix(got, want) || !strings.Contains(got, `"home":"/live"`) {
+		t.Errorf("got %d %s\nwant %s", rec.Code, got, want)
+	}
+
+	core := e.store.Core().Pool()
+	exec := func(sql string) {
+		t.Helper()
+		if _, err := core.Exec(t.Context(), sql); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// a valid account without access to this site: known, but no session here and no scheduled change
+	exec(`UPDATE account_site SET is_active = false WHERE account_id = 'dispatcher'`)
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context", token: e.disp}), http.StatusOK,
+		`{"data":{"brand":"btp","legacyTabletSite":"bka","quickLogin":null,"account":{"id":"dispatcher","name":"Rizky","globalRole":null,`+
+			`"mustChangePassword":false,"sites":[]},`+site+`]},"hasHaulGroups":false,"session":null}}`)
+
+	// the demo accounts and their password only show while the quick login is on
+	exec(`INSERT INTO account (id, full_name, title, password_hash, is_demo) VALUES ('demo', 'Demo', 'Tamu', 'x', true)`)
+	exec(`INSERT INTO account_site (account_id, site_id, role_id) VALUES ('demo', 'bka', 'manager')`)
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK, anonymous)
+	exec(`UPDATE app_setting SET quick_login_enabled = true`)
+	if got := do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}).Body.String(); !strings.Contains(got,
+		`"quickLogin":{"users":[{"id":"demo","fullName":"Demo","title":"Tamu"}],"password":"`) {
+		t.Errorf("quick login: %s", got)
+	}
+}
+
+// The address without a site has only the shared part.
+func TestUIContextWithoutSite(t *testing.T) {
+	e := newEnv(t, nowDS)
+	mux := http.NewServeMux()
+	RegisterGlobalUIContext(httpx.NewAPI(mux), NewUIContext(e.store.Core(), "xyz")) // LEGACY_TABLET_SITE that does not exist: null
+	h := httpx.Wrap(mux)
 	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context"}), http.StatusOK,
-		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","brand":"btp","shiftSchedule":{"versions":[`+cur+`]},"session":null}}`)
-	// with a control room session: the user, the role's keys and home page, and every version
-	w := do(t, h, call{method: http.MethodGet, path: "/api/ui/context", token: e.disp})
-	if w.Code != http.StatusOK {
-		t.Fatalf("got %d %s", w.Code, w.Body)
-	}
-	var got struct {
-		Data struct {
-			ShiftSchedule json.RawMessage `json:"shiftSchedule"`
-			Session       struct {
-				User   map[string]string `json:"user"`
-				Access []string          `json:"access"`
-				Home   *string           `json:"home"`
-			} `json:"session"`
-		} `json:"data"`
-	}
-	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	if s := string(got.Data.ShiftSchedule); s != `{"versions":[`+cur+`,`+next+`]}` {
-		t.Errorf("schedule with session = %s", s)
-	}
-	ses := got.Data.Session
-	if ses.User["id"] != "dispatcher" || ses.User["role"] != "dispatcher" || ses.User["name"] != "Rizky" {
-		t.Errorf("user = %v", ses.User)
-	}
-	if !slices.Contains(ses.Access, "dispatch") || slices.Contains(ses.Access, "shifts") {
-		t.Errorf("access = %v", ses.Access)
-	}
-	if ses.Home == nil || *ses.Home == "" {
-		t.Errorf("home = %v", ses.Home)
-	}
-	// an unknown token is no session, not an error
-	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context", token: "nope"}), http.StatusOK,
-		`{"data":{"profile":"bka","siteTimeZone":"Asia/Makassar","brand":"btp","shiftSchedule":{"versions":[`+cur+`]},"session":null}}`)
+		`{"data":{"brand":"btp","legacyTabletSite":null,"quickLogin":null,"account":null}}`)
+	expect(t, do(t, h, call{method: http.MethodGet, path: "/api/ui/context", token: e.disp}), http.StatusOK,
+		`{"data":{"brand":"btp","legacyTabletSite":null,"quickLogin":null,"account":{"id":"dispatcher","name":"Rizky","globalRole":null,`+
+			`"mustChangePassword":false,"sites":[{"id":"bka","name":"Site bka","roleId":"dispatcher"}]}}}`)
 }

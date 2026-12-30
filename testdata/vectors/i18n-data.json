@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms 2258cc9e@2258cc9ed567e097fbd13bafdc8428336cb6a4f4",
+    "source": "perspective-fms dev@6c092b598bf362d91b39a357e3a04d006f7de149",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -136,6 +136,14 @@
     },
     {
       "fn": "translateData",
+      "name": "translateData: data Standby, unit siap",
+      "in": {
+        "text": "Standby, unit siap"
+      },
+      "out": "Standby due to Ready"
+    },
+    {
+      "fn": "translateData",
       "name": "translateData: data Standby due to Ready",
       "in": {
         "text": "Standby due to Ready"
@@ -168,6 +176,14 @@
     },
     {
       "fn": "translateData",
+      "name": "translateData: data Antre muat",
+      "in": {
+        "text": "Antre muat"
+      },
+      "out": "Queue to load"
+    },
+    {
+      "fn": "translateData",
       "name": "translateData: data Antri muat",
       "in": {
         "text": "Antri muat"
@@ -176,11 +192,27 @@
     },
     {
       "fn": "translateData",
+      "name": "translateData: data Antre buang",
+      "in": {
+        "text": "Antre buang"
+      },
+      "out": "Queue to dump"
+    },
+    {
+      "fn": "translateData",
       "name": "translateData: data Antri buang",
       "in": {
         "text": "Antri buang"
       },
       "out": "Queue to dump"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: data Isi fuel",
+      "in": {
+        "text": "Isi fuel"
+      },
+      "out": "Refueling"
     },
     {
       "fn": "translateData",
@@ -416,6 +448,14 @@
     },
     {
       "fn": "translateData",
+      "name": "translateData: data Antre lama di loading",
+      "in": {
+        "text": "Antre lama di loading"
+      },
+      "out": "Long queue at loading"
+    },
+    {
+      "fn": "translateData",
       "name": "translateData: data Antri lama di loading",
       "in": {
         "text": "Antri lama di loading"
@@ -437,6 +477,14 @@
         "text": "Ada material tumpah di jalan"
       },
       "out": "Spilled material on the road"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: data Minta izin isi fuel",
+      "in": {
+        "text": "Minta izin isi fuel"
+      },
+      "out": "Requesting permission to refuel"
     },
     {
       "fn": "translateData",
@@ -488,11 +536,27 @@
     },
     {
       "fn": "translateData",
+      "name": "translateData: data Kurangi kecepatan, perhatikan batas kecepatan",
+      "in": {
+        "text": "Kurangi kecepatan, perhatikan batas kecepatan"
+      },
+      "out": "Slow down, watch the speed limit"
+    },
+    {
+      "fn": "translateData",
       "name": "translateData: data Kurangi kecepatan, perhatikan batas speed",
       "in": {
         "text": "Kurangi kecepatan, perhatikan batas speed"
       },
       "out": "Slow down, watch the speed limit"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: data Isi fuel sekarang di Fuel Station",
+      "in": {
+        "text": "Isi fuel sekarang di Fuel Station"
+      },
+      "out": "Refuel now at the Fuel Station"
     },
     {
       "fn": "translateData",
@@ -624,11 +688,27 @@
     },
     {
       "fn": "translateData",
+      "name": "translateData: data Selisih fuel DT-106",
+      "in": {
+        "text": "Selisih fuel DT-106"
+      },
+      "out": "Fuel difference DT-106"
+    },
+    {
+      "fn": "translateData",
       "name": "translateData: data Selisih BBM DT-106",
       "in": {
         "text": "Selisih BBM DT-106"
       },
       "out": "Fuel difference DT-106"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: data Isi ulang tercatat 640 L, tapi flow meter hanya catat 520 L kepakai sejak isi sebelumnya. Selisih 18,8%.",
+      "in": {
+        "text": "Isi ulang tercatat 640 L, tapi flow meter hanya catat 520 L kepakai sejak isi sebelumnya. Selisih 18,8%."
+      },
+      "out": "A 640 L refuel was recorded, but the flow meter shows only 520 L used since the previous refuel. Difference 18.8%."
     },
     {
       "fn": "translateData",
@@ -656,11 +736,27 @@
     },
     {
       "fn": "translateData",
+      "name": "translateData: data Antre panjang di EX-02",
+      "in": {
+        "text": "Antre panjang di EX-02"
+      },
+      "out": "Long queue at EX-02"
+    },
+    {
+      "fn": "translateData",
       "name": "translateData: data Antri panjang di EX-02",
       "in": {
         "text": "Antri panjang di EX-02"
       },
       "out": "Long queue at EX-02"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: data Fleet EX-02 kelebihan truk (antre), Fleet EX-04 kekurangan (excavator nunggu). Sistem kasih saran pindah 2 truk.",
+      "in": {
+        "text": "Fleet EX-02 kelebihan truk (antre), Fleet EX-04 kekurangan (excavator nunggu). Sistem kasih saran pindah 2 truk."
+      },
+      "out": "Fleet EX-02 has too many trucks (queue), Fleet EX-04 too few (excavator waiting). The system suggests moving 2 trucks."
     },
     {
       "fn": "translateData",
@@ -744,11 +840,27 @@
     },
     {
       "fn": "translateData",
+      "name": "translateData: data Data kecepatan dari GPS & dashcam masuk dashboard, safety langsung tau siapa, di mana, berapa cepat.",
+      "in": {
+        "text": "Data kecepatan dari GPS & dashcam masuk dashboard, safety langsung tau siapa, di mana, berapa cepat."
+      },
+      "out": "Speed data from GPS and dashcam reaches the dashboard, so Safety knows who, where, and how fast right away."
+    },
+    {
+      "fn": "translateData",
       "name": "translateData: data Data speed dari GPS & dashcam masuk dashboard, safety langsung tau siapa, di mana, berapa cepat.",
       "in": {
         "text": "Data speed dari GPS & dashcam masuk dashboard, safety langsung tau siapa, di mana, berapa cepat."
       },
       "out": "Speed data from GPS and dashcam reaches the dashboard, so Safety knows who, where, and how fast right away."
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: data Sensor baca fuel masuk & balik dari mesin tanpa melubangi tangki, jadi selisih kelihatan per unit.",
+      "in": {
+        "text": "Sensor baca fuel masuk & balik dari mesin tanpa melubangi tangki, jadi selisih kelihatan per unit."
+      },
+      "out": "Sensors read fuel going in and returning from the engine without drilling the tank, so differences show per unit."
     },
     {
       "fn": "translateData",
@@ -768,6 +880,14 @@
     },
     {
       "fn": "translateData",
+      "name": "translateData: data Ini bagian Controlling: bukan hanya liat, tapi sistem kasih saran dan dispatcher tinggal approve.",
+      "in": {
+        "text": "Ini bagian Controlling: bukan hanya liat, tapi sistem kasih saran dan dispatcher tinggal approve."
+      },
+      "out": "This is Controlling: not just watching, the system suggests and the dispatcher only has to approve."
+    },
+    {
+      "fn": "translateData",
       "name": "translateData: data Ini bagian Controlling: bukan cuma liat, tapi sistem kasih saran dan dispatcher tinggal approve.",
       "in": {
         "text": "Ini bagian Controlling: bukan cuma liat, tapi sistem kasih saran dan dispatcher tinggal approve."
@@ -781,6 +901,14 @@
         "text": "Rute baru langsung muncul di tablet operator, ritase dihitung otomatis dari geofence."
       },
       "out": "The new route appears on the operator tablet right away, and trips are counted automatically from geofences."
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: data Geofence bukan hanya buat ritase, tapi juga pagar keselamatan.",
+      "in": {
+        "text": "Geofence bukan hanya buat ritase, tapi juga pagar keselamatan."
+      },
+      "out": "Geofences are not only for counting trips, they are also a safety fence."
     },
     {
       "fn": "translateData",
@@ -920,6 +1048,14 @@
     },
     {
       "fn": "translateData",
+      "name": "translateData: data Mesin hidup tanpa bergerak di luar area kerja. Fuel terbuang selama idle tercatat di laporan Fuel.",
+      "in": {
+        "text": "Mesin hidup tanpa bergerak di luar area kerja. Fuel terbuang selama idle tercatat di laporan Fuel."
+      },
+      "out": "Engine on without moving outside a work area. Fuel wasted while idle is recorded in the fuel report."
+    },
+    {
+      "fn": "translateData",
       "name": "translateData: data Mesin hidup tanpa bergerak di luar area kerja. BBM terbuang selama idle tercatat di laporan BBM.",
       "in": {
         "text": "Mesin hidup tanpa bergerak di luar area kerja. BBM terbuang selama idle tercatat di laporan BBM."
@@ -1032,11 +1168,27 @@
     },
     {
       "fn": "translateData",
+      "name": "translateData: data Isi fuel lapangan",
+      "in": {
+        "text": "Isi fuel lapangan"
+      },
+      "out": "Field refuelling"
+    },
+    {
+      "fn": "translateData",
       "name": "translateData: data Isi BBM lapangan",
       "in": {
         "text": "Isi BBM lapangan"
       },
       "out": "Field refuelling"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: data Control room mengatur unit ini Standby, tapi unit berjalan lebih dari 1 menit. Ubah statusnya kalau unit memang bekerja.",
+      "in": {
+        "text": "Control room mengatur unit ini Standby, tapi unit berjalan lebih dari 1 menit. Ubah statusnya kalau unit memang bekerja."
+      },
+      "out": "The control room set this unit to Standby, but it has been moving for more than 1 minute. Change its status if the unit is working."
     },
     {
       "fn": "translateData",
@@ -1376,7 +1528,79 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 14 #0 DT-103 masuk Pit Utara",
+      "name": "translateData: pattern 14 #0 Status unit diubah control room menjadi Standby, Hujan. Catatan: tunggu info",
+      "in": {
+        "text": "Status unit diubah control room menjadi Standby, Hujan. Catatan: tunggu info"
+      },
+      "out": "The control room changed the unit status to Standby, Rain. Note: tunggu info"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 14 #1 Status unit diubah control room menjadi Operasi.",
+      "in": {
+        "text": "Status unit diubah control room menjadi Operasi."
+      },
+      "out": "The control room changed the unit status to Operating."
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 14 #2 Status unit diubah control room menjadi Delay, alasan bebas. Catatan: baris 1\nbaris 2.",
+      "in": {
+        "text": "Status unit diubah control room menjadi Delay, alasan bebas. Catatan: baris 1\nbaris 2."
+      },
+      "out": "The control room changed the unit status to Delay, alasan bebas. Note: baris 1\nbaris 2."
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 15 #0 Control room memilih Budi Santoso untuk unit ini. Masuk dengan PIN lalu isi P2H.",
+      "in": {
+        "text": "Control room memilih Budi Santoso untuk unit ini. Masuk dengan PIN lalu isi P2H."
+      },
+      "out": "The control room chose Budi Santoso for this unit. Log in with your PIN, then fill in the P2H."
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 15 #1 Control room memilih X untuk unit ini. Masuk dengan PIN lalu isi P2H.",
+      "in": {
+        "text": "Control room memilih X untuk unit ini. Masuk dengan PIN lalu isi P2H."
+      },
+      "out": "The control room chose X for this unit. Log in with your PIN, then fill in the P2H."
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 15 #2 Control room memilih A. B. untuk unit ini. Masuk dengan PIN lalu isi P2H.",
+      "in": {
+        "text": "Control room memilih A. B. untuk unit ini. Masuk dengan PIN lalu isi P2H."
+      },
+      "out": "The control room chose A. B. for this unit. Log in with your PIN, then fill in the P2H."
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 16 #0 DT-103 bergerak saat Standby",
+      "in": {
+        "text": "DT-103 bergerak saat Standby"
+      },
+      "out": "DT-103 is moving while on Standby"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 16 #1 EX-01 bergerak saat Standby",
+      "in": {
+        "text": "EX-01 bergerak saat Standby"
+      },
+      "out": "EX-01 is moving while on Standby"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 16 #2 LV-02 bergerak saat Standby",
+      "in": {
+        "text": "LV-02 bergerak saat Standby"
+      },
+      "out": "LV-02 is moving while on Standby"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 17 #0 DT-103 masuk Pit Utara",
       "in": {
         "text": "DT-103 masuk Pit Utara"
       },
@@ -1384,7 +1608,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 14 #1 EX-01 masuk area buang barat",
+      "name": "translateData: pattern 17 #1 EX-01 masuk area buang barat",
       "in": {
         "text": "EX-01 masuk area buang barat"
       },
@@ -1392,7 +1616,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 14 #2 LV-02 masuk Workshop",
+      "name": "translateData: pattern 17 #2 LV-02 masuk Workshop",
       "in": {
         "text": "LV-02 masuk Workshop"
       },
@@ -1400,7 +1624,55 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 15 #0 DT-103 breakdown: Mesin",
+      "name": "translateData: pattern 18 #0 DT-103 laporan breakdown telat: Mesin",
+      "in": {
+        "text": "DT-103 laporan breakdown telat: Mesin"
+      },
+      "out": "DT-103 late breakdown report: Engine"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 18 #1 DT-103 laporan breakdown telat: Ban pecah / bocor",
+      "in": {
+        "text": "DT-103 laporan breakdown telat: Ban pecah / bocor"
+      },
+      "out": "DT-103 late breakdown report: Tire burst / leak"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 18 #2 EX-01 laporan breakdown telat: bebas",
+      "in": {
+        "text": "EX-01 laporan breakdown telat: bebas"
+      },
+      "out": "EX-01 late breakdown report: bebas"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 19 #0 Ditekan operator 10:32 saat tablet putus. Status unit tidak diubah, cek unit lewat radio.",
+      "in": {
+        "text": "Ditekan operator 10:32 saat tablet putus. Status unit tidak diubah, cek unit lewat radio."
+      },
+      "out": "Pressed by the operator at 10:32 while the tablet was offline. The unit status was not changed, check the unit by radio."
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 19 #1 Ditekan operator 10:32 saat tablet putus. Status unit tidak diubah, cek unit lewat radio. Catatan: asap",
+      "in": {
+        "text": "Ditekan operator 10:32 saat tablet putus. Status unit tidak diubah, cek unit lewat radio. Catatan: asap"
+      },
+      "out": "Pressed by the operator at 10:32 while the tablet was offline. The unit status was not changed, check the unit by radio. Note: asap"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 19 #2 Ditekan operator 5 Des 23:59 saat tablet putus. Status unit tidak diubah, cek unit lewat radio. Catatan: a\nb",
+      "in": {
+        "text": "Ditekan operator 5 Des 23:59 saat tablet putus. Status unit tidak diubah, cek unit lewat radio. Catatan: a\nb"
+      },
+      "out": "Pressed by the operator at 5 Des 23:59 while the tablet was offline. The unit status was not changed, check the unit by radio. Note: a\nb"
+    },
+    {
+      "fn": "translateData",
+      "name": "translateData: pattern 20 #0 DT-103 breakdown: Mesin",
       "in": {
         "text": "DT-103 breakdown: Mesin"
       },
@@ -1408,7 +1680,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 15 #1 DT-103 breakdown: Ban pecah / bocor",
+      "name": "translateData: pattern 20 #1 DT-103 breakdown: Ban pecah / bocor",
       "in": {
         "text": "DT-103 breakdown: Ban pecah / bocor"
       },
@@ -1416,7 +1688,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 15 #2 DT-103 breakdown: kerusakan yang tidak ada di kamus",
+      "name": "translateData: pattern 20 #2 DT-103 breakdown: kerusakan yang tidak ada di kamus",
       "in": {
         "text": "DT-103 breakdown: kerusakan yang tidak ada di kamus"
       },
@@ -1424,7 +1696,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 16 #0 Ditugaskan ke LV-02 Mekanik",
+      "name": "translateData: pattern 21 #0 Ditugaskan ke LV-02 Mekanik",
       "in": {
         "text": "Ditugaskan ke LV-02 Mekanik"
       },
@@ -1432,7 +1704,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 16 #1 Ditugaskan ke LV-02 Mekanik: cek hidrolik",
+      "name": "translateData: pattern 21 #1 Ditugaskan ke LV-02 Mekanik: cek hidrolik",
       "in": {
         "text": "Ditugaskan ke LV-02 Mekanik: cek hidrolik"
       },
@@ -1440,7 +1712,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 16 #2 Ditugaskan ke Budi: Mekanik bantu",
+      "name": "translateData: pattern 21 #2 Ditugaskan ke Budi: Mekanik bantu",
       "in": {
         "text": "Ditugaskan ke Budi: Mekanik bantu"
       },
@@ -1448,7 +1720,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 17 #0 Mekanik Budi ditugaskan",
+      "name": "translateData: pattern 22 #0 Mekanik Budi ditugaskan",
       "in": {
         "text": "Mekanik Budi ditugaskan"
       },
@@ -1456,7 +1728,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 17 #1 Mekanik LV-02 ditugaskan",
+      "name": "translateData: pattern 22 #1 Mekanik LV-02 ditugaskan",
       "in": {
         "text": "Mekanik LV-02 ditugaskan"
       },
@@ -1464,7 +1736,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 17 #2 Mekanik A B ditugaskan",
+      "name": "translateData: pattern 22 #2 Mekanik A B ditugaskan",
       "in": {
         "text": "Mekanik A B ditugaskan"
       },
@@ -1472,7 +1744,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 18 #0 Mekanik diganti dari Budi ke Andi",
+      "name": "translateData: pattern 23 #0 Mekanik diganti dari Budi ke Andi",
       "in": {
         "text": "Mekanik diganti dari Budi ke Andi"
       },
@@ -1480,7 +1752,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 18 #1 Mekanik diganti dari LV-02 ke LV-03",
+      "name": "translateData: pattern 23 #1 Mekanik diganti dari LV-02 ke LV-03",
       "in": {
         "text": "Mekanik diganti dari LV-02 ke LV-03"
       },
@@ -1488,7 +1760,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 18 #2 Mekanik diganti dari A ke B C",
+      "name": "translateData: pattern 23 #2 Mekanik diganti dari A ke B C",
       "in": {
         "text": "Mekanik diganti dari A ke B C"
       },
@@ -1496,7 +1768,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 19 #0 Peledakan jam 13.30. Kosongkan Pit Utara radius 500 m.",
+      "name": "translateData: pattern 24 #0 Peledakan jam 13.30. Kosongkan Pit Utara radius 500 m.",
       "in": {
         "text": "Peledakan jam 13.30. Kosongkan Pit Utara radius 500 m."
       },
@@ -1504,7 +1776,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 19 #1 Peledakan jam 9:05. Kosongkan Pit Utara radius 500 m.",
+      "name": "translateData: pattern 24 #1 Peledakan jam 9:05. Kosongkan Pit Utara radius 500 m.",
       "in": {
         "text": "Peledakan jam 9:05. Kosongkan Pit Utara radius 500 m."
       },
@@ -1512,7 +1784,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 19 #2 Peledakan jam 14.00. Kosongkan Pit Utara radius 500 m.",
+      "name": "translateData: pattern 24 #2 Peledakan jam 14.00. Kosongkan Pit Utara radius 500 m.",
       "in": {
         "text": "Peledakan jam 14.00. Kosongkan Pit Utara radius 500 m."
       },
@@ -1520,7 +1792,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 20 #0 P2H tidak lolos (1 poin): Tidak ada kebocoran angin saat mesin hidup (rusak)",
+      "name": "translateData: pattern 25 #0 P2H tidak lolos (1 poin): Tidak ada kebocoran angin saat mesin hidup (rusak)",
       "in": {
         "text": "P2H tidak lolos (1 poin): Tidak ada kebocoran angin saat mesin hidup (rusak)"
       },
@@ -1528,7 +1800,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 20 #1 P2H tidak lolos (2 poin): Drain compressor tank (tangki udara) (macet); Fungsi AC (tidak dingin)",
+      "name": "translateData: pattern 25 #1 P2H tidak lolos (2 poin): Drain compressor tank (tangki udara) (macet); Fungsi AC (tidak dingin)",
       "in": {
         "text": "P2H tidak lolos (2 poin): Drain compressor tank (tangki udara) (macet); Fungsi AC (tidak dingin)"
       },
@@ -1536,7 +1808,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 20 #2 P2H tidak lolos (1 poin): Poin baru tanpa terjemahan (rusak)",
+      "name": "translateData: pattern 25 #2 P2H tidak lolos (1 poin): Poin baru tanpa terjemahan (rusak)",
       "in": {
         "text": "P2H tidak lolos (1 poin): Poin baru tanpa terjemahan (rusak)"
       },
@@ -1544,7 +1816,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 21 #0 HR-01 KM 5,0 (dekat J2)",
+      "name": "translateData: pattern 26 #0 HR-01 KM 5,0 (dekat J2)",
       "in": {
         "text": "HR-01 KM 5,0 (dekat J2)"
       },
@@ -1552,7 +1824,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 21 #1 HR-01 KM 12,5",
+      "name": "translateData: pattern 26 #1 HR-01 KM 12,5",
       "in": {
         "text": "HR-01 KM 12,5"
       },
@@ -1560,7 +1832,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 21 #2 HR-02 KM 1.234,5 (dekat Pit Utara)",
+      "name": "translateData: pattern 26 #2 HR-02 KM 1.234,5 (dekat Pit Utara)",
       "in": {
         "text": "HR-02 KM 1.234,5 (dekat Pit Utara)"
       },
@@ -1568,7 +1840,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 22 #0 1,2 km dari Pit Utara",
+      "name": "translateData: pattern 27 #0 1,2 km dari Pit Utara",
       "in": {
         "text": "1,2 km dari Pit Utara"
       },
@@ -1576,7 +1848,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 22 #1 HR-01 KM 5,0, 300 m dari Disposal Barat",
+      "name": "translateData: pattern 27 #1 HR-01 KM 5,0, 300 m dari Disposal Barat",
       "in": {
         "text": "HR-01 KM 5,0, 300 m dari Disposal Barat"
       },
@@ -1584,7 +1856,7 @@
     },
     {
       "fn": "translateData",
-      "name": "translateData: pattern 22 #2 45 m dari Workshop",
+      "name": "translateData: pattern 27 #2 45 m dari Workshop",
       "in": {
         "text": "45 m dari Workshop"
       },

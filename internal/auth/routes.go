@@ -4,12 +4,10 @@ import (
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
-
-	"github.com/perspective-team/fms-be/internal/contract"
 )
 
-// RegisterRoutes adds the control room auth routes (A:app/api/auth/*). Login and logout need no session; me runs
-// RequireUser first, like meController's currentUser check.
+// RegisterRoutes adds the control room auth routes (A:app/api/auth/*). Login and logout need no session; me and
+// password need one, whatever the state of the password.
 func RegisterRoutes(api huma.API, h *Handler) {
 	tags := []string{"auth"}
 	huma.Register(api, huma.Operation{
@@ -22,10 +20,11 @@ func RegisterRoutes(api huma.API, h *Handler) {
 	}, h.Logout)
 	huma.Register(api, huma.Operation{
 		OperationID: "auth-me", Method: http.MethodGet, Path: "/api/auth/me", Tags: tags,
-		Summary: "The logged-in account and the sites it may open", Middlewares: huma.Middlewares{RequireUser(h.store)},
+		Summary: "The logged-in account and the sites it may open", Middlewares: huma.Middlewares{requireAccount(h.core)},
 	}, h.Me)
 	huma.Register(api, huma.Operation{
 		OperationID: "auth-password", Method: http.MethodPost, Path: "/api/auth/password", Tags: tags,
-		Summary: "Change the own password; also the only thing an account with a temporary password may do",
-	}, contract.Pending[PasswordInput, PasswordOutput])
+		Summary:     "Change the own password; also the only thing an account with a temporary password may do",
+		Middlewares: huma.Middlewares{requireAccount(h.core)},
+	}, h.Password)
 }

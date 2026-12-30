@@ -21,11 +21,10 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/dispatch"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -119,9 +118,9 @@ func newEnv(t *testing.T) *env {
 	e.roads = road.NewGraphCache(e.pool)
 	disp := dispatch.NewAPIService(e.pool, e.rdb, func(context.Context, string) (*int64, error) { return nil, nil }).WithRoads(e.roads)
 	e.svc = route.NewService(e.pool, e.rdb, e.roads, disp.FollowRoute())
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+	store := authtest.Store(t, e.pool, e.rdb)
 	for user, dst := range map[string]*string{"dispatcher": &e.dispatcher, "safety": &e.safety} {
-		tok, err := store.IssueControl(ctx, user)
+		tok, err := authtest.IssueControl(ctx, store, user)
 		if err != nil {
 			t.Fatal(err)
 		}

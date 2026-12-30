@@ -24,7 +24,7 @@ export async function build(ctx: Ctx): Promise<void> {
   const shared = await imp('packages/shared/src/access.ts');
   const enums = await imp('packages/shared/src/domain-enums.ts');
   const filter = await imp('apps/web/src/lib/live/filter.ts');
-  const ROLES = enums.ROLES as string[];
+  const ROLES = enums.BUILTIN_ROLES as string[];
   const add = (f: string, name: string, input: unknown, thunk: () => unknown): void =>
     ctx.case(f, `${f}: ${name}`, input, thunk);
 
@@ -39,6 +39,7 @@ export async function build(ctx: Ctx): Promise<void> {
     maintenance: role(['maintenance']),
     admin: { fullAccess: true, homeKey: 'live', keys: [] },
     developer: { fullAccess: true, homeKey: 'live', keys: [] },
+    custom: role(['live']),
   };
   const none: AMap = Object.fromEntries(ROLES.map((r) => [r, role([])]));
   // only one menu key per role, so each NEEDS key shows up alone
@@ -59,8 +60,8 @@ export async function build(ctx: Ctx): Promise<void> {
     data: targetRoles ? { id: 1, targetRoles } : { id: 1 },
   });
   const ff = (name: string, mapName: string, m: AMap, type: string, targetRoles: string[] | undefined, r: string): void =>
-    add('filterForRole', name, { map: mapName, type, targetRoles, role: r }, () =>
-      fn(filter, 'filterForRole')(ev(type, targetRoles), r, m),
+    add('filterForRole', name, { map: mapName, type, targetRoles, role: r, baseRole: r === 'custom' ? 'safety' : r }, () =>
+      fn(filter, 'filterForRole')(ev(type, targetRoles), { role: r, baseRole: r === 'custom' ? 'safety' : r }, m),
     );
   const targets: string[][] = [[], ['safety'], ['dispatcher', 'safety'], ['admin'], ['developer'], [...ROLES], ['ghost']];
 
@@ -70,6 +71,7 @@ export async function build(ctx: Ctx): Promise<void> {
   ff('test overspeed maintenance', 'testMap', testMap, 'alert', ['safety', 'dispatcher'], 'maintenance');
   ff('test overspeed admin', 'testMap', testMap, 'alert', ['safety', 'dispatcher'], 'admin');
   ff('test developer melihat semua', 'testMap', testMap, 'alert', ['dispatcher'], 'developer');
+  for (const t of ['safety', 'maintenance']) ff(`test role buatan sendiri ${t}`, 'testMap', testMap, 'alert', [t], 'custom');
   ff('test clock manager', 'testMap', testMap, 'clock', undefined, 'manager');
   ff('test units maintenance', 'testMap', testMap, 'units', undefined, 'maintenance');
   for (const r of ['dispatcher', 'safety', 'manager', 'admin']) ff(`test message ${r}`, 'testMap', testMap, 'message', undefined, r);

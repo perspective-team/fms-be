@@ -11,9 +11,8 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/xuri/excelize/v2"
 
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -72,10 +71,10 @@ func newEnv(t *testing.T) *env {
 			t.Fatalf("%v\n%s", err, q)
 		}
 	}
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	tokens := map[string]string{}
 	for _, u := range []string{"admin", "maintenance"} {
-		tok, err := store.IssueControl(t.Context(), u)
+		tok, err := authtest.IssueControl(t.Context(), store, u)
 		if err != nil {
 			t.Fatal(err)
 		}

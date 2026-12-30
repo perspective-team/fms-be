@@ -46,7 +46,7 @@ func frontText(tr trFunc, issue mining.FleetIssue, name string) string {
 	case mining.IssueFrontInactive:
 		return tr("{0} nonaktif. Aktifkan di Site Editor atau pilih front lain.", name)
 	case mining.IssueLoadAreaNoNode:
-		return tr("{0} belum terhubung ke jalan. Perluas area front di Site Editor.", name)
+		return tr("{0} belum terhubung ke jalan. Perluas areanya di Site Editor.", name)
 	}
 	return tr("Pilih front loading.")
 }
@@ -61,15 +61,15 @@ func materialText(tr trFunc, issue mining.FleetIssue) string {
 func dumpText(tr trFunc, issue mining.FleetIssue) string {
 	switch issue.Code {
 	case mining.IssueDumpInactive:
-		return tr("Titik buang ini nonaktif. Pilih titik buang lain.")
+		return tr("Dumping point ini nonaktif. Pilih dumping point lain.")
 	case mining.IssueDumpNoNode:
-		return tr("Titik buang ini belum terhubung ke jalan. Perluas areanya di Site Editor atau pilih titik lain.")
+		return tr("Dumping point ini belum terhubung ke jalan. Perluas areanya di Site Editor atau pilih titik lain.")
 	case mining.IssueDumpMaterialMismatch:
-		return tr("Titik buang ini khusus material {0}. Pilih titik buang yang cocok.", issue.Ref)
+		return tr("Dumping point ini khusus material {0}. Pilih dumping point yang cocok.", issue.Ref)
 	case mining.IssueDumpSameAsLoad:
-		return tr("Titik buang sama dengan titik muat. Pilih titik buang lain.")
+		return tr("Dumping point sama dengan front loading. Pilih dumping point lain.")
 	}
-	return tr("Pilih titik buang.")
+	return tr("Pilih dumping point.")
 }
 
 func trucksText(tr trFunc, issue mining.FleetIssue) string {

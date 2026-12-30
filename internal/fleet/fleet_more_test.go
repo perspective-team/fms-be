@@ -21,7 +21,7 @@ func TestNoRoute422(t *testing.T) {
 	in.DumpGeofenceID = "GF-DZ-ZZ"
 	_, err := e.svc.Create(t.Context(), in, dispatcher)
 	ae := appErr(t, err, apperr.CodeNoRoute)
-	ensure(t, ae.GetStatus() == 422 && ae.Message == "Titik buang tidak tersambung ke titik muat lewat jalan. Pilih titik buang lain atau perluas areanya.", "%d %q", ae.GetStatus(), ae.Message)
+	ensure(t, ae.GetStatus() == 422 && ae.Message == "Dumping point tidak tersambung ke front loading lewat jalan. Pilih dumping point lain atau perluas areanya.", "%d %q", ae.GetStatus(), ae.Message)
 	ensure(t, e.count(t, `SELECT count(*)::int FROM fleet`) == fleets && e.count(t, `SELECT count(*)::int FROM route`) == routes, "a refused fleet left rows behind")
 }
 

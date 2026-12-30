@@ -56,10 +56,10 @@ func (s *APIService) dumpTarget(ctx context.Context, in CreateOrderInput, place 
 		return nil, err
 	}
 	if area == nil {
-		return nil, apperr.NotFound(ctx, i18n.Tr(ctx, "Area dumping"))
+		return nil, apperr.NotFound(ctx, i18n.Tr(ctx, "Dumping point"))
 	}
 	if !area.IsActive || area.NodeID == nil || *area.NodeID == "" {
-		return nil, apperr.Conflict(i18n.Tr(ctx, "{0} tidak aktif atau belum tersambung jalan. Pilih area dumping lain.", area.Name))
+		return nil, apperr.Conflict(i18n.Tr(ctx, "{0} tidak aktif atau belum tersambung jalan. Pilih dumping point lain.", area.Name))
 	}
 	if place.DumpGeofenceID != nil && area.ID == *place.DumpGeofenceID {
 		return nil, apperr.Conflict(i18n.Tr(ctx, "{0} sudah dumping ke {1}.", in.UnitID, area.Name))

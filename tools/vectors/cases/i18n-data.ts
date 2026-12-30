@@ -64,7 +64,28 @@ export async function build(ctx: Ctx): Promise<void> {
       'Pindahkan LV-02 dari A ke B. Antri A 0,5 jadi 0,4 mnt/rit, produksi naik ~3 BCM/jam.',
     ],
     ['Saran dispatch: DT-103 ke EX-02', 'Saran dispatch: tiga unit ke fleet baru', 'Saran dispatch: DT 1 ke Pit Utara'],
+    [
+      'Status unit diubah control room menjadi Standby, Hujan. Catatan: tunggu info',
+      'Status unit diubah control room menjadi Operasi.',
+      'Status unit diubah control room menjadi Delay, alasan bebas. Catatan: baris 1\nbaris 2.',
+    ],
+    [
+      'Control room memilih Budi Santoso untuk unit ini. Masuk dengan PIN lalu isi P2H.',
+      'Control room memilih X untuk unit ini. Masuk dengan PIN lalu isi P2H.',
+      'Control room memilih A. B. untuk unit ini. Masuk dengan PIN lalu isi P2H.',
+    ],
+    ['DT-103 bergerak saat Standby', 'EX-01 bergerak saat Standby', 'LV-02 bergerak saat Standby'],
     ['DT-103 masuk Pit Utara', 'EX-01 masuk area buang barat', 'LV-02 masuk Workshop'],
+    [
+      'DT-103 laporan breakdown telat: Mesin',
+      'DT-103 laporan breakdown telat: Ban pecah / bocor',
+      'EX-01 laporan breakdown telat: bebas',
+    ],
+    [
+      'Ditekan operator 10:32 saat tablet putus. Status unit tidak diubah, cek unit lewat radio.',
+      'Ditekan operator 10:32 saat tablet putus. Status unit tidak diubah, cek unit lewat radio. Catatan: asap',
+      'Ditekan operator 5 Des 23:59 saat tablet putus. Status unit tidak diubah, cek unit lewat radio. Catatan: a\nb',
+    ],
     ['DT-103 breakdown: Mesin', 'DT-103 breakdown: Ban pecah / bocor', 'DT-103 breakdown: kerusakan yang tidak ada di kamus'],
     ['Ditugaskan ke LV-02 Mekanik', 'Ditugaskan ke LV-02 Mekanik: cek hidrolik', 'Ditugaskan ke Budi: Mekanik bantu'],
     ['Mekanik Budi ditugaskan', 'Mekanik LV-02 ditugaskan', 'Mekanik A B ditugaskan'],

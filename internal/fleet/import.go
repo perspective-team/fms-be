@@ -36,11 +36,16 @@ var importColumns = [...]struct {
 	header string
 	width  float64
 }{
-	{"Nama fleet", 24}, {"Front loading", 24}, {"Material", 12}, {"Titik buang", 24}, {"Truk", 40}, {"Aktif", 8},
+	{"Nama fleet", 24}, {"Front loading", 24}, {"Material", 12}, {"Dumping point", 24}, {"Truk", 40}, {"Aktif", 8},
 }
 
-// colActive is the index of Aktif, the only optional column.
-const colActive = 5
+const (
+	colDump = 3
+	// oldDumpHeader is the header of Dumping point in templates downloaded before 27 Dec 2026.
+	oldDumpHeader = "titik buang"
+	// colActive is the index of Aktif, the only optional column.
+	colActive = 5
+)
 
 // rawRow is RawRow: the trimmed text of the six cells of one sheet row, N its Excel row number.
 type rawRow struct {
@@ -109,7 +114,7 @@ func headerRow(cells []string) map[int]int {
 	found := map[int]int{}
 	for i, c := range cells {
 		for k, col := range importColumns {
-			if norm(col.header) == norm(c) {
+			if norm(col.header) == norm(c) || (k == colDump && norm(c) == oldDumpHeader) {
 				found[k] = i + 1
 			}
 		}
@@ -203,7 +208,7 @@ func rowToDraft(ctx context.Context, r rawRow, l ImportLookups) ImportRowIn {
 	fi := slices.IndexFunc(l.Fronts, func(f ImportFront) bool { return codeOrName(r.Front, f.ID, f.Name) })
 	switch {
 	case r.Front == "":
-		errs = append(errs, i18n.Tr(ctx, "Kolom Front loading kosong. Isi ID atau nama area front."))
+		errs = append(errs, i18n.Tr(ctx, "Kolom Front loading kosong. Isi ID atau nama front loading."))
 	case fi < 0:
 		errs = append(errs, i18n.Tr(ctx, "Front loading {0} tidak dikenal. Pakai ID atau nama dari sheet Petunjuk.", r.Front))
 	}
@@ -219,9 +224,9 @@ func rowToDraft(ctx context.Context, r rawRow, l ImportLookups) ImportRowIn {
 	di := slices.IndexFunc(l.Dumps, func(d ImportDump) bool { return codeOrName(r.Dump, d.ID, d.Name) })
 	switch {
 	case r.Dump == "":
-		errs = append(errs, i18n.Tr(ctx, "Kolom Titik buang kosong. Isi ID atau nama titik buang."))
+		errs = append(errs, i18n.Tr(ctx, "Kolom Dumping point kosong. Isi ID atau nama dumping point."))
 	case di < 0:
-		errs = append(errs, i18n.Tr(ctx, "Titik buang {0} tidak dikenal. Pakai ID atau nama dari sheet Petunjuk.", r.Dump))
+		errs = append(errs, i18n.Tr(ctx, "Dumping point {0} tidak dikenal. Pakai ID atau nama dari sheet Petunjuk.", r.Dump))
 	}
 
 	trucks, unknown := truckCodes(r.Trucks, l)
@@ -261,8 +266,8 @@ func buildTemplate(ctx context.Context, l ImportLookups) ([]byte, error) {
 	help := xlsx.PlainSheet{Name: helpSheet, Widths: []float64{28, 36, 16}}
 	for _, line := range []string{
 		tr("Isi sheet Fleet mulai baris 2, satu baris satu fleet (maksimal {0}).", importMaxRows),
-		tr("Front loading: ID atau nama area front, mis. GF-LZ-05. Titik muat ikut area front itu."),
-		tr("Material: kode atau nama material. Titik buang: ID atau nama area Processor."),
+		tr("Front loading: ID atau nama front loading, mis. GF-LZ-05."),
+		tr("Material: kode atau nama material. Dumping point: ID atau nama dumping point."),
 		tr("Truk: kode dump truck dipisah koma, boleh kosong. Aktif: Ya atau Tidak (kosong = Ya)."),
 		tr("Nama fleet yang sudah ada dilewati, jadi file yang sama aman diimport ulang."),
 		tr("Contoh: Fleet EX-05 | GF-LZ-05 | COAL | GF-DZ-ROM | DT-305, DT-306 | Ya"),
@@ -295,7 +300,7 @@ func buildTemplate(ctx context.Context, l ImportLookups) ([]byte, error) {
 	}
 	table(tr("Front loading"), []string{"ID", tr("Nama")}, fronts)
 	table(tr("Material"), []string{tr("Kode"), tr("Nama")}, materials)
-	table(tr("Titik buang"), []string{"ID", tr("Nama"), tr("Material")}, dumps)
+	table(tr("Dumping point"), []string{"ID", tr("Nama"), tr("Material")}, dumps)
 	table(tr("Truk"), []string{tr("Kode"), tr("Model")}, trucks)
 	return xlsx.Plain(ctx, []xlsx.PlainSheet{fleet, help})
 }

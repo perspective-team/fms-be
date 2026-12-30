@@ -13,9 +13,9 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -67,7 +67,7 @@ func newEnv(t *testing.T, simTime string) *env {
 			t.Fatal(err)
 		}
 	}
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	e := &env{pool: pool, rdb: rdb, store: store}
 	e.admin, e.disp = e.token(t, "admin"), e.token(t, "dispatcher")
 	e.rec = redisrec.Attach(rdb)
@@ -76,7 +76,7 @@ func newEnv(t *testing.T, simTime string) *env {
 
 func (e *env) token(t *testing.T, user string) string {
 	t.Helper()
-	tok, err := e.store.IssueControl(t.Context(), user)
+	tok, err := authtest.IssueControl(t.Context(), e.store, user)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,15 +96,12 @@ func (e *env) setClock(t *testing.T, simTime string) {
 	}
 }
 
-func (e *env) server() http.Handler { return e.serverBrand("") }
-
-// serverBrand is server with FMS_BRAND set to id.
-func (e *env) serverBrand(id string) http.Handler {
+func (e *env) server() http.Handler {
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
-	site := sitestate.NewProvider(e.pool, e.rdb).WithBrand(id)
+	site := sitestate.NewProvider(e.pool, e.rdb)
 	api.UseMiddleware(sitestate.Middleware(site))
-	RegisterRoutes(api, NewHandler(NewService(e.pool, e.rdb, site)), e.store)
+	RegisterRoutes(api, NewHandler(NewService(e.pool, e.rdb, site)), e.store, NewUIContext(e.store.Core(), migratetest.Site))
 	return httpx.Wrap(mux)
 }
 

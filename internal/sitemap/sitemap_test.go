@@ -20,7 +20,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
@@ -82,18 +81,18 @@ func newEnv(t *testing.T) *env {
 	store, tabletToken := authtest.Tablet(t, pool, rdb)
 	e := &env{pool: pool, rdb: rdb, dir: t.TempDir(), store: store, tablet: tabletToken}
 	e.svc = NewService(pool, rdb, e.dir, NoOverlays{})
-	e.tiles = NewTileHandler(e.svc, store)
+	e.tiles = NewTileHandler(e.svc)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
-	RegisterTileRoute(api, e.tiles)
+	RegisterTileRoute(api, e.tiles, store)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(pool, rdb)))
 	RegisterRoutes(api, NewHandler(e.svc), store, auth.RequireTablet(store))
 	e.h = httpx.Wrap(mux)
 	var err error
-	if e.dispatch, err = store.IssueControl(t.Context(), "dispatcher"); err != nil {
+	if e.dispatch, err = authtest.IssueControl(t.Context(), store, "dispatcher"); err != nil {
 		t.Fatal(err)
 	}
-	if e.safety, err = store.IssueControl(t.Context(), "sfty"); err != nil {
+	if e.safety, err = authtest.IssueControl(t.Context(), store, "sfty"); err != nil {
 		t.Fatal(err)
 	}
 	e.rec = redisrec.Attach(rdb)
@@ -629,55 +628,28 @@ func TestTileRoute(t *testing.T) {
 	}
 }
 
+// The rules of the session itself are in auth (TestMapSession); here only that the route asks, before the tile is read.
 func TestTileAuth(t *testing.T) {
 	e := newEnv(t)
 	mbtiles(t, filepath.Join(e.dir, "tiles", "BM-9001.mbtiles"), tile)
-	const path = "/api/map/tiles/BM-9001/2/1/0"
-	for _, c := range []*http.Cookie{
-		nil,
-		{Name: auth.CookieTablet, Value: "palsu"},
-		{Name: auth.CookieControl, Value: "%E0"},
-		{Name: "fms_lang", Value: "id"},
-	} {
-		code, _, body := e.do(t, req{method: http.MethodGet, path: path, cookie: c})
-		if code != http.StatusUnauthorized || len(body) != 0 {
-			t.Errorf("cookie %v: %d %q, want an empty 401", c, code, body)
+	const noSite = `{"error":{"code":"NOT_FOUND","message":"Site tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`
+	for _, path := range []string{"/api/map/tiles/BM-9001/2/1/0", "/api/map/tiles/BM-9999/2/1/0"} {
+		for _, c := range []*http.Cookie{
+			nil,
+			{Name: auth.CookieTablet, Value: "palsu"},
+			{Name: auth.CookieControl, Value: "%E0"},
+			{Name: "fms_lang", Value: "id"},
+		} {
+			e.expect(t, req{method: http.MethodGet, path: path, cookie: c}, http.StatusNotFound, noSite)
 		}
 	}
-	// Bearer is not read (cookie only, like the old route).
-	rq := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
+	// Bearer is not read: the map library only sends cookies
+	rq := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/map/tiles/BM-9001/2/1/0", nil)
 	rq.Header.Set("Authorization", "Bearer "+e.dispatch)
 	rec := httptest.NewRecorder()
 	e.h.ServeHTTP(rec, rq)
-	if rec.Code != http.StatusUnauthorized {
+	if rec.Code != http.StatusNotFound {
 		t.Errorf("bearer: %d", rec.Code)
-	}
-	// A live session is cached 30 s: revoked inside that window it still loads, after it gets 401 (D-P5-10).
-	now := time.Date(2026, 12, 8, 1, 0, 0, 0, time.UTC)
-	e.tiles.now = func() time.Time { return now }
-	token, err := e.store.IssueControl(t.Context(), "dispatcher")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if code, _, _ := e.do(t, req{method: http.MethodGet, path: path, cookie: control(token)}); code != http.StatusOK {
-		t.Fatalf("live: %d", code)
-	}
-	if err := e.store.Revoke(t.Context(), token); err != nil {
-		t.Fatal(err)
-	}
-	if code, _, _ := e.do(t, req{method: http.MethodGet, path: path, cookie: control(token)}); code != http.StatusOK {
-		t.Errorf("revoked inside the cache window: %d", code)
-	}
-	now = now.Add(sessionCacheTTL)
-	if code, _, _ := e.do(t, req{method: http.MethodGet, path: path, cookie: control(token)}); code != http.StatusUnauthorized {
-		t.Errorf("revoked after the cache window: %d, want 401", code)
-	}
-	// An inactive user still loads tiles (old: only the cookie seal was checked).
-	if _, err := e.pool.Exec(t.Context(), `UPDATE test_account SET is_active = false WHERE id = 'sfty'`); err != nil {
-		t.Fatal(err)
-	}
-	if code, _, _ := e.do(t, req{method: http.MethodGet, path: path, cookie: control(e.safety)}); code != http.StatusOK {
-		t.Errorf("inactive user: %d", code)
 	}
 }
 

@@ -13,6 +13,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
@@ -25,6 +27,7 @@ type env struct {
 	pool *pgxpool.Pool
 	rdb  *redis.Client
 	h    http.Handler
+	tok  string // control session sent with every request, "" for none
 }
 
 func newEnv(t *testing.T) *env {
@@ -35,13 +38,24 @@ func newEnv(t *testing.T) *env {
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(provider))
-	RegisterRoutes(api, NewHandler(NewService()))
-	return &env{pool: pool, rdb: rdb, h: httpx.Wrap(mux)}
+	store := authtest.Store(t, pool, rdb)
+	RegisterRoutes(api, NewHandler(NewService()), store)
+	if _, err := pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('safety', 'Dewi', 'safety', 'x')`); err != nil {
+		t.Fatal(err)
+	}
+	tok, err := authtest.IssueControl(t.Context(), store, "safety")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &env{pool: pool, rdb: rdb, h: httpx.Wrap(mux), tok: tok}
 }
 
 func (e *env) do(t *testing.T, method, path string) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequestWithContext(t.Context(), method, path, nil)
+	if e.tok != "" {
+		req.Header.Set("Cookie", auth.CookieControl+"="+e.tok)
+	}
 	rec := httptest.NewRecorder()
 	e.h.ServeHTTP(rec, req)
 	return rec
@@ -70,7 +84,7 @@ func TestLayoutMatchesOldOutput(t *testing.T) {
 	}{
 		{"bka", 398102, "8cbc5d102f46b35193b2f237044e2a2b0e4aa7366dbd20a2fd90592b2a7bb654"},
 		{"wbn", 400178, "d5709b3a9bdb2a41a453c02ad799179095d4c0b42a5b42de8946ecbe91c997e1"},
-		{"mbma", 187917, "cec9fd2385303a8f8ac4caff77513feeec139a9341555b03976e4ea5f008cb42"},
+		{"mbma", 187963, "95f58fe788ad837a8f6dded6fe6ac2bb5ca7a59947b945a1de5abd5f0dc9fc13"},
 	} {
 		s := NewService()
 		got, err := s.Layout(sitestate.WithState(t.Context(), sitestate.State{Profile: c.profile}))
@@ -110,9 +124,19 @@ func TestConvertLayout(t *testing.T) {
 	}
 }
 
-// GET /api/map/layout needs no session (TestMapLayoutPublic): the answer is the raw GeoJSON, not { data }, cached 5
+// Without a session the map files answer like a site that does not exist, before the file name is looked at.
+func TestMapFilesNeedASession(t *testing.T) {
+	e := newEnv(t)
+	e.tok = ""
+	for _, path := range []string{"/api/map/layout", "/api/map/site/site-meta.json", "/api/map/site/nope"} {
+		wantBody(t, e.do(t, http.MethodGet, path), http.StatusNotFound,
+			`{"error":{"code":"NOT_FOUND","message":"Site tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`)
+	}
+}
+
+// GET /api/map/layout: the answer is the raw GeoJSON, not { data }, cached 5
 // minutes by the browser, and the site profile of the request state picks the file.
-func TestMapLayoutPublic(t *testing.T) {
+func TestMapLayout(t *testing.T) {
 	e := newEnv(t)
 	rec := e.do(t, http.MethodGet, "/api/map/layout")
 	if rec.Code != http.StatusOK || rec.Header().Get("Content-Type") != "application/json" ||
@@ -135,7 +159,7 @@ func TestMapLayoutPublic(t *testing.T) {
 	}
 }
 
-// GET /api/map/site/{file} needs no session either: the file of the active profile as it is on disk, only names of the
+// GET /api/map/site/{file}: the file of the active profile as it is on disk, only names of the
 // fixed list, and no way out of the folder.
 func TestMapSiteFile(t *testing.T) {
 	e := newEnv(t)
@@ -164,6 +188,7 @@ func TestMapSiteFile(t *testing.T) {
 	}
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/map/site/x", nil)
 	req.AddCookie(&http.Cookie{Name: "fms_lang", Value: "en"})
+	req.AddCookie(&http.Cookie{Name: auth.CookieControl, Value: e.tok})
 	rec := httptest.NewRecorder()
 	e.h.ServeHTTP(rec, req)
 	wantBody(t, rec, http.StatusNotFound, `{"error":{"code":"NOT_FOUND","message":"Map file not found. Reload the page, then try again."}}`)

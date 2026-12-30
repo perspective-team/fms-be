@@ -91,7 +91,7 @@ func (r signRule) limit16() *int16 {
 func checkSign(ctx context.Context, signType string, speed *int, label *string) (signRule, *apperr.Error) {
 	if signType == signSpeedLimit && (speed == nil || *speed < signLimitMin || *speed > signLimitMax) {
 		return signRule{}, apperr.New(apperr.CodeSignLimitRequired,
-			i18n.Tr(ctx, "Rambu batas speed butuh angka batas (5 sampai 80 km/jam)."), nil)
+			i18n.Tr(ctx, "Rambu batas kecepatan butuh angka batas (5 sampai 80 km/jam)."), nil)
 	}
 	var trimmed *string
 	if label != nil {
@@ -110,7 +110,7 @@ func checkSign(ctx context.Context, signType string, speed *int, label *string) 
 }
 
 func signNoRoad(ctx context.Context) *apperr.Error {
-	return apperr.New(apperr.CodeSignNoRoad, i18n.Tr(ctx, "Rambu lebih dari 30 m dari road. Klik lebih dekat ke road."), nil)
+	return apperr.New(apperr.CodeSignNoRoad, i18n.Tr(ctx, "Rambu lebih dari 30 m dari jalan. Klik lebih dekat ke jalan."), nil)
 }
 
 // announce is announce(): the same one as the editor's (announceRoads).
@@ -548,7 +548,7 @@ func (s *SignService) importRow(ctx context.Context, tx DBTX, i int, it importIt
 		return "", "", err
 	}
 	if at == nil {
-		return "", "", dxfRowInvalid(ctx, i, i18n.Tr(ctx, "lebih dari 30 m dari road"))
+		return "", "", dxfRowInvalid(ctx, i, i18n.Tr(ctx, "lebih dari 30 m dari jalan"))
 	}
 	props := map[string]any{"batch": batch, "block": it.Block}
 	if it.Kind == DxfKindSign {

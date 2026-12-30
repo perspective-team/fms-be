@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"sync"
 	"time"
@@ -32,6 +33,7 @@ type accessVersion struct {
 
 type accessEntry struct {
 	m        access.Map
+	roles    []Role
 	version  accessVersion
 	loadedAt time.Time
 }
@@ -41,19 +43,20 @@ type accessEntry struct {
 // share one load, and a failed reload serves the old copy. Safe for concurrent use.
 type AccessCache struct {
 	rdb  redis.Cmdable
-	load func(context.Context) (access.Map, error)
+	load func(context.Context) (access.Map, []Role, error)
 	now  func() time.Time // Date.now() of the cache rules; tests replace it
 
 	flight singleflight.Group
 	mu     sync.Mutex
 	cache  *accessEntry
+	gen    int // raised by Invalidate
 }
 
-// NewAccessCache builds the cache over loadAccessMap on pool.
+// NewAccessCache builds the cache over LoadRoles on the pool of the core account; rdb is Redis number 0.
 func NewAccessCache(pool *pgxpool.Pool, rdb redis.Cmdable) *AccessCache {
 	return &AccessCache{
 		rdb:  rdb,
-		load: func(ctx context.Context) (access.Map, error) { return loadAccessMap(ctx, pool) },
+		load: func(ctx context.Context) (access.Map, []Role, error) { return LoadRoles(ctx, pool) },
 		now:  time.Now,
 	}
 }
@@ -83,42 +86,66 @@ func (c *AccessCache) needsReload(e *accessEntry, v accessVersion, available boo
 	return !e.version.known || e.version != v
 }
 
-// Get is old getRoleAccess. It errors only when the DB fails and there is no earlier copy.
+// Get is old getRoleAccess: what every role may open. A role that is not in it has no access. It errors only when the DB
+// fails and there is no earlier copy.
 func (c *AccessCache) Get(ctx context.Context) (access.Map, error) {
+	e, err := c.entry(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return e.m, nil
+}
+
+// Roles is old getRoles: every role in `sort` order, from the same copy as Get.
+func (c *AccessCache) Roles(ctx context.Context) ([]Role, error) {
+	e, err := c.entry(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return e.roles, nil
+}
+
+func (c *AccessCache) entry(ctx context.Context) (*accessEntry, error) {
 	v, available := c.readVersion(ctx)
 	c.mu.Lock()
-	e := c.cache
+	e, gen := c.cache, c.gen
 	c.mu.Unlock()
 	if !c.needsReload(e, v, available) {
-		return e.m, nil
+		return e, nil
 	}
-	res, err, _ := c.flight.Do("access", func() (any, error) {
+	// the version and gen are part of the key: a load that started before the last save must not answer for it
+	key := fmt.Sprintf("%d %t %t %s", gen, available, v.null, v.value)
+	res, err, _ := c.flight.Do(key, func() (any, error) {
 		// a caller leaving must not cancel the load the others wait for; the queries have their own timeouts
-		m, err := c.load(context.WithoutCancel(ctx))
+		m, roles, err := c.load(context.WithoutCancel(ctx))
 		if err != nil {
 			if e == nil {
 				return nil, err
 			}
 			slog.WarnContext(ctx, "hak akses gagal dimuat ulang, pakai cache lama", "err", err)
-			return e.m, nil
+			return e, nil
 		}
 		if !available {
 			v = accessVersion{}
 		}
+		fresh := &accessEntry{m: m, roles: roles, version: v, loadedAt: c.now()}
 		c.mu.Lock()
-		c.cache = &accessEntry{m: m, version: v, loadedAt: c.now()}
+		if c.gen == gen {
+			c.cache = fresh
+		}
 		c.mu.Unlock()
-		return m, nil
+		return fresh, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return res.(access.Map), nil
+	return res.(*accessEntry), nil
 }
 
-// Invalidate drops this process's copy (old invalidateRoleAccess, called after a save).
+// Invalidate drops this process's copy and any load that started before it (old invalidateRoleAccess, after a save).
 func (c *AccessCache) Invalidate() {
 	c.mu.Lock()
 	c.cache = nil
+	c.gen++
 	c.mu.Unlock()
 }

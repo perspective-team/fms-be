@@ -301,7 +301,7 @@ func (s *Service) applyUpdate(ctx context.Context, d *editorData, cur *fleetRow,
 	loadChanged := math.Abs(cur.calibration().LoadMin-loadMinOf(front)) >= loadMinTolerance
 	if routeChanged && cur.IsActive && len(cur.TruckIDs) > 0 && !patch.ConfirmRouteChange {
 		return FleetSaveResultDTO{}, apperr.New(apperr.CodeFleetRouteConfirm, i18n.Tr(ctx,
-			"Rute {0} berubah dan {1} truk menerima perintah baru. Konfirmasi dulu sebelum menyimpan.", cur.Name, len(cur.TruckIDs)), nil)
+			"Rute {0} berubah dan sampai {1} truk menerima perintah baru. Konfirmasi dulu sebelum menyimpan.", cur.Name, len(cur.TruckIDs)), nil)
 	}
 	var pl *plan
 	if routeChanged || loadChanged {

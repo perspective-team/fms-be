@@ -697,7 +697,7 @@ func (s *Service) StartWork(ctx context.Context, t auth.TabletSession) (StartWor
 		return StartWorkResult{}, err
 	}
 	if a.Kind == mining.KindNone {
-		return StartWorkResult{}, startWorkError(apperr.CodeNoAssignment, i18n.Tr(ctx, "Belum ada penugasan. Tunggu arahan dispatcher."))
+		return StartWorkResult{}, startWorkError(apperr.CodeNoAssignment, i18n.Tr(ctx, "Belum ada penugasan. Tunggu dispatcher."))
 	}
 	at := siteclock.Now(ctx, s.rdb)
 	ack, err := dispatch.RecordAssignmentAck(ctx, s.rdb, s.pool, dispatch.RecordAckParams{

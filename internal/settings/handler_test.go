@@ -12,8 +12,8 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -61,15 +61,15 @@ func newEnv(t *testing.T) *env {
 	rec := redisrec.Attach(rdb)
 
 	svc := NewService(pool, rdb)
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(pool, rdb)))
-	RegisterRoutes(api, NewHandler(svc), auth.RequireAccess(store, access.KeySettings),
+	RegisterRoutes(api, NewHandler(svc, store.Core()), auth.RequireAccess(store, access.KeySettings),
 		auth.RequireRole(store, access.RoleDeveloper))
 	e := &env{pool: pool, rdb: rdb, rec: rec, svc: svc, h: httpx.Wrap(mux), tok: map[string]string{}}
 	for _, u := range []string{"admin", "dispatcher", "developer"} {
-		tok, err := store.IssueControl(t.Context(), u)
+		tok, err := authtest.IssueControl(t.Context(), store, u)
 		if err != nil {
 			t.Fatal(err)
 		}

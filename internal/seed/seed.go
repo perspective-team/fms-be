@@ -19,6 +19,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/perspective-team/fms-be/internal/platform/database"
 	"github.com/perspective-team/fms-be/internal/realtime"
 )
 
@@ -131,7 +132,8 @@ type block struct{ table, cols, temp string }
 
 // Load replaces the data of every table in the fixture header with the fixture rows (r is the gunzipped
 // stream). A fixture says `public.<table>`; the rows go to the first schema of the search path, the schema of the site.
-// pool must be a superuser (session_replication_role). Unless the header says shift=none, dates move forward by ShiftDays(anchor, now) (controller ruling:
+// pool must be a superuser, only to switch session_replication_role; the load itself runs as the site account, so nothing
+// that account put in its schema ever runs with superuser rights. Unless the header says shift=none, dates move forward by ShiftDays(anchor, now) (controller ruling:
 // both bka and wbn fixtures say shift=days). One transaction: any error leaves the database as it was.
 func Load(ctx context.Context, pool *pgxpool.Pool, r io.Reader, now time.Time) (Header, error) {
 	br := bufio.NewReader(r)
@@ -148,6 +150,7 @@ func Load(ctx context.Context, pool *pgxpool.Pool, r io.Reader, now time.Time) (
 	setup := []string{
 		"SET LOCAL TimeZone = 'UTC'",
 		"SET LOCAL session_replication_role = replica",
+		"SELECT pg_catalog.set_config('role', '" + database.SiteAccount("") + "' || pg_catalog.current_schema(), true)",
 		"TRUNCATE " + truncated(h.Tables) + " RESTART IDENTITY",
 	}
 	for _, s := range setup {

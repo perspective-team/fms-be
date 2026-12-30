@@ -30,6 +30,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/seed"
+	"github.com/perspective-team/fms-be/internal/seed/seedtest"
 	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/sitectx"
 )
@@ -122,6 +123,7 @@ func loadBka(t *testing.T) *pgxpool.Pool {
 	if _, err := seed.Load(t.Context(), migratetest.SiteAdmin(t, pool), gz, fixtureNow); err != nil {
 		t.Fatalf("load bka fixture: %v", err)
 	}
+	seedtest.Accounts(t, pool)
 	return pool
 }
 

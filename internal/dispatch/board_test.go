@@ -17,11 +17,10 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/geo"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/mining"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/road"
@@ -60,9 +59,9 @@ func newCtlEnv(t *testing.T) *ctlEnv {
 	e.rec = redisrec.Attach(e.rdb)
 	e.roads = road.NewGraphCache(e.pool)
 	e.svc = NewAPIService(e.pool, e.rdb, func(context.Context, string) (*int64, error) { return nil, nil }).WithRoads(e.roads)
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+	store := authtest.Store(t, e.pool, e.rdb)
 	for user, dst := range map[string]*string{"dispatcher": &e.dispatcher, "safety": &e.safety} {
-		tok, err := store.IssueControl(ctx, user)
+		tok, err := authtest.IssueControl(ctx, store, user)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -639,11 +638,11 @@ func TestFleetActionRefused(t *testing.T) {
 // Two dispatchers at once: the partial unique index of the database refuses the second, like the check does.
 func TestIsUniqueViolation(t *testing.T) {
 	e := newCtlEnv(t)
-	_, err := e.pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('safety', 'x', 'safety', 'x')`)
+	_, err := e.pool.Exec(t.Context(), `INSERT INTO unit SELECT * FROM unit WHERE id = 'DT-103'`)
 	if err == nil {
 		t.Fatal("duplicate accepted")
 	}
-	if !IsUniqueViolation(err) || !IsUniqueViolation(err, "app_user_pkey") || IsUniqueViolation(err, "other_idx") {
+	if !IsUniqueViolation(err) || !IsUniqueViolation(err, "unit_pkey") || IsUniqueViolation(err, "other_idx") {
 		t.Errorf("IsUniqueViolation(%v)", err)
 	}
 	if IsUniqueViolation(nil) || IsUniqueViolation(fmt.Errorf("x")) {

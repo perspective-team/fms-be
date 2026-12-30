@@ -21,7 +21,7 @@ type AlertListOutput struct {
 
 // List is GET /api/alerts.
 func (h *Handler) List(ctx context.Context, in *ListInput) (*AlertListOutput, error) {
-	d, err := h.svc.List(ctx, in.q, auth.UserFrom(ctx).Role)
+	d, err := h.svc.List(ctx, in.q, auth.UserFrom(ctx).BaseRole)
 	if err != nil {
 		return nil, err
 	}
@@ -39,7 +39,7 @@ type AlertDetailOutput struct {
 
 // Detail is GET /api/alerts/{id}.
 func (h *Handler) Detail(ctx context.Context, in *DetailInput) (*AlertDetailOutput, error) {
-	d, err := h.svc.Detail(ctx, in.id, auth.UserFrom(ctx).Role)
+	d, err := h.svc.Detail(ctx, in.id, auth.UserFrom(ctx).BaseRole)
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +51,7 @@ func (h *Handler) Detail(ctx context.Context, in *DetailInput) (*AlertDetailOutp
 // Act is POST /api/alerts/{id}/{action}.
 func (h *Handler) Act(ctx context.Context, in *ActionRequest) (*AlertDetailOutput, error) {
 	u := auth.UserFrom(ctx)
-	d, err := h.svc.Act(ctx, in.id, in.Action, in.in, u.UserID, u.Role)
+	d, err := h.svc.Act(ctx, in.id, in.Action, in.in, u.UserID, u.BaseRole)
 	if err != nil {
 		return nil, err
 	}

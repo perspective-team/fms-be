@@ -9,9 +9,9 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
@@ -34,17 +34,17 @@ type web struct {
 func newWeb(t *testing.T) *web {
 	t.Helper()
 	e := newEnv(t)
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+	store := authtest.Store(t, e.pool, e.rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(e.pool, e.rdb)))
 	RegisterRoutes(api, NewHandler(NewService(e.pool), e.svc), auth.RequireAccess(store), auth.RequireAccess(store, access.KeyMaster))
 	w := &web{h: httpx.Wrap(mux), env: e}
 	var err error
-	if w.admin, err = store.IssueControl(t.Context(), "admin"); err != nil {
+	if w.admin, err = authtest.IssueControl(t.Context(), store, "admin"); err != nil {
 		t.Fatal(err)
 	}
-	if w.safety, err = store.IssueControl(t.Context(), "sfty"); err != nil {
+	if w.safety, err = authtest.IssueControl(t.Context(), store, "sfty"); err != nil {
 		t.Fatal(err)
 	}
 	return w
@@ -129,7 +129,7 @@ func TestMasterLists(t *testing.T) {
 		t.Errorf("operators %d %s", code, ops)
 	}
 	code, ov := w.do(t, req{method: http.MethodGet, path: "/api/master/overview", token: w.admin})
-	if code != http.StatusOK || !strings.HasPrefix(ov, `{"data":{"units":[{"id":"DT-101","cls":"dump_truck","modelId":"HD785-7","year":null,"hmStart":0,"devices":{},"fleetId":null,"isActive":true,"updatedAt":"`) ||
+	if code != http.StatusOK || !strings.HasPrefix(ov, `{"data":{"units":[{"id":"DT-101","cls":"dump_truck","modelId":"HD785-7","year":null,"hmStart":0,"devices":{},"haulGroup":null,"fleetId":null,"isActive":true,"updatedAt":"`) ||
 		!strings.Contains(ov, `"id":"EX-01","cls":"excavator","modelId":"PC2000-8","year":null,"hmStart":0,"devices":{"payload_source":"plm"}`) ||
 		!strings.Contains(ov, `"operators":[{"id":"OPR-1001","name":"Agus","employeeNo":"BKA-1001","crew":"A","role":"operator","title":null,"simper":null,"isActive":true,"updatedAt":"`) ||
 		!strings.Contains(ov, `"roads":[],"geofences":[{"id":"GF-LZ-01","name":"Front 1","type":"loading","speedLimitKmh":null,"materialCode":null,"loaderUnitId":null,"isActive":true,"updatedAt":"`) ||

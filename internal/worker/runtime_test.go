@@ -557,6 +557,7 @@ func TestFlushRetryNoAck(t *testing.T) {
 	e := newRunEnv(t)
 	e.simClock(t, tLate)
 	e.groups(t)
+	admin := migratetest.Admin(t, e.pool)
 	var proc *Processor
 	killed := 0
 	var pendingOnRetry int64 = -1
@@ -576,8 +577,14 @@ func TestFlushRetryNoAck(t *testing.T) {
 					return nil
 				}
 				killed++
-				_, err := db.Exec(ctx, `SELECT pg_terminate_backend(pg_backend_pid())`)
-				return err
+				var pid int
+				if err := db.QueryRow(ctx, `SELECT pg_backend_pid()`).Scan(&pid); err != nil {
+					return err
+				}
+				if _, err := admin.Exec(ctx, `SELECT pg_terminate_backend($1)`, pid); err != nil {
+					return err
+				}
+				return db.QueryRow(ctx, `SELECT 1`).Scan(&pid) // the connection is gone
 			})
 		},
 	}
@@ -650,7 +657,7 @@ func TestLockLostStops(t *testing.T) {
 func (e *runEnv) killLock(t *testing.T) {
 	t.Helper()
 	var n int
-	if err := e.pool.QueryRow(t.Context(), `SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
+	if err := migratetest.Admin(t, e.pool).QueryRow(t.Context(), `SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
 		WHERE datname = current_database() AND application_name = $1`, lockAppName).Scan(&n); err != nil || n != 1 {
 		t.Errorf("terminated %d lock connections, %v", n, err)
 	}

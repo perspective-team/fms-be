@@ -24,6 +24,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/seed"
+	"github.com/perspective-team/fms-be/internal/seed/seedtest"
 	"github.com/perspective-team/fms-be/internal/unitops/redisrec"
 )
 
@@ -55,6 +56,7 @@ func newEnv(t *testing.T) *env {
 	if _, err := seed.Load(t.Context(), migratetest.SiteAdmin(t, pool), gz, time.Date(2026, 12, 7, 2, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("load bka fixture: %v", err)
 	}
+	seedtest.Accounts(t, pool)
 	e := &env{pool: pool, rdb: testenv.Redis(t)}
 	ctx := context.WithoutCancel(t.Context())
 	clear := func() { e.rdb.Del(ctx, "evt:ops", "sim:clock", "live:snapshot") }

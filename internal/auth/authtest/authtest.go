@@ -1,4 +1,4 @@
-// Package authtest gives endpoint tests a tablet session on a migrated database.
+// Package authtest gives endpoint tests control room and tablet sessions on a migrated database.
 package authtest
 
 import (
@@ -9,9 +9,31 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/site"
 )
+
+// Store is the auth.Store of the site that pool reads, with a login side of its own on schema core.
+func Store(t *testing.T, pool *pgxpool.Pool, rdb redis.Cmdable) *auth.Store {
+	t.Helper()
+	var siteID string
+	if err := pool.QueryRow(t.Context(), `SELECT current_schema()`).Scan(&siteID); err != nil {
+		t.Fatal(err)
+	}
+	core := migratetest.Core(t, pool)
+	return auth.NewStore(auth.NewCore(core, rdb, site.NewList(core), config.Config{}), siteID, pool, rdb)
+}
+
+// IssueControl starts a control room session of an account, as a login with its current password would.
+func IssueControl(ctx context.Context, store *auth.Store, accountID string) (string, error) {
+	var hash string
+	if err := store.Core().Pool().QueryRow(ctx, `SELECT password_hash FROM core.account WHERE id = $1`, accountID).Scan(&hash); err != nil {
+		return "", err
+	}
+	return store.Core().IssueControl(ctx, accountID, auth.PasswordStamp(hash))
+}
 
 // Tablet inserts a unit, an operator and one open operator_session (rows that already exist are kept), and returns a
 // Store with a valid tablet token for that session. The tablet:seen key the middleware writes is removed at cleanup.
@@ -32,7 +54,7 @@ func Tablet(t *testing.T, pool *pgxpool.Pool, rdb redis.Cmdable) (store *auth.St
 		VALUES ('DT-101', 'OPR-1001', '2026-12-05', 'DS', now()) RETURNING id`).Scan(&sid); err != nil {
 		t.Fatal(err)
 	}
-	store = auth.NewStore(pool, rdb, config.Config{})
+	store = Store(t, pool, rdb)
 	token, err := store.IssueTablet(ctx, "DT-101", "OPR-1001", sid)
 	if err != nil {
 		t.Fatal(err)

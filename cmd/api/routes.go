@@ -51,30 +51,54 @@ import (
 	"github.com/perspective-team/fms-be/internal/weather"
 )
 
-// deps is what the route registrations need. Each domain takes the fields it uses.
-type deps struct {
-	pool  *pgxpool.Pool
-	rdb   *redis.Client
-	cfg   config.Config
-	site  *sitestate.Provider
-	store *auth.Store      // the one session store (and role access cache) of the process
-	hub   *sse.Hub         // the one Redis subscriber of the SSE streams; closed by srv.Shutdown
-	roads *road.GraphCache // the one road graph cache of the process
+// coreDeps is what the routes without a site need.
+type coreDeps struct {
+	cfg  config.Config
+	core *auth.Core
+	rdb  *redis.Client // Redis number 0
 }
 
-// registerRoutes registers every API route. Huma binds the API middlewares when an operation is registered, so
-// the order is the contract: routes above sitestate.Middleware get no site state (the old code served them without
-// handle()), routes below get it in the context (sitestate.From). One line per domain.
-func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
-	health.RegisterRoutes(api, health.NewHandler(d.pool.Ping, func(ctx context.Context) error { return d.rdb.Ping(ctx).Err() }))
-	live.RegisterRoutes(mux, live.NewHandler(d.store, d.hub, d.rdb)) // plain SSE handler, outside handle() like the old route
+// registerCoreRoutes registers the routes without a site in the address, except GET /api/ui/context, which a site has too.
+func registerCoreRoutes(api huma.API, d coreDeps) {
+	health.RegisterRoutes(api, health.NewHandler(
+		func(ctx context.Context) error { return d.core.Pool().Ping(ctx) }, func(ctx context.Context) error { return d.rdb.Ping(ctx).Err() }))
+	auth.RegisterRoutes(api, auth.NewHandler(auth.NewService(d.core, d.rdb), d.core, d.cfg.TrustProxy))
+	brand.RegisterRoutes(api) // logos of the active brand (open)
+	useradmin.RegisterRoutes(api, auth.RequireSession(d.core))
+	sites.RegisterRoutes(api, auth.RequireSession(d.core))
+}
+
+// brandOnly gives the routes without a site the brand of the server; they have no site state.
+func brandOnly(id string) func(huma.Context, func(huma.Context)) {
+	return func(ctx huma.Context, next func(huma.Context)) {
+		next(huma.WithContext(ctx, sitestate.WithState(ctx.Context(), sitestate.State{Brand: id})))
+	}
+}
+
+// deps is what the route registrations of one site need. Each domain takes the fields it uses.
+type deps struct {
+	pool  *pgxpool.Pool // the account of the site
+	rdb   *redis.Client // the Redis number of the site
+	cfg   config.Config
+	maps  string // folder of the base maps of the site
+	site  *sitestate.Provider
+	store *auth.Store
+	hub   *sse.Hub         // the one Redis subscriber of the SSE streams of the site; closed by srv.Shutdown
+	roads *road.GraphCache // the road graph cache of the site
+	ui    *shiftplan.UIContext
+}
+
+// registerSiteRoutes registers every route under the address of a site. Huma binds the API middlewares when an operation is
+// registered, so the order is the contract: routes above sitestate.Middleware get no site state (the old code served them
+// without handle()), routes below get it in the context (sitestate.From). One line per domain.
+func registerSiteRoutes(api huma.API, mux *http.ServeMux, d deps) {
+	live.RegisterRoutes(mux, live.NewHandler(d.store, d.hub, d.rdb))
 	tablet.RegisterStream(mux, tablet.NewStreamHandler(d.pool, d.rdb, d.store, d.hub))
 	overlaySvc := overlay.NewService(d.pool, d.rdb)
-	siteMaps := sitemap.NewService(d.pool, d.rdb, d.cfg.SiteMapsDir, overlaySource{overlaySvc})
-	sitemap.RegisterTileRoute(api, sitemap.NewTileHandler(siteMaps, d.store)) // outside handle() like the old tile route
+	siteMaps := sitemap.NewService(d.pool, d.rdb, d.maps, overlaySource{overlaySvc})
+	sitemap.RegisterTileRoute(api, sitemap.NewTileHandler(siteMaps), d.store) // outside handle() like the old tile route
 
 	api.UseMiddleware(sitestate.Middleware(d.site))
-	auth.RegisterRoutes(api, auth.NewHandler(auth.NewService(d.pool, d.rdb), d.store, d.cfg.TrustProxy))
 
 	// Shared services for every domain.
 	requireTablet := auth.RequireTablet(d.store)
@@ -115,16 +139,15 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	overlay.RegisterRoutes(api, overlay.NewHandler(overlaySvc), d.store)                                    // C4b: pit design overlays
 
 	// Pengaturan, the map files of the site and weather.
-	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc), auth.RequireAccess(d.store, access.KeySettings),
+	settings.RegisterRoutes(api, settings.NewHandler(settingsSvc, d.store.Core()), auth.RequireAccess(d.store, access.KeySettings),
 		auth.RequireRole(d.store, access.RoleDeveloper))
-	siteprofile.RegisterRoutes(api, siteprofile.NewHandler(siteprofile.NewService()))
-	brand.RegisterRoutes(api) // logos of the active brand (open)
+	siteprofile.RegisterRoutes(api, siteprofile.NewHandler(siteprofile.NewService()), d.store)
 	weather.RegisterRoutes(api, weather.NewHandler(weatherSvc), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
-	shiftplan.RegisterRoutes(api, shiftplan.NewHandler(shiftplan.NewService(d.pool, d.rdb, d.site)), d.store)
+	shiftplan.RegisterRoutes(api, shiftplan.NewHandler(shiftplan.NewService(d.pool, d.rdb, d.site)), d.store, d.ui)
 	material.RegisterRoutes(api, material.NewHandler(material.NewAdminService(d.pool, d.rdb)), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyMaster))
 	master.RegisterRoutes(api, master.NewHandler(master.NewService(d.pool), master.NewAdminService(d.pool, d.rdb)), auth.RequireAccess(d.store), auth.RequireAccess(d.store, access.KeyMaster))
-	accessadmin.RegisterRoutes(api, accessadmin.NewHandler(accessadmin.NewService(d.pool, d.rdb, d.store.Access())), d.store)
-	activity.RegisterRoutes(api, activity.NewHandler(activity.NewService(d.pool)), d.store)
+	accessadmin.RegisterRoutes(api, accessadmin.NewHandler(accessadmin.NewService(d.store.Core(), d.pool)), d.store)
+	activity.RegisterRoutes(api, activity.NewHandler(activity.NewService(d.pool, d.store)), d.store)
 
 	// Units (list, detail tabs, history, track, Excel) and the haul trail of the site editor.
 	unit.RegisterRoutes(api, unit.NewHandler(unit.NewService(d.pool, d.rdb, master.NewService(d.pool), weatherSvc), d.store, d.rdb), d.store)
@@ -146,9 +169,4 @@ func registerRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	cutover.RegisterRoutes(api, d.store)
 	haulplan.RegisterRoutes(api, d.store)
 	unitcontrol.RegisterRoutes(api, d.store)
-	useradmin.RegisterRoutes(api, auth.RequireUser(d.store))
-	sites.RegisterRoutes(api, auth.RequireUser(d.store))
-
-	// Last: the hand-written spec parts (security, the two SSE streams, tablet errors), cmd/api/apidoc.go.
-	documentAPI(api.OpenAPI())
 }

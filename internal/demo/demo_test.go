@@ -17,6 +17,7 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/chat"
 	"github.com/perspective-team/fms-be/internal/dispatch"
@@ -29,6 +30,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/road"
 	seedload "github.com/perspective-team/fms-be/internal/seed"
+	"github.com/perspective-team/fms-be/internal/seed/seedtest"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/unitops/redisrec"
 	"github.com/perspective-team/fms-be/internal/weather"
@@ -75,6 +77,7 @@ func loadBka(t *testing.T, pool *pgxpool.Pool) {
 	if _, err := seedload.Load(t.Context(), migratetest.SiteAdmin(t, pool), open(), head.Anchor); err != nil {
 		t.Fatalf("load bka: %v", err)
 	}
+	seedtest.Accounts(t, pool)
 }
 
 func newHandler(svc *Service, store *auth.Store, on bool, pool *pgxpool.Pool, rdb redis.Cmdable) http.Handler {
@@ -106,10 +109,10 @@ func newBka(t *testing.T) *env {
 	svc := NewService(pool, rdb, d, chat.NewService(pool, rdb), weather.NewService(pool, rdb), roads)
 	e := &env{pool: pool, rdb: rdb, svc: svc, roads: roads, tok: map[string]string{}}
 	svc.after = func(_ time.Duration, f func()) { e.timer = append(e.timer, f) }
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	e.h = newHandler(svc, store, true, pool, rdb)
 	for _, u := range []string{"dispatcher", "safety"} {
-		tok, err := store.IssueControl(t.Context(), u)
+		tok, err := authtest.IssueControl(t.Context(), store, u)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -146,7 +149,7 @@ var actions = [][2]string{
 
 // TestDemoDisabled404: DEMO_PANEL_ENABLED=false answers every route 404 "Demo Panel", before the session check.
 func TestDemoDisabled404(t *testing.T) {
-	h := newHandler(&Service{}, auth.NewStore(nil, nil, config.Config{}), false, nil, nil)
+	h := newHandler(&Service{}, auth.NewStore(auth.NewCore(nil, nil, nil, config.Config{}), "", nil, nil), false, nil, nil)
 	for _, r := range append([][2]string{{http.MethodGet, "/api/demo/scenarios"}}, actions...) {
 		code, body := do(t, h, r[0], r[1], "", `{`)
 		want(t, code, body, http.StatusNotFound, wantDisabled)
@@ -212,7 +215,7 @@ func TestMbmaFiles(t *testing.T) {
 	if m, err := loadScenarios("mbma"); err != nil || m.list == nil || len(m.ids) != 0 {
 		t.Errorf("mbma %v %v", m, err)
 	}
-	if s, err := loadSeed("mbma"); err != nil || len(s.fleets) != 4 || len(s.initial) != 191 || len(s.routes) == 0 {
+	if s, err := loadSeed("mbma"); err != nil || len(s.fleets) != 4 || len(s.initial) != 193 || len(s.routes) == 0 {
 		t.Errorf("mbma seed: %d fleets, %d units, %d routes, %v", len(s.fleets), len(s.initial), len(s.routes), err)
 	}
 }

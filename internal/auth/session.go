@@ -1,6 +1,8 @@
 // Package auth holds the login sessions of the control room and the tablet (A:server/auth/session.ts, guard.ts,
-// access.ts and requireTablet of A:server/modules/tablet/tablet.service.ts). Decision D-P4-1: a session is a random
-// token stored as SHA-256 in auth_session; the same token works as cookie (web) or Authorization: Bearer (Android).
+// access.ts, A:server/sites.ts and requireTablet of A:server/modules/tablet/tablet.service.ts). Decision D-P4-1: a
+// session is a random token stored as SHA-256; the same token works as cookie (web) or Authorization: Bearer (Android).
+// Control room sessions belong to an account and live in core.auth_session (Core); tablet sessions belong to one site and
+// live in the auth_session of its schema (Store), so the token of one site does not exist on another.
 package auth
 
 import (
@@ -17,7 +19,6 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/jsjson"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/siteclock"
@@ -40,7 +41,7 @@ const (
 	tabletSeenTTL = 86400 * time.Second
 )
 
-// Kind is the session kind, also the auth_session.kind value.
+// Kind is the session kind.
 type Kind string
 
 // Session kinds.
@@ -57,9 +58,10 @@ func (k Kind) CookieName() string {
 	return CookieControl
 }
 
-// ControlUser is a valid control room session (old ControlSession): role and name come from app_user.
+// ControlUser is a valid control room session on one site (old ControlSession). Role may be a custom role; BaseRole is
+// always a built-in one and decides which alerts the user gets.
 type ControlUser struct {
-	UserID, Role, Name string
+	UserID, Role, BaseRole, Name string
 }
 
 // TabletSession is a valid tablet session (old TabletSession). Token is the one the request used, so logout and
@@ -70,22 +72,30 @@ type TabletSession struct {
 	Token              string `json:"-"`
 }
 
-// Store issues, checks and revokes sessions. Safe for concurrent use; one per process.
+// Store is the session side of one site: its tablet sessions, and the control room sessions of Core seen from this site.
+// Safe for concurrent use; one per site.
 type Store struct {
+	cookies
+	core   *Core
+	siteID string
 	pool   *pgxpool.Pool
 	rdb    redis.Cmdable
-	secure bool
-	access *AccessCache
-	now    func() time.Time // wall clock of the cookie Expires (Date.now()); tests replace it
+	maps   mapSessions
 }
 
-// NewStore builds the Store and its role access cache.
-func NewStore(pool *pgxpool.Pool, rdb redis.Cmdable, cfg config.Config) *Store {
-	return &Store{pool: pool, rdb: rdb, secure: cfg.CookieSecure, access: NewAccessCache(pool, rdb), now: time.Now}
+// NewStore builds the Store of a site on the pool and the Redis number of that site.
+func NewStore(core *Core, siteID string, pool *pgxpool.Pool, rdb redis.Cmdable) *Store {
+	return &Store{cookies: core.cookies, core: core, siteID: siteID, pool: pool, rdb: rdb}
 }
 
-// Access is the process cache of role access (old getRoleAccess / invalidateRoleAccess).
-func (s *Store) Access() *AccessCache { return s.access }
+// Access is the process cache of role access (old getRoleAccess / invalidateRoleAccess), the same one for every site.
+func (s *Store) Access() *AccessCache { return s.core.access }
+
+// SiteID is the site of the Store.
+func (s *Store) SiteID() string { return s.siteID }
+
+// Core is the login side all sites share.
+func (s *Store) Core() *Core { return s.core }
 
 func newToken() (token string, hash []byte) {
 	b := make([]byte, tokenBytes)
@@ -104,25 +114,16 @@ func hashToken(token string) (hash []byte, ok bool) {
 	return h[:], true
 }
 
-func (s *Store) issue(ctx context.Context, n newSession) (string, error) {
+// IssueTablet starts a tablet session bound to one open operator_session and returns its token.
+func (s *Store) IssueTablet(ctx context.Context, unitID, operatorID string, operatorSessionID int64) (string, error) {
 	token, hash := newToken()
-	if err := insertSession(ctx, s.pool, hash, n, sessionTTL); err != nil {
+	if err := insertTabletSession(ctx, s.pool, hash, unitID, operatorID, operatorSessionID); err != nil {
 		return "", err
 	}
 	return token, nil
 }
 
-// IssueControl starts a control room session for userID and returns its token.
-func (s *Store) IssueControl(ctx context.Context, userID string) (string, error) {
-	return s.issue(ctx, newSession{kind: KindControl, userID: &userID})
-}
-
-// IssueTablet starts a tablet session bound to one open operator_session and returns its token.
-func (s *Store) IssueTablet(ctx context.Context, unitID, operatorID string, operatorSessionID int64) (string, error) {
-	return s.issue(ctx, newSession{kind: KindTablet, unitID: &unitID, operatorID: &operatorID, operatorSessionID: &operatorSessionID})
-}
-
-// Revoke ends the session of token. Unknown, malformed or already revoked tokens are not an error.
+// Revoke ends the tablet session of token. Unknown, malformed or already revoked tokens are not an error.
 func (s *Store) Revoke(ctx context.Context, token string) error {
 	hash, ok := hashToken(token)
 	if !ok {
@@ -131,41 +132,27 @@ func (s *Store) Revoke(ctx context.Context, token string) error {
 	return revokeSession(ctx, s.pool, hash)
 }
 
-// SessionUserID is the user a live control token names, active or not ("" when none): what the old logout read
-// from the cookie (session.userId) to write the audit row.
-func (s *Store) SessionUserID(ctx context.Context, token string) (string, error) {
-	hash, ok := hashToken(token)
-	if !ok {
-		return "", nil
-	}
-	return sessionUserID(ctx, s.pool, hash)
-}
-
-// Live reports whether token is a live session of kind, whatever the state of its user or operator_session (the map
-// tiles: old hasSession only unsealed the cookie). A malformed token is false without a DB read.
-func (s *Store) Live(ctx context.Context, kind Kind, token string) (bool, error) {
-	hash, ok := hashToken(token)
-	if !ok {
-		return false, nil
-	}
-	return liveSession(ctx, s.pool, hash, kind)
+// cookies writes the session cookies.
+type cookies struct {
+	secure bool
+	now    func() time.Time // wall clock of the cookie Expires (Date.now()); tests replace it
 }
 
 // SetCookie appends the session cookie the way iron-session's session.save() did through Next's cookie store:
 // same attributes, order and spelling (see TestCookieAttributesMatchIronSession for the sources).
-func (s *Store) SetCookie(h http.Header, kind Kind, token string) {
-	expires := s.now().Add(cookieMaxAge).UTC().Format(http.TimeFormat)
+func (c cookies) SetCookie(h http.Header, kind Kind, token string) {
+	expires := c.now().Add(cookieMaxAge).UTC().Format(http.TimeFormat)
 	h.Add("Set-Cookie", kind.CookieName()+"="+token+"; Path=/; Expires="+expires+
-		"; Max-Age="+strconv.Itoa(int(cookieMaxAge.Seconds()))+s.flags())
+		"; Max-Age="+strconv.Itoa(int(cookieMaxAge.Seconds()))+c.flags())
 }
 
 // ClearCookie appends the delete cookie of iron-session's session.destroy(): empty value, Max-Age=0, no Expires.
-func (s *Store) ClearCookie(h http.Header, kind Kind) {
-	h.Add("Set-Cookie", kind.CookieName()+"=; Path=/; Max-Age=0"+s.flags())
+func (c cookies) ClearCookie(h http.Header, kind Kind) {
+	h.Add("Set-Cookie", kind.CookieName()+"=; Path=/; Max-Age=0"+c.flags())
 }
 
-func (s *Store) flags() string {
-	if s.secure {
+func (c cookies) flags() string {
+	if c.secure {
 		return "; Secure; HttpOnly; SameSite=lax"
 	}
 	return "; HttpOnly; SameSite=lax"
@@ -189,32 +176,26 @@ func RequestToken(r *http.Request, kind Kind) string {
 	return PickToken(r.Header.Get("Authorization"), value)
 }
 
-// CurrentUser is old currentUser for the raw SSE handlers: nil without a valid session or for an inactive user.
+// CurrentUser is requireUser for the raw SSE handler: the error is the one to send (401, 403 or 404).
 func (s *Store) CurrentUser(ctx context.Context, r *http.Request) (*ControlUser, error) {
-	return s.userOf(ctx, RequestToken(r, KindControl))
+	_, u, err := s.core.Authorize(ctx, RequestToken(r, KindControl), s.siteID, r.Method)
+	return u, err
+}
+
+// Recheck reads the access of token again for a stream that stays open (userForSite): nil when the account may no longer
+// open the site.
+func (s *Store) Recheck(ctx context.Context, token string) (*ControlUser, error) {
+	sess, err := s.core.freshSession(ctx, token)
+	if err != nil || sess == nil {
+		return nil, err
+	}
+	return sess.At(s.siteID), nil
 }
 
 // CurrentTablet is old requireTablet for the raw SSE handlers: nil without a valid session; on success it records
 // the tablet as seen (touchTablet), like requireTablet did.
 func (s *Store) CurrentTablet(ctx context.Context, r *http.Request) (*TabletSession, error) {
 	return s.tabletOf(ctx, RequestToken(r, KindTablet))
-}
-
-// UserByToken is the user of a control room token: nil for an empty, unknown or revoked token or an inactive user.
-func (s *Store) UserByToken(ctx context.Context, token string) (*ControlUser, error) {
-	return s.userOf(ctx, token)
-}
-
-func (s *Store) userOf(ctx context.Context, token string) (*ControlUser, error) {
-	hash, ok := hashToken(token)
-	if !ok {
-		return nil, nil
-	}
-	u, err := controlUser(ctx, s.pool, hash)
-	if err != nil || u == nil || !u.IsActive {
-		return nil, err
-	}
-	return &ControlUser{UserID: u.ID, Role: u.Role, Name: u.FullName}, nil
 }
 
 func (s *Store) tabletOf(ctx context.Context, token string) (*TabletSession, error) {

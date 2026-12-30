@@ -170,7 +170,7 @@ type ActivityActorDTO struct {
 
 // ActivityItemDTO is one row of the timeline (old ActivityItem).
 type ActivityItemDTO struct {
-	ID       string            `json:"id" doc:"a<audit id>, s<session id>i (tablet in) or s<session id>o (tablet out)."`
+	ID       string            `json:"id" doc:"a<audit id>, c<id in the audit of all sites>, s<session id>i (tablet in) or s<session id>o (tablet out)."`
 	At       jsjson.Time       `json:"at"`
 	Kind     string            `json:"kind" enum:"login,logout,login_failed,change,tablet_in,tablet_out"`
 	Actor    *ActivityActorDTO `json:"actor"`

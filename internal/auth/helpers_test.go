@@ -17,6 +17,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/site"
 )
 
 const (
@@ -25,9 +26,11 @@ const (
 	wantTabletLogin  = `{"error":{"code":"TABLET_LOGIN_REQUIRED","message":"Operator belum masuk di tablet ini. Pilih nama dan masukkan PIN."}}`
 )
 
-// fixture is a migrated database with two users, a unit, an operator and one open operator_session.
+// fixture is a migrated database with one site, three accounts, a unit, an operator and one open operator_session.
+// pool is the site account, core the core account.
 type fixture struct {
 	pool  *pgxpool.Pool
+	core  *pgxpool.Pool
 	rdb   *redis.Client
 	store *Store
 	sid   int64
@@ -54,12 +57,18 @@ func newFixture(t *testing.T) *fixture {
 		VALUES ('DT-101', 'OPR-1001', '2026-12-05', 'DS', now()) RETURNING id`).Scan(&sid); err != nil {
 		t.Fatal(err)
 	}
-	return &fixture{pool: pool, rdb: rdb, store: NewStore(pool, rdb, config.Config{}), sid: sid}
+	core := migratetest.Core(t, pool)
+	store := NewStore(NewCore(core, rdb, site.NewList(core), config.Config{}), migratetest.Site, pool, rdb)
+	return &fixture{pool: pool, core: core, rdb: rdb, store: store, sid: sid}
 }
 
 func (f *fixture) control(t *testing.T, userID string) string {
 	t.Helper()
-	tok, err := f.store.IssueControl(t.Context(), userID)
+	var hash string
+	if err := f.core.QueryRow(t.Context(), `SELECT password_hash FROM account WHERE id = $1`, userID).Scan(&hash); err != nil {
+		t.Fatal(err)
+	}
+	tok, err := f.store.Core().IssueControl(t.Context(), userID, PasswordStamp(hash))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,9 +116,27 @@ func (f *fixture) handler() http.Handler {
 	return httpx.Wrap(mux)
 }
 
+type roleOut struct {
+	Body struct {
+		Role string `json:"role"`
+	}
+}
+
+func echoRole(ctx context.Context, _ *struct{}) (*roleOut, error) {
+	out := &roleOut{}
+	u := UserFrom(ctx)
+	out.Body.Role = u.Role + "/" + u.BaseRole
+	return out, nil
+}
+
 func get(t *testing.T, h http.Handler, path string, hdr map[string]string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
+	return do(t, h, http.MethodGet, path, hdr)
+}
+
+func do(t *testing.T, h http.Handler, method, path string, hdr map[string]string) *httptest.ResponseRecorder {
+	t.Helper()
+	req := httptest.NewRequestWithContext(t.Context(), method, path, nil)
 	for k, v := range hdr {
 		req.Header.Set(k, v)
 	}

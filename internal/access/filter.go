@@ -12,6 +12,7 @@ const (
 	evSuggestion      = "suggestion"
 	evOperatorChanged = "operator_changed"
 	evShiftEnded      = "shift_ended"
+	evSiteChanged     = "site_changed"
 )
 
 // needs maps an event type to the menu keys of which a role needs one to receive it (A:lib/live/filter.ts
@@ -25,16 +26,20 @@ var needs = map[string][]string{
 	evShiftEnded:      {KeyLive, KeyAttendance, KeyDispatch},
 }
 
-// AlertVisibleTo: an alert goes only to the roles it is aimed at (admin and developer see all).
-func AlertVisibleTo(targetRoles []string, role string) bool {
-	return SeesAllAlerts(role) || slices.Contains(targetRoles, role)
+// AlertVisibleTo: an alert goes only to the base roles it is aimed at (SeesAllAlerts sees all).
+func AlertVisibleTo(targetRoles []string, baseRole string) bool {
+	return SeesAllAlerts(baseRole) || slices.Contains(targetRoles, baseRole)
 }
 
 // FilterForRole reports whether a control room SSE event of type evType reaches role (old filterForRole).
-// targetRoles is the alert's data.targetRoles and is only read for alert and alert_updated.
-func FilterForRole(evType string, targetRoles []string, role string, m Map) bool {
+// targetRoles is the alert's data.targetRoles and is only read for alert and alert_updated. A role that was deleted
+// only hears that access changed, so the browser reloads.
+func FilterForRole(evType string, targetRoles []string, role, baseRole string, m Map) bool {
+	if _, ok := m[role]; !ok {
+		return evType == evSiteChanged
+	}
 	if evType == evAlert || evType == evAlertUpdated {
-		return AlertVisibleTo(targetRoles, role)
+		return AlertVisibleTo(targetRoles, baseRole)
 	}
 	keys, restricted := needs[evType]
 	if !restricted {
