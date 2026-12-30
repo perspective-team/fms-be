@@ -58,7 +58,7 @@ func TestSeedKeepsToTheSite(t *testing.T) {
 		}
 		return err.Error()
 	}
-	if got := seedErr("--profile", "wbn"); !strings.Contains(got, "milik site mbma") {
+	if got := seedErr("--profile", "wbn"); !strings.Contains(got, "berisi mbma") {
 		t.Errorf("other site: %s", got)
 	}
 	for _, args := range [][]string{{"--profile", "mbma"}, nil} { // past the check: only the database is missing
