@@ -283,11 +283,12 @@ func TestRetention(t *testing.T) {
 	// telemetry 4 and 2 days before simNow; audit rows by the wall clock: login 91 days, login_failed 89, other 200
 	mustExec(t, pool, `INSERT INTO telemetry (unit_id, ts, geom, speed_kmh) SELECT 'DT-1', $1::timestamptz - make_interval(days => d), ST_SetSRID(ST_MakePoint(117, -1), 4326), 0 FROM unnest(ARRAY[4, 2]) AS d`, simNow)
 	mustExec(t, pool, `INSERT INTO audit_log (ts, action) VALUES (now() - interval '91 days', 'login'), (now() - interval '89 days', 'login_failed'), (now() - interval '200 days', 'user_updated')`)
+	mustExec(t, migratetest.Core(t, pool), `INSERT INTO core.audit_log (ts, action) VALUES (now() - interval '91 days', 'login'), (now() - interval '89 days', 'login'), (now() - interval '200 days', 'user_updated')`)
 	got, err := Retention(ctx, pool, simNow, 3)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := (Retained{Telemetry: 1, AuthLog: 1}); got != want {
+	if want := (Retained{Telemetry: 1, AuthLog: 1, CoreAuthLog: 1}); got != want {
 		t.Fatalf("Retained = %+v, want %+v", got, want)
 	}
 	var tlm, auth, other int

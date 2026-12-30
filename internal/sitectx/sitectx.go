@@ -52,6 +52,8 @@ type UnitInfo struct {
 	// InitialStatus and InitialReason come from units.json, `operating` and nil when the unit is not in it.
 	InitialStatus string
 	InitialReason *string
+	// HmOffset is added to the sensor HM (`unit.hm_offset`, set when the HM is corrected).
+	HmOffset float64
 }
 
 // FleetCalibration is `fleet.calibration`.

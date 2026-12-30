@@ -73,3 +73,21 @@ func TestPublishOpsXAdd(t *testing.T) {
 		}
 	}
 }
+
+// The optional fields of a tablet status and the correction event of the control room (events.ts at 6c092b5).
+func TestParseCorrectionOps(t *testing.T) {
+	const base = `{"ts":"2026-11-05T07:30:00.000Z","actor":"OP-001","type":`
+	e, err := ParseOps([]byte(base + `"status_set","unitId":"DT-01","status":"standby","reasonCode":"S01","source":"tablet","eventId":"a","queued":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s, ok := e.(OpsStatusSet); !ok || s.EventID == nil || *s.EventID != "a" || s.Queued == nil || !*s.Queued {
+		t.Errorf("status_set = %+v", e)
+	}
+	if _, err := ParseOps([]byte(base + `"status_set","unitId":"DT-01","status":"standby","reasonCode":null,"source":"tablet","queued":null}`)); err == nil {
+		t.Error("queued null accepted; it is optional, not nullable")
+	}
+	if e, err = ParseOps([]byte(base + `"cycles_corrected"}`)); err != nil || e.OpsType() != "cycles_corrected" {
+		t.Errorf("cycles_corrected = %+v, %v", e, err)
+	}
+}

@@ -25,5 +25,8 @@ DELETE FROM telemetry WHERE ts < @cutoff::timestamptz;
 DELETE FROM audit_log
 WHERE action IN ('login', 'logout', 'login_failed') AND ts < now() - make_interval(days => @days::int);
 
+-- name: PurgeCoreAuthLog :one
+SELECT core.purge_auth_log();
+
 -- name: AnalyzeAll :exec
 ANALYZE;
