@@ -605,7 +605,7 @@ func TestFlushRetryNoAck(t *testing.T) {
 	}
 }
 
-// TestStandbyTakeover: a second worker on the same database waits; when the first stops before its ACK, the second
+// TestStandbyTakeover: a second worker of the same site waits; when the first stops before its ACK, the second
 // takes the lock and replays the pending entries under the same consumer name.
 func TestStandbyTakeover(t *testing.T) {
 	e := newRunEnv(t)
