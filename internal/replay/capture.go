@@ -13,10 +13,10 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-// Patterns of every channel the worker publishes on (realtime: ui:events, ui:unit:<id>, cmd:sim, cmd:worker).
+// Patterns of every channel the worker publishes on (realtime: <site>:ui:events, <site>:ui:unit:<id>, <site>:cmd:sim).
 const (
-	patternUI  = "ui:*"
-	patternCmd = "cmd:*"
+	patternUI  = "*:ui:*"
+	patternCmd = "*:cmd:*"
 	syncLimit  = time.Minute
 )
 
@@ -27,7 +27,7 @@ type Event struct {
 	Payload string `json:"payload"`
 }
 
-// Capture writes every message on ui:* and cmd:* to an ndjson file, in arrival order.
+// Capture writes every message on <site>:ui:* and <site>:cmd:* to an ndjson file, in arrival order.
 type Capture struct {
 	ps    *redis.PubSub
 	f     *os.File
