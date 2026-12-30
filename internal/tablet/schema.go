@@ -117,6 +117,9 @@ func trimMax(v *string, path string, n int) []error {
 	return nil
 }
 
+// itemsPath is the list of the P2H and of the waiting taps.
+const itemsPath = "body.items"
+
 // maxHM is `.max(999_999.9)` of the HM fields.
 const maxHM = 999_999.9
 
@@ -158,7 +161,7 @@ func (b *P2HBody) Resolve(ctx huma.Context) []error {
 	}
 	items, isObject := b.RawItems.(map[string]any)
 	if !isObject {
-		return []error{&huma.ErrorDetail{Location: "body.items", Message: "expected record", Value: b.RawItems}}
+		return []error{&huma.ErrorDetail{Location: itemsPath, Message: "expected record", Value: b.RawItems}}
 	}
 	b.Items = make(map[string]bool, len(items))
 	for _, k := range slices.Sorted(maps.Keys(items)) {

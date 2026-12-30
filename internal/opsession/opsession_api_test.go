@@ -135,6 +135,34 @@ func TestOperatorShiftRitase(t *testing.T) {
 	}
 }
 
+// The tablet counters: trips of the operator this shift and this production day (any unit), and of the unit that day;
+// only suspect trips are left out.
+func TestTabletRitase(t *testing.T) {
+	t.Parallel()
+	pool := newPool(t)
+	for _, c := range [][5]string{
+		{dt, opr, day, "DS", "valid"},
+		{"DT-102", opr, day, "DS", "manual"},
+		{dt, opr, day, "DS", "suspect"},
+		{dt, opr, day, "NS", "valid"},
+		{dt, opr2, day, "DS", "valid"},
+		{dt, opr, "2020-01-01", "DS", "valid"},
+	} {
+		exec(t, pool, `INSERT INTO cycle (unit_id, operator_id, material_code, shift_date, shift_code, load_end_at, dump_end_at,
+			payload, payload_source, status) VALUES ($1, $2, 'OB', $3, $4, now(), now(), 40, 'nominal', $5)`, c[0], c[1], c[2], c[3], c[4])
+	}
+	operator := opr
+	for _, c := range []struct {
+		operator *string
+		want     Ritase
+	}{{&operator, Ritase{OperatorDay: 3, OperatorShift: 2, UnitDay: 3}}, {nil, Ritase{UnitDay: 3}}} {
+		got, err := TabletRitase(t.Context(), pool, c.operator, dt, day, shift.DS)
+		if err != nil || got != c.want {
+			t.Errorf("%+v, %v; want %+v", got, err, c.want)
+		}
+	}
+}
+
 func TestFillMissingHmEnd(t *testing.T) {
 	t.Parallel()
 	cases := []fillCase{
@@ -174,6 +202,12 @@ func TestFillMissingHmEnd(t *testing.T) {
 			name: "an HM already there is not overwritten",
 			old:  []sessionOpts{{unit: dt, loginAt: at("01:00")}}, reason: []string{"replaced"}, hm: 150, want: -1,
 			pre: `UPDATE operator_session SET hm_logout = 120 WHERE id = $1`,
+		},
+		{
+			name: "a session of a closed shift is left alone",
+			old:  []sessionOpts{{unit: dt, loginAt: at("01:00")}}, reason: []string{"replaced"}, hm: 150, want: -1,
+			pre: `INSERT INTO shift_close (shift_date, shift_code, closed_by, closed_at)
+				SELECT shift_date, shift_code, 'admin', now() FROM operator_session WHERE id = $1`,
 		},
 	}
 	for _, c := range cases {

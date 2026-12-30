@@ -60,7 +60,7 @@ func TestCurrentUserNoTokenNoQuery(t *testing.T) {
 			t.Errorf("%v: CurrentUser = %+v", hdr, u)
 		}
 		wantStatus(t, err, http.StatusUnauthorized)
-		if ts, err := s.CurrentTablet(t.Context(), request(t, hdr)); ts != nil || err != nil {
+		if ts, err := s.CurrentTablet(t.Context(), http.Header{}, request(t, hdr)); ts != nil || err != nil {
 			t.Errorf("%v: CurrentTablet = %+v, %v", hdr, ts, err)
 		}
 	}
@@ -69,7 +69,7 @@ func TestCurrentUserNoTokenNoQuery(t *testing.T) {
 func TestCurrentTablet(t *testing.T) {
 	f := newFixture(t)
 	tab := f.tablet(t)
-	ts, err := f.store.CurrentTablet(t.Context(), request(t, cookie(CookieTablet, tab)))
+	ts, err := f.store.CurrentTablet(t.Context(), http.Header{}, request(t, cookie(CookieTablet, tab)))
 	want := TabletSession{UnitID: "DT-101", OperatorID: "OPR-1001", SessionID: f.sid, Token: tab}
 	if err != nil || ts == nil || *ts != want {
 		t.Fatalf("CurrentTablet = %+v, %v, want %+v", ts, err, want)

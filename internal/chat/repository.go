@@ -81,6 +81,16 @@ func insertMessage(ctx context.Context, db dbgen.DBTX, m newMessage) (MessageDTO
 	return toDTO(row), created, nil
 }
 
+func messageSent(ctx context.Context, db dbgen.DBTX, conversationID, clientID string) (bool, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	sent, err := dbgen.New(db).ChatMessageSent(ctx, dbgen.ChatMessageSentParams{ConversationID: conversationID, ClientID: clientID})
+	if err != nil {
+		return false, fmt.Errorf("chat: message sent: %w", err)
+	}
+	return sent, nil
+}
+
 // listMessages returns the latest `limit` messages of a conversation, oldest first.
 func listMessages(ctx context.Context, db dbgen.DBTX, conversationID string, limit int) ([]MessageDTO, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)

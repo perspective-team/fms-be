@@ -88,6 +88,14 @@ func roster(ctx context.Context, db DBTX, unitID string, crews []string) ([]Rost
 	return rows, wrap("roster of "+unitID, err)
 }
 
+// rosterOperator is one active operator as a roster row, of any crew; nil when unknown or inactive.
+func rosterOperator(ctx context.Context, db DBTX, id string) (*RosterRow, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	r, err := one(dbgen.New(db).TabletRosterOperator(ctx, id))
+	return (*RosterRow)(r), wrap("expected operator "+id, err)
+}
+
 // crewOperatorsElsewhere is the crew's operators rostered on another active unit (the "Operator lain crew ini"
 // search), by name. Called before login: only the list columns, never the PIN or sim_profile.
 func crewOperatorsElsewhere(ctx context.Context, db DBTX, unitID string, crews []string) ([]ElsewhereRow, error) {
@@ -132,13 +140,6 @@ func sessionInfo(ctx context.Context, db DBTX, id int64) (*SessionInfo, error) {
 	return r, wrap("session info", err)
 }
 
-func sessionActive(ctx context.Context, db DBTX, id int64) (bool, error) {
-	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
-	defer cancel()
-	r, err := one(dbgen.New(db).TabletSessionActive(ctx, id))
-	return r != nil, wrap("session active", err)
-}
-
 // saveP2h stores the P2H (p2h is its JSON) and the HM start (nil keeps the stored one); false when the session already
 // has a P2H (resend, double tap): only one request wins.
 func saveP2h(ctx context.Context, db DBTX, id int64, p2h []byte, hm *float64) (bool, error) {
@@ -157,7 +158,7 @@ type P2HInfo struct {
 }
 
 // p2hInfo is whether this session sent its P2H, and the unit's last HM from the other sessions (the largest HM
-// start or end of every other tablet session: HM never goes down).
+// start or end of every other tablet session: HM never goes down; an HM the control room set is the new start).
 func p2hInfo(ctx context.Context, db DBTX, sessionID int64, unitID string) (P2HInfo, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
@@ -170,11 +171,11 @@ func p2hInfo(ctx context.Context, db DBTX, sessionID int64, unitID string) (P2HI
 	if cur != nil {
 		out.Done, out.Failed, out.Warnings = cur.Done, cur.Failed, cur.Warnings
 	}
-	m, err := q.TabletUnitMaxHm(ctx, dbgen.TabletUnitMaxHmParams{UnitID: unitID, ExcludeSessionID: sessionID})
+	m, err := one(q.TabletUnitMaxHm(ctx, dbgen.TabletUnitMaxHmParams{UnitID: unitID, ExcludeSessionID: sessionID}))
 	if err != nil {
 		return out, wrap("unit max hm", err)
 	}
-	if !m.NoHm {
+	if m != nil && !m.NoHm {
 		out.PrevHm = &m.Hm
 	}
 	return out, nil

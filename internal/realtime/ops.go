@@ -37,6 +37,10 @@ type OpsStatusSet struct {
 	Status     string  `json:"status"`
 	ReasonCode *string `json:"reasonCode"`
 	Source     string  `json:"source"`
+	// EventID tells two equal changes apart while the site clock is paused (part of the dedupe key).
+	EventID *string `json:"eventId,omitempty"`
+	// Queued is a status the tablet stored while offline: it does not undo a newer control room status.
+	Queued *bool `json:"queued,omitempty"`
 }
 
 // OpsBreakdownReported is `breakdown_reported`; Note, Lon and Lat default to null.
@@ -189,7 +193,10 @@ var (
 // opsParsers reads the type-specific fields of each union member, in schema order.
 var opsParsers = map[string]func(o *msgObject, b OpsBase) Ops{
 	"status_set": func(o *msgObject, b OpsBase) Ops {
-		return OpsStatusSet{b, o.str("unitId"), o.enum("status", unitStatuses), o.strPtr("reasonCode", fieldNullable), o.enum("source", statusSources)}
+		return OpsStatusSet{
+			b, o.str("unitId"), o.enum("status", unitStatuses), o.strPtr("reasonCode", fieldNullable), o.enum("source", statusSources),
+			o.strPtr("eventId", fieldOptional), o.boolPtr("queued", fieldOptional),
+		}
 	},
 	"breakdown_reported": func(o *msgObject, b OpsBase) Ops {
 		e := OpsBreakdownReported{b, o.str("unitId"), o.intPtr("breakdownId", fieldNullable), o.str("categoryCode"), o.strPtr("note", fieldNullish), nil, nil}

@@ -249,8 +249,24 @@ func (q *Queries) ChatMessageByID(ctx context.Context, id int64) (ChatMessageByI
 	return i, err
 }
 
+const chatMessageSent = `-- name: ChatMessageSent :one
+SELECT EXISTS (SELECT 1 FROM message WHERE conversation_id = $1 AND client_id = $2::text) AS sent
+`
+
+type ChatMessageSentParams struct {
+	ConversationID string
+	ClientID       string
+}
+
+func (q *Queries) ChatMessageSent(ctx context.Context, arg ChatMessageSentParams) (bool, error) {
+	row := q.db.QueryRow(ctx, chatMessageSent, arg.ConversationID, arg.ClientID)
+	var sent bool
+	err := row.Scan(&sent)
+	return sent, err
+}
+
 const chatTouchConversation = `-- name: ChatTouchConversation :exec
-UPDATE conversation SET last_message_at = $1::timestamptz WHERE id = $2
+UPDATE conversation SET last_message_at = greatest(last_message_at, $1::timestamptz) WHERE id = $2
 `
 
 type ChatTouchConversationParams struct {

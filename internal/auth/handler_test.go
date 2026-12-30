@@ -336,7 +336,7 @@ func TestLogoutIgnoresTabletToken(t *testing.T) {
 	f := loginFixture(t)
 	h, tab := f.authAPI(f.rdb, false), f.tablet(t)
 	expect(t, post(t, h, "/api/auth/logout", "", bearer(tab)), http.StatusOK, loggedOut)
-	if ts, err := f.store.PeekTablet(t.Context(), tab); err != nil || ts == nil {
+	if ts, err := f.store.TabletOwner(t.Context(), tab); err != nil || ts == nil {
 		t.Fatalf("tablet session = %v, %v", ts, err)
 	}
 	if n := len(audits(t, f)); n != 0 {

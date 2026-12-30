@@ -91,8 +91,54 @@ func TestRolePerSite(t *testing.T) {
 func TestTabletTokenOfAnotherSite(t *testing.T) {
 	f, wbn := twoSites(t)
 	tab := f.tablet(t)
-	if ts, err := wbn.CurrentTablet(t.Context(), request(t, bearer(tab))); ts != nil || err != nil {
+	if ts, err := wbn.CurrentTablet(t.Context(), http.Header{}, request(t, bearer(tab))); ts != nil || err != nil {
 		t.Fatalf("tablet of bka on wbn = %+v, %v", ts, err)
+	}
+}
+
+// Port of tablet-site.test.ts "perpanjangan cookie": at most once an hour, only a session that may still be used, and only
+// for an operator that is active.
+func TestTabletRenewal(t *testing.T) {
+	const old = `UPDATE auth_session SET expires_at = now() + interval '11 hours'`
+	left := func(f *fixture) (hours float64) {
+		if err := f.pool.QueryRow(t.Context(), `SELECT extract(epoch FROM expires_at - now()) / 3600 FROM auth_session`).Scan(&hours); err != nil {
+			t.Fatal(err)
+		}
+		return hours
+	}
+	for _, c := range []struct {
+		name, change     string
+		status, setCount int
+		renewed          bool
+	}{
+		{"live session", `SELECT 1`, 200, 1, true},
+		{"operator switched off", `UPDATE operator SET is_active = false`, 200, 0, false},
+		{"closed session", `UPDATE operator_session SET logout_at = now()`, 401, 0, false},
+		{"past two shifts", `UPDATE operator_session SET shift_date = shift_date - 3`, 401, 0, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f := newFixture(t)
+			h, hdr := f.handler(), cookie(CookieTablet, f.tablet(t))
+			if rec := get(t, h, "/tablet", hdr); rec.Code != 200 || rec.Header().Get("Set-Cookie") != "" {
+				t.Errorf("fresh token: %d %q", rec.Code, rec.Header().Get("Set-Cookie"))
+			}
+			for _, q := range []string{old, c.change} {
+				if _, err := f.pool.Exec(t.Context(), q); err != nil {
+					t.Fatal(err)
+				}
+			}
+			set := 0
+			for range 2 {
+				rec := get(t, h, "/tablet", hdr)
+				if rec.Code != c.status {
+					t.Errorf("status %d, want %d", rec.Code, c.status)
+				}
+				set += len(rec.Header().Values("Set-Cookie"))
+			}
+			if set != c.setCount || (left(f) > 12.9) != c.renewed {
+				t.Errorf("%d cookies, %.1f h left", set, left(f))
+			}
+		})
 	}
 }
 

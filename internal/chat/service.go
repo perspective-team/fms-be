@@ -44,8 +44,9 @@ func NewService(pool *pgxpool.Pool, rdb redis.Cmdable) *Service {
 
 // SendFromOperator stores a message from the operator of unitID in the unit's conversation (sendFromOperator,
 // chat.service.ts:58). Only a new message is published (ui:events, then ui:unit:<id>, same bytes); the same clientId again
-// returns the stored message and publishes nothing. The caller has applied the "no free text while moving" rule.
-func (s *Service) SendFromOperator(ctx context.Context, unitID, operatorID string, in SendInput) (MessageDTO, error) {
+// returns the stored message and publishes nothing. The caller has applied the "no free text while moving" rule. A message
+// that waited for the network (queuedAt) keeps the time the operator tapped.
+func (s *Service) SendFromOperator(ctx context.Context, unitID, operatorID string, in SendInput, queuedAt *time.Time) (MessageDTO, error) {
 	convID := UnitConversationPrefix + unitID
 	known, err := conversationExists(ctx, s.pool, convID)
 	if err != nil {
@@ -54,9 +55,13 @@ func (s *Service) SendFromOperator(ctx context.Context, unitID, operatorID strin
 	if !known {
 		return MessageDTO{}, apperr.NotFound(ctx, i18n.Tr(ctx, "Percakapan unit"))
 	}
+	at := siteclock.Now(ctx, s.rdb)
+	if queuedAt != nil {
+		at = *queuedAt
+	}
 	msg, created, err := s.insert(ctx, newMessage{
 		ConversationID: convID, SenderKind: KindOperator, SenderUnitID: &unitID, OperatorID: &operatorID,
-		Body: in.Body, QuickCode: in.QuickCode, At: siteclock.Now(ctx, s.rdb), ClientID: in.ClientID,
+		Body: in.Body, QuickCode: in.QuickCode, At: at, ClientID: in.ClientID,
 	})
 	if err != nil {
 		return MessageDTO{}, err
@@ -65,6 +70,11 @@ func (s *Service) SendFromOperator(ctx context.Context, unitID, operatorID strin
 		s.publish(ctx, realtime.Event{Type: uiMessage, Data: msg}, unitID)
 	}
 	return msg, nil
+}
+
+// MessageSent reports whether the unit's conversation already has the message with this client id.
+func (s *Service) MessageSent(ctx context.Context, unitID, clientID string) (bool, error) {
+	return messageSent(ctx, s.pool, UnitConversationPrefix+unitID, clientID)
 }
 
 // SendFromControl stores a message from the dispatcher user `actor` in the conversation of one unit (sendFromDispatcher,

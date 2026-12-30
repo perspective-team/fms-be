@@ -175,7 +175,7 @@ func TestStartWorkFromS06(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "{}")
 	e.setLive(t, dt101, "standby", "S06", 0)
-	r, err := e.svc.StartWork(t.Context(), s)
+	r, err := e.svc.StartWork(t.Context(), s, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,11 +197,11 @@ func TestStartWorkTwiceKeepsFirstAck(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "{}")
 	e.setLive(t, dt101, "standby", "S06", 0)
-	if _, err := e.svc.StartWork(t.Context(), s); err != nil {
+	if _, err := e.svc.StartWork(t.Context(), s, nil); err != nil {
 		t.Fatal(err)
 	}
 	e.rdb.HSet(t.Context(), realtime.KeySimClock, "simTime", iso(at("10:01")))
-	r, err := e.svc.StartWork(t.Context(), s)
+	r, err := e.svc.StartWork(t.Context(), s, nil)
 	if err != nil || r.AcknowledgedAt == nil || !r.AcknowledgedAt.Equal(at("10:00")) {
 		t.Errorf("second %+v %v", r, err)
 	}
@@ -212,7 +212,7 @@ func TestStartWorkNeedsP2H(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "")
 	e.setLive(t, dt101, "standby", "S04", 0)
-	_, err := e.svc.StartWork(t.Context(), s)
+	_, err := e.svc.StartWork(t.Context(), s, nil)
 	wantErr(t, err, 409, apperr.CodeP2HRequired, "Kirim P2H dulu sebelum mulai kerja.")
 	e.noPublish(t)
 }
@@ -223,7 +223,7 @@ func TestStartWorkBreakdown(t *testing.T) {
 	s := e.open(t, dt101, true, "{}")
 	e.setLive(t, dt101, "breakdown", "B01", 0)
 	e.openBreakdown(t, dt101)
-	_, err := e.svc.StartWork(t.Context(), s)
+	_, err := e.svc.StartWork(t.Context(), s, nil)
 	wantErr(t, err, 409, apperr.CodeUnitBreakdown, "")
 	e.noPublish(t)
 }
@@ -233,7 +233,7 @@ func TestStartWorkAlreadyOperating(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "{}")
 	e.setLive(t, dt101, "operating", "", 0)
-	_, err := e.svc.StartWork(t.Context(), s)
+	_, err := e.svc.StartWork(t.Context(), s, nil)
 	wantErr(t, err, 409, apperr.CodeAlreadyOperating, "")
 }
 
@@ -242,7 +242,7 @@ func TestStartWorkNoAssignment(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt102, false, "{}")
 	e.setLive(t, dt102, "standby", "S06", 0)
-	_, err := e.svc.StartWork(t.Context(), s)
+	_, err := e.svc.StartWork(t.Context(), s, nil)
 	wantErr(t, err, 409, apperr.CodeNoAssignment, "Belum ada penugasan. Tunggu dispatcher.")
 	e.noPublish(t)
 }
@@ -252,7 +252,7 @@ func TestStartWorkAfterRepairedP2H(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, `{"failed":["oil"]}`)
 	e.setLive(t, dt101, "standby", "S06", 0)
-	if r, err := e.svc.StartWork(t.Context(), s); err != nil || r.Status != "operating" {
+	if r, err := e.svc.StartWork(t.Context(), s, nil); err != nil || r.Status != "operating" {
 		t.Fatalf("%+v %v", r, err)
 	}
 }
@@ -264,7 +264,7 @@ func TestStatusOperatingIsStartWork(t *testing.T) {
 			e := flowEnv(t)
 			s := e.open(t, dt101, true, "{}")
 			e.setLive(t, dt101, from[0], from[1], 0)
-			r, err := e.svc.SetStatus(t.Context(), s, "operating", nil)
+			r, err := e.svc.SetStatus(t.Context(), s, "operating", nil, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -286,13 +286,13 @@ func TestStatusOperatingChecks(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "")
 	e.setLive(t, dt101, "delay", "D01", 0)
-	_, err := e.svc.SetStatus(t.Context(), s, "operating", nil)
+	_, err := e.svc.SetStatus(t.Context(), s, "operating", nil, nil)
 	wantErr(t, err, 409, apperr.CodeP2HRequired, "")
 	e.noPublish(t)
 
 	s = e.open(t, dt102, false, "{}")
 	e.setLive(t, dt102, "delay", "D01", 0)
-	_, err = e.svc.SetStatus(t.Context(), s, "operating", nil)
+	_, err = e.svc.SetStatus(t.Context(), s, "operating", nil, nil)
 	wantErr(t, err, 409, apperr.CodeNoAssignment, "")
 }
 
@@ -301,7 +301,7 @@ func TestStatusOperatingWhenOperating(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "{}")
 	e.setLive(t, dt101, "operating", "", 0)
-	r, err := e.svc.SetStatus(t.Context(), s, "operating", nil)
+	r, err := e.svc.SetStatus(t.Context(), s, "operating", nil, nil)
 	if err != nil || r.Status != "operating" || r.ReasonCode != nil || r.AcknowledgedAt != nil {
 		t.Errorf("%+v %v", r, err)
 	}
@@ -313,26 +313,26 @@ func TestStatusReasons(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "{}")
 	code := func(c string) *string { return &c }
-	_, err := e.svc.SetStatus(t.Context(), s, "standby", code("S99"))
+	_, err := e.svc.SetStatus(t.Context(), s, "standby", code("S99"), nil)
 	wantErr(t, err, 400, apperr.CodeBadRequest, "Alasan tidak dikenal.")
-	_, err = e.svc.SetStatus(t.Context(), s, "delay", code("S12"))
+	_, err = e.svc.SetStatus(t.Context(), s, "delay", code("S12"), nil)
 	wantErr(t, err, 400, apperr.CodeBadRequest, "Alasan tidak cocok dengan status yang dipilih.")
-	_, err = e.svc.SetStatus(t.Context(), s, "standby", nil)
+	_, err = e.svc.SetStatus(t.Context(), s, "standby", nil, nil)
 	wantErr(t, err, 400, apperr.CodeBadRequest, "Pilih alasan standby atau delay dulu.")
 	e.noPublish(t)
 
-	r, err := e.svc.SetStatus(t.Context(), s, "standby", code("S12"))
+	r, err := e.svc.SetStatus(t.Context(), s, "standby", code("S12"), nil)
 	if err != nil || r.Status != "standby" || *r.ReasonCode != "S12" || r.AcknowledgedAt != nil {
 		t.Fatalf("%+v %v", r, err)
 	}
 	e.lines(t, standby(iso(at("10:00")), budi, dt101, "S12")...)
-	if _, err := e.svc.SetStatus(t.Context(), s, "maintenance", code("M01")); err != nil {
+	if _, err := e.svc.SetStatus(t.Context(), s, "maintenance", code("M01"), nil); err != nil {
 		t.Errorf("maintenance: %v", err)
 	}
 
 	e.rec.Reset()
 	e.openBreakdown(t, dt101)
-	_, err = e.svc.SetStatus(t.Context(), s, "standby", code("S12"))
+	_, err = e.svc.SetStatus(t.Context(), s, "standby", code("S12"), nil)
 	wantErr(t, err, 409, apperr.CodeConflict,
 		"Unit masih breakdown. Status kembali ke Operasi setelah control room menyelesaikan perbaikan.")
 	e.noPublish(t)
@@ -887,11 +887,12 @@ func TestShiftEndTwiceUnauthorized(t *testing.T) {
 
 // ---- messages, breakdown, ack ----
 
-// brief: TestMessageBlockedWhenMoving (speed above rules.chat.block_free_text_over_kmh = 5).
+// brief: TestMessageBlockedWhenMoving (speed above rules.chat.block_free_text_over_kmh; since 6c092b59 the
+// site files say 999, so in practice free text is always allowed).
 func TestMessageBlockedWhenMoving(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "{}")
-	e.setLive(t, dt101, "operating", "", 5.5)
+	e.setLive(t, dt101, "operating", "", 999.5)
 	ctx := sitestate.WithState(t.Context(), sitestate.State{Profile: sitestate.DefaultProfile}) // as sitestate.Middleware
 	_, err := e.svc.SendMessage(ctx, s, chat.SendInput{Body: "halo"})
 	wantErr(t, err, 409, apperr.CodeConflict, "Ketik pesan saat unit berhenti. Saat jalan pakai tombol pesan cepat.")
@@ -901,7 +902,7 @@ func TestMessageBlockedWhenMoving(t *testing.T) {
 	if _, err := e.svc.SendMessage(ctx, s, chat.SendInput{Body: "Siap", QuickCode: &q}); err != nil {
 		t.Errorf("quick message while moving: %v", err)
 	}
-	e.setLive(t, dt101, "operating", "", 5)
+	e.setLive(t, dt101, "operating", "", 999)
 	if m, err := e.svc.SendMessage(ctx, s, chat.SendInput{Body: "halo"}); err != nil || m.Body != "halo" {
 		t.Errorf("at the limit: %+v %v", m, err)
 	}
@@ -912,13 +913,13 @@ func TestReportBreakdown(t *testing.T) {
 	e := flowEnv(t)
 	s := e.open(t, dt101, true, "{}")
 	short := "ab"
-	_, err := e.svc.ReportBreakdown(t.Context(), s, P2HBreakdownCategory, &short)
+	_, err := e.svc.ReportBreakdown(t.Context(), s, P2HBreakdownCategory, &short, nil)
 	wantErr(t, err, 400, apperr.CodeNoteRequired, "Tulis kerusakannya dulu untuk breakdown Lainnya, minimal 3 huruf.")
-	_, err = e.svc.ReportBreakdown(t.Context(), s, P2HBreakdownCategory, nil)
+	_, err = e.svc.ReportBreakdown(t.Context(), s, P2HBreakdownCategory, nil, nil)
 	wantErr(t, err, 400, apperr.CodeNoteRequired, "")
 	e.noPublish(t)
 	emoji := "\U0001F527x" // two UTF-16 units plus one: length 3
-	b, err := e.svc.ReportBreakdown(t.Context(), s, P2HBreakdownCategory, &emoji)
+	b, err := e.svc.ReportBreakdown(t.Context(), s, P2HBreakdownCategory, &emoji, nil)
 	if err != nil || b.UnitID != dt101 || b.OperatorID == nil || *b.OperatorID != budi || b.Source != "tablet" {
 		t.Fatalf("%+v %v", b, err)
 	}

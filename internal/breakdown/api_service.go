@@ -38,6 +38,9 @@ const (
 	opsTypeStatusSet         = "status_set"
 	// simCmdBreakdown is the cmd:sim discriminator that stops the unit.
 	simCmdBreakdown = "breakdown"
+	// sameReport: a waiting report of the same operator and category this close to the open breakdown is that breakdown,
+	// sent again because its answer got lost.
+	sameReport = 2 * time.Minute
 )
 
 // CreateInput is CreateBreakdownInput (M:breakdowns/breakdowns.schema.ts:6). The caller has checked the unit id and the
@@ -46,6 +49,9 @@ type CreateInput struct {
 	UnitID       string
 	CategoryCode string
 	Note         *string
+	// QueuedAt is when the operator reported, for a tablet report that waited for the network. nil: now.
+	// shortcut: position and HM are still those of the moment it arrives, take them from the telemetry track if they must be exact.
+	QueuedAt *time.Time
 }
 
 // EnsureInput is `CreateBreakdownInput & { note: string }`.
@@ -180,13 +186,16 @@ func (s *Service) Create(ctx context.Context, in CreateInput, actor, source, ope
 		return BreakdownDTO{}, err
 	}
 	if open != nil {
-		return BreakdownDTO{}, stillOpen(ctx, in.UnitID)
+		return s.reportAgain(ctx, *open, in, actor, operatorID)
 	}
 	pos, err := s.livePosition(ctx, in.UnitID)
 	if err != nil {
 		return BreakdownDTO{}, err
 	}
 	at := siteclock.Now(ctx, s.rdb)
+	if in.QueuedAt != nil {
+		at = *in.QueuedAt
+	}
 	b := New{UnitID: in.UnitID, CategoryCode: in.CategoryCode, Description: in.Note, Source: source, ReportedAt: at}
 	if operatorID != "" {
 		b.OperatorID = &operatorID
@@ -204,17 +213,45 @@ func (s *Service) Create(ctx context.Context, in CreateInput, actor, source, ope
 	if err := checkNote(ctx, in.Note); err != nil {
 		return BreakdownDTO{}, err
 	}
+	if err := s.announce(ctx, *id, at, in, actor, pos); err != nil {
+		return BreakdownDTO{}, err
+	}
+	return get(ctx, s.pool, *id)
+}
+
+// announce tells the worker, which makes the alert and sets the unit status, and the simulator, which stops the unit.
+func (s *Service) announce(ctx context.Context, id int64, at time.Time, in CreateInput, actor string, pos *position) error {
 	ev := realtime.OpsBreakdownReported{
 		OpsBase: realtime.OpsBase{TS: jsjson.ISO(at), Actor: actor, Type: opsTypeBreakdownReported},
-		UnitID:  in.UnitID, BreakdownID: id, CategoryCode: in.CategoryCode, Note: in.Note,
+		UnitID:  in.UnitID, BreakdownID: &id, CategoryCode: in.CategoryCode, Note: in.Note,
 	}
 	if pos != nil {
 		ev.Lon, ev.Lat = pos.Lon, pos.Lat
 	}
-	if err := s.publish(ctx, ev, in.UnitID, in.CategoryCode); err != nil {
+	return s.publish(ctx, ev, in.UnitID, in.CategoryCode)
+}
+
+// reportAgain is a report for a unit whose breakdown is still open: refused, unless it is the report that opened it, sent
+// again from the tablet queue. The row is there then, but its event may never have left: it goes out once more (the
+// worker drops a double).
+func (s *Service) reportAgain(ctx context.Context, openID int64, in CreateInput, actor, operatorID string) (BreakdownDTO, error) {
+	if in.QueuedAt == nil {
+		return BreakdownDTO{}, stillOpen(ctx, in.UnitID)
+	}
+	open, err := get(ctx, s.pool, openID)
+	if errors.Is(err, ErrNotFound) {
+		return BreakdownDTO{}, stillOpen(ctx, in.UnitID)
+	}
+	if err != nil {
 		return BreakdownDTO{}, err
 	}
-	return get(ctx, s.pool, *id)
+	reported := time.Time(open.ReportedAt)
+	if open.OperatorID == nil || *open.OperatorID != operatorID || open.CategoryCode != in.CategoryCode ||
+		reported.Sub(*in.QueuedAt).Abs() >= sameReport {
+		return BreakdownDTO{}, stillOpen(ctx, in.UnitID)
+	}
+	pos := &position{Lon: (*float64)(open.Lon), Lat: (*float64)(open.Lat)}
+	return open, s.announce(ctx, open.ID, reported, in, actor, pos)
 }
 
 // EnsureForUnit makes sure the unit is in breakdown with the note (ensureForUnit, breakdowns.service.ts:94): none open
