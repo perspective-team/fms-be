@@ -47,7 +47,7 @@ export async function build(ctx: Ctx): Promise<void> {
     const units = [...s.unitIds].sort();
     const reason =
       `Pindahkan ${units.join(' & ')} dari ${fromName} ke ${toName}. ` +
-      `Antri ${fromName} ${fmtNumber(s.before.from.queueMin, 1)} jadi ${fmtNumber(s.after.from.queueMin, 1)} mnt/rit, ` +
+      `Antre ${fromName} ${fmtNumber(s.before.from.queueMin, 1)} jadi ${fmtNumber(s.after.from.queueMin, 1)} mnt/rit, ` +
       `produksi naik ~${fmtNumber(s.gainPerHour)} ${unit}/jam.`;
     const expected = {
       before: { [s.fromFleetId]: s.before.from, [s.toFleetId]: s.before.to },

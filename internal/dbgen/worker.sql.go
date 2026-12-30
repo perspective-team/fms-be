@@ -311,7 +311,7 @@ func (q *Queries) WorkerInsertWeather(ctx context.Context, arg WorkerInsertWeath
 
 const workerShiftRitase = `-- name: WorkerShiftRitase :many
 SELECT unit_id, count(*)::int AS n FROM cycle
-WHERE shift_date = $1 AND shift_code = $2 AND status = 'valid' GROUP BY unit_id
+WHERE shift_date = $1 AND shift_code = $2 AND status <> 'suspect' GROUP BY unit_id
 `
 
 type WorkerShiftRitaseParams struct {

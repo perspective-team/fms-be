@@ -37,9 +37,9 @@ type Dispatcher interface {
 	OnOrderAcked(orderID int64, unitID string, tsMs int64, operatorID *string)
 	TrackArrival(unitID string, orderID int64, target geo.XY)
 	OnPosition(unitID string, pos geo.XY, spdKmh float64, tsMs int64) bool
-	OnCycle(unitID string, fleetID *string, tsMs int64, dumpGeofenceID *string)
-	OnDumped(unitID string)
-	OnLoadState(unitID string, loaded bool, tsMs int64)
+	OnCycle(unitID string, fleetID *string, tsMs int64)
+	OnDumped(unitID string, c *detect.CycleRecord, sensorLoaded *bool)
+	OnLoadState(unitID string, loaded bool, tsMs int64, front bool)
 	OnOrderGone(unitID string, orderID, keep *int64)
 	OnFacility(unitID, facility string, tsMs int64)
 	ReloadFleets(ctx context.Context) error
@@ -244,13 +244,22 @@ func (p *Processor) openLogs(ctx context.Context) (map[string]*statelog.OpenLog,
 
 // reloadUnits: units changed in Master Data; new units get a state at once (#24), the others keep theirs.
 func (p *Processor) reloadUnits(ctx context.Context) error {
+	offsets := map[string]float64{}
+	p.sc.Units.Each(func(id string, info sitectx.UnitInfo) { offsets[id] = info.HmOffset })
 	if err := p.sc.ReloadUnits(ctx, p.pool); err != nil {
 		return err
 	}
 	var added []sitectx.UnitInfo
 	p.sc.Units.Each(func(id string, info sitectx.UnitInfo) {
-		if p.units[id] == nil {
+		u := p.units[id]
+		if u == nil {
 			added = append(added, info)
+			return
+		}
+		// the shown HM moves at once: a parked unit does not wait for its next telemetry, and a second correction is not
+		// worked out from the old number
+		if old, ok := offsets[id]; ok && u.Hm != nil {
+			u.Hm = num(float64(*u.Hm) + (info.HmOffset - old))
 		}
 	})
 	if len(added) == 0 {
@@ -288,9 +297,11 @@ func shiftKey(s shift.Info) string { return s.ShiftDate + ":" + string(s.Code) }
 
 func truthy(s *string) bool { return s != nil && *s != "" }
 
-// operatorFor is the operator recorded for the unit at ts: none when held, the tablet login, else the roster crew.
+// operatorFor is the operator recorded for the unit at ts: none when held, the tablet login, the simulated operator of that
+// shift (the control room can choose another one than the roster), else the roster crew.
 func (p *Processor) operatorFor(id string, ts int64) *string {
-	if u := p.units[id]; u != nil {
+	u := p.units[id]
+	if u != nil {
 		if u.NoOperator != nil && *u.NoOperator {
 			return nil
 		}
@@ -302,7 +313,11 @@ func (p *Processor) operatorFor(id string, ts int64) *string {
 	if !ok {
 		return nil
 	}
-	if p.shiftAt(ts).Code == shift.DS {
+	s := p.shiftAt(ts)
+	if u != nil && truthy(u.SimOperatorID.Val) && eqVal(u.SimShiftKey, shiftKey(s)) {
+		return u.SimOperatorID.Val
+	}
+	if s.Code == shift.DS {
 		return info.Roster.A
 	}
 	return info.Roster.B
@@ -410,13 +425,17 @@ func (p *Processor) splitAtShift(u *LiveUnit, ts int64) {
 		status, reason, activity := u.Status, u.Reason, u.Activity
 		u.LogShiftKey = ""
 		u.Status = "" // force the transition
-		p.transition(u, s.Start.UnixMilli(), status, reason, activity, u.OpSource)
+		source := u.OpSource
+		if u.OpStatus == mining.StatusOperating {
+			source = sourceAuto // like an ordinary transition: a shift change is not a change by a person
+		}
+		p.transition(u, s.Start.UnixMilli(), status, reason, activity, source)
 	}
 }
 
 // setOpStatus is the base status from operator, dispatcher or tablet (`status_set`). During a breakdown any other
-// status is ignored (W:processor.ts:914).
-func (p *Processor) setOpStatus(unitID string, status mining.UnitStatus, reason *string, source string, ts int64) {
+// status is ignored (W:processor.ts:914). queued is a tablet status sent late: a newer change of the control room wins.
+func (p *Processor) setOpStatus(unitID string, status mining.UnitStatus, reason *string, source string, ts int64, queued bool) {
 	u := p.units[unitID]
 	if u == nil {
 		return
@@ -424,10 +443,17 @@ func (p *Processor) setOpStatus(unitID string, status mining.UnitStatus, reason 
 	if u.OpStatus == mining.StatusBreakdown && status != mining.StatusBreakdown {
 		return
 	}
+	if queued && u.ControlAt != nil && ts < *u.ControlAt {
+		return
+	}
+	if source == sourceDispatcher {
+		u.ControlAt = &ts
+	}
 	if status == mining.StatusOperating && u.OpStatus != mining.StatusOperating {
 		u.OpSince = ts
 	}
 	u.OpStatus, u.OpReason, u.OpSource = status, reason, source
+	u.StandbyMoveSince, u.StandbyMoveAlerted = nil, ptr(false)
 	st, rs := effective(u, mining.StatusOperating, nil)
 	// the activity stays; 'operating' is worked out again from the next telemetry
 	p.transition(u, ts, st, rs, u.Activity, source)

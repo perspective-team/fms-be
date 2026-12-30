@@ -258,7 +258,7 @@ func loadUnits(ctx context.Context, db dbgen.DBTX, initial map[string]siteconfig
 		u := UnitInfo{
 			ID: r.ID, Cls: r.Class, ModelID: r.ModelID, FleetID: r.FleetID, DumpGeofenceID: r.DumpGeofenceID,
 			Roster:        Roster{A: r.CrewA, B: r.CrewB},
-			InitialStatus: defaultInitialStatus,
+			InitialStatus: defaultInitialStatus, HmOffset: r.HmOffset,
 		}
 		if err := decodeLoose(r.Specs, &u.Specs); err != nil {
 			return nil, fmt.Errorf("sitectx: specs of unit %s: %w", r.ID, err)

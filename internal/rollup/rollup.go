@@ -36,6 +36,10 @@ const (
 // Retained is the number of rows one Retention run deleted.
 type Retained struct {
 	Telemetry, AuthLog int64
+	// CoreAuthLog are the login rows deleted from the shared login database; CoreErr is why that failed (the rest of the
+	// run goes on).
+	CoreAuthLog int64
+	CoreErr     error
 }
 
 // RefreshStateDaily fills unit_state_daily for every closed production day that has no rows yet and recomputes the
@@ -101,7 +105,7 @@ func RefreshTrailHourly(ctx context.Context, pool *pgxpool.Pool, now time.Time) 
 }
 
 // Retention deletes telemetry older than telemetryDays before simNow (the simulation clock), then login-log audit rows
-// older than AuthLogRetentionDays by the wall clock, then runs ANALYZE (planner statistics are lost when the database
+// older than AuthLogRetentionDays by the wall clock (here and in core, the login of every site), then runs ANALYZE (planner statistics are lost when the database
 // stops uncleanly, and autoanalyze only runs again after many changes). The hourly DELETE stays on the telemetry
 // hypertable. On an error the counts of what was already deleted are still returned.
 func Retention(ctx context.Context, pool *pgxpool.Pool, simNow time.Time, telemetryDays int) (Retained, error) {
@@ -115,5 +119,6 @@ func Retention(ctx context.Context, pool *pgxpool.Pool, simNow time.Time, teleme
 	if out.AuthLog, err = r.deleteAuthLog(ctx); err != nil {
 		return out, err
 	}
+	out.CoreAuthLog, out.CoreErr = r.purgeCoreAuthLog(ctx)
 	return out, r.analyze(ctx)
 }

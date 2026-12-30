@@ -18,7 +18,7 @@ const (
 	locMoveDeg = 0.0002
 	// coordScale: 6 decimals (about 0.1 m) are enough for the map and keep the SSE payload small (#26).
 	coordScale = 1e6
-	fuelScale  = 10
+	tenthScale = 10
 )
 
 // UnitLite is the short live position of a unit (S:ui-events.ts:5), fields in the literal order of
@@ -41,10 +41,13 @@ type UnitLite struct {
 	// Fuel (% of the model's tank) and FuelL (L, rounded with Fuel) are missing without a sensor reading.
 	Fuel  *jsjson.Num `json:"fuel,omitempty"`
 	FuelL *jsjson.Num `json:"fuelL,omitempty"`
+	// Hm has 1 decimal; both are null without a reading.
+	Hm      *jsjson.Num `json:"hm"`
+	Payload *jsjson.Num `json:"payload"`
 }
 
 // UnitLive is the live detail of a unit (S:ui-events.ts:39): the UnitLite keys, then the literal of
-// W:processor.ts:1229 (`limit` and `ovs` again; ovs keeps its UnitLite position, like the spread).
+// W:processor.ts liveUnits (`limit` too; ovs, payload and hm keep their UnitLite position, like the spread).
 type UnitLive struct {
 	UnitLite
 	Cls        string      `json:"cls"`
@@ -53,9 +56,7 @@ type UnitLive struct {
 	OperatorID *string     `json:"operatorId"`
 	LoggedIn   bool        `json:"loggedIn"`
 	Limit      *jsjson.Num `json:"limit"`
-	Payload    *jsjson.Num `json:"payload"`
 	FuelLph    *jsjson.Num `json:"fuelLph"`
-	Hm         *jsjson.Num `json:"hm"`
 	Ign        bool        `json:"ign"`
 	Zones      []string    `json:"zones"`
 	Since      jsjson.Time `json:"since"`
@@ -76,7 +77,10 @@ func (p *Processor) LiteUnits(shiftKey string) []UnitLite {
 		l := UnitLite{
 			ID: u.ID, Lat: round(u.Lat, coordScale), Lon: round(u.Lon, coordScale), Spd: round(u.Spd, 1),
 			Hdg: round(u.Hdg, 1), St: u.Status, Rs: u.Reason, Act: u.Activity, Ld: u.Loaded, Loc: p.locationLabel(u),
-			Lim: u.Limit, Ovs: u.Ovs,
+			Lim: u.Limit, Ovs: u.Ovs, Payload: u.Payload,
+		}
+		if u.Hm != nil {
+			l.Hm = ptr(round(*u.Hm, tenthScale))
 		}
 		info, ok := p.sc.Units.Get(u.ID)
 		if ok {
@@ -117,15 +121,15 @@ func (p *Processor) LiveUnits(shiftKey string, lite []UnitLite) []UnitLive {
 		u := p.units[l.ID]
 		v := UnitLive{
 			UnitLite: l, Reason: u.Reason, OperatorID: p.operatorFor(u.ID, u.LastTs),
-			LoggedIn: opsession.LoggedInOperator(u.attribution()) != nil, Limit: u.Limit, Payload: u.Payload,
-			Hm: u.Hm, Ign: u.Ign, Zones: u.Zones, Since: jsjson.TimeMs(u.Since), TS: jsjson.TimeMs(u.LastTs),
+			LoggedIn: opsession.LoggedInOperator(u.attribution()) != nil, Limit: u.Limit,
+			Ign: u.Ign, Zones: u.Zones, Since: jsjson.TimeMs(u.Since), TS: jsjson.TimeMs(u.LastTs),
 		}
 		v.Ovs = u.Ovs
 		if info, ok := p.sc.Units.Get(l.ID); ok {
 			v.Cls, v.ModelID = info.Cls, info.ModelID
 		}
 		if u.FuelLph != nil {
-			v.FuelLph = ptr(round(*u.FuelLph, fuelScale))
+			v.FuelLph = ptr(round(*u.FuelLph, tenthScale))
 		}
 		out = append(out, v)
 	}
@@ -161,23 +165,26 @@ func eqNum(a, b *jsjson.Num) bool {
 func sameLite(a, b UnitLite) bool {
 	return a.ID == b.ID && a.Lat == b.Lat && a.Lon == b.Lon && a.Spd == b.Spd && a.Hdg == b.Hdg && a.St == b.St &&
 		eqStr(a.Rs, b.Rs) && eqStr(a.Act, b.Act) && a.Ld == b.Ld && eqStr(a.Fl, b.Fl) && a.Loc == b.Loc &&
-		eqNum(a.Lim, b.Lim) && a.Ovs == b.Ovs && a.Rit == b.Rit && sameFuel(a, b)
+		eqNum(a.Lim, b.Lim) && a.Ovs == b.Ovs && a.Rit == b.Rit && sameReadings(a, b)
 }
 
-// sameFuel: a missing fuel key differs from a present one, like `k in b`.
-func sameFuel(a, b UnitLite) bool { return eqNum(a.Fuel, b.Fuel) && eqNum(a.FuelL, b.FuelL) }
+// sameReadings: a missing fuel key differs from a present one, like `k in b`.
+func sameReadings(a, b UnitLite) bool {
+	return eqNum(a.Fuel, b.Fuel) && eqNum(a.FuelL, b.FuelL) && eqNum(a.Hm, b.Hm) && eqNum(a.Payload, b.Payload)
+}
 
-// LoadRitase reads the valid cycles of the running shift per unit (at start).
+// LoadRitase reads the counted cycles of the running shift per unit (at start, and after a correction); a unit without any
+// goes to 0.
 func (p *Processor) LoadRitase(ctx context.Context, shiftDate, shiftCode string) error {
 	rows, err := shiftRitase(ctx, p.pool, shiftDate, shiftCode)
 	if err != nil {
 		return err
 	}
 	key := shiftDate + ":" + shiftCode
+	count := make(map[string]int, len(rows))
 	for _, r := range rows {
-		if u := p.units[r.UnitID]; u != nil {
-			u.Rit, u.RitShiftKey = int(r.N), key
-		}
+		count[r.UnitID] = int(r.N)
 	}
+	p.eachUnit(func(u *LiveUnit) { u.Rit, u.RitShiftKey = count[u.ID], key })
 	return nil
 }

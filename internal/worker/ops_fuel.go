@@ -73,7 +73,7 @@ func (p *Processor) onRefuel(e realtime.OpsRefuelRecorded, ts int64) {
 		}
 		a, err := alert.Insert(ctx, db, alert.New{
 			Type: "fuel_anomaly", Severity: sevWarning, UnitID: &unitID, RefTable: ptr("refuel_event"), RefID: &id,
-			Title: "Selisih BBM " + unitID + ": " + strings.Replace(jsmath.ToFixed(*dev, 1), ".", ",", 1) + "%",
+			Title: "Selisih fuel " + unitID + ": " + strings.Replace(jsmath.ToFixed(*dev, 1), ".", ",", 1) + "%",
 			Message: ptr("Isi ulang " + jsString(e.Liters) + " L, terbakar menurut flow meter " + jsString(jsmath.Round(used)) +
 				" L sejak isi sebelumnya."),
 			LocationLabel: ptr("Fuel Station"), Lon: e.Lon, Lat: e.Lat,

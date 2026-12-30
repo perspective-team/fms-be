@@ -293,6 +293,11 @@ func (r *runtime) retention(ctx context.Context) {
 		if res.AuthLog > 0 {
 			r.log.Info("retensi log login", "deleted", res.AuthLog)
 		}
+		if res.CoreErr != nil {
+			r.log.Error("retensi log login core gagal", "err", res.CoreErr)
+		} else if res.CoreAuthLog > 0 {
+			r.log.Info("retensi log login core", "deleted", res.CoreAuthLog)
+		}
 		if err != nil {
 			r.log.Error("retensi gagal", "err", err)
 		}

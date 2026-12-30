@@ -141,6 +141,17 @@ func (r repository) deleteAuthLog(ctx context.Context) (int64, error) {
 	return n, nil
 }
 
+// purgeCoreAuthLog deletes the old login rows of core through its function: a site account has no right on core.audit_log.
+func (r repository) purgeCoreAuthLog(ctx context.Context) (int64, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	n, err := dbgen.New(r.pool).PurgeCoreAuthLog(ctx)
+	if err != nil {
+		return 0, fmt.Errorf("rollup: core login log retention: %w", err)
+	}
+	return n, nil
+}
+
 func (r repository) analyze(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()

@@ -135,6 +135,47 @@ func TestOperatorShiftRitase(t *testing.T) {
 	}
 }
 
+// "tabletRitase": the production day of the shift date (06.00 to 06.00 WITA), per operator and per unit; suspect trips do
+// not count, corrected ones do.
+func TestTabletRitase(t *testing.T) {
+	t.Parallel()
+	pool := newPool(t)
+	n := 0
+	trips := func(unit string, operator *string, date, code, status string, count int) {
+		t.Helper()
+		for range count {
+			n++
+			exec(t, pool, `INSERT INTO cycle (unit_id, operator_id, material_code, shift_date, shift_code, load_end_at, dump_end_at,
+				payload, status) VALUES ($1, $2, 'OB', $3, $4, $5::timestamptz, $5::timestamptz, 30, $6)`,
+				unit, operator, date, code, at("00:00").Add(time.Duration(n)*time.Minute), status)
+		}
+	}
+	const yesterday = "2020-03-01"
+	trips("DT-102", new(opr), day, "DS", "valid", 3)
+	trips(dt, new(opr), day, "NS", "valid", 2)
+	trips(dt, new(opr), day, "NS", "suspect", 1)
+	trips(dt, new(opr2), day, "NS", "manual", 1)
+	trips(dt, nil, day, "NS", "valid", 1)
+	trips(dt, new(opr), yesterday, "NS", "valid", 4) // dumped 05.50: yesterday's
+	for _, c := range []struct {
+		name     string
+		operator *string
+		unit     string
+		code     shift.Code
+		want     Ritase
+	}{
+		{"same operator went on into the night shift", new(opr), dt, shift.NS, Ritase{5, 2, 4}},
+		{"another operator took the unit", new(opr2), dt, shift.NS, Ritase{1, 1, 4}},
+		{"no trips yet, unit total goes on", new(opr3), dt, shift.NS, Ritase{0, 0, 4}},
+		{"no operator", nil, dt, shift.NS, Ritase{0, 0, 4}},
+		{"any unit counts for the operator", new(opr), "DT-102", shift.DS, Ritase{5, 3, 3}},
+	} {
+		if got, err := TabletRitase(t.Context(), pool, c.operator, c.unit, day, c.code); err != nil || got != c.want {
+			t.Errorf("%s = %+v, %v; want %+v", c.name, got, err, c.want)
+		}
+	}
+}
+
 func TestFillMissingHmEnd(t *testing.T) {
 	t.Parallel()
 	cases := []fillCase{
@@ -169,6 +210,12 @@ func TestFillMissingHmEnd(t *testing.T) {
 			name:   "a sim session is skipped: the earlier tablet session is filled",
 			old:    []sessionOpts{{unit: dt, loginAt: at("00:00")}, {unit: dt, loginAt: at("01:00"), source: SourceSim}},
 			reason: []string{"replaced", "replaced"}, hm: 150, want: 0,
+		},
+		{
+			name: "the shift of the session is already closed",
+			old:  []sessionOpts{{unit: dt, loginAt: at("01:00")}}, reason: []string{"timeout"}, hm: 150, want: -1,
+			pre: `INSERT INTO shift_close (shift_date, shift_code, closed_by, closed_at)
+				SELECT shift_date, shift_code, 'dispatcher', now() FROM operator_session WHERE id = $1`,
 		},
 		{
 			name: "an HM already there is not overwritten",

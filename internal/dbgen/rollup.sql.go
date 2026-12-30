@@ -81,6 +81,17 @@ func (q *Queries) DeleteTrailBefore(ctx context.Context, first time.Time) error 
 	return err
 }
 
+const purgeCoreAuthLog = `-- name: PurgeCoreAuthLog :one
+SELECT core.purge_auth_log()
+`
+
+func (q *Queries) PurgeCoreAuthLog(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, purgeCoreAuthLog)
+	var purge_auth_log int64
+	err := row.Scan(&purge_auth_log)
+	return purge_auth_log, err
+}
+
 const stateDailyBounds = `-- name: StateDailyBounds :one
 
 SELECT d.last, CASE WHEN d.last IS NULL THEN (SELECT min(started_at) FROM unit_state_log) ELSE d.last END AS first
