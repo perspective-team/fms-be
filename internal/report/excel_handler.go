@@ -23,6 +23,7 @@ const (
 // with zod's own text), then the period (reportController -> buildReport -> period).
 type ReportInput struct {
 	PeriodQuery
+	HaulQuery
 	Type   string `path:"type" doc:"Report type: production, ritase, fuel, overspeed, availability, timemodel or p2h."`
 	Format string `query:"format" doc:"xlsx gives the Excel file, csv the CSV file; any other value gives the JSON preview (the same sheets)."`
 }
@@ -81,13 +82,13 @@ type OverviewOutput struct {
 	}
 }
 
-// Overview is GET /api/reports/overview (access `overview` or `reports`).
+// Overview is GET /api/reports/overview (access `overview`, `performance` or `reports`).
 func (h *Handler) Overview(ctx context.Context, in *HaulPeriodInput) (*OverviewOutput, error) {
 	p, err := h.period(ctx, in.PeriodQuery)
 	if err != nil {
 		return nil, err
 	}
-	d, err := h.svc.Overview(ctx, p)
+	d, err := h.svc.Overview(ctx, p, haulView(in.Haul))
 	if err != nil {
 		return nil, err
 	}
@@ -97,14 +98,14 @@ func (h *Handler) Overview(ctx context.Context, in *HaulPeriodInput) (*OverviewO
 }
 
 // Report is GET /api/reports/{type}?format= (access `reports`): the Excel file (`Cache-Control: no-store`) for
-// format=xlsx, else the JSON preview `{data: {title, periodLabel, sheets}}`. Both are written here (not as a Huma body):
+// format=xlsx, else the JSON preview `{data: {title, periodLabel, haul, sheets}}`. Both are written here (not as a Huma body):
 // the preview rows are objects with the key order of the old literals, and the encoder must not escape HTML ("&").
 func (h *Handler) Report(ctx context.Context, in *ReportInput) (*huma.StreamResponse, error) {
 	p, err := h.period(ctx, in.PeriodQuery)
 	if err != nil {
 		return nil, err
 	}
-	book, err := h.svc.Report(ctx, in.Type, p)
+	book, err := h.svc.Report(ctx, in.Type, p, haulView(in.Haul))
 	if err != nil {
 		return nil, err
 	}

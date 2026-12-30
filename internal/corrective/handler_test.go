@@ -94,10 +94,19 @@ func wantError(t *testing.T, rec *httptest.ResponseRecorder, status int, code, m
 	}
 }
 
-// requireAccess('overview') runs first on all three routes: no session is 401, a role without `overview` (safety,
-// maintenance) is 403, also with a body or id that would fail (never a 400); the roles with the key reach the handler.
+// requireAccess('performance') runs first on all three routes: no session is 401, a role without `performance` (safety,
+// and maintenance cut down to the old `overview` key) is 403, also with a body or id that would fail (never a 400); the
+// roles with the key reach the handler.
 func TestAccessCorrective(t *testing.T) {
 	e := newHTTP(t)
+	for _, q := range []string{
+		`DELETE FROM test_role_access WHERE role_id IN ('safety', 'maintenance') AND access_key = 'performance'`,
+		`INSERT INTO test_role_access (role_id, access_key) VALUES ('maintenance', 'overview') ON CONFLICT DO NOTHING`,
+	} {
+		if _, err := e.pool.Exec(t.Context(), q); err != nil {
+			t.Fatal(err)
+		}
+	}
 	for _, c := range []struct{ method, path, body string }{
 		{http.MethodGet, pathAll, ""},
 		{http.MethodPost, pathAll, "nope"},

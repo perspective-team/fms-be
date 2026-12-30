@@ -32,6 +32,7 @@ const (
 	FmtInt  = "#,##0"
 	FmtDec1 = "#,##0.0"
 	FmtDec2 = "#,##0.00"
+	FmtDec3 = "#,##0.000"
 	FmtPct  = "0.0%"
 	FmtDT   = "dd mmm yyyy hh:mm"
 )

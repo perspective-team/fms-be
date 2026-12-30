@@ -203,6 +203,7 @@ func TestProductionShape(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]string{
+		"haul":     `null`,
 		"units":    `[{"unitId":"DT-101","operatorName":"Agus","fleetId":"F1","frontName":"GF-LZ-01","materialCode":"OB","ritase":2,"volume":150,"avgPayload":75,"avgCycleS":720,"avgQueueS":60,"workH":2,"ritPerHour":1}]`,
 		"fleets":   `[{"fleetId":"F1","fleetName":"Fleet 1","materialCode":"OB","ritase":2,"volume":150,"queueLoadS":60,"loadS":120,"haulS":300,"queueDumpS":0,"dumpS":40,"returnS":200,"totalS":720,"queueHours":0.03333333333333333}]`,
 		"daily":    `[{"day":"2020-03-02","materialCode":"OB","volume":150,"ritase":2,"target":12500,"materialName":"Overburden"}]`,
@@ -217,8 +218,8 @@ func TestProductionShape(t *testing.T) {
 	if !strings.HasPrefix(strings.TrimSpace(rec.Body.String()), `{"data":{"period":{"label":`) {
 		t.Errorf("period is not the first key: %.80s", rec.Body)
 	}
-	if len(got.Data) != 6 {
-		t.Errorf("data has %d keys, want 6 (period, units, fleets, daily, fronts, suspects)", len(got.Data))
+	if len(got.Data) != 7 {
+		t.Errorf("data has %d keys, want 7 (period, haul, units, fleets, daily, fronts, suspects)", len(got.Data))
 	}
 	// the cycles route lists the same cycles, suspect ones included, newest first
 	cyc := e.get(t, "/api/production/cycles?unit=DT-102&"+dayQuery, "dispatcher")
@@ -293,7 +294,7 @@ func TestBreakdownStatsShape(t *testing.T) {
 		"categories": `[{"code":"B01","name":"Mesin","count":1,"hours":2}]`,
 		"summary":    `{"count":1,"mttrMin":120,"responseMin":10}`,
 		"mtbfH":      `2`,
-		"perUnit":    `[{"unitId":"DT-101","cls":"dump_truck","pa":0.6666666666666666,"ma":0.6666666666666666,"breakdownH":1}]`,
+		"perUnit":    `[{"unitId":"DT-101","cls":"dump_truck","pa":0.6666666666666666,"ua":1,"ewhH":2,"breakdownH":1}]`,
 	} {
 		if g := string(got.Data[k]); g != w {
 			t.Errorf("%s\n got %s\nwant %s", k, g, w)
@@ -358,7 +359,7 @@ func TestEmptyReports(t *testing.T) {
 			t.Errorf("%s: %d %s\nwant it to contain %s", path, rec.Code, rec.Body, want)
 		}
 	}
-	o, err := e.svc.Overview(e.ctx, e.periodOf(t, testDay))
+	o, err := e.svc.Overview(e.ctx, e.periodOf(t, testDay), haulAll)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -371,7 +372,7 @@ func TestEmptyReports(t *testing.T) {
 			t.Errorf("overview lacks %s: %s", want, b)
 		}
 	}
-	fh, err := e.svc.FleetHourlyReport(e.ctx, e.periodOf(t, testDay))
+	fh, err := e.svc.FleetHourlyReport(e.ctx, e.periodOf(t, testDay), haulAll)
 	if err != nil {
 		t.Fatal(err)
 	}

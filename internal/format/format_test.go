@@ -68,13 +68,14 @@ func TestVectors(t *testing.T) {
 			testvec.Decode(t, in, &i)
 			str(t, out, Number(i.Locale, float64(i.N), i.Decimals))
 		},
-		"fmtSpeed":    localeNum(Speed),
-		"fmtKm":       localeNum(Km),
-		"fmtDistance": localeNum(Distance),
-		"formatSta":   plainNum(Sta),
-		"fmtHmInput":  plainNum(HmInput),
-		"fmtTime":     clock(Time),
-		"fmtDate":     clock(Date),
+		"fmtSpeed":     localeNum(Speed),
+		"fmtKm":        localeNum(Km),
+		"fmtDistance":  localeNum(Distance),
+		"formatSta":    plainNum(Sta),
+		"fmtHmInput":   plainNum(HmInput),
+		"fmtTime":      clock(Time),
+		"fmtDate":      clock(Date),
+		"fmtDateShort": clock(DateShort),
 		"tzLabel": func(t *testing.T, in, out json.RawMessage) {
 			var i struct{ TZ string }
 			testvec.Decode(t, in, &i)

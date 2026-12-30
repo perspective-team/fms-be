@@ -82,7 +82,6 @@ type Shift struct {
 	Ritase         int32                      `json:"ritase"`
 	Units          UnitCounts                 `json:"units"`
 	PA             *jsjson.Num                `json:"pa"`
-	MA             *jsjson.Num                `json:"ma"`
 	UA             *jsjson.Num                `json:"ua"`
 	EU             *jsjson.Num                `json:"eu"`
 	FuelRatio      jsjson.Object[*jsjson.Num] `json:"fuelRatio"`
@@ -175,7 +174,6 @@ func build(sc *sitectx.Ctx, log *slog.Logger, sh shift.Info, now time.Time, unit
 		Ritase:         ritase,
 		Units:          counts,
 		PA:             num(model.PA),
-		MA:             num(model.MA),
 		UA:             num(model.UA),
 		EU:             num(model.EU),
 		FuelRatio:      fuelRatio,
