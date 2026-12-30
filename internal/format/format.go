@@ -200,3 +200,9 @@ func Date(l i18n.Locale, loc *time.Location, t time.Time) string {
 	t = t.In(loc)
 	return fmt.Sprintf("%d %s %d", t.Day(), months[l][t.Month()-1], t.Year())
 }
+
+// DateShort is fmtDateShort: `5 Nov` in loc.
+func DateShort(l i18n.Locale, loc *time.Location, t time.Time) string {
+	d := Date(l, loc, t)
+	return d[:strings.LastIndexByte(d, ' ')]
+}

@@ -1,5 +1,5 @@
 // Package mining is the pure mining math of the old TypeScript domain (packages/domain): time model
-// PA/MA/UA/EU, fuel, overspeed, weather, reliability, match factor and report figures.
+// PA/UA/EU, fuel, overspeed, weather, reliability, match factor and report figures.
 // Numbers must match the old code bit for bit (testdata/vectors/mining.json).
 package mining
 
@@ -31,7 +31,6 @@ type TimeModel struct {
 	EWH     float64  `json:"EWH"`
 	SRain   float64  `json:"SRain"`
 	PA      *float64 `json:"PA"`
-	MA      *float64 `json:"MA"`
 	UA      *float64 `json:"UA"`
 	EU      *float64 `json:"EU"`
 }
@@ -66,7 +65,6 @@ func ComputeTimeModel(s StatusSeconds, rainStandbyS float64) TimeModel {
 		EWH:     operating,
 		SRain:   sRain,
 		PA:      ratio(w+st, t),
-		MA:      ratio(w, w+r),
 		UA:      ratio(w, w+st-sRain),
 		EU:      ratio(w, t),
 	}

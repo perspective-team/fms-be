@@ -343,3 +343,24 @@ func (s Schedule) Wire() []VersionWire {
 	}
 	return out
 }
+
+// IshomaWindow is the ISHOMA window of a shift, windowMin wide and cut at the shift end (old ishomaWindowFor). A
+// transition shift uses the ISHOMA hour of the old version. ok is false when ISHOMA starts at or after the shift end.
+func (c Calendar) IshomaWindow(x Info, windowMin int) (start, end time.Time, ok bool) {
+	s := c.schedule()
+	v := s[s.versionIndexAt(ms(x.Start))]
+	hhmm := v.NSIshomaStart
+	if x.Code == DS {
+		hhmm = v.DSIshomaStart
+	}
+	if start = atLocal(c.Loc, x.ShiftDate, hhmm, 0); start.Before(x.Start) {
+		start = atLocal(c.Loc, x.ShiftDate, hhmm, 1)
+	}
+	if !start.Before(x.End) {
+		return time.Time{}, time.Time{}, false
+	}
+	if end = start.Add(time.Duration(windowMin) * time.Minute); end.After(x.End) {
+		end = x.End
+	}
+	return start, end, true
+}
