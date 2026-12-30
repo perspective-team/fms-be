@@ -36,33 +36,6 @@ func TestUnitIDPattern(t *testing.T) {
 	}
 }
 
-// `activateFleetSchema` with the old `.catch(() => ({ unitIds: [] }))`: anything zod refuses gives no trucks.
-func TestActivateUnitIDs(t *testing.T) {
-	twelve := `{"unitIds":["DT-1","DT-2","DT-3","DT-4","DT-5","DT-6","DT-7","DT-8","DT-9","DT-10","DT-11","DT-12"]}`
-	for _, c := range []struct {
-		name, body string
-		want       []string
-	}{
-		{"two trucks", `{"unitIds":["DT-101","DT-102"]}`, []string{"DT-101", "DT-102"}},
-		{"extra keys are ignored", `{"unitIds":["DT-101"],"x":1}`, []string{"DT-101"}},
-		{"12 trucks", twelve, []string{"DT-1", "DT-2", "DT-3", "DT-4", "DT-5", "DT-6", "DT-7", "DT-8", "DT-9", "DT-10", "DT-11", "DT-12"}},
-		{"13 trucks", `{"unitIds":["DT-1","DT-2","DT-3","DT-4","DT-5","DT-6","DT-7","DT-8","DT-9","DT-10","DT-11","DT-12","DT-13"]}`, []string{}},
-		{"one bad code drops all", `{"unitIds":["DT-101","x"]}`, []string{}},
-		{"null item", `{"unitIds":["DT-101",null]}`, []string{}},
-		{"unitIds absent", `{}`, []string{}},
-		{"unitIds null", `{"unitIds":null}`, []string{}},
-		{"unitIds not a list", `{"unitIds":"DT-101"}`, []string{}},
-		{"body is a list", `["DT-101"]`, []string{}},
-		{"body is null", `null`, []string{}},
-		{"not JSON", `nope`, []string{}},
-		{"empty", ``, []string{}},
-	} {
-		if got := activateUnitIDs([]byte(c.body)); !reflect.DeepEqual(got, c.want) {
-			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
-		}
-	}
-}
-
 // Every type this package publishes to Redis goes through jsjson (key order, null, -0 and time rules).
 func TestPublishedTypes(t *testing.T) {
 	for _, typ := range []reflect.Type{

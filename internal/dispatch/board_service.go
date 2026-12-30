@@ -17,6 +17,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/settings"
 	"github.com/perspective-team/fms-be/internal/siteclock"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
@@ -89,6 +90,15 @@ type MoveDTO struct {
 	FleetID *string `json:"fleetId"`
 }
 
+// MoveDTOs is the list for an answer; never nil.
+func MoveDTOs(moves []mining.FleetMove) []MoveDTO {
+	out := make([]MoveDTO, len(moves))
+	for i, m := range moves {
+		out[i] = MoveDTO(m)
+	}
+	return out
+}
+
 // BoardDTO is the Dispatch board: `{ now, fleets, trucks, orders, moves, suggestions, maxTrucks }`.
 type BoardDTO struct {
 	Now         jsjson.Time     `json:"now"`
@@ -101,8 +111,9 @@ type BoardDTO struct {
 }
 
 // Board is the whole Dispatch screen in one read (old board()): the fleets with the pit of their loading area, the dump
-// trucks with the badge of their tablet session, the orders of the last two hours and every open one, and the open
-// suggestions. The reads run one after another, not parallel like the old Promise.all.
+// trucks with the badge of their tablet session, the newest open order of every truck and the orders finished in the
+// last two hours, the fleet moves not in force yet, the open suggestions and the fleet limit. The reads run one after
+// another, not parallel like the old Promise.all.
 func (s *APIService) Board(ctx context.Context) (BoardDTO, error) {
 	now := siteclock.Now(ctx, s.rdb)
 	fleets, err := boardFleets(ctx, s.db)
@@ -114,6 +125,14 @@ func (s *APIService) Board(ctx context.Context) (BoardDTO, error) {
 		return BoardDTO{}, err
 	}
 	orders, err := recentOrders(ctx, s.db, now.Add(-recentOrderWindow))
+	if err != nil {
+		return BoardDTO{}, err
+	}
+	moves, err := OpenMoves(ctx, s.db)
+	if err != nil {
+		return BoardDTO{}, err
+	}
+	maxTrucks, err := settings.FleetLimit(ctx, s.db)
 	if err != nil {
 		return BoardDTO{}, err
 	}
@@ -135,7 +154,7 @@ func (s *APIService) Board(ctx context.Context) (BoardDTO, error) {
 	}
 	out := BoardDTO{
 		Now: jsjson.Time(now), Fleets: make([]BoardFleetDTO, len(fleets)), Trucks: make([]BoardTruckDTO, len(trucks)),
-		Orders: orders, Moves: []MoveDTO{}, Suggestions: make([]SuggestionDTO, len(open)),
+		Orders: orders, Moves: MoveDTOs(moves), Suggestions: make([]SuggestionDTO, len(open)), MaxTrucks: maxTrucks,
 	}
 	for i, f := range fleets {
 		out.Fleets[i] = fleetDTO(f, pits)
@@ -155,16 +174,20 @@ func (s *APIService) Board(ctx context.Context) (BoardDTO, error) {
 		}
 	}
 	for i, r := range open {
-		unitIDs := r.UnitIds
-		if unitIDs == nil {
-			unitIDs = []string{}
-		}
-		out.Suggestions[i] = SuggestionDTO{
-			ID: r.ID, CreatedAt: jsjson.Time(r.CreatedAt), FromFleetID: r.FromFleetID, ToFleetID: r.ToFleetID,
-			UnitIDs: unitIDs, Reason: r.Reason, Expected: DispatchJSON{r.Expected}, Status: r.Status,
-		}
+		out.Suggestions[i] = suggestionDTO(r)
 	}
 	return out, nil
+}
+
+func suggestionDTO(r suggestionRow) SuggestionDTO {
+	unitIDs := r.UnitIds
+	if unitIDs == nil {
+		unitIDs = []string{}
+	}
+	return SuggestionDTO{
+		ID: r.ID, CreatedAt: jsjson.Time(r.CreatedAt), FromFleetID: r.FromFleetID, ToFleetID: r.ToFleetID,
+		UnitIDs: unitIDs, Reason: r.Reason, Expected: DispatchJSON{r.Expected}, Status: r.Status,
+	}
 }
 
 func fleetDTO(f fleetBoardRow, pits []geo.PitArea) BoardFleetDTO {

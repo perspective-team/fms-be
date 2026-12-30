@@ -21218,7 +21218,7 @@
     },
     "/api/fleets/{id}/{action}": {
       "post": {
-        "description": "action is activate or deactivate. The body of activate is optional: {\"unitIds\": [up to 12 unit codes]} gives each truck an assign_fleet order; a body that does not fit is ignored.",
+        "description": "action is activate or deactivate. The body of activate is optional: {\"unitIds\": [up to 200 unit codes]} gives each truck an assign_fleet order; more trucks than the fleet limit of the site is 400 FLEET_LIMIT.",
         "operationId": "fleet-action",
         "parameters": [
           {

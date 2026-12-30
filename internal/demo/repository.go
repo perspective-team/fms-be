@@ -147,7 +147,7 @@ func upsertSeedFleets(ctx context.Context, q *dbgen.Queries, d seedData, actor *
 		load, dump, haul, ret := f.LoadGeofence, f.DumpGeofence, f.HaulRoute, f.ReturnRoute
 		err := q.DemoUpsertFleet(ctx, dbgen.DemoUpsertFleetParams{
 			ID: f.ID, Name: f.Name, MaterialCode: f.Material, LoadGeofenceID: load,
-			DumpGeofenceID: &dump, HaulRouteID: &haul, ReturnRouteID: &ret, IsActive: f.Active,
+			DumpGeofenceID: &dump, HaulRouteID: &haul, ReturnRouteID: &ret, IsActive: f.Active, HaulGroup: f.HaulGroup,
 			Calibration: f.Calibration, At: at, Actor: actor,
 		})
 		if err != nil {
@@ -180,14 +180,29 @@ func nonNil(s []string) []string {
 	return slices.Clip(s)
 }
 
-// closeOpenWork is the end of the reset transaction: blasting zone off, open orders cancelled, open suggestions
-// expired, open alerts resolved.
+type openOrder struct {
+	ID     int64
+	UnitID string
+}
+
+// cancelOpenOrders cancels every open order and returns the cancelled ones.
+func cancelOpenOrders(ctx context.Context, db DBTX) ([]openOrder, error) {
+	rows, err := dbgen.New(db).DemoCancelOrders(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("demo: cancel orders: %w", err)
+	}
+	out := make([]openOrder, len(rows))
+	for i, r := range rows {
+		out[i] = openOrder(r)
+	}
+	return out, nil
+}
+
+// closeOpenWork is the end of the reset transaction: blasting zone off, open suggestions expired, open alerts
+// resolved.
 func closeOpenWork(ctx context.Context, db DBTX, at time.Time, actor string) error {
 	q := dbgen.New(db)
 	if err := q.DemoCloseBlastZone(ctx); err != nil {
-		return err
-	}
-	if err := q.DemoCancelOrders(ctx); err != nil {
 		return err
 	}
 	if err := q.DemoExpireSuggestions(ctx, &at); err != nil {

@@ -100,7 +100,7 @@ func TestSettingData(t *testing.T) {
 	// key order of a card: the TS object literal; the calibration is the jsonb as stored, compacted
 	b, err := jsjson.Marshal(f2)
 	mustOK(t, err)
-	ensure(t, strings.HasPrefix(string(b), `{"id":"F2","name":"Fleet EX-02","isActive":true,"materialCode":"OB","materialName":"`) &&
+	ensure(t, strings.HasPrefix(string(b), `{"id":"F2","name":"Fleet EX-02","isActive":true,"haulGroup":null,"materialCode":"OB","materialName":"`) &&
 		!strings.Contains(string(b), `": `) && strings.Contains(string(b), `,"calibration":{"`), "card %s", b)
 	plain, err := e.svc.Plain(t.Context())
 	ensure(t, err == nil && len(plain) == 5 && plain[0].ID == "F1" && plain[4].ID == "F5" && plain[0].DumpName != nil, "plain list %v %+v", err, plain)

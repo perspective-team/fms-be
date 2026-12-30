@@ -4,9 +4,11 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -370,6 +372,75 @@ func TestResetRestoresSeedFleets(t *testing.T) {
 	}
 	wantLines(t, resetKinds(e.rec.Lines()), wantKinds)
 	wantSCN06Again(t, e)
+}
+
+// The open orders are cancelled and announced once each; an order that is made while the reset runs (the simulator drops
+// it) is cancelled after `reset`. The operators picked for the tablets are forgotten and the seed fleets get their haul
+// group back.
+func TestResetCancelsOrders(t *testing.T) {
+	e := newBka(t)
+	ctx := t.Context()
+	exec := func(q string, args ...any) {
+		t.Helper()
+		if _, err := e.pool.Exec(ctx, q, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exec(`UPDATE dispatch_order SET status = 'cancelled' WHERE status IN ('sent', 'acknowledged', 'in_progress')`)
+	exec(`INSERT INTO dispatch_order (unit_id, kind, status) VALUES ('DT-201', 'standby', 'sent'), ('DT-202', 'next_dump', 'in_progress')`)
+	exec(`UPDATE fleet SET haul_group = 'internal' WHERE id = 'F1'`)
+	key := realtime.KeyTabletExpected("DT-201")
+	if err := e.rdb.Set(ctx, key, "OPR-1", 0).Err(); err != nil {
+		t.Fatal(err)
+	}
+	// the weather is set between the commit and `reset`: that is when the late order arrives
+	e.rdb.AddHook(lateOrder{func() {
+		exec(`INSERT INTO dispatch_order (unit_id, kind, status) VALUES ('DT-203', 'standby', 'sent')`)
+	}})
+	e.rec.Reset()
+	if _, err := e.svc.Reset(ctx, "dispatcher"); err != nil {
+		t.Fatal(err)
+	}
+	var sim []string
+	for _, l := range e.rec.Lines() {
+		if c, ok := strings.CutPrefix(l, "PUBLISH cmd:sim "); ok && !strings.Contains(c, "weather") {
+			sim = append(sim, regexp.MustCompile(`,"orderId":\d+`).ReplaceAllString(c, ""))
+		}
+	}
+	if len(sim) == 4 {
+		slices.Sort(sim[:2]) // the order inside one cancel is not fixed
+	}
+	wantLines(t, sim, []string{
+		`{"cmd":"cancel_order","unitId":"DT-201"}`, `{"cmd":"cancel_order","unitId":"DT-202"}`, `{"cmd":"reset"}`,
+		`{"cmd":"cancel_order","unitId":"DT-203"}`,
+	})
+	var left int
+	var group *string
+	if err := e.pool.QueryRow(ctx, `SELECT count(*), (SELECT haul_group FROM fleet WHERE id = 'F1') FROM dispatch_order
+		WHERE status IN ('sent', 'acknowledged', 'in_progress')`).Scan(&left, &group); err != nil || left != 0 || group != nil {
+		t.Errorf("%d open orders, haul group %v, %v", left, group, err)
+	}
+	if n := e.rdb.Exists(ctx, key).Val(); n != 0 {
+		t.Error("the picked operator is still expected")
+	}
+}
+
+// lateOrder runs do when the weather command goes to the simulator.
+type lateOrder struct{ do func() }
+
+func (lateOrder) DialHook(next redis.DialHook) redis.DialHook { return next }
+
+func (h lateOrder) ProcessHook(next redis.ProcessHook) redis.ProcessHook {
+	return func(ctx context.Context, cmd redis.Cmder) error {
+		if a := cmd.Args(); len(a) == 3 && a[1] == "cmd:sim" && strings.Contains(fmt.Sprintf("%s", a[2]), `"weather"`) {
+			h.do()
+		}
+		return next(ctx, cmd)
+	}
+}
+
+func (lateOrder) ProcessPipelineHook(next redis.ProcessPipelineHook) redis.ProcessPipelineHook {
+	return next
 }
 
 // dispatcherChanges: a dispatcher made an active fleet F6 on the front GF-LZ-05 (no excavator), changed F2 and moved

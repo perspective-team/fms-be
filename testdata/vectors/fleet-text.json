@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms 6c092b598bf362d91b39a357e3a04d006f7de149@6c092b598bf362d91b39a357e3a04d006f7de149",
+    "source": "perspective-fms 6c092b59@6c092b598bf362d91b39a357e3a04d006f7de149",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -2150,6 +2150,132 @@
     },
     {
       "fn": "fleetIssueText",
+      "name": "id too_many_trucks front=null ref=- units=-",
+      "in": {
+        "locale": "id",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks"
+        },
+        "front": null
+      },
+      "out": "Satu fleet maksimal  hauler."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "id too_many_trucks front=null ref=Fleet EX-02 units=0",
+      "in": {
+        "locale": "id",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks",
+          "ref": "Fleet EX-02",
+          "unitIds": []
+        },
+        "front": null
+      },
+      "out": "Satu fleet maksimal Fleet EX-02 hauler."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "id too_many_trucks front=null ref=OB units=1",
+      "in": {
+        "locale": "id",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks",
+          "ref": "OB",
+          "unitIds": [
+            "DT-101"
+          ]
+        },
+        "front": null
+      },
+      "out": "Satu fleet maksimal OB hauler, termasuk 1 truk yang sedang menuju fleet ini."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "id too_many_trucks front=null ref=GF-DZ-ROM units=2",
+      "in": {
+        "locale": "id",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks",
+          "ref": "GF-DZ-ROM",
+          "unitIds": [
+            "DT-101",
+            "DT-305"
+          ]
+        },
+        "front": null
+      },
+      "out": "Satu fleet maksimal GF-DZ-ROM hauler, termasuk 2 truk yang sedang menuju fleet ini."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "id too_many_trucks front=Area Front EX-05 ref=- units=-",
+      "in": {
+        "locale": "id",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks"
+        },
+        "front": "Area Front EX-05"
+      },
+      "out": "Satu fleet maksimal  hauler."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "id too_many_trucks front=Area Front EX-05 ref=Fleet EX-02 units=0",
+      "in": {
+        "locale": "id",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks",
+          "ref": "Fleet EX-02",
+          "unitIds": []
+        },
+        "front": "Area Front EX-05"
+      },
+      "out": "Satu fleet maksimal Fleet EX-02 hauler."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "id too_many_trucks front=Area Front EX-05 ref=OB units=1",
+      "in": {
+        "locale": "id",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks",
+          "ref": "OB",
+          "unitIds": [
+            "DT-101"
+          ]
+        },
+        "front": "Area Front EX-05"
+      },
+      "out": "Satu fleet maksimal OB hauler, termasuk 1 truk yang sedang menuju fleet ini."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "id too_many_trucks front=Area Front EX-05 ref=GF-DZ-ROM units=2",
+      "in": {
+        "locale": "id",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks",
+          "ref": "GF-DZ-ROM",
+          "unitIds": [
+            "DT-101",
+            "DT-305"
+          ]
+        },
+        "front": "Area Front EX-05"
+      },
+      "out": "Satu fleet maksimal GF-DZ-ROM hauler, termasuk 2 truk yang sedang menuju fleet ini."
+    },
+    {
+      "fn": "fleetIssueText",
       "name": "en name_required front=null ref=- units=-",
       "in": {
         "locale": "en",
@@ -4289,6 +4415,132 @@
         "front": "Area Front EX-05"
       },
       "out": "An inactive fleet cannot have trucks. Activate the fleet or clear the truck selection."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "en too_many_trucks front=null ref=- units=-",
+      "in": {
+        "locale": "en",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks"
+        },
+        "front": null
+      },
+      "out": "A fleet can have at most  haulers."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "en too_many_trucks front=null ref=Fleet EX-02 units=0",
+      "in": {
+        "locale": "en",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks",
+          "ref": "Fleet EX-02",
+          "unitIds": []
+        },
+        "front": null
+      },
+      "out": "A fleet can have at most Fleet EX-02 haulers."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "en too_many_trucks front=null ref=OB units=1",
+      "in": {
+        "locale": "en",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks",
+          "ref": "OB",
+          "unitIds": [
+            "DT-101"
+          ]
+        },
+        "front": null
+      },
+      "out": "A fleet can have at most OB haulers, counting those already on their way to it (1)."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "en too_many_trucks front=null ref=GF-DZ-ROM units=2",
+      "in": {
+        "locale": "en",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks",
+          "ref": "GF-DZ-ROM",
+          "unitIds": [
+            "DT-101",
+            "DT-305"
+          ]
+        },
+        "front": null
+      },
+      "out": "A fleet can have at most GF-DZ-ROM haulers, counting those already on their way to it (2)."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "en too_many_trucks front=Area Front EX-05 ref=- units=-",
+      "in": {
+        "locale": "en",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks"
+        },
+        "front": "Area Front EX-05"
+      },
+      "out": "A fleet can have at most  haulers."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "en too_many_trucks front=Area Front EX-05 ref=Fleet EX-02 units=0",
+      "in": {
+        "locale": "en",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks",
+          "ref": "Fleet EX-02",
+          "unitIds": []
+        },
+        "front": "Area Front EX-05"
+      },
+      "out": "A fleet can have at most Fleet EX-02 haulers."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "en too_many_trucks front=Area Front EX-05 ref=OB units=1",
+      "in": {
+        "locale": "en",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks",
+          "ref": "OB",
+          "unitIds": [
+            "DT-101"
+          ]
+        },
+        "front": "Area Front EX-05"
+      },
+      "out": "A fleet can have at most OB haulers, counting those already on their way to it (1)."
+    },
+    {
+      "fn": "fleetIssueText",
+      "name": "en too_many_trucks front=Area Front EX-05 ref=GF-DZ-ROM units=2",
+      "in": {
+        "locale": "en",
+        "issue": {
+          "field": "trucks",
+          "code": "too_many_trucks",
+          "ref": "GF-DZ-ROM",
+          "unitIds": [
+            "DT-101",
+            "DT-305"
+          ]
+        },
+        "front": "Area Front EX-05"
+      },
+      "out": "A fleet can have at most GF-DZ-ROM haulers, counting those already on their way to it (2)."
     }
   ]
 }

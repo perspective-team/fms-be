@@ -68,6 +68,9 @@ func (c zodCase) run(ctx context.Context) (any, []error) {
 				"name": it.Name, "loadGeofenceId": it.LoadGeofenceID, "materialCode": it.MaterialCode,
 				"dumpGeofenceId": it.DumpGeofenceID, "truckIds": it.TruckIDs, "isActive": it.IsActive, "n": it.N,
 			}
+			if it.HaulGroup != nil {
+				out[i]["haulGroup"] = *it.HaulGroup
+			}
 		}
 		return map[string]any{"items": out}, nil
 	default:
@@ -159,15 +162,11 @@ func TestBodyNotJSON(t *testing.T) {
 	}
 }
 
-// The old bug, copied: `.partial()` keeps the defaults, so a patch without trucks parses with an empty truck list and
-// isActive true, and "Tidak ada yang diubah." never fires.
-func TestUpdateKeepsDraftDefaults(t *testing.T) {
-	in, errs := newZod(t.Context()).update([]byte(`{}`))
-	if errs != nil || in.TruckIDs == nil || len(*in.TruckIDs) != 0 || in.IsActive == nil || !*in.IsActive || in.ConfirmRouteChange {
-		t.Errorf("%+v %v", in, errs)
-	}
-	in, errs = newZod(t.Context()).update([]byte(`{"name":"Fleet Baru"}`))
-	if errs != nil || in.Name == nil || *in.Name != "Fleet Baru" || in.LoadGeofenceID != nil {
+// A rename must not touch the other fields: a default for the trucks would take every truck out of the fleet.
+func TestUpdateLeavesOtherFieldsEmpty(t *testing.T) {
+	in, errs := newZod(t.Context()).update([]byte(`{"name":"Fleet Baru"}`))
+	name := "Fleet Baru"
+	if errs != nil || !reflect.DeepEqual(in, UpdateInput{Name: &name}) {
 		t.Errorf("%+v %v", in, errs)
 	}
 }

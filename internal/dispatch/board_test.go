@@ -236,9 +236,9 @@ func TestBoardShape(t *testing.T) {
 		`{"id":"DT-305","modelId":"HD465-7R","fleetId":null,"crewAName":null,"crewBName":null,"session":null}],` +
 		`"orders":[` +
 		strings.Replace(ctlOrder(1, "DT-103", "standby", "null", "null", "{}", "sent", `"dispatcher"`, "null"), ctlSim, "2030-03-02T01:30:00.000Z", 1) + `,` +
-		strings.Replace(ctlOrder(3, "DT-305", "refuel", "null", "null", "{}", "in_progress", `"dispatcher"`, "null"), ctlSim, "2030-03-01T22:00:00.000Z", 1) + `],` +
+		strings.Replace(ctlOrder(3, "DT-305", "refuel", "null", "null", "{}", "in_progress", `"dispatcher"`, "null"), ctlSim, "2030-03-01T22:00:00.000Z", 1) + `],"moves":[],` +
 		`"suggestions":[{"id":1,"createdAt":"2030-03-02T01:45:00.000Z","fromFleetId":"F1","toFleetId":"F5","unitIds":["DT-103"],` +
-		`"reason":"Kelebihan truk","expected":{"gain_per_hour":25.5},"status":"open"}]}}`
+		`"reason":"Kelebihan truk","expected":{"gain_per_hour":25.5},"status":"open"}],"maxTrucks":60}}`
 	if !strings.HasSuffix(body, wantTail) {
 		t.Errorf("tail\n got  %s\n want ...%s", body[max(0, len(body)-len(wantTail)-40):], wantTail)
 	}
@@ -255,7 +255,7 @@ func TestBoardEmptyLists(t *testing.T) {
 	exec(t, e.pool, `DELETE FROM fleet`)
 	exec(t, e.pool, `DELETE FROM unit`)
 	code, body := e.as(t, http.MethodGet, "/api/dispatch/board", "")
-	eq2(t, code, body, http.StatusOK, `{"data":{"now":"`+ctlSim+`","fleets":[],"trucks":[],"orders":[],"suggestions":[]}}`)
+	eq2(t, code, body, http.StatusOK, `{"data":{"now":"`+ctlSim+`","fleets":[],"trucks":[],"orders":[],"moves":[],"suggestions":[],"maxTrucks":60}}`)
 }
 
 // ---- create order ----
@@ -600,17 +600,6 @@ func TestFleetActionToggles(t *testing.T) {
 		`PUBLISH cmd:sim {"cmd":"fleet_active","fleetId":"F5","active":false}`,
 		`PUBLISH ui:events {"type":"order_updated","data":{"kind":"fleet","fleetId":"F5","active":false}}`,
 	)
-}
-
-// The body of activate is lenient (any failure means no trucks); deactivate never reads it.
-func TestFleetActionLenientBody(t *testing.T) {
-	e := newCtlEnv(t)
-	for _, body := range []string{``, `nope`, `{"unitIds":["x"]}`, `{"unitIds":null}`, `[]`} {
-		code, got := e.as(t, http.MethodPost, "/api/fleets/F5/activate", body)
-		eq2(t, code, got, http.StatusOK, `{"data":{"id":"F5","active":true,"orders":[],"skipped":[]}}`)
-	}
-	code, got := e.as(t, http.MethodPost, "/api/fleets/F5/deactivate", `{"unitIds":["DT-305"]}`)
-	eq2(t, code, got, http.StatusOK, `{"data":{"id":"F5","active":false,"orders":[],"skipped":[]}}`)
 }
 
 // Refusals of the fleet action: the unknown action is 404 before the session is checked, then the fleet id, an unknown

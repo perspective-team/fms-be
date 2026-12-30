@@ -127,7 +127,7 @@ func TestFleetsHTTPReads(t *testing.T) {
 		strings.HasPrefix(list, `{"data":[{"id":"F1","name":"Fleet EX-01","loaderUnitId":null,"materialCode":"OB","materialName":"`) &&
 		strings.Contains(list, `"haulRouteId":"R-F1-HAUL","returnRouteId":"R-F1-RETURN"}`), "list %d %q %s", code, h.Get("Cache-Control"), list)
 	code, h, setting := w.do(t, req{method: http.MethodGet, path: "/api/fleets/setting", token: w.disp})
-	ensure(t, code == 200 && h.Get("Cache-Control") == "no-store" && strings.HasPrefix(setting, `{"data":{"fleets":[{"id":"F1",`) &&
+	ensure(t, code == 200 && h.Get("Cache-Control") == "no-store" && strings.HasPrefix(setting, `{"data":{"maxTrucks":60,"moves":[`) && strings.Contains(setting, `],"fleets":[{"id":"F1",`) &&
 		strings.HasSuffix(setting, `]}}`), "setting %d %q %.300s", code, h.Get("Cache-Control"), setting)
 	ensure(t, containsAll(setting, `],"fronts":[{"id":"GF-`, `],"dumps":[{"id":`, `],"trucks":[{"unitId":"DT-`), "setting parts %.300s", setting)
 	code, pv := w.as(t, http.MethodPost, "/api/fleets/preview",
@@ -189,20 +189,38 @@ func TestFleetsHTTPWrites(t *testing.T) {
 	}
 }
 
-// The old bug, copied: a PATCH without truckIds and isActive parses with an empty truck list and isActive true, so it
-// takes every truck out of the fleet (and switches the fleet on).
-func TestPatchWithoutTrucksEmptiesFleet(t *testing.T) {
+// A rename changes the name only: the trucks stay without a new order, a fleet that is off stays off.
+func TestPatchNameOnly(t *testing.T) {
 	w := newWeb(t)
-	code, body := w.as(t, http.MethodPatch, "/api/fleets/F2", `{"name":"Fleet Dua"}`)
-	var s saved
-	if err := json.Unmarshal([]byte(body), &s); err != nil || code != 200 || len(s.Data.Orders) != 9 {
-		t.Fatalf("patch %d %s %v", code, body, err)
+	for _, id := range []string{"F2", "F5"} {
+		code, body := w.as(t, http.MethodPatch, "/api/fleets/"+id, `{"name":"Fleet Baru `+id+`"}`)
+		ensure(t, code == 200 && body == `{"data":{"id":"`+id+`","orders":[],"skipped":[]}}`, "patch %d %s", code, body)
 	}
-	for _, o := range w.env.sentOrders(t, "DT-201", "DT-209") {
-		if o.Kind != "assign_fleet" || o.Fleet != nil {
-			t.Errorf("order %+v", o)
-		}
+	ensure(t, len(*w.env.openTrucks(t, "F2")) == 9 && w.env.count(t, `SELECT count(*)::int FROM dispatch_order WHERE status = 'sent'
+		AND kind = 'assign_fleet' AND fleet_id IS NULL`) == 0, "the rename took trucks out")
+	ensure(t, w.env.text(t, `SELECT name || is_active::text FROM fleet WHERE id = 'F5'`) == "Fleet Baru F5false", "the rename switched F5 on")
+	code, body := w.as(t, http.MethodPatch, "/api/fleets/F2", `{"confirmRouteChange":true}`)
+	ensure(t, code == 400 && body == `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: Tidak ada yang diubah.."}}`, "empty patch %d %s", code, body)
+}
+
+func TestFleetHaulGroup(t *testing.T) {
+	w := newWeb(t)
+	const read = `SELECT coalesce(haul_group, '-') FROM fleet WHERE id = $1`
+	for _, c := range [][2]string{
+		{`{"haulGroup":"internal"}`, "internal"},
+		{`{"name":"Fleet Dua"}`, "internal"},
+		{`{"haulGroup":null}`, "-"},
+		{`{"haulGroup":"external"}`, "external"},
+	} {
+		code, body := w.as(t, http.MethodPatch, "/api/fleets/F2", c[0])
+		got := w.env.text(t, read, "F2")
+		ensure(t, code == 200 && got == c[1], "%s: %d %s, stored %s", c[0], code, body, got)
 	}
+	_, setting := w.as(t, http.MethodGet, "/api/fleets/setting", "")
+	ensure(t, strings.Contains(setting, `"name":"Fleet Dua","isActive":true,"haulGroup":"external","materialCode":`), "setting %.600s", setting)
+	code, body := w.as(t, http.MethodPost, "/api/fleets",
+		`{"name":"Fleet Uji","loadGeofenceId":"GF-LZ-05","materialCode":"COAL","dumpGeofenceId":"GF-DZ-ROM","haulGroup":"internal"}`)
+	ensure(t, code == 201 && w.env.text(t, read, "F6") == "internal", "create %d %s", code, body)
 }
 
 func TestFleetsHTTPErrors(t *testing.T) {
@@ -236,7 +254,7 @@ func TestFleetsHTTPErrors(t *testing.T) {
 			400,
 			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: Fleet tidak valid."}}`,
 		},
-		{req{method: http.MethodPatch, path: "/api/fleets/F9", body: `{}`}, 404, fleetGone},
+		{req{method: http.MethodPatch, path: "/api/fleets/F9", body: `{"name":"Fleet Baru"}`}, 404, fleetGone},
 		{req{method: http.MethodDelete, path: "/api/fleets/F9"}, 404, fleetGone},
 		{req{
 			method: http.MethodPost, path: "/api/fleets/preview",

@@ -39,3 +39,14 @@ func (q *Queries) SettingsLoad(ctx context.Context) ([]SettingsLoadRow, error) {
 	}
 	return items, nil
 }
+
+const settingsOne = `-- name: SettingsOne :one
+SELECT value FROM site_setting WHERE key = $1
+`
+
+func (q *Queries) SettingsOne(ctx context.Context, key string) (json.RawMessage, error) {
+	row := q.db.QueryRow(ctx, settingsOne, key)
+	var value json.RawMessage
+	err := row.Scan(&value)
+	return value, err
+}

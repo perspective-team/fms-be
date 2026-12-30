@@ -51,7 +51,7 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 	huma.Register(api, huma.Operation{
 		OperationID: "fleet-action", Method: http.MethodPost, Path: "/api/fleets/{id}/{action}", Tags: []string{"fleets"},
 		Summary:     "Activate or deactivate a fleet",
-		Description: "action is activate or deactivate. The body of activate is optional: {\"unitIds\": [up to 12 unit codes]} gives each truck an assign_fleet order; a body that does not fit is ignored.",
+		Description: "action is activate or deactivate. The body of activate is optional: {\"unitIds\": [up to 200 unit codes]} gives each truck an assign_fleet order; more trucks than the fleet limit of the site is 400 FLEET_LIMIT.",
 		Middlewares: huma.Middlewares{actionGuard(store)},
 	}, h.FleetAction)
 }
@@ -74,8 +74,7 @@ func actionGuard(store *auth.Store) func(huma.Context, func(huma.Context)) {
 		}
 		requireDispatch(ctx, func(c huma.Context) {
 			if c.Param("action") == actionActivate {
-				// shortcut: a body over maxActivateBody reads as cut off, so it is not valid JSON and gives no trucks, which is
-				// what zod made of the old body (over 12 codes); no upgrade needed
+				// a body over maxActivateBody reads as cut off, so it is refused as bad JSON (200 codes fit many times over)
 				raw, _ := io.ReadAll(io.LimitReader(c.BodyReader(), maxActivateBody))
 				c = huma.WithValue(c, activateBodyKey{}, raw)
 			}

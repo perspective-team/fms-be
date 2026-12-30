@@ -159,6 +159,7 @@ type seedFleet struct {
 	LoadGeofence string          `json:"load_geofence"`
 	DumpGeofence string          `json:"dump_geofence"`
 	Active       bool            `json:"active"`
+	HaulGroup    *string         `json:"haul_group"`
 	HaulRoute    string          `json:"haul_route"`
 	ReturnRoute  string          `json:"return_route"`
 	Calibration  json.RawMessage `json:"calibration"`
@@ -191,6 +192,7 @@ type seedData struct {
 	loadAreas []loadArea
 	// initial is the fleet of each hauler of units.json (null = none).
 	initial map[string]*string
+	units   []string // every unit of units.json
 }
 
 func decodeFile(profile, name string, v any) error {
@@ -253,6 +255,7 @@ func loadSeed(profile string) (seedData, error) {
 		})
 	}
 	for _, u := range units.Units {
+		d.units = append(d.units, u.ID)
 		if mining.IsHauler(u.Class) {
 			d.initial[u.ID] = u.FleetID
 		}

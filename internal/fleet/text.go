@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 
+	"github.com/perspective-team/fms-be/internal/dispatch"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/mining"
 )
@@ -26,6 +27,9 @@ func FleetIssueText(ctx context.Context, issue mining.FleetIssue, front *string)
 		return materialText(tr, issue)
 	case mining.FieldDump:
 		return dumpText(tr, issue)
+	}
+	if issue.Code == mining.IssueTooManyTrucks {
+		return dispatch.FleetLimitMessage(ctx, issue.Ref, len(issue.UnitIDs))
 	}
 	return trucksText(tr, issue)
 }

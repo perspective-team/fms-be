@@ -5,16 +5,13 @@ package fleet
 // the first issue wins like `err.issues[0]`. Each issue is a huma.ErrorDetail with the final text in the request
 // language, so httpx prints it as "Data yang dikirim tidak valid (path): text." The body is read from RawBody, because
 // zod's own texts differ from Huma's. internal/fleet/testdata/zod.json is the oracle (testdata/zod-oracle.mjs).
-//
-// Old behaviour copied (listed in the task report): `.partial()` keeps the defaults of the draft schema, so a PATCH body
-// without `truckIds` or `isActive` parses with `truckIds: []` and `isActive: true`, and the refine "Tidak ada yang
-// diubah." never fires. A body without the trucks therefore empties the fleet and activates it.
 
 import (
 	"context"
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -23,13 +20,13 @@ import (
 	"github.com/perspective-team/fms-be/internal/dispatch"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
+	"github.com/perspective-team/fms-be/internal/zodx"
 )
 
 // Limits and custom messages of fleets.schema.ts (Indonesian source texts; the catalogue has the English).
 const (
 	nameMin      = 3
 	nameMax      = 60
-	maxTruckIDs  = 60
 	keyPrefix    = "body"
 	typeObject   = "object"
 	typeArray    = "array"
@@ -39,12 +36,13 @@ const (
 	msgNameMax   = "Nama fleet maksimal 60 huruf."
 	msgMaterial  = "Material tidak valid"
 	msgGeofence  = "ID geofence tidak valid"
-	msgTrucksMax = "Satu fleet maksimal 60 hauler."
+	msgNoChange  = "Tidak ada yang diubah."
 	keyFront     = "loadGeofenceId"
 	keyMaterial  = "materialCode"
 	keyDump      = "dumpGeofenceId"
 	keyTrucks    = "truckIds"
 	keyIsActive  = "isActive"
+	keyHaulGroup = "haulGroup"
 	keyName      = "name"
 	keyConfirm   = "confirmRouteChange"
 	keyFleetID   = "fleetId"
@@ -65,10 +63,11 @@ type DraftInput struct {
 	DumpGeofenceID string   `json:"dumpGeofenceId"`
 	TruckIDs       []string `json:"truckIds"`
 	IsActive       bool     `json:"isActive"`
+	// HaulGroup is nil when it was not sent, a pointer to nil for null.
+	HaulGroup **string `json:"haulGroup,omitempty"`
 }
 
-// UpdateInput is UpdateFleetInput: nil fields were not sent. The handler's parse always fills TruckIDs and IsActive
-// (the old defaults, see above); a caller inside the service (RefreshFleetRoutes) leaves them nil to keep the fleet's own.
+// UpdateInput is UpdateFleetInput: nil fields were not sent and stay as they are.
 type UpdateInput struct {
 	Name               *string   `json:"name,omitempty"`
 	LoadGeofenceID     *string   `json:"loadGeofenceId,omitempty"`
@@ -76,6 +75,7 @@ type UpdateInput struct {
 	DumpGeofenceID     *string   `json:"dumpGeofenceId,omitempty"`
 	TruckIDs           *[]string `json:"truckIds,omitempty"`
 	IsActive           *bool     `json:"isActive,omitempty"`
+	HaulGroup          **string  `json:"haulGroup,omitempty"`
 	ConfirmRouteChange bool      `json:"confirmRouteChange"`
 }
 
@@ -114,7 +114,6 @@ func (z zod) issue(path, id, en string) *huma.ErrorDetail {
 var noCatalogue = map[string]string{
 	msgNameMax:     "Too big: expected string to have <=" + strconv.Itoa(nameMax) + " characters",
 	msgMaterial:    "Invalid string: must match pattern /" + materialExpr + "/",
-	msgTrucksMax:   "Too big: expected array to have <=" + strconv.Itoa(maxTruckIDs) + " items",
 	msgImportEmpty: "Too small: expected array to have >=1 items",
 	msgImportMany:  "Too big: expected array to have <=" + strconv.Itoa(importMaxItems) + " items",
 }
@@ -222,33 +221,30 @@ func (z zod) unitID(m map[string]any, key string) (string, *huma.ErrorDetail) {
 	return z.pattern(m, key, dispatch.UnitIDRe, dispatch.MsgUnitID)
 }
 
-// truckIDs is `z.array(unitIdSchema).max(60, msg).default([])`: a missing key is []; the length check comes before the
-// items (the oracle shows too_big first even when an item is bad).
+// truckIDs is `truckIdsSchema.default([])`.
 func (z zod) truckIDs(m map[string]any) ([]string, *huma.ErrorDetail) {
-	v, present := m[keyTrucks]
+	return dispatch.TruckIDs(z.ctx, m, keyTrucks)
+}
+
+// haulGroups is HAUL_GROUPS of the old shared enums.
+var haulGroups = []string{"internal", "external"}
+
+// haulGroup is `z.enum(HAUL_GROUPS).nullable().optional()`: nil for a missing key, a pointer to nil for null.
+func (z zod) haulGroup(m map[string]any) (**string, *huma.ErrorDetail) {
+	v, present := m[keyHaulGroup]
 	if !present {
-		return []string{}, nil
+		return nil, nil
 	}
-	list, ok := v.([]any)
-	if !ok {
-		return nil, z.invalidType(keyTrucks, typeArray, v, true)
+	var out *string
+	if v == nil {
+		return &out, nil
 	}
-	if len(list) > maxTruckIDs {
-		return nil, z.custom(keyTrucks, msgTrucksMax)
+	s, _ := v.(string)
+	if !slices.Contains(haulGroups, s) {
+		return nil, zodx.Enum(haulGroups).Detail(z.ctx, zodx.Body, keyHaulGroup)
 	}
-	out := make([]string, 0, len(list))
-	for i, item := range list {
-		path := keyTrucks + "." + strconv.Itoa(i)
-		s, ok := item.(string)
-		if !ok {
-			return nil, z.invalidType(path, typeString, item, true)
-		}
-		if !dispatch.UnitIDRe.MatchString(s) {
-			return nil, z.custom(path, dispatch.MsgUnitID)
-		}
-		out = append(out, s)
-	}
-	return out, nil
+	out = &s
+	return &out, nil
 }
 
 // boolean is `z.boolean().default(def)`: a missing key is def.
@@ -284,6 +280,7 @@ func (z zod) draftFields(m map[string]any) (DraftInput, []error) {
 		func() { in.DumpGeofenceID, e = z.pattern(m, keyDump, geofenceRe, msgGeofence) },
 		func() { in.TruckIDs, e = z.truckIDs(m) },
 		func() { in.IsActive, e = z.boolean(m, keyIsActive, true) },
+		func() { in.HaulGroup, e = z.haulGroup(m) },
 	}
 	for _, step := range steps {
 		if step(); e != nil {
@@ -293,8 +290,8 @@ func (z zod) draftFields(m map[string]any) (DraftInput, []error) {
 	return in, nil
 }
 
-// update is updateFleetSchema.parse: the draft fields (each only when sent, except the two with a default), then
-// confirmRouteChange. The refine never fires (see the file comment).
+// update is updateFleetSchema.parse: the draft fields (each only when sent), then confirmRouteChange. A
+// body with none of the draft fields is refused.
 func (z zod) update(raw []byte) (UpdateInput, []error) {
 	m, errs := z.object(raw)
 	if errs != nil {
@@ -331,13 +328,23 @@ func (z zod) update(raw []byte) (UpdateInput, []error) {
 			})
 		},
 		func() *huma.ErrorDetail {
+			if _, given := m[keyTrucks]; !given {
+				return nil
+			}
 			ids, e := z.truckIDs(m)
 			in.TruckIDs = &ids
 			return e
 		},
 		func() *huma.ErrorDetail {
+			if _, given := m[keyIsActive]; !given {
+				return nil
+			}
 			b, e := z.boolean(m, keyIsActive, true)
 			in.IsActive = &b
+			return e
+		},
+		func() (e *huma.ErrorDetail) {
+			in.HaulGroup, e = z.haulGroup(m)
 			return e
 		},
 		func() *huma.ErrorDetail {
@@ -350,6 +357,9 @@ func (z zod) update(raw []byte) (UpdateInput, []error) {
 		if e := step(); e != nil {
 			return UpdateInput{}, []error{e}
 		}
+	}
+	if in == (UpdateInput{ConfirmRouteChange: in.ConfirmRouteChange}) {
+		return UpdateInput{}, []error{z.custom("", msgNoChange)}
 	}
 	return in, nil
 }

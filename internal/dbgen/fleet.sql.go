@@ -172,10 +172,10 @@ func (q *Queries) FleetFronts(ctx context.Context) ([]FleetFrontsRow, error) {
 
 const fleetInsert = `-- name: FleetInsert :exec
 INSERT INTO fleet (id, name, material_code, load_geofence_id, dump_geofence_id, haul_route_id,
-                   return_route_id, is_active, calibration, created_at, created_by, updated_at, updated_by)
+                   return_route_id, is_active, haul_group, calibration, created_at, created_by, updated_at, updated_by)
 VALUES ($1, $2, $3, $4,
         $5, $6, $7, $8,
-        $9, $10, $11, $10, $11)
+        $9, $10, $11, $12, $11, $12)
 `
 
 type FleetInsertParams struct {
@@ -187,6 +187,7 @@ type FleetInsertParams struct {
 	HaulRouteID    *string
 	ReturnRouteID  *string
 	IsActive       bool
+	HaulGroup      *string
 	Calibration    json.RawMessage
 	At             time.Time
 	Actor          *string
@@ -203,6 +204,7 @@ func (q *Queries) FleetInsert(ctx context.Context, arg FleetInsertParams) error 
 		arg.HaulRouteID,
 		arg.ReturnRouteID,
 		arg.IsActive,
+		arg.HaulGroup,
 		arg.Calibration,
 		arg.At,
 		arg.Actor,
@@ -639,8 +641,9 @@ UPDATE fleet SET
   load_geofence_id = coalesce($6::text, load_geofence_id),
   dump_geofence_id = coalesce($7::text, dump_geofence_id),
   is_active = coalesce($8::boolean, is_active),
-  calibration = coalesce($9::jsonb, calibration)
-WHERE id = $10
+  haul_group = CASE WHEN $9::boolean THEN $10::text ELSE haul_group END,
+  calibration = coalesce($11::jsonb, calibration)
+WHERE id = $12
 `
 
 type FleetUpdateParams struct {
@@ -652,12 +655,14 @@ type FleetUpdateParams struct {
 	LoadGeofenceID *string
 	DumpGeofenceID *string
 	IsActive       *bool
+	SetHaulGroup   bool
+	HaulGroup      *string
 	Calibration    json.RawMessage
 	ID             string
 }
 
 // updateFleet (DB:fleets.ts:206): only the columns the patch has are set. The old row object left out an undefined
-// field; every caller sets a field to a value, never to null, so coalesce is the same.
+// field; every caller sets a field to a value, never to null, so coalesce is the same. Only haul_group can be set to null.
 func (q *Queries) FleetUpdate(ctx context.Context, arg FleetUpdateParams) error {
 	_, err := q.db.Exec(ctx, fleetUpdate,
 		arg.At,
@@ -668,6 +673,8 @@ func (q *Queries) FleetUpdate(ctx context.Context, arg FleetUpdateParams) error 
 		arg.LoadGeofenceID,
 		arg.DumpGeofenceID,
 		arg.IsActive,
+		arg.SetHaulGroup,
+		arg.HaulGroup,
 		arg.Calibration,
 		arg.ID,
 	)

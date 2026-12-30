@@ -24,6 +24,7 @@ const (
 	opsRulesChanged = "rules_changed"
 	uiSiteChanged   = "site_changed"
 	kindRules       = "rules"
+	kindFleets      = "fleets"
 	// afterCommitWait is afterCommit's `ms`: the data is saved, so a slow or dead Redis must not hold the answer.
 	afterCommitWait = time.Second
 )

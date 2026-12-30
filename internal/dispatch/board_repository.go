@@ -112,7 +112,7 @@ func boardTrucks(ctx context.Context, db DBTX) ([]truckRow, error) {
 	return out, nil
 }
 
-// recentOrders are the orders of the last two hours and every order still open (old recentOrders).
+// recentOrders are the newest open order of every truck and up to 60 finished orders since the given time.
 func recentOrders(ctx context.Context, db DBTX, since time.Time) ([]OrderDTO, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
@@ -217,15 +217,60 @@ func activeFleetConflict(ctx context.Context, db DBTX, id string) (*fleetConflic
 	return &fleetConflict{ID: r.ID, Name: r.Name}, nil
 }
 
-// fleetTruckCount is the number of trucks with an open assignment to the fleet.
-func fleetTruckCount(ctx context.Context, db DBTX, id string) (int, error) {
+// OpenMoves are the fleet orders not in force yet, oldest first; they count for the fleet limit.
+func OpenMoves(ctx context.Context, db DBTX) ([]mining.FleetMove, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	n, err := dbgen.New(db).DispatchBoardFleetTruckCount(ctx, &id)
+	rows, err := dbgen.New(db).DispatchBoardOpenMoves(ctx)
 	if err != nil {
-		return 0, fmt.Errorf("dispatch: truck count of %s: %w", id, err)
+		return nil, fmt.Errorf("dispatch: open moves: %w", err)
 	}
-	return int(n), nil
+	out := make([]mining.FleetMove, len(rows))
+	for i, r := range rows {
+		out[i] = mining.FleetMove{UnitID: r.UnitID, FleetID: r.FleetID}
+	}
+	return out, nil
+}
+
+// lockFleetLimit makes the limited orders of one fleet wait for each other. It is taken before the order lock of the
+// unit, always in that order.
+func lockFleetLimit(ctx context.Context, tx DBTX, fleetID string) error {
+	return lockKey(ctx, tx, "fleet-limit:"+fleetID)
+}
+
+func lockKey(ctx context.Context, tx DBTX, key string) error {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	if err := dbgen.New(tx).DispatchBoardLockOrder(ctx, key); err != nil {
+		return fmt.Errorf("dispatch: lock %s: %w", key, err)
+	}
+	return nil
+}
+
+// hasWaitingOrder says whether the unit has an order it did not start yet. It takes the order lock of the unit first, so
+// no order can appear between this answer and the insert in the same transaction.
+func hasWaitingOrder(ctx context.Context, tx DBTX, unitID string) (bool, error) {
+	if err := lockKey(ctx, tx, OrderLockKey(unitID)); err != nil {
+		return false, err
+	}
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	ok, err := dbgen.New(tx).DispatchBoardHasWaitingOrder(ctx, unitID)
+	if err != nil {
+		return false, fmt.Errorf("dispatch: waiting order of %s: %w", unitID, err)
+	}
+	return ok, nil
+}
+
+// hasDumpOverride says whether the truck's assignment has a dumping area of its own (Dumping now, Next to dump).
+func hasDumpOverride(ctx context.Context, tx DBTX, unitID string) (bool, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	ok, err := dbgen.New(tx).DispatchBoardHasDumpOverride(ctx, unitID)
+	if err != nil {
+		return false, fmt.Errorf("dispatch: dump override of %s: %w", unitID, err)
+	}
+	return ok, nil
 }
 
 // truckSession is an open tablet session on a dump truck (old OpenTruckSession).
@@ -286,8 +331,8 @@ func InsertOrder(ctx context.Context, db DBTX, o OrderRow) (InsertedOrder, error
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
 	q := dbgen.New(db)
-	if err := q.DispatchBoardLockOrder(ctx, OrderLockKey(o.UnitID)); err != nil {
-		return InsertedOrder{}, fmt.Errorf("dispatch: lock orders of %s: %w", o.UnitID, err)
+	if err := lockKey(ctx, db, OrderLockKey(o.UnitID)); err != nil {
+		return InsertedOrder{}, err
 	}
 	replaced, err := q.DispatchBoardCancelSent(ctx, o.UnitID)
 	if err != nil {

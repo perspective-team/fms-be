@@ -134,6 +134,17 @@ func TestFleetDraftVectors(t *testing.T) {
 			testvec.Decode(t, in, &i)
 			match(t, out, ValidateFleetDraft(i.Draft, i.Ctx))
 		},
+		"fleetOverLimit": func(t *testing.T, in, out json.RawMessage) {
+			var i struct {
+				FleetID        *string
+				InFleet, Asked []string
+				Moves          []FleetMove
+				Max            int
+			}
+			testvec.Decode(t, in, &i)
+			waiting, _ := FleetOverLimit(i.FleetID, i.InFleet, i.Asked, i.Moves, i.Max)
+			match(t, out, waiting)
+		},
 		"truckFit": func(t *testing.T, in, out json.RawMessage) {
 			var i struct {
 				Truck struct {
