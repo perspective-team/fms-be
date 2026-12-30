@@ -112,6 +112,8 @@ type UserCreateBody struct {
 type UserCreateInput struct {
 	RawBody []byte
 	Body    UserCreateBody
+
+	user NewUser
 }
 
 // UserGrantBody is grantSchema: a key that is not sent keeps its value.

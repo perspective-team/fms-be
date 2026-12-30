@@ -64,7 +64,7 @@ func registerCoreRoutes(api huma.API, d coreDeps) {
 		func(ctx context.Context) error { return d.core.Pool().Ping(ctx) }, func(ctx context.Context) error { return d.rdb.Ping(ctx).Err() }))
 	auth.RegisterRoutes(api, auth.NewHandler(auth.NewService(d.core, d.rdb), d.core, d.cfg.TrustProxy))
 	brand.RegisterRoutes(api) // logos of the active brand (open)
-	useradmin.RegisterRoutes(api, auth.RequireSession(d.core))
+	useradmin.RegisterRoutes(api, useradmin.NewHandler(useradmin.NewService(d.core)), auth.RequireSession(d.core))
 	sites.RegisterRoutes(api, auth.RequireSession(d.core))
 }
 

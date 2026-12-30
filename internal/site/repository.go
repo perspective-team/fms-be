@@ -22,7 +22,7 @@ type Row struct {
 }
 
 // All lists every site, the inactive ones too, in menu order. core is a pool that may read core.site.
-func All(ctx context.Context, core *pgxpool.Pool) ([]Row, error) {
+func All(ctx context.Context, core dbgen.DBTX) ([]Row, error) {
 	rows, err := dbgen.New(core).SiteAll(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("daftar site: %w", err)
