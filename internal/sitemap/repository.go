@@ -124,6 +124,42 @@ func active(ctx context.Context, db dbgen.DBTX) (*basemapRow, error) {
 	return one(dbgen.SitemapListRow(rows[0]), nil)
 }
 
+// previewShapes is the lines of the active roads and the active geofences.
+func previewShapes(ctx context.Context, db dbgen.DBTX) ([][][]float64, []previewArea, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	q := dbgen.New(db)
+	segments, err := q.CtxRoadSegments(ctx)
+	if err != nil {
+		return nil, nil, wrap("jalan", err)
+	}
+	fences, err := q.GeofenceAll(ctx)
+	if err != nil {
+		return nil, nil, wrap("geofence", err)
+	}
+	roads := make([][][]float64, 0, len(segments))
+	for _, r := range segments {
+		var g struct{ Coordinates [][]float64 }
+		if err := json.Unmarshal(r.Geometry, &g); err != nil {
+			return nil, nil, wrap("jalan "+r.ID, err)
+		}
+		if r.IsActive {
+			roads = append(roads, g.Coordinates)
+		}
+	}
+	areas := make([]previewArea, 0, len(fences))
+	for _, f := range fences {
+		var g struct{ Coordinates [][][][]float64 }
+		if err := json.Unmarshal(f.Geometry, &g); err != nil {
+			return nil, nil, wrap("geofence "+f.ID, err)
+		}
+		if f.IsActive {
+			areas = append(areas, previewArea{f.Type, g.Coordinates})
+		}
+	}
+	return roads, areas, nil
+}
+
 func markQueued(ctx context.Context, tx pgx.Tx, id string) error {
 	return wrap("antre", dbgen.New(tx).SitemapMarkQueued(ctx, id))
 }
