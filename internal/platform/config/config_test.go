@@ -24,7 +24,7 @@ func TestLoadDefaults(t *testing.T) {
 		"HTTP_ADDR", "SITE_TZ", "LOG_LEVEL", "SHUTDOWN_TIMEOUT", "TELEMETRY_RETENTION_DAYS",
 		"TELEMETRY_SAVE_INTERVAL_S", "WORKER_CONSUMER", "WORKER_LOCK_RETRY", "COOKIE_SECURE", "TRUST_PROXY",
 		"DEMO_PANEL_ENABLED",
-		"SITE_MAPS_DIR", "FMS_SITE", "FMS_BRAND",
+		"SITE_MAPS_DIR", "FMS_SITE", "FMS_REDIS_DB", "FMS_BRAND",
 	} {
 		t.Setenv(k, "")
 	}
@@ -55,18 +55,18 @@ func TestLoadDefaults(t *testing.T) {
 	}
 }
 
-// FMS_SITE adds the site subfolder to the maps folder (siteMapsDir of S:config.ts), FMS_BRAND is passed on.
+// The site, its Redis number and the brand are passed on.
 func TestLoadSite(t *testing.T) {
 	setRequired(t)
-	t.Setenv("SITE_MAPS_DIR", "/data/site-maps")
-	t.Setenv("FMS_SITE", " ")
-	if got, err := Load(); err != nil || got.SiteMapsDir != "/data/site-maps" || got.Site != "" {
-		t.Errorf("no site: %q %q, %v", got.SiteMapsDir, got.Site, err)
-	}
 	t.Setenv("FMS_SITE", " mbma ")
+	t.Setenv("FMS_REDIS_DB", "2")
 	t.Setenv("FMS_BRAND", "enigma")
-	if got, err := Load(); err != nil || got.SiteMapsDir != "/data/site-maps/mbma" || got.Site != "mbma" || got.Brand != "enigma" {
-		t.Errorf("mbma: %q %q %q, %v", got.SiteMapsDir, got.Site, got.Brand, err)
+	if got, err := Load(); err != nil || got.Site != "mbma" || got.RedisDB != 2 || got.Brand != "enigma" {
+		t.Errorf("mbma: %q %d %q, %v", got.Site, got.RedisDB, got.Brand, err)
+	}
+	t.Setenv("FMS_REDIS_DB", "x")
+	if _, err := Load(); err == nil {
+		t.Error("FMS_REDIS_DB=x: no error")
 	}
 }
 

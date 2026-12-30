@@ -51,7 +51,7 @@ func newEnv(t *testing.T) *env {
 	t.Helper()
 	pool := migratetest.Migrated(t)
 	rdb := testenv.Redis(t)
-	exec(t, pool, `INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES
+	exec(t, pool, `INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
 	  ('admin', 'Andi', 'admin', 'x', true), ('dispatcher', 'Rizky', 'dispatcher', 'x', true), ('developer', 'Dev', 'developer', 'x', true)`)
 	exec(t, pool, `INSERT INTO material (code, name, unit, kind, sort, color) VALUES
 	  ('OB', 'Overburden', 'BCM', 'waste', 1, 'chart-1'), ('COAL', 'Batubara', 'TON', 'product', 2, 'chart-2'),

@@ -59,7 +59,7 @@ func newEnv(t *testing.T) *env {
 		t.Fatal(err)
 	}
 	exec(t, pool,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		   ('admin', 'Admin', 'admin', 'x'), ('sfty', 'Safety', 'safety', 'x')`,
 		`INSERT INTO equipment_model (id, class, brand, model, icon) VALUES
 		   ('HD785-7', 'dump_truck', 'Komatsu', 'HD785-7', 'dt'), ('PC2000-8', 'excavator', 'Komatsu', 'PC2000-8', 'ex')`,

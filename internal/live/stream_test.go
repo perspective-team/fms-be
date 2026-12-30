@@ -41,16 +41,16 @@ func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	pool := migratetest.Migrated(t)
 	rdb := testenv.Redis(t)
-	if _, err := pool.Exec(t.Context(), `INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES
+	if _, err := pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
 		('dispatcher', 'Rizky', 'dispatcher', 'x', true), ('safety', 'Dewi', 'safety', 'x', true),
 		('manager', 'Budi', 'manager', 'x', false)`); err != nil {
 		t.Fatal(err)
 	}
 	// safety sees only the live map, so dispatch and chat events are not for it
-	if _, err := pool.Exec(t.Context(), `DELETE FROM role_access WHERE role_id = 'safety'`); err != nil {
+	if _, err := pool.Exec(t.Context(), `DELETE FROM test_role_access WHERE role_id = 'safety'`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(t.Context(), `INSERT INTO role_access (role_id, access_key) VALUES ('safety', 'live')`); err != nil {
+	if _, err := pool.Exec(t.Context(), `INSERT INTO test_role_access (role_id, access_key) VALUES ('safety', 'live')`); err != nil {
 		t.Fatal(err)
 	}
 	clear := func() {
@@ -298,7 +298,7 @@ func TestStreamReloadsAccess(t *testing.T) {
 	if got := c.collect(t); len(got) != 0 {
 		t.Fatalf("safety got %q before the access change", got)
 	}
-	if _, err := f.pool.Exec(t.Context(), `INSERT INTO role_access (role_id, access_key) VALUES ('safety', 'dispatch')`); err != nil {
+	if _, err := f.pool.Exec(t.Context(), `INSERT INTO test_role_access (role_id, access_key) VALUES ('safety', 'dispatch')`); err != nil {
 		t.Fatal(err)
 	}
 	f.rdb.Incr(t.Context(), realtime.KeyAccessVersion)

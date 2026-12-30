@@ -148,7 +148,7 @@ func newEnv(t *testing.T, over map[string]string) *env {
 	defer func() { _ = f.Close() }()
 	gz, err := gzip.NewReader(f)
 	mustOK(t, err)
-	_, err = seed.Load(t.Context(), pool, gz, time.Date(2026, 12, 7, 2, 0, 0, 0, time.UTC))
+	_, err = seed.Load(t.Context(), migratetest.SiteAdmin(t, pool), gz, time.Date(2026, 12, 7, 2, 0, 0, 0, time.UTC))
 	mustOK(t, err)
 	e := &env{pool: pool, rdb: testenv.Redis(t)}
 	ctx := context.WithoutCancel(t.Context())
@@ -163,7 +163,7 @@ func newEnv(t *testing.T, over map[string]string) *env {
 	orders := dispatch.NewAPIService(pool, e.rdb, e.bds.OpenForUnit).WithRoads(roads)
 	e.svc = NewService(pool, e.rdb, orders, fleet.NewService(pool, e.rdb, orders, roads), roads, e.bds.OpenForUnit)
 
-	e.exec(t, `INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('safety', 'Dewi', 'safety', 'x') ON CONFLICT DO NOTHING`)
+	e.exec(t, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('safety', 'Dewi', 'safety', 'x')`)
 	store := auth.NewStore(pool, e.rdb, config.Config{})
 	for user, dst := range map[string]*string{dispatcher: &e.dispatcher, "safety": &e.safety} {
 		tok, err := store.IssueControl(ctx, user)

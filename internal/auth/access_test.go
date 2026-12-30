@@ -208,9 +208,9 @@ func TestLoadAccessMap(t *testing.T) {
 	pool := migratetest.Migrated(t)
 	ctx := t.Context()
 	for _, q := range []string{
-		`INSERT INTO role_access (role_id, access_key) VALUES ('safety', 'attendance_x')`,
-		`UPDATE role SET home_key = 'nope' WHERE id = 'admin'`,
-		`DELETE FROM role WHERE id = 'maintenance'`,
+		`INSERT INTO test_role_access (role_id, access_key) VALUES ('safety', 'attendance_x')`,
+		`UPDATE test_role SET home_key = 'nope' WHERE id = 'admin'`,
+		`DELETE FROM test_role WHERE id = 'maintenance'`,
 	} {
 		if _, err := pool.Exec(ctx, q); err != nil {
 			t.Fatal(err)

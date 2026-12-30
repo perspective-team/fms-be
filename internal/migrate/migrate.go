@@ -1,4 +1,5 @@
-// Package migrate applies the embedded SQL migrations with dbmate, then River's job-queue migrations.
+// Package migrate applies the embedded SQL migrations with dbmate: schema core, then the schema of every registered
+// site, each linked to core, then River's job-queue migrations (port of scripts/site-db.sh of the old repo).
 package migrate
 
 import (
@@ -20,11 +21,14 @@ import (
 )
 
 const (
-	migrationsDir = "migrations"
+	coreDir = "core"
+	siteDir = "migrations"
 	// Seconds dbmate waits to connect when the URL has no connect_timeout of its own.
 	defaultConnectTimeout = "10"
 	// Advisory lock key serializing River migrations (ASCII "FMSRIVER"), distinct from dbmate's own lock.
-	riverLockKey  = 0x464d535249564552
+	riverLockKey = 0x464d535249564552
+	// Advisory lock key of a whole run (ASCII "FMSMIGR8"): two runs never create the same schema or view at once.
+	runLockKey    = 0x464d534d49475238
 	unlockTimeout = 5 * time.Second
 	// The advisory-lock connection plus one for River's own queries.
 	riverMinConns = 2
@@ -45,14 +49,14 @@ func withConnectTimeout(databaseURL string) (*url.URL, error) {
 	return u, nil
 }
 
-func open(databaseURL string, out io.Writer) (*dbmate.DB, error) {
+func open(databaseURL, dir string, out io.Writer) (*dbmate.DB, error) {
 	u, err := withConnectTimeout(databaseURL)
 	if err != nil {
 		return nil, err
 	}
 	m := dbmate.New(u)
 	m.FS = db.FS
-	m.MigrationsDir = []string{migrationsDir}
+	m.MigrationsDir = []string{dir}
 	m.AutoDumpSchema = false // schema dump needs pg_dump, which is not in the image
 	m.UseMigrationLock = true
 	m.Log = out
@@ -73,26 +77,6 @@ func await(ctx context.Context, f func() error) error {
 	case <-ctx.Done():
 		return fmt.Errorf("migrate: %w", ctx.Err())
 	}
-}
-
-// Up applies every pending migration: dbmate first, then River's own tables in the public schema.
-// The database must already exist. Running it again is a no-op.
-// ctx cancels the wait, not the statements already sent to the server.
-func Up(ctx context.Context, databaseURL string) error {
-	m, err := open(databaseURL, io.Discard)
-	if err != nil {
-		return err
-	}
-	err = await(ctx, func() error {
-		if err := m.Migrate(); err != nil {
-			return fmt.Errorf("migrate up: %w", err)
-		}
-		return nil
-	})
-	if err != nil {
-		return err
-	}
-	return riverUp(ctx, databaseURL)
 }
 
 // riverUp applies River's migrations. River migrates itself (versioned in river_migration), so no SQL lives in db/migrations.
@@ -137,26 +121,4 @@ func riverUp(ctx context.Context, databaseURL string) error {
 		return fmt.Errorf("migrate river: %w", err)
 	}
 	return nil
-}
-
-// Status reports dbmate migrations only; River tracks its own versions in river_migration.
-// Status writes one line per migration (applied or pending) to out and returns the pending count.
-func Status(ctx context.Context, databaseURL string, out io.Writer) (int, error) {
-	m, err := open(databaseURL, out)
-	if err != nil {
-		return 0, err
-	}
-	var pending int
-	err = await(ctx, func() error {
-		n, err := m.Status(false)
-		if err != nil {
-			return fmt.Errorf("migrate status: %w", err)
-		}
-		pending = n
-		return nil
-	})
-	if err != nil {
-		return 0, err
-	}
-	return pending, nil
 }

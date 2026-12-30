@@ -35,7 +35,7 @@ type web struct {
 func newWeb(t *testing.T) *web {
 	t.Helper()
 	e := newEnv(t)
-	e.exec(t, `INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('uji_safety', 'Dewi', 'safety', 'x')`)
+	e.exec(t, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('uji_safety', 'Dewi', 'safety', 'x')`)
 	store := auth.NewStore(e.pool, e.rdb, config.Config{})
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)

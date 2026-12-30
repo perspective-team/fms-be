@@ -32,7 +32,7 @@ func newHTTPEnv(t *testing.T) httpEnv {
 	t.Helper()
 	e := newEnv(t)
 	seedControl(t, e)
-	if _, err := e.pool.Exec(t.Context(), `INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('manager', 'Hendra', 'manager', 'x')`); err != nil {
+	if _, err := e.pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('manager', 'Hendra', 'manager', 'x')`); err != nil {
 		t.Fatal(err)
 	}
 	store := auth.NewStore(e.pool, e.rdb, config.Config{})

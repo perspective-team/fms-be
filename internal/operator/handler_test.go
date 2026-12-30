@@ -37,8 +37,8 @@ func newSrv(t *testing.T) *srv {
 	pool := migratetest.Migrated(t)
 	rdb := testenv.Redis(t)
 	for _, q := range []string{
-		`INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('nobody', 'Nobody', 9, false, 'live')`,
-		`INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES
+		`INSERT INTO test_role (id, name, sort, full_access, home_key) VALUES ('nobody', 'Nobody', 9, false, 'live')`,
+		`INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
 		   ('admin', 'Andi', 'admin', 'x', true), ('safety', 'Dewi', 'safety', 'x', true),
 		   ('maintenance', 'Maya', 'maintenance', 'x', true), ('nobody', 'Nana', 'nobody', 'x', true)`,
 		`INSERT INTO operator (id, full_name, employee_no, crew, role, title, is_active) VALUES

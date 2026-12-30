@@ -150,8 +150,8 @@ func sheetNames(p preview) []string {
 func TestAccessReportsExcel(t *testing.T) {
 	e := newHTTP(t)
 	// the manager role cut down to the overview key (a role outside the six built-in ones has no access at all)
-	e.exec(t, `DELETE FROM role_access WHERE role_id = 'manager' AND access_key <> 'overview'`)
-	e.exec(t, `INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('ovonly', 'Ov', 'manager', 'x')`)
+	e.exec(t, `DELETE FROM test_role_access WHERE role_id = 'manager' AND access_key <> 'overview'`)
+	e.exec(t, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('ovonly', 'Ov', 'manager', 'x')`)
 	tok, err := auth.NewStore(e.pool, e.rdb, config.Config{}).IssueControl(t.Context(), "ovonly")
 	if err != nil {
 		t.Fatal(err)

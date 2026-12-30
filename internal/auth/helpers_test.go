@@ -38,7 +38,7 @@ func newFixture(t *testing.T) *fixture {
 	pool := migratetest.Migrated(t)
 	rdb := testenv.Redis(t)
 	for _, q := range []string{
-		`INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES
+		`INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
 		   ('dispatcher', 'Rizky', 'dispatcher', 'x', true), ('safety', 'Dewi', 'safety', 'x', false),
 		   ('admin', 'Andi', 'admin', 'x', true)`,
 		`INSERT INTO equipment_model (id, class, brand, model, icon) VALUES ('M-DT', 'dump_truck', 'B', 'M', 'i')`,

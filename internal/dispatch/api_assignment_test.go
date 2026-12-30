@@ -35,7 +35,7 @@ func apiPool(t *testing.T) *pgxpool.Pool {
 		   ('DT-305', 'HD465-7R', 'dump_truck', NULL), ('EX-01', 'PC1250-8', 'excavator', 'loader'),
 		   ('EX-05', 'PC1250-8', 'excavator', 'loader'), ('GR-01', 'GD825', 'grader', 'support:road_maintenance')`,
 		`INSERT INTO material (code, name, unit, kind) VALUES ('OB', 'Overburden', 'BCM', 'waste') ON CONFLICT DO NOTHING`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('dispatcher', 'Dina Dispatcher', 'dispatcher', 'x')`,
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('dispatcher', 'Dina Dispatcher', 'dispatcher', 'x')`,
 		`INSERT INTO operator (id, full_name, crew, role) VALUES ('OPR-1027', 'Joko Susilo', 'A', 'operator')`,
 		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Loading 01', 'loading', ` + geom + `),
 		   ('GF-LZ-05', 'Area Front EX-05', 'loading', ` + geom + `), ('GF-DZ-T1', 'Dumping T1', 'dumping', ` + geom + `)`,

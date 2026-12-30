@@ -46,7 +46,7 @@ func newEnv(t *testing.T) *env {
 	clearRedis(t, rdb)
 	t.Cleanup(func() { clearRedis(t, rdb) })
 	if _, err := pool.Exec(t.Context(),
-		`INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES
+		`INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
 		   ('admin', 'Admin Sistem', 'admin', 'x', true), ('dispatcher', 'Rizky', 'dispatcher', 'x', true)`); err != nil {
 		t.Fatal(err)
 	}

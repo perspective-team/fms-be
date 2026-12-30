@@ -8,7 +8,8 @@ const shared = (file: string): Promise<Record<string, any>> =>
   import(pathToFileURL(join(process.env.OLD_REPO as string, 'packages/shared/src', file)).href);
 
 export async function build(ctx: Ctx): Promise<void> {
-  const { STREAMS, STREAM_MAXLEN, CONSUMER_GROUPS, CHANNELS, KEYS } = await shared('channels.ts');
+  const { STREAMS, STREAM_MAXLEN, CONSUMER_GROUPS, channelsFor, KEYS } = await shared('channels.ts');
+  const CHANNELS = channelsFor('bka');
   const { STREAM_DATA_FIELD } = await shared('telemetry.ts');
   const values: Record<string, unknown> = {
     StreamTelemetryRaw: STREAMS.telemetryRaw,
@@ -21,7 +22,6 @@ export async function build(ctx: Ctx): Promise<void> {
     GroupMapconv: CONSUMER_GROUPS.mapconv,
     StreamDataField: STREAM_DATA_FIELD,
     ChannelSimCommand: CHANNELS.simCommand,
-    ChannelWorkerCommand: CHANNELS.workerCommand,
     ChannelUIEvents: CHANNELS.uiEvents,
     ChannelUIUnit: CHANNELS.uiUnit('DT-01'),
     KeyLiveUnit: KEYS.liveUnit('DT-01'),
@@ -35,7 +35,9 @@ export async function build(ctx: Ctx): Promise<void> {
     KeyAccessVersion: KEYS.accessVersion,
     KeyShiftSchedule: KEYS.shiftSchedule,
     KeyShiftScheduleVersion: KEYS.shiftScheduleVersion,
-    KeySiteProfileJob: KEYS.siteProfileJob,
+    KeyTabletExpected: KEYS.tabletExpected('DT-01'),
+    KeyLoginRateLimit: KEYS.loginAttempts('budi'),
+    KeyLoginRateLimitIP: KEYS.loginAttemptsIp('budi', '10.0.0.1'),
   };
   // A name added on the TS side must show up here, not be skipped silently.
   const counts = [STREAMS, STREAM_MAXLEN, CONSUMER_GROUPS, CHANNELS, KEYS].map((o) => Object.keys(o).length);

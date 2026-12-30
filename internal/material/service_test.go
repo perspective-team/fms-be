@@ -14,7 +14,7 @@ func TestMaterialsOrder(t *testing.T) {
 	ctx := t.Context()
 	for _, q := range []string{
 		`DELETE FROM material`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('adm', 'Admin', 'admin', 'x')`,
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('adm', 'Admin', 'admin', 'x')`,
 		`INSERT INTO material (code, name, unit, kind, density_t_per_bcm, color, sort, is_active, updated_at, updated_by) VALUES
 		   ('ZZ', 'Terakhir', 'TON', 'product', NULL, 'chart-3', 9, false, NULL, NULL),
 		   ('OB', 'Overburden', 'BCM', 'waste', 2.35, 'chart-1', 1, true, '2026-12-05T02:00:00.123Z', 'adm'),

@@ -20,6 +20,67 @@ func (q *Queries) HasUnits(ctx context.Context) (bool, error) {
 	return has_units, err
 }
 
+const seedAccountExists = `-- name: SeedAccountExists :one
+SELECT EXISTS (SELECT 1 FROM core.account WHERE id = $1)
+`
+
+func (q *Queries) SeedAccountExists(ctx context.Context, id string) (bool, error) {
+	row := q.db.QueryRow(ctx, seedAccountExists, id)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
+const seedGrantDemo = `-- name: SeedGrantDemo :exec
+INSERT INTO core.account_site (account_id, site_id, role_id)
+SELECT a.id, $1::text, $2::text FROM core.account a WHERE a.id = $3 AND a.is_demo FOR SHARE
+ON CONFLICT DO NOTHING
+`
+
+type SeedGrantDemoParams struct {
+	SiteID    string
+	RoleID    string
+	AccountID string
+}
+
+// A demo username can already belong to a real person, who must not get access: only a demo account does. FOR SHARE
+// waits for a change of that account that is still running, then checks is_demo again.
+func (q *Queries) SeedGrantDemo(ctx context.Context, arg SeedGrantDemoParams) error {
+	_, err := q.db.Exec(ctx, seedGrantDemo, arg.SiteID, arg.RoleID, arg.AccountID)
+	return err
+}
+
+const seedInsertAccount = `-- name: SeedInsertAccount :execrows
+INSERT INTO core.account (id, full_name, title, password_hash, global_role, is_demo)
+VALUES ($1, $2, $3, $4, $5, $6)
+ON CONFLICT DO NOTHING
+`
+
+type SeedInsertAccountParams struct {
+	ID           string
+	FullName     string
+	Title        *string
+	PasswordHash string
+	GlobalRole   *string
+	IsDemo       bool
+}
+
+// seedAccounts (DB:seed/accounts.ts): an existing account is never changed.
+func (q *Queries) SeedInsertAccount(ctx context.Context, arg SeedInsertAccountParams) (int64, error) {
+	result, err := q.db.Exec(ctx, seedInsertAccount,
+		arg.ID,
+		arg.FullName,
+		arg.Title,
+		arg.PasswordHash,
+		arg.GlobalRole,
+		arg.IsDemo,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const siteProfile = `-- name: SiteProfile :one
 SELECT coalesce(value->>'id', '')::text AS profile FROM site_setting WHERE key = 'site_profile'
 `
@@ -29,18 +90,4 @@ func (q *Queries) SiteProfile(ctx context.Context) (string, error) {
 	var profile string
 	err := row.Scan(&profile)
 	return profile, err
-}
-
-const upsertDeveloper = `-- name: UpsertDeveloper :exec
-INSERT INTO app_user (id, full_name, role, title, password_hash)
-VALUES ('developer', 'Developer', 'developer', 'Developer sistem', $1)
-ON CONFLICT (id) DO UPDATE
-SET full_name = EXCLUDED.full_name, role = EXCLUDED.role, title = EXCLUDED.title,
-    password_hash = EXCLUDED.password_hash, is_active = true
-`
-
-// Same row as the old seed's developer account (data/master/users.json); a reseed replaces the password.
-func (q *Queries) UpsertDeveloper(ctx context.Context, passwordHash string) error {
-	_, err := q.db.Exec(ctx, upsertDeveloper, passwordHash)
-	return err
 }

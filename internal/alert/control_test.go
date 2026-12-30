@@ -101,7 +101,7 @@ func newEnv(t *testing.T) *env {
 	pool := newPool(t)
 	rdb := testenv.Redis(t)
 	ctx := t.Context()
-	if _, err := pool.Exec(ctx, `INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+	if _, err := pool.Exec(ctx, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 	   ('`+safetyUser+`', 'S', 'safety', 'x'), ('`+managerUser+`', 'M', 'manager', 'x'), ('`+adminUser+`', 'A', 'admin', 'x')`); err != nil {
 		t.Fatal(err)
 	}
@@ -853,7 +853,7 @@ func TestAccessAlerts(t *testing.T) {
 		wantError(t, e.call(t, r), http.StatusUnauthorized, "UNAUTHORIZED", unauthorized)
 	}
 	// a role with only `live` may read (list, detail) but not act
-	if _, err := e.pool.Exec(t.Context(), `DELETE FROM role_access WHERE role_id = 'safety' AND access_key <> 'live'`); err != nil {
+	if _, err := e.pool.Exec(t.Context(), `DELETE FROM test_role_access WHERE role_id = 'safety' AND access_key <> 'live'`); err != nil {
 		t.Fatal(err)
 	}
 	live := serveAgain(e)
@@ -876,7 +876,7 @@ func TestAccessAlerts(t *testing.T) {
 		t.Errorf("status = %s: a refused call changed the alert", s)
 	}
 	// nothing left: everything is 403
-	if _, err := e.pool.Exec(t.Context(), `DELETE FROM role_access WHERE role_id = 'safety'`); err != nil {
+	if _, err := e.pool.Exec(t.Context(), `DELETE FROM test_role_access WHERE role_id = 'safety'`); err != nil {
 		t.Fatal(err)
 	}
 	none := serveAgain(e)

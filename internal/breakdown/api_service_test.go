@@ -286,7 +286,7 @@ func TestGetBreakdownJoins(t *testing.T) {
 	}
 	for _, q := range []string{
 		`UPDATE breakdown_category SET icon = 'engine', mttr_min = int4range(45, 110) WHERE code = 'ENGINE'`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('disp1', 'Dewi', 'dispatcher', 'x')`,
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('disp1', 'Dewi', 'dispatcher', 'x')`,
 		`UPDATE breakdown SET ready_eta_at = '2026-12-05T04:00:00Z', ready_eta_by = 'disp1', assigned_to = 'LV-02', status = 'in_repair',
 		   hm_at_resolve = 1300.04, engine_seconds = 90, hm_source = 'manual'`,
 	} {

@@ -25,6 +25,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/dbwriter"
 	"github.com/perspective-team/fms-be/internal/detect"
 	"github.com/perspective-team/fms-be/internal/geo"
+	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -150,7 +151,7 @@ func (e *runEnv) startWith(t *testing.T, hooks func(r *running) testHooks) *runn
 	cfg := RunConfig{
 		DatabaseURL: e.url, Pool: e.pool, Redis: e.rdb, Clock: NewManualClock(tLate, strings.NewReader(""), io.Discard),
 		Log: slog.New(slog.NewTextHandler(logs, &slog.HandlerOptions{Level: slog.LevelDebug})), Consumer: "worker-1",
-		LockRetry: 200 * time.Millisecond, RetentionDays: 3, SaveIntervalS: 5, FixturesDir: "../../db/fixtures",
+		LockRetry: 200 * time.Millisecond, RetentionDays: 3, SaveIntervalS: 5, Site: migratetest.Site,
 		CrashAfterFlush: e.crashAfter, hooks: h,
 	}
 	go func() { r.done <- Run(ctx, cfg) }()

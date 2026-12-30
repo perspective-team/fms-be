@@ -173,7 +173,7 @@ func TestAccessBreakdowns(t *testing.T) {
 		t.Errorf("status = %s: a refused call changed the row", s)
 	}
 	// without live and alerts (and no maintenance) the board is 403 too
-	if _, err := e.pool.Exec(t.Context(), `DELETE FROM role_access WHERE role_id = 'safety' AND access_key IN ('live', 'alerts')`); err != nil {
+	if _, err := e.pool.Exec(t.Context(), `DELETE FROM test_role_access WHERE role_id = 'safety' AND access_key IN ('live', 'alerts')`); err != nil {
 		t.Fatal(err)
 	}
 	// a new store: the old one cached the role map

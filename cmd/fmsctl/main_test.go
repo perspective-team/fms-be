@@ -9,15 +9,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/perspective-team/fms-be/internal/migrate"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 	"github.com/perspective-team/fms-be/internal/platform/database"
+	"github.com/perspective-team/fms-be/internal/site"
 )
 
 func noEnv(string) string { return "" }
 
 func TestRunRejectsBadArgs(t *testing.T) {
-	for _, args := range [][]string{nil, {"migrate"}, {"migrate", "down"}, {"seed", "up"}, {"migrate", "up", "x"}} {
+	for _, args := range [][]string{nil, {"migrate"}, {"migrate", "down"}, {"seed", "up"}, {"migrate", "up", "x"}, {"site"}, {"site", "add"}, {"site", "drop"}} {
 		if err := run(t.Context(), args, noEnv, &bytes.Buffer{}); !errors.Is(err, errUsage) {
 			t.Errorf("run(%v) = %v, want usage error", args, err)
 		}
@@ -68,45 +68,72 @@ func TestSeedKeepsToTheSite(t *testing.T) {
 	}
 }
 
-func TestSeedLoadsProfile(t *testing.T) {
+// devPassword is the password of .env.example: accounts belong to the server, so a test must not give them another one.
+const devPassword = "fms_dev_pw"
+
+// site add makes the database, schema core, the site and its data; a second run touches nothing.
+func TestSiteAdd(t *testing.T) {
 	if testing.Short() {
 		t.Skip("loads the bka fixture")
 	}
 	dbURL := migratetest.FreshDB(t)
-	if err := migrate.Up(t.Context(), dbURL); err != nil {
-		t.Fatal(err)
+	env := map[string]string{
+		databaseEnv: dbURL, "FMS_DB_PASSWORD_CORE": devPassword, "FMS_DB_PASSWORD_BKA": devPassword,
+		"DEVELOPER_PASSWORD": "dev-password-123", redisEnv: os.Getenv("TEST_REDIS_URL"), siteEnv: "mbma",
 	}
-	env := map[string]string{databaseEnv: dbURL, "DEVELOPER_PASSWORD": "dev-password-123", redisEnv: os.Getenv("TEST_REDIS_URL")}
-	var out bytes.Buffer
 	getenv := func(k string) string { return env[k] }
-	args := []string{"seed", "--if-empty", "--dir", "../../db/fixtures"}
-	// no --profile: the empty database has no site_profile, so bka; --if-empty loads an empty database
-	if err := run(t.Context(), args, getenv, &out); err != nil {
-		t.Fatal(err)
+	do := func(args ...string) string {
+		t.Helper()
+		var out bytes.Buffer
+		if err := run(t.Context(), args, getenv, &out); err != nil {
+			t.Fatalf("%v: %v", args, err)
+		}
+		return out.String()
 	}
-	for _, want := range []string{"Profil site: bka\n", "Data dimuat: alert=337 alert_activity=1064 ", " weather_log=15\n", "State live di Redis dibersihkan.", "Akun developer dibuat\n", "Seed selesai dalam "} {
-		if !strings.Contains(out.String(), want) {
-			t.Errorf("output lacks %q:\n%s", want, out.String())
+	add := []string{"site", "add", "bka", "--dir", "../../db/fixtures"}
+	out := do(add...)
+	for _, want := range []string{"Site bka (Site Bukit Arang) siap\n", "Akun baru: 6\n", "Data dimuat: alert=337 alert_activity=1064 ", " weather_log=15\n", "State live di Redis dibersihkan.", "Seed selesai dalam "} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output lacks %q:\n%s", want, out)
 		}
 	}
-	pool, err := database.Open(t.Context(), dbURL)
+	if got, want := do("site", "list"), "bka\tredis 1\taktif\tSite Bukit Arang\n"; got != want {
+		t.Errorf("site list = %q, want %q", got, want)
+	}
+	// the account of the site logs in with its password and lands in its own schema
+	siteURL, err := database.SiteURL(dbURL, "bka", devPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool, err := database.Open(t.Context(), siteURL)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer pool.Close()
+	if err := site.CheckSelf(t.Context(), pool, "bka", 1); err != nil {
+		t.Error(err)
+	}
 	if _, err := pool.Exec(t.Context(), "DELETE FROM alert_activity; DELETE FROM alert"); err != nil {
 		t.Fatal(err)
 	}
-	out.Reset()
-	if err := run(t.Context(), args, getenv, &out); err != nil {
-		t.Fatal(err)
-	}
-	if want := "Database sudah berisi data, seed dilewati. Isi ulang: make seed (data lama hilang) atau make reset.\n"; out.String() != want {
-		t.Errorf("second run output %q, want %q", out.String(), want)
+	if out := do(add...); !strings.Contains(out, "Site bka sudah berisi data, seed dilewati.") {
+		t.Errorf("second run output %q", out)
 	}
 	var n int
 	if err := pool.QueryRow(t.Context(), "SELECT count(*) FROM alert").Scan(&n); err != nil || n != 0 {
 		t.Fatalf("alert = %d, %v: data must stay unchanged", n, err)
+	}
+}
+
+func TestSiteAddRefuses(t *testing.T) {
+	env := map[string]string{databaseEnv: "postgres://fms:x@127.0.0.1:1/none"}
+	err := run(t.Context(), []string{"site", "add", "nikel"}, func(k string) string { return env[k] }, &bytes.Buffer{})
+	if err == nil || !strings.Contains(err.Error(), "belum punya profil") {
+		t.Errorf("unknown site: %v", err)
+	}
+	// without a password in the settings nothing is created with a known one
+	if _, err := passwords(noEnv)("fms_site_mbma"); err == nil || !strings.Contains(err.Error(), "FMS_DB_PASSWORD_MBMA") {
+		t.Errorf("no password: %v", err)
 	}
 }
 
@@ -136,7 +163,7 @@ func TestLoadFileRefusesProfileMismatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	gz := gzip.NewWriter(f)
-	_, _ = gz.Write([]byte("-- fms-fixture=v1\n-- profile=bka\n-- anchor=2026-12-02T00:00:00Z\n-- shift=days\n-- source=t\n-- tables=public.role\n-- rows=public.role:0\n--\n"))
+	_, _ = gz.Write([]byte("-- fms-fixture=v1\n-- profile=bka\n-- anchor=2026-12-02T00:00:00Z\n-- shift=days\n-- source=t\n-- tables=public.unit\n-- rows=public.unit:0\n--\n"))
 	if err := gz.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -167,7 +194,7 @@ func TestCheckSeedTargetUsesParsedPgxConfig(t *testing.T) {
 		}
 	}
 	for _, u := range []string{
-		"postgres://fms:fms_dev_pw@127.0.0.1:5442/fms?sslmode=disable", // .env.example
+		"postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_app?sslmode=disable", // .env.example
 		"postgres://u:p@prod.example.com/fms?host=localhost",
 		"postgres://u:p@localhost,db/fms",
 	} {

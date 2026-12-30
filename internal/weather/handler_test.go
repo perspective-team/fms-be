@@ -47,7 +47,7 @@ func newEnv(t *testing.T) *env {
 	rdb := testenv.Redis(t)
 	// dispatcher may use the dispatch key and see the weather, manager only sees it
 	for _, role := range []string{"dispatcher", "manager"} {
-		if _, err := pool.Exec(t.Context(), `INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES ($1, $1, $1, 'x', true)`, role); err != nil {
+		if _, err := pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES ($1, $1, $1, 'x', true)`, role); err != nil {
 			t.Fatal(err)
 		}
 	}

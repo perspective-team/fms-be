@@ -32,7 +32,7 @@ func loginFixture(t *testing.T) *fixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.pool.Exec(t.Context(), `UPDATE app_user SET password_hash = $1`, string(hash)); err != nil {
+	if _, err := f.pool.Exec(t.Context(), `UPDATE test_account SET password_hash = $1`, string(hash)); err != nil {
 		t.Fatal(err)
 	}
 	clearRL := func() {
@@ -344,7 +344,7 @@ func TestMeAccessKeys(t *testing.T) {
 	expect(t, get(t, h, "/api/auth/me", bearer(f.control(t, "admin"))), http.StatusOK,
 		`{"data":{"user":{"id":"admin","name":"Andi","role":"admin"},"access":["live","units","overview","alerts","attendance","operators","cameras","dispatch","chat","geofences","site_editor","maintenance","production","fuel","safety","playback","reports","master","settings","shifts","access"]}}`)
 	// the keys follow role_access (seeded by the migrations), here with one key taken away
-	if _, err := f.pool.Exec(t.Context(), `DELETE FROM role_access WHERE role_id = 'admin' AND access_key = 'chat'`); err != nil {
+	if _, err := f.pool.Exec(t.Context(), `DELETE FROM test_role_access WHERE role_id = 'admin' AND access_key = 'chat'`); err != nil {
 		t.Fatal(err)
 	}
 	f.store.Access().Invalidate()

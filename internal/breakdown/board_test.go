@@ -55,7 +55,7 @@ func newBoardEnv(t *testing.T) *boardEnv {
 	for _, q := range []string{
 		`INSERT INTO unit (id, model_id, class) VALUES ('` + unitC + `', 'M1', 'dump_truck'), ('` + unitD + `', 'M1', 'dump_truck')`,
 		`INSERT INTO breakdown_category (code, name) VALUES ('B01', 'Mesin'), ('B02', 'Transmisi'), ('B03', 'Hidrolik'), ('B09', 'Lainnya')`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('` + actorDisp + `', 'Dewi', 'dispatcher', 'x'),
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('` + actorDisp + `', 'Dewi', 'dispatcher', 'x'),
 		   ('` + actorMaint + `', 'Made', 'maintenance', 'x'), ('safety', 'Sari', 'safety', 'x')`,
 	} {
 		if _, err := base.pool.Exec(ctx, q); err != nil {

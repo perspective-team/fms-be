@@ -44,7 +44,7 @@ func newHTTP(t *testing.T) *httpEnv {
 	if err := rdb.HSet(ctx, realtime.KeySimClock, "simTime", simNow).Err(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := e.pool.Exec(ctx, `INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+	if _, err := e.pool.Exec(ctx, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 	   ('safety1', 'Dewi', 'safety', 'x'), ('maint1', 'Yoga', 'maintenance', 'x'), ('dispatcher1', 'Rizky', 'dispatcher', 'x')`); err != nil {
 		t.Fatal(err)
 	}

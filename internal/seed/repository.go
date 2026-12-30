@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/dbgen"
 )
 
@@ -34,6 +35,23 @@ func HasData(ctx context.Context, pool *pgxpool.Pool) (bool, error) {
 	return dbgen.New(pool).HasUnits(ctx)
 }
 
-func upsertDeveloper(ctx context.Context, pool *pgxpool.Pool, hash string) error {
-	return dbgen.New(pool).UpsertDeveloper(ctx, hash)
+func accountExists(ctx context.Context, core *pgxpool.Pool, id string) (bool, error) {
+	return dbgen.New(core).SeedAccountExists(ctx, id)
+}
+
+// insertAccount returns the number of accounts created, 0 when the username is taken.
+func insertAccount(ctx context.Context, core *pgxpool.Pool, siteID string, u seedUser, hash string, demo bool) (int64, error) {
+	q := dbgen.New(core)
+	p := dbgen.SeedInsertAccountParams{ID: u.Username, FullName: u.Name, Title: u.Title, PasswordHash: hash, IsDemo: demo}
+	if access.GlobalRole(u.Role) {
+		p.GlobalRole = &u.Role
+	}
+	n, err := q.SeedInsertAccount(ctx, p)
+	if err != nil {
+		return 0, fmt.Errorf("akun %s: %w", u.Username, err)
+	}
+	if err := q.SeedGrantDemo(ctx, dbgen.SeedGrantDemoParams{SiteID: siteID, RoleID: u.Role, AccountID: u.Username}); err != nil {
+		return n, fmt.Errorf("akses akun %s: %w", u.Username, err)
+	}
+	return n, nil
 }

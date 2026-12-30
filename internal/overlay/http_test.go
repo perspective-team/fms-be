@@ -43,7 +43,7 @@ type web struct {
 func newWeb(t *testing.T) *web {
 	t.Helper()
 	e := newEnv(t)
-	if _, err := e.svc.pool.Exec(t.Context(), `INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+	if _, err := e.svc.pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		('dispatcher', 'Rizky', 'dispatcher', 'x'), ('safety', 'Safety', 'safety', 'x')`); err != nil {
 		t.Fatal(err)
 	}

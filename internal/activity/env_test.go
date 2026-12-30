@@ -54,7 +54,7 @@ func newEnv(t *testing.T) *env {
 		t.Fatal(err)
 	}
 	for _, q := range []string{
-		`INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES
+		`INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
 		   ('admin', 'Admin Sistem', 'admin', '` + string(hash) + `', true), ('dispatcher', 'Rizky', 'dispatcher', 'x', true),
 		   ('dev', 'Dev Satu', 'developer', 'x', true)`,
 		`INSERT INTO equipment_model (id, class, brand, model, icon) VALUES ('M-DT', 'dump_truck', 'B', 'M', 'i')`,

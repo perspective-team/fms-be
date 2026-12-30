@@ -29,7 +29,7 @@ const (
 func seedControl(t *testing.T, e env) {
 	t.Helper()
 	for _, q := range []string{
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('dispatcher', 'Rizky', 'dispatcher', 'x')`,
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('dispatcher', 'Rizky', 'dispatcher', 'x')`,
 		`UPDATE unit SET devices = '{"tablet": "TAB-DT101"}' WHERE id = 'DT-101'`,
 		`INSERT INTO equipment_model (id, class, brand, model, icon) VALUES ('M2', 'excavator', 'B', 'M', 'i')`,
 		`INSERT INTO unit (id, model_id, class, devices) VALUES ('DT-102', 'M1', 'dump_truck', '{"tablet": "TAB-DT102"}')`,

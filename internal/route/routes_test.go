@@ -87,7 +87,7 @@ func newEnv(t *testing.T) *env {
 		   ('DT-104', 'HD465-7R', 'dump_truck', NULL), ('DT-305', 'HD465-7R', 'dump_truck', NULL),
 		   ('DT-306', 'HD465-7R', 'dump_truck', NULL), ('EX-01', 'PC1250-8', 'excavator', 'loader')`,
 		`INSERT INTO material (code, name, unit, kind) VALUES ('OB', 'Overburden', 'BCM', 'waste') ON CONFLICT DO NOTHING`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		   ('dispatcher', 'Dina Dispatcher', 'dispatcher', 'x'), ('safety', 'Dewi', 'safety', 'x')`,
 		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Front 1', 'loading',
 		   ST_Multi(ST_GeomFromText('POLYGON((116.85 -0.62, 116.851 -0.62, 116.851 -0.621, 116.85 -0.621, 116.85 -0.62))', 4326)))`,

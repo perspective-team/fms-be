@@ -27,11 +27,11 @@ type MapconvJob struct {
 	BasemapID string `json:"basemapId"`
 }
 
-// Pub/sub channels (S:channels.ts CHANNELS).
+// Pub/sub channels (S:channels.ts CHANNELS), without the site prefix ForSite adds: Redis pub/sub is not separated by
+// database number.
 const (
-	ChannelSimCommand    = "cmd:sim"
-	ChannelWorkerCommand = "cmd:worker"
-	ChannelUIEvents      = "ui:events"
+	ChannelSimCommand = "cmd:sim"
+	ChannelUIEvents   = "ui:events"
 )
 
 // ChannelUIUnit is the per-unit UI event channel.
@@ -49,7 +49,6 @@ const (
 	KeyAccessVersion        = "access:version"
 	KeyShiftSchedule        = "shift:schedule"
 	KeyShiftScheduleVersion = "shift:schedule:version"
-	KeySiteProfileJob       = "site_profile:job"
 )
 
 // KeyLiveUnit is the live state of one unit.
@@ -58,13 +57,14 @@ func KeyLiveUnit(unitID string) string { return "live:unit:" + unitID }
 // KeyTabletSeen is the last activity of a tablet session.
 func KeyTabletSeen(sessionID int64) string { return "tablet:seen:" + strconv.FormatInt(sessionID, 10) }
 
-// KeyLoginRateLimit counts control room login attempts of one username (built inline in the TS, not in KEYS:
-// `rl:login:${username}`, A:server/modules/auth/auth.service.ts:72).
+// KeyLoginRateLimit counts control room login attempts of one username, in Redis number 0 (one count for every site).
 func KeyLoginRateLimit(username string) string { return "rl:login:" + username }
 
-// KeyLoginRateLimitIP counts login attempts of one username from one client IP (`rl:login:${username}:${ip}`,
-// auth.service.ts:71).
+// KeyLoginRateLimitIP counts login attempts of one username from one client IP.
 func KeyLoginRateLimitIP(username, ip string) string { return "rl:login:" + username + ":" + ip }
+
+// KeyTabletExpected is the operator the control room picked for a unit, waiting for the login on the tablet.
+func KeyTabletExpected(unitID string) string { return "tablet:expected:" + unitID }
 
 // KeyTabletPinFails counts wrong tablet PINs of one operator.
 func KeyTabletPinFails(operatorID string) string { return "tablet:pin_fail:" + operatorID }

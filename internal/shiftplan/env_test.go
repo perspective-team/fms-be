@@ -60,7 +60,7 @@ func newEnv(t *testing.T, simTime string) *env {
 		t.Fatal(err)
 	}
 	for _, q := range []string{
-		`INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES
+		`INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
 		   ('admin', 'Andi', 'admin', 'x', true), ('dispatcher', 'Rizky', 'dispatcher', 'x', true)`,
 	} {
 		if _, err := pool.Exec(t.Context(), q); err != nil {

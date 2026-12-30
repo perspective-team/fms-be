@@ -101,16 +101,16 @@ func Snapshot(ctx context.Context, conn *pgx.Conn, rdb *redis.Client, out string
 	return rows, writeNDJSON(filepath.Join(out, redisFile), kvs)
 }
 
-// otherTables is the safety net: row count and SHA-256 of the sorted rows of every other table in schema public
-// (River tables, schema_migrations and the api-only auth_session excluded), one line per table. It returns the number
+// otherTables is the safety net: row count and SHA-256 of the sorted rows of every other table in the schema of the site
+// (schema_migrations and the api-only auth_session excluded), one line per table. It returns the number
 // of tables. auth_session is skipped so the committed golden, made before that table existed, still matches.
 func otherTables(ctx context.Context, conn *pgx.Conn, path string) (int, error) {
 	skip := []string{telemetryName, "auth_session"}
 	for _, t := range Compared {
 		skip = append(skip, t.Table)
 	}
-	r, err := conn.Query(ctx, `SELECT tablename FROM pg_tables WHERE schemaname = 'public'
-		AND tablename <> 'schema_migrations' AND tablename NOT LIKE 'river\_%' AND NOT tablename = ANY($1)
+	r, err := conn.Query(ctx, `SELECT tablename FROM pg_tables WHERE schemaname = current_schema()
+		AND tablename <> 'schema_migrations' AND NOT tablename = ANY($1)
 		ORDER BY tablename COLLATE "C"`, skip)
 	if err != nil {
 		return 0, err
@@ -136,7 +136,7 @@ func otherTables(ctx context.Context, conn *pgx.Conn, path string) (int, error) 
 
 func columns(ctx context.Context, conn *pgx.Conn, table string) ([]string, error) {
 	r, err := conn.Query(ctx, `SELECT column_name FROM information_schema.columns
-		WHERE table_schema = 'public' AND table_name = $1 ORDER BY ordinal_position`, table)
+		WHERE table_schema = current_schema() AND table_name = $1 ORDER BY ordinal_position`, table)
 	if err != nil {
 		return nil, err
 	}
@@ -169,7 +169,7 @@ func redisValues(ctx context.Context, rdb *redis.Client) ([]KV, error) {
 	if err := iter.Err(); err != nil {
 		return nil, err
 	}
-	keys = append(keys, realtime.KeyWorkerState, realtime.KeyShiftSchedule, realtime.KeySiteProfileJob)
+	keys = append(keys, realtime.KeyWorkerState, realtime.KeyShiftSchedule)
 	slices.Sort(keys)
 	keys = slices.Compact(keys)
 	var out []KV

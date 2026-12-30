@@ -189,7 +189,7 @@ func TestInactiveUserUnauthorized(t *testing.T) {
 	// deactivated after login
 	disp := f.control(t, "dispatcher")
 	expect(t, get(t, h, "/user", bearer(disp)), http.StatusOK, echoDispatcher)
-	if _, err := f.pool.Exec(t.Context(), `UPDATE app_user SET is_active = false WHERE id = 'dispatcher'`); err != nil {
+	if _, err := f.pool.Exec(t.Context(), `UPDATE test_account SET is_active = false WHERE id = 'dispatcher'`); err != nil {
 		t.Fatal(err)
 	}
 	expect(t, get(t, h, "/user", bearer(disp)), http.StatusUnauthorized, wantUnauthorized)
@@ -203,7 +203,7 @@ func TestRoleReadFromDB(t *testing.T) {
 	f := newFixture(t)
 	h, tok := f.handler(), f.control(t, "dispatcher")
 	expect(t, get(t, h, "/settings", bearer(tok)), http.StatusForbidden, wantForbidden)
-	if _, err := f.pool.Exec(t.Context(), `UPDATE app_user SET role = 'admin', full_name = 'Rizky A' WHERE id = 'dispatcher'`); err != nil {
+	if _, err := f.pool.Exec(t.Context(), `UPDATE test_account SET role = 'admin', full_name = 'Rizky A' WHERE id = 'dispatcher'`); err != nil {
 		t.Fatal(err)
 	}
 	expect(t, get(t, h, "/settings", bearer(tok)), http.StatusOK,

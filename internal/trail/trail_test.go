@@ -63,8 +63,8 @@ func newEnv(t *testing.T) *env {
 		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Front 1', 'loading',
 		   ST_Multi(ST_GeomFromText('POLYGON((116.90 -0.70, 116.901 -0.70, 116.901 -0.701, 116.90 -0.701, 116.90 -0.70))', 4326)))`,
 		`INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id) VALUES ('F1', 'Fleet 1', 'EX-01', 'OB', 'GF-LZ-01')`,
-		`INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('nokeys', 'Tanpa akses', 7, false, 'live')`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('dispatcher', 'Rizky', 'dispatcher', 'x'), ('nokeys', 'Tamu', 'nokeys', 'x')`,
+		`INSERT INTO test_role (id, name, sort, full_access, home_key) VALUES ('nokeys', 'Tanpa akses', 7, false, 'live')`,
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('dispatcher', 'Rizky', 'dispatcher', 'x'), ('nokeys', 'Tamu', 'nokeys', 'x')`,
 	} {
 		e.exec(t, q)
 	}

@@ -64,7 +64,7 @@ type svcEnv struct {
 func newSvcEnv(t *testing.T) *svcEnv {
 	t.Helper()
 	pool := migratetest.Migrated(t)
-	if _, err := pool.Exec(t.Context(), `INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('`+testUser+`', 'Manager', 'manager', 'x')`); err != nil {
+	if _, err := pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('`+testUser+`', 'Manager', 'manager', 'x')`); err != nil {
 		t.Fatal(err)
 	}
 	loc, err := time.LoadLocation("Asia/Makassar")

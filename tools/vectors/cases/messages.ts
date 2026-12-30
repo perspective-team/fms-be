@@ -1,5 +1,4 @@
-// Inbound stream/pubsub messages: telemetryV1Schema (S:telemetry.ts), opsEventSchema (S:events.ts),
-// workerCommandSchema (S:site-profile.ts). The worker does JSON.parse then safeParse then Date.parse(ts)
+// Inbound stream/pubsub messages: telemetryV1Schema (S:telemetry.ts), opsEventSchema (S:events.ts). The worker does JSON.parse then safeParse then Date.parse(ts)
 // (W:entries.ts), so every case is a raw string and the output is {ok:false} or {ok:true, data, tsMs}.
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -82,13 +81,10 @@ const invalidTs = [
 export async function build(ctx: Ctx): Promise<void> {
   const { telemetryV1Schema } = (await shared('telemetry.ts')) as { telemetryV1Schema: Schema };
   const { opsEventSchema } = (await shared('events.ts')) as { opsEventSchema: Schema };
-  const { workerCommandSchema } = (await shared('site-profile.ts')) as { workerCommandSchema: Schema };
 
   const tlm = (name: string, raw: string) =>
     ctx.case('telemetry', `tlm ${name}`, { raw }, () => run(telemetryV1Schema, raw));
   const ops = (name: string, raw: string) => ctx.case('ops', `ops ${name}`, { raw }, () => run(opsEventSchema, raw));
-  const cmd = (name: string, raw: string) =>
-    ctx.case('workerCommand', `cmd ${name}`, { raw }, () => run(workerCommandSchema, raw));
 
   // ---- telemetry: examples from the worker tests (W:processor.test.ts; most are partial on purpose)
   const TS = Date.parse('2026-11-07T02:00:00.000Z');
@@ -323,27 +319,6 @@ export async function build(ctx: Ctx): Promise<void> {
   ops('order_created orderId 1e400', JSON.stringify(v('order_created')).replace('"orderId":3', '"orderId":1e400'));
   ops('duplicate type last wins', JSON.stringify(v('rules_changed')).replace('"type":"rules_changed"', '"type":"order_acked","type":"rules_changed"'));
   for (const [i, raw] of notObjects.entries()) ops(`raw #${i} ${JSON.stringify(raw.slice(0, 20))}`, raw);
-
-  // ---- worker command (S:site-profile.ts:72)
-  const cmds: [string, unknown][] = [
-    ['valid bka', { cmd: 'site_profile_switch', profile: 'bka', actor: 'admin' }],
-    ['valid wbn', { cmd: 'site_profile_switch', profile: 'wbn', actor: 'developer' }],
-    ['valid mbma', { cmd: 'site_profile_switch', profile: 'mbma', actor: 'developer' }],
-    ['actor empty ok', { cmd: 'site_profile_switch', profile: 'wbn', actor: '' }],
-    ['extra keys', { cmd: 'site_profile_switch', profile: 'bka', actor: 'a', ts: 'x', extra: 1 }],
-    ['profile unknown', { cmd: 'site_profile_switch', profile: 'xyz', actor: 'a' }],
-    ['profile upper', { cmd: 'site_profile_switch', profile: 'BKA', actor: 'a' }],
-    ['profile null', { cmd: 'site_profile_switch', profile: null, actor: 'a' }],
-    ['profile missing', { cmd: 'site_profile_switch', actor: 'a' }],
-    ['actor missing', { cmd: 'site_profile_switch', profile: 'bka' }],
-    ['actor null', { cmd: 'site_profile_switch', profile: 'bka', actor: null }],
-    ['actor number', { cmd: 'site_profile_switch', profile: 'bka', actor: 1 }],
-    ['cmd unknown', { cmd: 'reset', profile: 'bka', actor: 'a' }],
-    ['cmd missing', { profile: 'bka', actor: 'a' }],
-    ['array', [{ cmd: 'site_profile_switch', profile: 'bka', actor: 'a' }]],
-  ];
-  for (const [name, c] of cmds) cmd(name, JSON.stringify(c));
-  for (const [i, raw] of notObjects.slice(0, 14).entries()) cmd(`raw #${i} ${JSON.stringify(raw.slice(0, 20))}`, raw);
 
   // ---- sim commands the Go side builds (old sendSim: simCommandSchema.parse then JSON.stringify, A:server/ops.ts).
   // Output is the exact text sent on cmd:sim, so key order and left-out keys are proven too.

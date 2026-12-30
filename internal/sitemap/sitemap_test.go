@@ -75,7 +75,7 @@ func newEnv(t *testing.T) *env {
 	rdb := testenv.Redis(t)
 	rdb.Del(t.Context(), realtime.StreamMapconvJobs)
 	t.Cleanup(func() { rdb.Del(context.WithoutCancel(t.Context()), realtime.StreamMapconvJobs) })
-	if _, err := pool.Exec(t.Context(), `INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+	if _, err := pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		('dispatcher', 'Rizky', 'dispatcher', 'x'), ('sfty', 'Safety', 'safety', 'x')`); err != nil {
 		t.Fatal(err)
 	}
@@ -673,7 +673,7 @@ func TestTileAuth(t *testing.T) {
 		t.Errorf("revoked after the cache window: %d, want 401", code)
 	}
 	// An inactive user still loads tiles (old: only the cookie seal was checked).
-	if _, err := e.pool.Exec(t.Context(), `UPDATE app_user SET is_active = false WHERE id = 'sfty'`); err != nil {
+	if _, err := e.pool.Exec(t.Context(), `UPDATE test_account SET is_active = false WHERE id = 'sfty'`); err != nil {
 		t.Fatal(err)
 	}
 	if code, _, _ := e.do(t, req{method: http.MethodGet, path: path, cookie: control(e.safety)}); code != http.StatusOK {

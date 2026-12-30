@@ -52,7 +52,7 @@ func newEnv(t *testing.T) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := seed.Load(t.Context(), pool, gz, time.Date(2026, 12, 7, 2, 0, 0, 0, time.UTC)); err != nil {
+	if _, err := seed.Load(t.Context(), migratetest.SiteAdmin(t, pool), gz, time.Date(2026, 12, 7, 2, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("load bka fixture: %v", err)
 	}
 	e := &env{pool: pool, rdb: testenv.Redis(t)}

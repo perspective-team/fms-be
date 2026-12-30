@@ -51,7 +51,7 @@ func newCtlEnv(t *testing.T) *ctlEnv {
 	t.Helper()
 	e := &ctlEnv{pool: apiPool(t), rdb: testenv.Redis(t)}
 	ctx := context.WithoutCancel(t.Context())
-	exec(t, e.pool, `INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('safety', 'Dewi', 'safety', 'x')`)
+	exec(t, e.pool, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('safety', 'Dewi', 'safety', 'x')`)
 	clear := func() { e.rdb.Del(ctx, "evt:ops", "sim:clock", "live:snapshot") }
 	clear()
 	e.rdb.HSet(ctx, "sim:clock", "simTime", ctlSim)
@@ -639,7 +639,7 @@ func TestFleetActionRefused(t *testing.T) {
 // Two dispatchers at once: the partial unique index of the database refuses the second, like the check does.
 func TestIsUniqueViolation(t *testing.T) {
 	e := newCtlEnv(t)
-	_, err := e.pool.Exec(t.Context(), `INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('safety', 'x', 'safety', 'x')`)
+	_, err := e.pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('safety', 'x', 'safety', 'x')`)
 	if err == nil {
 		t.Fatal("duplicate accepted")
 	}

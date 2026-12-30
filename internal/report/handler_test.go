@@ -46,9 +46,9 @@ func newHTTP(t *testing.T) *httpEnv {
 	// The access map has the six built-in roles only (a role outside them has no access, like the old ROLES). nokeys is
 	// such a role; onlyfuel is the maintenance role cut down to the fuel key.
 	for _, q := range []string{
-		`INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('nokeys', 'Tanpa akses', 7, false, 'live')`,
-		`DELETE FROM role_access WHERE role_id = 'maintenance' AND access_key <> 'fuel'`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+		`INSERT INTO test_role (id, name, sort, full_access, home_key) VALUES ('nokeys', 'Tanpa akses', 7, false, 'live')`,
+		`DELETE FROM test_role_access WHERE role_id = 'maintenance' AND access_key <> 'fuel'`,
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		   ('dispatcher', 'Rizky', 'dispatcher', 'x'), ('safety', 'Dewi', 'safety', 'x'),
 		   ('nokeys', 'Tamu', 'nokeys', 'x'), ('onlyfuel', 'Bahan bakar', 'maintenance', 'x')`,
 	} {

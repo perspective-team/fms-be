@@ -349,7 +349,7 @@ func (h *harness) defaultWorkerCmd(ctx context.Context, crash int) *exec.Cmd {
 }
 
 // launch starts the worker with its wall clock at wall and waits until it is ready. On a restart worker:state is
-// already there, so readiness is its cmd:worker subscription, the last step of its startup.
+// already there; drained then waits for the pending batch, which only a started worker ACKs.
 func (h *harness) launch(ctx context.Context, wall int64, crash int) error {
 	var err error
 	if h.worker, err = replay.StartWorker(h.workerCmd(ctx, crash), wall); err != nil {

@@ -35,7 +35,7 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-// fakeWorker gets ready like the worker (cmd:worker subscription, worker:state), then reads tlm:raw: "crash" and "die"
+// fakeWorker gets ready like the worker (worker:state), then reads tlm:raw: "crash" and "die"
 // read one new entry and exit, "crash" after writing the crash line on fd 4; "ok" reads the pending entries from id 0,
 // ACKs them and waits for SIGTERM.
 func fakeWorker(mode string) int {
@@ -45,10 +45,6 @@ func fakeWorker(mode string) int {
 		return 1
 	}
 	rdb := redis.NewClient(opt)
-	sub := rdb.Subscribe(ctx, realtime.ChannelWorkerCommand)
-	if _, err := sub.Receive(ctx); err != nil {
-		return 1
-	}
 	if err := rdb.Set(ctx, realtime.KeyWorkerState, "{}", 0).Err(); err != nil {
 		return 1
 	}

@@ -45,11 +45,11 @@ func newHTTP(t *testing.T) *httpEnv {
 	// The access map has the six built-in roles only (a role outside them has no access, like the old ROLES): nokeys is
 	// such a role, and four built-in roles are cut down to one or two keys to prove which key a route asks for.
 	for _, q := range []string{
-		`INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('nokeys', 'Tanpa akses', 7, false, 'live')`,
-		`DELETE FROM role_access WHERE role_id IN ('maintenance', 'safety', 'manager', 'admin')`,
-		`INSERT INTO role_access (role_id, access_key) VALUES ('maintenance', 'units'), ('safety', 'units'), ('safety', 'fuel'),
+		`INSERT INTO test_role (id, name, sort, full_access, home_key) VALUES ('nokeys', 'Tanpa akses', 7, false, 'live')`,
+		`DELETE FROM test_role_access WHERE role_id IN ('maintenance', 'safety', 'manager', 'admin')`,
+		`INSERT INTO test_role_access (role_id, access_key) VALUES ('maintenance', 'units'), ('safety', 'units'), ('safety', 'fuel'),
 		  ('manager', 'live'), ('admin', 'playback')`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		  ('dispatcher', 'Rizky', 'dispatcher', 'x'), ('nokeys', 'Tamu', 'nokeys', 'x'), ('onlyunits', 'U', 'maintenance', 'x'),
 		  ('unitsfuel', 'UF', 'safety', 'x'), ('onlylive', 'L', 'manager', 'x'), ('onlyplay', 'P', 'admin', 'x')`,
 	} {
