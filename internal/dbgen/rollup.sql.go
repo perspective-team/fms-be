@@ -46,6 +46,20 @@ func (q *Queries) DeleteStateDaily(ctx context.Context, arg DeleteStateDailyPara
 	return err
 }
 
+const deleteStateDayOfUnit = `-- name: DeleteStateDayOfUnit :exec
+DELETE FROM unit_state_daily WHERE day_start = $1::timestamptz AND unit_id = $2
+`
+
+type DeleteStateDayOfUnitParams struct {
+	DayStart time.Time
+	UnitID   string
+}
+
+func (q *Queries) DeleteStateDayOfUnit(ctx context.Context, arg DeleteStateDayOfUnitParams) error {
+	_, err := q.db.Exec(ctx, deleteStateDayOfUnit, arg.DayStart, arg.UnitID)
+	return err
+}
+
 const deleteTelemetryBefore = `-- name: DeleteTelemetryBefore :execrows
 DELETE FROM telemetry WHERE ts < $1::timestamptz
 `
@@ -88,6 +102,17 @@ func (q *Queries) StateDailyBounds(ctx context.Context) (StateDailyBoundsRow, er
 	var i StateDailyBoundsRow
 	err := row.Scan(&i.Last, &i.First)
 	return i, err
+}
+
+const stateDailyHasDay = `-- name: StateDailyHasDay :one
+SELECT EXISTS (SELECT 1 FROM unit_state_daily WHERE day_start = $1::timestamptz) AS has
+`
+
+func (q *Queries) StateDailyHasDay(ctx context.Context, dayStart time.Time) (bool, error) {
+	row := q.db.QueryRow(ctx, stateDailyHasDay, dayStart)
+	var has bool
+	err := row.Scan(&has)
+	return has, err
 }
 
 const trailHoursDone = `-- name: TrailHoursDone :many

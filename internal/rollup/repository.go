@@ -16,7 +16,7 @@ import (
 const queryTimeout = 5 * time.Minute
 
 // insertStateDaily is the old INSERT of refreshStateDaily (state-daily.ts:48-58). It is not in db/queries because
-// sqlc cannot parse unnest() with two arrays. $1 day starts, $2 day ends, $3 until, $4 start.
+// sqlc cannot parse unnest() with two arrays. $1 day starts, $2 day ends, $3 until, $4 start, $5 unit (NULL: every unit).
 const insertStateDaily = `
 INSERT INTO unit_state_daily (day_start, unit_id, status, reason_code, operator_id, seconds)
 SELECT d.day_start, l.unit_id, l.status, l.reason_code, l.operator_id,
@@ -26,6 +26,7 @@ FROM unit_state_log l
 JOIN unnest($1::timestamptz[], $2::timestamptz[]) AS d(day_start, day_end)
   ON l.started_at < d.day_end AND (l.ended_at IS NULL OR l.ended_at > d.day_start)
 WHERE l.started_at < $3 AND (l.ended_at IS NULL OR l.ended_at > $4)
+  AND ($5::text IS NULL OR l.unit_id = $5)
 GROUP BY 1, 2, 3, 4, 5`
 
 type repository struct{ pool *pgxpool.Pool }
@@ -65,10 +66,35 @@ func (r repository) replaceStateDaily(ctx context.Context, start, until time.Tim
 	if err := dbgen.New(tx).DeleteStateDaily(ctx, dbgen.DeleteStateDailyParams{FromStart: start, Until: until}); err != nil {
 		return fmt.Errorf("rollup: delete state daily: %w", err)
 	}
-	if _, err := tx.Exec(ctx, insertStateDaily, starts, ends, until, start); err != nil {
+	if _, err := tx.Exec(ctx, insertStateDaily, starts, ends, until, start, nil); err != nil {
 		return fmt.Errorf("rollup: insert state daily: %w", err)
 	}
 	return tx.Commit(ctx)
+}
+
+// RebuildStateDay summarises one unit on one production day again after its status history was corrected
+// (rebuildStateDay of state-daily.ts). Run it in the transaction of the correction. A day without any rows is not
+// summarised yet and is read from the log, so it stays empty: no half made summary.
+func RebuildStateDay(ctx context.Context, tx dbgen.DBTX, cal shift.Calendar, unitID, date string) error {
+	start, end, err := cal.ProductionDay(date)
+	if err != nil {
+		return fmt.Errorf("rollup: production day %s: %w", date, err)
+	}
+	q := dbgen.New(tx)
+	has, err := q.StateDailyHasDay(ctx, start)
+	if err != nil {
+		return fmt.Errorf("rollup: state day: %w", err)
+	}
+	if !has {
+		return nil
+	}
+	if err := q.DeleteStateDayOfUnit(ctx, dbgen.DeleteStateDayOfUnitParams{DayStart: start, UnitID: unitID}); err != nil {
+		return fmt.Errorf("rollup: delete state day of %s: %w", unitID, err)
+	}
+	if _, err := tx.Exec(ctx, insertStateDaily, []time.Time{start}, []time.Time{end}, end, start, unitID); err != nil {
+		return fmt.Errorf("rollup: insert state day of %s: %w", unitID, err)
+	}
+	return nil
 }
 
 // trailHoursDone is the hours in [first, last) that already have rows, as epoch ms.

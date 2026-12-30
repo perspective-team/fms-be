@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/shiftclose"
 )
 
 // ---- outputs ----
@@ -169,10 +170,12 @@ type CutoverShiftBody struct {
 	ShiftCode *string `json:"shiftCode,omitempty" doc:"Required. DS or NS."`
 }
 
+// The bodies are read from RawBody by Resolve, in zod's words and order (parse.go). The Body types only document them.
+
 // CloseInput is POST /api/cutover/close.
 type CloseInput struct {
 	RawBody []byte
-	Body    CutoverShiftBody
+	key     shiftclose.Key
 }
 
 // CutoverReopenBody is reopenSchema.
@@ -184,7 +187,8 @@ type CutoverReopenBody struct {
 // ReopenInput is POST /api/cutover/reopen.
 type ReopenInput struct {
 	RawBody []byte
-	Body    CutoverReopenBody
+	key     shiftclose.Key
+	reason  *string
 }
 
 // CutoverCorrectionBody is correctionSchema, a union on `type`. Which fields a type needs is in their docs.
@@ -211,6 +215,6 @@ type CutoverCorrectionBody struct {
 
 // CorrectionInput is POST /api/cutover/corrections.
 type CorrectionInput struct {
-	RawBody []byte
-	Body    CutoverCorrectionBody
+	RawBody    []byte
+	correction correction
 }

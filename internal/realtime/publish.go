@@ -28,6 +28,8 @@ const (
 	SiteKindBasemapStatus = "basemap_status"
 	// SiteKindOverlay: a design overlay was added, shown, hidden or deleted.
 	SiteKindOverlay = "overlay"
+	// SiteKindCutover: the data of a shift was corrected, a shift was closed or opened again, or a unit HM was set.
+	SiteKindCutover = "cutover"
 )
 
 // SiteChanged is `data` of site_changed: `{kind, id?}`; ID nil is left out like an undefined id.

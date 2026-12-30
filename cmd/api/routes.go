@@ -167,7 +167,9 @@ func registerSiteRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	demo.RegisterRoutes(api, demo.NewHandler(demo.NewService(d.pool, d.rdb, dispatchSvc, chat.NewService(d.pool, d.rdb), weatherSvc, d.roads)),
 		demo.Enabled(d.cfg.DemoPanelEnabled), auth.RequireUser(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
 
-	cutover.RegisterRoutes(api, d.store)
+	// Koreksi & tutup shift, and the status, operator and HM of a unit set from the control room.
+	cutover.RegisterRoutes(api, cutover.NewHandler(cutover.NewService(d.pool, d.store.Core().Pool(), d.rdb, reportRepo)), d.store)
 	haulplan.RegisterRoutes(api, d.store)
-	unitcontrol.RegisterRoutes(api, d.store)
+	unitcontrol.RegisterRoutes(api, unitcontrol.NewHandler(
+		unitcontrol.NewService(d.pool, d.rdb, tabletSvc, chat.NewService(d.pool, d.rdb), breakdowns.OpenForUnit)), d.store)
 }
