@@ -58,7 +58,7 @@ services:
       retries: 20
 
   # Parity stack (cmd/parity compare): the old Next.js web next to the new api, each with its own Redis and database
-  # (fms_parity_old and fms_parity_new on the db service above). No worker and no simulator.
+  # (fms_parity_ms_old and fms_parity_ms_new on the db service above). No worker and no simulator.
   # Start with make parity-up / tools/parity/stack.sh, which names the services and passes --no-deps: a bare
   # `--profile parity up` would also up db and redis, and from a worktree recreate them.
   redis-parity-old:
@@ -90,7 +90,12 @@ services:
     pull_policy: never
     profiles: [parity]
     environment:
-      DATABASE_URL: postgres://fms:fms_dev_pw@db:5432/fms_parity_old?sslmode=disable
+      FMS_DB_HOST: db
+      FMS_DB_PORT: 5432
+      FMS_DB_NAME: fms_parity_ms_old
+      FMS_DB_PASSWORD_CORE: fms_dev_pw
+      FMS_DB_PASSWORD_BKA: fms_dev_pw
+      LEGACY_TABLET_SITE: bka
       REDIS_URL: redis://redis-parity-old:6379
       SESSION_SECRET: ${PARITY_SESSION_SECRET:-}
       COOKIE_SECURE: "false"

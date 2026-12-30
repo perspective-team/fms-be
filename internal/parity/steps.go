@@ -12,6 +12,8 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+
+	"github.com/perspective-team/fms-be/internal/site"
 )
 
 // Target is one running backend. A control role logs in once and keeps the session cookie; a tablet role logs in
@@ -22,6 +24,7 @@ type Target struct {
 	roles   Roles
 	clients map[string]*http.Client
 	fx      *Effects
+	site    string
 }
 
 // NewTarget makes a target for a base URL such as http://localhost:3200.
@@ -32,6 +35,13 @@ func NewTarget(base string, roles Roles) *Target {
 // WithEffects connects the database and Redis of this side.
 func (t *Target) WithEffects(fx *Effects) *Target {
 	t.fx = fx
+	return t
+}
+
+// ForSite puts every request under the address of one site (`/bka/api/...`), except the paths that have no site.
+func (t *Target) ForSite(siteID string) *Target {
+	t.site = siteID
+	t.fx.ForSite(siteID)
 	return t
 }
 
@@ -253,7 +263,11 @@ func (t *Target) request(ctx context.Context, s Step) (*http.Request, error) {
 	if err != nil {
 		return nil, err
 	}
-	u.Path = strings.TrimRight(u.Path, "/") + s.Path // keep a path prefix of the base URL
+	path := s.Path
+	if t.site != "" && !site.IsGlobalPath(path) {
+		path = "/" + t.site + path
+	}
+	u.Path = strings.TrimRight(u.Path, "/") + path // keep a path prefix of the base URL
 	q := url.Values{}
 	for k, v := range s.Query {
 		q.Set(k, v)

@@ -58,7 +58,7 @@ Stack terpisah untuk membandingkan backend lama (Next.js) dan backend baru (Go) 
 | web lama | `127.0.0.1:3291` |
 | api baru | `127.0.0.1:3292` |
 | Redis lama dan baru | `127.0.0.1:6393` dan `127.0.0.1:6394` |
-| database | `fms_parity_old` dan `fms_parity_new` di Postgres compose (5442) |
+| database | `fms_parity_ms_old` dan `fms_parity_ms_new` di Postgres compose (5442) |
 | folder peta dasar | `tmp/parity/site-maps` (api baru) dan `tmp/parity/site-maps-old` (web lama), dua-duanya diisi ulang dari `parity/site-maps` tiap `make parity-reset` |
 
 Butuh repo lama di `../perspective-fms`, Docker, dan `jq` (dipakai `tools/parity/stack.sh`). Jalankan di MacBook, di folder repo ini, satu agen saja dalam satu waktu:

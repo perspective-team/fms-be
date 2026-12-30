@@ -1,9 +1,6 @@
 # 403 before the missing ids are noticed (they would be 400).
 name: units-export-forbidden
 role: no-access
-setup_sql:
-  - "INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('parity-noacc', 'Parity tanpa akses', 99, false, 'live') ON CONFLICT (id) DO NOTHING"
-  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-noacc', 'Parity Tanpa Akses', 'parity-noacc', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
 method: GET
 path: /api/units/export
 expect_status: 403

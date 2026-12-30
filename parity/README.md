@@ -33,7 +33,7 @@ Yang dibandingkan: kode status, header `Content-Type` (tanpa parameter), `Conten
 ## Yang perlu diperhatikan
 
 - Login dan percobaan salah ikut tercatat di log aktivitas demo. Case `auth-login-rate-limited` memakai username acak yang tidak ada (`parity-{{rand}}`, baru tiap run dan tiap backend) supaya akun asli tidak terkunci dan sisa hitungan dari run sebelumnya tidak berpengaruh. Batas lama: 8 percobaan per username dan IP dalam 5 menit, jadi case ini mengirim 9 kali: 8 pertama harus 401, yang ke-9 harus 429.
-- Akun yang dipakai ada di `parity/roles.yaml` (akun demo dari seed lama). Akun `developer` tidak ada di situ karena passwordnya dari env server; role `developer-p` (user `parity-dev`) dibuat `setup_sql` tiap case yang memakainya. Selain itu ada user sementara `parity-off2`, `parity-role2`, `parity-noacc` dan `parity-dev` yang dibuat `setup_sql` (lihat Role di bawah).
+- Akun yang dipakai ada di `parity/roles.yaml` (akun demo dari seed lama). Akun `developer` tidak ada di situ karena passwordnya dari env server; role `developer-p` memakai user `parity-dev`. User `parity-*` dibuat `parity/accounts.sql`, dimuat `make parity-reset` ke dua database.
 - Beberapa jawaban berubah sendiri saat simulator jalan (daftar alert yang terbuka, angka unit yang aktif). Case yang dipilih sengaja yang stabil. Kalau case baru berubah antar dua panggilan ke server yang sama, jangan langsung diberi allow: pilih permintaan yang stabil (filter, rentang tanggal) dulu.
 
 ## Menambah case
@@ -180,15 +180,17 @@ Body di atas hanya contoh bentuk; field dan status asli ikut kode lama. Potongan
 ## Menjalankan dengan efek samping
 
 ```bash
-go run ./cmd/parity compare \
+go run ./cmd/parity compare --site bka \
   --old http://localhost:3291 --new http://localhost:3292 \
-  --old-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_old?sslmode=disable" \
-  --new-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_new?sslmode=disable" \
-  --old-redis redis://127.0.0.1:6393/0 --new-redis redis://127.0.0.1:6394/0 \
+  --old-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_ms_old?sslmode=disable&search_path=bka,public" \
+  --new-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_ms_new?sslmode=disable&search_path=bka,public" \
+  --old-redis redis://127.0.0.1:6393/1 --new-redis redis://127.0.0.1:6394/1 \
   --gate '* /api/tablet/*,POST /api/auth/*,GET /api/auth/me,GET /api/stream'
 ```
 
 Lewat make, gate diberikan dengan variabel `PARITY_GATE` (diteruskan sebagai `--gate`): `make parity PARITY_GATE='POST /api/auth/*,GET /api/auth/*,GET /api/stream,* /api/tablet/*'`. Hasil Task 13b (6 Des): 226 case, bagian "Gate" di `report.md` tertulis "Lulus" untuk 24 dari 24 handler, dua kali dari `make parity-reset` yang segar. Perintah tetap keluar dengan kode 1 karena 8 case contoh dari handler yang belum diport (units, alerts, materials, master, access; Go menjawab 404) beda: `access-list-forbidden`, `alerts-list`, `master-delay-codes-list`, `master-quick-messages-list`, `materials-list`, `units-list`, `unit-detail-found`, `unit-detail-not-found`. Itu catatan Task 13b. Sesudah gelombang 2 Fase 5 tinggal 5 case yang beda (access, alerts, units): `access-list-forbidden`, `alerts-list`, `units-list`, `unit-detail-found`, `unit-detail-not-found`. Hasil gerbang gelombang 2 (Task 14, 7 Des, image lama dari `f185bc0`): 621 case, gate "Lulus" untuk 86 handler (62 gelombang 2 plus 24 Fase 4) dua kali dari reset segar, dengan 5 beda di case contoh itu. Gelombang 3 mengport handler units, alerts dan access, dan kelima case contoh itu dihapus (diganti case di `units/`, `alerts/`, `access/`); di `parity/cases/sample/` tinggal 4 case auth. Jadi `make parity` sesudah gelombang 3 tidak lagi punya beda bawaan dari case contoh (keputusan kode keluar: Q-P4-5). Hasil gerbang gelombang 3 (Task 23, 8 Des, image lama `09a6923`): 906 case, lama lawan lama kedua 0 beda; lama lawan Go 13 beda, semuanya milik catch-up C1/C2 (`dispatch-order-create-bad-kind*`: kind baru; 11 case tablet: `assignment.dumpOverridden`/`pending` di `GET /api/tablet/state`). Dengan glob penuh gate gagal di 11 handler itu plus `GET /api/tablet/map` (belum diport, C4a); dengan 12 handler itu dikeluarkan gate "Lulus" untuk 123 handler. Sesudah itu C1 dan C4a sudah digabung (`feat/p5-catchup-int`), dan C2 juga sudah digabung. Gerbang akhir (T28/T29, 10 Des, sesudah merge C2): `make parity PARITY_GATE='* /api/*'` menghasilkan "1015 case(s), 0 with diffs", gate "Lulus" untuk 168 dari 168 handler. Catch-up ke lama `2258cc9e` (26 Des, image `fms-parity-old-web:2258cc9e`, isi sama dengan `dev` lama `f32ebee`): "1025 case(s), 0 with diffs"; gate cuma menulis `POST /api/settings/site-profile: no 2xx case` (handler itu selalu 409, jadi baris ini diterima, lihat di atas).
+
+**Site.** Path di case ditulis tanpa site (`/api/units`). `--site bka` menaruh `/bka` di depannya, kecuali path yang memang tanpa site (`/api/auth/*`, `/api/sites`, `/api/users`, ...), dan membuat `publish` memakai channel `bka:...`. Tabel tanpa nama schema = schema site; tabel pusat ditulis lengkap (`core.audit_log`, `core.role_access`). `redis_keys` dibaca di nomor Redis site dan juga di nomor 0 (key-nya muncul sebagai `0/<key>`).
 
 Flag lain: `--handlers` dan `--tables` (default `parity/handlers.yaml` dan `parity/tables.yaml`). Pasangan `--old-db`/`--new-db` dan `--old-redis`/`--new-redis` harus lengkap berdua. Satu pasangan saja boleh (tanpa `--gate`); `report.md` lalu menulis bagian mana yang tidak dibandingkan. `make parity` sudah memakai keempat flag itu (database dan Redis stack parity).
 

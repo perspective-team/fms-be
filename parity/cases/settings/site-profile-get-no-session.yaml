@@ -1,5 +1,0 @@
-name: site-profile-get-no-session
-role: none
-method: GET
-path: /api/settings/site-profile
-expect_status: 401

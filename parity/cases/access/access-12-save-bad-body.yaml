@@ -30,5 +30,5 @@ steps:
     headers: { Cookie: "fms_lang=en" }
     body: { version: 0, roles: [{ id: safety, keys: [live, nope], homeKey: live }] }
     expect_status: 400
-tables: [role_access, role, audit_log]
+tables: [core.role_access, core.role, core.audit_log]
 redis_keys: ["access:version"]

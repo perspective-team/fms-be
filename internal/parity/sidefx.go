@@ -81,6 +81,7 @@ func (t Tables) ignored(table string) []string {
 type Effects struct {
 	db     *pgx.Conn
 	rdb    *redis.Client
+	shared *redis.Client // number 0 of the same server (access:version, login limits); nil when rdb is number 0
 	sub    *subLog
 	tables Tables
 	// last is where the previous case's Collect stopped reading Redis; nil before the first case and after a
@@ -167,6 +168,11 @@ func OpenEffects(ctx context.Context, pgURL, redisURL string, tables Tables) (*E
 			return nil, err
 		}
 		e.rdb = redis.NewClient(opt)
+		if opt.DB != 0 {
+			all := *opt
+			all.DB = 0
+			e.shared = redis.NewClient(&all)
+		}
 		if e.sub, err = startSubLog(ctx, e.rdb); err != nil {
 			_ = e.Close(ctx)
 			return nil, err
@@ -184,10 +190,21 @@ func (e *Effects) Close(ctx context.Context) error {
 	if e.rdb != nil {
 		errs = append(errs, e.rdb.Close())
 	}
+	if e.shared != nil {
+		errs = append(errs, e.shared.Close())
+	}
 	if e.db != nil {
 		errs = append(errs, e.db.Close(ctx))
 	}
 	return errors.Join(errs...)
+}
+
+// ForSite makes Publish use the channels of one site (`<site>:<channel>`), as both backends do.
+func (e *Effects) ForSite(siteID string) *Effects {
+	if e != nil && e.rdb != nil && siteID != "" {
+		realtime.ForSite(e.rdb, siteID)
+	}
+	return e
 }
 
 // Publish puts a raw message on a channel of this side's Redis.
@@ -314,56 +331,63 @@ func (e *Effects) collectRedis(ctx context.Context, m Mark, c Case, cp *Captured
 	point.caseName = c.Name
 	e.last = &point
 	for _, pat := range c.RedisKeys {
-		if err := e.collectKeys(ctx, pat, cp.Keys); err != nil {
+		if err := collectKeys(ctx, e.rdb, "", pat, cp.Keys); err != nil {
+			return err
+		}
+		if e.shared == nil {
+			continue
+		}
+		if err := collectKeys(ctx, e.shared, "0/", pat, cp.Keys); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (e *Effects) collectKeys(ctx context.Context, pattern string, into map[string]any) error {
-	iter := e.rdb.Scan(ctx, 0, pattern, scanCount).Iterator()
+// collectKeys reads the keys matching pattern on rdb; mark goes before their names.
+func collectKeys(ctx context.Context, rdb *redis.Client, mark, pattern string, into map[string]any) error {
+	iter := rdb.Scan(ctx, 0, pattern, scanCount).Iterator()
 	keys := slices.Collect(iter.Vals(ctx))
 	if err := iter.Err(); err != nil {
 		return fmt.Errorf("SCAN %s: %w", pattern, err)
 	}
 	slices.Sort(keys)
 	for _, k := range slices.Compact(keys) {
-		v, err := e.keyValue(ctx, k)
+		v, err := keyValue(ctx, rdb, k)
 		if errors.Is(err, redis.Nil) {
 			continue // expired between SCAN and read
 		}
 		if err != nil {
 			return fmt.Errorf("read key %s: %w", k, err)
 		}
-		into[k] = v
+		into[mark+k] = v
 	}
 	return nil
 }
 
 // keyValue reads a key by its type: a string as parsed JSON (or text), a hash as an object, a list in order, a
 // set sorted. TTLs are not compared (they move with the clock). Other types are only named.
-func (e *Effects) keyValue(ctx context.Context, k string) (any, error) {
-	typ, err := e.rdb.Type(ctx, k).Result()
+func keyValue(ctx context.Context, rdb *redis.Client, k string) (any, error) {
+	typ, err := rdb.Type(ctx, k).Result()
 	if err != nil {
 		return nil, err
 	}
 	switch typ {
 	case redisTypeString:
-		s, err := e.rdb.Get(ctx, k).Result()
+		s, err := rdb.Get(ctx, k).Result()
 		return decodeText(s), err
 	case redisTypeHash:
-		h, err := e.rdb.HGetAll(ctx, k).Result()
+		h, err := rdb.HGetAll(ctx, k).Result()
 		out := make(map[string]any, len(h))
 		for f, v := range h {
 			out[f] = decodeText(v)
 		}
 		return out, err
 	case redisTypeList:
-		l, err := e.rdb.LRange(ctx, k, 0, -1).Result()
+		l, err := rdb.LRange(ctx, k, 0, -1).Result()
 		return decodeAll(l), err
 	case redisTypeSet:
-		s, err := e.rdb.SMembers(ctx, k).Result()
+		s, err := rdb.SMembers(ctx, k).Result()
 		sort.Strings(s)
 		return decodeAll(s), err
 	case redisTypeNone:
@@ -392,10 +416,10 @@ const pkQuery = `SELECT a.attname FROM pg_index i
 	JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
 	WHERE i.indrelid = $1::regclass AND i.indisprimary ORDER BY array_position(i.indkey::int2[], a.attnum)`
 
-// dumpTable returns the rows of a table as JSON objects (column to value), without the columns listed for it in
+// dumpTable returns the rows of a table (name, or schema.name) as JSON objects (column to value), without the columns listed for it in
 // tables.yaml, ordered by primary key (by the whole row when there is none). Timestamps come out in UTC.
 func (e *Effects) dumpTable(ctx context.Context, name string) ([]any, error) {
-	ident := pgx.Identifier{name}.Sanitize()
+	ident := pgx.Identifier(strings.Split(name, ".")).Sanitize()
 	r, err := e.db.Query(ctx, pkQuery, ident)
 	if err != nil {
 		return nil, fmt.Errorf("table %s: %w", name, err)

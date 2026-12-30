@@ -1,9 +1,6 @@
 name: reports-type-forbidden
 role: no-access
 # 403 comes before the type and the period are read, so the unknown type and the bad period are not a 400
-setup_sql:
-  - "INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('parity-noacc', 'Parity tanpa akses', 99, false, 'live') ON CONFLICT (id) DO NOTHING"
-  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-noacc', 'Parity Tanpa Akses', 'parity-noacc', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
 method: GET
 path: /api/reports/bogus
 query: { period: bogus }

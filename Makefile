@@ -92,17 +92,17 @@ parity-build-old: ## Build the old web image from `git archive dev` of OLD_REPO 
 parity-up: ## Start the parity stack: old web :3291, new api :3292, Redis :6393 and :6394 (needs make infra and parity-build-old)
 	OLD_REPO=$(OLD_REPO) tools/parity/stack.sh up
 
-parity-reset: ## Re-migrate and seed fms_parity_old and fms_parity_new (PARITY_NOW), flush both Redis, pin sim:clock, load the live fixture
+parity-reset: ## Make fms_parity_ms_old and fms_parity_ms_new again with site bka (PARITY_NOW), flush both Redis, pin sim:clock, load the live fixture
 	OLD_REPO=$(OLD_REPO) PARITY_NOW=$(PARITY_NOW) tools/parity/stack.sh reset
 
 parity-down: ## Stop the api and remove old-web and the two parity Redis servers (databases stay)
 	tools/parity/stack.sh down
 
 parity: parity-reset ## Reset the parity stack, then compare old and new over parity/cases (stack must be up; PARITY_GATE='METHOD /path,...' gates those handlers)
-	go run ./cmd/parity compare --old http://127.0.0.1:3291 --new http://127.0.0.1:3292 \
-		--old-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_old?sslmode=disable" \
-		--new-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_new?sslmode=disable" \
-		--old-redis redis://127.0.0.1:6393/0 --new-redis redis://127.0.0.1:6394/0 $(if $(PARITY_GATE),--gate "$(PARITY_GATE)")
+	go run ./cmd/parity compare --site bka --old http://127.0.0.1:3291 --new http://127.0.0.1:3292 \
+		--old-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_ms_old?sslmode=disable&search_path=bka,public" \
+		--new-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_ms_new?sslmode=disable&search_path=bka,public" \
+		--old-redis redis://127.0.0.1:6393/1 --new-redis redis://127.0.0.1:6394/1 $(if $(PARITY_GATE),--gate "$(PARITY_GATE)")
 
 down: ## Stop the containers (data stays in the volumes)
 	docker compose --profile mapconv down

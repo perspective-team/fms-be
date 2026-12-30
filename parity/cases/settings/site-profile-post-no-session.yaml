@@ -1,6 +1,0 @@
-name: site-profile-post-no-session
-role: none
-method: POST
-path: /api/settings/site-profile
-body: { profile: wbn }
-expect_status: 401

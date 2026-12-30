@@ -22,14 +22,14 @@ const (
 	exitUsage = 2
 	minArgs   = 2
 	dirPerm   = 0o750
-	usage     = "usage:\n  parity record  --base <oldURL> [--out parity/out/old]\n" +
-		"  parity compare --old <oldURL> --new <newURL> [--old-db <url> --new-db <url>] [--old-redis <url> --new-redis <url>]\n" +
+	usage     = "usage:\n  parity record  --base <oldURL> [--site <id>] [--out parity/out/old]\n" +
+		"  parity compare --old <oldURL> --new <newURL> [--site <id>] [--old-db <url> --new-db <url>] [--old-redis <url> --new-redis <url>]\n" +
 		"                 [--gate '<glob>[,<glob>]'] [--report parity/out/report.md]\n" +
 		"  parity check   [--cases parity/cases]   (offline: cases, roles, handlers, tables and data files; no network)\n"
 )
 
 type common struct {
-	cases, allow, roles, handlers, tables string
+	cases, allow, roles, handlers, tables, site string
 }
 
 func (c *common) register(fs *flag.FlagSet) {
@@ -38,6 +38,7 @@ func (c *common) register(fs *flag.FlagSet) {
 	fs.StringVar(&c.roles, "roles", "parity/roles.yaml", "login fixtures")
 	fs.StringVar(&c.handlers, "handlers", "parity/handlers.yaml", "handlers of the old backend (tools/parity/handlers.sh)")
 	fs.StringVar(&c.tables, "tables", "parity/tables.yaml", "columns left out of table compares")
+	fs.StringVar(&c.site, "site", "", "site the cases run on: its id goes before every path that belongs to a site")
 }
 
 func main() {
@@ -164,7 +165,7 @@ func record(args []string) error {
 			return fmt.Errorf("%s: record sends requests only; cases with setup_sql, tables, redis_setup, redis_keys or sse.publish run in compare", cs.Name)
 		}
 	}
-	t := parity.NewTarget(*base, l.roles)
+	t := parity.NewTarget(*base, l.roles).ForSite(c.site)
 	bad := 0
 	for _, cs := range l.cases {
 		rs, err := t.Do(context.Background(), cs)
@@ -239,7 +240,7 @@ func compare(args []string) error {
 	if err != nil {
 		return fmt.Errorf("new side: %w", err)
 	}
-	oldT, newT := parity.NewTarget(*oldURL, l.roles).WithEffects(oldFx), parity.NewTarget(*newURL, l.roles).WithEffects(newFx)
+	oldT, newT := parity.NewTarget(*oldURL, l.roles).WithEffects(oldFx).ForSite(c.site), parity.NewTarget(*newURL, l.roles).WithEffects(newFx).ForSite(c.site)
 	results := make([]parity.Result, 0, len(l.cases))
 	for _, cs := range l.cases {
 		r := parity.Check(ctx, cs, oldT, newT, l.allow)

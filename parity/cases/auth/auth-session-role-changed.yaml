@@ -1,13 +1,9 @@
 name: auth-session-role-changed
 role: none
 # the login answer carries the role at login time (dispatcher); the trigger then moves parity-role to maintenance, and
-# me shows the new role and its access list: the role comes from app_user on every request, not from the cookie
+# me shows the new role and its access list: the role comes from core.account_site on every request, not from the cookie
 setup_sql:
-  - "TRUNCATE audit_log RESTART IDENTITY"
-  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-role', 'Parity Role', 'dispatcher', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
-  - "CREATE OR REPLACE FUNCTION parity_role_user() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN UPDATE app_user SET role = 'maintenance' WHERE id = NEW.actor; RETURN NULL; END $$"
-  - "DROP TRIGGER IF EXISTS parity_role_user ON audit_log"
-  - "CREATE TRIGGER parity_role_user AFTER INSERT ON audit_log FOR EACH ROW WHEN (NEW.action = 'login' AND NEW.actor IN ('parity-role', 'parity-role2')) EXECUTE FUNCTION parity_role_user()"
+  - "TRUNCATE core.audit_log RESTART IDENTITY"
 steps:
   - method: POST
     path: /api/auth/login
@@ -16,4 +12,4 @@ steps:
   - method: GET
     path: /api/auth/me
     expect_status: 200
-tables: [audit_log, app_user]
+tables: [core.audit_log, core.account, core.account_site]

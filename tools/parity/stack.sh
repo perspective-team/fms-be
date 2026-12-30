@@ -1,22 +1,24 @@
 #!/usr/bin/env bash
 # The parity stack: old web (Docker image from build-old.sh) on 127.0.0.1:3291, the new api on 127.0.0.1:3292, a
-# Redis for each (6393 old, 6394 new) and the databases fms_parity_old and fms_parity_new on the compose Postgres.
+# Redis for each (6393 old, 6394 new) and the databases fms_parity_ms_old and fms_parity_ms_new on the compose Postgres,
+# both with the site bka only (schemas core and bka, Redis number 1).
 # No worker and no simulator (decision D-P4-6): both sides start from the same fixture, the same --now and a paused
 # sim:clock, so their answers can be compared. Only one agent at a time uses this stack.
 #
 # Usage: tools/parity/stack.sh up | reset | down      (run from the repo root through make parity-up, parity-reset, parity-down)
-#   up     check the guards, create the two databases, migrate them, start the Redis servers and old-web (named, with
-#          --no-deps: a bare `--profile parity up` would also recreate db and redis from a worktree), build and start
+#   up     check the guards, create the two databases with the site bka when they do not exist, start the Redis servers
+#          and old-web (named, with --no-deps: a bare `--profile parity up` would also recreate db and redis from a
+#          worktree), build and start
 #          the api in the background (pid file tmp/parity/api.pid, log tmp/parity/api.log)
-#   reset  needs PARITY_NOW (RFC 3339). Migrate both databases and seed them (`fmsctl seed --profile bka --now`),
-#          empty auth_session of the new database, empty site_basemap and site_overlay (and their sequences) on both,
-#          copy parity/site-maps fresh into both site maps folders (tmp/parity/site-maps, tmp/parity/site-maps-old),
-#          flush both Redis servers, HSET sim:clock (paused), load parity/live-fixture.json, then restart old-web and
-#          the api so no cache outlives the data. Data in the two parity databases is replaced.
+#   reset  needs PARITY_NOW (RFC 3339). Drop and make both databases again, add the site bka and seed it
+#          (`fmsctl site add bka --now`), load parity/accounts.sql, copy parity/site-maps fresh into both site maps
+#          folders (tmp/parity/site-maps/bka, tmp/parity/site-maps-old/bka), flush both Redis servers, HSET sim:clock
+#          (paused) and load parity/live-fixture.json in Redis number 1, then restart old-web and the api so no cache
+#          outlives the data.
 #   down   stop the api and remove old-web and the two Redis servers (the databases stay)
 #
 # Guards: refuses a host that is not this laptop, the ports 5433, 6380, 3200 (old demo stack) and 6390 (fms-be dev
-# Redis), and a database other than fms_parity_old or fms_parity_new, in every URL it is about to use.
+# Redis), and a database other than fms_parity_ms_old or fms_parity_ms_new, in every URL it is about to use.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
@@ -38,12 +40,15 @@ old_redis_port=${PARITY_OLD_REDIS_PORT:-6393}
 new_redis_port=${PARITY_NEW_REDIS_PORT:-6394}
 old_web_port=${PARITY_OLD_WEB_PORT:-3291}
 new_api_port=${PARITY_NEW_API_PORT:-3292}
-old_db=fms_parity_old
-new_db=fms_parity_new
+site=bka
+site_redis=1 # core.site.redis_db: the first free number of a fresh database
+old_db=fms_parity_ms_old
+new_db=fms_parity_ms_new
+db_password=fms_dev_pw # accounts are server-wide: the same as .env.example, or the dev stack could not log in any more
 old_db_url="postgres://fms:fms_dev_pw@127.0.0.1:$db_port/$old_db?sslmode=disable"
 new_db_url="postgres://fms:fms_dev_pw@127.0.0.1:$db_port/$new_db?sslmode=disable"
-old_redis_url=redis://127.0.0.1:$old_redis_port/0
-new_redis_url=redis://127.0.0.1:$new_redis_port/0
+old_redis_url=redis://127.0.0.1:$old_redis_port
+new_redis_url=redis://127.0.0.1:$new_redis_port
 old_web_url=http://127.0.0.1:$old_web_port
 new_api_url=http://127.0.0.1:$new_api_port
 
@@ -70,8 +75,8 @@ guard_url() {
 		[ "$name" = "$want_db" ] || fail "$label database '$name', harus $want_db"
 	fi
 }
-guard_url "database lama" "$old_db_url" fms_parity_old
-guard_url "database baru" "$new_db_url" fms_parity_new
+guard_url "database lama" "$old_db_url" fms_parity_ms_old
+guard_url "database baru" "$new_db_url" fms_parity_ms_new
 guard_url "redis lama" "$old_redis_url"
 guard_url "redis baru" "$new_redis_url"
 guard_url "web lama" "$old_web_url"
@@ -96,24 +101,11 @@ site_maps() {
 		fi
 		mkdir -p "$d"
 		find "$d" -mindepth 1 -delete
-		cp -R "$site_maps_fixture/." "$d/"
+		mkdir -p "$d/$site"
+		cp -R "$site_maps_fixture/." "$d/$site/"
 	done
 }
 
-# clear_site_map_rows: seed does not touch site_basemap and site_overlay (old rule), so a reset empties them and
-# restarts their id sequences on both databases, to match the fresh site maps folders. Skipped before the migration.
-clear_site_map_rows() {
-	local db
-	for db in "$old_db" "$new_db"; do
-		docker compose exec -T db psql -U fms -d "$db" -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN
-			IF to_regclass('site_basemap') IS NOT NULL THEN
-				TRUNCATE site_basemap, site_overlay;
-				ALTER SEQUENCE site_basemap_seq RESTART;
-				ALTER SEQUENCE site_overlay_seq RESTART;
-			END IF;
-		END \$\$" >/dev/null
-	done
-}
 parity_services=(redis-parity-old redis-parity-new old-web)
 
 load_secret() {
@@ -158,7 +150,8 @@ create_dbs() {
 fmsctl() {
 	local db=$1 redis=$2
 	shift 2
-	env -i PATH="$PATH" HOME="$HOME" DATABASE_URL="$db" REDIS_URL="$redis" DEVELOPER_PASSWORD= go run ./cmd/fmsctl "$@"
+	env -i PATH="$PATH" HOME="$HOME" DATABASE_URL="$db" REDIS_URL="$redis" DEVELOPER_PASSWORD= \
+		FMS_DB_PASSWORD_CORE=$db_password FMS_DB_PASSWORD_BKA=$db_password go run ./cmd/fmsctl "$@"
 }
 
 redis_cli() { local svc=$1; shift; compose exec -T "$svc" redis-cli "$@"; }
@@ -189,6 +182,7 @@ start_api() {
 	go build -o "$api_bin" ./cmd/api
 	# nohup + a clean env: the api reads only what is listed here (no .env, no dev DATABASE_URL)
 	env -i PATH="$PATH" HOME="$HOME" HTTP_ADDR="127.0.0.1:$new_api_port" DATABASE_URL="$new_db_url" REDIS_URL="$new_redis_url" \
+		FMS_DB_PASSWORD_CORE=$db_password FMS_DB_PASSWORD_BKA=$db_password LEGACY_TABLET_SITE=$site \
 		SITE_MAPS_DIR="$site_maps_dir" LOG_LEVEL=info COOKIE_SECURE=false TRUST_PROXY=false DEMO_PANEL_ENABLED=true \
 		nohup "$PWD/$api_bin" >"$api_log" 2>&1 &
 	echo $! >"$api_pid"
@@ -212,10 +206,11 @@ cmd_up() {
 	load_secret
 	docker image inspect fms-parity-old-web:current >/dev/null 2>&1 || fail "image fms-parity-old-web:current belum ada. Jalankan: make parity-build-old"
 	create_dbs
-	fmsctl "$old_db_url" "$old_redis_url" migrate up
-	fmsctl "$new_db_url" "$new_redis_url" migrate up
+	compose up -d --wait --no-deps redis-parity-old redis-parity-new
+	fmsctl "$old_db_url" "$old_redis_url" site add "$site" --no-seed
+	fmsctl "$new_db_url" "$new_redis_url" site add "$site" --no-seed
 	site_maps keep
-	compose up -d --wait --no-deps "${parity_services[@]}"
+	compose up -d --wait --no-deps old-web
 	start_api
 	wait_health "$old_web_url" "web lama"
 	wait_health "$new_api_url" "api baru"
@@ -230,27 +225,31 @@ cmd_reset() {
 	require_db
 	load_secret
 	tools/parity/live-fixture.sh --check
-	create_dbs
-	fmsctl "$old_db_url" "$old_redis_url" migrate up
-	fmsctl "$new_db_url" "$new_redis_url" migrate up
-	fmsctl "$old_db_url" "$old_redis_url" seed --profile bka --now "$PARITY_NOW" --yes
-	fmsctl "$new_db_url" "$new_redis_url" seed --profile bka --now "$PARITY_NOW" --yes
-	# auth_session (fms-be only) is not in the fixture: tokens of an earlier run must not outlive a reset
-	docker compose exec -T db psql -U fms -d "$new_db" -v ON_ERROR_STOP=1 -c "TRUNCATE auth_session" >/dev/null
-	clear_site_map_rows
-	# full-sample statistics now (create_dbs), not whenever autovacuum gets to each database
-	docker compose exec -T db psql -U fms -d "$old_db" -v ON_ERROR_STOP=1 -c "ANALYZE" >/dev/null
-	docker compose exec -T db psql -U fms -d "$new_db" -v ON_ERROR_STOP=1 -c "ANALYZE" >/dev/null
-	site_maps fresh
+	stop_api
 	compose up -d --wait --no-deps redis-parity-old redis-parity-new
-	local svc
+	local svc db
 	for svc in redis-parity-old redis-parity-new; do
 		redis_cli "$svc" FLUSHALL >/dev/null
-		redis_cli "$svc" HSET sim:clock simTime "$PARITY_NOW" speed 1 paused 1 >/dev/null
+	done
+	# nothing of an earlier run may stay (sessions, base maps, saved roles), so both databases start from zero
+	for db in "$old_db" "$new_db"; do
+		docker compose exec -T db psql -U fms -d postgres -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS \"$db\" WITH (FORCE)" >/dev/null
+	done
+	create_dbs
+	fmsctl "$old_db_url" "$old_redis_url" site add "$site" --now "$PARITY_NOW" --yes
+	fmsctl "$new_db_url" "$new_redis_url" site add "$site" --now "$PARITY_NOW" --yes
+	for db in "$old_db" "$new_db"; do
+		docker compose exec -T db psql -U fms -d "$db" -v ON_ERROR_STOP=1 -1 <parity/accounts.sql >/dev/null
+		# full-sample statistics now (create_dbs), not whenever autovacuum gets to each database
+		docker compose exec -T db psql -U fms -d "$db" -v ON_ERROR_STOP=1 -c "ANALYZE" >/dev/null
+	done
+	site_maps fresh
+	for svc in redis-parity-old redis-parity-new; do
+		redis_cli "$svc" -n "$site_redis" HSET sim:clock simTime "$PARITY_NOW" speed 1 paused 1 >/dev/null
 		# one SET per key in RESP, so any value (quotes, unicode) goes through byte for byte
 		jq -j 'to_entries[] | "*3\r\n$3\r\nSET\r\n$\(.key | utf8bytelength)\r\n\(.key)\r\n$\(.value | utf8bytelength)\r\n\(.value)\r\n"' \
-			parity/live-fixture.json | redis_cli "$svc" --pipe >/dev/null
-		echo "$svc: sim:clock $PARITY_NOW (paused), $(redis_cli "$svc" DBSIZE) key"
+			parity/live-fixture.json | redis_cli "$svc" -n "$site_redis" --pipe >/dev/null
+		echo "$svc: sim:clock $PARITY_NOW (paused), $(redis_cli "$svc" -n "$site_redis" DBSIZE) key"
 	done
 	# the old app and the api cache site data and the access list: restart them so they read the fresh database
 	compose up -d --wait --no-deps --force-recreate old-web

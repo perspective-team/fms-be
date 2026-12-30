@@ -7,9 +7,14 @@
 audit_log:
   - column: ts
     reason: filled by now(), the database wall clock at the moment of the call
-app_user:
+core.audit_log:
+  - column: ts
+    reason: filled by now(), the database wall clock at the moment of the call
+core.account:
   - column: created_at
-    reason: filled by now() when a case inserts a user in setup_sql (auth-session-*), the database wall clock
+    reason: filled by now() when the seed or parity/accounts.sql makes the account, the database wall clock
+  - column: password_hash
+    reason: bcrypt with a random salt, made by the seed of each database
 dispatch_order:
   - column: created_at
     reason: filled by now(), the database wall clock at the moment of the call
@@ -33,7 +38,7 @@ route:
   - column: created_at
     reason: filled by now() when a fleet is saved with new routes (upsertFleetRoute does not set it) or a custom route is saved (POST /api/site/routes), the database wall clock at the moment of the call
 # Task 20
-role:
+core.role:
   - column: updated_at
     reason: set to now() by a save on the Hak akses screen (PUT /api/access), the database wall clock at the moment of the call
 # Task 21 (site editor: roads and road points). The rows the seed made at different moments in the two databases carry

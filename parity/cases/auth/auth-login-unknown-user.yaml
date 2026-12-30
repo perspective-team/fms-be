@@ -7,5 +7,5 @@ body:
   password: demo1234
 expect_status: 401
 setup_sql:
-  - "TRUNCATE audit_log RESTART IDENTITY"
-tables: [audit_log]
+  - "TRUNCATE core.audit_log RESTART IDENTITY"
+tables: [core.audit_log]
