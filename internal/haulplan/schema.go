@@ -21,8 +21,8 @@ type HaulPlanValuesDTO struct {
 
 // HaulPlanDTO is a stored plan (old HaulPlanDto).
 type HaulPlanDTO struct {
+	Group string `json:"group" enum:"internal,external"`
 	HaulPlanValuesDTO
-	Group     string      `json:"group" enum:"internal,external"`
 	UpdatedAt jsjson.Time `json:"updatedAt"`
 	UpdatedBy *string     `json:"updatedBy"`
 }
@@ -36,8 +36,8 @@ type HaulPlansOutput struct {
 
 // HaulPlanRowPlanDTO is the plan read from an Excel row.
 type HaulPlanRowPlanDTO struct {
-	HaulPlanValuesDTO
 	Group string `json:"group" enum:"internal,external"`
+	HaulPlanValuesDTO
 }
 
 // HaulPlanRowDTO is one row of an import preview.
@@ -96,12 +96,6 @@ type HaulPlanSaveItemBody struct {
 type HaulPlanSaveBody struct {
 	Group *string                `json:"group,omitempty" doc:"Required. internal or external."`
 	Plans []HaulPlanSaveItemBody `json:"plans,omitempty" doc:"Required. 1 to 200 plans, each month once; a stored month is replaced."`
-}
-
-// SaveInput is POST /api/haul-plans.
-type SaveInput struct {
-	RawBody []byte
-	Body    HaulPlanSaveBody
 }
 
 // PreviewInput is the multipart form of the import: `file` and `group`.

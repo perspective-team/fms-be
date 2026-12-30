@@ -168,6 +168,6 @@ func registerSiteRoutes(api huma.API, mux *http.ServeMux, d deps) {
 		demo.Enabled(d.cfg.DemoPanelEnabled), auth.RequireUser(d.store), auth.RequireAccess(d.store, access.KeyDispatch))
 
 	cutover.RegisterRoutes(api, d.store)
-	haulplan.RegisterRoutes(api, d.store)
+	haulplan.RegisterRoutes(api, haulplan.NewHandler(haulplan.NewService(d.pool, d.rdb)), d.store)
 	unitcontrol.RegisterRoutes(api, d.store)
 }
