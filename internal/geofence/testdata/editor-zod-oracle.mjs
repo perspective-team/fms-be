@@ -89,7 +89,7 @@ const createGeofenceSchema = z
     path: ['parentId'],
   })
   .refine((o) => !o.urgent || o.type === 'dumping', {
-    message: 'Request material cuma untuk processor',
+    message: 'Request material hanya untuk dumping point',
     path: ['urgent'],
   })
   .refine((o) => !o.urgent || o.materialCode !== null, {
@@ -141,7 +141,6 @@ const CUSTOM = new Set([
   'Tidak ada yang diubah',
   'Waktu muat minimal 0,5 menit',
   'Waktu muat maksimal 30 menit',
-  'Request material cuma untuk processor',
   'Request material wajib punya material',
   'Target hanya untuk request material',
 ])

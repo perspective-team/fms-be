@@ -370,3 +370,43 @@ func TestBreakdownDTOCheckType(t *testing.T) {
 func TestBreakdownEventsCheckType(t *testing.T) {
 	jsjson.CheckType(t, reflect.TypeFor[simBreakdown]())
 }
+
+// A report the tablet could not send keeps the time the operator pressed; sent again (the first answer was lost) it gives
+// the open breakdown and tells the worker once more. Another operator, category or time is a new report: 409.
+func TestCreateBreakdownQueued(t *testing.T) {
+	e := newAPIEnv(t)
+	now, err := time.Parse(time.RFC3339, simNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	queued := now.Add(-20 * time.Minute)
+	in := CreateInput{UnitID: unitA, CategoryCode: categoryOK, QueuedAt: &queued}
+	first, err := e.svc.Create(t.Context(), in, operatorID, "tablet", operatorID)
+	if err != nil || !time.Time(first.ReportedAt).Equal(queued) {
+		t.Fatalf("reported at %v, want %v: %v", time.Time(first.ReportedAt), queued, err)
+	}
+	near := queued.Add(119 * time.Second)
+	in.QueuedAt = &near
+	again, err := e.svc.Create(t.Context(), in, operatorID, "tablet", operatorID)
+	if err != nil || again.ID != first.ID {
+		t.Fatalf("again = %d, %v; want %d", again.ID, err, first.ID)
+	}
+	ops := opsData(t, e.rdb)
+	if len(ops) != 2 || ops[0] != ops[1] {
+		t.Errorf("evt:ops = %q, want the same report twice", ops)
+	}
+	far := queued.Add(120 * time.Second)
+	for name, c := range map[string]struct {
+		in CreateInput
+		by string
+	}{
+		"not queued":     {CreateInput{UnitID: unitA, CategoryCode: categoryOK}, operatorID},
+		"other time":     {CreateInput{UnitID: unitA, CategoryCode: categoryOK, QueuedAt: &far}, operatorID},
+		"other operator": {CreateInput{UnitID: unitA, CategoryCode: categoryOK, QueuedAt: &queued}, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := e.svc.Create(t.Context(), c.in, operatorID, "tablet", c.by)
+			_ = appErr(t, err, apperr.CodeConflict)
+		})
+	}
+}

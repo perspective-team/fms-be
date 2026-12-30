@@ -3189,8 +3189,8 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgent\":true,\"materialCode\":\"OB\"}",
   "ok": false,
   "where": " (urgent)",
-  "id": "Request material cuma untuk processor",
-  "en": "CUSTOM"
+  "id": "Request material hanya untuk dumping point",
+  "en": "Invalid input"
  },
  {
   "label": "create urgent no material",
@@ -3504,8 +3504,8 @@
   "body": "{\"name\":\" Area uji \",\"type\":\"loading\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[116.85,-0.62],[116.851,-0.62],[116.851,-0.621],[116.85,-0.621],[116.85,-0.62]]]},\"urgent\":true,\"urgentTarget\":{\"unit\":\"rit\",\"value\":4}}",
   "ok": false,
   "where": " (urgent)",
-  "id": "Request material cuma untuk processor",
-  "en": "CUSTOM"
+  "id": "Request material hanya untuk dumping point",
+  "en": "Invalid input"
  },
  {
   "label": "create urgent all refines",

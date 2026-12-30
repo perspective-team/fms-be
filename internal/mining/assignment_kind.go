@@ -30,7 +30,7 @@ var supportTasks = map[string]string{
 	"disposal_timur":   "Dozing disposal timur",
 	"disposal_barat":   "Dozing disposal barat",
 	"dust_control":     "Penyiraman debu",
-	"field_refuel":     "Isi BBM lapangan",
+	"field_refuel":     "Isi fuel lapangan",
 }
 
 // SupportTaskLabel is the task label of a support unit from `unit.role` (`support:<task>`); ok is false when

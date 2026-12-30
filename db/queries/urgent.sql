@@ -2,11 +2,11 @@
 -- closeUrgentIfTargetMet). The ::casts only name the types for sqlc.
 
 -- name: UrgentProgress :many
--- Valid trips and volume (payload, material unit) dumped in each request since props.urgentSince; a geofence without
+-- Trips (not suspect ones) and volume (payload, material unit) dumped in each request since props.urgentSince; a geofence without
 -- urgentSince gets zero.
 SELECT g.id, count(c.id)::int AS rit, COALESCE(sum(c.payload), 0)::float8 AS volume
 FROM geofence g
-LEFT JOIN cycle c ON c.dump_geofence_id = g.id AND c.status = 'valid'
+LEFT JOIN cycle c ON c.dump_geofence_id = g.id AND c.status <> 'suspect'
                  AND c.dump_end_at >= (g.props->>'urgentSince')::timestamptz
 WHERE g.id = ANY(sqlc.arg(ids)::text[])
 GROUP BY g.id;

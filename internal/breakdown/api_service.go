@@ -46,7 +46,15 @@ type CreateInput struct {
 	UnitID       string
 	CategoryCode string
 	Note         *string
+	// QueuedAt is when the operator reported, for a report the tablet could not send at once; nil is now.
+	// shortcut: the position and the HM stay those of the moment the report arrives; read the telemetry trail if they
+	// must be exact.
+	QueuedAt *time.Time
 }
+
+// sameReportWindow: a queued report with the unit, operator and category of the open one and this close in time is the
+// same report sent again (the first answer was lost).
+const sameReportWindow = 120 * time.Second
 
 // EnsureInput is `CreateBreakdownInput & { note: string }`.
 type EnsureInput struct {
@@ -166,7 +174,8 @@ func (s *Service) Get(ctx context.Context, id int64) (BreakdownDTO, error) {
 
 // Create reports a breakdown for a unit (create, breakdowns.service.ts:44). source is SourceTablet or SourceDispatcher;
 // an empty operatorID stores no operator. Order, like the old code: category check, open check, live position, insert,
-// evt:ops breakdown_reported, cmd:sim breakdown, then the DTO read back. The worker creates the alert and sets the status.
+// evt:ops breakdown_reported, cmd:sim breakdown, then the DTO read back. A queued report sent twice gives the open
+// one. The worker creates the alert and sets the status.
 func (s *Service) Create(ctx context.Context, in CreateInput, actor, source, operatorID string) (BreakdownDTO, error) {
 	known, err := categoryExists(ctx, s.pool, in.CategoryCode)
 	if err != nil {
@@ -180,13 +189,16 @@ func (s *Service) Create(ctx context.Context, in CreateInput, actor, source, ope
 		return BreakdownDTO{}, err
 	}
 	if open != nil {
-		return BreakdownDTO{}, stillOpen(ctx, in.UnitID)
+		return s.reportedAgain(ctx, *open, in, actor, operatorID)
 	}
 	pos, err := s.livePosition(ctx, in.UnitID)
 	if err != nil {
 		return BreakdownDTO{}, err
 	}
 	at := siteclock.Now(ctx, s.rdb)
+	if in.QueuedAt != nil {
+		at = *in.QueuedAt
+	}
 	b := New{UnitID: in.UnitID, CategoryCode: in.CategoryCode, Description: in.Note, Source: source, ReportedAt: at}
 	if operatorID != "" {
 		b.OperatorID = &operatorID
@@ -201,20 +213,45 @@ func (s *Service) Create(ctx context.Context, in CreateInput, actor, source, ope
 	if id == nil { // another report for this unit came in between the check and the insert
 		return BreakdownDTO{}, stillOpen(ctx, in.UnitID)
 	}
-	if err := checkNote(ctx, in.Note); err != nil {
-		return BreakdownDTO{}, err
+	if pos == nil {
+		pos = &position{}
 	}
-	ev := realtime.OpsBreakdownReported{
-		OpsBase: realtime.OpsBase{TS: jsjson.ISO(at), Actor: actor, Type: opsTypeBreakdownReported},
-		UnitID:  in.UnitID, BreakdownID: id, CategoryCode: in.CategoryCode, Note: in.Note,
-	}
-	if pos != nil {
-		ev.Lon, ev.Lat = pos.Lon, pos.Lat
-	}
-	if err := s.publish(ctx, ev, in.UnitID, in.CategoryCode); err != nil {
+	if err := s.announce(ctx, *id, at, in, actor, pos.Lon, pos.Lat); err != nil {
 		return BreakdownDTO{}, err
 	}
 	return get(ctx, s.pool, *id)
+}
+
+// reportedAgain is Create for a unit with an open breakdown: 409, unless it is the same queued report again. Its event
+// may have been lost the first time, so it is sent again (the worker drops a duplicate).
+func (s *Service) reportedAgain(ctx context.Context, openID int64, in CreateInput, actor, operatorID string) (BreakdownDTO, error) {
+	if in.QueuedAt == nil {
+		return BreakdownDTO{}, stillOpen(ctx, in.UnitID)
+	}
+	open, err := get(ctx, s.pool, openID)
+	if err != nil {
+		return BreakdownDTO{}, err
+	}
+	by := ""
+	if open.OperatorID != nil {
+		by = *open.OperatorID
+	}
+	reported := time.Time(open.ReportedAt)
+	if by != operatorID || open.CategoryCode != in.CategoryCode || reported.Sub(*in.QueuedAt).Abs() >= sameReportWindow {
+		return BreakdownDTO{}, stillOpen(ctx, in.UnitID)
+	}
+	return open, s.announce(ctx, openID, reported, in, actor, (*float64)(open.Lon), (*float64)(open.Lat))
+}
+
+// announce tells the worker (it makes the alert and sets the status) and the simulator (the unit stops).
+func (s *Service) announce(ctx context.Context, id int64, at time.Time, in CreateInput, actor string, lon, lat *float64) error {
+	if err := checkNote(ctx, in.Note); err != nil {
+		return err
+	}
+	return s.publish(ctx, realtime.OpsBreakdownReported{
+		OpsBase: realtime.OpsBase{TS: jsjson.ISO(at), Actor: actor, Type: opsTypeBreakdownReported},
+		UnitID:  in.UnitID, BreakdownID: &id, CategoryCode: in.CategoryCode, Note: in.Note, Lon: lon, Lat: lat,
+	}, in.UnitID, in.CategoryCode)
 }
 
 // EnsureForUnit makes sure the unit is in breakdown with the note (ensureForUnit, breakdowns.service.ts:94): none open

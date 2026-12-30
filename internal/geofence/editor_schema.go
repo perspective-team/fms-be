@@ -74,7 +74,7 @@ const (
 	msgNothing   = "Tidak ada yang diubah"
 	msgLoadMin   = "Waktu muat minimal 0,5 menit"
 	msgLoadMax   = "Waktu muat maksimal 30 menit"
-	msgUrgType   = "Request material cuma untuk processor"
+	msgUrgType   = "Request material hanya untuk dumping point"
 	msgUrgMat    = "Request material wajib punya material"
 	msgUrgTarget = "Target hanya untuk request material"
 
@@ -410,7 +410,7 @@ func (z zod) fail(i *zIssue) []error {
 // customMsgs are the messages of the schema: the catalogue translates them, not zod.
 var customMsgs = []string{
 	msgID, msgOpenRing, msgName, msgLoader, msgNeedLimit, msgParent, msgNode, msgNothing,
-	msgLoadMin, msgLoadMax, msgUrgType, msgUrgMat, msgUrgTarget,
+	msgLoadMin, msgLoadMax, msgUrgMat, msgUrgTarget,
 }
 
 func custom(path, msg string) *zIssue { return &zIssue{path: path, is: zodx.Issue{ID: msg, EN: msg}} }
@@ -660,7 +660,8 @@ func createRefine(in CreateInput) *zIssue {
 	case (in.Type == typeDestination) != (in.ParentID != nil):
 		return custom(keyParentID, msgParent)
 	case in.Urgent && in.Type != typeDumping:
-		return custom(keyUrgent, msgUrgType)
+		// the old dictionary has no entry for this text, so zod's own English shows (kept)
+		return &zIssue{path: keyUrgent, is: zodx.Issue{ID: msgUrgType, EN: invalidUnion.EN}}
 	case in.Urgent && in.MaterialCode == nil:
 		return custom(keyMaterial, msgUrgMat)
 	case !in.Urgent && in.UrgentTarget != nil:

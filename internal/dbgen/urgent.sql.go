@@ -68,7 +68,7 @@ const urgentProgress = `-- name: UrgentProgress :many
 
 SELECT g.id, count(c.id)::int AS rit, COALESCE(sum(c.payload), 0)::float8 AS volume
 FROM geofence g
-LEFT JOIN cycle c ON c.dump_geofence_id = g.id AND c.status = 'valid'
+LEFT JOIN cycle c ON c.dump_geofence_id = g.id AND c.status <> 'suspect'
                  AND c.dump_end_at >= (g.props->>'urgentSince')::timestamptz
 WHERE g.id = ANY($1::text[])
 GROUP BY g.id
@@ -82,7 +82,7 @@ type UrgentProgressRow struct {
 
 // Request material (an emergency processor). Old text: packages/db/src/repo/urgent.ts (urgentProgress,
 // closeUrgentIfTargetMet). The ::casts only name the types for sqlc.
-// Valid trips and volume (payload, material unit) dumped in each request since props.urgentSince; a geofence without
+// Trips (not suspect ones) and volume (payload, material unit) dumped in each request since props.urgentSince; a geofence without
 // urgentSince gets zero.
 func (q *Queries) UrgentProgress(ctx context.Context, ids []string) ([]UrgentProgressRow, error) {
 	rows, err := q.db.Query(ctx, urgentProgress, ids)
