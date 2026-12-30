@@ -4,6 +4,9 @@ Untuk Bang Kholil. Isinya cara aplikasi Android ngobrol dengan server FMS: login
 cara menangani error. Daftar lengkap endpoint, isi body, dan bentuk jawaban ada di `docs/api/openapi.json`
 (buka di Swagger Editor atau impor ke Postman). Dokumen ini menjelaskan aturan mainnya.
 
+`openapi.json` sudah memuat kontrak multi-site yang belum jalan: alamat `/{site}/...` dan `POST /api/tablet/sync`
+belum bisa dipakai. Tetap panggil `/api/...` seperti sekarang.
+
 Semua contoh memakai `https://SERVER` sebagai alamat server. Simpan alamat ini di pengaturan aplikasi, jangan
 ditulis mati di kode.
 

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms 2258cc9e@2258cc9ed567e097fbd13bafdc8428336cb6a4f4",
+    "source": "perspective-fms 6c092b598bf362d91b39a357e3a04d006f7de149@6c092b598bf362d91b39a357e3a04d006f7de149",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -14388,12 +14388,7 @@
         "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"bka\",\"actor\":\"admin\"}"
       },
       "out": {
-        "ok": true,
-        "data": {
-          "cmd": "site_profile_switch",
-          "profile": "bka",
-          "actor": "admin"
-        }
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14403,12 +14398,7 @@
         "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"wbn\",\"actor\":\"developer\"}"
       },
       "out": {
-        "ok": true,
-        "data": {
-          "cmd": "site_profile_switch",
-          "profile": "wbn",
-          "actor": "developer"
-        }
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14418,12 +14408,7 @@
         "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"mbma\",\"actor\":\"developer\"}"
       },
       "out": {
-        "ok": true,
-        "data": {
-          "cmd": "site_profile_switch",
-          "profile": "mbma",
-          "actor": "developer"
-        }
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14433,12 +14418,7 @@
         "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"wbn\",\"actor\":\"\"}"
       },
       "out": {
-        "ok": true,
-        "data": {
-          "cmd": "site_profile_switch",
-          "profile": "wbn",
-          "actor": ""
-        }
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14448,12 +14428,7 @@
         "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"bka\",\"actor\":\"a\",\"ts\":\"x\",\"extra\":1}"
       },
       "out": {
-        "ok": true,
-        "data": {
-          "cmd": "site_profile_switch",
-          "profile": "bka",
-          "actor": "a"
-        }
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14463,7 +14438,7 @@
         "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"xyz\",\"actor\":\"a\"}"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14473,7 +14448,7 @@
         "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"BKA\",\"actor\":\"a\"}"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14483,7 +14458,7 @@
         "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":null,\"actor\":\"a\"}"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14493,7 +14468,7 @@
         "raw": "{\"cmd\":\"site_profile_switch\",\"actor\":\"a\"}"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14503,7 +14478,7 @@
         "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"bka\"}"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14513,7 +14488,7 @@
         "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"bka\",\"actor\":null}"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14523,7 +14498,7 @@
         "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"bka\",\"actor\":1}"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14533,7 +14508,7 @@
         "raw": "{\"cmd\":\"reset\",\"profile\":\"bka\",\"actor\":\"a\"}"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14543,7 +14518,7 @@
         "raw": "{\"profile\":\"bka\",\"actor\":\"a\"}"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14553,7 +14528,7 @@
         "raw": "[{\"cmd\":\"site_profile_switch\",\"profile\":\"bka\",\"actor\":\"a\"}]"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14563,7 +14538,7 @@
         "raw": "null"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14603,7 +14578,7 @@
         "raw": "[]"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14613,7 +14588,7 @@
         "raw": "[{}]"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14623,7 +14598,7 @@
         "raw": "\"x\""
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14633,7 +14608,7 @@
         "raw": "1"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14643,7 +14618,7 @@
         "raw": "true"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {
@@ -14653,7 +14628,7 @@
         "raw": "{}"
       },
       "out": {
-        "ok": false
+        "throws": "Cannot read properties of undefined (reading 'safeParse')"
       }
     },
     {

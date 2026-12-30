@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms 2258cc9e@2258cc9ed567e097fbd13bafdc8428336cb6a4f4",
+    "source": "perspective-fms 6c092b598bf362d91b39a357e3a04d006f7de149@6c092b598bf362d91b39a357e3a04d006f7de149",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -69,7 +69,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -302,7 +302,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -643,7 +643,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -654,7 +654,7 @@
           "per_shift": [
             [
               "SAP",
-              12191.4
+              14591.9
             ]
           ]
         }
@@ -668,16 +668,16 @@
       },
       "out": {
         "DTS 481": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 482": {
           "status": "operating",
           "reason_code": null
         },
         "DTS 483": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 496": {
           "status": "standby",
@@ -688,8 +688,8 @@
           "reason_code": "S06"
         },
         "DTS 499": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 500": {
           "status": "standby",
@@ -700,8 +700,8 @@
           "reason_code": "S06"
         },
         "DTS 502": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 503": {
           "status": "operating",
@@ -720,16 +720,16 @@
           "reason_code": "S06"
         },
         "DTS 516": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 517": {
           "status": "standby",
           "reason_code": "S06"
         },
         "DTS 518": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 519": {
           "status": "standby",
@@ -744,12 +744,12 @@
           "reason_code": null
         },
         "DTS 523": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 525": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 526": {
           "status": "standby",
@@ -760,8 +760,8 @@
           "reason_code": "S06"
         },
         "DTS 529": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 530": {
           "status": "standby",
@@ -776,8 +776,8 @@
           "reason_code": "S06"
         },
         "DTS 535": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 536": {
           "status": "operating",
@@ -800,8 +800,8 @@
           "reason_code": "S06"
         },
         "DTS 543": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 546": {
           "status": "operating",
@@ -816,8 +816,8 @@
           "reason_code": "S06"
         },
         "DTS 549": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 550": {
           "status": "standby",
@@ -840,8 +840,8 @@
           "reason_code": "S06"
         },
         "DTS 556": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 558": {
           "status": "standby",
@@ -856,20 +856,20 @@
           "reason_code": "S06"
         },
         "DTS 561": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 562": {
           "status": "operating",
           "reason_code": null
         },
         "DTS 563": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 566": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 569": {
           "status": "standby",
@@ -888,8 +888,8 @@
           "reason_code": "S06"
         },
         "DTS 577": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 578": {
           "status": "standby",
@@ -904,12 +904,12 @@
           "reason_code": "S06"
         },
         "DTS 581": {
-          "status": "standby",
-          "reason_code": "S06"
-        },
-        "DTS 582": {
           "status": "operating",
           "reason_code": null
+        },
+        "DTS 582": {
+          "status": "standby",
+          "reason_code": "S06"
         },
         "DTS 583": {
           "status": "standby",
@@ -976,16 +976,20 @@
           "reason_code": null
         },
         "DTS 605": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 606": {
           "status": "standby",
           "reason_code": "S06"
         },
-        "DTS 608": {
+        "DTS 607": {
           "status": "standby",
           "reason_code": "S06"
+        },
+        "DTS 608": {
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 609": {
           "status": "operating",
@@ -1007,9 +1011,13 @@
           "status": "operating",
           "reason_code": null
         },
-        "DTS 616": {
+        "DTS 615": {
           "status": "standby",
           "reason_code": "S06"
+        },
+        "DTS 616": {
+          "status": "operating",
+          "reason_code": null
         },
         "DTS 617": {
           "status": "operating",
@@ -1020,8 +1028,8 @@
           "reason_code": null
         },
         "DTS 619": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 645": {
           "status": "operating",
@@ -1064,8 +1072,8 @@
           "reason_code": null
         },
         "DTSA 661": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 662": {
           "status": "operating",
@@ -1076,8 +1084,8 @@
           "reason_code": null
         },
         "DTSA 665": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 666": {
           "status": "operating",
@@ -1120,8 +1128,8 @@
           "reason_code": null
         },
         "DTSA 679": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 680": {
           "status": "operating",
@@ -1176,8 +1184,8 @@
           "reason_code": null
         },
         "DTSA 695": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 696": {
           "status": "operating",
@@ -1244,8 +1252,8 @@
           "reason_code": null
         },
         "DTSA 713": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 715": {
           "status": "operating",
@@ -1292,12 +1300,12 @@
           "reason_code": null
         },
         "DTSA 727": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 728": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 729": {
           "status": "operating",
@@ -1320,16 +1328,16 @@
           "reason_code": "S06"
         },
         "DTSA 736": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 737": {
           "status": "operating",
           "reason_code": null
         },
         "DTSA 738": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 739": {
           "status": "operating",
@@ -1372,8 +1380,8 @@
           "reason_code": null
         },
         "DTSA 752": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 753": {
           "status": "operating",
@@ -1392,28 +1400,28 @@
           "reason_code": null
         },
         "DTSA 758": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 759": {
           "status": "operating",
           "reason_code": null
         },
         "DTSA 760": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 761": {
           "status": "operating",
           "reason_code": null
         },
         "DTSA 762": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 763": {
-          "status": "standby",
-          "reason_code": "S06"
+          "status": "operating",
+          "reason_code": null
         },
         "DTSA 765": {
           "status": "standby",
@@ -1494,7 +1502,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -1568,7 +1576,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -1642,7 +1650,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -1716,7 +1724,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -1790,7 +1798,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -1875,7 +1883,7 @@
             "timeout_s": 120
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -1950,7 +1958,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2035,7 +2043,7 @@
             "timeout_s": 15
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2120,7 +2128,7 @@
             "timeout_s": 600
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2194,7 +2202,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2268,7 +2276,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2342,7 +2350,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2416,7 +2424,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2490,7 +2498,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2564,7 +2572,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2638,7 +2646,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2712,7 +2720,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2786,7 +2794,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2860,7 +2868,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -2934,7 +2942,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3008,7 +3016,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3082,7 +3090,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3156,7 +3164,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3233,7 +3241,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3307,7 +3315,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3381,7 +3389,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3455,7 +3463,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3527,7 +3535,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3597,7 +3605,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3667,7 +3675,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3737,7 +3745,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3807,7 +3815,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3879,7 +3887,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -3951,7 +3959,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4026,7 +4034,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4103,7 +4111,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4180,7 +4188,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4255,7 +4263,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4325,7 +4333,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4399,7 +4407,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4473,7 +4481,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4547,7 +4555,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4621,7 +4629,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4706,7 +4714,7 @@
             "timeout_s": 120
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4781,7 +4789,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4866,7 +4874,7 @@
             "timeout_s": 15
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -4951,7 +4959,7 @@
             "timeout_s": 600
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5025,7 +5033,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5099,7 +5107,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5173,7 +5181,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5247,7 +5255,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5321,7 +5329,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5395,7 +5403,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5469,7 +5477,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5543,7 +5551,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5617,7 +5625,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5691,7 +5699,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5765,7 +5773,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5839,7 +5847,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5913,7 +5921,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -5987,7 +5995,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6064,7 +6072,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6138,7 +6146,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6212,7 +6220,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6286,7 +6294,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6358,7 +6366,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6428,7 +6436,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6498,7 +6506,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6568,7 +6576,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6638,7 +6646,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6710,7 +6718,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6782,7 +6790,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6857,7 +6865,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -6934,7 +6942,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7011,7 +7019,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7086,7 +7094,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7156,7 +7164,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7230,7 +7238,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7304,7 +7312,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7378,7 +7386,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7452,7 +7460,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7537,7 +7545,7 @@
             "timeout_s": 120
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7612,7 +7620,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7697,7 +7705,7 @@
             "timeout_s": 15
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7782,7 +7790,7 @@
             "timeout_s": 600
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7856,7 +7864,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -7930,7 +7938,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8004,7 +8012,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8078,7 +8086,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8152,7 +8160,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8226,7 +8234,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8300,7 +8308,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8374,7 +8382,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8448,7 +8456,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8522,7 +8530,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8596,7 +8604,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8670,7 +8678,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8744,7 +8752,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8818,7 +8826,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8895,7 +8903,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -8969,7 +8977,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9043,7 +9051,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9117,7 +9125,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9189,7 +9197,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9259,7 +9267,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9329,7 +9337,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9399,7 +9407,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9469,7 +9477,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9541,7 +9549,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9613,7 +9621,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9688,7 +9696,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9765,7 +9773,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9842,7 +9850,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9917,7 +9925,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -9992,7 +10000,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10069,7 +10077,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10146,7 +10154,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10221,7 +10229,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10304,7 +10312,7 @@
             "timeout_s": 200
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10382,7 +10390,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10452,7 +10460,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10524,7 +10532,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10598,7 +10606,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10676,7 +10684,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10753,7 +10761,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10835,7 +10843,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10914,7 +10922,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -10994,7 +11002,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -11077,7 +11085,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -11157,7 +11165,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -11237,7 +11245,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -11312,7 +11320,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -11388,7 +11396,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -11466,7 +11474,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -11547,7 +11555,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -11635,7 +11643,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -11705,7 +11713,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -11779,7 +11787,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -11862,7 +11870,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -11941,7 +11949,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12017,7 +12025,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12102,7 +12110,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12186,7 +12194,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12262,7 +12270,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12337,7 +12345,7 @@
             "timeout_s": 154
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12418,7 +12426,7 @@
             "timeout_s": 253
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12493,7 +12501,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12570,7 +12578,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12651,7 +12659,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12726,7 +12734,7 @@
             "timeout_s": 55
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12808,7 +12816,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12882,7 +12890,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -12956,7 +12964,7 @@
             "timeout_s": 547
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13037,7 +13045,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13114,7 +13122,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13192,7 +13200,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13272,7 +13280,7 @@
             "timeout_s": 471
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13352,7 +13360,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13433,7 +13441,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13508,7 +13516,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13592,7 +13600,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13673,7 +13681,7 @@
             "timeout_s": 562
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13751,7 +13759,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13830,7 +13838,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13914,7 +13922,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -13989,7 +13997,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14061,7 +14069,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14141,7 +14149,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14221,7 +14229,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14303,7 +14311,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14378,7 +14386,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14454,7 +14462,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14532,7 +14540,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14606,7 +14614,7 @@
             "timeout_s": 144
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14683,7 +14691,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14761,7 +14769,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14835,7 +14843,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14916,7 +14924,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -14994,7 +15002,7 @@
             "timeout_s": 592
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15069,7 +15077,7 @@
             "timeout_s": 280
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15147,7 +15155,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15219,7 +15227,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15289,7 +15297,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15361,7 +15369,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15441,7 +15449,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15519,7 +15527,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15594,7 +15602,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15670,7 +15678,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15751,7 +15759,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15826,7 +15834,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15896,7 +15904,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -15974,7 +15982,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16047,7 +16055,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16124,7 +16132,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16202,7 +16210,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16280,7 +16288,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16356,7 +16364,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16429,7 +16437,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16506,7 +16514,7 @@
             "timeout_s": 153
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16588,7 +16596,7 @@
             "timeout_s": 50
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16663,7 +16671,7 @@
             "timeout_s": 270
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16740,7 +16748,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16819,7 +16827,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16893,7 +16901,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -16974,7 +16982,7 @@
             "timeout_s": 241
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -17048,7 +17056,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -17122,7 +17130,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -17198,7 +17206,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -17278,7 +17286,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -17350,7 +17358,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -17434,7 +17442,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -17513,7 +17521,7 @@
             "timeout_s": 365
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -17592,7 +17600,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -17667,7 +17675,7 @@
             "timeout_s": 60
           },
           "chat": {
-            "block_free_text_over_kmh": 5
+            "block_free_text_over_kmh": 999
           },
           "geofence_restricted_alert_roles": [
             "safety",
@@ -18968,7 +18976,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -18987,7 +18995,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ],
           [
             "OB",
@@ -19010,7 +19018,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ],
           [
             "LIM_2",
@@ -19033,7 +19041,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19052,7 +19060,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19072,7 +19080,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ],
           [
             "COAL",
@@ -19101,7 +19109,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ],
           [
             "ZZ",
@@ -19167,7 +19175,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ],
           [
             "OB",
@@ -19194,7 +19202,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19213,7 +19221,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19232,7 +19240,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ],
           [
             "OB",
@@ -19255,7 +19263,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19274,7 +19282,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ],
           [
             "ABCDEFGHIJ",
@@ -19297,7 +19305,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19316,7 +19324,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19335,7 +19343,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19354,7 +19362,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19373,7 +19381,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19392,7 +19400,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19412,7 +19420,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19429,7 +19437,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19446,7 +19454,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19463,7 +19471,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19544,7 +19552,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19561,7 +19569,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19606,7 +19614,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19644,7 +19652,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19755,7 +19763,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19885,7 +19893,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19902,7 +19910,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -19948,7 +19956,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -20022,7 +20030,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -20043,7 +20051,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }
@@ -20174,7 +20182,7 @@
         "per_shift": [
           [
             "SAP",
-            12191.4
+            14591.9
           ]
         ]
       }

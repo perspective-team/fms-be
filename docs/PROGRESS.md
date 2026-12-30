@@ -104,6 +104,12 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 Catatan sesi baru ditulis di sini, yang terbaru di atas. Catatan lama (2 sampai 11 Des 2026) ada di git history.
 
+- 30 Des 2026: **Kejar-ketinggalan ke lama `6c092b5` (multi-site, CCR, performance, haul plan, tablet sync): baru task 1 dari 7, `feat/catchup-6c092b5`, lokal, belum di-push.** Rencana dan celahnya di `docs/superpowers/plans/2026-12-30-catchup-6c092b5.md`.
+  - Jadi: kontrak `docs/api/openapi.json` 202 operasi (`bb29fc3`), fms-fe sudah membuat tipe dari situ. 31 route baru masih pengganti sementara yang menjawab 500 (`internal/contract`); field baru di route lama masih kosong atau null. Belum ada multi-site, cek izin per site, atau kode CCR: **branch ini jangan dipakai menjalankan app.**
+  - 25 dari 29 vector dibuat ulang dari `6c092b5`, jadi tes vector ini **sengaja merah** sampai portnya ditulis: `access`, `mining`, `siteconfig`, `realtime`, `fleet` (`TestFleetTextVectors`), `report` (`TestPeriodVectors`), `unit` (`TestUnitPeriodVectors`). 4 vector gagal diekspor karena file case-nya perlu disesuaikan: `tools/vectors/cases/{access,channels,i18n-data,live-filter}.ts`.
+  - Belum dijalankan: `make check`, parity, replay, `-race`.
+  - Salinan app lama untuk vector, i18n dan parity: clone sendiri dari `perspective-fms`, checkout `6c092b598bf362d91b39a357e3a04d006f7de149` sebagai branch lokal `dev` (`build-old.sh` memakai `git archive dev`), `pnpm install --offline`, lalu `tools/vectors/run.sh <salinan> <modul> <commit>`. Jangan memakai checkout aslinya, sesi lain bekerja di situ.
+
 - 27 Des 2026: **Dua bug kecil diperbaiki di `fix/i18n-fleet-spaces-canceled-log`.** Saran pindah truk sekarang diterjemahkan juga kalau nama fleet memuat spasi (`patternFixes`, sengaja beda dari app lama), dan `GET` yang dibatalkan browser dicatat satu baris INFO status 499, bukan ERROR 500. Rinciannya di `docs/QUESTIONS.md`.
   - Hasil: `go test -race -p 1` 76 paket ok, dijalankan bertahap: 8 paket (`replacement`, `replay`, `report`, `road`, `route`, `seed`, `settings`, `shiftplan`) gagal di run pertama saat Postgres Docker restart karena beban laptop, lalu lulus semua waktu diulang. gen-check, openapi-check, fmt-check, lint (0 issues), fma-check, vuln lulus. Parity penuh tidak diulang.
 
