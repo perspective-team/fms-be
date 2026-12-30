@@ -27,12 +27,15 @@ const reportBreakdownCategoryStats = `-- name: ReportBreakdownCategoryStats :man
 SELECT c.code, c.name, count(*)::int AS count,
        (sum(EXTRACT(EPOCH FROM (coalesce(b.resolved_at, $1::timestamptz) - b.reported_at))) / 3600)::float8 AS hours
 FROM breakdown b JOIN breakdown_category c ON c.code = b.category_code
-WHERE b.reported_at >= $2::timestamptz AND b.reported_at < $1::timestamptz GROUP BY 1, 2 ORDER BY count DESC
+WHERE b.reported_at >= $2::timestamptz AND b.reported_at < $1::timestamptz
+  AND ($3::text[] IS NULL OR b.unit_id = ANY($3::text[]))
+GROUP BY 1, 2 ORDER BY count DESC
 `
 
 type ReportBreakdownCategoryStatsParams struct {
-	ToTs   time.Time
-	FromTs time.Time
+	ToTs    time.Time
+	FromTs  time.Time
+	UnitIds []string
 }
 
 type ReportBreakdownCategoryStatsRow struct {
@@ -43,7 +46,7 @@ type ReportBreakdownCategoryStatsRow struct {
 }
 
 func (q *Queries) ReportBreakdownCategoryStats(ctx context.Context, arg ReportBreakdownCategoryStatsParams) ([]ReportBreakdownCategoryStatsRow, error) {
-	rows, err := q.db.Query(ctx, reportBreakdownCategoryStats, arg.ToTs, arg.FromTs)
+	rows, err := q.db.Query(ctx, reportBreakdownCategoryStats, arg.ToTs, arg.FromTs, arg.UnitIds)
 	if err != nil {
 		return nil, err
 	}
@@ -57,45 +60,6 @@ func (q *Queries) ReportBreakdownCategoryStats(ctx context.Context, arg ReportBr
 			&i.Count,
 			&i.Hours,
 		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const reportBreakdownHoursByCategory = `-- name: ReportBreakdownHoursByCategory :many
-SELECT c.code, c.name AS category,
-       (sum(EXTRACT(EPOCH FROM (LEAST(coalesce(b.resolved_at, $1::timestamptz), $1::timestamptz) - GREATEST(b.reported_at, $2::timestamptz)))) / 3600)::float8 AS hours
-FROM breakdown b JOIN breakdown_category c ON c.code = b.category_code
-WHERE b.reported_at < $1::timestamptz AND coalesce(b.resolved_at, $1::timestamptz) > $2::timestamptz
-GROUP BY 1, 2 ORDER BY hours DESC
-`
-
-type ReportBreakdownHoursByCategoryParams struct {
-	ToTs   time.Time
-	FromTs time.Time
-}
-
-type ReportBreakdownHoursByCategoryRow struct {
-	Code     string
-	Category string
-	Hours    float64
-}
-
-func (q *Queries) ReportBreakdownHoursByCategory(ctx context.Context, arg ReportBreakdownHoursByCategoryParams) ([]ReportBreakdownHoursByCategoryRow, error) {
-	rows, err := q.db.Query(ctx, reportBreakdownHoursByCategory, arg.ToTs, arg.FromTs)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []ReportBreakdownHoursByCategoryRow
-	for rows.Next() {
-		var i ReportBreakdownHoursByCategoryRow
-		if err := rows.Scan(&i.Code, &i.Category, &i.Hours); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -129,13 +93,16 @@ SELECT c.id, c.dump_end_at, c.fleet_id, g.name AS front_name, c.payload, c.paylo
        c.haul_s, c.dump_s, c.return_s, c.total_s, c.status, c.suspect_reason, c.source
 FROM cycle c LEFT JOIN geofence g ON g.id = c.load_geofence_id
 WHERE c.unit_id = $1::text AND c.dump_end_at >= $2::timestamptz AND c.dump_end_at < $3::timestamptz
+  AND ($4::text IS NULL OR coalesce((SELECT haul_group FROM fleet WHERE id = c.fleet_id),
+       (SELECT haul_group FROM unit WHERE id = c.unit_id)) = $4::text)
 ORDER BY c.dump_end_at DESC LIMIT 500
 `
 
 type ReportCyclesForUnitParams struct {
-	UnitID string
-	FromTs time.Time
-	ToTs   time.Time
+	UnitID    string
+	FromTs    time.Time
+	ToTs      time.Time
+	HaulGroup *string
 }
 
 type ReportCyclesForUnitRow struct {
@@ -157,7 +124,12 @@ type ReportCyclesForUnitRow struct {
 }
 
 func (q *Queries) ReportCyclesForUnit(ctx context.Context, arg ReportCyclesForUnitParams) ([]ReportCyclesForUnitRow, error) {
-	rows, err := q.db.Query(ctx, reportCyclesForUnit, arg.UnitID, arg.FromTs, arg.ToTs)
+	rows, err := q.db.Query(ctx, reportCyclesForUnit,
+		arg.UnitID,
+		arg.FromTs,
+		arg.ToTs,
+		arg.HaulGroup,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -260,6 +232,79 @@ func (q *Queries) ReportFatigueEvents(ctx context.Context, arg ReportFatigueEven
 	return items, nil
 }
 
+const reportFleetGroups = `-- name: ReportFleetGroups :many
+SELECT id AS fleet_id, coalesce(haul_group, '')::text AS haul_group FROM fleet
+`
+
+type ReportFleetGroupsRow struct {
+	FleetID   string
+	HaulGroup string
+}
+
+func (q *Queries) ReportFleetGroups(ctx context.Context) ([]ReportFleetGroupsRow, error) {
+	rows, err := q.db.Query(ctx, reportFleetGroups)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ReportFleetGroupsRow
+	for rows.Next() {
+		var i ReportFleetGroupsRow
+		if err := rows.Scan(&i.FleetID, &i.HaulGroup); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const reportFleetTrips = `-- name: ReportFleetTrips :many
+SELECT unit_id, coalesce(fleet_id, '')::text AS fleet_id, coalesce(sum(distance_loaded_m), 0)::float8 AS distance_m,
+       coalesce(sum(payload * distance_loaded_m) / 1000, 0)::float8 AS ton_km
+FROM cycle WHERE dump_end_at >= $1::timestamptz AND dump_end_at < $2::timestamptz AND status <> 'suspect'
+GROUP BY 1, 2
+`
+
+type ReportFleetTripsParams struct {
+	FromTs time.Time
+	ToTs   time.Time
+}
+
+type ReportFleetTripsRow struct {
+	UnitID    string
+	FleetID   string
+	DistanceM float64
+	TonKm     float64
+}
+
+func (q *Queries) ReportFleetTrips(ctx context.Context, arg ReportFleetTripsParams) ([]ReportFleetTripsRow, error) {
+	rows, err := q.db.Query(ctx, reportFleetTrips, arg.FromTs, arg.ToTs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ReportFleetTripsRow
+	for rows.Next() {
+		var i ReportFleetTripsRow
+		if err := rows.Scan(
+			&i.UnitID,
+			&i.FleetID,
+			&i.DistanceM,
+			&i.TonKm,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const reportFuelHourlyUnit = `-- name: ReportFuelHourlyUnit :many
 SELECT hour_start AS hour, fuel_used_l AS used_l, engine_s, idle_fuel_l FROM fuel_hourly
 WHERE unit_id = $1::text AND hour_start >= $2::timestamptz AND hour_start < $3::timestamptz ORDER BY hour_start
@@ -293,6 +338,90 @@ func (q *Queries) ReportFuelHourlyUnit(ctx context.Context, arg ReportFuelHourly
 			&i.EngineS,
 			&i.IdleFuelL,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const reportHaulTrips = `-- name: ReportHaulTrips :many
+SELECT c.unit_id, coalesce(f.haul_group, u.haul_group, '')::text AS haul_group, count(*)::int AS ritase,
+       sum(c.payload)::float8 AS ton, coalesce(sum(c.distance_loaded_m), 0)::float8 AS distance_m,
+       coalesce(sum(c.payload * c.distance_loaded_m) / 1000, 0)::float8 AS ton_km
+FROM cycle c JOIN unit u ON u.id = c.unit_id LEFT JOIN fleet f ON f.id = c.fleet_id
+WHERE c.dump_end_at >= $1::timestamptz AND c.dump_end_at < $2::timestamptz AND c.status <> 'suspect'
+GROUP BY 1, 2
+`
+
+type ReportHaulTripsParams struct {
+	FromTs time.Time
+	ToTs   time.Time
+}
+
+type ReportHaulTripsRow struct {
+	UnitID    string
+	HaulGroup string
+	Ritase    int32
+	Ton       float64
+	DistanceM float64
+	TonKm     float64
+}
+
+func (q *Queries) ReportHaulTrips(ctx context.Context, arg ReportHaulTripsParams) ([]ReportHaulTripsRow, error) {
+	rows, err := q.db.Query(ctx, reportHaulTrips, arg.FromTs, arg.ToTs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ReportHaulTripsRow
+	for rows.Next() {
+		var i ReportHaulTripsRow
+		if err := rows.Scan(
+			&i.UnitID,
+			&i.HaulGroup,
+			&i.Ritase,
+			&i.Ton,
+			&i.DistanceM,
+			&i.TonKm,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const reportHaulUnits = `-- name: ReportHaulUnits :many
+SELECT u.id AS unit_id, u.class AS cls, coalesce(f.haul_group, u.haul_group, '')::text AS haul_group
+FROM unit u
+LEFT JOIN fleet_assignment fa ON fa.unit_id = u.id AND fa.ended_at IS NULL
+LEFT JOIN fleet f ON f.id = fa.fleet_id
+`
+
+type ReportHaulUnitsRow struct {
+	UnitID    string
+	Cls       string
+	HaulGroup string
+}
+
+// The haul group now: the open fleet assignment, else the unit's own; ” is no group.
+func (q *Queries) ReportHaulUnits(ctx context.Context) ([]ReportHaulUnitsRow, error) {
+	rows, err := q.db.Query(ctx, reportHaulUnits)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ReportHaulUnitsRow
+	for rows.Next() {
+		var i ReportHaulUnitsRow
+		if err := rows.Scan(&i.UnitID, &i.Cls, &i.HaulGroup); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -397,12 +526,15 @@ const reportProductionByMaterial = `-- name: ReportProductionByMaterial :many
 
 SELECT material_code, count(*)::int AS ritase, coalesce(sum(payload), 0)::numeric AS volume
 FROM cycle WHERE dump_end_at >= $1::timestamptz AND dump_end_at < $2::timestamptz AND status <> 'suspect'
+  AND ($3::text IS NULL OR coalesce((SELECT haul_group FROM fleet WHERE id = cycle.fleet_id),
+       (SELECT haul_group FROM unit WHERE id = cycle.unit_id)) = $3::text)
 GROUP BY material_code ORDER BY material_code
 `
 
 type ReportProductionByMaterialParams struct {
-	FromTs time.Time
-	ToTs   time.Time
+	FromTs    time.Time
+	ToTs      time.Time
+	HaulGroup *string
 }
 
 type ReportProductionByMaterialRow struct {
@@ -417,7 +549,7 @@ type ReportProductionByMaterialRow struct {
 // internal/report/repository.go. `ST_X(geom)` and a count are cast because sqlc cannot type the function result.
 // (File note at the end: sqlc would turn a header comment into the doc of the first query.)
 func (q *Queries) ReportProductionByMaterial(ctx context.Context, arg ReportProductionByMaterialParams) ([]ReportProductionByMaterialRow, error) {
-	rows, err := q.db.Query(ctx, reportProductionByMaterial, arg.FromTs, arg.ToTs)
+	rows, err := q.db.Query(ctx, reportProductionByMaterial, arg.FromTs, arg.ToTs, arg.HaulGroup)
 	if err != nil {
 		return nil, err
 	}
@@ -439,12 +571,15 @@ func (q *Queries) ReportProductionByMaterial(ctx context.Context, arg ReportProd
 const reportProductionHourly = `-- name: ReportProductionHourly :many
 SELECT date_trunc('hour', dump_end_at)::timestamptz AS hour, material_code, sum(payload)::numeric AS volume, count(*)::int AS ritase
 FROM cycle WHERE dump_end_at >= $1::timestamptz AND dump_end_at < $2::timestamptz AND status <> 'suspect'
+  AND ($3::text IS NULL OR coalesce((SELECT haul_group FROM fleet WHERE id = cycle.fleet_id),
+       (SELECT haul_group FROM unit WHERE id = cycle.unit_id)) = $3::text)
 GROUP BY 1, 2 ORDER BY 1
 `
 
 type ReportProductionHourlyParams struct {
-	FromTs time.Time
-	ToTs   time.Time
+	FromTs    time.Time
+	ToTs      time.Time
+	HaulGroup *string
 }
 
 type ReportProductionHourlyRow struct {
@@ -455,7 +590,7 @@ type ReportProductionHourlyRow struct {
 }
 
 func (q *Queries) ReportProductionHourly(ctx context.Context, arg ReportProductionHourlyParams) ([]ReportProductionHourlyRow, error) {
-	rows, err := q.db.Query(ctx, reportProductionHourly, arg.FromTs, arg.ToTs)
+	rows, err := q.db.Query(ctx, reportProductionHourly, arg.FromTs, arg.ToTs, arg.HaulGroup)
 	if err != nil {
 		return nil, err
 	}
@@ -590,12 +725,16 @@ func (q *Queries) ReportRitaseHourlyByFleet(ctx context.Context, arg ReportRitas
 
 const reportSuspects = `-- name: ReportSuspects :many
 SELECT id, unit_id, dump_end_at, suspect_reason, fleet_id, payload FROM cycle
-WHERE dump_end_at >= $1::timestamptz AND dump_end_at < $2::timestamptz AND status = 'suspect' ORDER BY dump_end_at DESC LIMIT 200
+WHERE dump_end_at >= $1::timestamptz AND dump_end_at < $2::timestamptz AND status = 'suspect'
+  AND ($3::text IS NULL OR coalesce((SELECT haul_group FROM fleet WHERE id = cycle.fleet_id),
+       (SELECT haul_group FROM unit WHERE id = cycle.unit_id)) = $3::text)
+ORDER BY dump_end_at DESC LIMIT 200
 `
 
 type ReportSuspectsParams struct {
-	FromTs time.Time
-	ToTs   time.Time
+	FromTs    time.Time
+	ToTs      time.Time
+	HaulGroup *string
 }
 
 type ReportSuspectsRow struct {
@@ -608,7 +747,7 @@ type ReportSuspectsRow struct {
 }
 
 func (q *Queries) ReportSuspects(ctx context.Context, arg ReportSuspectsParams) ([]ReportSuspectsRow, error) {
-	rows, err := q.db.Query(ctx, reportSuspects, arg.FromTs, arg.ToTs)
+	rows, err := q.db.Query(ctx, reportSuspects, arg.FromTs, arg.ToTs, arg.HaulGroup)
 	if err != nil {
 		return nil, err
 	}

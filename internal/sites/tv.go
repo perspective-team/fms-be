@@ -61,7 +61,7 @@ func (s *Service) hourlyChart(ctx context.Context, row site.Row, loc *time.Locat
 		if err != nil {
 			return nil, err
 		}
-		rows, err := report.NewRepository(pool).ProductionHourly(ctx, k.Start, k.End)
+		rows, err := report.NewRepository(pool).ProductionHourly(ctx, k.Start, k.End, "")
 		if err != nil {
 			return nil, err
 		}

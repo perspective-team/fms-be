@@ -17,7 +17,7 @@ type summarySource struct {
 // loadSummary reads the production (trucks, materials) with the production key and the fuel with the fuel key.
 func (s *Service) loadSummary(ctx context.Context, from, to time.Time, can Access) (src summarySource, err error) {
 	if can.Production {
-		if src.trucks, err = s.reports.CyclesByUnit(ctx, from, to); err != nil {
+		if src.trucks, err = s.reports.CyclesByUnit(ctx, from, to, ""); err != nil {
 			return src, err
 		}
 		if src.mats, err = s.reports.Materials(ctx); err != nil {

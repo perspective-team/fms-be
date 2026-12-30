@@ -24246,6 +24246,16 @@
             }
           },
           {
+            "description": "internal, external or all (default; also for an unknown value). Ignored on a site without haul groups.",
+            "explode": false,
+            "in": "query",
+            "name": "haul",
+            "schema": {
+              "description": "internal, external or all (default; also for an unknown value). Ignored on a site without haul groups.",
+              "type": "string"
+            }
+          },
+          {
             "description": "Report type: production, ritase, fuel, overspeed, availability, timemodel or p2h.",
             "in": "path",
             "name": "type",
