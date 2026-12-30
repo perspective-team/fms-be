@@ -11,6 +11,12 @@ FROM (SELECT max(day_start) AS last FROM unit_state_daily) d;
 -- name: DeleteStateDaily :exec
 DELETE FROM unit_state_daily WHERE day_start >= @from_start::timestamptz AND day_start < @until::timestamptz;
 
+-- name: StateDailyHasDay :one
+SELECT EXISTS (SELECT 1 FROM unit_state_daily WHERE day_start = @day_start::timestamptz) AS has;
+
+-- name: DeleteStateDayOfUnit :exec
+DELETE FROM unit_state_daily WHERE day_start = @day_start::timestamptz AND unit_id = @unit_id;
+
 -- name: TrailHoursDone :many
 SELECT DISTINCT hour_start AS h FROM trail_hourly
 WHERE hour_start >= @first::timestamptz AND hour_start < @last::timestamptz;

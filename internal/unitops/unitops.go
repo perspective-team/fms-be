@@ -94,6 +94,11 @@ func PublishTabletStatus(ctx context.Context, rdb redis.Cmdable, p StatusChange)
 	})
 }
 
+// SendSimStatus asks the simulator to follow a status set outside the tablet (`{cmd:'set_status'}`).
+func SendSimStatus(ctx context.Context, rdb redis.Cmdable, unitID, status string, reasonCode *string) error {
+	return SendSim(ctx, rdb, simSetStatusCmd{Cmd: simSetStatus, UnitID: unitID, Status: status, ReasonCode: reasonCode})
+}
+
 func sendSim(ctx context.Context, rdb redis.Cmdable, cmd any) error {
 	if err := realtime.PublishSim(ctx, rdb, cmd); err != nil {
 		return fmt.Errorf("unitops: cmd:sim: %w", err)

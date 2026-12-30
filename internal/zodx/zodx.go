@@ -172,7 +172,10 @@ func Received(v any, present bool) string {
 // CoerceInt is`z.coerce.number().int().min(min).max(max)`: Number(raw), then the int check (safe integers) and the bounds,
 // the first issue wins. minExclusive makes min a `.positive()`-style bound (">" min); max is +Inf for none.
 func CoerceInt(raw string, minimum float64, minExclusive bool, maximum float64) (int64, *Issue) {
-	f := jsstr.ToNumber(raw)
+	return checkInt(jsstr.ToNumber(raw), minimum, minExclusive, maximum)
+}
+
+func checkInt(f, minimum float64, minExclusive bool, maximum float64) (int64, *Issue) {
 	var is Issue
 	switch {
 	case math.IsNaN(f):

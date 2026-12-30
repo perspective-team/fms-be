@@ -14,7 +14,7 @@ type UnitStatusSetBody struct {
 type UnitStatusInput struct {
 	ID      string `path:"id" doc:"Unit code."`
 	RawBody []byte
-	Body    UnitStatusSetBody
+	set     statusSet
 }
 
 // UnitStatusSetDTO is the status that applies now.
@@ -38,9 +38,10 @@ type UnitOperatorSetBody struct {
 
 // OperatorInput is POST /api/units/{id}/operator.
 type OperatorInput struct {
-	ID      string `path:"id" doc:"Unit code."`
-	RawBody []byte
-	Body    UnitOperatorSetBody
+	ID         string `path:"id" doc:"Unit code."`
+	RawBody    []byte
+	operatorID string
+	reason     *string
 }
 
 // UnitOperatorSetDTO says whether the chosen operator still has to log in on the tablet.
@@ -65,7 +66,8 @@ type UnitHMSetBody struct {
 type HMInput struct {
 	ID      string `path:"id" doc:"Unit code."`
 	RawBody []byte
-	Body    UnitHMSetBody
+	hm      float64
+	reason  *string
 }
 
 // UnitHMSetDTO is the HM that applies now.

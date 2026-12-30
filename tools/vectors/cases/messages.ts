@@ -247,6 +247,7 @@ export async function build(ctx: Ctx): Promise<void> {
   const b = { ts: '2026-11-07T10:00:00.250+08:00', actor: 'dispatcher' };
   const types: { e: Record<string, unknown>; defaults?: string[] }[] = [
     { e: { ...b, type: 'status_set', unitId: 'DT-101', status: 'delay', reasonCode: 'D01', source: 'tablet' } },
+    { e: { ...b, type: 'cycles_corrected' } },
     { e: { ...b, type: 'breakdown_reported', unitId: 'DT-101', breakdownId: 7, categoryCode: 'ENG', note: 'mesin', lon: 116.85, lat: -0.62 }, defaults: ['note', 'lon', 'lat'] },
     { e: { ...b, type: 'breakdown_updated', unitId: 'DT-101', breakdownId: null, status: 'in_repair' } },
     { e: { ...b, type: 'order_created', unitId: 'DT-101', orderId: 3 } },
@@ -284,6 +285,8 @@ export async function build(ctx: Ctx): Promise<void> {
   // ---- ops: enums, ranges and types per field
   const v = (type: string) => (types.find((x) => x.e.type === type) as { e: Record<string, unknown> }).e;
   const variants: [string, Record<string, unknown>][] = [];
+  for (const over of [{ eventId: 'e-1', queued: true }, { eventId: '' }, { eventId: null }, { eventId: 5 }, { queued: false }, { queued: null }, { queued: 'x' }])
+    variants.push([`status_set with ${JSON.stringify(over)}`, { ...v('status_set'), ...over }]);
   for (const s of ['operating', 'delay', 'standby', 'breakdown', 'maintenance', 'offline', 'idle', 'Operating'])
     variants.push([`status_set status ${s}`, { ...v('status_set'), status: s }]);
   for (const s of ['dispatcher', 'auto', 7]) variants.push([`status_set source ${s}`, { ...v('status_set'), source: s }]);
