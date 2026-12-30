@@ -67,6 +67,15 @@ func (s *siteSets) get(ctx context.Context, row site.Row) (*siteSet, error) {
 	return set, nil
 }
 
+// conns is sites.Open: what the site cards read of one site.
+func (s *siteSets) conns(ctx context.Context, row site.Row) (*pgxpool.Pool, *redis.Client, error) {
+	set, err := s.get(ctx, row)
+	if err != nil {
+		return nil, nil, err
+	}
+	return set.pool, set.rdb, nil
+}
+
 func (s *siteSets) build(ctx context.Context, row site.Row) (*siteSet, error) {
 	dbURL, err := s.siteDB(row.ID)
 	if err != nil {

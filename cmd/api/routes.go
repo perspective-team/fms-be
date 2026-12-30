@@ -56,6 +56,7 @@ type coreDeps struct {
 	cfg  config.Config
 	core *auth.Core
 	rdb  *redis.Client // Redis number 0
+	open sites.Open    // the database and Redis of one site, for the site cards
 }
 
 // registerCoreRoutes registers the routes without a site in the address, except GET /api/ui/context, which a site has too.
@@ -65,7 +66,7 @@ func registerCoreRoutes(api huma.API, d coreDeps) {
 	auth.RegisterRoutes(api, auth.NewHandler(auth.NewService(d.core, d.rdb), d.core, d.cfg.TrustProxy))
 	brand.RegisterRoutes(api) // logos of the active brand (open)
 	useradmin.RegisterRoutes(api, useradmin.NewHandler(useradmin.NewService(d.core)), auth.RequireSession(d.core))
-	sites.RegisterRoutes(api, auth.RequireSession(d.core))
+	sites.RegisterRoutes(api, sites.NewHandler(sites.NewService(d.core.Access(), d.open), d.core), auth.RequireSession(d.core))
 }
 
 // brandOnly gives the routes without a site the brand of the server; they have no site state.

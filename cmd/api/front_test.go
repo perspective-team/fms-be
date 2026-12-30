@@ -216,6 +216,50 @@ func TestOneSiteDown(t *testing.T) {
 	if code, body := w.call(t, "GET", "/bka"+operatorsAt, w.tokens["dev"], nil); code != 200 || !strings.Contains(body, "Operator bka") {
 		t.Errorf("other site = %d %s", code, body)
 	}
+	// the wall keeps both cards; only the alerts of the site without a database are missing
+	code, body := w.call(t, "GET", "/api/sites/tv", w.tokens["dev"], nil)
+	if code != 200 || !strings.Contains(body, `"id":"bka"`) || !strings.Contains(body, `"id":"wbn"`) || strings.Count(body, `"alerts":null`) != 1 {
+		t.Errorf("wall = %d %s", code, body)
+	}
+}
+
+// An account gets a card only for the sites it may open.
+func TestSiteCards(t *testing.T) {
+	w := newWorld(t, asSite, nil)
+	for who, want := range map[string]string{"disp": "bka", "both": "bka wbn", "dev": "bka wbn"} {
+		for _, path := range []string{"/api/sites", "/api/sites/tv"} {
+			code, body := w.call(t, "GET", path, w.tokens[who], nil)
+			got := []string{}
+			for _, id := range []string{siteA, siteB} {
+				if strings.Contains(body, `"id":"`+id+`"`) {
+					got = append(got, id)
+				}
+			}
+			if code != 200 || strings.Join(got, " ") != want {
+				t.Errorf("%s %s = %d %v, want %s", who, path, code, got, want)
+			}
+		}
+	}
+	if code, _ := w.call(t, "GET", "/api/sites", "", nil); code != 401 {
+		t.Errorf("no session = %d", code)
+	}
+}
+
+// A wall of an account that can only look stays logged in: its session is extended once an hour. Other accounts keep theirs.
+func TestWallStaysLoggedIn(t *testing.T) {
+	w := newWorld(t, asSite, nil)
+	execAll(t, w.core, `INSERT INTO account_site (account_id, site_id, role_id) VALUES ('disp', 'wbn', 'owner')`,
+		`UPDATE account_site SET role_id = 'owner' WHERE account_id = 'both'`,
+		`UPDATE auth_session SET renewed_at = now() - interval '2 hours'`)
+	for who, want := range map[string]bool{"both": true, "disp": false, "dev": false} {
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/sites/tv", nil)
+		req.Header.Set("Authorization", "Bearer "+w.tokens[who])
+		rec := httptest.NewRecorder()
+		w.h.ServeHTTP(rec, req)
+		if _, got := rec.Header()["Set-Cookie"]; rec.Code != 200 || got != want {
+			t.Errorf("%s = %d, cookie %v, want %v", who, rec.Code, got, want)
+		}
+	}
 }
 
 // Redis pub/sub ignores the database number, so only the channel prefix keeps the streams apart.

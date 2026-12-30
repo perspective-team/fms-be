@@ -134,14 +134,14 @@ func newHandler(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, siteDB
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(brandOnly(cfg.Brand))
-	registerCoreRoutes(api, coreDeps{cfg: cfg, core: core, rdb: rdb})
+	sets := &siteSets{cfg: cfg, core: core, list: list, ui: ui, siteDB: siteDB, open: map[string]*siteSet{}}
+	registerCoreRoutes(api, coreDeps{cfg: cfg, core: core, rdb: rdb, open: sets.conns})
 	shiftplan.RegisterGlobalUIContext(api, ui)
 
 	spec, _, err := specMux()
 	if err != nil {
 		return nil, nil, err
 	}
-	sets := &siteSets{cfg: cfg, core: core, list: list, ui: ui, siteDB: siteDB, open: map[string]*siteSet{}}
 	return httpx.Wrap(&front{
 		core: core, sites: sets, global: httpx.JSONFallback(mux), spec: httpx.JSONFallback(spec), legacySite: cfg.LegacyTabletSite,
 	}), sets, nil
