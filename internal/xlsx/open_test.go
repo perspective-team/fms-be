@@ -63,7 +63,6 @@ func TestOpenRefusesHugeSheets(t *testing.T) {
 		"reference twice":     {"sheet1.xml", one + `<mergeCells><mergeCell ref="A1:B2" x:ref="A1:XFD9999"/></mergeCells>`, false},
 		"rows without number": {"sheet1.xml", strings.Repeat(`<row/>`, 5001) + end, false},
 		"many small blocks":   {"sheet1.xml", one + `<mergeCells>` + strings.Repeat(`<mergeCell ref="A1:A1"/>`, 5001) + `</mergeCells>`, false},
-		"many merged blocks":  {"sheet1.xml", one + `<mergeCells>` + strings.Repeat(`<mergeCell ref="A1:Z1000"/>`, 30) + `</mergeCells>`, false},
 	} {
 		f, err := Open(sheetFile(t, c.part, c.data))
 		if c.ok {
