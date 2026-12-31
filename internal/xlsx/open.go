@@ -17,9 +17,12 @@ const (
 	// UnzipLimit caps the unzipped file: the 2 MiB upload check is on the zip, so a zip bomb could exhaust memory.
 	UnzipLimit = 64 << 20
 	// maxRowNumber and maxCells cap a sheet as excelize keeps it: it fills every row up to its last cell, so one cell in
-	// column XFD costs 16,384 cells. Far above any file a client sends.
+	// column XFD costs 16,384 cells. maxCells is also the limit of the merged area. Far above any
+	// client file.
 	maxRowNumber = 100_000
 	maxCells     = 500_000
+	// maxMerged: excelize compares every merged block with every other one.
+	maxMerged = 5_000
 )
 
 var errTooLarge = errors.New("xlsx: sheet too large")
@@ -37,15 +40,13 @@ func Open(file []byte) (*excelize.File, error) {
 	return f, nil
 }
 
+// checkSize looks at every part: the relations of the workbook, not the file name, say which one is a sheet.
 func checkSize(file []byte) error {
 	z, err := zip.NewReader(bytes.NewReader(file), int64(len(file)))
 	if err != nil {
 		return fmt.Errorf("open xlsx: %w", err)
 	}
 	for _, part := range z.File {
-		if !strings.HasSuffix(strings.ToLower(part.Name), ".xml") {
-			continue
-		}
 		r, err := part.Open()
 		if err != nil {
 			return fmt.Errorf("open %s: %w", part.Name, err)
@@ -59,18 +60,21 @@ func checkSize(file []byte) error {
 	return nil
 }
 
-// checkPart counts the cells of a sheet as excelize will hold them. Other parts have no `row` or `c` elements that matter.
+// sheetSize is what a sheet costs in memory: cells with the empty ones before them, and its merged blocks.
+type sheetSize struct {
+	row, col, last, cells int
+	merged, area          int
+}
+
+// checkPart reads one part to its end, or to the point where it is no XML any more (a picture): excelize stops there too.
 func checkPart(r io.Reader) error {
 	d := xml.NewDecoder(r)
 	d.CharsetReader = func(_ string, in io.Reader) (io.Reader, error) { return in, nil }
-	cells, col, last := 0, 0, 0
+	var s sheetSize
 	for {
 		t, err := d.RawToken()
-		if errors.Is(err, io.EOF) {
-			return nil
-		}
 		if err != nil {
-			return fmt.Errorf("read xml: %w", err)
+			return nil //nolint:nilerr // excelize gives the error of a broken sheet
 		}
 		e, ok := t.(xml.StartElement)
 		if !ok {
@@ -78,24 +82,49 @@ func checkPart(r io.Reader) error {
 		}
 		switch e.Name.Local {
 		case "row":
-			col, last = 0, 0
-			if n, err := strconv.Atoi(attr(e, "r")); err == nil && n > maxRowNumber {
-				return errTooLarge
-			}
+			s.row, _ = strconv.Atoi(attr(e, "r"))
+			s.col, s.last = 0, 0
+			ok = s.row <= maxRowNumber
 		case "c":
-			col++
-			if c, _, err := excelize.CellNameToCoordinates(attr(e, "r")); err == nil {
-				col = max(col, c)
-			}
-			if col > last {
-				cells += col - last
-				last = col
-			}
-			if cells > maxCells {
-				return errTooLarge
-			}
+			ok = s.cell(attr(e, "r"))
+		case "mergeCell":
+			ok = s.merge(attr(e, "ref"))
+		}
+		if !ok {
+			return errTooLarge
 		}
 	}
+}
+
+// cell adds a cell; false when the sheet is too large, or when the cell names another row than the one it is in.
+func (s *sheetSize) cell(ref string) bool {
+	s.col++
+	if col, row, err := excelize.CellNameToCoordinates(ref); err == nil {
+		if s.row == 0 {
+			s.row = row
+		}
+		if row != s.row || row > maxRowNumber {
+			return false
+		}
+		s.col = max(s.col, col)
+	}
+	if s.col > s.last {
+		s.cells += s.col - s.last
+		s.last = s.col
+	}
+	return s.cells <= maxCells
+}
+
+func (s *sheetSize) merge(ref string) bool {
+	s.merged++
+	from, to, _ := strings.Cut(ref, ":")
+	c1, r1, err1 := excelize.CellNameToCoordinates(from)
+	c2, r2, err2 := excelize.CellNameToCoordinates(to)
+	if err1 != nil || err2 != nil {
+		return to == "" && s.merged <= maxMerged // a block of one cell; other wrong references never come from Excel
+	}
+	s.area += (max(r1, r2) - min(r1, r2) + 1) * (max(c1, c2) - min(c1, c2) + 1)
+	return s.area <= maxCells && s.merged <= maxMerged
 }
 
 func attr(e xml.StartElement, name string) string {

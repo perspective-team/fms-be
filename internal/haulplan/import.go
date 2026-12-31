@@ -164,25 +164,30 @@ type sheetReader struct {
 	sheet    string
 	date1904 bool
 	isDate   map[int]bool // per style id
-	merged   []mergedRange
+	merged   map[point]point
 }
 
-// mergedRange is a merged block; every cell in it has the value of its first cell, as in ExcelJS.
-type mergedRange struct{ col, row, lastCol, lastRow int }
+// point is a cell, column and row from 1.
+type point struct{ col, row int }
 
-func mergedRanges(f *excelize.File, sheet string) []mergedRange {
-	cells, err := f.GetMergeCells(sheet, true)
+// mergedCells maps every cell of a merged block to the first cell of it, whose value it has in ExcelJS. xlsx.Open limits
+// the area.
+func mergedCells(f *excelize.File, sheet string) map[point]point {
+	blocks, err := f.GetMergeCells(sheet, true)
 	if err != nil {
 		return nil
 	}
-	out := make([]mergedRange, 0, len(cells))
-	for _, m := range cells {
-		var r mergedRange
-		var e1, e2 error
-		r.col, r.row, e1 = excelize.CellNameToCoordinates(m.GetStartAxis())
-		r.lastCol, r.lastRow, e2 = excelize.CellNameToCoordinates(m.GetEndAxis())
-		if e1 == nil && e2 == nil {
-			out = append(out, r)
+	out := map[point]point{}
+	for _, m := range blocks {
+		c1, r1, err1 := excelize.CellNameToCoordinates(m.GetStartAxis())
+		c2, r2, err2 := excelize.CellNameToCoordinates(m.GetEndAxis())
+		if err1 != nil || err2 != nil {
+			continue
+		}
+		for row := r1; row <= r2; row++ {
+			for col := c1; col <= c2; col++ {
+				out[point{col, row}] = point{c1, r1}
+			}
 		}
 	}
 	return out
@@ -261,11 +266,8 @@ func (r *sheetReader) cell(col, row int, v string) cell {
 
 // at reads a cell of the grid; a cell inside a merged block reads as the first cell of the block.
 func (r *sheetReader) at(grid [][]string, col, row int) cell {
-	for _, m := range r.merged {
-		if col >= m.col && col <= m.lastCol && row >= m.row && row <= m.lastRow {
-			col, row = m.col, m.row
-			break
-		}
+	if first, ok := r.merged[point{col, row}]; ok {
+		col, row = first.col, first.row
 	}
 	if col < 1 || row > len(grid) || col > len(grid[row-1]) {
 		return cell{}
@@ -273,20 +275,12 @@ func (r *sheetReader) at(grid [][]string, col, row int) cell {
 	return r.cell(col, row, grid[row-1][col-1])
 }
 
-// width is the last column of a row, merged blocks included.
-func (r *sheetReader) width(grid [][]string, row int) int {
-	w := len(grid[row-1])
-	for _, m := range r.merged {
-		if row >= m.row && row <= m.lastRow {
-			w = max(w, m.lastCol)
-		}
-	}
-	return w
-}
-
 // header finds the month column and the figure columns of a row. Columns seen in a row above the header row stay.
 func (r *sheetReader) header(grid [][]string, row int, cols *[numFigures]int) (monthCol int) {
-	for col := 1; col <= r.width(grid, row); col++ {
+	for col := 1; ; col++ {
+		if _, merged := r.merged[point{col, row}]; !merged && col > len(grid[row-1]) {
+			break
+		}
 		h := norm(r.at(grid, col, row).label)
 		if h == "" {
 			continue
@@ -313,7 +307,7 @@ func openSheet(ctx context.Context, f *excelize.File) (r sheetReader, grid [][]s
 	if err != nil {
 		return r, nil, i18n.Tr(ctx, msgNotExcel)
 	}
-	r = sheetReader{f: f, sheet: sheets[0], isDate: map[int]bool{}, merged: mergedRanges(f, sheets[0])}
+	r = sheetReader{f: f, sheet: sheets[0], isDate: map[int]bool{}, merged: mergedCells(f, sheets[0])}
 	if p, err := f.GetWorkbookProps(); err == nil && p.Date1904 != nil {
 		r.date1904 = *p.Date1904
 	}
