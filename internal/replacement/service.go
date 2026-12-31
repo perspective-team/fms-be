@@ -477,22 +477,30 @@ func (s *Service) Replace(ctx context.Context, in ReplaceInput, actor string) (R
 	if err != nil {
 		return ReplaceResultDTO{}, err
 	}
-	ins, err := s.detachAndOrder(ctx, in, v, p, actor)
+	ins, cancelled, err := s.detachAndOrder(ctx, in, v, p, actor)
 	if err != nil {
 		return ReplaceResultDTO{}, err
 	}
 	// committed: the announces must not be cut by a client that went away
-	if err := s.announce(context.WithoutCancel(ctx), in.BrokenUnitID, fleetID, actor, ins, p); err != nil {
+	ctx = context.WithoutCancel(ctx)
+	for _, id := range cancelled {
+		if err := dispatch.AnnounceCancelled(ctx, s.rdb, id, in.BrokenUnitID, actor, p.Row.At); err != nil {
+			return ReplaceResultDTO{}, err
+		}
+	}
+	if err := s.announce(ctx, in.BrokenUnitID, fleetID, actor, ins, p); err != nil {
 		return ReplaceResultDTO{}, err
 	}
 	return ReplaceResultDTO{Kind: KindTruck, Order: &ins.Order, BreakdownID: v.breakdownID}, nil
 }
 
 // detachAndOrder is the transaction of a truck replacement: the replacement is locked and must have no move order
-// pending, the broken truck leaves the fleet (409 when it already did), the order and the audit row are saved.
-func (s *Service) detachAndOrder(ctx context.Context, in ReplaceInput, v view, p dispatch.PreparedOrder, actor string) (dispatch.InsertedOrder, error) {
+// pending, the open fleet and dumping orders of the broken truck are closed (the cancelled ids are returned), it leaves the
+// fleet (409 when it already did), the order and the audit row are saved.
+func (s *Service) detachAndOrder(ctx context.Context, in ReplaceInput, v view, p dispatch.PreparedOrder, actor string) (dispatch.InsertedOrder, []int64, error) {
 	at, fleetID := p.Row.At, v.fleetID
 	var ins dispatch.InsertedOrder
+	var cancelled []int64
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		pending, err := lockPendingAssign(ctx, tx, in.ReplacementUnitID)
 		if err != nil {
@@ -501,6 +509,9 @@ func (s *Service) detachAndOrder(ctx context.Context, in ReplaceInput, v view, p
 		if pending {
 			return apperr.New(apperr.CodeReplaceNotEligible, i18n.Tr(ctx,
 				"{0} baru saja dapat perintah pindah fleet lain. Pilih kandidat lain.", in.ReplacementUnitID), nil)
+		}
+		if cancelled, err = closeOpenMoves(ctx, tx, in.BrokenUnitID, at); err != nil {
+			return err
 		}
 		closed, err := closeAssignment(ctx, tx, in.BrokenUnitID, fleetID, at)
 		if err != nil {
@@ -521,7 +532,7 @@ func (s *Service) detachAndOrder(ctx context.Context, in ReplaceInput, v view, p
 		}
 		return audit(ctx, tx, actor, v.breakdownID, replaceAudit{Broken: in.BrokenUnitID, Replacement: in.ReplacementUnitID, FleetID: fleetID})
 	})
-	return ins, err
+	return ins, cancelled, err
 }
 
 // simAssignCmd is `{cmd:'assign_fleet', unitId, fleetId}` of simCommandSchema.

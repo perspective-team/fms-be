@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"math"
 	"slices"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
@@ -22,9 +23,12 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/mining"
+	"github.com/perspective-team/fms-be/internal/platform/redisx"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/road"
+	"github.com/perspective-team/fms-be/internal/settings"
 	"github.com/perspective-team/fms-be/internal/sitestate"
+	"github.com/perspective-team/fms-be/internal/unitops"
 )
 
 // calibrationNote is the note of every calibration this module writes (the old CALIBRATION_NOTE, stored in Indonesian).
@@ -64,6 +68,8 @@ type editorData struct {
 	payloads  map[string]*jsjson.Object[float64] // by truck model, in the order of the material list
 	byModel   mining.ModelPayloads
 	status    map[string]string // live status by unit
+	maxTrucks int               // the fleet limit of the site
+	moves     []mining.FleetMove
 }
 
 // liveUnit is the part of a live unit this module reads.
@@ -115,6 +121,12 @@ func (s *Service) loadEditorData(ctx context.Context, db DBTX) (*editorData, err
 		return nil, err
 	}
 	if d.status, err = s.liveStatus(ctx); err != nil {
+		return nil, err
+	}
+	if d.maxTrucks, err = settings.FleetLimit(ctx, db); err != nil {
+		return nil, err
+	}
+	if d.moves, err = dispatch.OpenMoves(ctx, db); err != nil {
 		return nil, err
 	}
 	d.payloads, d.byModel = map[string]*jsjson.Object[float64]{}, mining.ModelPayloads{}
@@ -187,7 +199,7 @@ func (d *editorData) material(code string) *materialRow {
 
 // draftContext is draftContext of the old service: what ValidateFleetDraft checks a draft against.
 func (d *editorData) draftContext(editingID *string) mining.FleetDraftContext {
-	c := mining.FleetDraftContext{EditingID: editingID}
+	c := mining.FleetDraftContext{EditingID: editingID, MaxTrucks: d.maxTrucks, Moves: d.moves}
 	for _, f := range d.fleets {
 		c.Fleets = append(c.Fleets, mining.DraftFleet{
 			ID: f.ID, Name: f.Name, IsActive: f.IsActive, LoadGeofenceID: f.LoadGeofenceID,
@@ -572,7 +584,7 @@ func (s *Service) Setting(ctx context.Context) (FleetSettingDTO, error) {
 		fleetName[f.ID] = f.Name
 	}
 	out := FleetSettingDTO{
-		Moves:  []dispatch.MoveDTO{},
+		MaxTrucks: d.maxTrucks, Moves: dispatch.MoveDTOs(d.moves),
 		Fleets: make([]FleetCardDTO, len(d.fleets)), Fronts: make([]FleetFrontDTO, len(d.fronts)),
 		Dumps: make([]FleetDumpDTO, len(d.dumps)), Trucks: make([]FleetTruckDTO, len(d.trucks)),
 		Materials: make([]FleetMaterialDTO, len(d.materials)),
@@ -605,7 +617,7 @@ func (d *editorData) card(f *fleetRow, seed bool) FleetCardDTO {
 		})
 	}
 	c := FleetCardDTO{
-		ID: f.ID, Name: f.Name, IsActive: f.IsActive,
+		ID: f.ID, Name: f.Name, IsActive: f.IsActive, HaulGroup: f.HaulGroup,
 		MaterialCode: f.MaterialCode, MaterialName: f.MaterialName, MaterialUnit: f.MaterialUnit,
 		LoadGeofenceID: f.LoadGeofenceID, LoadName: f.LoadName, DumpGeofenceID: f.DumpGeofenceID, DumpName: f.DumpName,
 		TruckIDs:    f.TruckIDs,
@@ -732,12 +744,26 @@ type truckMove struct {
 // kindAssignFleet is the order kind of a fleet move.
 const kindAssignFleet = "assign_fleet"
 
-// moveTrucks gives each truck an ordinary assign_fleet order; a truck that is refused is skipped with its reason.
+// notifyWait is afterCommit's `ms`: how long a save waits for Redis when it tells a tablet about new routes.
+const notifyWait = time.Second
+
+// moveTrucks gives each truck an ordinary assign_fleet order; a truck that is refused is skipped with its reason. A
+// renewed order the truck does not need (dispatch.ErrOrderNotNeeded) is not reported: its tablet is only told to load
+// the route and the dumping point again, because the tablets do not get `site_changed fleets`.
 func (s *Service) moveTrucks(ctx context.Context, moves []truckMove, actor string) FleetSaveResultDTO {
 	out := FleetSaveResultDTO{Orders: []FleetOrderRefDTO{}, Skipped: []FleetSkippedDTO{}}
 	for _, m := range moves {
 		o, err := s.orders.CreateOrder(ctx, dispatch.CreateOrderInput{UnitID: m.unitID, Kind: kindAssignFleet, FleetID: m.fleetID}, actor,
-			dispatch.CreateOrderOpts{Refresh: m.refresh})
+			dispatch.CreateOrderOpts{Refresh: m.refresh, Limited: !m.refresh}) // a renewed order adds no truck
+		if errors.Is(err, dispatch.ErrOrderNotNeeded) {
+			_, err := redisx.Race(ctx, notifyWait, func(ctx context.Context) (struct{}, error) {
+				return struct{}{}, unitops.NotifyAssignmentChanged(ctx, s.rdb, m.unitID)
+			})
+			if err != nil {
+				slog.WarnContext(ctx, "kabar rute baru ke tablet gagal", "unit", m.unitID, "err", err)
+			}
+			continue
+		}
 		if err != nil {
 			// the fleet is saved: any error only skips this truck, it must not become a 500 with trucks half moved
 			out.Skipped = append(out.Skipped, FleetSkippedDTO{UnitID: m.unitID, Reason: skipReason(ctx, err, m.unitID)})

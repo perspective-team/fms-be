@@ -362,9 +362,14 @@ func (s *Service) Reset(ctx context.Context, actor string) (int, error) {
 		return 0, err
 	}
 	var reopened []string
+	var cancelled []openOrder
 	txCtx, cancel := context.WithTimeout(ctx, resetTxTimeout)
 	defer cancel()
 	err = pgx.BeginFunc(txCtx, s.pool, func(tx pgx.Tx) error {
+		// orders first, then assignments: the lock order of the worker and of Cari pengganti
+		if cancelled, err = cancelOpenOrders(txCtx, tx); err != nil {
+			return err
+		}
 		if err := resetAssignments(txCtx, tx, seed.initial, at, actor); err != nil {
 			return err
 		}
@@ -385,7 +390,43 @@ func (s *Service) Reset(ctx context.Context, actor string) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("demo: reset: %w", err)
 	}
-	return len(openBd), s.announceReset(context.WithoutCancel(ctx), openBd, reopened, at, actor)
+	ctx = context.WithoutCancel(ctx)
+	if err := s.announceCancelled(ctx, cancelled, at, actor); err != nil {
+		return 0, err
+	}
+	return len(openBd), s.announceReset(ctx, seed.units, openBd, reopened, at, actor)
+}
+
+func (s *Service) announceCancelled(ctx context.Context, orders []openOrder, at time.Time, actor string) error {
+	for _, o := range orders {
+		if err := dispatch.AnnounceCancelled(ctx, s.rdb, o.ID, o.UnitID, actor, at); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// resetSimulator starts the simulator again. The operators the control room picked but who did not log in yet are
+// forgotten first. The simulator throws away the orders made while the reset ran, so those are cancelled too: after
+// `reset` is sent, when everything it can have dropped is saved.
+func (s *Service) resetSimulator(ctx context.Context, units []string, at time.Time, actor string) error {
+	keys := make([]string, len(units))
+	for i, u := range units {
+		keys[i] = realtime.KeyTabletExpected(u)
+	}
+	if len(keys) > 0 {
+		if err := s.rdb.Del(ctx, keys...).Err(); err != nil {
+			slog.WarnContext(ctx, "demo: operator pilihan tidak terhapus", "err", err)
+		}
+	}
+	if err := unitops.SendSim(ctx, s.rdb, simCmd{Cmd: simReset}); err != nil {
+		return err
+	}
+	late, err := cancelOpenOrders(ctx, s.pool)
+	if err != nil {
+		return err
+	}
+	return s.announceCancelled(ctx, late, at, actor)
 }
 
 // repairRoutes reconnects the edges of each fleet route of the file on the current graph (a route that cannot be
@@ -405,7 +446,7 @@ func repairRoutes(g *geo.RoadGraph, routes []seedRoute) []seedRoute {
 }
 
 // announceReset are the publishes after the commit, in the old order.
-func (s *Service) announceReset(ctx context.Context, openBd []openBreakdown, reopened []string, at time.Time, actor string) error {
+func (s *Service) announceReset(ctx context.Context, units []string, openBd []openBreakdown, reopened []string, at time.Time, actor string) error {
 	base := func(typ string) realtime.OpsBase {
 		return realtime.OpsBase{TS: jsjson.ISO(at), Actor: actor, Type: typ}
 	}
@@ -430,7 +471,7 @@ func (s *Service) announceReset(ctx context.Context, openBd []openBreakdown, reo
 	if err := s.weather.SetWeather(ctx, condClear, actor); err != nil {
 		return err
 	}
-	if err := unitops.SendSim(ctx, s.rdb, simCmd{Cmd: simReset}); err != nil {
+	if err := s.resetSimulator(ctx, units, at, actor); err != nil {
 		return err
 	}
 	if err := unitops.PublishOps(ctx, s.rdb, realtime.OpsDemoReset{OpsBase: base(opsDemoReset)}); err != nil {

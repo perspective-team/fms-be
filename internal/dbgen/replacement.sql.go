@@ -69,6 +69,50 @@ func (q *Queries) ReplacementCloseAssignment(ctx context.Context, arg Replacemen
 	return items, nil
 }
 
+const replacementCloseOpenMoves = `-- name: ReplacementCloseOpenMoves :many
+WITH o AS (
+  SELECT x.id, (x.status = 'sent' OR x.kind NOT IN ('assign_fleet', 'load_now')) AS waiting FROM dispatch_order x
+  WHERE x.unit_id = $2 AND x.kind IN ('assign_fleet', 'load_now', 'next_load', 'dump_now', 'next_dump')
+    AND x.status IN ('sent', 'acknowledged', 'in_progress')
+  ORDER BY x.id DESC FOR UPDATE)
+UPDATE dispatch_order d
+SET status = CASE WHEN o.waiting THEN 'cancelled' ELSE 'completed' END,
+    completed_at = CASE WHEN o.waiting THEN d.completed_at ELSE $1::timestamptz END
+FROM o WHERE d.id = o.id RETURNING d.id, d.status
+`
+
+type ReplacementCloseOpenMovesParams struct {
+	At     time.Time
+	UnitID string
+}
+
+type ReplacementCloseOpenMovesRow struct {
+	ID     int64
+	Status string
+}
+
+// closeOpenMoves: the moves and dumping orders of the broken truck. A move that applied already is completed (the truck
+// moved when it was accepted), the others are cancelled. Locked from the newest, the order the worker uses.
+func (q *Queries) ReplacementCloseOpenMoves(ctx context.Context, arg ReplacementCloseOpenMovesParams) ([]ReplacementCloseOpenMovesRow, error) {
+	rows, err := q.db.Query(ctx, replacementCloseOpenMoves, arg.At, arg.UnitID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ReplacementCloseOpenMovesRow
+	for rows.Next() {
+		var i ReplacementCloseOpenMovesRow
+		if err := rows.Scan(&i.ID, &i.Status); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const replacementInsertDetached = `-- name: ReplacementInsertDetached :exec
 INSERT INTO fleet_assignment (unit_id, fleet_id, started_at, assigned_by, reason, breakdown_id)
 VALUES ($1, NULL, $2, $3::text, $4::text, $5::bigint)

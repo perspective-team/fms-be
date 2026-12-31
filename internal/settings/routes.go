@@ -4,8 +4,6 @@ import (
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
-
-	"github.com/perspective-team/fms-be/internal/contract"
 )
 
 // RegisterRoutes adds GET and PUT /api/settings behind settings, the middleware of `requireAccess('settings')`
@@ -25,11 +23,11 @@ func RegisterRoutes(api huma.API, h *Handler, settings, developer func(huma.Cont
 	huma.Register(api, huma.Operation{
 		OperationID: "settings-fleet-limit-get", Method: http.MethodGet, Path: "/api/settings/fleet-limit", Tags: tags,
 		Summary: "The most haulers one fleet of this site may have (developer only)", Middlewares: dev,
-	}, contract.Pending[struct{}, FleetLimitOutput])
+	}, h.FleetLimit)
 	huma.Register(api, huma.Operation{
 		OperationID: "settings-fleet-limit-save", Method: http.MethodPut, Path: "/api/settings/fleet-limit", Tags: tags,
 		Summary: "Set the most haulers one fleet may have (developer only)", Middlewares: dev,
-	}, contract.Pending[FleetLimitInput, FleetLimitOutput])
+	}, h.SaveFleetLimit)
 	huma.Register(api, huma.Operation{
 		OperationID: "settings-quick-login-get", Method: http.MethodGet, Path: "/api/settings/quick-login", Tags: tags,
 		Summary: "The quick login switch of the demo accounts, for every site (developer only)", Middlewares: dev,

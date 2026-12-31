@@ -25,6 +25,7 @@ const CODES: [string, string][] = [
   ['trucks', 'truck_no_payload'],
   ['trucks', 'truck_unavailable'],
   ['trucks', 'trucks_need_active'],
+  ['trucks', 'too_many_trucks'],
 ];
 
 export async function build(ctx: Ctx): Promise<void> {

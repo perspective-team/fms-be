@@ -37,13 +37,38 @@ func (q *Queries) DemoBlastUnits(ctx context.Context) ([]string, error) {
 	return items, nil
 }
 
-const demoCancelOrders = `-- name: DemoCancelOrders :exec
-UPDATE dispatch_order SET status = 'cancelled' WHERE status IN ('sent', 'acknowledged', 'in_progress')
+const demoCancelOrders = `-- name: DemoCancelOrders :many
+WITH o AS (
+  SELECT id FROM dispatch_order WHERE status IN ('sent', 'acknowledged', 'in_progress')
+  ORDER BY id DESC FOR UPDATE)
+UPDATE dispatch_order d SET status = 'cancelled' FROM o WHERE d.id = o.id
+RETURNING d.id, d.unit_id
 `
 
-func (q *Queries) DemoCancelOrders(ctx context.Context) error {
-	_, err := q.db.Exec(ctx, demoCancelOrders)
-	return err
+type DemoCancelOrdersRow struct {
+	ID     int64
+	UnitID string
+}
+
+// cancelOpenOrders: locked from the newest, the order the worker uses when an order is accepted.
+func (q *Queries) DemoCancelOrders(ctx context.Context) ([]DemoCancelOrdersRow, error) {
+	rows, err := q.db.Query(ctx, demoCancelOrders)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DemoCancelOrdersRow
+	for rows.Next() {
+		var i DemoCancelOrdersRow
+		if err := rows.Scan(&i.ID, &i.UnitID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const demoClearDumpOverrides = `-- name: DemoClearDumpOverrides :exec
@@ -60,7 +85,7 @@ const demoCloseBlastZone = `-- name: DemoCloseBlastZone :exec
 UPDATE geofence SET is_active = false, updated_at = now() WHERE id = 'GF-RZ-BLAST'
 `
 
-// reset, after restoreSeedFleets: the blasting zone off, open orders, suggestions and alerts closed.
+// reset, after restoreSeedFleets: the blasting zone off, open suggestions and alerts closed.
 func (q *Queries) DemoCloseBlastZone(ctx context.Context) error {
 	_, err := q.db.Exec(ctx, demoCloseBlastZone)
 	return err
@@ -356,15 +381,15 @@ func (q *Queries) DemoUpsertConversation(ctx context.Context, arg DemoUpsertConv
 
 const demoUpsertFleet = `-- name: DemoUpsertFleet :exec
 INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, dump_geofence_id, haul_route_id,
-                   return_route_id, is_active, calibration, updated_at, updated_by)
+                   return_route_id, is_active, haul_group, calibration, updated_at, updated_by)
 VALUES ($1, $2, NULL, $3, $4,
         $5, $6, $7, $8,
-        $9, $10, $11)
+        $9, $10, $11, $12)
 ON CONFLICT (id) DO UPDATE SET
   name = EXCLUDED.name, loader_unit_id = EXCLUDED.loader_unit_id, material_code = EXCLUDED.material_code,
   load_geofence_id = EXCLUDED.load_geofence_id, dump_geofence_id = EXCLUDED.dump_geofence_id,
   haul_route_id = EXCLUDED.haul_route_id, return_route_id = EXCLUDED.return_route_id,
-  is_active = EXCLUDED.is_active, calibration = EXCLUDED.calibration,
+  is_active = EXCLUDED.is_active, haul_group = EXCLUDED.haul_group, calibration = EXCLUDED.calibration,
   updated_at = EXCLUDED.updated_at, updated_by = EXCLUDED.updated_by
 `
 
@@ -377,6 +402,7 @@ type DemoUpsertFleetParams struct {
 	HaulRouteID    *string
 	ReturnRouteID  *string
 	IsActive       bool
+	HaulGroup      *string
 	Calibration    json.RawMessage
 	At             time.Time
 	Actor          *string
@@ -392,6 +418,7 @@ func (q *Queries) DemoUpsertFleet(ctx context.Context, arg DemoUpsertFleetParams
 		arg.HaulRouteID,
 		arg.ReturnRouteID,
 		arg.IsActive,
+		arg.HaulGroup,
 		arg.Calibration,
 		arg.At,
 		arg.Actor,

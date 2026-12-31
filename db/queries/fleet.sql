@@ -85,10 +85,10 @@ ON CONFLICT (id) DO UPDATE SET
 -- name: FleetInsert :exec
 -- insertFleet (DB:fleets.ts:192), first statement. The two routes must exist already (FK).
 INSERT INTO fleet (id, name, material_code, load_geofence_id, dump_geofence_id, haul_route_id,
-                   return_route_id, is_active, calibration, created_at, created_by, updated_at, updated_by)
+                   return_route_id, is_active, haul_group, calibration, created_at, created_by, updated_at, updated_by)
 VALUES (sqlc.arg(id), sqlc.arg(name), sqlc.arg(material_code), sqlc.arg(load_geofence_id),
         sqlc.arg(dump_geofence_id), sqlc.arg(haul_route_id), sqlc.arg(return_route_id), sqlc.arg(is_active),
-        sqlc.arg(calibration), sqlc.arg(at), sqlc.arg(actor), sqlc.arg(at), sqlc.arg(actor));
+        sqlc.narg(haul_group), sqlc.arg(calibration), sqlc.arg(at), sqlc.arg(actor), sqlc.arg(at), sqlc.arg(actor));
 
 -- name: FleetUpsertConversation :exec
 -- insertFleet, second statement: the broadcast conversation of the fleet.
@@ -97,7 +97,7 @@ ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, fleet_id = EXCLUDED.fleet
 
 -- name: FleetUpdate :exec
 -- updateFleet (DB:fleets.ts:206): only the columns the patch has are set. The old row object left out an undefined
--- field; every caller sets a field to a value, never to null, so coalesce is the same.
+-- field; every caller sets a field to a value, never to null, so coalesce is the same. Only haul_group can be set to null.
 UPDATE fleet SET
   updated_at = sqlc.arg(at), updated_by = sqlc.arg(actor),
   name = coalesce(sqlc.narg(name)::text, name),
@@ -106,6 +106,7 @@ UPDATE fleet SET
   load_geofence_id = coalesce(sqlc.narg(load_geofence_id)::text, load_geofence_id),
   dump_geofence_id = coalesce(sqlc.narg(dump_geofence_id)::text, dump_geofence_id),
   is_active = coalesce(sqlc.narg(is_active)::boolean, is_active),
+  haul_group = CASE WHEN sqlc.arg(set_haul_group)::boolean THEN sqlc.narg(haul_group)::text ELSE haul_group END,
   calibration = coalesce(sqlc.narg(calibration)::jsonb, calibration)
 WHERE id = sqlc.arg(id);
 

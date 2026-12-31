@@ -6,6 +6,7 @@ package dispatch
 // order, so a body with several bad fields can name another field than zod did (normal clients never send one).
 
 import (
+	"context"
 	"encoding/json"
 	"regexp"
 	"strconv"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
+	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsstr"
 	"github.com/perspective-team/fms-be/internal/mining"
@@ -39,12 +41,13 @@ const (
 	msgPickPoint   = "Pilih titik tujuan"
 	msgPickLoading = "Pilih front loading tujuan" // not in the old dictionary: English says "Invalid input" (refineIssue)
 	msgPickDumping = "Pilih dumping point tujuan" // idem
+	msgTrucksMax   = "Satu fleet maksimal 200 hauler."
 )
 
 // Limits of dispatch.schema.ts.
 const (
-	maxActivateUnits = 12
-	maxNoteLen       = 300
+	maxTruckIDs = 200 // FLEET_TRUCKS_CEILING
+	maxNoteLen  = 300
 	// orderKindEnum is ORDER_KINDS (mining.OrderKinds), also in the `enum` tag of CreateOrderBody.Kind.
 	orderKindEnum = "assign_fleet,go_to,follow_route,standby,resume,go_to_workshop,refuel,next_dump,next_load,load_now,dump_now"
 )
@@ -250,10 +253,9 @@ func (in *UnitAssignInput) Resolve(ctx huma.Context) []error {
 	return zodx.FirstIssue(ctx, zodx.StringRule{Value: &in.UnitID, Missing: zodx.MissingKey, Re: UnitIDRe, Msg: MsgUnitID})
 }
 
-// FleetActionInput is POST /api/fleets/{id}/{action}. The body is optional and lenient: the old controller swallowed
-// every body error of `activate` (`parseJson(...).catch(() => ({ unitIds: [] }))`) and never read the body of
-// `deactivate`. Huma refuses an empty body when the input has a `RawBody`, so the route middleware (actionGuard) reads
-// it into the context (activateBodyKey) and Resolve takes it from there.
+// FleetActionInput is POST /api/fleets/{id}/{action}. The body of `activate` is optional (parseJsonOrEmpty) and the one
+// of `deactivate` is never read. Huma refuses an empty body when the input has a `RawBody`, so the route middleware
+// (actionGuard) reads it into the context (activateBodyKey) and Resolve takes it from there.
 type FleetActionInput struct {
 	ID      string `path:"id" doc:"Fleet id, for example F2 (^F\\d{1,3}$)."`
 	Action  string `path:"action" doc:"activate or deactivate."`
@@ -263,44 +265,70 @@ type FleetActionInput struct {
 // activateBodyKey is the context key of the raw body of an `activate` request.
 type activateBodyKey struct{}
 
-// UnitIDs are the trucks to give an order when the fleet is activated; empty for deactivate and for any body zod
-// refused. Valid after Resolve.
+// UnitIDs are the trucks to give an order when the fleet is activated; empty for deactivate. Valid after Resolve.
 func (in *FleetActionInput) UnitIDs() []string { return in.unitIDs }
 
-// Resolve is `fleetIdSchema.parse(id)` (a bare parse), then the lenient `activateFleetSchema` of `activate`.
+// Resolve is `fleetIdSchema.parse(id)` (a bare parse), then the activateFleetSchema of `activate`.
 func (in *FleetActionInput) Resolve(ctx huma.Context) []error {
 	if errs := zodx.FirstIssue(ctx, zodx.StringRule{Value: &in.ID, Missing: zodx.MissingKey, Re: FleetIDRe, Msg: MsgFleetID}); errs != nil {
 		return errs
 	}
 	in.unitIDs = []string{}
-	if in.Action == actionActivate {
-		raw, _ := ctx.Context().Value(activateBodyKey{}).([]byte)
-		in.unitIDs = activateUnitIDs(raw)
+	if in.Action != actionActivate {
+		return nil
 	}
+	raw, _ := ctx.Context().Value(activateBodyKey{}).([]byte)
+	ids, err := activateUnitIDs(ctx.Context(), raw)
+	if err != nil {
+		return []error{err}
+	}
+	in.unitIDs = ids
 	return nil
 }
 
-// activateUnitIDs is `z.object({ unitIds: z.array(unitIdSchema).max(12).default([]) })` over the raw body: any failure
-// (not JSON, not an object, unitIds not an array of up to 12 valid codes) gives the empty list, like the old catch.
-func activateUnitIDs(raw []byte) []string {
-	var obj map[string]json.RawMessage
-	if json.Unmarshal(raw, &obj) != nil || obj == nil {
-		return []string{}
+// activateUnitIDs is `z.object({ unitIds: truckIdsSchema.default([]) })` over the raw body; a blank body is {}.
+func activateUnitIDs(ctx context.Context, raw []byte) ([]string, error) {
+	if jsstr.Trim(string(raw)) == "" {
+		return []string{}, nil
 	}
-	v, ok := obj["unitIds"]
+	var v any
+	if json.Unmarshal(raw, &v) != nil {
+		return nil, apperr.BadRequest(i18n.Tr(ctx, "Body permintaan bukan JSON yang valid."))
+	}
+	obj, ok := v.(map[string]any)
 	if !ok {
-		return []string{}
+		return nil, zodx.InvalidType(zodx.TypeObject, zodx.JSType(v)).Detail(ctx, zodx.Body, "")
 	}
-	var items []*string
-	if json.Unmarshal(v, &items) != nil || items == nil || len(items) > maxActivateUnits {
-		return []string{}
+	ids, issue := TruckIDs(ctx, obj, "unitIds")
+	if issue != nil {
+		return nil, issue
 	}
-	out := make([]string, 0, len(items))
-	for _, s := range items {
-		if s == nil || !UnitIDRe.MatchString(*s) {
-			return []string{}
+	return ids, nil
+}
+
+// TruckIDs is `truckIdsSchema.default([])` of the key of a decoded body. It only guards the input; the limit of the site
+// is checked by the services. The length is checked before the items (zod reports too_big first even when an item is bad).
+func TruckIDs(ctx context.Context, body map[string]any, key string) ([]string, *huma.ErrorDetail) {
+	v, present := body[key]
+	if !present {
+		return []string{}, nil
+	}
+	list, ok := v.([]any)
+	if !ok {
+		return nil, zodx.InvalidType("array", zodx.JSType(v)).Detail(ctx, zodx.Body, key)
+	}
+	if len(list) > maxTruckIDs {
+		return nil, zodx.Custom(ctx, msgTrucksMax).Detail(ctx, zodx.Body, key)
+	}
+	out := make([]string, len(list))
+	for i, item := range list {
+		path := key + "." + strconv.Itoa(i)
+		if out[i], ok = item.(string); !ok {
+			return nil, zodx.InvalidType(zodx.TypeString, zodx.JSType(item)).Detail(ctx, zodx.Body, path)
 		}
-		out = append(out, *s)
+		if !UnitIDRe.MatchString(out[i]) {
+			return nil, zodx.Custom(ctx, MsgUnitID).Detail(ctx, zodx.Body, path)
+		}
 	}
-	return out
+	return out, nil
 }

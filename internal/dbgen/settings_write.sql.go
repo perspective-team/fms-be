@@ -30,6 +30,21 @@ func (q *Queries) SettingsAudit(ctx context.Context, arg SettingsAuditParams) er
 	return err
 }
 
+const settingsAuditFleetLimit = `-- name: SettingsAuditFleetLimit :exec
+INSERT INTO audit_log (actor, action, entity, entity_id, data)
+VALUES ($1::text, 'fleet_limit_update', 'site_setting', 'fleet_limit', $2::jsonb)
+`
+
+type SettingsAuditFleetLimitParams struct {
+	Actor string
+	Data  json.RawMessage
+}
+
+func (q *Queries) SettingsAuditFleetLimit(ctx context.Context, arg SettingsAuditFleetLimitParams) error {
+	_, err := q.db.Exec(ctx, settingsAuditFleetLimit, arg.Actor, arg.Data)
+	return err
+}
+
 const settingsLastUpdate = `-- name: SettingsLastUpdate :one
 SELECT updated_at, updated_by FROM site_setting WHERE key IN ('rules', 'targets') ORDER BY updated_at DESC LIMIT 1
 `
@@ -48,6 +63,15 @@ func (q *Queries) SettingsLastUpdate(ctx context.Context) (SettingsLastUpdateRow
 	var i SettingsLastUpdateRow
 	err := row.Scan(&i.UpdatedAt, &i.UpdatedBy)
 	return i, err
+}
+
+const settingsLockFleetLimit = `-- name: SettingsLockFleetLimit :exec
+SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtext('fleet_limit'))) AS l
+`
+
+func (q *Queries) SettingsLockFleetLimit(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, settingsLockFleetLimit)
+	return err
 }
 
 const settingsMaterialCodes = `-- name: SettingsMaterialCodes :many

@@ -60,15 +60,15 @@ ON CONFLICT (id) DO UPDATE SET
 
 -- name: DemoUpsertFleet :exec
 INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id, dump_geofence_id, haul_route_id,
-                   return_route_id, is_active, calibration, updated_at, updated_by)
+                   return_route_id, is_active, haul_group, calibration, updated_at, updated_by)
 VALUES (sqlc.arg(id), sqlc.arg(name), NULL, sqlc.arg(material_code), sqlc.arg(load_geofence_id),
         sqlc.arg(dump_geofence_id), sqlc.arg(haul_route_id), sqlc.arg(return_route_id), sqlc.arg(is_active),
-        sqlc.arg(calibration), sqlc.arg(at), sqlc.narg(actor))
+        sqlc.narg(haul_group), sqlc.arg(calibration), sqlc.arg(at), sqlc.narg(actor))
 ON CONFLICT (id) DO UPDATE SET
   name = EXCLUDED.name, loader_unit_id = EXCLUDED.loader_unit_id, material_code = EXCLUDED.material_code,
   load_geofence_id = EXCLUDED.load_geofence_id, dump_geofence_id = EXCLUDED.dump_geofence_id,
   haul_route_id = EXCLUDED.haul_route_id, return_route_id = EXCLUDED.return_route_id,
-  is_active = EXCLUDED.is_active, calibration = EXCLUDED.calibration,
+  is_active = EXCLUDED.is_active, haul_group = EXCLUDED.haul_group, calibration = EXCLUDED.calibration,
   updated_at = EXCLUDED.updated_at, updated_by = EXCLUDED.updated_by;
 
 -- name: DemoRestoreLoadArea :exec
@@ -81,11 +81,16 @@ INSERT INTO conversation (id, kind, fleet_id, title) VALUES (sqlc.arg(id), 'broa
 ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, fleet_id = EXCLUDED.fleet_id;
 
 -- name: DemoCloseBlastZone :exec
--- reset, after restoreSeedFleets: the blasting zone off, open orders, suggestions and alerts closed.
+-- reset, after restoreSeedFleets: the blasting zone off, open suggestions and alerts closed.
 UPDATE geofence SET is_active = false, updated_at = now() WHERE id = 'GF-RZ-BLAST';
 
--- name: DemoCancelOrders :exec
-UPDATE dispatch_order SET status = 'cancelled' WHERE status IN ('sent', 'acknowledged', 'in_progress');
+-- name: DemoCancelOrders :many
+-- cancelOpenOrders: locked from the newest, the order the worker uses when an order is accepted.
+WITH o AS (
+  SELECT id FROM dispatch_order WHERE status IN ('sent', 'acknowledged', 'in_progress')
+  ORDER BY id DESC FOR UPDATE)
+UPDATE dispatch_order d SET status = 'cancelled' FROM o WHERE d.id = o.id
+RETURNING d.id, d.unit_id;
 
 -- name: DemoExpireSuggestions :exec
 UPDATE dispatch_suggestion SET status = 'expired', decided_at = sqlc.arg(at) WHERE status = 'open';

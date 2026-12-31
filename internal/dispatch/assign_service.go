@@ -7,8 +7,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
@@ -132,24 +134,24 @@ func (s *APIService) CancelAssign(ctx context.Context, id int64, actor string) (
 	if o == nil {
 		return OrderDTO{}, apperr.Conflict(i18n.Tr(ctx, "Penugasan ini sudah berlaku atau sudah dibatalkan."))
 	}
-	return *o, s.announceCancel(context.WithoutCancel(ctx), *o, actor)
+	return *o, AnnounceCancelled(context.WithoutCancel(ctx), s.rdb, o.ID, o.UnitID, actor, siteclock.Now(ctx, s.rdb))
 }
 
-// announceCancel publishes a committed cancel in the old order: ops, UI, simulator.
-func (s *APIService) announceCancel(ctx context.Context, o OrderDTO, actor string) error {
-	at := siteclock.Now(ctx, s.rdb)
-	err := unitops.PublishOps(ctx, s.rdb, realtime.OpsOrderCancelled{
-		OpsBase: realtime.OpsBase{TS: jsjson.ISO(at), Actor: actor, Type: opsOrderCancelled}, UnitID: o.UnitID, OrderID: o.ID,
+// AnnounceCancelled tells everyone that a committed change cancelled an order, in the old order: the worker, the board
+// and the unit's tablet, the simulator.
+func AnnounceCancelled(ctx context.Context, rdb redis.Cmdable, id int64, unitID, actor string, at time.Time) error {
+	err := unitops.PublishOps(ctx, rdb, realtime.OpsOrderCancelled{
+		OpsBase: realtime.OpsBase{TS: jsjson.ISO(at), Actor: actor, Type: opsOrderCancelled}, UnitID: unitID, OrderID: id,
 	})
 	if err != nil {
-		return fmt.Errorf("dispatch: order_cancelled %d: %w", o.ID, err)
+		return fmt.Errorf("dispatch: order_cancelled %d: %w", id, err)
 	}
-	ev := realtime.Event{Type: eventOrderUpdate, Data: orderUpdate{ID: o.ID, UnitID: o.UnitID, Status: statusCancelled}}
-	if err := realtime.Publish(ctx, s.rdb, ev, o.UnitID); err != nil {
-		return fmt.Errorf("dispatch: order_updated %d: %w", o.ID, err)
+	ev := realtime.Event{Type: eventOrderUpdate, Data: orderUpdate{ID: id, UnitID: unitID, Status: statusCancelled}}
+	if err := realtime.Publish(ctx, rdb, ev, unitID); err != nil {
+		return fmt.Errorf("dispatch: order_updated %d: %w", id, err)
 	}
-	if err := unitops.SendSimCancelOrder(ctx, s.rdb, o.UnitID, o.ID); err != nil {
-		return fmt.Errorf("dispatch: cmd:sim cancel_order %d: %w", o.ID, err)
+	if err := unitops.SendSimCancelOrder(ctx, rdb, unitID, id); err != nil {
+		return fmt.Errorf("dispatch: cmd:sim cancel_order %d: %w", id, err)
 	}
 	return nil
 }

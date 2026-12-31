@@ -22,3 +22,10 @@ ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.up
 -- M:settings/settings.repository.ts audit.
 INSERT INTO audit_log (actor, action, entity, entity_id, data)
 VALUES (@actor::text, 'settings_update', 'site_setting', 'site', @data::jsonb);
+
+-- name: SettingsLockFleetLimit :exec
+SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtext('fleet_limit'))) AS l;
+
+-- name: SettingsAuditFleetLimit :exec
+INSERT INTO audit_log (actor, action, entity, entity_id, data)
+VALUES (@actor::text, 'fleet_limit_update', 'site_setting', 'fleet_limit', @data::jsonb);
