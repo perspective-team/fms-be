@@ -200,7 +200,7 @@ func TestPatchNameOnly(t *testing.T) {
 		AND kind = 'assign_fleet' AND fleet_id IS NULL`) == 0, "the rename took trucks out")
 	ensure(t, w.env.text(t, `SELECT name || is_active::text FROM fleet WHERE id = 'F5'`) == "Fleet Baru F5false", "the rename switched F5 on")
 	code, body := w.as(t, http.MethodPatch, "/api/fleets/F2", `{"confirmRouteChange":true}`)
-	ensure(t, code == 400 && body == `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: Tidak ada yang diubah.."}}`, "empty patch %d %s", code, body)
+	ensure(t, code == 400 && body == `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: Tidak ada yang diubah."}}`, "empty patch %d %s", code, body)
 }
 
 func TestFleetHaulGroup(t *testing.T) {
