@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/xuri/excelize/v2"
+
+	"github.com/perspective-team/fms-be/internal/xlsx"
 )
 
 var head = []any{"Month", "Plan Prod", "Actual Prod", "%Achievement", "Plan Distance", "Plan UA", "Plan EWH", "Plan FR", "Plan Fuel Consumption"}
@@ -183,6 +185,22 @@ func TestFormulaAndDateCells(t *testing.T) {
 	}
 }
 
+// A figure merged over several months counts for each of them, as in ExcelJS; read as empty it would wipe the stored one.
+func TestMergedCells(t *testing.T) {
+	rows, _ := read(t, book(t, func(f *excelize.File, s string) {
+		setCell(t, f.MergeCell(s, "E2", "E3")) // distance
+		setCell(t, f.MergeCell(s, "B3", "C3")) // plan and actual of February
+	}, head, planRow("Jan-26", 100, 0.07), planRow("Feb-26", 200, 0.07), planRow("Mar-26", 300, 0.07)))
+	out := checkRows(t.Context(), "internal", rows, nil)
+	feb := out[1].Plan
+	if feb == nil || feb.Figures[distanceM] == nil || *feb.Figures[distanceM] != 28000 || *feb.Figures[reportedTon] != 200 {
+		t.Errorf("February %+v", out[1])
+	}
+	if *out[2].Plan.Figures[reportedTon] != 1 {
+		t.Errorf("March %+v", out[2])
+	}
+}
+
 func zipBomb(t *testing.T) []byte {
 	t.Helper()
 	var b bytes.Buffer
@@ -190,7 +208,7 @@ func zipBomb(t *testing.T) []byte {
 	f, err := w.Create("xl/worksheets/sheet1.xml")
 	setCell(t, err)
 	chunk := make([]byte, 1<<20)
-	for range unzipLimit>>20 + 1 {
+	for range xlsx.UnzipLimit>>20 + 1 {
 		_, err = f.Write(chunk)
 		setCell(t, err)
 	}

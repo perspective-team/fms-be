@@ -115,6 +115,34 @@ func TestActivateFleetLimit(t *testing.T) {
 	}
 }
 
+// Two dispatchers send a truck to the last free place at the same moment: one gets it.
+func TestFleetLimitParallel(t *testing.T) {
+	e := newCtlEnv(t)
+	exec(t, e.pool, `UPDATE fleet SET is_active = true WHERE id = 'F5'`)
+	exec(t, e.pool, `INSERT INTO site_setting (key, value) VALUES ('fleet_limit', '{"maxTrucks":1}')`)
+	exec(t, e.pool, `INSERT INTO unit (id, model_id, class) SELECT 'DT-' || (400 + g), 'HD465-7R', 'dump_truck' FROM generate_series(1, 6) g`)
+	e.rdb.Set(t.Context(), "live:snapshot", `[{"id":"DT-401"},{"id":"DT-402"},{"id":"DT-403"},{"id":"DT-404"},{"id":"DT-405"},{"id":"DT-406"}]`, 0)
+	errs := make(chan error, 6)
+	for i := 1; i <= cap(errs); i++ {
+		go func() {
+			_, err := e.svc.CreateOrder(t.Context(), CreateOrderInput{UnitID: fmt.Sprintf("DT-%d", 400+i), Kind: kindAssignFleet, FleetID: ptr("F5")},
+				"dispatcher", CreateOrderOpts{Limited: true})
+			errs <- err
+		}()
+	}
+	sent := 0
+	for range cap(errs) {
+		if err := <-errs; err == nil {
+			sent++
+		} else if !strings.Contains(err.Error(), "maksimal 1 hauler") {
+			t.Error(err)
+		}
+	}
+	if sent != 1 {
+		t.Errorf("%d trucks sent to one free place", sent)
+	}
+}
+
 // A renewed order (new route) must not replace what the truck still waits for, end its own dumping area, or pull it back.
 func TestRefreshOrderNotNeeded(t *testing.T) {
 	e := newCtlEnv(t)

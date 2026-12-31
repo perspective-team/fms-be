@@ -849,9 +849,10 @@ func TestShiftEndCloses(t *testing.T) {
 	if open, _ := opsession.OpenSessions(t.Context(), e.pool, opsession.Filter{UnitID: dt101}); len(open) != 0 {
 		t.Errorf("open sessions %v", open)
 	}
+	// the token stays for the queue of a tablet that never got this answer
 	var revoked bool
-	if err := e.pool.QueryRow(t.Context(), `SELECT revoked_at IS NOT NULL FROM auth_session`).Scan(&revoked); err != nil || !revoked {
-		t.Errorf("token not revoked: %v", err)
+	if err := e.pool.QueryRow(t.Context(), `SELECT revoked_at IS NOT NULL FROM auth_session`).Scan(&revoked); err != nil || revoked {
+		t.Errorf("token revoked: %v", err)
 	}
 }
 

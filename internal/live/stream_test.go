@@ -35,6 +35,7 @@ type fixture struct {
 	store *auth.Store
 	hub   *sse.Hub
 	srv   *httptest.Server
+	h     *Handler
 }
 
 func newFixture(t *testing.T) *fixture {
@@ -62,7 +63,8 @@ func newFixture(t *testing.T) *fixture {
 	f.hub = sse.NewHub(rdb, "", slog.New(slog.NewTextHandler(io.Discard, nil)))
 	t.Cleanup(f.hub.Close)
 	mux := http.NewServeMux()
-	RegisterRoutes(mux, NewHandler(f.store, f.hub, rdb))
+	f.h = NewHandler(f.store, f.hub, rdb)
+	RegisterRoutes(mux, f.h)
 	f.srv = httptest.NewServer(httpx.Wrap(mux))
 	t.Cleanup(f.srv.Close)
 	return f
@@ -321,6 +323,40 @@ func TestStreamReloadsAccess(t *testing.T) {
 			t.Fatal("access not reloaded after site_changed access")
 		}
 	}
+}
+
+// An open stream notices a new role (its browser loads the menu again) and ends when the account may not see the site.
+func TestStreamRechecksAccess(t *testing.T) {
+	f := newFixture(t)
+	f.h.recheck = 50 * time.Millisecond
+	c := f.connect(t, "dispatcher")
+	f.ready(t, c)
+	until := func(what string, done func(line string, open bool) bool) {
+		t.Helper()
+		for limit := time.After(waitFor); ; {
+			select {
+			case s, open := <-c.lines:
+				if done(s, open) {
+					return
+				}
+				if !open {
+					t.Fatal("stream ended before: " + what)
+				}
+			case <-limit:
+				t.Fatal("not in time: " + what)
+			}
+		}
+	}
+	if _, err := f.pool.Exec(t.Context(), `UPDATE test_account SET role = 'safety' WHERE id = 'dispatcher'`); err != nil {
+		t.Fatal(err)
+	}
+	until("access event", func(s string, _ bool) bool {
+		return strings.Contains(s, `{"type":"site_changed","data":{"kind":"access"}}`)
+	})
+	if _, err := f.pool.Exec(t.Context(), `UPDATE test_account SET is_active = false WHERE id = 'dispatcher'`); err != nil {
+		t.Fatal(err)
+	}
+	until("end of the stream", func(_ string, open bool) bool { return !open })
 }
 
 func TestStreamUnauthorizedJSON(t *testing.T) {

@@ -4,7 +4,6 @@ package haulplan
 // actuals only "Actual Prod" is read; quarter and total rows are skipped. No database here.
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"math"
@@ -20,6 +19,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsmath"
 	"github.com/perspective-team/fms-be/internal/jsstr"
+	"github.com/perspective-team/fms-be/internal/xlsx"
 )
 
 // The figures of a plan, in the order of the old KEYS.
@@ -67,8 +67,6 @@ var columns = [numFigures]struct {
 
 const (
 	maxRows = 200
-	// unzipLimit caps the unzipped xlsx: the 2 MiB rule is on the zip, so a zip bomb could exhaust memory.
-	unzipLimit = 64 << 20
 	// frTolerance is how far a fuel ratio may be from the other months before it gets a warning.
 	frTolerance = 0.25
 
@@ -166,6 +164,28 @@ type sheetReader struct {
 	sheet    string
 	date1904 bool
 	isDate   map[int]bool // per style id
+	merged   []mergedRange
+}
+
+// mergedRange is a merged block; every cell in it has the value of its first cell, as in ExcelJS.
+type mergedRange struct{ col, row, lastCol, lastRow int }
+
+func mergedRanges(f *excelize.File, sheet string) []mergedRange {
+	cells, err := f.GetMergeCells(sheet, true)
+	if err != nil {
+		return nil
+	}
+	out := make([]mergedRange, 0, len(cells))
+	for _, m := range cells {
+		var r mergedRange
+		var e1, e2 error
+		r.col, r.row, e1 = excelize.CellNameToCoordinates(m.GetStartAxis())
+		r.lastCol, r.lastRow, e2 = excelize.CellNameToCoordinates(m.GetEndAxis())
+		if e1 == nil && e2 == nil {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 // dateStyle is isDateFmt of the number format of a style.
@@ -205,8 +225,8 @@ func jsNumber(x float64) string {
 }
 
 // cell reads one cell whose raw value is v (row and col from 1).
-// shortcut: a merged cell reads as empty beside its first cell, and rich text or a link as its plain text. ExcelJS repeats
-// the merged value and refuses the other two in number and month columns. Port that if a client file needs the refusal.
+// shortcut: rich text or a link reads as its plain text; ExcelJS refuses them in number and month columns. Port that if a
+// client file needs the refusal.
 func (r *sheetReader) cell(col, row int, v string) cell {
 	name, _ := excelize.CoordinatesToCellName(col, row) // both are positive
 	formula, _ := r.f.GetCellFormula(r.sheet, name)
@@ -239,19 +259,44 @@ func (r *sheetReader) cell(col, row int, v string) cell {
 	return cell{kind: cellText, label: v}
 }
 
+// at reads a cell of the grid; a cell inside a merged block reads as the first cell of the block.
+func (r *sheetReader) at(grid [][]string, col, row int) cell {
+	for _, m := range r.merged {
+		if col >= m.col && col <= m.lastCol && row >= m.row && row <= m.lastRow {
+			col, row = m.col, m.row
+			break
+		}
+	}
+	if col < 1 || row > len(grid) || col > len(grid[row-1]) {
+		return cell{}
+	}
+	return r.cell(col, row, grid[row-1][col-1])
+}
+
+// width is the last column of a row, merged blocks included.
+func (r *sheetReader) width(grid [][]string, row int) int {
+	w := len(grid[row-1])
+	for _, m := range r.merged {
+		if row >= m.row && row <= m.lastRow {
+			w = max(w, m.lastCol)
+		}
+	}
+	return w
+}
+
 // header finds the month column and the figure columns of a row. Columns seen in a row above the header row stay.
-func (r *sheetReader) header(cells []string, row int, cols *[numFigures]int) (monthCol int) {
-	for i, v := range cells {
-		if v == "" {
+func (r *sheetReader) header(grid [][]string, row int, cols *[numFigures]int) (monthCol int) {
+	for col := 1; col <= r.width(grid, row); col++ {
+		h := norm(r.at(grid, col, row).label)
+		if h == "" {
 			continue
 		}
-		h := norm(r.cell(i+1, row, v).label)
 		if h == "month" || h == "bulan" {
-			monthCol = i + 1
+			monthCol = col
 		}
 		for k, c := range columns {
 			if norm(c.header) == h {
-				cols[k] = i + 1
+				cols[k] = col
 			}
 		}
 	}
@@ -268,7 +313,7 @@ func openSheet(ctx context.Context, f *excelize.File) (r sheetReader, grid [][]s
 	if err != nil {
 		return r, nil, i18n.Tr(ctx, msgNotExcel)
 	}
-	r = sheetReader{f: f, sheet: sheets[0], isDate: map[int]bool{}}
+	r = sheetReader{f: f, sheet: sheets[0], isDate: map[int]bool{}, merged: mergedRanges(f, sheets[0])}
 	if p, err := f.GetWorkbookProps(); err == nil && p.Date1904 != nil {
 		r.date1904 = *p.Date1904
 	}
@@ -280,7 +325,7 @@ const msgNotExcel = "File bukan Excel (.xlsx) yang valid. Simpan ulang sebagai .
 // readSheet is readPlanSheet: the month rows of the first worksheet and the labels of the skipped total rows. problem is
 // the message of a file that cannot be used.
 func readSheet(ctx context.Context, file []byte) (rows []rawRow, skipped []string, problem string) {
-	f, err := excelize.OpenReader(bytes.NewReader(file), excelize.Options{UnzipSizeLimit: unzipLimit})
+	f, err := xlsx.Open(file)
 	if err != nil {
 		return nil, nil, i18n.Tr(ctx, msgNotExcel)
 	}
@@ -292,18 +337,12 @@ func readSheet(ctx context.Context, file []byte) (rows []rawRow, skipped []strin
 	skipped = []string{}
 	monthCol := 0
 	var cols [numFigures]int
-	at := func(cells []string, col, row int) cell {
-		if col < 1 || col > len(cells) {
-			return cell{}
-		}
-		return r.cell(col, row, cells[col-1])
-	}
-	for i, cells := range grid {
+	for i := range grid {
 		if monthCol == 0 {
-			monthCol = r.header(cells, i+1, &cols)
+			monthCol = r.header(grid, i+1, &cols)
 			continue
 		}
-		m := at(cells, monthCol, i+1)
+		m := r.at(grid, monthCol, i+1)
 		label := jsstr.Trim(m.label)
 		if label == "" {
 			continue
@@ -317,7 +356,7 @@ func readSheet(ctx context.Context, file []byte) (rows []rawRow, skipped []strin
 		}
 		row := rawRow{n: i + 1, label: label, month: parseMonth(m)}
 		for k, c := range cols {
-			row.cells[k] = at(cells, c, i+1)
+			row.cells[k] = r.at(grid, c, i+1)
 		}
 		rows = append(rows, row)
 	}

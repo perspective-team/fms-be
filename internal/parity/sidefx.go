@@ -523,7 +523,8 @@ type subLog struct {
 }
 
 func startSubLog(ctx context.Context, rdb *redis.Client) (*subLog, error) {
-	patterns := []string{realtime.ChannelUIEvents, realtime.ChannelUIUnit("*"), realtime.ChannelSimCommand}
+	// the leading * takes the site prefix (`bka:ui:events`)
+	patterns := []string{"*" + realtime.ChannelUIEvents, "*" + realtime.ChannelUIUnit("*"), "*" + realtime.ChannelSimCommand}
 	ps := rdb.PSubscribe(ctx, patterns...)
 	for range len(patterns) {
 		msg, err := ps.Receive(ctx)

@@ -8,7 +8,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log/slog"
 	"slices"
 	"strconv"
 	"strings"
@@ -553,11 +552,8 @@ func (s *Service) ShiftEnd(ctx context.Context, t auth.TabletSession, typed *flo
 	if err := s.publishShiftEnded(ctx, row.UnitID, row.OperatorID, at); err != nil {
 		return opsession.Summary{}, err
 	}
-	// old session.destroy(). The shift is already closed and the token no longer resolves (operator_session closed), so
-	// a failed revoke only loses the revoked_at mark: log it and still answer and clear the cookie.
-	if err := s.store.Revoke(ctx, t.Token); err != nil {
-		slog.ErrorContext(ctx, "tablet shift end: revoke session failed", "unit_id", t.UnitID, "session_id", t.SessionID, "err", err)
-	}
+	// The token is not revoked: with its session closed only POST /api/tablet/sync (and map tiles) still take it. A tablet
+	// that never got this answer can so report the breakdown it still holds, and the control room gets the late alert.
 	return sum, nil
 }
 
