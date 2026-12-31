@@ -96,8 +96,19 @@ func TestCheckPart(t *testing.T) {
 		"other encoding": {`<?xml version="1.0" encoding="windows-1252"?><a/>`, errOddXML},
 		"broken":         {`<worksheet><sheetData><row r="1"><c r=A1/>`, errOddXML},
 	} {
-		if err := checkPart(strings.NewReader(c.part)); !errors.Is(err, c.want) {
+		if err := checkPart(strings.NewReader(c.part), &sheetSize{}); !errors.Is(err, c.want) {
 			t.Errorf("%s: %v, want %v", name, err, c.want)
+		}
+	}
+}
+
+// Every sheet of a file counts toward the same limits.
+func TestCheckPartsTogether(t *testing.T) {
+	var s sheetSize
+	const part = `<worksheet><sheetData><row r="1"><c r="A1"/></row></sheetData><mergeCells><mergeCell ref="A1:CV2000"/></mergeCells></worksheet>`
+	for i := range 3 {
+		if err := checkPart(strings.NewReader(part), &s); (err != nil) != (i == 2) {
+			t.Errorf("part %d: %v", i+1, err)
 		}
 	}
 }

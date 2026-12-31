@@ -51,12 +51,13 @@ func checkSize(file []byte) error {
 	if err != nil {
 		return fmt.Errorf("open xlsx: %w", err)
 	}
+	var s sheetSize
 	for _, part := range z.File {
 		r, err := part.Open()
 		if err != nil {
 			return fmt.Errorf("open %s: %w", part.Name, err)
 		}
-		err = checkPart(r)
+		err = checkPart(r, &s)
 		_ = r.Close()
 		if err != nil {
 			return fmt.Errorf("%s: %w", part.Name, err)
@@ -65,21 +66,26 @@ func checkSize(file []byte) error {
 	return nil
 }
 
-// sheetSize is what a sheet costs in memory: cells with the empty ones before them, and its merged blocks.
+// sheetSize is what a file costs in memory and time. The first line counts over all parts, so many sheets share one limit.
 type sheetSize struct {
-	row, col, last, cells        int
-	rows, loose, lastRow         int
-	merged, mergedRow, mergedCol int
-	taken                        map[[2]int]bool // cells of the merged blocks
+	cells, rows, loose, merged, mergedCells int
+
+	row, col, last, lastRow int
+	mergedRow, mergedCol    int
+	taken                   map[[2]int]bool // cells of the merged blocks of this part
+}
+
+func (s *sheetSize) nextPart() {
+	*s = sheetSize{cells: s.cells, rows: s.rows, loose: s.loose, merged: s.merged, mergedCells: s.mergedCells}
 }
 
 // checkPart reads one part to its end. A part that is no XML at all (a picture) passes; XML that cannot be read to its end,
 // or in another encoding than UTF-8, is refused, because excelize could read more of it than was checked.
-func checkPart(r io.Reader) error {
+func checkPart(r io.Reader, s *sheetSize) error {
 	d := xml.NewDecoder(r)
 	odd := false
 	d.CharsetReader = func(string, io.Reader) (io.Reader, error) { odd = true; return nil, errOddXML }
-	var s sheetSize
+	s.nextPart()
 	for {
 		t, err := d.RawToken()
 		if errors.Is(err, io.EOF) || (err != nil && !odd) {
@@ -173,7 +179,8 @@ func (s *sheetSize) merge(ref string) bool {
 	}
 	s.merged++
 	s.mergedRow, s.mergedCol = max(s.mergedRow, r1, r2), max(s.mergedCol, c1, c2)
-	if s.mergedRow*s.mergedCol > maxCells || s.merged > maxMerged {
+	s.mergedCells += (max(r1, r2) - min(r1, r2) + 1) * (max(c1, c2) - min(c1, c2) + 1)
+	if s.mergedRow*s.mergedCol > maxCells || s.mergedCells > maxCells || s.merged > maxMerged {
 		return false
 	}
 	if s.taken == nil {
