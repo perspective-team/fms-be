@@ -170,17 +170,17 @@ func TestMaterialHTTPValidation(t *testing.T) {
 		{
 			req{method: http.MethodPost, path: "/api/materials", body: `{"code":"X"}`, lang: "en"},
 			400,
-			`{"error":{"code":"VALIDATION","message":"The submitted data is not valid (code): Code of 2 to 10 characters: capital letters, digits or underscores, starting with a letter.."}}`,
+			`{"error":{"code":"VALIDATION","message":"The submitted data is not valid (code): Code of 2 to 10 characters: capital letters, digits or underscores, starting with a letter."}}`,
 		},
 		{
 			req{method: http.MethodPatch, path: "/api/materials/OB", body: `{}`},
 			400,
-			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: Tidak ada yang diubah.."}}`,
+			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: Tidak ada yang diubah."}}`,
 		},
 		{
 			req{method: http.MethodPatch, path: "/api/materials/OB", body: `{"payloads":[{"modelId":"HD785-7","payload":0}]}`},
 			400,
-			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (payloads.0.payload): Payload harus lebih dari 0 dan maksimal 500.."}}`,
+			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (payloads.0.payload): Payload harus lebih dari 0 dan maksimal 500."}}`,
 		},
 	} {
 		c.r.token = admin

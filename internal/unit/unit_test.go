@@ -11,6 +11,8 @@ import (
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/report"
+
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 var (
@@ -128,6 +130,42 @@ func TestStats(t *testing.T) { //nolint:cyclop // one long scenario
 	}
 	_, err = f.svc.Stats(f.ctx, "DT-999", nowDS)
 	notFoundStatus(t, err, "Unit DT-999 tidak ditemukan. Muat ulang halaman lalu coba lagi.")
+}
+
+// A trip added by hand (status manual) counts like a valid one: only a suspect one is left out.
+func TestManualTripsCount(t *testing.T) {
+	f := newFixture(t)
+	f.cycle(t, "2020-03-01T01:00:00Z", 20, "manual")
+	f.cycle(t, "2020-03-01T02:00:00Z", 99, "suspect")
+	s, err := f.svc.Stats(f.ctx, "DT-101", nowDS)
+	if err != nil || s.Ritase != 1 || s.Volume != 20 {
+		t.Errorf("stats = %+v, %v", s, err)
+	}
+	from, to := at("2020-03-01T00:00:00Z"), at("2020-03-02T00:00:00Z")
+	tr, err := f.svc.Track(f.ctx, "DT-101", from, to)
+	if err != nil || len(tr.Events) != 1 {
+		t.Errorf("track events = %+v, %v", tr.Events, err)
+	}
+	days, err := f.svc.repo.RitasePerDay(f.ctx, "DT-101", from, to, "Asia/Makassar")
+	if err != nil || len(days) != 1 || days[0].Ritase != 1 {
+		t.Errorf("ritase per day = %+v, %v", days, err)
+	}
+}
+
+// The longest trip in the cycle time average is rules.ritase.max_cycle_min of the site: 120 minutes in bka, 600 in mbma.
+func TestAvgCycleLimitOfSite(t *testing.T) {
+	f := newFixture(t)
+	f.cycle(t, "2020-03-01T01:00:00Z", 20, "valid")
+	f.exec(t, `UPDATE cycle SET total_s = 20000`)
+	p, err := f.svc.Performance(f.ctx, "DT-101", rangeDay)
+	if err != nil || p.AvgCycleS != nil {
+		t.Errorf("bka avgCycleS = %v, %v", p.AvgCycleS, err)
+	}
+	mbma := sitestate.WithState(t.Context(), sitestate.State{Calendar: f.cal, Profile: "mbma"})
+	if p, err = f.svc.Performance(mbma, "DT-101", rangeDay); err != nil {
+		t.Fatal(err)
+	}
+	near(t, "mbma avgCycleS", (*float64)(p.AvgCycleS), 20000)
 }
 
 func (f *fixture) seedTabs(t *testing.T) {

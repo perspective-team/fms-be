@@ -82,8 +82,6 @@ const (
 	CodeReplaceReturnNotReady  Code = "REPLACE_RETURN_NOT_READY"
 	CodeReplaceReturnChanged   Code = "REPLACE_RETURN_CHANGED" // replaceConflict() in fleets.service.ts is always 409
 	CodeAccessStale            Code = "ACCESS_STALE"
-	CodeSiteProfileActive      Code = "SITE_PROFILE_ACTIVE"
-	CodeSiteProfileLocked      Code = "SITE_PROFILE_LOCKED"
 	CodeMasterExists           Code = "MASTER_EXISTS"
 	CodeMasterBuiltIn          Code = "MASTER_BUILT_IN"
 	CodeMasterInUse            Code = "MASTER_IN_USE"
@@ -193,7 +191,6 @@ var statusOf = map[Code]int{
 	CodeReplaceNotBreakdown: http.StatusConflict, CodeReplaceAlready: http.StatusConflict,
 	CodeReplaceNotEligible: http.StatusConflict, CodeReplaceReturnNotReady: http.StatusConflict,
 	CodeReplaceReturnChanged: http.StatusConflict, CodeAccessStale: http.StatusConflict,
-	CodeSiteProfileActive: http.StatusConflict, CodeSiteProfileLocked: http.StatusConflict,
 	CodeMasterExists: http.StatusConflict, CodeMasterBuiltIn: http.StatusConflict,
 	CodeMasterInUse: http.StatusConflict, CodeMasterStale: http.StatusConflict,
 	CodeUnitLoaderActive: http.StatusConflict, CodeUnitInSession: http.StatusConflict,

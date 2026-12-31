@@ -185,7 +185,7 @@ func recoverPanic(w *startedWriter, r *http.Request) {
 	if w.started {
 		panic(http.ErrAbortHandler)
 	}
-	writeError(w, apperr.New(apperr.CodeInternal, apperr.InternalMessage, nil))
+	writeError(w, apperr.Internal(r.Context(), nil))
 }
 
 func writeError(w http.ResponseWriter, e *apperr.Error) { writeErrorStatus(w, e.GetStatus(), e) }

@@ -270,7 +270,7 @@ func (c *Core) RequireSession(ctx context.Context, token string) (*Session, erro
 	s, err := c.Session(ctx, token)
 	switch {
 	case err != nil:
-		return nil, internal(err)
+		return nil, apperr.Internal(ctx, err)
 	case s == nil:
 		return nil, apperr.Unauthorized(ctx)
 	case s.Account.MustChangePassword:

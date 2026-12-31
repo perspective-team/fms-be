@@ -168,7 +168,7 @@ func testImportPost(t *testing.T, w *web) {
 	}
 	cases := []struct{ body, want string }{
 		{"", notJSON},
-		{`{"items":[]}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (items): Tidak ada fleet untuk diimport.."}}`},
+		{`{"items":[]}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (items): Tidak ada fleet untuk diimport."}}`},
 		{
 			`{"items":[{"name":"Fleet X","loadGeofenceId":"GF-LZ-04","materialCode":"OB","dumpGeofenceId":"GF-DZ-T2","n":0}]}`,
 			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (items.0.n): Terlalu kecil: diharapkan number menjadi >=1."}}`,

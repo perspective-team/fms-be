@@ -123,9 +123,9 @@ func (r *Repository) List(ctx context.Context) ([]ListRow, error) {
 const shiftCyclesSQL = `
     SELECT count(*)::int AS ritase, coalesce(sum(payload), 0)::float8 AS volume, avg(total_s)::float8 AS avg_cycle_s,
            avg(queue_load_s)::float8 AS avg_queue_s
-    FROM cycle WHERE unit_id = $1 AND shift_date = $2::date AND shift_code = $3 AND status = 'valid'`
+    FROM cycle WHERE unit_id = $1 AND shift_date = $2::date AND shift_code = $3 AND status <> 'suspect'`
 
-// ShiftStats is unitShiftStats: the valid cycles of the shift, the fuel and the overspeed events of [start, end).
+// ShiftStats is unitShiftStats: the cycles of the shift (manual ones too, suspect ones not), the fuel and the overspeed events of [start, end).
 func (r *Repository) ShiftStats(ctx context.Context, unitID, shiftDate, shiftCode string, start, end time.Time) (ShiftStats, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()

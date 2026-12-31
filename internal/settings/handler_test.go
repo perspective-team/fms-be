@@ -148,6 +148,16 @@ func TestGetDefaults(t *testing.T) {
 		`{"data":{"defaults":`+vals+`,"effective":`+vals+`,"overrides":{"rules":{},"targets":{}},"updatedAt":null,"updatedBy":null}}`)
 }
 
+// Ported from settings.service.test.ts: "last changed" is about the rules and the targets, not another row of the table.
+func TestLastUpdateOnlyRulesAndTargets(t *testing.T) {
+	e := newEnv(t)
+	exec(t, e.pool, `INSERT INTO site_setting (key, value, updated_by, updated_at) VALUES
+	  ('rules', '{}', 'admin', '2020-03-01T00:00:00Z'), ('fleet_limit', '{"maxTrucks": 80}', 'dispatcher', '2020-03-02T00:00:00Z')`)
+	if got := e.do(t, http.MethodGet, "admin", "", "").Body.String(); !strings.Contains(got, `"updatedAt":"2020-03-01T00:00:00.000Z","updatedBy":"admin"}}`) {
+		t.Errorf("settings = %s", got)
+	}
+}
+
 // Every message below was made by the old schema itself: zod 4.6.7 of the old repo, saveSettingsSchema parsed and the first
 // issue shown like zodMessage and toErrorResponse (A:server/http.ts), in both languages.
 func TestSaveValidation(t *testing.T) {

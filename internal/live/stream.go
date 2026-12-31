@@ -52,12 +52,12 @@ func RegisterRoutes(mux *http.ServeMux, h *Handler) {
 func (h *Handler) Stream(w http.ResponseWriter, r *http.Request) {
 	user, err := h.store.CurrentUser(r.Context(), r)
 	if err != nil {
-		sse.WriteError(w, r, auth.AsError(err))
+		sse.WriteError(w, r, auth.AsError(r.Context(), err))
 		return
 	}
 	m, err := h.store.Access().Get(r.Context())
 	if err != nil {
-		sse.WriteError(w, r, auth.AsError(err))
+		sse.WriteError(w, r, auth.AsError(r.Context(), err))
 		return
 	}
 	token := auth.RequestToken(r, auth.KindControl)

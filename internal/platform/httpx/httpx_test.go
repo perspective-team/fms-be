@@ -68,6 +68,9 @@ func newHandler() http.Handler {
 		"/h404": func() error { return huma.Error404NotFound("Pesan khusus 404") },
 		"/h409": func() error { return huma.Error409Conflict("Pesan khusus 409") },
 		"/h500": func() error { return huma.Error500InternalServerError("detail rahasia") },
+		"/dot": func() error {
+			return huma.Error422UnprocessableEntity("validation failed", &huma.ErrorDetail{Location: "body.name", Message: "Isi nama."})
+		},
 		"/direct500": func() error {
 			return apperr.New(apperr.CodeInternal, apperr.InternalMessage, errors.New("cause rahasia"))
 		},
@@ -154,6 +157,20 @@ func TestPanicBecomesInternalAndServerSurvives(t *testing.T) {
 	}
 	if rec2 := do(t, h, "GET", "/ok", "", nil); rec2.Code != 200 {
 		t.Errorf("next request status = %d, want 200", rec2.Code)
+	}
+}
+
+// An issue text that ends with a dot gets no second one, and the 500 text follows the language of the request (http.ts).
+func TestErrorTexts(t *testing.T) {
+	h := newHandler()
+	if rec := do(t, h, "GET", "/dot", "", nil); rec.Code != 400 || !strings.HasSuffix(strings.TrimSpace(rec.Body.String()), `Isi nama."}}`) {
+		t.Errorf("dot: %d %s", rec.Code, rec.Body)
+	}
+	en := map[string]string{"Cookie": i18n.LocaleCookie + "=en"}
+	for _, path := range []string{"/panic", "/db"} {
+		if rec := do(t, h, "GET", path, "", en); rec.Code != 500 || !strings.Contains(rec.Body.String(), "Something went wrong on the server.") {
+			t.Errorf("%s: %d %s", path, rec.Code, rec.Body)
+		}
 	}
 }
 

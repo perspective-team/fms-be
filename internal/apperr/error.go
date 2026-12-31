@@ -96,6 +96,11 @@ func encode(v any) ([]byte, error) {
 	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil
 }
 
+// Internal is 500 with the fixed text in the language of the request; err is only logged.
+func Internal(ctx context.Context, err error) *Error {
+	return New(CodeInternal, i18n.Tr(ctx, InternalMessage), err)
+}
+
 // Schema describes the wire format in OpenAPI (Huma reads it instead of the Go struct).
 func (*Error) Schema(_ huma.Registry) *huma.Schema {
 	return &huma.Schema{

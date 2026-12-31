@@ -207,7 +207,7 @@ func TestLoadMbma(t *testing.T) {
 	}
 	t.Parallel()
 	pool := sitePool(t)
-	h := loadFixture(t, pool, "mbma", fixtureAnchor(t, "mbma"))
+	h := loadFixture(t, pool, "mbma", fixtureAnchor(t, "mbma").Add(10*24*time.Hour))
 	if p, err := Profile(t.Context(), pool); h.Profile != "mbma" || p != "mbma" || err != nil {
 		t.Fatalf("profile %q, stored %q, %v", h.Profile, p, err)
 	}
@@ -215,6 +215,13 @@ func TestLoadMbma(t *testing.T) {
 		if got := count(t, pool, local(tbl)); got != h.Rows[tbl] {
 			t.Errorf("%s: count %d, header %d", tbl, got, h.Rows[tbl])
 		}
+	}
+	var months, first string // the monthly plan is a calendar, it does not move with the other dates
+	if err := pool.QueryRow(t.Context(), `SELECT count(DISTINCT month)::text, min(month)::text FROM haul_plan`).Scan(&months, &first); err != nil {
+		t.Fatal(err)
+	}
+	if months != "12" || first != "2026-01-01" {
+		t.Errorf("haul plan: %s months from %s", months, first)
 	}
 	var units, outside int
 	if err := pool.QueryRow(t.Context(), `SELECT (SELECT count(*) FROM unit),

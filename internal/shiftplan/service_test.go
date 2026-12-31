@@ -419,6 +419,18 @@ func TestUIContext(t *testing.T) {
 	}
 }
 
+// The haul groups are an extra of the screens: a failing query must not take down every page.
+func TestUIContextWithoutHaulGroups(t *testing.T) {
+	e := newEnv(t, nowDS)
+	if _, err := e.pool.Exec(t.Context(), `ALTER TABLE fleet RENAME COLUMN haul_group TO haul_group_x`); err != nil {
+		t.Fatal(err)
+	}
+	rec := do(t, e.server(), call{method: http.MethodGet, path: "/api/ui/context"})
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"hasHaulGroups":false`) {
+		t.Errorf("got %d %s", rec.Code, rec.Body)
+	}
+}
+
 // The address without a site has only the shared part.
 func TestUIContextWithoutSite(t *testing.T) {
 	e := newEnv(t, nowDS)

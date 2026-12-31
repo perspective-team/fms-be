@@ -129,8 +129,8 @@ func TestMasterLists(t *testing.T) {
 		t.Errorf("operators %d %s", code, ops)
 	}
 	code, ov := w.do(t, req{method: http.MethodGet, path: "/api/master/overview", token: w.admin})
-	if code != http.StatusOK || !strings.HasPrefix(ov, `{"data":{"units":[{"id":"DT-101","cls":"dump_truck","modelId":"HD785-7","year":null,"hmStart":0,"devices":{},"haulGroup":null,"fleetId":null,"isActive":true,"updatedAt":"`) ||
-		!strings.Contains(ov, `"id":"EX-01","cls":"excavator","modelId":"PC2000-8","year":null,"hmStart":0,"devices":{"payload_source":"plm"}`) ||
+	if code != http.StatusOK || !strings.HasPrefix(ov, `{"data":{"units":[{"id":"DT-101","cls":"dump_truck","modelId":"HD785-7","year":null,"hmStart":0,"haulGroup":null,"devices":{},"fleetId":null,"isActive":true,"updatedAt":"`) ||
+		!strings.Contains(ov, `"id":"EX-01","cls":"excavator","modelId":"PC2000-8","year":null,"hmStart":0,"haulGroup":null,"devices":{"payload_source":"plm"}`) ||
 		!strings.Contains(ov, `"operators":[{"id":"OPR-1001","name":"Agus","employeeNo":"BKA-1001","crew":"A","role":"operator","title":null,"simper":null,"isActive":true,"updatedAt":"`) ||
 		!strings.Contains(ov, `"roads":[],"geofences":[{"id":"GF-LZ-01","name":"Front 1","type":"loading","speedLimitKmh":null,"materialCode":null,"loaderUnitId":null,"isActive":true,"updatedAt":"`) ||
 		!strings.Contains(ov, `}],"delayCodes":[{"code":"S01","category":"standby","name":"Tunggu muat","pinned":false,"isActive":true}`) ||
@@ -207,12 +207,12 @@ func TestMasterHTTPValidation(t *testing.T) {
 		{
 			req{method: http.MethodPost, path: "/api/master/quick-messages", body: `{"code":"x"}`, lang: "en"},
 			400,
-			`{"error":{"code":"VALIDATION","message":"The submitted data is not valid (code): Code format like Q10 or BC07: 1 to 3 letters then 2 to 3 digits.."}}`,
+			`{"error":{"code":"VALIDATION","message":"The submitted data is not valid (code): Code format like Q10 or BC07: 1 to 3 letters then 2 to 3 digits."}}`,
 		},
 		{
 			req{method: http.MethodPatch, path: "/api/master/delay-codes/S01", body: `{"category":"x"}`},
 			400,
-			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (category): Pilih kategori.."}}`,
+			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (category): Pilih kategori."}}`,
 		},
 	} {
 		c.r.token = w.admin

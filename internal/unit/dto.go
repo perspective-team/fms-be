@@ -57,7 +57,7 @@ type UnitStatsDTO struct {
 	HmBreakdownAt            *jsjson.Time    `json:"hmBreakdownAt"`
 	HmBreakdownEngineSeconds *int32          `json:"hmBreakdownEngineSeconds"`
 	LoginAt                  *jsjson.Time    `json:"loginAt"`
-	ExpectedOperatorID       *string         `json:"expectedOperatorId" doc:"Operator the roster puts on the unit this shift."`
+	ExpectedOperatorID       *string         `json:"expectedOperatorId" doc:"Operator the control room picked for the unit, not logged in on the tablet yet."`
 	Live                     *UnitLiveNowDTO `json:"live" doc:"Null when the unit has no live data."`
 }
 

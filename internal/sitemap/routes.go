@@ -8,7 +8,6 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
-	"github.com/perspective-team/fms-be/internal/contract"
 )
 
 const (
@@ -71,7 +70,7 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store, requireTablet f
 		OperationID: "site-preview", Method: http.MethodGet, Path: "/api/site/preview", Tags: tags,
 		Summary:     "Roads and work areas of the site as small SVG paths (any login; cached 5 minutes)",
 		Middlewares: huma.Middlewares{auth.RequireAccess(store)},
-	}, contract.Pending[struct{}, SitePreviewOutput])
+	}, h.Preview)
 	huma.Register(api, huma.Operation{
 		OperationID: "tablet-map", Method: http.MethodGet, Path: "/api/tablet/map", Tags: []string{"tablet"},
 		Summary:     "The active base map and the visible design overlays for the tablet",

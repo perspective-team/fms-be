@@ -149,6 +149,25 @@ func TestSendFromOperatorIdempotentClientID(t *testing.T) {
 	}
 }
 
+// A late message (the queue of a tablet) does not move the conversation back in the list.
+func TestLastMessageAtNeverGoesBack(t *testing.T) {
+	e := newEnv(t)
+	const later = "2030-01-01T00:00:00.000Z"
+	if _, err := e.pool.Exec(t.Context(), `UPDATE conversation SET last_message_at = $1::timestamptz WHERE id = $2`, later, convID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.svc.SendFromOperator(t.Context(), unitID, opID, SendInput{Body: "x"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	var last time.Time
+	if err := e.pool.QueryRow(t.Context(), `SELECT last_message_at FROM conversation WHERE id = $1`, convID).Scan(&last); err != nil {
+		t.Fatal(err)
+	}
+	if got := jsjson.ISO(last); got != later {
+		t.Errorf("last_message_at = %s, want %s", got, later)
+	}
+}
+
 func TestSendFromOperatorStoresQuickCodeAndOperator(t *testing.T) {
 	e := newEnv(t)
 	m, err := e.svc.SendFromOperator(t.Context(), unitID, opID, SendInput{Body: "Siap, laksanakan", QuickCode: ptr("Q01")}, nil)

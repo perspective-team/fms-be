@@ -282,6 +282,7 @@ func shiftDates(ctx context.Context, tx pgx.Tx, blocks []block, days int) error 
 	rows, err := tx.Query(ctx, `SELECT table_name, column_name, data_type FROM information_schema.columns
 		WHERE table_schema = current_schema() AND table_name = ANY($1)
 		AND data_type IN ('timestamp with time zone', 'timestamp without time zone', 'date')
+		AND (table_name, column_name) <> ('haul_plan', 'month') -- a calendar month, always its first day
 		ORDER BY table_name, ordinal_position`, names)
 	if err != nil {
 		return fmt.Errorf("kolom tanggal: %w", err)

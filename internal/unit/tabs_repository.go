@@ -37,7 +37,7 @@ type Production struct {
 const (
 	productionHead = `
     SELECT count(*)::int AS ritase, coalesce(sum(c.payload), 0)::float8 AS volume, max(m.unit) AS material_unit,
-           avg(c.total_s) FILTER (WHERE c.total_s < 7200)::float8 AS avg_cycle_s,
+           avg(c.total_s) FILTER (WHERE c.total_s < $4)::float8 AS avg_cycle_s,
            avg(c.queue_load_s)::float8 AS queue_load_s, avg(c.load_s)::float8 AS load_s,
            avg(c.haul_s)::float8 AS haul_s, avg(c.queue_dump_s)::float8 AS queue_dump_s,
            avg(c.dump_s)::float8 AS dump_s, avg(c.return_s)::float8 AS return_s
@@ -51,15 +51,15 @@ const (
 )
 
 // UnitProduction is unitProduction: the production of one unit in [from, to). A loader (asLoader) counts the cycles it
-// loaded, a truck its own. Hand-written pgx: the averages are nullable aggregates, which sqlc types as NOT NULL.
-func (r *Repository) UnitProduction(ctx context.Context, unitID string, from, to time.Time, asLoader bool) (Production, error) {
+// loaded, a truck its own; a cycle of maxCycleS or longer is left out of the average cycle time. Hand-written pgx: the averages are nullable aggregates, which sqlc types as NOT NULL.
+func (r *Repository) UnitProduction(ctx context.Context, unitID string, from, to time.Time, asLoader bool, maxCycleS float64) (Production, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
 	sql := productionByUnitSQL
 	if asLoader {
 		sql = productionByLoaderSQL
 	}
-	rows, err := r.pool.Query(ctx, sql, unitID, from, to)
+	rows, err := r.pool.Query(ctx, sql, unitID, from, to, maxCycleS)
 	if err != nil {
 		return Production{}, wrap("production", err)
 	}

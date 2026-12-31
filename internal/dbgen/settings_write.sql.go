@@ -31,7 +31,7 @@ func (q *Queries) SettingsAudit(ctx context.Context, arg SettingsAuditParams) er
 }
 
 const settingsLastUpdate = `-- name: SettingsLastUpdate :one
-SELECT updated_at, updated_by FROM site_setting ORDER BY updated_at DESC LIMIT 1
+SELECT updated_at, updated_by FROM site_setting WHERE key IN ('rules', 'targets') ORDER BY updated_at DESC LIMIT 1
 `
 
 type SettingsLastUpdateRow struct {
@@ -39,7 +39,8 @@ type SettingsLastUpdateRow struct {
 	UpdatedBy *string
 }
 
-// M:settings/settings.repository.ts lastUpdate: the newest change of any site_setting row and who made it (the old
+// M:settings/settings.repository.ts lastUpdate: the newest change of the rules or the targets and who made it (the other
+// site_setting rows have their own screens; the old
 // query was max(updated_at) with array_agg(updated_by ORDER BY updated_at DESC)[1], which sqlc cannot type). No row:
 // nothing was ever saved.
 func (q *Queries) SettingsLastUpdate(ctx context.Context) (SettingsLastUpdateRow, error) {

@@ -7,7 +7,6 @@ package alert
 // from the URL here and every check runs in zod's order (internal/zodx).
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -36,7 +35,7 @@ const (
 	maxNote      = 500
 	maxAssignee  = 80
 	// maxActionBody is how much of an action body is read (1 MiB, Huma's own default for a JSON body). A longer body reads as
-	// cut off, so it is not JSON and gives the empty input, like any body zod refused.
+	// cut off, so it is not JSON.
 	maxActionBody = 1 << 20
 	keyNote       = "note"
 	keyAssignee   = "assignee"
@@ -47,7 +46,7 @@ var (
 	statuses   = []string{"open", string(NextAcknowledged), "in_progress", "resolved", "dismissed"}
 	alertTypes = []string{
 		"breakdown", "overspeed", "fuel_anomaly", "geofence_violation", "idle", "offline", "dispatch_suggestion", "hm_missing",
-		"fatigue", "fit_to_work", "left_dump_loaded", "system",
+		"fatigue", "fit_to_work", "left_dump_loaded", "standby_moving", "system",
 	}
 	severities = []string{"info", "warning", "critical"}
 	// unitIDRe is UNIT_ID_RE (S:domain-enums.ts).
@@ -135,7 +134,7 @@ type ListInput struct {
 	FromAt   string `query:"fromAt" doc:"Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt."`
 	ToAt     string `query:"toAt" doc:"End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now."`
 	Status   string `query:"status" doc:"Comma list of open, acknowledged, in_progress, resolved, dismissed."`
-	Type     string `query:"type" doc:"Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, system)."`
+	Type     string `query:"type" doc:"Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, standby_moving, system)."`
 	Severity string `query:"severity" doc:"Comma list of info, warning, critical."`
 	Unit     string `query:"unit" doc:"Unit code, for example DT-101."`
 	Hours    string `query:"hours" doc:"Hours back from now, 1 to 744, instead of the period (the bell of the top bar)."`
@@ -170,8 +169,8 @@ func (in *DetailInput) Resolve(ctx huma.Context) []error {
 // bodyKey is the context key of the raw body of an action request, read by actionGuard.
 type bodyKey struct{}
 
-// ActionRequest is POST /api/alerts/{id}/{action}. The body is optional and lenient: the old controller took `{}` for an
-// empty body and for every body zod refused (`parseJson(...).catch(() => ({}))`). Huma refuses an empty body when the input
+// ActionRequest is POST /api/alerts/{id}/{action}. The body is optional: an empty one is `{}`, one that does not
+// fit is 400 (parseJsonOrEmpty). Huma refuses an empty body when the input
 // has a RawBody, so the route middleware (actionGuard) reads it into the context and Resolve takes it from there.
 type ActionRequest struct {
 	ID     string `path:"id" doc:"Alert id (a positive integer)."`
@@ -180,7 +179,7 @@ type ActionRequest struct {
 	in     ActionInput
 }
 
-// Resolve is the id again (actionGuard answered a bad one already) and the lenient body.
+// Resolve is the id again (actionGuard answered a bad one already) and the body.
 func (in *ActionRequest) Resolve(ctx huma.Context) []error {
 	id, is := zodx.ParseID(in.ID)
 	if is != nil {
@@ -188,47 +187,53 @@ func (in *ActionRequest) Resolve(ctx huma.Context) []error {
 	}
 	in.id = id
 	raw, _ := ctx.Context().Value(bodyKey{}).([]byte)
-	in.in = lenientAction(raw)
-	return nil
+	var errs []error
+	in.in, errs = parseAction(ctx.Context(), raw)
+	return errs
 }
 
-// lenientAction is `alertActionSchema.parse(body)` where any failure gives `{}`: a body that is not a JSON object, a
-// `note` that is not a string or is over 500 characters after the trim, an `assignee` over 80. Either failing drops both.
-func lenientAction(raw []byte) ActionInput {
-	var obj map[string]json.RawMessage
-	if json.Unmarshal(raw, &obj) != nil || obj == nil {
-		return ActionInput{}
+// parseAction is parseJsonOrEmpty(req, alertActionSchema): an empty or blank body is `{}`.
+func parseAction(ctx context.Context, raw []byte) (ActionInput, []error) {
+	if jsstr.Trim(string(raw)) == "" {
+		return ActionInput{}, nil
 	}
-	note, ok := optionalString(obj, keyNote, maxNote)
-	if !ok {
-		return ActionInput{}
+	var v any
+	if json.Unmarshal(raw, &v) != nil {
+		return ActionInput{}, []error{apperr.BadRequest(i18n.Tr(ctx, "Body permintaan bukan JSON yang valid."))}
 	}
-	assignee, ok := optionalString(obj, keyAssignee, maxAssignee)
-	if !ok {
-		return ActionInput{}
+	obj, isObject := v.(map[string]any)
+	if !isObject {
+		return ActionInput{}, zodx.InvalidType(zodx.TypeObject, zodx.JSType(v)).At(ctx, zodx.Body, "")
 	}
-	return ActionInput{Note: note, Assignee: assignee}
+	note, is := optionalString(obj, keyNote, maxNote)
+	if is != nil {
+		return ActionInput{}, is.At(ctx, zodx.Body, keyNote)
+	}
+	assignee, is := optionalString(obj, keyAssignee, maxAssignee)
+	if is != nil {
+		return ActionInput{}, is.At(ctx, zodx.Body, keyAssignee)
+	}
+	return ActionInput{Note: note, Assignee: assignee}, nil
 }
 
-// optionalString is `z.string().trim().max(n).optional()` of one key: nil and true when the key is missing; ok is false for
-// null (zod's optional is undefined only), another type, or a trimmed text over n characters.
-func optionalString(obj map[string]json.RawMessage, key string, n int) (*string, bool) {
-	raw, present := obj[key]
+// optionalString is `z.string().trim().max(n).optional()` of one key: nil when the key is missing; null is an issue (zod's
+// optional is undefined only).
+func optionalString(obj map[string]any, key string, n int) (*string, *zodx.Issue) {
+	v, present := obj[key]
 	if !present {
-		return nil, true
+		return nil, nil
 	}
-	if bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
-		return nil, false
-	}
-	var s string
-	if json.Unmarshal(raw, &s) != nil {
-		return nil, false
+	s, ok := v.(string)
+	if !ok {
+		is := zodx.InvalidType(zodx.TypeString, zodx.JSType(v))
+		return nil, &is
 	}
 	s = jsstr.Trim(s)
 	if jsstr.CodePoints(s) > n {
-		return nil, false
+		is := zodx.StrBound(true, n)
+		return nil, &is
 	}
-	return &s, true
+	return &s, nil
 }
 
 // actionKeys are the access keys of the action route (alerts.controller.ts:23).
