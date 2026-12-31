@@ -39,7 +39,10 @@ func sheetFile(t *testing.T, name, data string) []byte {
 // A few KB can ask for tens of GB: excelize fills each row up to its last cell, empty cells too.
 func TestOpenRefusesHugeSheets(t *testing.T) {
 	const end = `</sheetData>`
-	var wide, noRow strings.Builder
+	var wide, noRow, manyBlocks strings.Builder
+	for i := range 5001 {
+		fmt.Fprintf(&manyBlocks, `<mergeCell ref="A%d:B%d"/>`, i+1, i+1)
+	}
 	noRow.WriteString(`<row>`)
 	for i := 1; i <= 100; i++ {
 		fmt.Fprintf(&wide, `<row r="%d"><c r="XFD%d"/></row>`, i, i)
@@ -59,10 +62,12 @@ func TestOpenRefusesHugeSheets(t *testing.T) {
 		"far row":             {"sheet1.xml", `<row r="1048576"><c r="A1048576"><v>1</v></c></row>` + end, false},
 		"far cell":            {"sheet1.xml", `<row><c r="A1048576"><v>1</v></c></row>` + end, false},
 		"large merged block":  {"sheet1.xml", one + `<mergeCells><mergeCell ref="A1:XFD1048576"/></mergeCells>`, false},
+		"overlapping blocks":  {"sheet1.xml", one + `<mergeCells><mergeCell ref="A1:B2"/><mergeCell ref="B2:C3"/></mergeCells>`, false},
+		"row with spaces":     {"sheet1.xml", `<row r=" 1048576 "/>` + end, false},
 		"joined blocks":       {"sheet1.xml", one + `<mergeCells><mergeCell ref="A1:A90000"/><mergeCell ref="A90000:XFD90000"/></mergeCells>`, false},
 		"reference twice":     {"sheet1.xml", one + `<mergeCells><mergeCell ref="A1:B2" x:ref="A1:XFD9999"/></mergeCells>`, false},
 		"rows without number": {"sheet1.xml", strings.Repeat(`<row/>`, 5001) + end, false},
-		"many small blocks":   {"sheet1.xml", one + `<mergeCells>` + strings.Repeat(`<mergeCell ref="A1:A1"/>`, 5001) + `</mergeCells>`, false},
+		"many small blocks":   {"sheet1.xml", one + `<mergeCells>` + manyBlocks.String() + `</mergeCells>`, false},
 	} {
 		f, err := Open(sheetFile(t, c.part, c.data))
 		if c.ok {

@@ -17,8 +17,8 @@ const (
 	// UnzipLimit caps the unzipped file: the 2 MiB upload check is on the zip, so a zip bomb could exhaust memory.
 	UnzipLimit = 64 << 20
 	// maxRowNumber and maxCells cap a sheet as excelize keeps it: it fills every row up to its last cell, so one cell in
-	// column XFD costs 16,384 cells. maxCells also limits the box around all merged blocks, because overlapping blocks are
-	// joined into their box. Far above any client file.
+	// column XFD costs 16,384 cells. maxCells also limits the box around all merged blocks, each of whose cells is read.
+	// Far above any client file.
 	maxRowNumber = 100_000
 	maxCells     = 500_000
 	// maxMerged: excelize compares every merged block with every other one.
@@ -70,6 +70,7 @@ type sheetSize struct {
 	row, col, last, cells        int
 	rows, loose, lastRow         int
 	merged, mergedRow, mergedCol int
+	taken                        map[[2]int]bool // cells of the merged blocks
 }
 
 // checkPart reads one part to its end. A part that is no XML at all (a picture) passes; XML that cannot be read to its end,
@@ -122,7 +123,14 @@ func (s *sheetSize) add(e xml.StartElement) error {
 }
 
 func (s *sheetSize) newRow(number string) bool {
-	s.row, _ = strconv.Atoi(number)
+	s.row = 0
+	if number != "" {
+		n, err := strconv.Atoi(number)
+		if err != nil || n < 1 {
+			return false
+		}
+		s.row = n
+	}
 	s.col, s.last = 0, 0
 	s.rows++
 	if s.row <= s.lastRow { // none, or not above the row before it
@@ -135,7 +143,11 @@ func (s *sheetSize) newRow(number string) bool {
 // cell adds a cell; false when the sheet is too large, or when the cell names another row than the one it is in.
 func (s *sheetSize) cell(ref string) bool {
 	s.col++
-	if col, row, err := excelize.CellNameToCoordinates(ref); err == nil {
+	if ref != "" {
+		col, row, err := excelize.CellNameToCoordinates(ref)
+		if err != nil {
+			return false
+		}
 		if s.row == 0 {
 			s.row = row
 		}
@@ -151,16 +163,31 @@ func (s *sheetSize) cell(ref string) bool {
 	return s.cells <= maxCells
 }
 
+// merge adds a merged block. Blocks that overlap are refused: Excel never writes them, and excelize joins them slowly.
 func (s *sheetSize) merge(ref string) bool {
-	s.merged++
 	from, to, _ := strings.Cut(ref, ":")
 	c1, r1, err1 := excelize.CellNameToCoordinates(from)
 	c2, r2, err2 := excelize.CellNameToCoordinates(to)
 	if err1 != nil || err2 != nil {
-		return to == "" && s.merged <= maxMerged // a block of one cell; other wrong references never come from Excel
+		return false
 	}
+	s.merged++
 	s.mergedRow, s.mergedCol = max(s.mergedRow, r1, r2), max(s.mergedCol, c1, c2)
-	return s.mergedRow*s.mergedCol <= maxCells && s.merged <= maxMerged
+	if s.mergedRow*s.mergedCol > maxCells || s.merged > maxMerged {
+		return false
+	}
+	if s.taken == nil {
+		s.taken = map[[2]int]bool{}
+	}
+	for row := min(r1, r2); row <= max(r1, r2); row++ {
+		for col := min(c1, c2); col <= max(c1, c2); col++ {
+			if s.taken[[2]int{col, row}] {
+				return false
+			}
+			s.taken[[2]int{col, row}] = true
+		}
+	}
+	return true
 }
 
 // attr is the value of an attribute, "" when it is missing; ok is false when it is there twice.
