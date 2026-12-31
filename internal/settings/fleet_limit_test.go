@@ -67,9 +67,9 @@ func TestFleetLimitBody(t *testing.T) {
 	e := newEnv(t)
 	for body, text := range map[string]string{
 		`{}`:                 "Input tidak valid: diharapkan number, diterima undefined.",
-		`{"maxTrucks":0}`:    "Batas hauler minimal 1..",
-		`{"maxTrucks":201}`:  "Batas hauler maksimal 200..",
-		`{"maxTrucks":1.5}`:  "Batas hauler harus angka bulat..",
+		`{"maxTrucks":0}`:    "Batas hauler minimal 1.",
+		`{"maxTrucks":201}`:  "Batas hauler maksimal 200.",
+		`{"maxTrucks":1.5}`:  "Batas hauler harus angka bulat.",
 		`{"maxTrucks":"80"}`: "Input tidak valid: diharapkan number, diterima string.",
 	} {
 		wantBody(t, e.limit(t, http.MethodPut, "developer", body), http.StatusBadRequest,

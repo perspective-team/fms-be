@@ -331,17 +331,17 @@ func TestAttendanceBadQuery(t *testing.T) {
 	v := func(where, text string) string {
 		return `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid` + where + `: ` + text + `."}}`
 	}
-	const badDate = "Tanggal tidak valid. Pilih tanggal dari kalender."
+	const badDate = "Tanggal tidak valid. Pilih tanggal dari kalender"
 	for _, c := range []struct{ path, want string }{
-		{"/api/attendance?date=2026-11-07", v("", "Pilih tanggal dan shift sekaligus.")},
-		{"/api/attendance?shift=DS", v("", "Pilih tanggal dan shift sekaligus.")},
+		{"/api/attendance?date=2026-11-07", v("", "Pilih tanggal dan shift sekaligus")},
+		{"/api/attendance?shift=DS", v("", "Pilih tanggal dan shift sekaligus")},
 		{"/api/attendance?date=2026-02-30&shift=DS", v(" (date)", badDate)},
 		{"/api/attendance?date=&shift=DS", v(" (date)", badDate)},
 		{"/api/attendance?date=2026-11-07&shift=XS", v(" (shift)", `Pilihan tidak valid: diharapkan salah satu dari \"DS\"|\"NS\"`)},
 		{"/api/attendance?date=2026-11-07&shift=ds", v(" (shift)", `Pilihan tidak valid: diharapkan salah satu dari \"DS\"|\"NS\"`)},
 		{"/api/attendance?date=bad&shift=XS", v(" (date)", badDate)},
 		{"/api/attendance/operator/opr-1001", v("", "Kode operator tidak valid")},
-		{"/api/attendance/operator/OPR-1001?date=2026-11-07", v("", "Pilih tanggal dan shift sekaligus.")},
+		{"/api/attendance/operator/OPR-1001?date=2026-11-07", v("", "Pilih tanggal dan shift sekaligus")},
 		{"/api/attendance/export", v(" (date)", badDate)},
 		{"/api/attendance/export?date=2026-13-01", v(" (date)", badDate)},
 	} {

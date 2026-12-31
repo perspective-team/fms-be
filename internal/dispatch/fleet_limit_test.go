@@ -48,7 +48,7 @@ func TestActivateBody(t *testing.T) {
 		{`[]`, validation(": Input tidak valid: diharapkan object, diterima array")},
 		{`{"unitIds":null}`, validation(" (unitIds): Input tidak valid: diharapkan array, diterima null")},
 		{`{"unitIds":["DT-305","x"]}`, validation(" (unitIds.1): Kode unit tidak valid")},
-		{unitIDsJSON(201), validation(" (unitIds): Satu fleet maksimal 200 hauler.")},
+		{unitIDsJSON(201), validation(" (unitIds): Satu fleet maksimal 200 hauler")},
 	} {
 		code, got := e.as(t, http.MethodPost, "/api/fleets/F5/activate", c.body)
 		eq2(t, code, got, http.StatusBadRequest, c.want)
