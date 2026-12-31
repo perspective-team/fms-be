@@ -6,7 +6,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/perspective-team/fms-be/internal/contract"
+	"github.com/perspective-team/fms-be/internal/auth"
 )
 
 const (
@@ -74,11 +74,11 @@ func registerFlowRoutes(api huma.API, h *Handler, tablet func(huma.Context, func
 	huma.Register(api, op("tablet-breakdown", post, "/api/tablet/breakdown", "Report a breakdown of the unit", http.StatusCreated), h.Breakdown)
 	huma.Register(api, op("tablet-message", post, "/api/tablet/messages", "Send a message to the dispatcher", http.StatusCreated), h.Message)
 	huma.Register(api, op("tablet-messages-read", post, "/api/tablet/messages/read", "Mark the dispatcher's messages read", 0), h.ReadMessages)
-	// No session middleware: the cookie names the operator, its session may be closed already.
+	// Not the session middleware: the cookie names the operator, its session may be closed already.
 	huma.Register(api, huma.Operation{
 		OperationID: "tablet-sync", Method: post, Path: syncPath, Tags: []string{tagTablet},
-		Summary: "Send the taps that waited for the network",
-	}, contract.Pending[SyncInput, SyncOutput])
+		Summary: "Send the taps that waited for the network", Middlewares: huma.Middlewares{auth.RequireTabletOwner(h.store)},
+	}, h.Sync)
 	jsonBody(api, syncPath, reflect.TypeFor[TabletSyncBody](), true)
 	huma.Register(api, op("tablet-order-ack", post, "/api/tablet/orders/{id}/ack", "Accept a dispatcher order", 0), h.AckOrder)
 }

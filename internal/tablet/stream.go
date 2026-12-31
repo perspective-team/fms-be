@@ -9,12 +9,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/auth"
-	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/live"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -25,6 +23,9 @@ const (
 	// tabletSeenEvery: a tablet that stays connected counts as active; its session is checked and touched every
 	// minute (TABLET_SEEN_EVERY_MS).
 	tabletSeenEvery = time.Minute
+	// tabletHeartbeat is a sign the page can see that the server still sends: the SSE ping comment never reaches its code
+	// (HEARTBEAT_MS).
+	tabletHeartbeat = 5 * time.Second
 	// streamRedisTimeout bounds the snapshot reads of the stream setup.
 	streamRedisTimeout = 5 * time.Second
 )
@@ -37,24 +38,24 @@ const (
 )
 
 // siteKinds are the site_changed kinds the tablet needs (route.ts:62): road (the map fetches /api/tablet/roads
-// again), basemap and overlay (the map fetches /api/tablet/map again).
-var siteKinds = []string{"road", realtime.SiteKindBasemap, realtime.SiteKindOverlay}
+// again), basemap and overlay (the map fetches /api/tablet/map again), cutover (trips were corrected: it fetches the state).
+var siteKinds = []string{"road", realtime.SiteKindBasemap, realtime.SiteKindOverlay, realtime.SiteKindCutover}
 
 // StreamHandler serves GET /api/tablet/stream (A:app/api/tablet/stream/route.ts). Safe for concurrent use.
 type StreamHandler struct {
-	pool      *pgxpool.Pool
 	rdb       redis.Cmdable
 	store     *auth.Store
 	hub       *sse.Hub
 	seenEvery time.Duration
+	beatEvery time.Duration
 }
 
 // NewStreamHandler builds the tablet stream handler.
-func NewStreamHandler(pool *pgxpool.Pool, rdb redis.Cmdable, store *auth.Store, hub *sse.Hub) *StreamHandler {
-	return &StreamHandler{pool: pool, rdb: rdb, store: store, hub: hub, seenEvery: tabletSeenEvery}
+func NewStreamHandler(rdb redis.Cmdable, store *auth.Store, hub *sse.Hub) *StreamHandler {
+	return &StreamHandler{rdb: rdb, store: store, hub: hub, seenEvery: tabletSeenEvery, beatEvery: tabletHeartbeat}
 }
 
-// RegisterStream adds GET /api/tablet/stream on the plain mux (SSE, not Huma; the old route ran outside handle()).
+// RegisterStream adds GET /api/tablet/stream on the plain mux (SSE, not Huma).
 func RegisterStream(mux *http.ServeMux, h *StreamHandler) {
 	mux.HandleFunc("GET /api/tablet/stream", h.Stream)
 }
@@ -63,9 +64,8 @@ func RegisterStream(mux *http.ServeMux, h *StreamHandler) {
 // the clock, and the events of the unit: its own channel, positions (sse.NewTabletUnits), the clock and the road and
 // map changes.
 func (h *StreamHandler) Stream(w http.ResponseWriter, r *http.Request) {
-	// old bug copied: toErrorResponse ran outside handle()/runWithLocale, so the 401 text is always Indonesian
-	ctx := i18n.WithLocale(r.Context(), i18n.LocaleID)
-	t, err := h.store.CurrentTablet(ctx, r)
+	ctx := r.Context()
+	t, err := h.store.CurrentTablet(ctx, w.Header(), r)
 	if err != nil {
 		sse.WriteError(w, r, apperr.New(apperr.CodeInternal, apperr.InternalMessage, err))
 		return
@@ -103,6 +103,7 @@ func (h *StreamHandler) start(ctx context.Context, s *sse.Stream, t auth.TabletS
 	}
 	done := make(chan struct{})
 	go h.watchSession(ctx, s, t.SessionID, done)
+	go h.heartbeat(ctx, s, done)
 	pick := sse.NewTabletUnits(t.UnitID, own) // the hub calls listeners from one goroutine, so pick needs no lock
 	unsubscribe := h.hub.Subscribe(func(ev sse.Event) {
 		switch {
@@ -129,7 +130,7 @@ func (h *StreamHandler) start(ctx context.Context, s *sse.Stream, t auth.TabletS
 	}
 }
 
-// snapshot sends the snapshot (only when live:snapshot is set) and the clock (when sim:clock has a simTime) and
+// snapshot sends the snapshot (only when live:snapshot is set) and the clock and
 // returns the own unit of the snapshot, nil when it is not there.
 func (h *StreamHandler) snapshot(ctx context.Context, s *sse.Stream, unitID string) (*sse.UnitLite, error) {
 	ctx, cancel := context.WithTimeout(ctx, streamRedisTimeout)
@@ -152,21 +153,50 @@ func (h *StreamHandler) snapshot(ctx context.Context, s *sse.Stream, unitID stri
 		}
 		s.Send(b)
 	}
-	clock, err := live.ClockEvent(clockCmd.Val())
+	site := clockCmd.Val()
+	if site["simTime"] == "" { // real devices, no simulator: the tablet still needs the server time, its own clock can be off
+		site = map[string]string{"simTime": jsjson.ISO(time.Now())}
+	}
+	clock, err := live.ClockEvent(site)
 	if err != nil {
 		return nil, err
 	}
-	if clock != nil {
-		s.Send(clock)
-	}
+	s.Send(clock)
 	if i := slices.IndexFunc(units, func(u sse.UnitLite) bool { return u.ID == unitID }); i >= 0 {
 		return &units[i], nil
 	}
 	return nil, nil //nolint:nilnil // the own unit is not in the snapshot (old undefined)
 }
 
-// watchSession is the old `seen` interval: while the session is open the tablet is recorded as seen, once it is closed
-// (Shift end, another login, timeout) the stream ends and the tablet gets the 401 when it reconnects. Errors are
+// heartbeat sends `{"type":"heartbeat","data":{"at"}}` with the server time until the stream ends.
+func (h *StreamHandler) heartbeat(ctx context.Context, s *sse.Stream, done <-chan struct{}) {
+	tick := time.NewTicker(h.beatEvery)
+	defer tick.Stop()
+	for {
+		select {
+		case <-done:
+			return
+		case <-ctx.Done():
+			return
+		case at := <-tick.C:
+			s.Send([]byte(`{"type":"heartbeat","data":{"at":"` + jsjson.ISO(at) + `"}}`))
+		}
+	}
+}
+
+// active reports whether the stream may stay open: the session may still be used and the site is still active.
+func (h *StreamHandler) active(ctx context.Context, sessionID int64) (bool, error) {
+	ok, err := h.store.LiveTablet(ctx, sessionID)
+	if err != nil || !ok {
+		return false, err
+	}
+	_, ok, err = h.store.Core().Sites().Active(ctx, h.store.SiteID())
+	return ok, err
+}
+
+// watchSession is the old `seen` interval: while the session is live the tablet is recorded as seen. Once it is closed
+// (Shift end, another login, timeout) or past the longest login, or the site is switched off, the stream ends and the
+// tablet gets the 401 or 404 when it reconnects. Errors are
 // ignored like the old `.catch(() => {})`.
 func (h *StreamHandler) watchSession(ctx context.Context, s *sse.Stream, sessionID int64, done <-chan struct{}) {
 	tick := time.NewTicker(h.seenEvery)
@@ -178,7 +208,7 @@ func (h *StreamHandler) watchSession(ctx context.Context, s *sse.Stream, session
 		case <-ctx.Done():
 			return
 		case <-tick.C:
-			ok, err := sessionActive(ctx, h.pool, sessionID)
+			ok, err := h.active(ctx, sessionID)
 			switch {
 			case err != nil:
 			case !ok:

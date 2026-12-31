@@ -130,13 +130,20 @@ func (o object) dateTime(key string) (time.Time, *zodx.Issue) {
 	if is != nil {
 		return time.Time{}, is
 	}
-	if isoDateTime.MatchString(s) {
-		if t, err := time.Parse(time.RFC3339Nano, s); err == nil {
-			return t, nil
-		}
+	if t, ok := ParseDateTime(s); ok {
+		return t, nil
 	}
 	bad := zodx.Issue{ID: "tanggal dan waktu format ISO tidak valid", EN: "Invalid ISO datetime"}
 	return time.Time{}, &bad
+}
+
+// ParseDateTime reads a `z.iso.datetime({ offset: true })` value.
+func ParseDateTime(s string) (time.Time, bool) {
+	if !isoDateTime.MatchString(s) {
+		return time.Time{}, false
+	}
+	t, err := time.Parse(time.RFC3339Nano, s)
+	return t, err == nil
 }
 
 // BreakdownCreateBody is the body of POST /api/breakdowns: a JSON object, checked in Resolve (createBreakdownSchema).

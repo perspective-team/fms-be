@@ -94,7 +94,7 @@ type deps struct {
 // without handle()), routes below get it in the context (sitestate.From). One line per domain.
 func registerSiteRoutes(api huma.API, mux *http.ServeMux, d deps) {
 	live.RegisterRoutes(mux, live.NewHandler(d.store, d.hub, d.rdb))
-	tablet.RegisterStream(mux, tablet.NewStreamHandler(d.pool, d.rdb, d.store, d.hub))
+	tablet.RegisterStream(mux, tablet.NewStreamHandler(d.rdb, d.store, d.hub))
 	overlaySvc := overlay.NewService(d.pool, d.rdb)
 	siteMaps := sitemap.NewService(d.pool, d.rdb, d.maps, overlaySource{overlaySvc})
 	sitemap.RegisterTileRoute(api, sitemap.NewTileHandler(siteMaps), d.store) // outside handle() like the old tile route

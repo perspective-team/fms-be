@@ -28,10 +28,6 @@ WHERE s.id = last.id AND s.hm_logout IS NULL AND s.end_reason IN ('replaced', 't
   AND NOT EXISTS (SELECT 1 FROM shift_close c WHERE c.shift_date = s.shift_date AND c.shift_code = s.shift_code)
 RETURNING s.id;
 
--- name: OpsessionOperatorShiftRitase :one
-SELECT count(*)::int AS n FROM cycle
-WHERE shift_date = @shift_date::date AND shift_code = @shift_code AND operator_id = @operator_id::text AND status = 'valid';
-
 -- name: OpsessionTabletRitase :one
 SELECT (count(*) FILTER (WHERE operator_id = sqlc.narg('operator_id')::text))::int AS operator_day,
        (count(*) FILTER (WHERE operator_id = sqlc.narg('operator_id')::text AND shift_code = @shift_code))::int AS operator_shift,

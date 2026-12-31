@@ -21,7 +21,9 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/siteclock"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 // Cookie names (A:server/auth/session.ts:12-13).
@@ -37,6 +39,8 @@ const (
 	cookieMaxAge = sessionTTL - 60*time.Second
 	// tokenBytes is the random part of a token (D-P4-1).
 	tokenBytes = 32
+	// tabletRenewAfter: a tablet login in use is renewed at most this often (old RENEW_AFTER_MS).
+	tabletRenewAfter = time.Hour
 	// tabletSeenTTL is the EX of tablet:seen (old touchTablet, tablet.service.ts:93).
 	tabletSeenTTL = 86400 * time.Second
 )
@@ -80,12 +84,13 @@ type Store struct {
 	siteID string
 	pool   *pgxpool.Pool
 	rdb    redis.Cmdable
+	state  *sitestate.Provider // shift calendar for the requests without site state in their context
 	maps   mapSessions
 }
 
 // NewStore builds the Store of a site on the pool and the Redis number of that site.
 func NewStore(core *Core, siteID string, pool *pgxpool.Pool, rdb redis.Cmdable) *Store {
-	return &Store{cookies: core.cookies, core: core, siteID: siteID, pool: pool, rdb: rdb}
+	return &Store{cookies: core.cookies, core: core, siteID: siteID, pool: pool, rdb: rdb, state: sitestate.NewProvider(pool, rdb).WithSite(siteID)}
 }
 
 // Access is the process cache of role access (old getRoleAccess / invalidateRoleAccess), the same one for every site.
@@ -192,35 +197,82 @@ func (s *Store) Recheck(ctx context.Context, token string) (*ControlUser, error)
 	return sess.At(s.siteID), nil
 }
 
-// CurrentTablet is old requireTablet for the raw SSE handlers: nil without a valid session; on success it records
-// the tablet as seen (touchTablet), like requireTablet did.
-func (s *Store) CurrentTablet(ctx context.Context, r *http.Request) (*TabletSession, error) {
-	return s.tabletOf(ctx, RequestToken(r, KindTablet))
+// CurrentTablet is old requireTablet for the raw SSE handler, before the stream opens: nil without a session that may still
+// be used; on success the tablet is recorded as seen and a renewed cookie goes into h.
+func (s *Store) CurrentTablet(ctx context.Context, h http.Header, r *http.Request) (*TabletSession, error) {
+	t, renewed, err := s.requireTablet(ctx, RequestToken(r, KindTablet))
+	if renewed {
+		s.SetCookie(h, KindTablet, t.Token)
+	}
+	return t, err
 }
 
-func (s *Store) tabletOf(ctx context.Context, token string) (*TabletSession, error) {
-	t, err := s.PeekTablet(ctx, token)
-	if err != nil || t == nil {
-		return nil, err
+// requireTablet is the session of token when it may still be used, nil when the operator must log in again. A login lasts
+// 13 h from the last renewal; it is renewed, at most once an hour, while the session is live and its operator active, so
+// one login that goes on into the next shift is not cut off at work. renewed: the caller sends the cookie again.
+func (s *Store) requireTablet(ctx context.Context, token string) (t *TabletSession, renewed bool, err error) {
+	hash, ok := hashToken(token)
+	if !ok {
+		return nil, false, nil
 	}
-	if err := s.TouchTablet(ctx, t.SessionID); err != nil {
-		return nil, err
+	o, err := tabletOwner(ctx, s.pool, hash)
+	if err != nil || o == nil || !o.Open {
+		return nil, false, err
 	}
-	return t, nil
+	if live, err := s.withinLogin(ctx, string(o.ShiftDate), o.ShiftCode); err != nil || !live {
+		return nil, false, err
+	}
+	if err := s.TouchTablet(ctx, o.SessionID); err != nil {
+		return nil, false, err
+	}
+	if o.OperatorActive {
+		if renewed, err = renewTablet(ctx, s.pool, hash); err != nil {
+			return nil, false, err
+		}
+	}
+	return o.session(token), renewed, nil
 }
 
-// PeekTablet is the valid tablet session of token (operator_session still open) without recording the tablet as
-// seen: old logout read the cookie and the open row but never called touchTablet. nil when there is none.
-func (s *Store) PeekTablet(ctx context.Context, token string) (*TabletSession, error) {
+// TabletOwner is the operator and session a token of this site names, also when that session is closed or past its limit
+// (old cookieOwner and logout); nil when the token is not one of this site.
+func (s *Store) TabletOwner(ctx context.Context, token string) (*TabletSession, error) {
 	hash, ok := hashToken(token)
 	if !ok {
 		return nil, nil
 	}
-	t, err := tabletSession(ctx, s.pool, hash)
-	if err != nil || t == nil {
+	o, err := tabletOwner(ctx, s.pool, hash)
+	if err != nil || o == nil {
 		return nil, err
 	}
-	return &TabletSession{UnitID: t.UnitID, OperatorID: t.OperatorID, SessionID: t.OperatorSessionID, Token: token}, nil
+	return o.session(token), nil
+}
+
+// LiveTablet reports whether an operator session may still be used: open in the database and not past the longest login
+// (old liveSession).
+func (s *Store) LiveTablet(ctx context.Context, sessionID int64) (bool, error) {
+	date, code, err := openSessionShift(ctx, s.pool, sessionID)
+	if err != nil || date == "" {
+		return false, err
+	}
+	return s.withinLogin(ctx, date, code)
+}
+
+// withinLogin: a login lasts at most to the end of the shift after its own. The limit always comes from the session row,
+// the token does not carry it.
+func (s *Store) withinLogin(ctx context.Context, shiftDate, shiftCode string) (bool, error) {
+	cal := sitestate.From(ctx).Calendar
+	if cal.Loc == nil { // the tablet stream runs outside the site state middleware
+		st, err := s.state.Current(ctx)
+		if err != nil {
+			return false, fmt.Errorf("auth: jadwal shift: %w", err)
+		}
+		cal = st.Calendar
+	}
+	end, err := cal.SessionExpiresAt(shiftDate, shift.Code(shiftCode))
+	if err != nil {
+		return false, fmt.Errorf("auth: batas sesi tablet: %w", err)
+	}
+	return !siteclock.Now(ctx, s.rdb).After(end), nil
 }
 
 // tabletSeen is the tablet:seen value, field order of touchTablet's object literal (tablet.service.ts:92).

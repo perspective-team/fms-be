@@ -81,13 +81,26 @@ func openRow(t *testing.T, e *env) opsession.OpenSession {
 func TestSessionInfoWorkStarted(t *testing.T) {
 	e := newEnv(t, noon)
 	s := openRow(t, e)
+	exec(t, e.pool, `UPDATE unit_state_log SET started_at = '2020-03-02T06:01:00Z' WHERE unit_id = 'DT-101'`)
 	info, err := sessionInfo(t.Context(), e.pool, s.ID)
 	if err != nil || info == nil || !info.WorkStarted {
 		t.Fatalf("got %+v %v, want workStarted", info, err)
 	}
-	exec(t, e.pool, `UPDATE unit_state_log SET started_at = '2020-03-02T05:00:00Z' WHERE unit_id = 'DT-101'`)
-	if info, _ = sessionInfo(t.Context(), e.pool, s.ID); info.WorkStarted {
-		t.Errorf("Operating that began before the login counted")
+	for _, c := range []struct {
+		started, why string
+		p2h, want    bool
+	}{
+		{"06:00", "same second as the login: left over from the simulator", false, false},
+		{"06:00", "same second, P2H sent: the demo clock is paused", true, true},
+		{"05:00", "Operating of the operator before", true, false},
+	} {
+		exec(t, e.pool, `UPDATE unit_state_log SET started_at = '2020-03-02T`+c.started+`:00Z' WHERE unit_id = 'DT-101'`)
+		if c.p2h {
+			exec(t, e.pool, `UPDATE operator_session SET p2h = '{}'`)
+		}
+		if info, err = sessionInfo(t.Context(), e.pool, s.ID); err != nil || info.WorkStarted != c.want {
+			t.Errorf("%s: %+v %v", c.why, info, err)
+		}
 	}
 	if info, err = sessionInfo(t.Context(), e.pool, 999); err != nil || info != nil {
 		t.Errorf("missing session: %+v %v", info, err)

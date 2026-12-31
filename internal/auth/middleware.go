@@ -154,11 +154,31 @@ func hasAny(m access.Map, role string, keys []string) bool {
 	return false
 }
 
-// RequireTablet is old requireTablet: 401 TABLET_LOGIN_REQUIRED without a valid tablet session whose
-// operator_session is open; on success the tablet is recorded as seen (touchTablet).
+// RequireTablet is old requireTablet: 401 TABLET_LOGIN_REQUIRED without a tablet session that may still be used (its
+// operator_session open and within the longest login); on success the tablet is recorded as seen (touchTablet) and, at
+// most once an hour, the login renewed.
 func RequireTablet(s *Store) func(huma.Context, func(huma.Context)) {
+	return withTablet(func(ctx huma.Context, token string) (*TabletSession, error) {
+		t, renewed, err := s.requireTablet(ctx.Context(), token)
+		if renewed {
+			h := http.Header{}
+			s.SetCookie(h, KindTablet, t.Token)
+			ctx.AppendHeader("Set-Cookie", h.Get("Set-Cookie"))
+		}
+		return t, err
+	})
+}
+
+// RequireTabletOwner only asks whose token it is: the operator session may be closed or past its limit (old cookieOwner).
+func RequireTabletOwner(s *Store) func(huma.Context, func(huma.Context)) {
+	return withTablet(func(ctx huma.Context, token string) (*TabletSession, error) {
+		return s.TabletOwner(ctx.Context(), token)
+	})
+}
+
+func withTablet(find func(huma.Context, string) (*TabletSession, error)) func(huma.Context, func(huma.Context)) {
 	return func(ctx huma.Context, next func(huma.Context)) {
-		t, err := s.tabletOf(ctx.Context(), humaToken(ctx, KindTablet))
+		t, err := find(ctx, humaToken(ctx, KindTablet))
 		if err != nil {
 			WriteError(ctx, internal(err))
 			return

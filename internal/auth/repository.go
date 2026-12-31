@@ -121,18 +121,52 @@ func revokeSession(ctx context.Context, db dbgen.DBTX, hash []byte) error {
 	return nil
 }
 
-// tabletSession is the live tablet session with its operator_session still open, nil when none.
-func tabletSession(ctx context.Context, db dbgen.DBTX, hash []byte) (*dbgen.AuthTabletSessionRow, error) {
+// ownerRow is what a tablet token names.
+type ownerRow struct{ dbgen.AuthTabletOwnerRow }
+
+func (o ownerRow) session(token string) *TabletSession {
+	return &TabletSession{UnitID: o.UnitID, OperatorID: o.OperatorID, SessionID: o.SessionID, Token: token}
+}
+
+// tabletOwner is the operator session of a valid token, open or closed; nil when the token is not valid on this site.
+func tabletOwner(ctx context.Context, db dbgen.DBTX, hash []byte) (*ownerRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	r, err := dbgen.New(db).AuthTabletSession(ctx, hash)
+	r, err := dbgen.New(db).AuthTabletOwner(ctx, hash)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, fmt.Errorf("auth: baca sesi tablet: %w", err)
 	}
-	return &r, nil
+	return &ownerRow{r}, nil
+}
+
+// openSessionShift is the shift of an operator session, "" when the session is closed or unknown.
+func openSessionShift(ctx context.Context, db dbgen.DBTX, sessionID int64) (date, code string, err error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	r, err := dbgen.New(db).AuthOpenSessionShift(ctx, sessionID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", "", nil
+	}
+	if err != nil {
+		return "", "", fmt.Errorf("auth: baca shift sesi: %w", err)
+	}
+	return string(r.ShiftDate), r.ShiftCode, nil
+}
+
+// renewTablet gives the token a full lifetime again, false when that happened less than tabletRenewAfter ago.
+func renewTablet(ctx context.Context, db dbgen.DBTX, hash []byte) (bool, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	n, err := dbgen.New(db).AuthRenewTablet(ctx, dbgen.AuthRenewTabletParams{
+		TokenHash: hash, TtlSeconds: sessionTTL.Seconds(), RenewAfterSeconds: tabletRenewAfter.Seconds(),
+	})
+	if err != nil {
+		return false, fmt.Errorf("auth: perpanjang sesi tablet: %w", err)
+	}
+	return n > 0, nil
 }
 
 func liveTablet(ctx context.Context, db dbgen.DBTX, hash []byte) (bool, error) {

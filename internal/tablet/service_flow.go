@@ -60,6 +60,7 @@ const (
 	alertFitToWork  = "fit_to_work"
 	alertWarning    = "warning"
 	refTableSession = "operator_session"
+	dispatcher      = "dispatcher" // role of an alert, source of a status
 	uiAlert         = "alert"
 	uiShiftEnded    = "shift_ended"
 	opsHmFilled     = "session_hm_filled"
@@ -81,9 +82,17 @@ func newFlowDeps(pool *pgxpool.Pool, rdb redis.Cmdable, bd *breakdown.Service) f
 	}
 }
 
-func (s *Service) publishStatus(ctx context.Context, t auth.TabletSession, at time.Time, status mining.UnitStatus, reason *string) error {
+// tapTime is when the operator tapped: queuedAt for an item that waited for the network (the server has limited it), else now.
+func (s *Service) tapTime(ctx context.Context, queuedAt *time.Time) time.Time {
+	if queuedAt != nil {
+		return *queuedAt
+	}
+	return siteclock.Now(ctx, s.rdb)
+}
+
+func (s *Service) publishStatus(ctx context.Context, t auth.TabletSession, queuedAt *time.Time, at time.Time, status mining.UnitStatus, reason *string) error {
 	return unitops.PublishTabletStatus(ctx, s.rdb, unitops.StatusChange{
-		UnitID: t.UnitID, Actor: t.OperatorID, At: at, StatusPair: mining.StatusPair{Status: status, ReasonCode: reason},
+		UnitID: t.UnitID, Actor: t.OperatorID, At: at, Queued: queuedAt != nil, StatusPair: mining.StatusPair{Status: status, ReasonCode: reason},
 	})
 }
 
@@ -276,7 +285,7 @@ func (s *Service) p2hReady(ctx context.Context, t auth.TabletSession) error {
 		return err
 	}
 	ready := mining.ReadyReason
-	return s.publishStatus(ctx, t, siteclock.Now(ctx, s.rdb), mining.StatusStandby, &ready)
+	return s.publishStatus(ctx, t, nil, siteclock.Now(ctx, s.rdb), mining.StatusStandby, &ready)
 }
 
 func (tpl p2hTemplate) keys() []string {
@@ -431,7 +440,7 @@ func (s *Service) fitAlert(ctx context.Context, t auth.TabletSession, risks []st
 	unitID, ref, refID := t.UnitID, refTableSession, t.SessionID
 	a := alert.New{
 		Type: alertFitToWork, Severity: alertWarning, UnitID: &unitID, RefTable: &ref, RefID: &refID,
-		Title: mining.FitAlertTitle(t.UnitID, risks), Message: &name, TargetRoles: []string{"dispatcher", "safety"}, CreatedAt: at,
+		Title: mining.FitAlertTitle(t.UnitID, risks), Message: &name, TargetRoles: []string{dispatcher, "safety"}, CreatedAt: at,
 		Payload: payload, Actor: t.OperatorID,
 	}
 	if u != nil {
@@ -605,8 +614,9 @@ type StatusResult struct {
 
 // SetStatus is a status chosen on the tablet (tablet.service.ts:606): the reason must exist and match the status;
 // standby and delay need one; not while the unit is in breakdown. Operating is Mulai kerja (no shortcut), or nothing
-// when the unit already operates.
-func (s *Service) SetStatus(ctx context.Context, t auth.TabletSession, status string, reasonCode *string) (StatusResult, error) {
+// when the unit already operates. queuedAt is the time of the tap of an item that waited for the network, nil for a direct
+// call (here, in StartWork and in ReportBreakdown).
+func (s *Service) SetStatus(ctx context.Context, t auth.TabletSession, status string, reasonCode *string, queuedAt *time.Time) (StatusResult, error) {
 	if err := s.checkReason(ctx, status, reasonCode); err != nil {
 		return StatusResult{}, err
 	}
@@ -626,13 +636,13 @@ func (s *Service) SetStatus(ctx context.Context, t auth.TabletSession, status st
 		if u != nil && u.St == status { // "Lanjut operasi" tapped again: nothing changes
 			return StatusResult{Status: status}, nil
 		}
-		r, err := s.StartWork(ctx, t)
+		r, err := s.StartWork(ctx, t, queuedAt)
 		if err != nil {
 			return StatusResult{}, err
 		}
 		return StatusResult{Status: r.Status, AcknowledgedAt: &r.AcknowledgedAt}, nil
 	}
-	if err := s.publishStatus(ctx, t, siteclock.Now(ctx, s.rdb), mining.UnitStatus(status), reasonCode); err != nil {
+	if err := s.publishStatus(ctx, t, queuedAt, s.tapTime(ctx, queuedAt), mining.UnitStatus(status), reasonCode); err != nil {
 		return StatusResult{}, err
 	}
 	return StatusResult{Status: status, ReasonCode: reasonCode}, nil
@@ -668,8 +678,9 @@ type StartWorkResult struct {
 func startWorkError(code apperr.Code, msg string) error { return apperr.New(code, msg, nil) }
 
 // StartWork is Mulai kerja from the assignment card (tablet.service.ts:640): P2H sent, no open breakdown, not
-// Operating yet and an assignment. The accept time is recorded (once per session), then Operating.
-func (s *Service) StartWork(ctx context.Context, t auth.TabletSession) (StartWorkResult, error) {
+// Operating yet and an assignment. The accept time is recorded (once per session), then Operating. A tap that waited for the
+// network records no accept: the assignment can have changed while the tablet had no signal.
+func (s *Service) StartWork(ctx context.Context, t auth.TabletSession, queuedAt *time.Time) (StartWorkResult, error) {
 	info, err := p2hInfo(ctx, s.pool, t.SessionID, t.UnitID)
 	if err != nil {
 		return StartWorkResult{}, err
@@ -699,14 +710,17 @@ func (s *Service) StartWork(ctx context.Context, t auth.TabletSession) (StartWor
 	if a.Kind == mining.KindNone {
 		return StartWorkResult{}, startWorkError(apperr.CodeNoAssignment, i18n.Tr(ctx, "Belum ada penugasan. Tunggu dispatcher."))
 	}
-	at := siteclock.Now(ctx, s.rdb)
-	ack, err := dispatch.RecordAssignmentAck(ctx, s.rdb, s.pool, dispatch.RecordAckParams{
-		UnitID: t.UnitID, OperatorID: t.OperatorID, SessionID: t.SessionID, At: at,
-	})
-	if err != nil {
-		return StartWorkResult{}, err
+	at := s.tapTime(ctx, queuedAt)
+	var ack *time.Time
+	if queuedAt == nil {
+		ack, err = dispatch.RecordAssignmentAck(ctx, s.rdb, s.pool, dispatch.RecordAckParams{
+			UnitID: t.UnitID, OperatorID: t.OperatorID, SessionID: t.SessionID, At: at,
+		})
+		if err != nil {
+			return StartWorkResult{}, err
+		}
 	}
-	if err := s.publishStatus(ctx, t, at, mining.StatusOperating, nil); err != nil {
+	if err := s.publishStatus(ctx, t, queuedAt, at, mining.StatusOperating, nil); err != nil {
 		return StartWorkResult{}, err
 	}
 	return StartWorkResult{Status: string(mining.StatusOperating), AcknowledgedAt: ack}, nil
@@ -715,12 +729,12 @@ func (s *Service) StartWork(ctx context.Context, t auth.TabletSession) (StartWor
 // ---- breakdown, messages, order accept ----
 
 // ReportBreakdown is the Lapor breakdown button: "Lainnya" needs a note of at least 3 characters.
-func (s *Service) ReportBreakdown(ctx context.Context, t auth.TabletSession, categoryCode string, note *string) (breakdown.BreakdownDTO, error) {
+func (s *Service) ReportBreakdown(ctx context.Context, t auth.TabletSession, categoryCode string, note *string, queuedAt *time.Time) (breakdown.BreakdownDTO, error) {
 	if categoryCode == P2HBreakdownCategory && (note == nil || len(utf16.Encode([]rune(*note))) < otherNoteMin) {
 		return breakdown.BreakdownDTO{}, apperr.New(apperr.CodeNoteRequired,
 			i18n.Tr(ctx, "Tulis kerusakannya dulu untuk breakdown Lainnya, minimal 3 huruf."), nil)
 	}
-	return s.breakdowns.Create(ctx, breakdown.CreateInput{UnitID: t.UnitID, CategoryCode: categoryCode, Note: note},
+	return s.breakdowns.Create(ctx, breakdown.CreateInput{UnitID: t.UnitID, CategoryCode: categoryCode, Note: note, QueuedAt: queuedAt},
 		t.OperatorID, breakdown.SourceTablet, t.OperatorID)
 }
 
@@ -738,7 +752,7 @@ func (s *Service) SendMessage(ctx context.Context, t auth.TabletSession, in chat
 	if (in.QuickCode == nil || *in.QuickCode == "") && u != nil && u.Spd > cfg.Rules.Chat.BlockFreeTextOverKmh {
 		return chat.MessageDTO{}, apperr.Conflict(i18n.Tr(ctx, "Ketik pesan saat unit berhenti. Saat jalan pakai tombol pesan cepat."))
 	}
-	return s.flow.chat.SendFromOperator(ctx, t.UnitID, t.OperatorID, in)
+	return s.flow.chat.SendFromOperator(ctx, t.UnitID, t.OperatorID, in, nil)
 }
 
 // ReadMessages marks the dispatcher's messages in the unit's conversation read.

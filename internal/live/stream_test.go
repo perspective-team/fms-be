@@ -330,13 +330,11 @@ func TestStreamUnauthorizedJSON(t *testing.T) {
 		hdr  map[string]string
 		want string
 	}{
-		"no session": {nil, wantUnauthorized},
-		"inactive":   {map[string]string{"Cookie": auth.CookieControl + "=" + f.token(t, "manager")}, wantUnauthorized},
-		// no session: old proxy.ts answered in the request language
-		"english cookie": {map[string]string{"Cookie": "fms_lang=en"}, wantEN},
-		"bad bearer":     {map[string]string{"Authorization": "Bearer nope", "Accept-Language": "en"}, wantEN},
-		// old bug copied: a live session of an inactive user reached the controller, which ignored fms_lang
-		"inactive english": {map[string]string{"Cookie": "fms_lang=en; " + auth.CookieControl + "=" + f.token(t, "manager")}, wantUnauthorized},
+		"no session":       {nil, wantUnauthorized},
+		"inactive":         {map[string]string{"Cookie": auth.CookieControl + "=" + f.token(t, "manager")}, wantUnauthorized},
+		"english cookie":   {map[string]string{"Cookie": "fms_lang=en"}, wantEN},
+		"bad bearer":       {map[string]string{"Authorization": "Bearer nope", "Accept-Language": "en"}, wantEN},
+		"inactive english": {map[string]string{"Cookie": "fms_lang=en; " + auth.CookieControl + "=" + f.token(t, "manager")}, wantEN},
 	} {
 		resp := f.open(t, tc.hdr)
 		b, _ := io.ReadAll(resp.Body)

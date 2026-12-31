@@ -346,3 +346,35 @@ func TestEmptyScheduleFallsBackToInitial(t *testing.T) {
 		t.Errorf("Trim = %+v, want the initial schedule", got)
 	}
 }
+
+// Port of packages/domain/src/session.test.ts "tabletShift" and "sessionExpiresAt: akhir shift berikutnya + 2 jam".
+func TestTabletShiftAndSessionExpiry(t *testing.T) {
+	c, err := NewCalendar(InitialSchedule, zone(t, "Asia/Makassar"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := func(s string) time.Time {
+		v, err := time.Parse(time.RFC3339, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	for now, want := range map[string]string{
+		"2026-11-06T21:30:00Z": "2026-11-07|DS", // login 05.30 WITA for the day shift
+		"2026-11-07T09:59:00Z": "2026-11-07|DS",
+		"2026-11-07T10:01:00Z": "2026-11-07|NS",
+		"2026-11-07T21:59:00Z": "2026-11-07|NS",
+		"2026-11-07T22:01:00Z": "2026-11-08|DS",
+	} {
+		s, err := c.TabletShift("2026-11-07", DS, at(now))
+		if got := s.ShiftDate + "|" + string(s.Code); err != nil || got != want {
+			t.Errorf("TabletShift at %s = %s, %v; want %s", now, got, err, want)
+		}
+	}
+	for code, want := range map[Code]string{DS: "2026-11-08T00:00:00Z", NS: "2026-11-08T12:00:00Z"} {
+		if got, err := c.SessionExpiresAt("2026-11-07", code); err != nil || !got.Equal(at(want)) {
+			t.Errorf("SessionExpiresAt %s = %s, %v; want %s", code, got, err, want)
+		}
+	}
+}

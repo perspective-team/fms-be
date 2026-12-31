@@ -106,11 +106,11 @@ func TestSendFromOperatorIdempotentClientID(t *testing.T) {
 	ui := listenUI(t, e.rdb)
 	in := SendInput{Body: "Hujan, kurangi kecepatan", ClientID: ptr(clientA)}
 
-	a, err := e.svc.SendFromOperator(t.Context(), unitID, opID, in)
+	a, err := e.svc.SendFromOperator(t.Context(), unitID, opID, in, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := e.svc.SendFromOperator(t.Context(), unitID, opID, in)
+	b, err := e.svc.SendFromOperator(t.Context(), unitID, opID, in, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -125,11 +125,11 @@ func TestSendFromOperatorIdempotentClientID(t *testing.T) {
 	}
 
 	// Without a client id every call is a new message and is published.
-	c, err := e.svc.SendFromOperator(t.Context(), unitID, opID, SendInput{Body: "x"})
+	c, err := e.svc.SendFromOperator(t.Context(), unitID, opID, SendInput{Body: "x"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	d, err := e.svc.SendFromOperator(t.Context(), unitID, opID, SendInput{Body: "x"})
+	d, err := e.svc.SendFromOperator(t.Context(), unitID, opID, SendInput{Body: "x"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,7 +151,7 @@ func TestSendFromOperatorIdempotentClientID(t *testing.T) {
 
 func TestSendFromOperatorStoresQuickCodeAndOperator(t *testing.T) {
 	e := newEnv(t)
-	m, err := e.svc.SendFromOperator(t.Context(), unitID, opID, SendInput{Body: "Siap, laksanakan", QuickCode: ptr("Q01")})
+	m, err := e.svc.SendFromOperator(t.Context(), unitID, opID, SendInput{Body: "Siap, laksanakan", QuickCode: ptr("Q01")}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -170,11 +170,11 @@ func TestSendFromOperatorStoresQuickCodeAndOperator(t *testing.T) {
 func TestSendFromOperatorUnknownConversation(t *testing.T) {
 	e := newEnv(t)
 	ui := listenUI(t, e.rdb)
-	_, err := e.svc.SendFromOperator(t.Context(), "DT-999", opID, SendInput{Body: "x"})
+	_, err := e.svc.SendFromOperator(t.Context(), "DT-999", opID, SendInput{Body: "x"}, nil)
 	if ae := appErr(t, err, apperr.CodeNotFound); ae.Message != "Percakapan unit tidak ditemukan. Muat ulang halaman lalu coba lagi." {
 		t.Errorf("message = %q", ae.Message)
 	}
-	_, err = e.svc.SendFromOperator(i18n.WithLocale(t.Context(), i18n.LocaleEN), "DT-999", opID, SendInput{Body: "x"})
+	_, err = e.svc.SendFromOperator(i18n.WithLocale(t.Context(), i18n.LocaleEN), "DT-999", opID, SendInput{Body: "x"}, nil)
 	if ae := appErr(t, err, apperr.CodeNotFound); ae.Message != "Unit conversation not found. Reload the page, then try again." {
 		t.Errorf("English message = %q", ae.Message)
 	}

@@ -114,24 +114,6 @@ func (q *Queries) OpsessionOpen(ctx context.Context, arg OpsessionOpenParams) ([
 	return items, nil
 }
 
-const opsessionOperatorShiftRitase = `-- name: OpsessionOperatorShiftRitase :one
-SELECT count(*)::int AS n FROM cycle
-WHERE shift_date = $1::date AND shift_code = $2 AND operator_id = $3::text AND status = 'valid'
-`
-
-type OpsessionOperatorShiftRitaseParams struct {
-	ShiftDate  pgnum.Date
-	ShiftCode  string
-	OperatorID string
-}
-
-func (q *Queries) OpsessionOperatorShiftRitase(ctx context.Context, arg OpsessionOperatorShiftRitaseParams) (int32, error) {
-	row := q.db.QueryRow(ctx, opsessionOperatorShiftRitase, arg.ShiftDate, arg.ShiftCode, arg.OperatorID)
-	var n int32
-	err := row.Scan(&n)
-	return n, err
-}
-
 const opsessionTabletRitase = `-- name: OpsessionTabletRitase :one
 SELECT (count(*) FILTER (WHERE operator_id = $1::text))::int AS operator_day,
        (count(*) FILTER (WHERE operator_id = $1::text AND shift_code = $2))::int AS operator_shift,

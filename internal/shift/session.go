@@ -62,6 +62,29 @@ func (c Calendar) SessionShiftFor(at time.Time, operatorCrew Crew, crewOf func(C
 	return current
 }
 
+// TabletShift is the shift whose ritase the tablet shows: the later of the shift running at now and the session's own. An
+// early login counts for the shift worked later; one login that goes on into the next shift moves along.
+func (c Calendar) TabletShift(shiftDate string, code Code, now time.Time) (Info, error) {
+	own, err := c.ByDate(shiftDate, code)
+	if err != nil {
+		return Info{}, err
+	}
+	if current := c.At(now); !own.Start.After(current.Start) {
+		return current, nil
+	}
+	return own, nil
+}
+
+// SessionExpiresAt is how long one tablet login lasts at most: to the end of the shift after its own (a double shift) plus
+// the timeout of the worker. After it the operator types the PIN again, also when the page stayed open.
+func (c Calendar) SessionExpiresAt(shiftDate string, code Code) (time.Time, error) {
+	own, err := c.ByDate(shiftDate, code)
+	if err != nil {
+		return time.Time{}, err
+	}
+	return c.At(own.End).End.Add(SessionTimeoutAfterShiftMin * time.Minute), nil
+}
+
 // HMEndCheck is the old HmEndCheck: !OK has Code "below_start" and Min; OK has GapHours and LargeGap.
 type HMEndCheck struct {
 	OK       bool

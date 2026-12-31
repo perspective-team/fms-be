@@ -108,33 +108,6 @@ type fillCase struct {
 	pre string
 }
 
-// "operatorShiftRitase": valid cycles of one operator in one shift, whatever the unit.
-func TestOperatorShiftRitase(t *testing.T) {
-	t.Parallel()
-	pool := newPool(t)
-	cycle := func(unit, operator, date, code, dumpAt, status string) {
-		t.Helper()
-		exec(t, pool, `INSERT INTO cycle (unit_id, operator_id, material_code, shift_date, shift_code, load_end_at, dump_end_at,
-			payload, payload_source, status) VALUES ($1, $2, 'OB', $3, $4, $5::timestamptz - interval '10 minutes', $5::timestamptz, 40, 'nominal', $6)`,
-			unit, operator, date, code, dumpAt, status)
-	}
-	cycle(dt, opr, day, "DS", day+"T01:00:00Z", "valid")
-	cycle("DT-102", opr, day, "DS", day+"T02:00:00Z", "valid")
-	cycle(dt, opr, day, "DS", day+"T03:00:00Z", "suspect")
-	cycle(dt, opr2, day, "DS", day+"T03:10:00Z", "valid")
-	cycle(dt, opr, day, "NS", day+"T12:00:00Z", "valid")
-	for _, c := range []struct {
-		operator string
-		code     shift.Code
-		want     int32
-	}{{opr, shift.DS, 2}, {opr, shift.NS, 1}, {opr2, shift.DS, 1}, {opr3, shift.DS, 0}} {
-		got, err := OperatorShiftRitase(t.Context(), pool, c.operator, day, c.code)
-		if err != nil || got != c.want {
-			t.Errorf("%s %s = %d, %v; want %d", c.operator, c.code, got, err, c.want)
-		}
-	}
-}
-
 // "tabletRitase": the production day of the shift date (06.00 to 06.00 WITA), per operator and per unit; suspect trips do
 // not count, corrected ones do.
 func TestTabletRitase(t *testing.T) {
@@ -221,6 +194,12 @@ func TestFillMissingHmEnd(t *testing.T) {
 			name: "an HM already there is not overwritten",
 			old:  []sessionOpts{{unit: dt, loginAt: at("01:00")}}, reason: []string{"replaced"}, hm: 150, want: -1,
 			pre: `UPDATE operator_session SET hm_logout = 120 WHERE id = $1`,
+		},
+		{
+			name: "a session of a closed shift is left alone",
+			old:  []sessionOpts{{unit: dt, loginAt: at("01:00")}}, reason: []string{"replaced"}, hm: 150, want: -1,
+			pre: `INSERT INTO shift_close (shift_date, shift_code, closed_by, closed_at)
+				SELECT shift_date, shift_code, 'admin', now() FROM operator_session WHERE id = $1`,
 		},
 	}
 	for _, c := range cases {

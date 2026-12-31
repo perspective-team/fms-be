@@ -73,7 +73,7 @@ func (h *Handler) Roster(ctx context.Context, in *RosterInput) (*RosterOutput, e
 	}
 	out := &RosterOutput{}
 	d := RosterDTO{
-		ShiftName: r.ShiftName, Crew: string(r.Crew),
+		ShiftName: r.ShiftName, Crew: string(r.Crew), Expected: r.Expected,
 		Operators: make([]RosterOperatorDTO, len(r.Operators)), Others: make([]RosterOtherDTO, len(r.Others)),
 		TimeZone: r.TimeZone, TzLabel: format.TZLabel(r.TimeZone),
 	}
@@ -171,13 +171,16 @@ type TabletLogoutOutput struct {
 
 // Logout is POST /api/tablet/logout.
 func (h *Handler) Logout(ctx context.Context, in *LogoutInput) (*TabletLogoutOutput, error) {
-	if err := h.svc.Logout(ctx, auth.PickToken(in.Authorization, in.Cookie)); err != nil {
+	owned, err := h.svc.Logout(ctx, auth.PickToken(in.Authorization, in.Cookie))
+	if err != nil {
 		return nil, err
 	}
 	out := &TabletLogoutOutput{}
-	hdr := http.Header{}
-	h.store.ClearCookie(hdr, auth.KindTablet)
-	out.SetCookie = hdr.Get("Set-Cookie")
+	if owned {
+		hdr := http.Header{}
+		h.store.ClearCookie(hdr, auth.KindTablet)
+		out.SetCookie = hdr.Get("Set-Cookie")
+	}
 	out.Body.Data = TabletLogoutDTO{LoggedOut: true}
 	return out, nil
 }

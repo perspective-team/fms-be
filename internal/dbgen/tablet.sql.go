@@ -427,6 +427,33 @@ func (q *Queries) TabletRoster(ctx context.Context, arg TabletRosterParams) ([]T
 	return items, nil
 }
 
+const tabletRosterOperator = `-- name: TabletRosterOperator :one
+SELECT id, full_name AS name, employee_no, photo_updated_at, false::boolean AS is_roster
+FROM operator WHERE id = $1 AND is_active
+`
+
+type TabletRosterOperatorRow struct {
+	ID             string
+	Name           string
+	EmployeeNo     *string
+	PhotoUpdatedAt *time.Time
+	IsRoster       bool
+}
+
+// One operator as a roster row: the one the control room picked, of any crew.
+func (q *Queries) TabletRosterOperator(ctx context.Context, id string) (TabletRosterOperatorRow, error) {
+	row := q.db.QueryRow(ctx, tabletRosterOperator, id)
+	var i TabletRosterOperatorRow
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.EmployeeNo,
+		&i.PhotoUpdatedAt,
+		&i.IsRoster,
+	)
+	return i, err
+}
+
 const tabletSaveFitCheck = `-- name: TabletSaveFitCheck :many
 INSERT INTO fit_check (session_id, operator_id, unit_id, slept_6h, on_medication, has_problem, ready, risks, submitted_at)
 VALUES ($1, $2, $3, $4, $5, $6, $7,
@@ -508,21 +535,11 @@ func (q *Queries) TabletSaveP2h(ctx context.Context, arg TabletSaveP2hParams) ([
 	return items, nil
 }
 
-const tabletSessionActive = `-- name: TabletSessionActive :one
-SELECT id FROM operator_session WHERE id = $1 AND logout_at IS NULL
-`
-
-func (q *Queries) TabletSessionActive(ctx context.Context, id int64) (int64, error) {
-	row := q.db.QueryRow(ctx, tabletSessionActive, id)
-	var id_2 int64
-	err := row.Scan(&id_2)
-	return id_2, err
-}
-
 const tabletSessionInfo = `-- name: TabletSessionInfo :one
 SELECT s.shift_date, s.shift_code, s.login_at, s.hm_login,
   EXISTS (SELECT 1 FROM unit_state_log l
-          WHERE l.unit_id = s.unit_id AND l.status = 'operating' AND l.started_at >= s.login_at)::boolean AS work_started
+          WHERE l.unit_id = s.unit_id AND l.status = 'operating'
+            AND (l.started_at > s.login_at OR (l.started_at = s.login_at AND s.p2h IS NOT NULL)))::boolean AS work_started
 FROM operator_session s WHERE s.id = $1
 `
 
@@ -534,6 +551,8 @@ type TabletSessionInfoRow struct {
 	WorkStarted bool
 }
 
+// Operating in the very second of the login is left over from before this operator (demo reset), unless the P2H of this
+// session is sent: a paused demo clock puts the login and Mulai kerja in the same second.
 func (q *Queries) TabletSessionInfo(ctx context.Context, id int64) (TabletSessionInfoRow, error) {
 	row := q.db.QueryRow(ctx, tabletSessionInfo, id)
 	var i TabletSessionInfoRow
@@ -559,15 +578,20 @@ func (q *Queries) TabletUnitHasTablet(ctx context.Context, id string) (string, e
 }
 
 const tabletUnitMaxHm = `-- name: TabletUnitMaxHm :one
-SELECT (max(greatest(hm_login, hm_logout)) IS NULL)::boolean AS no_hm,
-       coalesce(max(greatest(hm_login, hm_logout)), 0)::numeric AS hm
-FROM operator_session
-WHERE unit_id = $1 AND id <> $2 AND source = 'tablet'
+SELECT (x.hm IS NULL)::boolean AS no_hm, coalesce(x.hm, 0)::numeric AS hm
+FROM (
+  SELECT greatest(u.hm_set, max(greatest(
+           CASE WHEN u.hm_set_at IS NULL OR s.login_at >= u.hm_set_at THEN s.hm_login END,
+           CASE WHEN u.hm_set_at IS NULL OR s.logout_at >= u.hm_set_at THEN s.hm_logout END))) AS hm
+  FROM unit u
+  LEFT JOIN operator_session s ON s.unit_id = u.id AND s.id <> $1 AND s.source = 'tablet'
+  WHERE u.id = $2 GROUP BY u.id
+) x
 `
 
 type TabletUnitMaxHmParams struct {
-	UnitID           string
 	ExcludeSessionID int64
+	UnitID           string
 }
 
 type TabletUnitMaxHmRow struct {
@@ -575,9 +599,10 @@ type TabletUnitMaxHmRow struct {
 	Hm   float64
 }
 
+// The HM the control room set (unit.hm_set) is a new start: what sessions recorded before it no longer counts.
 // sqlc types max() as NOT NULL, so the null is a flag beside the value (no HM gives null, like `row?.hm ?? null`).
 func (q *Queries) TabletUnitMaxHm(ctx context.Context, arg TabletUnitMaxHmParams) (TabletUnitMaxHmRow, error) {
-	row := q.db.QueryRow(ctx, tabletUnitMaxHm, arg.UnitID, arg.ExcludeSessionID)
+	row := q.db.QueryRow(ctx, tabletUnitMaxHm, arg.ExcludeSessionID, arg.UnitID)
 	var i TabletUnitMaxHmRow
 	err := row.Scan(&i.NoHm, &i.Hm)
 	return i, err

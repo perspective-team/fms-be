@@ -54,7 +54,7 @@ func newFixture(t *testing.T) *fixture {
 	}
 	var sid int64
 	if err := pool.QueryRow(t.Context(), `INSERT INTO operator_session (unit_id, operator_id, shift_date, shift_code, login_at)
-		VALUES ('DT-101', 'OPR-1001', '2026-12-05', 'DS', now()) RETURNING id`).Scan(&sid); err != nil {
+		VALUES ('DT-101', 'OPR-1001', (now() AT TIME ZONE 'Asia/Makassar')::date, 'DS', now()) RETURNING id`).Scan(&sid); err != nil {
 		t.Fatal(err)
 	}
 	core := migratetest.Core(t, pool)

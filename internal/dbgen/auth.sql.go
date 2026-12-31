@@ -7,6 +7,8 @@ package dbgen
 
 import (
 	"context"
+
+	"github.com/perspective-team/fms-be/internal/platform/pgnum"
 )
 
 const authInsertSession = `-- name: AuthInsertSession :exec
@@ -49,6 +51,44 @@ func (q *Queries) AuthLiveTablet(ctx context.Context, tokenHash []byte) (bool, e
 	return live, err
 }
 
+const authOpenSessionShift = `-- name: AuthOpenSessionShift :one
+SELECT shift_date, shift_code FROM operator_session WHERE id = $1 AND logout_at IS NULL
+`
+
+type AuthOpenSessionShiftRow struct {
+	ShiftDate pgnum.Date
+	ShiftCode string
+}
+
+// The shift of an operator session that is not closed (old openSessionInfo).
+func (q *Queries) AuthOpenSessionShift(ctx context.Context, id int64) (AuthOpenSessionShiftRow, error) {
+	row := q.db.QueryRow(ctx, authOpenSessionShift, id)
+	var i AuthOpenSessionShiftRow
+	err := row.Scan(&i.ShiftDate, &i.ShiftCode)
+	return i, err
+}
+
+const authRenewTablet = `-- name: AuthRenewTablet :execrows
+UPDATE auth_session SET expires_at = now() + make_interval(secs => $1::double precision)
+WHERE token_hash = $2 AND kind = 'tablet' AND revoked_at IS NULL AND expires_at > now()
+  AND expires_at < now() + make_interval(secs => $1::double precision - $3::double precision)
+`
+
+type AuthRenewTabletParams struct {
+	TtlSeconds        float64
+	TokenHash         []byte
+	RenewAfterSeconds float64
+}
+
+// At most once per renew_after: only a token whose expiry is that much older than a fresh one.
+func (q *Queries) AuthRenewTablet(ctx context.Context, arg AuthRenewTabletParams) (int64, error) {
+	result, err := q.db.Exec(ctx, authRenewTablet, arg.TtlSeconds, arg.TokenHash, arg.RenewAfterSeconds)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const authRevokeSession = `-- name: AuthRevokeSession :exec
 UPDATE auth_session SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL
 `
@@ -58,28 +98,41 @@ func (q *Queries) AuthRevokeSession(ctx context.Context, tokenHash []byte) error
 	return err
 }
 
-const authTabletSession = `-- name: AuthTabletSession :one
-SELECT s.unit_id::text AS unit_id, s.operator_id::text AS operator_id, s.operator_session_id::bigint AS operator_session_id
+const authTabletOwner = `-- name: AuthTabletOwner :one
+SELECT o.unit_id, o.operator_id, o.id AS session_id, (o.logout_at IS NULL)::boolean AS open, o.shift_date, o.shift_code,
+       p.is_active AS operator_active
 FROM auth_session s
-JOIN operator_session o ON o.id = s.operator_session_id AND o.logout_at IS NULL
-  AND o.unit_id = s.unit_id AND o.operator_id = s.operator_id
+JOIN operator_session o ON o.id = s.operator_session_id AND o.unit_id = s.unit_id AND o.operator_id = s.operator_id
+JOIN operator p ON p.id = o.operator_id
 WHERE s.token_hash = $1 AND s.kind = 'tablet' AND s.revoked_at IS NULL AND s.expires_at > now()
 `
 
-type AuthTabletSessionRow struct {
-	UnitID            string
-	OperatorID        string
-	OperatorSessionID int64
+type AuthTabletOwnerRow struct {
+	UnitID         string
+	OperatorID     string
+	SessionID      int64
+	Open           bool
+	ShiftDate      pgnum.Date
+	ShiftCode      string
+	OperatorActive bool
 }
 
-// A live tablet token whose operator_session is still open. The join is sessionActive
-// (A:server/modules/tablet/tablet.repository.ts:96): SELECT id FROM operator_session WHERE id = $1 AND logout_at IS NULL.
-// Unit and operator must match too (fixed old bug, B-14 in docs/QUESTIONS.md): after a reseed restarts the ids, a
+// The operator and session a live tablet token names, whatever became of that session (`open`), with what decides how long
+// the login lasts (old requireTablet and openSessionInfo in one read).
+// Unit and operator must match the session (fixed old bug, B-14 in docs/QUESTIONS.md): after a reseed restarts the ids, a
 // token must not attach to a new session that reuses its id.
-func (q *Queries) AuthTabletSession(ctx context.Context, tokenHash []byte) (AuthTabletSessionRow, error) {
-	row := q.db.QueryRow(ctx, authTabletSession, tokenHash)
-	var i AuthTabletSessionRow
-	err := row.Scan(&i.UnitID, &i.OperatorID, &i.OperatorSessionID)
+func (q *Queries) AuthTabletOwner(ctx context.Context, tokenHash []byte) (AuthTabletOwnerRow, error) {
+	row := q.db.QueryRow(ctx, authTabletOwner, tokenHash)
+	var i AuthTabletOwnerRow
+	err := row.Scan(
+		&i.UnitID,
+		&i.OperatorID,
+		&i.SessionID,
+		&i.Open,
+		&i.ShiftDate,
+		&i.ShiftCode,
+		&i.OperatorActive,
+	)
 	return i, err
 }
 

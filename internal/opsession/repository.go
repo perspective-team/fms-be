@@ -165,21 +165,6 @@ func OpenSessions(ctx context.Context, db DBTX, f Filter) ([]OpenSession, error)
 	return out, nil
 }
 
-// OperatorShiftRitase counts the valid cycles of one operator in one shift, the shift of the dump time
-// (`cycle.shift_date/shift_code`, like the ritase of a unit). The tablet counts per operator and starts again every
-// shift, the control room stays per unit (old operatorShiftRitase).
-func OperatorShiftRitase(ctx context.Context, db DBTX, operatorID, shiftDate string, code shift.Code) (int32, error) {
-	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
-	defer cancel()
-	n, err := dbgen.New(db).OpsessionOperatorShiftRitase(ctx, dbgen.OpsessionOperatorShiftRitaseParams{
-		ShiftDate: pgnum.Date(shiftDate), ShiftCode: string(code), OperatorID: operatorID,
-	})
-	if err != nil {
-		return 0, fmt.Errorf("opsession: shift ritase of %s: %w", operatorID, err)
-	}
-	return n, nil
-}
-
 // Ritase are the trip counts of the tablet: the operator this production day and this shift, the unit this day.
 type Ritase struct{ OperatorDay, OperatorShift, UnitDay int32 }
 
@@ -198,7 +183,8 @@ func TabletRitase(ctx context.Context, db DBTX, operatorID *string, unitID, shif
 }
 
 // FillMissingHmEnd gives the unit's last closed tablet session (not currentSessionID) the HM start of the next
-// operator, when that session ended `replaced`, `timeout` or `shift_end` without an HM. It returns the filled session
+// operator, when that session ended `replaced`, `timeout` or `shift_end` without an HM. A session of a shift the control
+// room closed stays as it is. It returns the filled session
 // id, nil when nothing needed filling (old fillMissingHmEnd).
 func FillMissingHmEnd(ctx context.Context, db DBTX, unitID string, currentSessionID int64, hm float64) (*int64, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)

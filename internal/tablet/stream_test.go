@@ -3,6 +3,7 @@ package tablet
 import (
 	"bufio"
 	"context"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -13,6 +14,8 @@ import (
 	"time"
 
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/i18n"
+	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sse"
@@ -30,6 +33,11 @@ type streamFixture struct {
 // newStream logs Budi in on DT-101 and serves the tablet stream; the session check runs every seenEvery.
 func newStream(t *testing.T, seenEvery time.Duration) *streamFixture {
 	t.Helper()
+	return newStreamBeat(t, seenEvery, time.Hour)
+}
+
+func newStreamBeat(t *testing.T, seenEvery, beatEvery time.Duration) *streamFixture {
+	t.Helper()
 	e := newEnv(t, noon)
 	ctx := context.WithoutCancel(t.Context())
 	clear := func() { e.rdb.Del(ctx, realtime.KeyLiveSnapshot) }
@@ -38,8 +46,8 @@ func newStream(t *testing.T, seenEvery time.Duration) *streamFixture {
 	f := &streamFixture{env: e, token: e.login(t, dt101, budi).Token}
 	f.hub = sse.NewHub(e.rdb, "", slog.New(slog.NewTextHandler(io.Discard, nil)))
 	t.Cleanup(f.hub.Close)
-	h := NewStreamHandler(e.pool, e.rdb, e.store, f.hub)
-	h.seenEvery = seenEvery
+	h := NewStreamHandler(e.rdb, e.store, f.hub)
+	h.seenEvery, h.beatEvery = seenEvery, beatEvery
 	mux := http.NewServeMux()
 	RegisterStream(mux, h)
 	f.srv = httptest.NewServer(httpx.Wrap(mux))
@@ -222,6 +230,51 @@ func TestTabletStreamSessionClosedEndsStream(t *testing.T) {
 	}
 }
 
+// A login past its longest time ends the stream like a closed session.
+func TestTabletStreamPastLoginLimit(t *testing.T) {
+	f := newStream(t, 30*time.Millisecond)
+	c := f.connect(t)
+	f.ready(t, c)
+	f.rdb.HSet(t.Context(), realtime.KeySimClock, "simTime", "2026-11-09T00:00:00.000Z")
+	c.ended(t)
+	f.unsubscribed(t)
+}
+
+// So does a site that is switched off. Switched off before the first check, because the site list is kept for 10 s.
+func TestTabletStreamSiteOff(t *testing.T) {
+	f := newStream(t, 30*time.Millisecond)
+	if _, err := migratetest.Core(t, f.pool).Exec(t.Context(), `UPDATE site SET is_active = false`); err != nil {
+		t.Fatal(err)
+	}
+	f.connect(t).ended(t)
+	f.unsubscribed(t)
+}
+
+// The heartbeat carries the server time, and without a simulator clock the first clock event does too.
+func TestTabletStreamServerTime(t *testing.T) {
+	if tabletHeartbeat != 5*time.Second {
+		t.Fatalf("tabletHeartbeat = %s, want 5s", tabletHeartbeat)
+	}
+	f := newStreamBeat(t, time.Hour, 50*time.Millisecond)
+	f.rdb.Del(t.Context(), realtime.KeySimClock)
+	exec(t, f.pool, `UPDATE operator_session SET shift_date = (now() AT TIME ZONE 'Asia/Makassar')::date`)
+	c := f.connect(t)
+	c.next(t) // retry
+	read := func(format string) {
+		t.Helper()
+		line, stamp := c.next(t), ""
+		if _, err := fmt.Sscanf(line, strings.Replace(format, "@", "%24s", 1), &stamp); err != nil {
+			t.Fatalf("got %s, want %s: %v", line, format, err)
+		}
+		if at := ts(stamp); time.Since(at).Abs() > time.Minute || line != strings.Replace(format, "@", stamp, 1) {
+			t.Errorf("got %s, want %s", line, format)
+		}
+	}
+	read(`data: {"type":"clock","data":{"simTime":"@","speed":1,"paused":false}}`)
+	read(`data: {"type":"heartbeat","data":{"at":"@"}}`)
+	read(`data: {"type":"heartbeat","data":{"at":"@"}}`)
+}
+
 // The tablet closing the connection ends the stream and drops its hub listener (the old cleanup on abort).
 func TestTabletStreamClientLeavesUnsubscribes(t *testing.T) {
 	f := newStream(t, time.Hour)
@@ -270,12 +323,14 @@ func TestStreamForwardsBasemapOverlay(t *testing.T) {
 		`{"type":"site_changed","data":{"kind":"basemap_status","id":"BM-0001"}}`,
 		`{"type":"site_changed","data":{"kind":"basemap"}}`,
 		`{"type":"site_changed","data":{"kind":"overlay","id":"OV-0001"}}`,
+		`{"type":"site_changed","data":{"kind":"cutover"}}`,
 	} {
 		f.publish(t, realtime.ChannelUIEvents, ev)
 	}
 	got := strings.Join(f.collect(t, c), "\n")
 	want := `{"type":"site_changed","data":{"kind":"basemap"}}` + "\n" +
-		`{"type":"site_changed","data":{"kind":"overlay","id":"OV-0001"}}`
+		`{"type":"site_changed","data":{"kind":"overlay","id":"OV-0001"}}` + "\n" +
+		`{"type":"site_changed","data":{"kind":"cutover"}}`
 	if got != want {
 		t.Fatalf("got\n%s\nwant\n%s", got, want)
 	}
@@ -328,15 +383,22 @@ func TestTabletStreamUnitsFilter(t *testing.T) {
 
 func TestTabletStreamUnauthorizedJSON(t *testing.T) {
 	f := newStream(t, time.Hour)
-	want := `{"error":{"code":"TABLET_LOGIN_REQUIRED","message":"Operator belum masuk di tablet ini. Pilih nama dan masukkan PIN."}}`
-	for name, hdr := range map[string]map[string]string{
-		"no session": nil,
-		// old bug copied: the route ran outside handle(), so fms_lang is ignored and the text is Indonesian
-		"english cookie": {"Cookie": "fms_lang=en"},
-		"bad bearer":     {"Authorization": "Bearer nope", "Accept-Language": "en"},
+	const id = "Operator belum masuk di tablet ini. Pilih nama dan masukkan PIN."
+	en := i18n.Tr(i18n.WithLocale(t.Context(), i18n.LocaleEN), id)
+	if en == id {
+		t.Fatal("no English text")
+	}
+	for name, c := range map[string]struct {
+		hdr  map[string]string
+		text string
+	}{
+		"no session":     {nil, id},
+		"english cookie": {map[string]string{"Cookie": "fms_lang=en"}, en}, // the route runs inside handle() since 6c092b59
+		"bad bearer":     {map[string]string{"Authorization": "Bearer nope"}, id},
 	} {
-		resp := f.open(t, hdr)
+		resp := f.open(t, c.hdr)
 		b, _ := io.ReadAll(resp.Body)
+		want := `{"error":{"code":"TABLET_LOGIN_REQUIRED","message":"` + c.text + `"}}`
 		if resp.StatusCode != http.StatusUnauthorized || strings.TrimSpace(string(b)) != want ||
 			resp.Header.Get("Content-Type") != "application/json" {
 			t.Errorf("%s: %d %s %s", name, resp.StatusCode, resp.Header.Get("Content-Type"), b)
