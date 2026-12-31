@@ -9,5 +9,5 @@ setup_sql:
   - "UPDATE breakdown SET status = 'resolved', resolved_at = '2026-12-03T00:30:00Z' WHERE id = 900261"
 method: GET
 path: /api/dispatch/replacements
-query: { unitId: DT-204 }
+query: { unit: DT-204 }
 expect_status: 200

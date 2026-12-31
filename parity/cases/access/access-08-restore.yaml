@@ -2,7 +2,7 @@
 # databases agree on it whatever their identity counters say (the audit row of the real save gets a smaller id, so the
 # version stays the marker). The marker rows of this group also make the history case deterministic.
 name: access-08-restore
-role: admin
+role: developer-p
 method: PUT
 path: /api/access
 body: { version: 990001, roles: [{ id: safety, keys: [live, units, alerts, attendance, operators, cameras, chat, safety, playback, reports], homeKey: live }] }

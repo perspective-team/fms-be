@@ -2,7 +2,7 @@
 # home page that is not checked, a role with full access, a role sent twice, and two problems at once (their texts are
 # joined). 400 ACCESS_INVALID, nothing written. The last step is the same as the first in English.
 name: access-11-save-invalid
-role: admin
+role: developer-p
 steps:
   - method: PUT
     path: /api/access

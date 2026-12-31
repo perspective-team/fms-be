@@ -29,6 +29,7 @@ const (
 	RuleISOTime          = "iso-time"
 	RuleUUID             = "uuid"
 	RulePrefixUntilColon = "prefix-until-colon"
+	RuleNumberClose      = "number-close" // two numbers within numberTolerance (float sums added in another order)
 )
 
 const (
@@ -93,7 +94,7 @@ func ParseAllow(data []byte) (AllowList, error) {
 	}
 	for i, e := range l {
 		switch e.Rule {
-		case RuleIgnoreValue, RuleISOTime, RuleUUID, RulePrefixUntilColon:
+		case RuleIgnoreValue, RuleISOTime, RuleUUID, RulePrefixUntilColon, RuleNumberClose:
 		default:
 			return nil, fmt.Errorf("allow.yaml entry %d: unknown rule %q", i+1, e.Rule)
 		}
@@ -447,6 +448,14 @@ func applyRule(rule string, o, n any) string {
 		}
 		return ""
 	}
+	if rule == RuleNumberClose {
+		return numberClose(o, n)
+	}
+	return stringRule(rule, o, n)
+}
+
+// stringRule is applyRule for the rules that compare two strings.
+func stringRule(rule string, o, n any) string {
 	os, isStr := o.(string)
 	ns, _ := n.(string)
 	if !isStr {
@@ -469,6 +478,18 @@ func applyRule(rule string, o, n any) string {
 		}
 	case RulePrefixUntilColon:
 		return prefixUntilColon(os, ns)
+	}
+	return ""
+}
+
+func numberClose(o, n any) string {
+	on, oOK := o.(json.Number)
+	nn, nOK := n.(json.Number)
+	if !oOK || !nOK {
+		return "number-close: both values must be numbers"
+	}
+	if !closeNumbers(on.String(), nn.String()) {
+		return "number-close: the numbers are not close"
 	}
 	return ""
 }

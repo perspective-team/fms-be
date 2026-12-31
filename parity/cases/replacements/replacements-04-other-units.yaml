@@ -5,11 +5,11 @@ role: dispatcher
 steps:
   - method: GET
     path: /api/dispatch/replacements
-    query: { unitId: DZ-01 }
+    query: { unit: DZ-01 }
     expect_status: 200
   - method: GET
     path: /api/dispatch/replacements
-    query: { unitId: XX-99 }
+    query: { unit: XX-99 }
     expect_status: 404
   - method: POST
     path: /api/dispatch/replace

@@ -10,7 +10,7 @@ setup_sql:
 steps:
   - method: GET
     path: /api/dispatch/replacements
-    query: { unitId: DT-204 }
+    query: { unit: DT-204 }
     expect_status: 200
   - method: POST
     path: /api/dispatch/replace
@@ -26,6 +26,6 @@ steps:
     expect_status: 409
   - method: GET
     path: /api/dispatch/replacements
-    query: { unitId: DT-204 }
+    query: { unit: DT-204 }
     expect_status: 200
 tables: [fleet_assignment, dispatch_order, audit_log, breakdown]

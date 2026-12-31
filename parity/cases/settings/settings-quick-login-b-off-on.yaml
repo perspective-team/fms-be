@@ -1,0 +1,8 @@
+# Off and on again: every later case logs in with a demo account.
+name: settings-quick-login-b-off-on
+role: developer-p
+steps:
+  - { method: PUT, path: /api/settings/quick-login, body: { enabled: false }, expect_status: 200 }
+  - { method: PUT, path: /api/settings/quick-login, body: { enabled: true }, expect_status: 200 }
+  - { method: GET, path: /api/settings/quick-login, expect_status: 200 }
+tables: [core.app_setting, core.audit_log]

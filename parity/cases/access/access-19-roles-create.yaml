@@ -1,14 +1,7 @@
-# The role stays, access-20 removes it.
+# The role stays for access-19-roles-refused, access-20 removes it.
 name: access-19-roles-create
 role: developer-p
 steps:
   - { method: POST, path: /api/access/roles, body: { name: Parity Mandor, baseRole: dispatcher, keys: [live, units], homeKey: live }, expect_status: 201 }
-  - { method: POST, path: /api/access/roles, body: { name: Parity Mandor, baseRole: dispatcher, keys: [live, units], homeKey: live }, expect_status: 409 }
-  - { method: POST, path: /api/access/roles, body: { name: "", baseRole: dispatcher, keys: [], homeKey: live }, expect_status: 400 }
-  - { method: POST, path: /api/access/roles, body: { name: X, baseRole: admin, keys: [live], homeKey: live }, expect_status: 400 }
-  - { method: PATCH, path: /api/access/roles/safety, body: { name: "" }, expect_status: 400 }
-  - { method: PATCH, path: /api/access/roles/safety, body: { name: Safety Dua, baseRole: safety, version: 999999 }, expect_status: 409 }
-  - { method: DELETE, path: /api/access/roles/safety, expect_status: 409 }
-  - { method: GET, path: /api/access, expect_status: 200 }
 redis_keys: ["access:version"]
 tables: [core.role, core.role_access, core.audit_log]

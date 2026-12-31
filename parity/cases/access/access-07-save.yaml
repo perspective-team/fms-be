@@ -4,7 +4,7 @@
 # id, so the answer's version and updatedAt stay the marker's on both sides. With version 0 (no row yet) updatedAt
 # would be now() of each database, never equal between the two backends (Task 23).
 name: access-07-save
-role: admin
+role: developer-p
 method: PUT
 path: /api/access
 body: { version: 990000, roles: [{ id: safety, keys: [live, units, alerts, attendance, operators, cameras, chat, safety, playback, reports, fuel], homeKey: live }] }

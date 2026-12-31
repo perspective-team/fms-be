@@ -227,6 +227,7 @@ Beda yang memang wajar (waktu server, id acak) ditulis di `parity/allow.yaml`, s
 | `iso-time` | kedua nilai harus string waktu ISO 8601 yang sah dengan bentuk sama (angka boleh beda, tapi `.683Z` lawan `Z` gagal, dan zona `+08:00` lawan `+07:00` juga gagal) |
 | `uuid` | kedua nilai harus UUID yang sah dengan huruf besar atau kecil yang sama |
 | `prefix-until-colon` | teks sebelum `:` pertama harus sama (untuk pesan `VALIDATION`: `Data yang dikirim tidak valid (name): ...`) |
+| `number-close` | dua angka yang bedanya cuma pembulatan (relatif 1e-9), misalnya jumlah detik yang dijumlahkan dengan urutan lain |
 
 Entri punya field `source` (`body` default, `redis` untuk stream `evt:ops` dan `mapconv:jobs`, pesan pub/sub dan key, `table` untuk isi tabel) dan `channel` (wajib kalau source `redis` atau `table`, supaya satu entri tidak diam-diam berlaku untuk semuanya; untuk `redis`: nama stream, channel, atau key, mis. `evt:ops`, `ui:events`; untuk `table`: nama tabel). Path `redis` dan `table` dihitung dari array untuk `evt:ops`, pesan pub/sub dan tabel: `$[0].n` untuk pesan pertama, `$[*].ts` untuk kolom `ts` semua baris. Untuk key dari `redis_keys`, `channel` adalah nama key dan path dihitung dari nilai key itu sendiri (hash: `$.field`, list: `$[0]`). Item SSE ikut `body`.
 

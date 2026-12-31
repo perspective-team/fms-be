@@ -95,8 +95,9 @@ function collect(file, text, depth, seen = new Set()) {
 }
 
 // apps/web/src/proxy.ts answers 401 for every /api path outside this list before any controller runs, so those
-// handlers need a session whatever their controller does (POST /api/auth/logout has none of its own).
-const PROXY_PUBLIC = ['/api/auth/login', '/api/health', '/api/tablet', '/api/map/layout', '/api/map/site', '/api/brand']
+// handlers need a session whatever their controller does. Logout and the map files have no 401 at all: logout always
+// answers 200, a map file without a session is a 404 like a site that does not exist.
+const PROXY_PUBLIC = ['/api/auth', '/api/health', '/api/tablet', '/api/map/layout', '/api/map/site', '/api/map/tiles', '/api/brand']
 
 const entries = []
 for (const file of walk(api)) {

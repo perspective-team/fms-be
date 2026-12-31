@@ -1,6 +1,6 @@
 # The same keys and home page: nothing is written, access:version stays and nothing is published.
 name: access-09-save-no-change
-role: admin
+role: developer-p
 method: PUT
 path: /api/access
 body: { version: 990002, roles: [{ id: safety, keys: [live, units, alerts, attendance, operators, cameras, chat, safety, playback, reports], homeKey: live }] }

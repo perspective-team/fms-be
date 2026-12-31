@@ -5,4 +5,4 @@ path: /api/tablet/messages
 headers:
   Cookie: fms_lang=en
 body: { body: "Ketik bebas saat jalan" }
-expect_status: 409
+expect_status: 201

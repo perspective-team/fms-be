@@ -35,3 +35,7 @@ END $$;
 CREATE TRIGGER parity_after_login AFTER INSERT ON core.audit_log FOR EACH ROW
 WHEN (NEW.action = 'login' AND (NEW.actor LIKE 'parity-off%' OR NEW.actor LIKE 'parity-role%'))
 EXECUTE FUNCTION core.parity_after_login();
+
+-- The demo accounts log in only while quick login is on, and a new site starts with it off.
+INSERT INTO core.app_setting DEFAULT VALUES ON CONFLICT DO NOTHING;
+UPDATE core.app_setting SET quick_login_enabled = true;

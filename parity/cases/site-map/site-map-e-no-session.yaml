@@ -1,6 +1,6 @@
 # No session: the old proxy answers 401 for the control room routes before the controller (also with a bad id or body),
-# the tablet map gives TABLET_LOGIN_REQUIRED, and the tile route its own empty 401 (no cookie, a cookie that is not a
-# session).
+# the tablet map gives TABLET_LOGIN_REQUIRED, and the tile route says 404 as if the site did not exist (no cookie, a cookie
+# that is not a session).
 name: site-map-e-no-session
 role: none
 steps:
@@ -17,7 +17,7 @@ steps:
   - { method: DELETE, path: /api/site/basemaps/BM-9001, expect_status: 401 }
   - { method: GET, path: /api/site/map, expect_status: 401 }
   - { method: GET, path: /api/tablet/map, expect_status: 401 }
-  - { method: GET, path: /api/map/tiles/BM-9001/2/1/0, expect_status: 401 }
-  - { method: GET, path: /api/map/tiles/nope/99/x/y, expect_status: 401 }
-  - { method: GET, path: /api/map/tiles/BM-9001/2/1/0, headers: { Cookie: "fms_session=palsu; fms_tablet=%E0" }, expect_status: 401 }
+  - { method: GET, path: /api/map/tiles/BM-9001/2/1/0, expect_status: 404 }
+  - { method: GET, path: /api/map/tiles/nope/99/x/y, expect_status: 404 }
+  - { method: GET, path: /api/map/tiles/BM-9001/2/1/0, headers: { Cookie: "fms_session=palsu; fms_tablet=%E0" }, expect_status: 404 }
 tables: [site_basemap]

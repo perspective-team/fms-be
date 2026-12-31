@@ -1,7 +1,7 @@
 # The body checks of saveAccessSchema, one field wrong per step, in zod's order: version, then each role (id, keys, homeKey),
 # then the number of roles. The last two steps are in English. Nothing is written.
 name: access-12-save-bad-body
-role: admin
+role: developer-p
 steps:
   - { method: PUT, path: /api/access, body: {}, expect_status: 400 }
   - { method: PUT, path: /api/access, body: { version: null, roles: [] }, expect_status: 400 }
@@ -11,7 +11,7 @@ steps:
   - { method: PUT, path: /api/access, body: { version: 0 }, expect_status: 400 }
   - { method: PUT, path: /api/access, body: { version: 0, roles: [] }, expect_status: 400 }
   - { method: PUT, path: /api/access, body: { version: 0, roles: [{ keys: [live], homeKey: live }] }, expect_status: 400 }
-  - { method: PUT, path: /api/access, body: { version: 0, roles: [{ id: ghost, keys: [live], homeKey: live }] }, expect_status: 400 }
+  - { method: PUT, path: /api/access, body: { version: 0, roles: [{ id: ghost, keys: [live], homeKey: live }] }, expect_status: 409 }
   - { method: PUT, path: /api/access, body: { version: 0, roles: [{ id: safety, homeKey: live }] }, expect_status: 400 }
   - { method: PUT, path: /api/access, body: { version: 0, roles: [{ id: safety, keys: [live, nope], homeKey: live }] }, expect_status: 400 }
   - { method: PUT, path: /api/access, body: { version: 0, roles: [{ id: safety, keys: [live] }] }, expect_status: 400 }

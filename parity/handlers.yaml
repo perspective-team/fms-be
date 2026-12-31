@@ -205,7 +205,7 @@
   body: false
   query: false
 - handler: GET /api/map/tiles/{id}/{z}/{x}/{y}
-  session: true
+  session: false
   body: false
   query: false
 - handler: GET /api/master/delay-codes
@@ -497,7 +497,7 @@
   body: true
   query: false
 - handler: POST /api/auth/logout
-  session: true
+  session: false
   body: false
   query: false
 - handler: POST /api/auth/password

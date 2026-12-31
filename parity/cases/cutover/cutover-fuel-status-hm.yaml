@@ -15,4 +15,4 @@ steps:
   - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: session_hm, id: 970101, hmLogin: 1000, hmLogout: 999 }, expect_status: 400 }
   - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: session_hm, id: 999999999, hmLogin: 1, hmLogout: 2 }, expect_status: 404 }
   - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: lain }, expect_status: 400 }
-tables: [fuel_event, unit_state, unit_state_daily, operator_session, audit_log]
+tables: [fuel_hourly, unit_state_log, unit_state_daily, operator_session, audit_log]

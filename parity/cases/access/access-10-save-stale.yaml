@@ -1,6 +1,6 @@
 # A version that is not the last one: 409 with the name of whoever saved last, nothing written (also in English).
 name: access-10-save-stale
-role: admin
+role: developer-p
 steps:
   - method: PUT
     path: /api/access
