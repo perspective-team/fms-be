@@ -17,15 +17,20 @@ const (
 	// UnzipLimit caps the unzipped file: the 2 MiB upload check is on the zip, so a zip bomb could exhaust memory.
 	UnzipLimit = 64 << 20
 	// maxRowNumber and maxCells cap a sheet as excelize keeps it: it fills every row up to its last cell, so one cell in
-	// column XFD costs 16,384 cells. maxCells is also the limit of the merged area. Far above any
-	// client file.
+	// column XFD costs 16,384 cells. maxCells also limits the box around all merged blocks, because overlapping blocks are
+	// joined into their box. Far above any client file.
 	maxRowNumber = 100_000
 	maxCells     = 500_000
 	// maxMerged: excelize compares every merged block with every other one.
 	maxMerged = 5_000
+	// maxLoose: a row without its own number makes excelize move all later rows.
+	maxLoose = 5_000
 )
 
-var errTooLarge = errors.New("xlsx: sheet too large")
+var (
+	errTooLarge = errors.New("xlsx: sheet too large")
+	errOddXML   = errors.New("xlsx: part that Excel would not write")
+)
 
 // Open opens an uploaded workbook for reading, or fails for one that would take too much memory. The caller closes it.
 func Open(file []byte) (*excelize.File, error) {
@@ -62,38 +67,69 @@ func checkSize(file []byte) error {
 
 // sheetSize is what a sheet costs in memory: cells with the empty ones before them, and its merged blocks.
 type sheetSize struct {
-	row, col, last, cells int
-	merged, area          int
+	row, col, last, cells        int
+	rows, loose, lastRow         int
+	merged, mergedRow, mergedCol int
 }
 
-// checkPart reads one part to its end, or to the point where it is no XML any more (a picture): excelize stops there too.
+// checkPart reads one part to its end. A part that is no XML at all (a picture) passes; XML that cannot be read to its end,
+// or in another encoding than UTF-8, is refused, because excelize could read more of it than was checked.
 func checkPart(r io.Reader) error {
 	d := xml.NewDecoder(r)
-	d.CharsetReader = func(_ string, in io.Reader) (io.Reader, error) { return in, nil }
+	odd := false
+	d.CharsetReader = func(string, io.Reader) (io.Reader, error) { odd = true; return nil, errOddXML }
 	var s sheetSize
 	for {
 		t, err := d.RawToken()
+		if errors.Is(err, io.EOF) || (err != nil && !odd) {
+			return nil
+		}
 		if err != nil {
-			return nil //nolint:nilerr // excelize gives the error of a broken sheet
+			return errOddXML
 		}
 		e, ok := t.(xml.StartElement)
 		if !ok {
 			continue
 		}
-		switch e.Name.Local {
-		case "row":
-			s.row, _ = strconv.Atoi(attr(e, "r"))
-			s.col, s.last = 0, 0
-			ok = s.row <= maxRowNumber
-		case "c":
-			ok = s.cell(attr(e, "r"))
-		case "mergeCell":
-			ok = s.merge(attr(e, "ref"))
-		}
-		if !ok {
-			return errTooLarge
+		odd = true
+		if err := s.add(e); err != nil {
+			return err
 		}
 	}
+}
+
+func (s *sheetSize) add(e xml.StartElement) error {
+	name := map[string]string{"row": "r", "c": "r", "mergeCell": "ref"}[e.Name.Local]
+	if name == "" {
+		return nil
+	}
+	v, ok := attr(e, name)
+	if !ok {
+		return errOddXML
+	}
+	switch e.Name.Local {
+	case "row":
+		ok = s.newRow(v)
+	case "c":
+		ok = s.cell(v)
+	default:
+		ok = s.merge(v)
+	}
+	if !ok {
+		return errTooLarge
+	}
+	return nil
+}
+
+func (s *sheetSize) newRow(number string) bool {
+	s.row, _ = strconv.Atoi(number)
+	s.col, s.last = 0, 0
+	s.rows++
+	if s.row <= s.lastRow { // none, or not above the row before it
+		s.loose++
+	}
+	s.lastRow = max(s.lastRow, s.row)
+	return s.row <= maxRowNumber && s.rows <= maxRowNumber && s.loose <= maxLoose
 }
 
 // cell adds a cell; false when the sheet is too large, or when the cell names another row than the one it is in.
@@ -123,15 +159,18 @@ func (s *sheetSize) merge(ref string) bool {
 	if err1 != nil || err2 != nil {
 		return to == "" && s.merged <= maxMerged // a block of one cell; other wrong references never come from Excel
 	}
-	s.area += (max(r1, r2) - min(r1, r2) + 1) * (max(c1, c2) - min(c1, c2) + 1)
-	return s.area <= maxCells && s.merged <= maxMerged
+	s.mergedRow, s.mergedCol = max(s.mergedRow, r1, r2), max(s.mergedCol, c1, c2)
+	return s.mergedRow*s.mergedCol <= maxCells && s.merged <= maxMerged
 }
 
-func attr(e xml.StartElement, name string) string {
+// attr is the value of an attribute, "" when it is missing; ok is false when it is there twice.
+func attr(e xml.StartElement, name string) (v string, ok bool) {
+	n := 0
 	for _, a := range e.Attr {
 		if a.Name.Local == name {
-			return a.Value
+			v = a.Value
+			n++
 		}
 	}
-	return ""
+	return v, n <= 1
 }

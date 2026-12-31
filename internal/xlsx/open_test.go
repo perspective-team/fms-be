@@ -59,6 +59,9 @@ func TestOpenRefusesHugeSheets(t *testing.T) {
 		"far row":             {"sheet1.xml", `<row r="1048576"><c r="A1048576"><v>1</v></c></row>` + end, false},
 		"far cell":            {"sheet1.xml", `<row><c r="A1048576"><v>1</v></c></row>` + end, false},
 		"large merged block":  {"sheet1.xml", one + `<mergeCells><mergeCell ref="A1:XFD1048576"/></mergeCells>`, false},
+		"joined blocks":       {"sheet1.xml", one + `<mergeCells><mergeCell ref="A1:A90000"/><mergeCell ref="A90000:XFD90000"/></mergeCells>`, false},
+		"reference twice":     {"sheet1.xml", one + `<mergeCells><mergeCell ref="A1:B2" x:ref="A1:XFD9999"/></mergeCells>`, false},
+		"rows without number": {"sheet1.xml", strings.Repeat(`<row/>`, 5001) + end, false},
 		"many small blocks":   {"sheet1.xml", one + `<mergeCells>` + strings.Repeat(`<mergeCell ref="A1:A1"/>`, 5001) + `</mergeCells>`, false},
 		"many merged blocks":  {"sheet1.xml", one + `<mergeCells>` + strings.Repeat(`<mergeCell ref="A1:Z1000"/>`, 30) + `</mergeCells>`, false},
 	} {
@@ -72,8 +75,25 @@ func TestOpenRefusesHugeSheets(t *testing.T) {
 				t.Errorf("%s: %v %v", name, rows, err)
 			}
 			_ = f.Close()
-		} else if !errors.Is(err, errTooLarge) {
-			t.Errorf("%s: %v, want errTooLarge", name, err)
+		} else if !errors.Is(err, errTooLarge) && !errors.Is(err, errOddXML) {
+			t.Errorf("%s: %v, want it refused", name, err)
+		}
+	}
+}
+
+// A part is checked to its end or refused; a picture passes.
+func TestCheckPart(t *testing.T) {
+	for name, c := range map[string]struct {
+		part string
+		want error
+	}{
+		"picture":        {"\x89PNG\r\n\x1a\n\x00\x00", nil},
+		"utf-8":          {`<?xml version="1.0" encoding="UTF-8"?><a/>`, nil},
+		"other encoding": {`<?xml version="1.0" encoding="windows-1252"?><a/>`, errOddXML},
+		"broken":         {`<worksheet><sheetData><row r="1"><c r=A1/>`, errOddXML},
+	} {
+		if err := checkPart(strings.NewReader(c.part)); !errors.Is(err, c.want) {
+			t.Errorf("%s: %v, want %v", name, err, c.want)
 		}
 	}
 }
