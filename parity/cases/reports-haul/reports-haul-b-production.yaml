@@ -1,0 +1,9 @@
+name: reports-haul-b-production
+role: admin
+steps:
+  - { method: GET, path: /api/production, query: { period: "custom", from: "2026-11-25", to: "2026-11-26" }, expect_status: 200 }
+  - { method: GET, path: /api/production, query: { period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "all" }, expect_status: 200 }
+  - { method: GET, path: /api/production, query: { period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "internal" }, expect_status: 200 }
+  - { method: GET, path: /api/production, query: { period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "external" }, expect_status: 200 }
+  - { method: GET, path: /api/production, query: { period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "lain" }, expect_status: 200 }
+  - { method: GET, path: /api/production/cycles, query: { unit: "DT-103", period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "internal" }, expect_status: 200 }

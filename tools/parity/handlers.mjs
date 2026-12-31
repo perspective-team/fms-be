@@ -65,8 +65,8 @@ function collect(file, text, depth, seen = new Set()) {
   if (depth === 0) return out
   const imp = imports(file, readFileSync(file, 'utf8'))
   const calls = new Set()
-  // `handle(ident)` and `handle(obj.member)` first: the generic call pattern would eat the `handle(` part
-  for (const x of text.matchAll(/handle\((\w+)\)|handle\((\w+)\.\w+\)|\b(\w+)\.(\w+)\(|\b(\w+)\(/g)) calls.add(x)
+  // `handle(ident)` (or handleGlobal) and `handle(obj.member)` first: the generic call pattern would eat the `handle(` part
+  for (const x of text.matchAll(/handle(?:Global)?\((\w+)\)|handle(?:Global)?\((\w+)\.\w+\)|\b(\w+)\.(\w+)\(|\b(\w+)\(/g)) calls.add(x)
   for (const x of calls) {
     const ns = x[3] && imp.get(x[3])?.ns ? { ref: imp.get(x[3]), name: x[4] } : null
     // an imported object (unitCrud.create): scan the whole object

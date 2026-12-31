@@ -1,0 +1,8 @@
+name: reports-haul-zz-cleanup
+role: admin
+setup_sql:
+  - "UPDATE fleet SET haul_group = NULL"
+  - "UPDATE unit SET haul_group = NULL"
+  - "DELETE FROM haul_plan"
+steps:
+  - { method: GET, path: /api/reports/overview, query: { period: "today" }, expect_status: 200 }

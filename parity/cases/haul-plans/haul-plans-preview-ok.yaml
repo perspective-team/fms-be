@@ -1,0 +1,10 @@
+# A client style workbook (title row, date month, formula, total row, merged distance, one wrong row). Nothing is written.
+# Made by `go test -run TestWritePreviewFixture ./internal/haulplan/ -update`.
+name: haul-plans-preview-ok
+role: admin
+method: POST
+path: /api/haul-plans/preview
+headers: { Content-Type: "multipart/form-data; boundary=parityb" }
+body_file: haul-plan-ok.multipart
+expect_status: 200
+tables: [haul_plan]

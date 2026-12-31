@@ -493,8 +493,8 @@
   body: true
   query: false
 - handler: POST /api/auth/login
-  session: false
-  body: false
+  session: true
+  body: true
   query: false
 - handler: POST /api/auth/logout
   session: true
@@ -502,7 +502,7 @@
   query: false
 - handler: POST /api/auth/password
   session: true
-  body: false
+  body: true
   query: false
 - handler: POST /api/breakdowns
   session: true
@@ -758,7 +758,7 @@
   query: false
 - handler: POST /api/users
   session: true
-  body: false
+  body: true
   query: false
 - handler: POST /api/users/{id}/password
   session: true

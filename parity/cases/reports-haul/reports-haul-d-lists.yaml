@@ -1,0 +1,7 @@
+name: reports-haul-d-lists
+role: admin
+steps:
+  - { method: GET, path: "/api/fleets", expect_status: 200 }
+  - { method: GET, path: "/api/units", expect_status: 200 }
+  - { method: GET, path: "/api/haul-plans", expect_status: 200 }
+  - { method: GET, path: "/api/dispatch/board", expect_status: 200 }

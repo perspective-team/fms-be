@@ -3,6 +3,9 @@ package haulplan
 import (
 	"archive/zip"
 	"bytes"
+	"flag"
+	"mime/multipart"
+	"os"
 	"slices"
 	"testing"
 	"time"
@@ -239,4 +242,35 @@ func TestBadFiles(t *testing.T) {
 			t.Errorf("%s: %q, want %q", name, got, c.want)
 		}
 	}
+}
+
+var update = flag.Bool("update", false, "write the parity upload of the plan preview")
+
+// The upload of parity case haul-plans-preview-ok: a title row, a date month, a formula, a total row, figures merged over
+// two months and a wrong row. The body is raw multipart because the case also sends the field `group`.
+func TestWritePreviewFixture(t *testing.T) {
+	file := book(t, func(f *excelize.File, s string) {
+		setCell(t, f.SetCellValue(s, "A4", time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)))
+		setCell(t, f.SetCellFormula(s, "B3", "50+50"))
+		setCell(t, f.MergeCell(s, "E3", "E4"))
+	}, []any{"Plan 2026"}, head, planRow("Jan-26", 100, 0.07), planRow("x", 200.125, 0.0712345678), planRow("Q1 - 26", 9, 0.07),
+		planRow("Mar-26", "1.234,5", 0.07), planRow("Des 2026", 300, 0.2))
+	rows, skipped := read(t, file)
+	out := checkRows(t.Context(), "internal", rows, nil)
+	if got := statuses(out); !slices.Equal(got, []string{statusNew, statusNew, statusError, statusNew}) || len(skipped) != 1 {
+		t.Fatalf("%v, skipped %v", got, skipped)
+	}
+	if !*update {
+		return
+	}
+	var b bytes.Buffer
+	w := multipart.NewWriter(&b)
+	setCell(t, w.SetBoundary("parityb"))
+	setCell(t, w.WriteField("group", "internal"))
+	part, err := w.CreateFormFile("file", "plan.xlsx")
+	setCell(t, err)
+	_, err = part.Write(file)
+	setCell(t, err)
+	setCell(t, w.Close())
+	setCell(t, os.WriteFile("../../parity/cases/data/haul-plan-ok.multipart", b.Bytes(), 0o600))
 }
