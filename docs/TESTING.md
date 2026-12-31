@@ -49,7 +49,7 @@ Beda yang diizinkan ada di `parity/worker-allow.yaml`. Tiap baris wajib punya al
 
 ## Parity ke backend lama
 
-Di `feat/catchup-6c092b5` stack parity dan `make replay` sudah disesuaikan ke multi-site tapi belum pernah dijalankan (task 7).
+Di `feat/catchup-6c092b5` stack parity dan `make replay` sudah disesuaikan ke multi-site dan sudah dijalankan (31 Des, task 7): HTTP 1087 case 0 beda, replay 2 jam bka 0 beda.
 
 Stack terpisah untuk membandingkan backend lama (Next.js) dan backend baru (Go) dalam kondisi data yang sama. Tidak ada worker dan simulator. Stack ini tidak pernah menyentuh demo lama (Postgres 5433, Redis 6380, web 3200) dan tidak menyentuh Redis dev fms-be (6390). Case yang menulis tidak boleh divalidasi dengan web lama lawan dirinya sendiri di database yang sama (terhitung dua kali); lihat `tools/parity/README.md`. Detail ada di situ juga.
 
@@ -74,7 +74,7 @@ make parity-down
 - `make infra`: nyalakan Postgres dan Redis dev kalau belum jalan.
 - `make parity-build-old`: bangun image web lama dari `git archive dev`. Lama (beberapa menit), dilewati kalau commit itu sudah pernah dibangun.
 - `make parity-up`: buat dua database, migrasi, nyalakan web lama dan api baru.
-- `make parity`: isi ulang kedua database dengan data yang sama (data di dua database parity diganti), lalu bandingkan jawaban dan juga efek sampingnya (isi tabel, `evt:ops`, pesan pub/sub, key Redis). Keluar dengan kode 1 kalau ada beda. Run penuh 226 case Fase 4 sekitar 5 sampai 7 menit; sekarang ada 1025 case, jadi lebih lama.
-- Gerbang dipilih dengan `PARITY_GATE`, contoh Fase 4: `make parity PARITY_GATE='POST /api/auth/*,GET /api/auth/*,GET /api/stream,* /api/tablet/*'`. Semua handler: `make parity PARITY_GATE='* /api/*'`. Hasil terakhir (26 Des 2026, lama `2258cc9e`): 1025 case, 0 beda; gate gagal hanya di `POST /api/settings/site-profile`, yang memang selalu menjawab 409 sehingga tidak punya case 2xx. Angka ini tidak berlaku untuk `feat/catchup-6c092b5`: kontraknya sudah berubah, gerbang baru dijalankan di task 7 rencana itu. Riwayat hasil ada di `tools/parity/README.md`.
+- `make parity`: isi ulang kedua database dengan data yang sama (data di dua database parity diganti), lalu bandingkan jawaban dan juga efek sampingnya (isi tabel, `evt:ops`, pesan pub/sub, key Redis). Keluar dengan kode 1 kalau ada beda. Run penuh 226 case Fase 4 sekitar 5 sampai 7 menit; sekarang ada 1087 case, jadi lebih lama.
+- Gerbang dipilih dengan `PARITY_GATE`, contoh Fase 4: `make parity PARITY_GATE='POST /api/auth/*,GET /api/auth/*,GET /api/stream,* /api/tablet/*'`. Semua handler: `make parity PARITY_GATE='* /api/*'`. Hasil terakhir (31 Des 2026, lama `6c092b5`): 1087 case, 0 beda, gate `* /api/*` lulus untuk 201 dari 201 handler. Riwayat hasil ada di `tools/parity/README.md`.
 - `make parity-down`: matikan api dan hapus kontainer parity. Database tetap ada.
-- Cek case tanpa stack: `go run ./cmd/parity check` memuat semua case, file data, roles, handlers dan allow list tanpa jaringan, lalu menulis jumlah case per handler. Hasil 26 Des (catch-up `2258cc9e`): `1025 case(s) ok, 172 of 172 handler(s) have a case`. Jalankan sebelum menyerahkan case baru.
+- Cek case tanpa stack: `go run ./cmd/parity check` memuat semua case, file data, roles, handlers dan allow list tanpa jaringan, lalu menulis jumlah case per handler. Hasil 31 Des (catch-up `6c092b5`): `1087 case(s) ok, 201 of 201 handler(s) have a case`. Jalankan sebelum menyerahkan case baru.

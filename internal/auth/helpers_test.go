@@ -40,6 +40,9 @@ func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	pool := migratetest.Migrated(t)
 	rdb := testenv.Redis(t)
+	if err := rdb.Del(t.Context(), realtime.KeySimClock).Err(); err != nil { // another package may have left its clock
+		t.Fatal(err)
+	}
 	for _, q := range []string{
 		`INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
 		   ('dispatcher', 'Rizky', 'dispatcher', 'x', true), ('safety', 'Dewi', 'safety', 'x', false),

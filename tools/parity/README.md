@@ -58,7 +58,7 @@ Task 14 (gerbang gelombang 2 Fase 5, 7 Des): lama lawan lama kedua dulu, 12 case
 
 Image lama harus dari commit yang sama dengan yang diport. `build-old.sh` memakai branch `dev` lokal repo lama, bukan `origin/dev`: jalankan `git -C ../perspective-fms pull` di branch `dev` dulu. Image `:current` yang dipakai sampai Task 14 ternyata dibangun dari `f185bc0` (2 Des), sedangkan kode gelombang 3 diport dari `09a6923` (7 Des). Sebelum gerbang Task 23: bangun ulang di `09a6923` (lihat `docs/QUESTIONS.md` D-P5-10). Case baru tetap divalidasi lama lawan lama kedua seperti di atas.
 
-Task 23 (gerbang gelombang 3, 8 Des, image `09a6923`): 906 case, 13 beda milik catch-up C1/C2. Gerbang akhir T28/T29 (10 Des, sesudah merge C2): `make parity PARITY_GATE='* /api/*'` 1015 case, 0 beda, gate `Lulus` untuk 168 dari 168 handler. Catch-up ke lama `2258cc9e` (26 Des, image `2258cc9e`): 1025 case, 0 beda, cuma `POST /api/settings/site-profile: no 2xx case` (selalu 409).
+Task 23 (gerbang gelombang 3, 8 Des, image `09a6923`): 906 case, 13 beda milik catch-up C1/C2. Gerbang akhir T28/T29 (10 Des, sesudah merge C2): `make parity PARITY_GATE='* /api/*'` 1015 case, 0 beda, gate `Lulus` untuk 168 dari 168 handler. Catch-up ke lama `2258cc9e` (26 Des, image `2258cc9e`): 1025 case, 0 beda, cuma `POST /api/settings/site-profile: no 2xx case` (selalu 409). Catch-up ke lama `6c092b5` (31 Des): 1087 case, 0 beda, gate `Lulus` untuk 201 dari 201 handler.
 
 `stack.sh` butuh `jq` (memuat `live-fixture.json` ke Redis). Pasang dulu (`brew install jq`) sebelum `make parity-up`.
 

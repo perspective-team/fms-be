@@ -15,10 +15,9 @@ The hash covers the gzip bytes, and Apple and GNU gzip can compress differently,
 the check even with identical content.
 Used by `internal/interp/replay_test.go` (interp file) and `cmd/replay` (stream file); `cmd/replay run` needs
 `make replay-up` first (two replay Redis servers on 127.0.0.1:6391 and :6392).
-The CI golden `golden/bka-2026-11-05-DS` was last made 26 Dec 2026 from the old worker at `2258cc9e` (run by hand with
-`--old <clone at 2258cc9e> --ref 2258cc9e`, because `make replay-golden` passes neither flag), after the bka fixture was
-reseeded at `2258cc9e`: the replay day shift comes from the fixture header, so a reseeded fixture moves every timestamp
-and the golden must be made again. Old at `2258cc9e` against Go: 20 tables, 8 event types, 0 diff.
+The CI golden `golden/bka-2026-11-05-DS` was last made 31 Dec 2026 from the old worker at `6c092b5` (run by hand with
+`--old <clone at 6c092b5> --ref dev`, because `make replay-golden` passes neither flag). The replay day shift comes from the fixture header, so a reseeded fixture moves every timestamp
+and the golden must be made again. Old at `6c092b5` against Go: 20 tables, 8 event types, 0 diff.
 
 ## Stream file
 

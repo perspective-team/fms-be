@@ -216,10 +216,10 @@ func TestTabletStreamSessionClosedEndsStream(t *testing.T) {
 	c.next(t) // clock (newEnv sets sim:clock)
 	f.ready(t, c)
 	exec(t, f.pool, `UPDATE operator_session SET logout_at = now() WHERE id = 1`)
-	f.rdb.Del(t.Context(), realtime.KeyTabletSeen(1))
 	c.ended(t)
 	f.unsubscribed(t)
-	time.Sleep(100 * time.Millisecond) // a few more check periods: the check stopped with the stream
+	f.rdb.Del(t.Context(), realtime.KeyTabletSeen(1)) // after the end: a check that began before the UPDATE may still touch it
+	time.Sleep(100 * time.Millisecond)                // a few more check periods: the check stopped with the stream
 	if f.rdb.Exists(t.Context(), realtime.KeyTabletSeen(1)).Val() != 0 {
 		t.Error("tablet:seen touched for a closed session")
 	}
