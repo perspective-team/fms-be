@@ -112,7 +112,7 @@ sse:
 
 Stream dibuka di kedua sisi, lalu baris-barisnya dibandingkan: baris `retry:` dan komentar selain `: ping` apa adanya, isi `data:` sebagai JSON. `: ping` dibuang karena jumlahnya bergantung waktu. Hasilnya satu array (`$[0]` retry, dst.) yang bisa diberi allow seperti body.
 
-**Handler dan gate.** `parity/handlers.yaml` adalah daftar 172 handler repo lama (dibuat ulang dari `2258cc9e` pada 25 Des: plus `GET /api/brand/{file}` dan `GET /api/map/site/{file}`; sebelumnya 170 dari `cb54d43` pada 12 Des, dengan `POST /api/site/road-nodes` dan `PATCH /api/site/road-nodes/{id}`; sebelumnya 168 handler dari `09a6923` pada 7 Des; rencana Fase 5 masih menghitung 150, selisih 18 adalah handler baru di `dev` lama, lihat `docs/QUESTIONS.md` D-P5-10) (`METHOD /api/path/{param}`) dengan tanda `session` (butuh login), `body` dan `query` (baca body atau punya query wajib). File ini dibuat, bukan ditulis tangan:
+**Handler dan gate.** `parity/handlers.yaml` adalah daftar 201 handler repo lama `6c092b5` (30 Des; sebelumnya 172 dari `2258cc9e` pada 25 Des: plus `GET /api/brand/{file}` dan `GET /api/map/site/{file}`; sebelumnya 170 dari `cb54d43` pada 12 Des, dengan `POST /api/site/road-nodes` dan `PATCH /api/site/road-nodes/{id}`; sebelumnya 168 handler dari `09a6923` pada 7 Des; rencana Fase 5 masih menghitung 150, selisih 18 adalah handler baru di `dev` lama, lihat `docs/QUESTIONS.md` D-P5-10) (`METHOD /api/path/{param}`) dengan tanda `session` (butuh login), `body` dan `query` (baca body atau punya query wajib). File ini dibuat, bukan ditulis tangan:
 
 ```bash
 tools/parity/handlers.sh ../perspective-fms > parity/handlers.yaml
@@ -144,7 +144,7 @@ expect_status: 200
 
 **Header unduhan.** `Content-Disposition` ikut dibandingkan (nama file Excel).
 
-**Cek offline.** `go run ./cmd/parity check [--cases dir]` memuat roles, handlers, tables, allow list dan semua case beserta file datanya tanpa jaringan dan tanpa stack. Gagal kalau ada case yang tidak cocok handler mana pun, role tidak dikenal, file data hilang, atau dua jenis body. Hasilnya satu baris per handler yang punya case: jumlah case dan mana dari `2xx`, `401`, `403`, `400` yang diharapkan case-case itu (`y` ada, `-` tidak), lalu ringkasan `N case(s) ok, M of 172 handler(s) have a case` (26 Des, catch-up `2258cc9e`: 1025 case, 172 dari 172). Pakai ini sebelum menyerahkan case baru; yang menjalankan `make parity` tetap controller.
+**Cek offline.** `go run ./cmd/parity check [--cases dir]` memuat roles, handlers, tables, allow list dan semua case beserta file datanya tanpa jaringan dan tanpa stack. Gagal kalau ada case yang tidak cocok handler mana pun, role tidak dikenal, file data hilang, atau dua jenis body. Hasilnya satu baris per handler yang punya case: jumlah case dan mana dari `2xx`, `401`, `403`, `400` yang diharapkan case-case itu (`y` ada, `-` tidak), lalu ringkasan `N case(s) ok, M of 201 handler(s) have a case` (30 Des, `6c092b5`: 1059 case, 201 dari 201; 26 Des, catch-up `2258cc9e`: 1025 case, 172 dari 172). Pakai ini sebelum menyerahkan case baru; yang menjalankan `make parity` tetap controller.
 
 ## Peta dasar: upload biner, tile, body kosong (C5)
 

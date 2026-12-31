@@ -255,7 +255,7 @@ Status, breakdown, dan pesan cepat yang ditekan saat tidak ada sinyal disimpan d
 
 Server sedang dipindah dari aplikasi lama ke server baru. Buat aplikasi Android:
 
-- Path, isi body, bentuk jawaban, kode error, dan event SSE tetap sama. Tidak ada yang perlu diganti di kode.
+- Isi body, bentuk jawaban, kode error, dan event SSE tetap sama dengan aplikasi lama. Alamatnya per site (`/<site>/api/...`, lihat bagian atas), sama seperti aplikasi lama versi multi-site.
 - Yang mungkin berubah cuma alamat server. Karena itu alamat disimpan di pengaturan, bukan ditulis mati.
 - Kalau nanti ada endpoint baru atau field baru, `openapi.json` diperbarui. Field baru di jawaban boleh muncul
   kapan saja, jadi parser JSON harus mengabaikan field yang tidak dikenal.
