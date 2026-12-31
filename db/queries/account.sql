@@ -1,8 +1,9 @@
 -- Accounts, control room sessions and the audit of schema core. Run on the pool of the core account only.
 
 -- name: CoreInsertSession :exec
-INSERT INTO core.auth_session (token_hash, account_id, password_stamp, expires_at)
-VALUES (sqlc.arg(token_hash), sqlc.arg(account_id), sqlc.arg(password_stamp),
+-- renewed_at 'epoch' is "never renewed" (old renewedAt ?? 0): the first screen that keeps a login alive renews it at once.
+INSERT INTO core.auth_session (token_hash, account_id, password_stamp, renewed_at, expires_at)
+VALUES (sqlc.arg(token_hash), sqlc.arg(account_id), sqlc.arg(password_stamp), 'epoch',
         now() + make_interval(secs => sqlc.arg(ttl_seconds)::double precision));
 
 -- name: CoreSession :one

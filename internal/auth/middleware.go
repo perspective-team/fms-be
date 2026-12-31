@@ -3,7 +3,6 @@ package auth
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"net/http"
 	"slices"
 
@@ -195,8 +194,7 @@ func withTablet(find func(huma.Context, string) (*TabletSession, error)) func(hu
 // like httpx does. Causes come from pgx and go-redis and never carry the token or its hash.
 func WriteError(ctx huma.Context, e *apperr.Error) {
 	if e.GetStatus() >= http.StatusInternalServerError {
-		slog.ErrorContext(ctx.Context(), "server error", "request_id", httpx.RequestIDFrom(ctx.Context()),
-			"method", ctx.Method(), "path", ctx.URL().Path, "err", e.Err)
+		httpx.LogError(ctx.Context(), ctx.Method(), ctx.URL().Path, e.Err)
 	}
 	b, _ := e.MarshalJSON() // only strings, cannot fail; not json.Marshal, which would HTML-escape again
 	ctx.SetHeader("Content-Type", "application/json")

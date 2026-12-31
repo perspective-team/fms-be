@@ -153,8 +153,8 @@ func (q *Queries) CoreInsertAudit(ctx context.Context, arg CoreInsertAuditParams
 
 const coreInsertSession = `-- name: CoreInsertSession :exec
 
-INSERT INTO core.auth_session (token_hash, account_id, password_stamp, expires_at)
-VALUES ($1, $2, $3,
+INSERT INTO core.auth_session (token_hash, account_id, password_stamp, renewed_at, expires_at)
+VALUES ($1, $2, $3, 'epoch',
         now() + make_interval(secs => $4::double precision))
 `
 
@@ -166,6 +166,7 @@ type CoreInsertSessionParams struct {
 }
 
 // Accounts, control room sessions and the audit of schema core. Run on the pool of the core account only.
+// renewed_at 'epoch' is "never renewed" (old renewedAt ?? 0): the first screen that keeps a login alive renews it at once.
 func (q *Queries) CoreInsertSession(ctx context.Context, arg CoreInsertSessionParams) error {
 	_, err := q.db.Exec(ctx, coreInsertSession,
 		arg.TokenHash,

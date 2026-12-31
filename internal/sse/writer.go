@@ -3,7 +3,6 @@ package sse
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"net/http"
 	"sync"
 	"time"
@@ -16,8 +15,7 @@ import (
 // Huma), logging 5xx causes like httpx does.
 func WriteError(w http.ResponseWriter, r *http.Request, e *apperr.Error) {
 	if e.GetStatus() >= http.StatusInternalServerError {
-		slog.ErrorContext(r.Context(), "server error", "request_id", httpx.RequestIDFrom(r.Context()),
-			"method", r.Method, "path", r.URL.Path, "err", e.Err)
+		httpx.LogError(r.Context(), r.Method, r.URL.Path, e.Err)
 	}
 	b, _ := e.MarshalJSON() // only strings, cannot fail
 	w.Header().Set("Content-Type", "application/json")

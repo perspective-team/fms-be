@@ -78,14 +78,20 @@ func detachWrites(ctx huma.Context, next func(huma.Context)) {
 
 // logServerError is the one place a 5xx error is logged, whichever path built it (handler return,
 // unknown error, Huma failure). It runs for every response Huma writes and passes the value through.
-// A read that stopped because the client left is not a server error: the access log line (499) is enough.
 func logServerError(ctx huma.Context, _ string, v any) (any, error) {
-	if e, ok := v.(*apperr.Error); ok && e.GetStatus() >= http.StatusInternalServerError &&
-		(!clientGone(ctx.Context()) || !errors.Is(e.Err, context.Canceled)) {
-		slog.ErrorContext(ctx.Context(), "server error",
-			"request_id", RequestIDFrom(ctx.Context()), "method", ctx.Method(), "path", ctx.URL().Path, "err", e.Err)
+	if e, ok := v.(*apperr.Error); ok && e.GetStatus() >= http.StatusInternalServerError {
+		LogError(ctx.Context(), ctx.Method(), ctx.URL().Path, e.Err)
 	}
 	return v, nil
+}
+
+// LogError logs the cause of a 5xx answer; middleware and the stream routes, which write their own answer, call it too.
+// A read that stopped because the client left is not a server error: the access log line (499) is enough.
+func LogError(ctx context.Context, method, path string, err error) {
+	if clientGone(ctx) && errors.Is(err, context.Canceled) {
+		return
+	}
+	slog.ErrorContext(ctx, "server error", "request_id", RequestIDFrom(ctx), "method", method, "path", path, "err", err)
 }
 
 // clientGone reports that the client closed the connection. A timeout is not that: it gives DeadlineExceeded.

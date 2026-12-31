@@ -230,8 +230,8 @@ func (c *Core) accountSites(ctx context.Context, id, stamp string) (*Session, er
 	return s, nil
 }
 
-// Renew extends a session that is in use (renewSession) and sets its cookie again; it does nothing within an hour of the
-// last time and past renewMax.
+// Renew extends a session that is in use (renewSession) and sets its cookie again; the first time at once,
+// then at most once an hour, and never past renewMax.
 func (c *Core) Renew(ctx context.Context, h http.Header, s *Session) error {
 	now := c.now()
 	if now.Sub(s.loginAt) > renewMax || now.Sub(s.renewedAt) < renewEvery {

@@ -245,13 +245,17 @@ func TestSiteCards(t *testing.T) {
 	}
 }
 
-// A wall of an account that can only look stays logged in: its session is extended once an hour. Other accounts keep theirs.
+// A wall of an account that can only look stays logged in: its session is extended at the first look and then once an hour.
+// Other accounts keep theirs.
 func TestWallStaysLoggedIn(t *testing.T) {
 	w := newWorld(t, asSite, nil)
 	execAll(t, w.core, `INSERT INTO account_site (account_id, site_id, role_id) VALUES ('disp', 'wbn', 'owner')`,
-		`UPDATE account_site SET role_id = 'owner' WHERE account_id = 'both'`,
-		`UPDATE auth_session SET renewed_at = now() - interval '2 hours'`)
-	for who, want := range map[string]bool{"both": true, "disp": false, "dev": false} {
+		`UPDATE account_site SET role_id = 'owner' WHERE account_id = 'both'`)
+	for _, c := range []struct {
+		who  string
+		want bool
+	}{{"both", true}, {"both", false}, {"disp", false}, {"dev", false}} {
+		who, want := c.who, c.want
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/sites/tv", nil)
 		req.Header.Set("Authorization", "Bearer "+w.tokens[who])
 		rec := httptest.NewRecorder()

@@ -1,7 +1,6 @@
 package sitestate
 
 import (
-	"log/slog"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -17,8 +16,7 @@ func Middleware(p *Provider) func(huma.Context, func(huma.Context)) {
 	return func(ctx huma.Context, next func(huma.Context)) {
 		s, err := p.Current(ctx.Context())
 		if err != nil { // only a broken embedded site config; the old handle() would have answered INTERNAL
-			slog.ErrorContext(ctx.Context(), "server error", "request_id", httpx.RequestIDFrom(ctx.Context()),
-				"method", ctx.Method(), "path", ctx.URL().Path, "err", err)
+			httpx.LogError(ctx.Context(), ctx.Method(), ctx.URL().Path, err)
 			ctx.SetHeader("Content-Type", "application/json")
 			ctx.SetStatus(http.StatusInternalServerError)
 			b, _ := apperr.Internal(ctx.Context(), nil).MarshalJSON() // only strings, cannot fail
