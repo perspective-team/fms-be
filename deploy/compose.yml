@@ -69,6 +69,8 @@ services:
     image: timescale/timescaledb-ha:pg18.7-ts2.32.2@sha256:e30b4cd4701ce8861500d8a345a4a4e3b2f0cce06a674d0edcca0c46894ca24a
     # without init a timed out healthcheck is left to PID 1 (Postgres), which reads it as a crash and drops every connection
     init: true
+    # the last write to disk takes longer than the default 10 s on a busy server; killed = slow recovery at the next start
+    stop_grace_period: 2m
     shm_size: 256mb
     mem_limit: 2g
     environment:
