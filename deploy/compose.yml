@@ -1,0 +1,218 @@
+# Server stack of fms-be and fms-fe. How to use it: docs/DEPLOY.md. Settings: deploy/.env (copy of deploy/.env.example).
+#   docker compose --env-file deploy/.env -f deploy/compose.yml up -d --wait
+# One worker, simulator and mapconv per site, each switched on by the profile with its name (COMPOSE_PROFILES in .env).
+# A third site: add its block next to x-wbn, its three services, its password in migrate and api, its folder in maps-init,
+# its three accounts in redis_acl, and its passwords and Redis number in .env.
+name: fms
+
+# The user in DATABASE_URL only gives host and database here: api and worker log in with their own accounts. The superuser
+# password is given to db, migrate and nothing else.
+x-db-address: &db-address postgres://none@db:5432/fms_app?sslmode=disable
+
+x-service: &service
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
+
+x-worker: &worker
+  <<: *service
+  image: ghcr.io/perspective-team/fms-be:${FMS_BE_TAG:?commit SHA of fms-be main}
+  command: ["/app/worker"]
+  # longer than SHUTDOWN_TIMEOUT (15 s), or Docker kills the worker while it writes
+  stop_grace_period: 20s
+  mem_limit: 1g
+  depends_on: &after-migrate
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+
+# Old images of perspective-fms 6c092b5: only the simulator and the map conversion were not ported to Go.
+x-simulator: &simulator
+  <<: *service
+  image: ghcr.io/perspective-team/perspective-fms-simulator@sha256:13b18ed90930b2dca5f663924c3737cd52dd893f12960544d2281dd0d30053ce
+  mem_limit: 512m
+  depends_on: *after-migrate
+
+x-mapconv: &mapconv
+  <<: *service
+  image: ghcr.io/perspective-team/perspective-fms-worker@sha256:d45cd3af1fda0eb076a5545b70a4ce67aac40d70bf7f17df1e04ea97333580fd
+  command: ["node", "--enable-source-maps", "dist/mapconv.js"]
+  mem_limit: 2g
+  cpus: 1
+  # no internet: a bad uploaded file cannot call out
+  networks: [internal]
+  depends_on:
+    <<: *after-migrate
+    maps-init: { condition: service_completed_successfully }
+
+x-mbma: &mbma
+  FMS_SITE: mbma
+  FMS_REDIS_DB: ${FMS_REDIS_DB_MBMA:-1}
+  FMS_DB_PASSWORD_MBMA: ${FMS_DB_PASSWORD_MBMA:?}
+x-wbn: &wbn
+  FMS_SITE: wbn
+  FMS_REDIS_DB: ${FMS_REDIS_DB_WBN:-2}
+  FMS_DB_PASSWORD_WBN: ${FMS_DB_PASSWORD_WBN:?}
+x-go-env: &go-env
+  DATABASE_URL: *db-address
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  TELEMETRY_RETENTION_DAYS: ${TELEMETRY_RETENTION_DAYS:-3}
+x-node-env: &node-env
+  FMS_DB_HOST: db
+  FMS_DB_PORT: 5432
+  FMS_DB_NAME: fms_app
+  SITE_MAPS_DIR: /data/site-maps
+  TZ: UTC
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  db:
+    <<: *service
+    image: timescale/timescaledb-ha:pg18.7-ts2.32.2@sha256:e30b4cd4701ce8861500d8a345a4a4e3b2f0cce06a674d0edcca0c46894ca24a
+    # without init a timed out healthcheck is left to PID 1 (Postgres), which reads it as a crash and drops every connection
+    init: true
+    # the last write to disk takes longer than the default 10 s on a busy server; killed = slow recovery at the next start
+    stop_grace_period: 2m
+    shm_size: 256mb
+    mem_limit: 2g
+    environment:
+      POSTGRES_USER: fms
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: postgres
+    volumes: [db_data:/home/postgres/pgdata]
+    networks: [default, internal]
+    healthcheck:
+      # over TCP: the temporary server of a first start listens on the socket only
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U fms -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  redis:
+    <<: *service
+    image: redis:8.4-alpine@sha256:0c0e8ac24792a847348f32f0f319315f450ce05b497cc5ca73aaaa60021e3b45
+    command: ["redis-server", "--save", "", "--appendonly", "yes", "--appendfsync", "everysec", "--aclfile", "/etc/redis-users.acl"]
+    configs: [{ source: redis_acl, target: /etc/redis-users.acl }]
+    mem_limit: 1g
+    volumes: [redis_data:/data]
+    networks: [default, internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Runs before every start and ends. Also used by hand: run --rm migrate /app/fmsctl site list
+  migrate:
+    image: ghcr.io/perspective-team/fms-be:${FMS_BE_TAG:?}
+    command: ["/app/fmsctl", "migrate", "up"]
+    environment:
+      DATABASE_URL: postgres://fms:${POSTGRES_PASSWORD:?}@db:5432/fms_app?sslmode=disable
+      REDIS_URL: &redis-api redis://api:${REDIS_PASSWORD_API:?}@redis:6379/0
+      FMS_DB_PASSWORD_CORE: ${FMS_DB_PASSWORD_CORE:?}
+      FMS_DB_PASSWORD_MBMA: ${FMS_DB_PASSWORD_MBMA:?}
+      FMS_DB_PASSWORD_WBN: ${FMS_DB_PASSWORD_WBN:?}
+      DEVELOPER_PASSWORD: ${DEVELOPER_PASSWORD:-}
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  # api and mapconv both write here, and both run as uid 1000
+  maps-init:
+    image: redis:8.4-alpine@sha256:0c0e8ac24792a847348f32f0f319315f450ce05b497cc5ca73aaaa60021e3b45
+    entrypoint: ["sh", "-c", "mkdir -p /maps/mbma /maps/wbn && chown -R 1000:1000 /maps"]
+    network_mode: none
+    volumes: [site_maps:/maps]
+
+  api:
+    <<: *service
+    image: ghcr.io/perspective-team/fms-be:${FMS_BE_TAG:?}
+    user: "1000:1000"
+    stop_grace_period: 20s
+    mem_limit: 1g
+    environment:
+      <<: *go-env
+      REDIS_URL: *redis-api
+      HTTP_ADDR: ":4000"
+      FMS_DB_PASSWORD_CORE: ${FMS_DB_PASSWORD_CORE:?}
+      FMS_DB_PASSWORD_MBMA: ${FMS_DB_PASSWORD_MBMA:?}
+      FMS_DB_PASSWORD_WBN: ${FMS_DB_PASSWORD_WBN:?}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      DEMO_PANEL_ENABLED: ${DEMO_PANEL_ENABLED:-false}
+      LEGACY_TABLET_SITE: ${LEGACY_TABLET_SITE:-}
+      FMS_BRAND: ${FMS_BRAND:-}
+      SITE_MAPS_DIR: /data/site-maps
+    volumes: [site_maps:/data/site-maps]
+    depends_on:
+      <<: *after-migrate
+      maps-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "/app/fmsctl", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  web:
+    <<: *service
+    image: ghcr.io/perspective-team/fms-fe:${FMS_FE_TAG:?commit SHA of fms-fe main}
+    mem_limit: 1g
+    environment:
+      FMS_API_URL: http://api:4000
+      DEMO_PANEL_ENABLED: ${DEMO_PANEL_ENABLED:-false}
+    # only for the reverse proxy on this server. A port without 127.0.0.1 is open to the internet, also behind ufw
+    ports: ["127.0.0.1:${WEB_PORT:-3200}:3200"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  worker-mbma:
+    <<: *worker
+    profiles: [mbma]
+    environment: { <<: [*go-env, *mbma], REDIS_URL: "redis://worker-mbma:${REDIS_PASSWORD_WORKER_MBMA}@redis:6379" }
+  simulator-mbma:
+    <<: *simulator
+    profiles: [mbma]
+    environment: { <<: [*node-env, *mbma], REDIS_URL: "redis://simulator-mbma:${REDIS_PASSWORD_SIMULATOR_MBMA}@redis:6379" }
+  mapconv-mbma:
+    <<: *mapconv
+    profiles: [mbma]
+    environment: { <<: [*node-env, *mbma], REDIS_URL: "redis://mapconv-mbma:${REDIS_PASSWORD_MAPCONV_MBMA}@redis:6379" }
+    volumes: [{ type: volume, source: site_maps, target: /data/site-maps/mbma, volume: { subpath: mbma } }]
+
+  worker-wbn:
+    <<: *worker
+    profiles: [wbn]
+    environment: { <<: [*go-env, *wbn], REDIS_URL: "redis://worker-wbn:${REDIS_PASSWORD_WORKER_WBN}@redis:6379" }
+  simulator-wbn:
+    <<: *simulator
+    profiles: [wbn]
+    environment: { <<: [*node-env, *wbn], REDIS_URL: "redis://simulator-wbn:${REDIS_PASSWORD_SIMULATOR_WBN}@redis:6379" }
+  mapconv-wbn:
+    <<: *mapconv
+    profiles: [wbn]
+    environment: { <<: [*node-env, *wbn], REDIS_URL: "redis://mapconv-wbn:${REDIS_PASSWORD_MAPCONV_WBN}@redis:6379" }
+    volumes: [{ type: volume, source: site_maps, target: /data/site-maps/wbn, volume: { subpath: wbn } }]
+
+configs:
+  # One Redis account per service. The account of a site opens only the Redis number and the channels of that site, and
+  # mapconv only its job queue: it reads files that users upload. Without an account only PING works (healthcheck).
+  redis_acl:
+    content: |
+      user default on nopass resetkeys resetchannels -@all +ping
+      user api on >${REDIS_PASSWORD_API:?} ~* &* +@all -@admin -@dangerous +info +keys
+      user worker-mbma on >${REDIS_PASSWORD_WORKER_MBMA:?} ~* resetchannels &mbma:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_MBMA:-1}
+      user simulator-mbma on >${REDIS_PASSWORD_SIMULATOR_MBMA:?} ~* resetchannels &mbma:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_MBMA:-1}
+      user mapconv-mbma on >${REDIS_PASSWORD_MAPCONV_MBMA:?} ~mapconv:jobs resetchannels &mbma:ui:events -@all +select|${FMS_REDIS_DB_MBMA:-1} +xgroup|create +xreadgroup +xack +publish +ping +info +client|setname +client|setinfo +quit
+      user worker-wbn on >${REDIS_PASSWORD_WORKER_WBN:?} ~* resetchannels &wbn:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_WBN:-2}
+      user simulator-wbn on >${REDIS_PASSWORD_SIMULATOR_WBN:?} ~* resetchannels &wbn:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_WBN:-2}
+      user mapconv-wbn on >${REDIS_PASSWORD_MAPCONV_WBN:?} ~mapconv:jobs resetchannels &wbn:ui:events -@all +select|${FMS_REDIS_DB_WBN:-2} +xgroup|create +xreadgroup +xack +publish +ping +info +client|setname +client|setinfo +quit
+
+networks:
+  default:
+  internal:
+    internal: true
+
+volumes:
+  db_data:
+  redis_data:
+  site_maps:
