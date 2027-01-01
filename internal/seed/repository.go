@@ -55,3 +55,27 @@ func insertAccount(ctx context.Context, core *pgxpool.Pool, siteID string, u see
 	}
 	return n, nil
 }
+
+// addGPS adds the units of SEED_GPS_UNITS and, on a GPS-only site, closes the demo fleets and raises the offline limit.
+func addGPS(ctx context.Context, tx pgx.Tx, o Options) error {
+	q := dbgen.New(tx)
+	for _, u := range o.GPSUnits {
+		if err := q.SeedInsertGPSUnit(ctx, dbgen.SeedInsertGPSUnitParams{ID: u.ID, ModelID: u.ModelID, Class: u.Class, Imei: u.IMEI}); err != nil {
+			return fmt.Errorf("unit GPS %s: %w", u.ID, err)
+		}
+	}
+	if !o.GPSOnly {
+		return nil
+	}
+	if err := q.SeedCloseFleets(ctx); err != nil {
+		return fmt.Errorf("nonaktifkan fleet: %w", err)
+	}
+	if err := q.SeedClearLastMessages(ctx); err != nil {
+		return fmt.Errorf("kosongkan waktu pesan terakhir: %w", err)
+	}
+	// McEasy sends about once a minute: with the default of 60 s the units would go offline and back all the time
+	if err := q.SeedSaveRules(ctx, []byte(`{"offline": {"timeout_s": 180}}`)); err != nil {
+		return fmt.Errorf("batas offline: %w", err)
+	}
+	return nil
+}

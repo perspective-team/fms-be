@@ -23,7 +23,7 @@ tools/sitedata/sync.sh /path/ke/perspective-fms
 tools/sitedata/sync.sh /path/ke/perspective-fms --check
 ```
 
-Menyalin data site dan logo yang ikut di dalam binary dari repo lama, untuk bka (`data/master`, `data/site`), `profiles/wbn` dan `profiles/mbma`: total 78 file (ditambah `internal/seed/data/users.json`, akun demo). File yang tidak dipunyai satu profil tidak disalin, bka yang dipakai. Tujuannya:
+Menyalin data site dan logo yang ikut di dalam binary dari repo lama, untuk bka (`data/master`, `data/site`), `profiles/wbn` dan `profiles/mbma`: total 81 file (termasuk `internal/seed/data/users.json`, akun demo, dan `equipment-models.json` tiap profil untuk `SEED_GPS_UNITS`). File yang tidak dipunyai satu profil tidak disalin, bka yang dipakai. Tujuannya:
 
 - `internal/siteconfig/data`: `site.json`, `units.json`, `commodity-profiles.json`, dan file peta (`site-layout.geojson` untuk `GET /api/map/layout` dan nama pit di papan Dispatch, 10 file lain untuk `GET /api/map/site/{file}`).
 - `internal/master/data`: `breakdown-categories.json`, `operators.json`, `delay-codes.json`, `quick-messages.json`.

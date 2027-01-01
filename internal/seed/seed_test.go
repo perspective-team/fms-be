@@ -4,11 +4,14 @@ import (
 	"bufio"
 	"compress/gzip"
 	"context"
+	"fmt"
+	"io"
 	"os"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
 
@@ -27,20 +30,30 @@ func sitePool(t *testing.T) *pgxpool.Pool {
 
 func loadFixture(t *testing.T, pool *pgxpool.Pool, profile string, now time.Time) Header {
 	t.Helper()
-	f, err := os.Open(fixtureDir + profile + ".sql.gz")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = f.Close() }()
-	gz, err := gzip.NewReader(f)
-	if err != nil {
-		t.Fatal(err)
-	}
-	h, err := Load(t.Context(), pool, gz, now)
+	return loadFixtureWith(t, pool, profile, now, Options{})
+}
+
+func loadFixtureWith(t *testing.T, pool *pgxpool.Pool, profile string, now time.Time, o Options) Header {
+	t.Helper()
+	h, err := LoadWith(t.Context(), pool, openFixture(t, profile), now, o)
 	if err != nil {
 		t.Fatalf("load %s: %v", profile, err)
 	}
 	return h
+}
+
+func openFixture(t *testing.T, profile string) io.Reader {
+	t.Helper()
+	f, err := os.Open(fixtureDir + profile + ".sql.gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = f.Close() })
+	gz, err := gzip.NewReader(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return gz
 }
 
 func fixtureAnchor(t *testing.T, profile string) time.Time {
@@ -435,4 +448,30 @@ func TestLoadRunsSiteCodeAsTheSiteAccount(t *testing.T) {
 		}
 	}
 	loadFixture(t, migratetest.SiteAdmin(t, site), "bka", fixtureAnchor(t, "bka"))
+}
+
+// checkForeignKeys validates every foreign key of the site again: a load runs with them off.
+func checkForeignKeys(t *testing.T, pool *pgxpool.Pool) {
+	t.Helper()
+	rows, err := pool.Query(t.Context(), `SELECT c.conrelid::regclass::text, c.conname, pg_get_constraintdef(c.oid) FROM pg_constraint c
+		JOIN pg_class r ON r.oid = c.conrelid WHERE c.contype = 'f' AND c.connamespace = current_schema()::regnamespace
+		AND r.relkind = 'r' AND c.conparentid = 0`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	type fk struct{ table, name, def string }
+	var all []fk
+	var k fk
+	if _, err := pgx.ForEachRow(rows, []any{&k.table, &k.name, &k.def}, func() error { all = append(all, k); return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if len(all) == 0 {
+		t.Fatal("no foreign keys found")
+	}
+	for _, k := range all {
+		q := fmt.Sprintf(`ALTER TABLE %s DROP CONSTRAINT %q, ADD CONSTRAINT %q %s`, k.table, k.name, k.name, k.def)
+		if _, err := pool.Exec(t.Context(), q); err != nil {
+			t.Errorf("%s: %v", k.name, err)
+		}
+	}
 }

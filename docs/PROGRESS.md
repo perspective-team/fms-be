@@ -104,6 +104,15 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 Catatan sesi baru ditulis di sini, yang terbaru di atas. Catatan lama (2 sampai 11 Des 2026) ada di git history.
 
+- 2 Jan 2027: **Kejar-ketinggalan ke lama `ef80d817` (GPS McEasy), branch `feat/mceasy-ingest` di atas `feat/catchup-6c092b5`, lokal, belum di-push.** Isi lama sejak `6c092b59` cuma 6 commit tanpa migrasi dan tanpa route API baru.
+  - Jadi: `cmd/ingest` dan `internal/ingest` (webhook lokasi McEasy untuk semua site, ditulis ke `tlm:raw`), `SEED_GPS_UNITS` dan `GPS_ONLY_SITES` di `fmsctl seed` dan `fmsctl site add`, `make ingest`, `/app/ingest` di image. Vector baru `ingest` (70 case) dan `gps-units` (10 case).
+  - Tidak diport: kamera peta yang mengikuti unit di luar area site (kode web, tempatnya di fms-fe) dan `GPS_ONLY_SITES` di simulator (simulator tetap di repo lama).
+  - Sengaja beda dari lama: tanggal yang tidak ada (30 Feb) di `last_packet` ditolak, lama menggesernya ke bulan berikutnya.
+  - Lama lawan Go dijalankan berdampingan: 19 request yang sama, dengan dan tanpa token, status, isi jawaban dan titik di `tlm:raw` sama. Seed site khusus GPS di dua database: 51 tabel, jumlah baris sama. Bedanya cap waktu seed, hash PIN (salt), pembulatan koordinat di bawah 1e-15, dan `shift_date` target mundur satu hari karena dicoba jam 03:24 WITA: fixture digeser per hari UTC, perilaku lama seed Go.
+  - Ujung ke ujung: webhook, `cmd/ingest`, `tlm:raw`, `cmd/worker`, satu baris di `telemetry` dan `live:unit:<kode>`.
+  - Hasil: gen-check, openapi-check, fmt-check, lint (0 issues), fma-check, vuln lulus. `go test -race -p 1` per paket di 3 slot tes: 84 dari 85 paket ok (`cmd/ingest` gagal sekali karena koneksi cadangan klien tes menahan shutdown 5 detik, tesnya dibetulkan, lalu lulus 8 kali diulang). Yang gagal `cmd/worker` `TestManualClockNeedsFds`: gagal juga di `feat/catchup-6c092b5` tanpa perubahan ini, di container Linux yang sama.
+  - Belum dites: signature dengan kiriman McEasy asli (belum ada akses), `docker build`, dan parity HTTP penuh (route API tidak berubah).
+
 - 30 Des 2026: **Kejar-ketinggalan ke lama `6c092b5` (multi-site, CCR, performance, haul plan, tablet sync): semua 7 task selesai, `feat/catchup-6c092b5`, lokal, belum di-push.** Rencana dan celahnya di `docs/superpowers/plans/2026-12-30-catchup-6c092b5.md`, keputusan per langkah di `.superpowers/sdd/2026-12-30-catchup-6c092b5/progress.md` (tidak di-commit).
   - Jadi: satu database dengan schema `core` dan satu schema per site, alamat `/<site>/api/...`, login dan sesi control room di `core`, role per site, halaman Pengguna, log aktivitas dari dua audit, kartu site (`/api/sites`) dan layar TV (`/api/sites/tv`), satu worker per site dengan kunci per schema.
   - Bukti: `cmd/api/front_test.go` (dua site, token dan data tidak bocor, satu site mati yang lain jalan, stream terpisah), `internal/sites` (site yang menggantung cuma merugikan kartunya sendiri), dan coba langsung mbma + wbn di database `fms_app` dengan 2 worker dan 2 simulator: dua-duanya `live`.

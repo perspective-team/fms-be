@@ -136,6 +136,19 @@ type block struct{ table, cols, temp string }
 // that account put in its schema ever runs with superuser rights. Unless the header says shift=none, dates move forward by ShiftDays(anchor, now) (controller ruling:
 // both bka and wbn fixtures say shift=days). One transaction: any error leaves the database as it was.
 func Load(ctx context.Context, pool *pgxpool.Pool, r io.Reader, now time.Time) (Header, error) {
+	return LoadWith(ctx, pool, r, now, Options{})
+}
+
+// Options changes what a load puts in the site.
+type Options struct {
+	// GPSUnits are added to the units of the fixture (SEED_GPS_UNITS).
+	GPSUnits []GPSUnit
+	// GPSOnly leaves the demo units and everything they did out (GPS_ONLY_SITES), see gpsOnlyRows.
+	GPSOnly bool
+}
+
+// LoadWith is Load with options. Header.Rows then holds the rows that really went in, without the GPS units.
+func LoadWith(ctx context.Context, pool *pgxpool.Pool, r io.Reader, now time.Time, o Options) (Header, error) {
 	br := bufio.NewReader(r)
 	h, err := readHeader(br)
 	if err != nil {
@@ -169,16 +182,11 @@ func Load(ctx context.Context, pool *pgxpool.Pool, r io.Reader, now time.Time) (
 	if err := shiftDates(ctx, tx, blocks, days); err != nil {
 		return h, err
 	}
-	for _, b := range blocks {
-		q := "INSERT INTO " + local(b.table) + " (" + b.cols + ") OVERRIDING SYSTEM VALUE SELECT " + b.cols + " FROM " + b.temp
-		if _, err := tx.Exec(ctx, q); err != nil {
-			return h, fmt.Errorf("isi %s: %w", b.table, err)
-		}
+	if err := fillTables(ctx, tx, blocks, setvals, h, o.GPSOnly); err != nil {
+		return h, err
 	}
-	for _, s := range setvals {
-		if _, err := tx.Exec(ctx, s); err != nil {
-			return h, fmt.Errorf("setval: %w", err)
-		}
+	if err := addGPS(ctx, tx, o); err != nil {
+		return h, err
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return h, fmt.Errorf("commit seed: %w", err)
@@ -188,6 +196,46 @@ func Load(ctx context.Context, pool *pgxpool.Pool, r io.Reader, now time.Time) (
 		return h, fmt.Errorf("%w: %w", ErrAnalyze, err)
 	}
 	return h, nil
+}
+
+// fillTables moves the rows from the temp tables to the real ones and sets the sequences. For a GPS-only site a table
+// that stays empty keeps its sequence at the start, and h.Rows gets the number of rows that went in.
+func fillTables(ctx context.Context, tx pgx.Tx, blocks []block, setvals []string, h Header, gpsOnly bool) error {
+	skipped := map[string]bool{}
+	for _, b := range blocks {
+		where := ""
+		if gpsOnly {
+			cond, ok := gpsOnlyRows[local(b.table)]
+			if !ok {
+				skipped[local(b.table)+"_id_seq"] = true
+				h.Rows[b.table] = 0
+				continue
+			}
+			where = " WHERE " + strings.ReplaceAll(cond, "{temp}", b.temp)
+		}
+		q := "INSERT INTO " + local(b.table) + " (" + b.cols + ") OVERRIDING SYSTEM VALUE SELECT " + b.cols + " FROM " + b.temp + where
+		tag, err := tx.Exec(ctx, q)
+		if err != nil {
+			return fmt.Errorf("isi %s: %w", b.table, err)
+		}
+		h.Rows[b.table] = tag.RowsAffected()
+	}
+	for _, s := range setvals {
+		if skipped[setvalSequence(s)] {
+			continue
+		}
+		if _, err := tx.Exec(ctx, s); err != nil {
+			return fmt.Errorf("setval: %w", err)
+		}
+	}
+	return nil
+}
+
+// setvalSequence is the sequence name of a setval line of copyBlocks: the text between the first quotes.
+func setvalSequence(line string) string {
+	_, rest, _ := strings.Cut(line, "'")
+	name, _, _ := strings.Cut(rest, "'")
+	return name
 }
 
 // truncated lists every table a load empties: those of the fixture plus the ones no fixture holds but that name its rows.

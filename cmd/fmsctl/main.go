@@ -64,8 +64,8 @@ func execute() int {
 	return 0
 }
 
-// run needs only DATABASE_URL and the FMS_DB_PASSWORD_* of the accounts (seed also reads the optional FMS_SITE, REDIS_URL
-// and DEVELOPER_PASSWORD), so it works without the other server settings.
+// run needs only DATABASE_URL and the FMS_DB_PASSWORD_* of the accounts (seed also reads the optional FMS_SITE, REDIS_URL,
+// DEVELOPER_PASSWORD, SEED_GPS_UNITS and GPS_ONLY_SITES), so it works without the other server settings.
 func run(ctx context.Context, args []string, getenv func(string) string, out io.Writer) error {
 	if len(args) > 0 && args[0] == "seed" {
 		return runSeed(ctx, args[1:], getenv, out)
@@ -299,7 +299,15 @@ func seedSite(ctx context.Context, o seedOptions, dbURL string, getenv func(stri
 			return nil
 		}
 	}
+	// a mistake in .env must show before anything is erased
+	gps := seed.Options{GPSOnly: seed.GPSOnly(getenv(seed.GPSOnlyEnv), o.profile)}
+	if gps.GPSUnits, err = seed.ParseGPSUnits(getenv(seed.GPSUnitsEnv), o.profile); err != nil {
+		return err
+	}
 	_, _ = fmt.Fprintf(out, "Site: %s\n", o.profile)
+	if gps.GPSOnly {
+		_, _ = fmt.Fprintf(out, "Site khusus GPS: %d unit dari %s, tanpa unit demo dan histori\n", len(gps.GPSUnits), seed.GPSUnitsEnv)
+	}
 	// outside the transaction of the load: rows of the site name these accounts
 	created, skipped, err := seed.Accounts(ctx, core, o.profile, getenv)
 	if err != nil {
@@ -309,13 +317,16 @@ func seedSite(ctx context.Context, o seedOptions, dbURL string, getenv func(stri
 	for _, s := range skipped {
 		_, _ = fmt.Fprintf(out, "Akun %s dilewati: %s. Isi lalu make seed lagi.\n", s.Username, s.Reason)
 	}
-	h, err := loadFile(ctx, pool, filepath.Join(o.dir, o.profile+".sql.gz"), o.profile, o.now, out)
+	h, err := loadFile(ctx, pool, filepath.Join(o.dir, o.profile+".sql.gz"), o.profile, o.now, gps, out)
 	if err != nil {
 		return err
 	}
 	counts := make([]string, len(h.Tables))
 	for i, t := range h.Tables {
 		counts[i] = fmt.Sprintf("%s=%d", strings.TrimPrefix(t, "public."), h.Rows[t])
+	}
+	if len(gps.GPSUnits) > 0 {
+		counts = append(counts, fmt.Sprintf("gps_unit=%d", len(gps.GPSUnits)))
 	}
 	_, _ = fmt.Fprintf(out, "Data dimuat: %s\n", strings.Join(counts, " "))
 	clearRedis(ctx, getenv(redisEnv), row.RedisDB, out)
@@ -428,7 +439,7 @@ func openFixture(path string) (*os.File, *gzip.Reader, error) {
 }
 
 // loadFile loads the fixture after its header profile is confirmed to be the requested one.
-func loadFile(ctx context.Context, pool *pgxpool.Pool, path, profile string, now time.Time, out io.Writer) (seed.Header, error) {
+func loadFile(ctx context.Context, pool *pgxpool.Pool, path, profile string, now time.Time, opts seed.Options, out io.Writer) (seed.Header, error) {
 	f, gz, err := openFixture(path)
 	if err != nil {
 		return seed.Header{}, err
@@ -446,7 +457,7 @@ func loadFile(ctx context.Context, pool *pgxpool.Pool, path, profile string, now
 		return seed.Header{}, err
 	}
 	defer func() { _ = f.Close() }()
-	h, err := seed.Load(ctx, pool, gz, now)
+	h, err := seed.LoadWith(ctx, pool, gz, now, opts)
 	if errors.Is(err, seed.ErrAnalyze) {
 		// data is already committed: only the planner statistics are missing
 		_, _ = fmt.Fprintf(out, "Peringatan: data sudah dimuat, tapi %v. Jalankan ANALYZE nanti.\n", err)

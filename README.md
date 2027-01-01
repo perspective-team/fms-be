@@ -23,6 +23,7 @@ flowchart LR
   fe["fms-fe (web)"] -->|"REST + SSE"| api["cmd/api"]
   tab["Tablet Android"] -->|"REST + SSE"| api
   sim["Simulator (nanti alat asli)"] -->|"telemetri mentah"| redis[("Redis")]
+  gps["GPS McEasy"] -->|"webhook lokasi"| ingest["cmd/ingest"] --> redis
   redis --> worker["cmd/worker"]
   worker -->|"ritase, alert, BBM, status"| db[("Postgres + TimescaleDB")]
   worker -->|"event live"| redis
@@ -34,6 +35,7 @@ flowchart LR
 
 - `cmd/api`: REST dan SSE (aliran event live). Tidak menyimpan state di memori, jadi bisa dijalankan lebih dari satu.
 - `cmd/worker`: mengolah telemetri jadi data turunan. Satu proses per site; di satu site hanya satu yang aktif, yang kedua menunggu sebagai cadangan.
+- `cmd/ingest`: menerima webhook GPS dari McEasy untuk semua site dan meneruskannya ke worker lewat Redis ([docs/DEPLOY.md](docs/DEPLOY.md#gps-mceasy)).
 - `cmd/fmsctl`: tambah site, migrasi database dan isi data awal.
 - `mapconv`: mengubah peta dasar yang di-upload jadi tile. Memakai image worker `perspective-fms`, tidak ditulis ulang di Go.
 

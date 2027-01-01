@@ -42,6 +42,12 @@ case "$module" in
     guarded+=(apps/web/src/lib apps/web/src/server/modules/reports/period.ts apps/web/src/server/modules/units/unit-period.ts apps/web/src/server/modules/units/track.schema.ts apps/web/tsconfig.json)
     export TSX_TSCONFIG_PATH="$old/apps/web/tsconfig.json"
     ;;
+  ingest)
+    guarded+=(apps/worker/src/ingest apps/worker/package.json)
+    ;;
+  gps-units)
+    guarded+=(packages/db/src/seed/gps-units.ts packages/db/package.json)
+    ;;
   dxf)
     # the case reads dxf-import.ts from <ref> with git show and runs it over the dxf-parser of apps/web/node_modules
     guarded+=(apps/web/src/server/modules/roads apps/web/package.json)

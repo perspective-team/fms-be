@@ -57,6 +57,13 @@ type Config struct {
 	// LegacyTabletSite is the site of the tablet and map addresses without a site (LEGACY_TABLET_SITE): Android apps whose
 	// server address does not name one. Empty: those addresses are 404.
 	LegacyTabletSite string `env:"LEGACY_TABLET_SITE"`
+
+	// GPS webhook of McEasy (cmd/ingest only). Kept as written here and checked by ingest.NewSettings, so a mistake in
+	// them never stops the api or a worker.
+	McEasyWebhookSecret string `env:"MCEASY_WEBHOOK_SECRET"`
+	McEasySignatureMode string `env:"MCEASY_SIGNATURE_MODE"`
+	McEasyWebhookToken  string `env:"MCEASY_WEBHOOK_TOKEN"`
+	IngestPort          string `env:"INGEST_PORT"`
 }
 
 const (

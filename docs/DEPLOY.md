@@ -9,7 +9,7 @@ docker build --build-arg COMMIT=$(git rev-parse --short HEAD) -t fms-be:dev .
 docker run --rm fms-be:dev /app/fmsctl
 ```
 
-Image berisi tiga program: `/app/api` (bawaan), `/app/worker` dan `/app/fmsctl`. Tanpa shell, jalan sebagai user `nonroot`, membawa `/app/db/fixtures` (kerja di `/app`, jadi `/app/fmsctl seed` menemukan fixture). Contoh migrasi dari image: `docker run --rm -e DATABASE_URL=... -e FMS_DB_PASSWORD_CORE=... -e FMS_DB_PASSWORD_<ID>=... fms-be:dev /app/fmsctl migrate up`. Tambah site: env yang sama, perintah `/app/fmsctl site add <id>`.
+Image berisi empat program: `/app/api` (bawaan), `/app/worker`, `/app/ingest` (GPS McEasy) dan `/app/fmsctl`. Tanpa shell, jalan sebagai user `nonroot`, membawa `/app/db/fixtures` (kerja di `/app`, jadi `/app/fmsctl seed` menemukan fixture). Contoh migrasi dari image: `docker run --rm -e DATABASE_URL=... -e FMS_DB_PASSWORD_CORE=... -e FMS_DB_PASSWORD_<ID>=... fms-be:dev /app/fmsctl migrate up`. Tambah site: env yang sama, perintah `/app/fmsctl site add <id>`.
 
 `DATABASE_URL` adalah akun superuser dan dipakai fmsctl untuk membuat akun; api dan worker login sebagai `fms_core` dan `fms_site_<id>`. Password di `.env.example` sudah diketahui umum: di server wajib diganti.
 
@@ -20,6 +20,31 @@ Catatan deploy worker:
 - Batas login memakai perintah Redis `EXPIRE ... NX`, jadi Redis server harus versi 7.0 atau lebih baru (compose dan CI memakai 8.4). Di Redis 6 login tetap jalan, tetapi batasnya dilewati dengan peringatan di log.
 
 CI ada di `.github/workflows/ci.yml` (jalan di PR yang sudah siap review dan di setiap push ke `main`; PR draft tidak menjalankan apa pun, tandai siap dengan `gh pr ready`). Hemat menit: PR yang cuma mengubah docs (`*.md`, `.claude/`, template GitHub) melewati tes, tapi semua cek tetap muncul hijau; uji `make setup` cuma jalan kalau `Makefile`, `scripts/`, compose, `.env.example`, `go.mod` atau `ci.yml` berubah. Filternya `scripts/ci-changed.sh`. Isi job: job `check` mengosongkan disk runner dulu (sejak 7 Des `make fma-check` kehabisan disk), lalu `make gen-check`, `make openapi-check`, cek format dan lint, `make fma-check`, tes dengan `-race`, govulncheck, job `worker-replay` (worker Go lawan golden), uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Gerbang parity tidak ada di CI (Task 12 tidak menambahkannya; butuh repo lama dan Docker). Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
+
+## GPS McEasy
+
+`/app/ingest` menerima webhook lokasi dari McEasy dan meneruskannya ke `tlm:raw` di nomor Redis site pemilik unitnya, lalu worker site itu yang mengolah. Satu proses untuk semua site aktif, tanpa migrasi baru. Env-nya: `DATABASE_URL`, `REDIS_URL`, `FMS_DB_PASSWORD_CORE`, `FMS_DB_PASSWORD_<ID>` tiap site aktif, dan `MCEASY_*`. Database cuma dibaca. Ada site aktif yang tidak bisa dibaca saat start berarti ingest tidak mau menyala.
+
+1. Isi `MCEASY_WEBHOOK_SECRET` dengan hasil `openssl rand -hex 32`, lalu jalankan `/app/ingest`. Port dalam container 3210 (`INGEST_PORT`), buka ke `127.0.0.1` saja.
+2. Reverse proxy HTTPS: arahkan `/webhooks/mceasy` ke port itu. Alamat lain tidak perlu dibuka. Nginx: `location ^~ /webhooks/mceasy { proxy_pass http://127.0.0.1:3210; access_log off; }` di blok `server` HTTPS, di atas `location /`. Log dimatikan karena alamatnya bisa memuat token.
+3. McEasy, Settings > Webhook: isi alamat `https://<domain>/webhooks/mceasy`, secret yang sama, dan event Location (`DVC-DU/L1`).
+4. FMS, Master Data > Unit: isi GPS IMEI unit dengan `imei` di McEasy. Perubahan terbaca paling lama 15 detik. Supaya unitnya dibuat lagi tiap seed, tulis juga di `SEED_GPS_UNITS`. Untuk site khusus uji GPS isi `GPS_ONLY_SITES` sebelum `fmsctl site add`.
+5. FMS, Pengaturan: naikkan batas offline jadi 180 detik (site `GPS_ONLY_SITES` sudah otomatis). McEasy mengirim sekitar tiap 1 menit, jadi dengan bawaan 60 detik unit bolak-balik offline.
+
+Signature McEasy belum terbukti cocok dengan kiriman asli. Sampai terbukti:
+
+1. Isi `MCEASY_SIGNATURE_MODE=log` dan `MCEASY_WEBHOOK_TOKEN` hasil `openssl rand -hex 32`, lalu nyalakan ulang ingest. Alamat di McEasy jadi `https://<domain>/webhooks/mceasy/<token>`. Kiriman tanpa signature diterima, jadi siapa pun yang tahu alamat itu bisa memasukkan posisi palsu: jangan dibagikan.
+2. Pasang secret yang sama di dua sisi, lalu cari `signature McEasy cocok` di log ingest.
+3. Sudah muncul: kosongkan `MCEASY_SIGNATURE_MODE`, lalu nyalakan ulang. Token boleh tetap dipakai.
+
+Yang perlu diketahui:
+
+- Unit dicari lewat GPS IMEI. Kalau tidak ada yang cocok: kode unit yang sama dengan nomor lambung (`hull_no`), lalu plat nomor di McEasy. IMEI yang dipakai dua unit ditolak.
+- Unit data awal digerakkan simulator. Jangan pasang GPS asli ke unit itu selagi simulator jalan, karena data asli dan simulasi tercampur.
+- Yang masuk cuma posisi, kecepatan, arah, dan mesin hidup. Event lain dilewati dan data mentahnya tidak disimpan. BBM, HM, dan muatan tidak ada di event ini.
+- Cek: `GET /health`, lalu log ingest. `GPS belum terdaftar` berarti IMEI belum diisi, `signature McEasy tidak cocok` berarti secret beda atau belum dipasang di McEasy.
+- Redis mati: titik ditahan di memori (maksimal 50.000, sesudah itu dijawab 503) dan dikirim setelah hidup lagi. Ingest yang mati mendadak kehilangan titik yang belum terkirim, biasanya 2 detik terakhir.
+- Di laptop: `make ingest` selagi `make dev` jalan.
 
 ## mapconv di server
 
