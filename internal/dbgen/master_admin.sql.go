@@ -368,19 +368,20 @@ func (q *Queries) MasterAdminInsertQuickMessage(ctx context.Context, arg MasterA
 }
 
 const masterAdminInsertUnit = `-- name: MasterAdminInsertUnit :exec
-INSERT INTO unit (id, model_id, class, year, hm_start, role, devices, is_active)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+INSERT INTO unit (id, model_id, class, year, hm_start, role, devices, is_active, haul_group)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 `
 
 type MasterAdminInsertUnitParams struct {
-	ID       string
-	ModelID  string
-	Class    string
-	Year     *int16
-	HmStart  float64
-	Role     *string
-	Devices  json.RawMessage
-	IsActive bool
+	ID        string
+	ModelID   string
+	Class     string
+	Year      *int16
+	HmStart   float64
+	Role      *string
+	Devices   json.RawMessage
+	IsActive  bool
+	HaulGroup *string
 }
 
 // insertUnit (master.repository.ts:136)
@@ -394,6 +395,7 @@ func (q *Queries) MasterAdminInsertUnit(ctx context.Context, arg MasterAdminInse
 		arg.Role,
 		arg.Devices,
 		arg.IsActive,
+		arg.HaulGroup,
 	)
 	return err
 }
@@ -684,7 +686,7 @@ func (q *Queries) MasterAdminUnitExists(ctx context.Context, id string) (bool, e
 }
 
 const masterAdminUnitsDetail = `-- name: MasterAdminUnitsDetail :many
-SELECT u.id, u.class AS cls, u.model_id, u.year, u.hm_start, u.devices, fa.fleet_id, u.is_active, u.updated_at
+SELECT u.id, u.class AS cls, u.model_id, u.year, u.hm_start, u.haul_group, u.devices, fa.fleet_id, u.is_active, u.updated_at
 FROM unit u LEFT JOIN fleet_assignment fa ON fa.unit_id = u.id AND fa.ended_at IS NULL ORDER BY u.id
 `
 
@@ -694,6 +696,7 @@ type MasterAdminUnitsDetailRow struct {
 	ModelID   string
 	Year      *int16
 	HmStart   float64
+	HaulGroup *string
 	Devices   json.RawMessage
 	FleetID   *string
 	IsActive  bool
@@ -716,6 +719,7 @@ func (q *Queries) MasterAdminUnitsDetail(ctx context.Context) ([]MasterAdminUnit
 			&i.ModelID,
 			&i.Year,
 			&i.HmStart,
+			&i.HaulGroup,
 			&i.Devices,
 			&i.FleetID,
 			&i.IsActive,
@@ -820,21 +824,25 @@ func (q *Queries) MasterAdminUpdateQuickMessage(ctx context.Context, arg MasterA
 
 const masterAdminUpdateUnit = `-- name: MasterAdminUpdateUnit :one
 UPDATE unit SET model_id = $1, class = $2, year = $3, hm_start = $4,
-  devices = devices || $5::jsonb, is_active = $6, updated_at = now()
-WHERE id = $7 RETURNING id
+  devices = devices || $5::jsonb, is_active = $6, updated_at = now(),
+  haul_group = CASE WHEN $7::boolean THEN haul_group ELSE $8::text END
+WHERE id = $9 RETURNING id
 `
 
 type MasterAdminUpdateUnitParams struct {
-	ModelID  string
-	Class    string
-	Year     *int16
-	HmStart  float64
-	Devices  json.RawMessage
-	IsActive bool
-	ID       string
+	ModelID       string
+	Class         string
+	Year          *int16
+	HmStart       float64
+	Devices       json.RawMessage
+	IsActive      bool
+	KeepHaulGroup bool
+	HaulGroup     *string
+	ID            string
 }
 
-// updateUnit (master.repository.ts:151): the devices are merged into the old ones, other keys stay.
+// updateUnit (master.repository.ts:151): the devices are merged into the old ones, other keys stay. A haul group that was not sent
+// stays too.
 func (q *Queries) MasterAdminUpdateUnit(ctx context.Context, arg MasterAdminUpdateUnitParams) (string, error) {
 	row := q.db.QueryRow(ctx, masterAdminUpdateUnit,
 		arg.ModelID,
@@ -843,6 +851,8 @@ func (q *Queries) MasterAdminUpdateUnit(ctx context.Context, arg MasterAdminUpda
 		arg.HmStart,
 		arg.Devices,
 		arg.IsActive,
+		arg.KeepHaulGroup,
+		arg.HaulGroup,
 		arg.ID,
 	)
 	var id string

@@ -1,16 +1,16 @@
 name: dispatch-fleet-activate-lenient-body
 role: dispatcher
-# the body of activate never fails: a bad code, a list instead of an object or no body at all give no trucks, and the
-# body of deactivate is not read
+# activate refuses a bad code and a list instead of an object, no body at all gives no trucks, and the body of
+# deactivate is not read
 steps:
   - method: POST
     path: /api/fleets/F5/activate
     body: { unitIds: [x] }
-    expect_status: 200
+    expect_status: 400
   - method: POST
     path: /api/fleets/F5/activate
     body: [DT-306]
-    expect_status: 200
+    expect_status: 400
   - method: POST
     path: /api/fleets/F5/activate
     expect_status: 200

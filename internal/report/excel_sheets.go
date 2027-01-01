@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -13,8 +14,6 @@ import (
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/jsmath"
 	"github.com/perspective-team/fms-be/internal/mining"
-	"github.com/perspective-team/fms-be/internal/siteconfig"
-	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/xlsx"
 )
 
@@ -46,6 +45,7 @@ var (
 	suspectReasonLabel = map[string]string{
 		"load_without_dump": "Muat tanpa buang", "dump_without_load": "Buang tanpa muat",
 		"dwell_too_short": "Durasi muat/buang terlalu singkat", "cycle_too_long": "Siklus lebih dari 120 menit",
+		"voided": "Tidak dihitung oleh control room", "shift_closed": "Datang setelah shift ditutup", "duplicate": "Sudah ditambah control room",
 	}
 	overspeedStatusLabel = map[string]string{"new": "Baru", "acknowledged": "Diterima", "coached": "Sudah dibina", "closed": "Ditutup"}
 	classLabel           = map[string]string{
@@ -99,6 +99,8 @@ const (
 	hRitase      = "Ritase"
 	hTime        = "Waktu"
 	hClass       = "Kelas"
+	hPlan        = "Plan"
+	hEWH         = "EWH (jam)"
 	hBreakdownH  = "Breakdown (jam)"
 	hProduction  = "Produksi"
 	kUnitID      = "unitId"
@@ -135,16 +137,17 @@ type ReportColumnDTO struct {
 type ReportSheetDTO struct {
 	Name string `json:"name"`
 	Note string `json:"note,omitempty"`
-	// Summary marks a period summary table (the preview does not filter or sort it); never set together with Note.
+	// Summary marks a period summary table (the preview does not filter or sort it).
 	Summary bool              `json:"summary,omitempty"`
 	Columns []ReportColumnDTO `json:"columns"`
 	Rows    []row             `json:"rows"`
 }
 
-// ReportBookDTO is `{title, periodLabel, sheets}` of buildReport (the data of GET /api/reports/{type}).
+// ReportBookDTO is `{title, periodLabel, haul, sheets}` of buildReport (the data of GET /api/reports/{type}).
 type ReportBookDTO struct {
 	Title       string           `json:"title"`
 	PeriodLabel string           `json:"periodLabel"`
+	Haul        *string          `json:"haul" enum:"internal,external,all" doc:"The haul tab of the report, null when it has none."`
 	Sheets      []ReportSheetDTO `json:"sheets"`
 }
 
@@ -229,13 +232,9 @@ var fileSlugRe = regexp.MustCompile(`[^a-z0-9]+`)
 // Export is the file branch of reportController: the book as a workbook (format xlsx) or a CSV (format csv) of the site,
 // and the file name `title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.' + format`.
 func (s *Service) Export(ctx context.Context, b ReportBookDTO, format string) (file []byte, name string, err error) {
-	profile := sitestate.From(ctx).Profile
-	if profile == "" {
-		profile = sitestate.DefaultProfile
-	}
-	cfg, err := siteconfig.Load(profile)
+	cfg, err := siteFileConfig(ctx)
 	if err != nil {
-		return nil, "", fmt.Errorf("report: site config: %w", err)
+		return nil, "", err
 	}
 	name = fileSlugRe.ReplaceAllString(strings.ToLower(b.Title), "-") + "." + format
 	if format == formatCSV {
@@ -257,6 +256,9 @@ type reportBuilder struct {
 	ctx context.Context
 	s   *Service
 	p   Period
+	// view is the haul tab of the report; split is false when the report or the site has none (view is then haulAll).
+	view  string
+	split bool
 }
 
 func (b reportBuilder) tr(id string, args ...any) string { return i18n.Tr(b.ctx, id, args...) }
@@ -264,11 +266,31 @@ func (b reportBuilder) tr(id string, args ...any) string { return i18n.Tr(b.ctx,
 func (b reportBuilder) trData(s string) string { return i18n.TrData(b.ctx, s) }
 
 // Report is buildReport: the title, the period label and the sheets of a report type (one of reportTypes). The JSON
-// preview and the workbook come from the same book, so their numbers are equal.
-func (s *Service) Report(ctx context.Context, typ string, p Period) (ReportBookDTO, error) {
-	b := reportBuilder{ctx: ctx, s: s, p: p}
-	var sheets []ReportSheetDTO
+// preview and the workbook come from the same book, so their numbers are equal. view is the haul tab: P2H and overspeed
+// are always every unit.
+func (s *Service) Report(ctx context.Context, typ string, p Period, view string) (ReportBookDTO, error) {
+	b := reportBuilder{ctx: ctx, s: s, p: p, view: haulAll}
+	book := ReportBookDTO{Title: b.tr(reportTitles[typ]), PeriodLabel: p.Label}
 	var err error
+	if slices.Contains(splitTypes, typ) {
+		if b.split, err = s.HasHaulGroups(ctx); err != nil {
+			return ReportBookDTO{}, err
+		}
+	}
+	if b.split {
+		b.view, book.Haul = view, &view
+		if view != haulAll {
+			book.Title += ", " + b.tr(haulLabel[view])
+		}
+	}
+	book.Sheets, err = b.sheets(typ)
+	if err != nil {
+		return ReportBookDTO{}, err
+	}
+	return book, nil
+}
+
+func (b reportBuilder) sheets(typ string) (sheets []ReportSheetDTO, err error) {
 	switch typ {
 	case typeProduction:
 		sheets, err = b.production()
@@ -285,28 +307,31 @@ func (s *Service) Report(ctx context.Context, typ string, p Period) (ReportBookD
 	default:
 		err = fmt.Errorf("report: unknown report type %q", typ)
 	}
-	if err != nil {
-		return ReportBookDTO{}, err
-	}
-	return ReportBookDTO{Title: i18n.Tr(ctx, reportTitles[typ]), PeriodLabel: p.Label, Sheets: sheets}, nil
+	return sheets, err
 }
 
 // ---- production ----
 
 func (b reportBuilder) production() ([]ReportSheetDTO, error) {
-	d, err := b.s.Production(b.ctx, b.p)
+	d, err := b.s.Production(b.ctx, b.p, b.view)
 	if err != nil {
 		return nil, err
 	}
-	o, err := b.s.Overview(b.ctx, b.p)
+	o, err := b.s.Overview(b.ctx, b.p, b.view)
 	if err != nil {
 		return nil, err
 	}
-	fh, err := b.s.FleetHourlyReport(b.ctx, b.p)
+	fh, err := b.s.FleetHourlyReport(b.ctx, b.p, b.view)
 	if err != nil {
 		return nil, err
 	}
-	summary := b.summarySheet(o)
+	sheets, target, note := []ReportSheetDTO{b.summarySheet(o)}, hTarget, ""
+	if o.Haul != nil {
+		sheets, target = b.haulSheets(*o.Haul), hPlan
+		if b.view == haulAll {
+			note = b.tr(totalHauledNote)
+		}
+	}
 	perFleet, err := b.perFleetSheets(fh)
 	if err != nil {
 		return nil, err
@@ -315,12 +340,11 @@ func (b reportBuilder) production() ([]ReportSheetDTO, error) {
 	if err != nil {
 		return nil, err
 	}
-	sheets := append([]ReportSheetDTO{summary}, perFleet...)
-	return append(sheets, ReportSheetDTO{
-		Name: b.tr("Harian 30 hari"),
+	return append(append(sheets, perFleet...), ReportSheetDTO{
+		Name: b.tr("Harian 30 hari"), Note: note,
 		Columns: []ReportColumnDTO{
 			textCol(b.tr("Tanggal"), "day", w12), textCol(hMaterial, kMaterial, w12),
-			numCol("Volume", kVolume, xlsx.FmtInt, w12), numCol(hTarget, "target", xlsx.FmtInt, w12),
+			numCol("Volume", kVolume, xlsx.FmtInt, w12), numCol(target, "target", xlsx.FmtInt, w12),
 			numCol(b.tr(hRitase), kRitase, xlsx.FmtInt, 0),
 		},
 		Rows: daily,
@@ -361,6 +385,9 @@ func (b reportBuilder) perFleetSheets(fh FleetHourlyDTO) ([]ReportSheetDTO, erro
 		note := ""
 		if fh.Shift != nil {
 			note = b.tr("Actual per jam: {0}, rata-rata per shift di periode ini", b.trData(fh.Shift.Name))
+			if b.split {
+				note += ". " + b.tr("Plan bulanan klien dibagi ke fleet menurut kapasitasnya")
+			}
 		}
 		cols := []ReportColumnDTO{
 			textCol(hFleet, kFleetID, w7), textCol(b.tr("Nama fleet"), "fleetName", w18),
@@ -390,7 +417,7 @@ func (b reportBuilder) perFleetSheets(fh FleetHourlyDTO) ([]ReportSheetDTO, erro
 // ---- ritase ----
 
 func (b reportBuilder) ritase() ([]ReportSheetDTO, error) {
-	d, err := b.s.Production(b.ctx, b.p)
+	d, err := b.s.Production(b.ctx, b.p, b.view)
 	if err != nil {
 		return nil, err
 	}
@@ -436,7 +463,7 @@ func (b reportBuilder) ritase() ([]ReportSheetDTO, error) {
 // ---- fuel ----
 
 func (b reportBuilder) fuel() ([]ReportSheetDTO, error) {
-	d, err := b.s.Fuel(b.ctx, b.p)
+	d, err := b.s.Fuel(b.ctx, b.p, b.view)
 	if err != nil {
 		return nil, err
 	}
@@ -459,7 +486,13 @@ func (b reportBuilder) fuel() ([]ReportSheetDTO, error) {
 	if err != nil {
 		return nil, err
 	}
-	return []ReportSheetDTO{
+	var sheets []ReportSheetDTO
+	ratio, target := numCol("Fuel ratio", "ratio", xlsx.FmtDec2, w11), numCol(hTarget, "target", xlsx.FmtDec2, 0)
+	if d.Haul != nil {
+		sheets = append(sheets, b.haulFuelSheet(d.Haul.Groups))
+		ratio, target = numCol(hTonKmRatio, "ratio", xlsx.FmtDec3, w20), numCol(hPlan, "target", xlsx.FmtDec3, 0)
+	}
+	return append(sheets, []ReportSheetDTO{
 		{
 			Name: b.tr("Per unit"),
 			Columns: []ReportColumnDTO{
@@ -475,8 +508,7 @@ func (b reportBuilder) fuel() ([]ReportSheetDTO, error) {
 			Name: b.tr("Fuel ratio fleet"),
 			Columns: []ReportColumnDTO{
 				textCol(hFleet, kFleetID, w8), textCol(hMaterial, kMaterial, w12), numCol(b.tr(hProduction), kVolume, xlsx.FmtInt, w12),
-				numCol("Fuel (L)", "liter", xlsx.FmtInt, w12), numCol("Fuel ratio", "ratio", xlsx.FmtDec2, w11),
-				numCol(hTarget, "target", xlsx.FmtDec2, 0),
+				numCol("Fuel (L)", "liter", xlsx.FmtInt, w12), ratio, target,
 			},
 			Rows: fleets,
 		},
@@ -489,7 +521,7 @@ func (b reportBuilder) fuel() ([]ReportSheetDTO, error) {
 			},
 			Rows: refuels,
 		},
-	}, nil
+	}...), nil
 }
 
 // ---- overspeed ----
@@ -519,7 +551,7 @@ func (b reportBuilder) overspeed() ([]ReportSheetDTO, error) {
 			Name: b.tr("Kejadian overspeed"),
 			Columns: []ReportColumnDTO{
 				numCol(b.tr(hTime), kTs, xlsx.FmtDT, w18), textCol(hUnit, kUnitID, w9), textCol(hOperator, "operatorName", w22),
-				textCol(b.tr("Lokasi"), "locationLabel", w34), numCol(b.tr("Speed tertinggi"), "maxSpeedKmh", xlsx.FmtInt, w15),
+				textCol(b.tr("Lokasi"), "locationLabel", w34), numCol(b.tr("Kecepatan tertinggi"), "maxSpeedKmh", xlsx.FmtInt, w15),
 				numCol(b.tr("Batas"), "speedLimitKmh", xlsx.FmtInt, 0), numCol(b.tr("Durasi (dtk)"), "durationS", xlsx.FmtInt, w12),
 				textCol(b.tr("Tingkat"), "sev", w10), textCol("Status", "status", w12),
 			},
@@ -542,11 +574,11 @@ func (b reportBuilder) overspeed() ([]ReportSheetDTO, error) {
 // availability is the "availability" and "timemodel" report: the same two sheets, and for availability the breakdown
 // categories as a third.
 func (b reportBuilder) availability(withCategories bool) ([]ReportSheetDTO, error) {
-	d, err := b.s.BreakdownStats(b.ctx, b.p)
+	d, err := b.s.BreakdownStats(b.ctx, b.p, b.view)
 	if err != nil {
 		return nil, err
 	}
-	o, err := b.s.Overview(b.ctx, b.p)
+	o, err := b.s.Overview(b.ctx, b.p, b.view)
 	if err != nil {
 		return nil, err
 	}
@@ -559,7 +591,7 @@ func (b reportBuilder) availability(withCategories bool) ([]ReportSheetDTO, erro
 			Name: b.tr("PA per unit"),
 			Columns: []ReportColumnDTO{
 				textCol(hUnit, kUnitID, w9), textCol(b.tr(hClass), kCls, w12), numCol("PA", "pa", xlsx.FmtPct, 0),
-				numCol("MA", "ma", xlsx.FmtPct, 0), numCol(b.tr(hBreakdownH), "breakdownH", xlsx.FmtDec1, w15),
+				numCol("UA", "ua", xlsx.FmtPct, 0), numCol(b.tr(hEWH), "ewhH", xlsx.FmtDec1, w11), numCol(b.tr(hBreakdownH), "breakdownH", xlsx.FmtDec1, w15),
 			},
 			Rows: perUnit,
 		},
@@ -568,8 +600,9 @@ func (b reportBuilder) availability(withCategories bool) ([]ReportSheetDTO, erro
 			Columns: []ReportColumnDTO{
 				textCol(b.tr(hClass), kCls, w14), numCol(b.tr("Operasi (jam)"), "op", xlsx.FmtDec1, w13),
 				numCol(b.tr("Delay (jam)"), "de", xlsx.FmtDec1, w12), numCol(b.tr("Standby (jam)"), "sb", xlsx.FmtDec1, w13),
-				numCol(b.tr(hBreakdownH), "bd", xlsx.FmtDec1, w15), numCol("PA", "pa", xlsx.FmtPct, 0), numCol("MA", "ma", xlsx.FmtPct, 0),
+				numCol(b.tr(hBreakdownH), "bd", xlsx.FmtDec1, w15), numCol("PA", "pa", xlsx.FmtPct, 0),
 				numCol("UA", "ua", xlsx.FmtPct, 0), numCol("EU", "eu", xlsx.FmtPct, 0),
+				numCol(b.tr(hEWH), "ewh", xlsx.FmtDec1, w11),
 			},
 			Rows: b.timeByClassRows(o.TimeByClass),
 		},
@@ -602,9 +635,9 @@ func (b reportBuilder) timeByClassRows(list []ReportClassTimeDTO) []row {
 		r.Set("sb", num(hours(sec(mining.StatusStandby))))
 		r.Set("bd", num(hours(sec(mining.StatusBreakdown)+sec(mining.StatusMaintenance))))
 		r.Set("pa", numOrNil(c.Model.PA))
-		r.Set("ma", numOrNil(c.Model.MA))
 		r.Set("ua", numOrNil(c.Model.UA))
 		r.Set("eu", numOrNil(c.Model.EU))
+		r.Set("ewh", num(hours(float64(c.Model.EWH))))
 		rows[i] = r
 	}
 	return rows

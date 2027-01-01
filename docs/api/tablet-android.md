@@ -4,6 +4,10 @@ Untuk Bang Kholil. Isinya cara aplikasi Android ngobrol dengan server FMS: login
 cara menangani error. Daftar lengkap endpoint, isi body, dan bentuk jawaban ada di `docs/api/openapi.json`
 (buka di Swagger Editor atau impor ke Postman). Dokumen ini menjelaskan aturan mainnya.
 
+Alamat tablet sekarang per site: `https://SERVER/<site>/api/...` (contoh `/mbma/api/tablet/login`). Alamat tanpa site
+(`/api/tablet/...`, `/api/map/...`) hanya jalan kalau server mengisi `LEGACY_TABLET_SITE`, selain itu 404. Token hanya
+berlaku di site tempat login.
+
 Semua contoh memakai `https://SERVER` sebagai alamat server. Simpan alamat ini di pengaturan aplikasi, jangan
 ditulis mati di kode.
 
@@ -109,14 +113,17 @@ unit. `shift.timeZone` dan `shift.tzLabel` (juga ada di roster) adalah zona wakt
   FeatureCollection.
 - Tile: `GET /api/map/tiles/{id}/{z}/{x}/{y}?v=<version>`, gambar `image/webp`. **Sementara tile cuma menerima
   cookie `fms_tablet`, belum Bearer** (sama dengan server lama). Kirim token sebagai `Cookie: fms_tablet=<token>`
-  untuk request tile. Semua jawaban selain 200 tanpa body: 204 kalau tile itu kosong, 404 kalau peta atau nomor tile
-  salah, 401 kalau tanpa sesi.
+  untuk request tile. 204 (tanpa body) kalau tile itu kosong, 404 tanpa body kalau peta atau nomor
+  tile salah, 404 dengan JSON error kalau tanpa sesi.
 - Ambil ulang `GET /api/tablet/map` kalau datang `site_changed` dengan `kind` `basemap` atau `overlay` (lihat
   bagian 4). Stream tablet meneruskan dua jenis itu (task C2, sudah masuk 10 Des). Ambil ulang peta juga saat
   sambung ulang stream, karena event yang lewat selama putus tidak dikirim ulang.
 
 Logout teknis (bukan Shift selesai, misalnya ganti operator sebelum mulai kerja): `POST /api/tablet/logout` dengan
 Bearer. Jawabannya selalu `{"data": {"loggedOut": true}}`, jadi aman diulang. Sesudah itu hapus token dari perangkat.
+
+Token berlaku 13 jam dan diperpanjang sendiri oleh server selama dipakai (nilainya tetap sama). Batas paling lama: 2 jam
+sesudah shift berikutnya selesai. Lewat dari itu server menjawab 401 dan operator mengetik PIN lagi.
 
 ## 4. Event live (SSE)
 
@@ -158,7 +165,8 @@ data: {"type":"units","data":[{"id":"DT-101","lat":-0.51,"lon":117.12,"spd":24.5
 | `cycle` | `{unitId, rit, operatorId, operatorRit, status, ...}` | `status` `valid` untuk unit ini: ritase bertambah. Kalau `operatorId` sama dengan operator yang login, pakai `operatorRit` sebagai `ritase` (bisa `null`: jangan diubah). |
 | `zone` | `{unitId, geofenceId, kind: "enter" atau "exit", ts}` | Tampilkan banner zona (nama dan tipe dari `/api/tablet/geofences`). |
 | `alert`, `alert_updated` | Alert unit ini | Boleh diabaikan di tablet. |
-| `site_changed` | `{kind: "road"}`, `{kind: "basemap"}`, `{kind: "overlay", id}` | `road`: ambil ulang `/api/tablet/roads`. `basemap`, `overlay`: ambil ulang `/api/tablet/map`. |
+| `site_changed` | `{kind: "road"}`, `{kind: "basemap"}`, `{kind: "overlay", id}`, `{kind: "cutover"}` | `road`: ambil ulang `/api/tablet/roads`. `basemap`, `overlay`: ambil ulang `/api/tablet/map`. `cutover` (ritase dibetulkan control room): ambil ulang state. |
+| `heartbeat` | `{at}` (jam server) tiap 5 detik | Penanda koneksi hidup. Kalau 15 detik tidak ada, anggap putus dan sambung ulang. |
 
 Jenis lain yang belum dikenal: abaikan saja, jangan crash. Server bisa menambah jenis baru nanti.
 
@@ -174,14 +182,13 @@ Koneksi pasti putus sesekali (LTE di tambang). Caranya:
 4. Setelah sambung ulang berhasil, ambil ulang `GET /api/tablet/state` dan `GET /api/tablet/roads`. Server tidak
    mengirim ulang pesan, perintah, atau breakdown yang lewat selama putus.
 
-Kalau stream ditutup server tanpa error (sesi ditutup Shift selesai, login lain, atau timeout), langkah 1 di atas
-akan dapat 401. Server memeriksa sesi tiap 1 menit.
+Kalau stream ditutup server tanpa error (sesi ditutup Shift selesai, login lain, timeout, atau lewat batas umur login),
+langkah 1 di atas akan dapat 401. Server memeriksa sesi tiap 1 menit.
 
 ## 5. Error
 
 Selalu putuskan dari status HTTP dulu, lalu `error.code` untuk kasus khusus. `error.message` sudah siap
-ditampilkan ke operator (dalam bahasa yang diminta, lihat bagian 3; pengecualian: 401 dari stream selalu Bahasa
-Indonesia), jadi tidak perlu bikin teks sendiri.
+ditampilkan ke operator (dalam bahasa yang diminta, lihat bagian 3), jadi tidak perlu bikin teks sendiri.
 
 | Status | Arti | Yang dilakukan aplikasi |
 | --- | --- | --- |
@@ -190,6 +197,7 @@ Indonesia), jadi tidak perlu bikin teks sendiri.
 | 404 | `NOT_FOUND`: unit, operator, foto, atau perintah tidak ada | Tampilkan `message`, ambil ulang data. |
 | 409 | Bentrok dengan keadaan sekarang (`CONFLICT`, `P2H_REQUIRED`, `FIT_CHECK_DONE`, `UNIT_BREAKDOWN`, `ALREADY_OPERATING`, `NO_ASSIGNMENT`) | Lihat bagian 6 untuk yang aman dianggap sukses; sisanya tampilkan `message` lalu ambil ulang state. |
 | 429 | `PIN_COOLDOWN`: PIN salah 5 kali | Tampilkan `message`, kunci tombol login selama detik yang disebut (30 detik). |
+| 503 | `UNAVAILABLE`: server terganggu sebentar | Cuma dari `/api/tablet/sync`: simpan antrean, coba lagi nanti. |
 | 500 | `INTERNAL`: server bermasalah | Tampilkan `message`, operator boleh coba lagi. |
 
 Daftar kode per endpoint ada di `openapi.json`, di bagian `responses` tiap operasi.
@@ -213,26 +221,41 @@ Di kabin, layar sering tersentuh dua kali dan jawaban server bisa hilang di jala
 | `POST /api/tablet/p2h` | Kiriman kedua dapat jawaban yang sama dengan yang pertama. Tidak ada efek ganda. |
 | `POST /api/tablet/fit-check` | Kiriman kedua dapat 409 `FIT_CHECK_DONE`. Anggap sukses, lanjut ke layar berikutnya. |
 | `POST /api/tablet/start-work` | Kiriman kedua dapat 409 `ALREADY_OPERATING`. Anggap sukses. |
+| `POST /api/tablet/status` dengan `clientId` | Kiriman kedua dengan `clientId` sama dapat jawaban sukses yang sama, tidak dijalankan lagi. |
 | `POST /api/tablet/status` dengan `operating` | Kalau unit sudah Operasi, tidak ada yang berubah dan jawabannya sukses. |
 | `POST /api/tablet/shift-end` | Kiriman kedua dapat 401 `TABLET_LOGIN_REQUIRED`: sesi sudah tertutup. Bukan error, beri tahu "Sesi sudah ditutup" lalu ke layar login. |
 | `POST /api/tablet/messages` | Wajib kirim `clientId` (lihat di bawah). Kiriman kedua dengan `clientId` sama dapat pesan yang sama, tidak dobel. |
 | `POST /api/tablet/orders/{id}/ack` | Setelah perintah diterima, kiriman berikutnya dapat 409 `CONFLICT`. Hapus perintah dari layar, ambil ulang state. |
-| `POST /api/tablet/breakdown` | Kiriman kedua dapat 409 `CONFLICT` (breakdown sudah terbuka). Ambil ulang state. |
+| `POST /api/tablet/breakdown` | Dengan `clientId` yang sama: jawaban sukses yang sama (`data` null kalau breakdown itu sudah selesai). Tanpa `clientId`: 409 `CONFLICT` (breakdown sudah terbuka), ambil ulang state. |
+| `POST /api/tablet/sync` | Aman diulang: tiap `clientId` cuma berlaku sekali (lihat di bawah). |
 | `POST /api/tablet/messages/read`, `POST /api/tablet/logout` | Aman diulang. |
 
-### `clientId` untuk pesan
+### `clientId` untuk pesan, status, dan breakdown
 
-- Buat id acak sekali per pesan, 8 sampai 64 karakter huruf, angka, `_` atau `-` (contoh: 32 karakter hex dari
+- Buat id acak sekali per pesan atau per ketukan, 8 sampai 64 karakter huruf, angka, `_` atau `-` (contoh: 32 karakter hex dari
   16 byte acak).
 - Selama isi pesan sama dan belum sukses terkirim, pakai id yang sama untuk setiap kiriman ulang.
 - Setelah sukses, buang id itu. Pesan berikutnya dapat id baru.
 - Teks bebas ditolak (409 `CONFLICT`) saat unit sedang jalan. Pesan cepat (`quickCode`) selalu boleh.
 
+### Kiriman yang menunggu sinyal (`POST /api/tablet/sync`)
+
+Status, breakdown, dan pesan cepat yang ditekan saat tidak ada sinyal disimpan di tablet, lalu dikirim sekaligus
+(1 sampai 100) begitu tersambung. Mulai kerja yang pertama tidak bisa menunggu.
+
+- Isi tiap item: `clientId` (sama dengan yang dipakai panggilan langsungnya), `sessionId` dan `unitId` saat ditekan, `at`
+  (jam ditekan), `kind` (`status`, `breakdown`, `message`), dan `payload` (isi panggilan langsungnya tanpa `clientId`).
+- Pakai token dari sesi tempat item itu ditekan. Item dari sesi operator lain ditolak (`SESSION_MISMATCH`), tidak pernah
+  dicatat atas nama operator yang sekarang login. Jadi kirim antrean sebelum menghapus token.
+- Jawaban `{"data": {"results": [{clientId, outcome, code, message}]}}`. `applied`: berlaku. `recorded`: cuma jadi catatan.
+  `rejected`: tidak diterima. Hapus dari antrean setiap item yang punya hasil, dan tampilkan `message` kalau tidak null.
+- Item tanpa hasil gagal di server: simpan, kirim lagi nanti. Jawaban 503 `UNAVAILABLE` juga: simpan semuanya.
+
 ## 7. Yang berubah nanti
 
 Server sedang dipindah dari aplikasi lama ke server baru. Buat aplikasi Android:
 
-- Path, isi body, bentuk jawaban, kode error, dan event SSE tetap sama. Tidak ada yang perlu diganti di kode.
+- Isi body, bentuk jawaban, kode error, dan event SSE tetap sama dengan aplikasi lama. Alamatnya per site (`/<site>/api/...`, lihat bagian atas), sama seperti aplikasi lama versi multi-site.
 - Yang mungkin berubah cuma alamat server. Karena itu alamat disimpan di pengaturan, bukan ditulis mati.
 - Kalau nanti ada endpoint baru atau field baru, `openapi.json` diperbarui. Field baru di jawaban boleh muncul
   kapan saja, jadi parser JSON harus mengabaikan field yang tidak dikenal.

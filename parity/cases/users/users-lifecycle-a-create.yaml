@@ -1,0 +1,6 @@
+# One account from start to end (a to c). The first password is random on each side (allow.yaml), the hash is left out.
+name: users-lifecycle-a-create
+role: developer-p
+steps:
+  - { method: POST, path: /api/users, body: { username: parity-new, fullName: Parity Baru, title: Mandor, globalRole: null, grants: [{ siteId: bka, roleId: safety }] }, expect_status: 201 }
+tables: [core.account, core.account_site, core.audit_log]

@@ -1,4 +1,5 @@
-// Command fmsctl is the operations tool: `fmsctl migrate up|status` and `fmsctl seed`.
+// Command fmsctl is the operations tool: `fmsctl migrate up|status`, `fmsctl site add|list` and `fmsctl seed`.
+// DATABASE_URL is a superuser here; the api and the worker only take its host and database.
 package main
 
 import (
@@ -16,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -23,16 +25,17 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/database"
 	"github.com/perspective-team/fms-be/internal/platform/redisx"
 	"github.com/perspective-team/fms-be/internal/seed"
+	"github.com/perspective-team/fms-be/internal/site"
+	"github.com/perspective-team/fms-be/internal/siteconfig"
 )
 
 const (
-	usage          = "pemakaian: fmsctl migrate up|status, atau fmsctl seed [--profile bka|wbn|mbma] [--dir db/fixtures] [--now RFC3339] [--yes]"
+	usage = "pemakaian: fmsctl migrate up|status, fmsctl site list, fmsctl site add bka|wbn|mbma [--no-seed] [opsi seed], " +
+		"atau fmsctl seed --profile bka|wbn|mbma [--dir db/fixtures] [--now RFC3339] [--yes]"
 	databaseEnv    = "DATABASE_URL"
 	siteEnv        = "FMS_SITE"
-	developerEnv   = "DEVELOPER_PASSWORD"
 	redisEnv       = "REDIS_URL"
 	redisTimeout   = 10 * time.Second
-	defaultProfile = "bka"
 	commandTimeout = 5 * time.Minute
 )
 
@@ -41,6 +44,7 @@ var localHosts = []string{"127.0.0.1", "localhost", "::1", "db"}
 
 var (
 	errUsage  = errors.New(usage)
+	errBadURL = errors.New(databaseEnv + " tidak valid. Periksa isinya di .env")
 	profileRe = regexp.MustCompile(`^[a-z0-9-]+$`)
 )
 
@@ -60,30 +64,134 @@ func execute() int {
 	return 0
 }
 
-// run reads only DATABASE_URL (and DEVELOPER_PASSWORD and the optional FMS_SITE and REDIS_URL for seed), so it works without REDIS_URL and the other server settings.
+// run needs only DATABASE_URL and the FMS_DB_PASSWORD_* of the accounts (seed also reads the optional FMS_SITE, REDIS_URL
+// and DEVELOPER_PASSWORD), so it works without the other server settings.
 func run(ctx context.Context, args []string, getenv func(string) string, out io.Writer) error {
 	if len(args) > 0 && args[0] == "seed" {
 		return runSeed(ctx, args[1:], getenv, out)
 	}
-	if len(args) != 2 || args[0] != "migrate" {
-		return errUsage
+	if len(args) > 1 && args[0] == "site" && args[1] == "add" {
+		return runSiteAdd(ctx, args[2:], getenv, out)
 	}
-	if args[1] != "up" && args[1] != "status" {
+	cmd := strings.Join(args, " ")
+	if !slices.Contains([]string{"migrate up", "migrate status", "site list"}, cmd) {
 		return errUsage
 	}
 	dbURL, err := databaseURL(getenv, "migrate")
 	if err != nil {
 		return err
 	}
-	if args[1] == "up" {
-		if err := migrate.Up(ctx, dbURL); err != nil {
+	switch cmd {
+	case "migrate up":
+		if err := createDatabase(ctx, dbURL, out); err != nil {
+			return err
+		}
+		if err := migrate.Up(ctx, dbURL, passwords(getenv)); err != nil {
 			return err
 		}
 		_, _ = fmt.Fprintln(out, "migrasi selesai")
 		return nil
+	case "migrate status":
+		_, err = migrate.Status(ctx, dbURL, passwords(getenv), out)
+		return err
+	default:
+		return listSites(ctx, dbURL, out)
 	}
-	_, err = migrate.Status(ctx, dbURL, out)
-	return err
+}
+
+func passwords(getenv func(string) string) migrate.Passwords {
+	return func(account string) (string, error) { return database.Password(getenv, account) }
+}
+
+// createDatabase creates the database of DATABASE_URL when the server does not have it yet.
+func createDatabase(ctx context.Context, dbURL string, out io.Writer) error {
+	cfg, err := pgx.ParseConfig(dbURL)
+	if err != nil {
+		return errBadURL
+	}
+	name := cfg.Database
+	cfg.Database = "postgres"
+	conn, err := pgx.ConnectConfig(ctx, cfg)
+	if err != nil {
+		return fmt.Errorf("sambung ke Postgres (sudah make infra?): %w", err)
+	}
+	defer func() { _ = conn.Close(context.WithoutCancel(ctx)) }()
+	var exists bool
+	if err := conn.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = $1)", name).Scan(&exists); err != nil {
+		return fmt.Errorf("cek database %s: %w", name, err)
+	}
+	if exists {
+		return nil
+	}
+	if _, err := conn.Exec(ctx, "CREATE DATABASE "+pgx.Identifier{name}.Sanitize()); err != nil {
+		return fmt.Errorf("buat database %s: %w", name, err)
+	}
+	_, _ = fmt.Fprintf(out, "Database %s dibuat\n", name)
+	return nil
+}
+
+func listSites(ctx context.Context, dbURL string, out io.Writer) error {
+	pool, err := database.Open(ctx, dbURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	sites, err := site.All(ctx, pool)
+	if err != nil {
+		return err
+	}
+	for _, s := range sites {
+		state := "aktif"
+		if !s.IsActive {
+			state = "nonaktif"
+		}
+		_, _ = fmt.Fprintf(out, "%s\tredis %d\t%s\t%s\n", s.ID, s.RedisDB, state, s.Name)
+	}
+	return nil
+}
+
+// runSiteAdd is `site-db.sh add`: create, migrate and register the site, then seed it when it is empty. Safe to repeat.
+func runSiteAdd(ctx context.Context, args []string, getenv func(string) string, out io.Writer) error {
+	if len(args) == 0 {
+		return errUsage
+	}
+	id, rest := args[0], args[1:]
+	withSeed := !slices.Contains(rest, "--no-seed")
+	rest = slices.DeleteFunc(slices.Clone(rest), func(a string) bool { return a == "--no-seed" })
+	cfg, err := siteconfig.Load(id)
+	if err != nil {
+		return fmt.Errorf("site %q belum punya profil. Pilihan: bka, wbn, mbma", id)
+	}
+	seedArgs := append([]string{"--profile", id, "--if-empty"}, rest...)
+	if withSeed {
+		if _, err := parseSeed(seedArgs); err != nil {
+			return err
+		}
+	}
+	dbURL, err := databaseURL(getenv, "site-add SITE="+id)
+	if err != nil {
+		return err
+	}
+	if err := createDatabase(ctx, dbURL, out); err != nil {
+		return err
+	}
+	if err := migrate.Up(ctx, dbURL, passwords(getenv)); err != nil {
+		return err
+	}
+	if err := migrate.AddSite(ctx, dbURL, id, cfg.Site.Name, passwords(getenv)); err != nil {
+		return err
+	}
+	_, _ = fmt.Fprintf(out, "Site %s (%s) siap\n", id, cfg.Site.Name)
+	if !withSeed {
+		return nil
+	}
+	// FMS_SITE names the site of the running worker, not the one being added
+	return runSeed(ctx, seedArgs, func(k string) string {
+		if k == siteEnv {
+			return id
+		}
+		return getenv(k)
+	}, out)
 }
 
 func databaseURL(getenv func(string) string, target string) (string, error) {
@@ -154,31 +262,53 @@ func runSeed(ctx context.Context, args []string, getenv func(string) string, out
 	if err := checkSeedTarget(dbURL, o.yes); err != nil {
 		return err
 	}
+	if o.profile == "" {
+		return fmt.Errorf("site belum dipilih. Contoh: make seed SITE=bka")
+	}
+	return seedSite(ctx, o, dbURL, getenv, out)
+}
+
+func seedSite(ctx context.Context, o seedOptions, dbURL string, getenv func(string) string, out io.Writer) error {
 	start := time.Now()
-	pool, err := database.Open(ctx, dbURL)
+	core, err := openCore(ctx, dbURL, getenv)
+	if err != nil {
+		return err
+	}
+	defer core.Close()
+	row, err := registered(ctx, core, o.profile)
+	if err != nil {
+		return err
+	}
+	// superuser with the schema of the site first: the load switches triggers and foreign keys off
+	siteURL, err := database.SchemaURL(dbURL, o.profile)
+	if err != nil {
+		return err
+	}
+	pool, err := database.Open(ctx, siteURL)
 	if err != nil {
 		return err
 	}
 	defer pool.Close()
 	if o.ifEmpty {
-		has, err := seed.HasData(ctx, pool)
+		has, err := hasData(ctx, dbURL, o.profile)
 		if err != nil {
 			return fmt.Errorf("cek isi database: %w", err)
 		}
 		if has {
-			_, _ = fmt.Fprintln(out, "Database sudah berisi data, seed dilewati. Isi ulang: make seed (data lama hilang) atau make reset.")
+			_, _ = fmt.Fprintf(out, "Site %s sudah berisi data, seed dilewati. Isi ulang: make seed SITE=%s (data lama hilang).\n", o.profile, o.profile)
 			return nil
 		}
 	}
-	if o.profile == "" {
-		if o.profile, err = storedProfile(ctx, pool); err != nil {
-			return err
-		}
-		if err := checkFixture(o.dir, o.profile); err != nil {
-			return err
-		}
+	_, _ = fmt.Fprintf(out, "Site: %s\n", o.profile)
+	// outside the transaction of the load: rows of the site name these accounts
+	created, skipped, err := seed.Accounts(ctx, core, o.profile, getenv)
+	if err != nil {
+		return err
 	}
-	_, _ = fmt.Fprintf(out, "Profil site: %s\n", o.profile)
+	_, _ = fmt.Fprintf(out, "Akun baru: %d\n", created)
+	for _, s := range skipped {
+		_, _ = fmt.Fprintf(out, "Akun %s dilewati: %s. Isi lalu make seed lagi.\n", s.Username, s.Reason)
+	}
 	h, err := loadFile(ctx, pool, filepath.Join(o.dir, o.profile+".sql.gz"), o.profile, o.now, out)
 	if err != nil {
 		return err
@@ -188,23 +318,59 @@ func runSeed(ctx context.Context, args []string, getenv func(string) string, out
 		counts[i] = fmt.Sprintf("%s=%d", strings.TrimPrefix(t, "public."), h.Rows[t])
 	}
 	_, _ = fmt.Fprintf(out, "Data dimuat: %s\n", strings.Join(counts, " "))
-	clearRedis(ctx, getenv(redisEnv), out)
-	if err := seedDeveloper(ctx, pool, getenv(developerEnv), out); err != nil {
-		return err
-	}
+	clearRedis(ctx, getenv(redisEnv), row.RedisDB, out)
 	_, _ = fmt.Fprintf(out, "Seed selesai dalam %.1f dtk\n", time.Since(start).Seconds())
 	return nil
 }
 
-// clearRedis empties the live state in Redis after a load, like the old seed: skipped without REDIS_URL, and a Redis
-// problem only warns (the data is already loaded).
-func clearRedis(ctx context.Context, url string, out io.Writer) {
+// hasData looks as the site account: a superuser must not read objects that account could have replaced.
+func hasData(ctx context.Context, dbURL, siteID string) (bool, error) {
+	u, err := database.AsRole(dbURL, database.SiteAccount(siteID), siteID)
+	if err != nil {
+		return false, err
+	}
+	pool, err := database.Open(ctx, u)
+	if err != nil {
+		return false, err
+	}
+	defer pool.Close()
+	return seed.HasData(ctx, pool)
+}
+
+func openCore(ctx context.Context, dbURL string, getenv func(string) string) (*pgxpool.Pool, error) {
+	pw, err := passwords(getenv)(database.CoreAccount)
+	if err != nil {
+		return nil, err
+	}
+	u, err := database.CoreURL(dbURL, pw)
+	if err != nil {
+		return nil, err
+	}
+	return database.Open(ctx, u)
+}
+
+func registered(ctx context.Context, core *pgxpool.Pool, id string) (site.Row, error) {
+	all, err := site.All(ctx, core)
+	if err != nil {
+		return site.Row{}, fmt.Errorf("%w. Sudah make migrate?", err)
+	}
+	for _, s := range all {
+		if s.ID == id {
+			return s, nil
+		}
+	}
+	return site.Row{}, fmt.Errorf("site %s belum terdaftar. Jalankan: make site-add SITE=%s", id, id)
+}
+
+// clearRedis empties the live state in the Redis number of the site after a load, like the old seed: skipped without
+// REDIS_URL, and a Redis problem only warns (the data is already loaded).
+func clearRedis(ctx context.Context, url string, number int, out io.Writer) {
 	if url == "" {
 		return
 	}
 	ctx, cancel := context.WithTimeout(ctx, redisTimeout)
 	defer cancel()
-	rdb, err := redisx.Open(ctx, url)
+	rdb, err := redisx.OpenDB(ctx, url, number)
 	if err == nil {
 		defer func() { _ = rdb.Close() }()
 		err = seed.ClearRedis(ctx, rdb)
@@ -216,31 +382,6 @@ func clearRedis(ctx context.Context, url string, out io.Writer) {
 	_, _ = fmt.Fprintln(out, "State live di Redis dibersihkan. Restart `make dev` kalau sedang jalan.")
 }
 
-// storedProfile is like the old seed: no profile and no FMS_SITE given = the one stored in the database, else bka.
-func storedProfile(ctx context.Context, pool *pgxpool.Pool) (string, error) {
-	p, err := seed.Profile(ctx, pool)
-	if err != nil {
-		return "", fmt.Errorf("baca profil site: %w", err)
-	}
-	if p == "" {
-		return defaultProfile, nil
-	}
-	return p, nil
-}
-
-// seedDeveloper adds the developer account like the old seed: only with a usable DEVELOPER_PASSWORD.
-func seedDeveloper(ctx context.Context, pool *pgxpool.Pool, pw string, out io.Writer) error {
-	if problem := seed.DeveloperPasswordProblem(pw); problem != "" {
-		_, _ = fmt.Fprintf(out, "Akun developer dilewati: %s. Isi lalu make seed lagi, atau pakai make user-add.\n", problem)
-		return nil
-	}
-	if err := seed.UpsertDeveloper(ctx, pool, pw); err != nil {
-		return fmt.Errorf("data sudah dimuat, akun developer gagal: %w. Jalankan make seed lagi atau make user-add", err)
-	}
-	_, _ = fmt.Fprintln(out, "Akun developer dibuat")
-	return nil
-}
-
 // checkSeedTarget stops a seed that would erase a database on another machine, because DATABASE_URL may point at a server.
 // It checks the config pgx will really dial (a ?host= parameter overrides the host in the URL, and a list
 // of hosts adds fallbacks), without connecting.
@@ -248,7 +389,7 @@ func checkSeedTarget(dbURL string, yes bool) error {
 	cfg, err := pgconn.ParseConfig(dbURL)
 	if err != nil {
 		// the pgx error can repeat the connection string, password included, so the cause is dropped on purpose
-		return fmt.Errorf("%s tidak valid. Periksa isinya di .env", databaseEnv)
+		return errBadURL
 	}
 	hosts := []string{cfg.Host}
 	for _, f := range cfg.Fallbacks {

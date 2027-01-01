@@ -295,6 +295,19 @@ func TestAllowForCase(t *testing.T) {
 	}
 }
 
+func TestAllowNumberClose(t *testing.T) {
+	a := allow("$.data.s", RuleNumberClose)
+	o := resp(`{"data":{"s":6703.784000000001}}`)
+	if d := Compare(o, resp(`{"data":{"s":6703.784}}`), a); len(d) != 0 {
+		t.Fatalf("rounding noise must pass, got %+v", d)
+	}
+	for _, body := range []string{`{"data":{"s":6703.785}}`, `{"data":{"s":"6703.784"}}`, `{"data":{"s":null}}`, `{"data":{}}`} {
+		if d := Compare(o, resp(body), a); len(d) != 1 {
+			t.Fatalf("%s must differ, got %+v", body, d)
+		}
+	}
+}
+
 func TestParseAllowRejectsUnknownRule(t *testing.T) {
 	if _, err := ParseAllow([]byte("- case_glob: x\n  json_path: $.a\n  rule: whatever\n")); err == nil {
 		t.Fatal("want error for unknown rule")

@@ -14,8 +14,10 @@ import (
 const dispatchAckOrder = `-- name: DispatchAckOrder :one
 UPDATE dispatch_order
 SET acknowledged_at = coalesce(acknowledged_at, $1::timestamptz),
-    status = CASE WHEN kind = ANY($2::text[]) THEN 'completed' ELSE 'in_progress' END,
-    completed_at = CASE WHEN kind = ANY($2::text[]) THEN $1::timestamptz ELSE completed_at END
+    status = CASE WHEN kind = ANY($2::text[]) OR (kind = 'assign_fleet' AND fleet_id IS NULL)
+                  THEN 'completed' ELSE 'in_progress' END,
+    completed_at = CASE WHEN kind = ANY($2::text[]) OR (kind = 'assign_fleet' AND fleet_id IS NULL)
+                        THEN $1::timestamptz ELSE completed_at END
 WHERE id = $3 AND unit_id = $4 AND status = 'sent'
 RETURNING id, unit_id, kind, fleet_id, status, target, created_by, created_at, acknowledged_at, completed_at, suggestion_id
 `
@@ -286,6 +288,7 @@ const dispatchOpenAssignOrders = `-- name: DispatchOpenAssignOrders :many
 SELECT id, unit_id, kind, fleet_id, status, target, created_by, created_at, acknowledged_at, completed_at, suggestion_id
 FROM dispatch_order
 WHERE kind IN ('assign_fleet', 'load_now') AND status IN ('acknowledged', 'in_progress')
+ORDER BY id
 `
 
 type DispatchOpenAssignOrdersRow struct {

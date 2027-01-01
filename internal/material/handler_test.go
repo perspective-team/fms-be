@@ -9,9 +9,9 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
@@ -35,17 +35,17 @@ type web struct {
 func newWeb(t *testing.T) *web {
 	t.Helper()
 	e := newEnv(t)
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+	store := authtest.Store(t, e.pool, e.rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(e.pool, e.rdb)))
 	RegisterRoutes(api, NewHandler(e.svc), auth.RequireAccess(store), auth.RequireAccess(store, access.KeyMaster))
 	w := &web{h: httpx.Wrap(mux), env: e}
 	var err error
-	if w.admin, err = store.IssueControl(t.Context(), "admin"); err != nil {
+	if w.admin, err = authtest.IssueControl(t.Context(), store, "admin"); err != nil {
 		t.Fatal(err)
 	}
-	if w.safety, err = store.IssueControl(t.Context(), "sfty"); err != nil {
+	if w.safety, err = authtest.IssueControl(t.Context(), store, "sfty"); err != nil {
 		t.Fatal(err)
 	}
 	return w
@@ -170,17 +170,17 @@ func TestMaterialHTTPValidation(t *testing.T) {
 		{
 			req{method: http.MethodPost, path: "/api/materials", body: `{"code":"X"}`, lang: "en"},
 			400,
-			`{"error":{"code":"VALIDATION","message":"The submitted data is not valid (code): Code of 2 to 10 characters: capital letters, digits or underscores, starting with a letter.."}}`,
+			`{"error":{"code":"VALIDATION","message":"The submitted data is not valid (code): Code of 2 to 10 characters: capital letters, digits or underscores, starting with a letter."}}`,
 		},
 		{
 			req{method: http.MethodPatch, path: "/api/materials/OB", body: `{}`},
 			400,
-			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: Tidak ada yang diubah.."}}`,
+			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid: Tidak ada yang diubah."}}`,
 		},
 		{
 			req{method: http.MethodPatch, path: "/api/materials/OB", body: `{"payloads":[{"modelId":"HD785-7","payload":0}]}`},
 			400,
-			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (payloads.0.payload): Payload harus lebih dari 0 dan maksimal 500.."}}`,
+			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (payloads.0.payload): Payload harus lebih dari 0 dan maksimal 500."}}`,
 		},
 	} {
 		c.r.token = admin

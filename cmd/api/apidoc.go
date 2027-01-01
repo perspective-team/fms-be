@@ -53,7 +53,8 @@ var tabletDocs = map[string]opDoc{
 	"tablet-units": {desc: "Active units that carry a tablet, for the unit picker of a tablet that is not paired yet. " +
 		"No session needed."},
 	"tablet-roster": {desc: "The login list of a unit: operators of the crew on shift (both crews in the 60 minutes " +
-		"before the next shift) and crew members working on other units. No session needed.", errs: []errDoc{
+		"before the next shift) and crew members working on other units. `expected` is the operator the control room picked for this unit: first in " +
+		"the list, also from another crew. No session needed.", errs: []errDoc{
 		{apperr.CodeValidation, "`unit` is missing or not a unit code"},
 		{apperr.CodeNotFound, "the unit has no tablet"},
 	}},
@@ -63,7 +64,8 @@ var tabletDocs = map[string]opDoc{
 		{apperr.CodeNotFound, "the unit has no tablet, the operator is not on its list, or " + whenPhoto},
 	}},
 	"tablet-login": {desc: "Operator login with the PIN. Closes older open sessions of the unit and of the operator, " +
-		"puts the unit on Standby (S04) unless it is in breakdown, and sets the fms_tablet cookie (13 h). With header " +
+		"puts the unit on Standby (S04) unless it is in breakdown, and sets the fms_tablet cookie (13 h; renewed by the later calls, at most once " +
+		"an hour, up to 2 hours after the end of the next shift, then the PIN is needed again). With header " +
 		"`X-FMS-Client: android` the body also carries `token`: send it as `Authorization: Bearer <token>` on every " +
 		"later call. After 5 wrong PINs the operator waits 30 seconds (PIN_COOLDOWN).", errs: []errDoc{
 		errBadJSON,
@@ -74,7 +76,7 @@ var tabletDocs = map[string]opDoc{
 	}},
 	"tablet-logout": {tokenOptional: true, desc: "Technical logout (not Shift end): closes the session of the token, if still open, " +
 		"without HM end, holds the unit and revokes the token. Always answers `loggedOut: true`, also without a " +
-		"session, so a retry is safe."},
+		"session, so a retry is safe. A token of another site is left alone and the cookie stays."},
 	"tablet-map": {session: true, desc: "The active base map (id, version, bounds, zoom range; null for the built-in " +
 		"map) and the visible design overlays. Tiles: GET /api/map/tiles/{id}/{z}/{x}/{y}?v=<version> with the fms_tablet " +
 		"cookie (no Bearer yet). Refetch after a `site_changed` event of kind basemap or overlay."},
@@ -119,12 +121,12 @@ var tabletDocs = map[string]opDoc{
 	"tablet-status": {
 		session: true, desc: "Set the unit status from the tablet. Standby and delay need a " +
 			"`reasonCode` of that category; offline and breakdown cannot be chosen. `operating` is Mulai kerja (same " +
-			"checks as start-work, the answer then has `acknowledgedAt`), or nothing when the unit already operates.",
+			"checks as start-work, the answer then has `acknowledgedAt`), or nothing when the unit already operates. " + resendDoc,
 		errs: []errDoc{
 			{apperr.CodeBadRequest, whenBadJSON + "; no reason for standby or delay; unknown reason; or the reason " +
 				"does not belong to the status"},
 			errValidation,
-			{apperr.CodeConflict, "the unit is in breakdown"},
+			{apperr.CodeConflict, "the unit is in breakdown; or this `clientId` was only recorded because a newer status applies"},
 			{apperr.CodeP2HRequired, "`operating` before the P2H"},
 			{apperr.CodeNoAssignment, "`operating` without an assignment"},
 			{apperr.CodeAlreadyOperating, "`operating` while another request just started work (a race): treat it as success"},
@@ -141,7 +143,8 @@ var tabletDocs = map[string]opDoc{
 		},
 	},
 	"tablet-breakdown": {session: true, desc: "Report a breakdown of the unit (201). B09 (Lainnya) needs a note of " +
-		"at least 3 characters. A second report while one is open answers 409.", errs: []errDoc{
+		"at least 3 characters. A second report while one is open answers 409. " + resendDoc + " `data` is null when that " +
+		"breakdown is resolved by now.", errs: []errDoc{
 		{apperr.CodeBadRequest, whenBadJSON + "; or the category is unknown"},
 		{apperr.CodeValidation, whenValidation + "; also a note over 500 characters"},
 		{apperr.CodeNoteRequired, "B09 without a note of 3 characters"},
@@ -172,11 +175,27 @@ var tabletDocs = map[string]opDoc{
 		"zone banners. Refetch on a stream reconnect; retry every 30 s while it fails."},
 	"tablet-roads": {session: true, desc: "Road segments and signs (two FeatureCollections) for the map. Refetch on " +
 		"`site_changed` kind `road` and on a stream reconnect."},
+	"tablet-sync": {
+		tokenOptional: true, desc: "Send the taps that waited for the network, newest first in effect: the newest valid status " +
+			"applies, older ones are only recorded. The cookie (or Bearer) names the operator; its session may be closed or " +
+			"expired by now, then the items are kept as a record. Drop every item that has a result; one without a result " +
+			"failed on the server, keep it and send it again. Safe to resend: a `clientId` is applied once.",
+		errs: []errDoc{
+			errBadJSON,
+			{apperr.CodeValidation, "`items` is empty or over 100, or an item has no valid `clientId`"},
+			{apperr.CodeTabletLoginRequired, "no tablet cookie of this site: go to the login screen"},
+			{apperr.CodeUnavailable, "Redis is down: keep the items and try again later"},
+		},
+	},
 	"tablet-stream": {session: true, desc: tabletStreamDesc},
 }
 
+// resendDoc: the direct calls that may also wait in the tablet (tablet-sync).
+const resendDoc = "Send a `clientId` made once per tap: a resend with the same id changes nothing and gets the answer of " +
+	"the call that took effect."
+
 const sseIntro = "Server-Sent Events. The session is checked before the stream opens: without one the answer is the " +
-	"JSON error (the message is always Indonesian). The stream starts with `retry: 3000`. Every event is one " +
+	"JSON error. The stream starts with `retry: 3000`. Every event is one " +
 	"`data:` line holding `{\"type\": ..., \"data\": ...}` (there is no `event:` field). A `: ping` comment comes " +
 	"every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. "
 
@@ -189,16 +208,20 @@ const tabletStreamDesc = sseIntro + "First `snapshot` `{units: UnitLive[], kpi: 
 	"- `order`, `order_updated`: dispatcher orders of the unit (`order_updated` kind `assignment` or `fleet`: refetch " +
 	"the state)\n" +
 	"- `breakdown_updated`: the unit's breakdown changed; status `resolved` means log in again\n" +
-	"- `cycle`: a ritase was recorded `{unitId, rit, operatorId, operatorRit, status}` (`operatorRit`: the trips of that operator this shift, or null)\n" +
+	"- `cycle`: a ritase was recorded `{unitId, rit, operatorId, operatorRit, status, shiftDate, shiftCode, operatorDayRit, unitDayRit}` " +
+	"(`operatorRit`: the trips of that operator this shift, or null; `*DayRit`: the trips of the production day)\n" +
 	"- `zone`: `{unitId, geofenceId, kind: enter|exit, ts}`\n" +
 	"- `alert`, `alert_updated`: alerts of the unit\n" +
-	"- `site_changed`: `{kind: road|basemap|overlay}` (refetch the roads, or the map)\n\n" +
+	"- `site_changed`: `{kind: road|basemap|overlay|cutover}` (refetch the roads, the map, or the state)\n" +
+	"- `heartbeat`: `{at}` (server time) every 5 s; none for 15 s means the connection is dead\n\n" +
 	"Ignore unknown types. The server checks the session every minute and ends the stream once it is closed " +
-	"(Shift end, another login, timeout): the reconnect then gets 401 TABLET_LOGIN_REQUIRED. Nothing missed while " +
+	"(Shift end, another login, timeout), past its longest time, or the site is switched off: the reconnect then gets " +
+	"401 TABLET_LOGIN_REQUIRED, or 404 for the site. Nothing missed while " +
 	"disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect."
 
 const controlStreamDesc = sseIntro + "First `snapshot` and `clock`, then every `ui:events` event the role may see " +
-	"(units, clock, kpi, alerts, orders, messages, site changes). Control room only."
+	"(units, clock, kpi, alerts, orders, messages, site changes). The access is checked again every 30 s: `site_changed` `{kind: \"access\"}` when the role " +
+	"changed, the end of the stream when the account may no longer open the site."
 
 // documentAPI adds the hand-written parts to the spec. It panics on a tablet operation without a doc entry, so a new
 // route cannot ship undocumented (the openapi tests and `make openapi` run it).
@@ -225,6 +248,7 @@ func documentAPI(oapi *huma.OpenAPI) {
 		documentControl(me.Get)
 	}
 
+	documentServers(oapi)
 	for _, item := range oapi.Paths {
 		for _, op := range []*huma.Operation{item.Get, item.Post} {
 			if op == nil || !slices.Contains(op.Tags, "tablet") {
@@ -236,6 +260,38 @@ func documentAPI(oapi *huma.OpenAPI) {
 				panic(fmt.Sprintf("tablet operation %s has no entry in tabletDocs (cmd/api/apidoc.go)", op.OperationID))
 			}
 			documentTablet(op, doc)
+		}
+	}
+}
+
+// globalPaths are the routes without a site in the address; everything else is served at /{site}/api/... only.
+var globalPaths = []string{"/api/auth/", "/api/health", "/api/brand/", "/api/users", "/api/sites"}
+
+// uiContextPath is served at both addresses.
+const uiContextPath = "/api/ui/context"
+
+func isGlobalPath(path string) bool {
+	return slices.ContainsFunc(globalPaths, func(g string) bool {
+		return path == g || strings.HasPrefix(path, strings.TrimSuffix(g, "/")+"/")
+	})
+}
+
+// documentServers says per path at which address it is served: the paths themselves stay `/api/...`.
+func documentServers(oapi *huma.OpenAPI) {
+	global := &huma.Server{URL: "/", Description: "Without a site."}
+	site := &huma.Server{
+		URL: "/{site}", Description: "Under the address of a site; 404 NOT_FOUND for a site that is unknown, inactive or not " +
+			"open to the account.",
+		Variables: map[string]*huma.ServerVariable{"site": {Default: "site", Description: "Site id, for example mbma."}},
+	}
+	for path, item := range oapi.Paths {
+		switch {
+		case path == uiContextPath:
+			item.Servers = []*huma.Server{global, site}
+		case isGlobalPath(path):
+			item.Servers = []*huma.Server{global}
+		default:
+			item.Servers = []*huma.Server{site}
 		}
 	}
 }

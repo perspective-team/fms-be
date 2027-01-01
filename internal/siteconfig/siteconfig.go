@@ -177,8 +177,6 @@ type Config struct {
 
 	// Region is `site.region` and CommodityProfile `commodity_profile`, for the profile list of Pengaturan.
 	Region, CommodityProfile string
-	// BrandProfile is `brand.profile`, the brand of the site when FMS_BRAND is not set; "" when the file names none.
-	BrandProfile string
 }
 
 // Load reads site.json of the profile. Every call returns a fresh value, so the caller may keep it.
@@ -192,9 +190,6 @@ func Load(profile string) (Config, error) {
 			Site
 			Region string `json:"region"`
 		} `json:"site"`
-		Brand struct {
-			Profile string `json:"profile"`
-		} `json:"brand"`
 		CommodityProfile string   `json:"commodity_profile"`
 		Shifts           []Shift  `json:"shifts"`
 		Schedule         Schedule `json:"schedule"`
@@ -220,7 +215,7 @@ func Load(profile string) (Config, error) {
 	t := Targets{PerShift: perShift, StripRatioPlan: f.Targets.StripRatioPlan, AvailabilityPct: f.Targets.AvailabilityPct, FuelRatio: fuelRatio}
 	return Config{
 		Site: f.Site.Site, Region: f.Site.Region, CommodityProfile: f.CommodityProfile, Shifts: f.Shifts,
-		Schedule: f.Schedule, Rules: f.Rules, Targets: t, BrandProfile: f.Brand.Profile,
+		Schedule: f.Schedule, Rules: f.Rules, Targets: t,
 	}, nil
 }
 

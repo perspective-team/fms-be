@@ -15,6 +15,7 @@ type Fmt = {
   fmtHmInput: (n: number) => string;
   fmtTime: (d: string) => string;
   fmtDate: (d: string) => string;
+  fmtDateShort: (d: string) => string;
   tzLabel: (tz: string) => string;
   localUnit: (u: string) => string;
 };
@@ -92,7 +93,7 @@ export async function build(ctx: Ctx): Promise<void> {
   for (const locale of LOCALES) {
     for (const tz of ZONES) {
       for (const t of times) {
-        for (const fn of ['fmtTime', 'fmtDate'] as const) {
+        for (const fn of ['fmtTime', 'fmtDate', 'fmtDateShort'] as const) {
           ctx.case(fn, `${fn} ${locale} ${tz} ${t}`, { locale, tz, t }, () => withEnv(locale, tz, () => f[fn](t)));
         }
       }

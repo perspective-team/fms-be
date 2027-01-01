@@ -85,6 +85,26 @@ func (r listRepository) list(ctx context.Context, q ListQuery, role string, w wi
 	return out, nil
 }
 
+// TopOpen is topOpen: the open alerts of the Sites overview the role may see, the ones created after freshFrom first, then
+// critical, then the newest.
+func TopOpen(ctx context.Context, pool *pgxpool.Pool, role string, freshFrom time.Time, limit int32) ([]Lite, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	rows, err := dbgen.New(pool).AlertListTopOpen(ctx, dbgen.AlertListTopOpenParams{
+		SeesAll: seesAll(role), Role: role, FreshFrom: freshFrom, RowLimit: limit,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("alert: top open: %w", err)
+	}
+	out := make([]Lite, len(rows))
+	for i, x := range rows {
+		if out[i], err = toLite(row(x)); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
 func orEmpty(s []string) []string {
 	if s == nil {
 		return []string{}

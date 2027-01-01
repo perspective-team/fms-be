@@ -174,6 +174,16 @@ func TestTargetKeepsBasePathPrefix(t *testing.T) {
 	if got != "/v1/api/units/ADT%20108" {
 		t.Fatalf("got %q", got)
 	}
+	target := NewTarget(srv.URL, Roles{}).ForSite("bka")
+	for path, want := range map[string]string{"/api/units/ADT 108": "/bka/api/units/ADT%20108", "/api/sites": "/api/sites", "/api/auth/me": "/api/auth/me"} {
+		c.Path = path
+		if _, err := target.Do(context.Background(), c); err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Fatalf("site bka, %s: got %q", path, got)
+		}
+	}
 }
 
 func TestTargetRefusesOversizedBody(t *testing.T) {

@@ -118,7 +118,7 @@ func edBkaRefusals(t *testing.T, svc *EditorService) {
 	}{
 		{"E05", UpdateRoadInput{IsActive: &off, Fields: []string{"isActive"}}, apperr.CodeRoadInFleet, "Ruas E05 dipakai rute fleet aktif Fleet EX-01. Ubah fleet di Setting fleet dulu."},
 		{"E05", UpdateRoadInput{TwoWay: &off, Fields: []string{"twoWay"}}, apperr.CodeRoadInFleet, ""},
-		{"E21", UpdateRoadInput{IsActive: &off, Fields: []string{"isActive"}}, apperr.CodeRoadCutsOff, "Ruas E21 satu-satunya road ke FS. Buat road pengganti dulu."},
+		{"E21", UpdateRoadInput{IsActive: &off, Fields: []string{"isActive"}}, apperr.CodeRoadCutsOff, "Ruas E21 satu-satunya jalan ke FS. Buat jalan pengganti dulu."},
 		{"E21", UpdateRoadInput{TwoWay: &off, Fields: []string{"twoWay"}}, apperr.CodeRoadCutsOff, ""},
 		{"E-404", UpdateRoadInput{RoadName: new("Baru"), Fields: []string{"roadName"}}, apperr.CodeNotFound, ""},
 	} {

@@ -289,6 +289,22 @@ func lockPendingAssign(ctx context.Context, tx DBTX, unitID string) (bool, error
 	return len(rows) > 0, nil
 }
 
+// closeOpenMoves closes the fleet and dumping orders of the broken truck and returns the ids it cancelled. It runs before
+// the assignment is written: orders first, the lock order of the worker.
+func closeOpenMoves(ctx context.Context, tx DBTX, unitID string, at time.Time) ([]int64, error) {
+	rows, err := dbgen.New(tx).ReplacementCloseOpenMoves(ctx, dbgen.ReplacementCloseOpenMovesParams{UnitID: unitID, At: at})
+	if err != nil {
+		return nil, fmt.Errorf("replacement: close orders of %s: %w", unitID, err)
+	}
+	var cancelled []int64
+	for _, r := range rows {
+		if r.Status == "cancelled" {
+			cancelled = append(cancelled, r.ID)
+		}
+	}
+	return cancelled, nil
+}
+
 // closeAssignment ends the broken truck's assignment in the fleet; 0 rows means it is out already (a second request).
 func closeAssignment(ctx context.Context, tx DBTX, unitID, fleetID string, at time.Time) (int, error) {
 	ids, err := dbgen.New(tx).ReplacementCloseAssignment(ctx, dbgen.ReplacementCloseAssignmentParams{At: &at, UnitID: unitID, FleetID: &fleetID})

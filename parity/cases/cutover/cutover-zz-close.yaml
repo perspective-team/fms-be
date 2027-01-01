@@ -1,0 +1,16 @@
+# Close, refuse a correction, open again (admin only by role), so later cases find the shift open.
+name: cutover-zz-close
+role: admin
+setup_sql:
+  - "UPDATE operator_session SET logout_at = '2026-12-02T22:00:00Z' WHERE shift_date = '2026-12-02' AND logout_at IS NULL"
+steps:
+  - { method: POST, path: /api/cutover/close, body: { shiftDate: "2026-12-03", shiftCode: DS }, expect_status: 409 }
+  - { method: POST, path: /api/cutover/close, body: { shiftDate: "2026-12-02" }, expect_status: 400 }
+  - { method: POST, path: /api/cutover/reopen, body: { shiftDate: "2026-12-02", shiftCode: NS }, expect_status: 409 }
+  - { method: POST, path: /api/cutover/close, body: { shiftDate: "2026-12-02", shiftCode: NS }, expect_status: 200 }
+  - { method: POST, path: /api/cutover/close, body: { shiftDate: "2026-12-02", shiftCode: NS }, expect_status: 409 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: fuel, unitId: DT-101, liters: 10 }, expect_status: 409 }
+  - { method: GET, path: /api/cutover/shifts, expect_status: 200 }
+  - { method: POST, path: /api/cutover/reopen, body: { shiftDate: "2026-12-02", shiftCode: NS, reason: Salah tutup }, expect_status: 200 }
+  - { method: POST, path: /api/cutover/reopen, body: { shiftDate: "2026-12-02", shiftCode: NS, reason: 5 }, expect_status: 400 }
+tables: [shift_close, audit_log]

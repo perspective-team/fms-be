@@ -70,7 +70,7 @@ var roadKinds = []string{"haul", "rim", "ramp", "dump_ramp", "access"}
 
 // Messages of the schemas (Indonesian source texts, translated through the catalogue).
 const (
-	msgRoadCode   = "Kode road 2 sampai 16 huruf/angka/strip, mis. JC-01"
+	msgRoadCode   = "Kode jalan 2 sampai 16 huruf/angka/strip, mis. JC-01"
 	msgNothing    = "Tidak ada yang diubah"
 	msgRoadID     = "ID ruas tidak valid"
 	msgStaID      = "ID STA tidak valid"

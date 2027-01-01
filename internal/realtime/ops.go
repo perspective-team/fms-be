@@ -37,6 +37,10 @@ type OpsStatusSet struct {
 	Status     string  `json:"status"`
 	ReasonCode *string `json:"reasonCode"`
 	Source     string  `json:"source"`
+	// EventID tells the same change apart on a paused simulation clock (Standby, Operating, then Standby again).
+	EventID *string `json:"eventId,omitempty"`
+	// Queued marks a late tap of the tablet: the worker drops it when the control room changed the status after TS.
+	Queued *bool `json:"queued,omitempty"`
 }
 
 // OpsBreakdownReported is `breakdown_reported`; Note, Lon and Lat default to null.
@@ -166,6 +170,10 @@ type OpsUnitsChanged struct {
 	UnitID string `json:"unitId"`
 }
 
+// OpsCyclesCorrected is `cycles_corrected`: the control room corrected trips; the worker counts the running shift again
+// from the database.
+type OpsCyclesCorrected struct{ OpsBase }
+
 // OpsRoadChanged is `road_changed`.
 type OpsRoadChanged struct {
 	OpsBase
@@ -189,7 +197,10 @@ var (
 // opsParsers reads the type-specific fields of each union member, in schema order.
 var opsParsers = map[string]func(o *msgObject, b OpsBase) Ops{
 	"status_set": func(o *msgObject, b OpsBase) Ops {
-		return OpsStatusSet{b, o.str("unitId"), o.enum("status", unitStatuses), o.strPtr("reasonCode", fieldNullable), o.enum("source", statusSources)}
+		return OpsStatusSet{
+			b, o.str("unitId"), o.enum("status", unitStatuses), o.strPtr("reasonCode", fieldNullable), o.enum("source", statusSources),
+			o.strPtr("eventId", fieldOptional), o.boolPtr("queued", fieldOptional),
+		}
 	},
 	"breakdown_reported": func(o *msgObject, b OpsBase) Ops {
 		e := OpsBreakdownReported{b, o.str("unitId"), o.intPtr("breakdownId", fieldNullable), o.str("categoryCode"), o.strPtr("note", fieldNullish), nil, nil}
@@ -248,6 +259,7 @@ var opsParsers = map[string]func(o *msgObject, b OpsBase) Ops{
 	"shift_schedule_changed": func(_ *msgObject, b OpsBase) Ops { return OpsShiftScheduleChanged{b} },
 	"materials_changed":      func(o *msgObject, b OpsBase) Ops { return OpsMaterialsChanged{b, o.str("code")} },
 	"units_changed":          func(o *msgObject, b OpsBase) Ops { return OpsUnitsChanged{b, o.str("unitId")} },
+	"cycles_corrected":       func(_ *msgObject, b OpsBase) Ops { return OpsCyclesCorrected{b} },
 	"road_changed":           func(o *msgObject, b OpsBase) Ops { return OpsRoadChanged{b, o.stringList("segmentIds")} },
 }
 

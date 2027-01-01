@@ -12,6 +12,7 @@ import (
 	"github.com/xuri/excelize/v2"
 
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/sitestate"
@@ -46,7 +47,13 @@ func TestTimeline(t *testing.T) { //nolint:cyclop // one scenario, many independ
 	if d.Summary.Logins != 1 || d.Summary.Failed != 1 || d.Summary.Users != 1 || d.Summary.Changes != 1 || d.Summary.Tablet != 1 {
 		t.Errorf("summary %+v", d.Summary)
 	}
-	if !slices.ContainsFunc(d.Users, func(u struct{ ID, Name, Role string }) bool { return u.ID == "admin" }) {
+	if !slices.ContainsFunc(d.Users, func(u struct {
+		ID, Name string
+		Role     *string
+	},
+	) bool {
+		return u.ID == "admin"
+	}) {
 		t.Errorf("users %+v", d.Users)
 	}
 	if d.PeriodLabel != "Hari ini, 15 Jan 2030" {
@@ -165,7 +172,7 @@ func TestPeriods(t *testing.T) {
 // auth service writes show up in the timeline.
 func TestLoginRowsShowUp(t *testing.T) { //nolint:cyclop // one scenario, many independent assertions
 	e := newEnv(t)
-	svc := auth.NewService(e.pool, e.rdb)
+	svc := auth.NewService(authtest.Store(t, e.pool, e.rdb).Core(), e.rdb)
 	name := "zz-tes-" + time.Now().Format("150405.000")
 	if _, err := svc.Login(t.Context(), name, "salah", "10.7.7.7", "curl/8"); err == nil {
 		t.Fatal("unknown user logged in")
@@ -191,6 +198,88 @@ func TestLoginRowsShowUp(t *testing.T) { //nolint:cyclop // one scenario, many i
 	d = e.get(t, h, "period=today&kind=auth&q=10.7.7.9")
 	if len(d.Items) != 1 || d.Items[0].Kind != "login" || !strings.Contains(*d.Items[0].UA, "Macintosh") {
 		t.Fatalf("login: %+v", d.Items)
+	}
+}
+
+// core inserts rows of schema core.
+func (e *env) core(t *testing.T, sql string, args ...any) {
+	t.Helper()
+	if _, err := e.store.Core().Pool().Exec(t.Context(), sql, args...); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Rows of core: of this site and without a site, never of another site; same id numbers do not clash.
+func TestCoreRowsOfThisSiteOnly(t *testing.T) {
+	e := newEnv(t)
+	h := e.server()
+	e.core(t, `INSERT INTO core.site (id, name, redis_db, sort) VALUES ('zz', 'Lain', 9, 9)`)
+	e.core(t, `INSERT INTO core.audit_log (id, ts, site_id, action, entity_id) OVERRIDING SYSTEM VALUE VALUES
+		(900001, $1, 'zz', 'access_update', 'lain'), (900002, $2, NULL, 'access_update', 'semua'),
+		(900003, $3, $4, 'access_update', 'ini')`, at(1), at(2), at(3), e.store.SiteID())
+	if _, err := e.pool.Exec(t.Context(), `INSERT INTO audit_log (id, ts, action, entity_id) OVERRIDING SYSTEM VALUE VALUES (900002, $1, 'uji', 'site')`, at(4)); err != nil {
+		t.Fatal(err)
+	}
+	d := e.get(t, h, "period=today")
+	var got []string
+	for _, it := range d.Items {
+		got = append(got, it.ID+" "+*it.EntityID)
+	}
+	if want := []string{"c900002 semua", "c900003 ini", "a900002 site"}; !slices.Equal(got, want) || d.Total != 3 || d.Summary.Changes != 3 {
+		t.Errorf("rows %v total %d summary %+v, want %v", got, d.Total, d.Summary, want)
+	}
+}
+
+// A role made by an admin shows with its name; an account without access to this site keeps its name, can be searched,
+// and is a choice of the User filter when it has a row.
+func TestActorNames(t *testing.T) {
+	e := newEnv(t)
+	h := e.server()
+	e.core(t, `INSERT INTO core.role (id, name, sort, home_key, base_role) VALUES ('c_uji_log', 'Pengawas uji', 99, 'live', 'safety')`)
+	e.core(t, `INSERT INTO core.account (id, full_name, password_hash) VALUES
+		('uji.custom', 'Uji', 'x'), ('uji.lain', 'Uji Site Lain', 'x'), ('uji.dulu', 'Uji Pernah Akses', 'x'), ('uji.diam', 'Uji Diam', 'x')`)
+	e.core(t, `INSERT INTO core.account_site (account_id, site_id, role_id) VALUES ('uji.custom', $1, 'c_uji_log')`, e.store.SiteID())
+	e.core(t, `INSERT INTO core.audit_log (ts, actor, action) VALUES ($1, 'uji.custom', 'login'), ($2, 'uji.lain', 'login')`, at(1), at(2))
+	if _, err := e.pool.Exec(t.Context(), `INSERT INTO audit_log (ts, actor, action) VALUES ($1, 'uji.dulu', 'fleet_update')`, at(3)); err != nil {
+		t.Fatal(err)
+	}
+	e.store.Access().Invalidate()
+	d := e.get(t, h, "period=today")
+	role := func(r *string) string {
+		if r == nil {
+			return "-"
+		}
+		return *r
+	}
+	var got []string
+	for _, it := range d.Items {
+		got = append(got, it.Actor.ID+"/"+*it.Actor.Name+"/"+role(it.Actor.Role))
+	}
+	if want := []string{"uji.custom/Uji/Pengawas uji", "uji.lain/Uji Site Lain/-", "uji.dulu/Uji Pernah Akses/-"}; !slices.Equal(got, want) {
+		t.Errorf("actors %v, want %v", got, want)
+	}
+	var users []string
+	for _, u := range d.Users {
+		if strings.HasPrefix(u.ID, "uji.") {
+			users = append(users, u.ID+"/"+role(u.Role))
+		}
+	}
+	if want := []string{"uji.custom/c_uji_log", "uji.dulu/-", "uji.lain/-"}; !slices.Equal(users, want) {
+		t.Errorf("users %v, want %v", users, want)
+	}
+	if found := e.get(t, h, "period=today&q=site%20lain"); len(found.Items) != 1 || found.Items[0].Actor.ID != "uji.lain" {
+		t.Errorf("search: %+v", found.Items)
+	}
+}
+
+// A flood of failed logins does not push other rows out of the log.
+func TestFailedLoginFlood(t *testing.T) {
+	e := newEnv(t)
+	e.core(t, `INSERT INTO core.audit_log (ts, action, entity_id) VALUES ($1, 'access_update', 'semua')`, at(2))
+	e.core(t, `INSERT INTO core.audit_log (ts, action) SELECT $1, 'login_failed' FROM generate_series(1, 20001)`, at(1))
+	d := e.get(t, e.server(), "period=today&kind=change")
+	if len(d.Items) != 1 || *d.Items[0].EntityID != "semua" || d.Summary.Failed != 20000 || d.Summary.Changes != 1 {
+		t.Errorf("items %+v summary %+v", d.Items, d.Summary)
 	}
 }
 
@@ -255,7 +344,7 @@ func TestExportNote(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx := sitestate.WithState(t.Context(), st)
-	file, name, err := NewService(e.pool).Export(ctx, Filter{Period: report.PeriodQuery{Period: report.PresetToday}, Kind: filterAll, Limit: 2}, testNow)
+	file, name, err := NewService(e.pool, e.store).Export(ctx, Filter{Period: report.PeriodQuery{Period: report.PresetToday}, Kind: filterAll, Limit: 2}, testNow)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -332,7 +421,7 @@ func TestQueryValidation(t *testing.T) {
 	h := e.server()
 	const (
 		rangeID = "Data yang dikirim tidak valid (to): Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal."
-		atID    = "Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."
+		atID    = "Data yang dikirim tidak valid (toAt): Waktu akhir harus setelah waktu awal, maksimal 92 hari."
 		kindID  = `Data yang dikirim tidak valid (kind): Pilihan tidak valid: diharapkan salah satu dari "all"|"auth"|"failed"|"change"|"tablet".`
 	)
 	tests := []struct {

@@ -2,6 +2,7 @@ package mining
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf16"
 
@@ -20,6 +21,14 @@ type FleetDraft struct {
 	DumpGeofenceID *string  `json:"dumpGeofenceId"`
 	TruckIDs       []string `json:"truckIds"`
 	IsActive       bool     `json:"isActive"`
+	// HaulGroup is the hauling report group ("internal", "external"), nil on a site that does not split.
+	HaulGroup *string `json:"haulGroup,omitempty"`
+}
+
+// FleetMove is a fleet order not in force yet; a nil FleetID takes the truck out of its fleet.
+type FleetMove struct {
+	UnitID  string  `json:"unitId"`
+	FleetID *string `json:"fleetId"`
 }
 
 // DraftFleet is an existing fleet as the validation sees it.
@@ -62,7 +71,10 @@ type DraftTruck struct {
 
 // FleetDraftContext is what the draft is checked against.
 type FleetDraftContext struct {
-	EditingID *string         `json:"editingId"`
+	EditingID *string `json:"editingId"`
+	// MaxTrucks is the most trucks one fleet may have (Pengaturan, developer).
+	MaxTrucks int             `json:"maxTrucks"`
+	Moves     []FleetMove     `json:"moves"`
 	Fleets    []DraftFleet    `json:"fleets"`
 	Fronts    []DraftFront    `json:"fronts"`
 	Dumps     []DraftDump     `json:"dumps"`
@@ -104,14 +116,16 @@ const (
 	IssueTruckNoPayload         FleetIssueCode = "truck_no_payload"
 	IssueTruckUnavailable       FleetIssueCode = "truck_unavailable"
 	IssueTrucksNeedActive       FleetIssueCode = "trucks_need_active"
+	IssueTooManyTrucks          FleetIssueCode = "too_many_trucks"
 )
 
-// FleetIssue is one problem of a draft. Ref (empty when the old one was undefined) and UnitIDs fill the message.
+// FleetIssue is one problem of a draft. Ref (empty when the old one was undefined) and UnitIDs fill the message;
+// an empty non-nil UnitIDs is sent as [] (too_many_trucks without a truck on its way), nil is left out.
 type FleetIssue struct {
 	Field   FleetIssueField `json:"field"`
 	Code    FleetIssueCode  `json:"code"`
 	Ref     string          `json:"ref,omitempty"`
-	UnitIDs []string        `json:"unitIds,omitempty"`
+	UnitIDs []string        `json:"unitIds,omitzero"`
 }
 
 // minFleetName is the shortest fleet name (UTF-16 units, like `name.length`).
@@ -175,11 +189,70 @@ func ValidateFleetDraft(d FleetDraft, ctx FleetDraftContext) []FleetIssue {
 	if material != "" {
 		out = append(out, truckIssues(d, ctx, material)...)
 	}
+	if waiting, over := FleetOverLimit(ctx.EditingID, trucksOf(ctx), d.TruckIDs, ctx.Moves, ctx.MaxTrucks); over {
+		out = append(out, FleetIssue{Field: FieldTrucks, Code: IssueTooManyTrucks, Ref: strconv.Itoa(ctx.MaxTrucks), UnitIDs: waiting})
+	}
 	if len(d.TruckIDs) > 0 && !d.IsActive {
 		out = append(out, FleetIssue{Field: FieldTrucks, Code: IssueTrucksNeedActive})
 	}
 	return out
 }
+
+// trucksOf is the trucks now in the edited fleet.
+func trucksOf(ctx FleetDraftContext) []string {
+	var out []string
+	for _, t := range ctx.Trucks {
+		if t.FleetID != nil && *t.FleetID != "" && ctx.EditingID != nil && *t.FleetID == *ctx.EditingID {
+			out = append(out, t.UnitID)
+		}
+	}
+	return out
+}
+
+// FleetOverLimit is the only count of the trucks per fleet (editor, server, import, activation). asked is the wanted
+// content of the fleet. Each truck counts once, in the fleet it goes to: one on its way here counts, one on its way
+// out does not. The limit may be lowered under the content of a fleet: that stays allowed as long as no truck is
+// added. over says the limit is passed; waiting (never nil then) is the trucks outside asked on their way here.
+func FleetOverLimit(fleetID *string, inFleet, asked []string, moves []FleetMove, limit int) (waiting []string, over bool) {
+	here, askedSet := setOf(inFleet), setOf(asked)
+	coming, leaving := map[string]bool{}, map[string]bool{}
+	waiting = []string{}
+	for _, m := range moves {
+		if !sameID(m.FleetID, fleetID) {
+			leaving[m.UnitID] = true
+			continue
+		}
+		if fleetID == nil || *fleetID == "" || coming[m.UnitID] {
+			continue
+		}
+		coming[m.UnitID] = true
+		if !here[m.UnitID] && !askedSet[m.UnitID] {
+			waiting = append(waiting, m.UnitID)
+		}
+	}
+	staying, adds := 0, false
+	for id := range askedSet {
+		if here[id] && leaving[id] {
+			continue
+		}
+		staying++
+		adds = adds || (!here[id] && !coming[id])
+	}
+	if !adds || staying+len(waiting) <= limit {
+		return nil, false
+	}
+	return waiting, true
+}
+
+func setOf(ids []string) map[string]bool {
+	out := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		out[id] = true
+	}
+	return out
+}
+
+func sameID(a, b *string) bool { return a == b || (a != nil && b != nil && *a == *b) }
 
 func nameIssues(d FleetDraft, others []DraftFleet) []FleetIssue {
 	name := jsstr.Trim(d.Name)

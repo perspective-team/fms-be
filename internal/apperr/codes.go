@@ -82,8 +82,6 @@ const (
 	CodeReplaceReturnNotReady  Code = "REPLACE_RETURN_NOT_READY"
 	CodeReplaceReturnChanged   Code = "REPLACE_RETURN_CHANGED" // replaceConflict() in fleets.service.ts is always 409
 	CodeAccessStale            Code = "ACCESS_STALE"
-	CodeSiteProfileActive      Code = "SITE_PROFILE_ACTIVE"
-	CodeSiteProfileLocked      Code = "SITE_PROFILE_LOCKED"
 	CodeMasterExists           Code = "MASTER_EXISTS"
 	CodeMasterBuiltIn          Code = "MASTER_BUILT_IN"
 	CodeMasterInUse            Code = "MASTER_IN_USE"
@@ -147,6 +145,19 @@ const (
 	CodeNodeExists             Code = "NODE_EXISTS"              // 409
 )
 
+// Codes of the multi-site catch-up (old 6c092b5).
+const (
+	CodePasswordChangeRequired Code = "PASSWORD_CHANGE_REQUIRED" // 403
+	CodeUsernameTaken          Code = "USERNAME_TAKEN"           // 409
+	CodeRoleNameTaken          Code = "ROLE_NAME_TAKEN"          // 409
+	CodeRoleBuiltin            Code = "ROLE_BUILTIN"             // 400
+	CodeRoleInUse              Code = "ROLE_IN_USE"              // 409
+	CodeFleetLimit             Code = "FLEET_LIMIT"              // 400
+	CodeHaulPlanFile           Code = "HAUL_PLAN_FILE"           // 400
+	CodeHaulPlanTooBig         Code = "HAUL_PLAN_TOO_BIG"        // 413
+	CodeUnavailable            Code = "UNAVAILABLE"              // 503
+)
+
 // statusOf is the HTTP status of each code. A read-only lookup table.
 var statusOf = map[Code]int{
 	CodeUnauthorized: http.StatusUnauthorized, CodeInvalidCredentials: http.StatusUnauthorized,
@@ -180,7 +191,6 @@ var statusOf = map[Code]int{
 	CodeReplaceNotBreakdown: http.StatusConflict, CodeReplaceAlready: http.StatusConflict,
 	CodeReplaceNotEligible: http.StatusConflict, CodeReplaceReturnNotReady: http.StatusConflict,
 	CodeReplaceReturnChanged: http.StatusConflict, CodeAccessStale: http.StatusConflict,
-	CodeSiteProfileActive: http.StatusConflict, CodeSiteProfileLocked: http.StatusConflict,
 	CodeMasterExists: http.StatusConflict, CodeMasterBuiltIn: http.StatusConflict,
 	CodeMasterInUse: http.StatusConflict, CodeMasterStale: http.StatusConflict,
 	CodeUnitLoaderActive: http.StatusConflict, CodeUnitInSession: http.StatusConflict,
@@ -214,6 +224,11 @@ var statusOf = map[Code]int{
 	CodeUrgentTarget: http.StatusBadRequest, CodeDestinationMoveOverlap: http.StatusBadRequest,
 	CodeNodeOffRoad: http.StatusBadRequest, CodeNodeRouteConfirm: http.StatusConflict,
 	CodeRoadRouteConfirm: http.StatusConflict, CodeNodeExists: http.StatusConflict,
+
+	CodePasswordChangeRequired: http.StatusForbidden, CodeUsernameTaken: http.StatusConflict,
+	CodeRoleNameTaken: http.StatusConflict, CodeRoleBuiltin: http.StatusBadRequest, CodeRoleInUse: http.StatusConflict,
+	CodeFleetLimit: http.StatusBadRequest, CodeHaulPlanFile: http.StatusBadRequest,
+	CodeHaulPlanTooBig: http.StatusRequestEntityTooLarge, CodeUnavailable: http.StatusServiceUnavailable,
 }
 
 // Status returns the HTTP status for a code. Unknown codes are treated as internal errors.

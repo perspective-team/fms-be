@@ -87,10 +87,71 @@
 # Task 27
 - case_glob: demo-j-run-blast
   source: redis
-  channel: ui:events
+  channel: bka:ui:events
   json_path: $[*].data.ts
   rule: iso-time
   reason: the zone event of setGeofence carries new Date() of the old backend and time.Now of the new one (wall clock, not the pinned site clock)
 # Task C4a, intended difference without an entry (no case triggers it; the allow list cannot cover a status): a tile
 # request (GET /api/map/tiles/...) with the cookie of a revoked or logged-out session gets 401 in Go after the 30 s
 # cache, where the old route only unsealed the cookie and answered 200 for up to 13 h (D-P5-10). Test TestTileAuth.
+# Catch-up to 6c092b5 (31 Dec): random values and wall clock times of each backend
+- case_glob: access-19-roles-create
+  json_path: $.data.roles[9].id
+  rule: ignore-value
+  reason: the id of a new role is random (c_ and 8 hex digits) on each side
+- case_glob: access-19-roles-create
+  source: table
+  channel: core.role
+  json_path: $[1].id
+  rule: ignore-value
+  reason: the random id of the new role
+- case_glob: access-19-roles-create
+  source: table
+  channel: core.role_access
+  json_path: $[*].role_id
+  rule: ignore-value
+  reason: the random id of the new role; the keys and the number of rows are still compared
+- case_glob: access-*-roles-*
+  source: table
+  channel: core.audit_log
+  json_path: $[*].entity_id
+  rule: ignore-value
+  reason: the random id of the new role; action and data of the row are still compared
+- case_glob: users-lifecycle-[ac]-*
+  json_path: $.data.temporaryPassword
+  rule: ignore-value
+  reason: the first password of an account is random on each side
+- case_glob: unit-control-status
+  source: redis
+  channel: evt:ops
+  json_path: $[*].eventId
+  rule: uuid
+  reason: a random UUID of each backend
+- case_glob: settings-quick-login-b-off-on
+  json_path: $.data.updatedAt
+  rule: iso-time
+  reason: now() of each database at the save, never equal between two calls
+- case_glob: settings-quick-login-b-off-on
+  source: table
+  channel: core.app_setting
+  json_path: $[*].updated_at
+  rule: iso-time
+  reason: now() of each database at the save, never equal between two calls
+- case_glob: reports-haul-d-lists
+  json_path: $.data[*].updatedAt
+  rule: iso-time
+  reason: now() of each database when the setup of reports-haul-a wrote the plan rows
+- case_glob: tablet-login-pin-cooldown
+  source: redis
+  channel: tablet:pin_fail:OPR-1012
+  json_path: $
+  rule: ignore-value
+  reason: the old code also counts a try refused during the cooldown (6), Go checks the counter first (5); answers and cooldown are the same (B-15)
+- case_glob: cutover-read
+  json_path: $.data.units[*].idleS
+  rule: number-close
+  reason: Postgres adds standby and delay in one sum, Go adds the two sums; the last digit of the float differs
+- case_glob: cutover-read
+  json_path: $.data.history[*].at
+  rule: iso-time
+  reason: now() of each database when cutover-fuel-status-hm saved its corrections

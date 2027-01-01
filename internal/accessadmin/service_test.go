@@ -2,7 +2,6 @@ package accessadmin
 
 import (
 	"net/http"
-	"os"
 	"reflect"
 	"slices"
 	"strings"
@@ -11,10 +10,12 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/access"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 )
 
-const uiAccessChanged = `PUBLISH ui:events {"type":"site_changed","data":{"kind":"access"}}`
+const uiAccessChanged = `PUBLISH bka:ui:events {"type":"site_changed","data":{"kind":"access"}}`
 
 func (e *env) hasKey(t *testing.T, role, key string) bool {
 	t.Helper()
@@ -48,11 +49,11 @@ func TestSaveAccessBumpsVersion(t *testing.T) { //nolint:cyclop // one scenario,
 		t.Error("safety did not get the fuel key")
 	}
 	var updatedBy *string
-	if err := e.pool.QueryRow(t.Context(), `SELECT updated_by FROM role WHERE id = 'safety'`).Scan(&updatedBy); err != nil || updatedBy == nil || *updatedBy != "admin" {
+	if err := e.core.QueryRow(t.Context(), `SELECT updated_by FROM role WHERE id = 'safety'`).Scan(&updatedBy); err != nil || updatedBy == nil || *updatedBy != "admin" {
 		t.Errorf("role.updated_by = %v, %v", updatedBy, err)
 	}
 	var action, changes string
-	if err := e.pool.QueryRow(t.Context(), `SELECT action, data->'changes'::text FROM audit_log ORDER BY id DESC LIMIT 1`).Scan(&action, &changes); err != nil {
+	if err := e.core.QueryRow(t.Context(), `SELECT action, data->'changes'::text FROM audit_log ORDER BY id DESC LIMIT 1`).Scan(&action, &changes); err != nil {
 		t.Fatal(err)
 	}
 	// jsonb keeps the keys sorted by length, then by name
@@ -71,29 +72,17 @@ func TestSaveAccessBumpsVersion(t *testing.T) { //nolint:cyclop // one scenario,
 	e.published(t, uiAccessChanged)
 }
 
-// The cache of the process is dropped by the save: with INCR going to another Redis database, the cache (which reads
-// access:version from its own) would keep the old map without the invalidate.
-func TestSaveInvalidatesCache(t *testing.T) {
+// Without Redis the save still counts at once in this process: the cache would keep the old map for 30 s without the
+// invalidate.
+func TestSaveWithoutRedis(t *testing.T) {
 	e := newEnv(t)
-	opts, err := redis.ParseURL(os.Getenv("TEST_REDIS_URL"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	opts.DB = 14
-	other := redis.NewClient(opts)
-	t.Cleanup(func() { other.Del(t.Context(), "access:version"); _ = other.Close() })
-	h := e.serverWith(other)
-
-	m, err := e.store.Access().Get(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if slices.Contains(m["safety"].Keys, "fuel") {
-		t.Fatal("safety has fuel before the save")
-	}
+	dead := redis.NewClient(&redis.Options{Addr: "127.0.0.1:1"})
+	_ = dead.Close()
+	e.store = authtest.Store(t, e.pool, dead)
+	h := e.server()
 	before := e.get(t, h)
 	data[accessData](t, e.save(t, h, saveBody(before.Version, "safety", append(slices.Clone(before.keys("safety")), "fuel"), "live")))
-	m, err = e.store.Access().Get(t.Context())
+	m, err := e.store.Access().Get(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +96,7 @@ func TestUpdateStaleAccess(t *testing.T) {
 	e := newEnv(t)
 	h := e.server()
 	before := e.get(t, h)
-	if _, err := e.pool.Exec(t.Context(), `INSERT INTO audit_log (actor, action, entity, entity_id, data)
+	if _, err := e.core.Exec(t.Context(), `INSERT INTO audit_log (actor, action, entity, entity_id, data)
 	  VALUES ('admin', 'access_update', 'role', 'safety', '{"changes": []}')`); err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +112,7 @@ func TestUpdateStaleAccess(t *testing.T) {
 	e.published(t)
 
 	// the author is gone (no such user): "pengguna lain"
-	if _, err := e.pool.Exec(t.Context(), `UPDATE audit_log SET actor = NULL WHERE action = 'access_update'`); err != nil {
+	if _, err := migratetest.Admin(t, e.pool).Exec(t.Context(), `UPDATE core.audit_log SET actor = NULL WHERE action = 'access_update'`); err != nil {
 		t.Fatal(err)
 	}
 	expect(t, e.save(t, h, b), http.StatusConflict,
@@ -142,11 +131,13 @@ func TestSaveInvalid(t *testing.T) {
 		`{"error":{"code":"ACCESS_INVALID","message":"Developer selalu punya semua akses dan tidak bisa diubah."}}`)
 	// `access` is for admin and developer only
 	expect(t, e.save(t, h, saveBody(v, "safety", append(slices.Clone(before.keys("safety")), "access"), "live")), http.StatusBadRequest,
-		`{"error":{"code":"ACCESS_INVALID","message":"Safety: menu Hak akses khusus developer."}}`)
+		`{"error":{"code":"ACCESS_INVALID","message":"Safety: menu Hak akses khusus Admin, Admin pusat, dan Developer."}}`)
 	expect(t, e.save(t, h, saveBody(v, "safety", []string{"live", "fuel"}, "cameras")), http.StatusBadRequest,
 		`{"error":{"code":"ACCESS_INVALID","message":"Safety: halaman awal harus menu yang dicentang."}}`)
 	expect(t, do(t, h, call{method: http.MethodPut, path: "/api/access", token: e.admin, lang: "en", body: saveBody(v, "safety", []string{}, "live")}),
 		http.StatusBadRequest, `{"error":{"code":"ACCESS_INVALID","message":"Safety: select at least one menu."}}`)
+	expect(t, e.save(t, h, saveBody(v, "ghost", []string{"live"}, "live")), http.StatusBadRequest,
+		`{"error":{"code":"ACCESS_INVALID","message":"Role ghost sudah tidak ada. Muat ulang lalu coba lagi."}}`)
 	// two issues are joined with a space, in input order
 	two := `{"version":` + "0" + `,"roles":[{"id":"safety","keys":[],"homeKey":"live"},{"id":"manager","keys":["live"],"homeKey":"fuel"}]}`
 	expect(t, e.save(t, h, two), http.StatusBadRequest,
@@ -176,19 +167,14 @@ func TestSaveNoChange(t *testing.T) {
 	e.published(t)
 }
 
-// Old bug copied: a key listed twice passes the checks (they work on the deduplicated list) and then breaks the primary
-// key of role_access, so the old backend answered 500. The transaction rolls back: nothing is written.
-func TestSaveDuplicateKeyIs500(t *testing.T) {
+// A key listed twice is stored once (it would break the primary key of role_access).
+func TestSaveDuplicateKey(t *testing.T) {
 	e := newEnv(t)
 	h := e.server()
-	before := e.get(t, h)
-	rec := e.save(t, h, saveBody(before.Version, "safety", []string{"live", "live", "fuel"}, "live"))
-	expect(t, rec, http.StatusInternalServerError,
-		`{"error":{"code":"INTERNAL","message":"Terjadi kesalahan di server. Coba lagi sebentar lagi, kalau masih gagal hubungi admin."}}`)
-	if after := e.get(t, h); !slices.Equal(after.keys("safety"), before.keys("safety")) || after.Version != 0 {
-		t.Errorf("a failed save changed something: %v", after.keys("safety"))
+	after := data[accessData](t, e.save(t, h, saveBody(0, "safety", []string{"live", "live", "fuel"}, "live")))
+	if got := after.keys("safety"); !slices.Equal(got, []string{"live", "fuel"}) {
+		t.Errorf("keys %v", got)
 	}
-	e.published(t)
 }
 
 // The old "riwayat": newest first, at most 20, the author's name, and the changes as stored.
@@ -234,7 +220,7 @@ func TestHistory(t *testing.T) { //nolint:cyclop // one scenario, many independe
 	}
 
 	// the limit: 20 of 27 rows, newest first
-	if _, err := e.pool.Exec(t.Context(), `INSERT INTO audit_log (actor, action, entity, entity_id, data)
+	if _, err := e.core.Exec(t.Context(), `INSERT INTO audit_log (actor, action, entity, entity_id, data)
 	  SELECT 'admin', 'access_update', 'role', 'safety', '{"changes": []}' FROM generate_series(1, 25)`); err != nil {
 		t.Fatal(err)
 	}
@@ -264,14 +250,23 @@ func TestAccessAccessAdmin(t *testing.T) {
 		{http.MethodGet, "/api/access", ""},
 		{http.MethodPut, "/api/access", `{"version":"x"}`},
 		{http.MethodGet, "/api/access/history", ""},
+		{http.MethodPost, "/api/access/roles", `{`},
+		{http.MethodPatch, "/api/access/roles/c_1", `{`},
+		{http.MethodDelete, "/api/access/roles/c_1", ""},
 	}
 	for _, r := range routes {
 		expect(t, do(t, h, call{method: r.method, path: r.path, body: r.body}), http.StatusUnauthorized, wantUnauthorized)
 		expect(t, do(t, h, call{method: r.method, path: r.path, body: r.body, token: e.disp}), http.StatusForbidden, wantForbidden)
 		expect(t, do(t, h, call{method: r.method, path: r.path, body: r.body, token: "nonsense"}), http.StatusUnauthorized, wantUnauthorized)
+		if r.method != http.MethodGet { // the roles count for every site: a site admin may only look
+			expect(t, do(t, h, call{method: r.method, path: r.path, body: r.body, token: e.site}), http.StatusForbidden,
+				`{"error":{"code":"FORBIDDEN","message":"Hanya Admin pusat dan Developer yang bisa mengubah menu per role, karena berlaku di semua site."}}`)
+		}
 	}
-	if rec := do(t, h, call{method: http.MethodGet, path: "/api/access", token: e.admin}); rec.Code != http.StatusOK {
-		t.Errorf("admin: %d %s", rec.Code, body(rec))
+	for tok, canEdit := range map[string]bool{e.admin: true, e.site: false} {
+		if d := data[accessData](t, do(t, h, call{method: http.MethodGet, path: "/api/access", token: tok})); d.CanEdit != canEdit {
+			t.Errorf("canEdit = %v, want %v", d.CanEdit, canEdit)
+		}
 	}
 }
 
@@ -284,7 +279,7 @@ func TestGetAccess(t *testing.T) { //nolint:cyclop // one scenario, many indepen
 	for _, r := range a.Roles {
 		ids = append(ids, r.ID)
 	}
-	if !slices.Equal(ids, roles) {
+	if !slices.Equal(ids, []string{"dispatcher", "safety", "manager", "maintenance", "admin", "central_admin", "developer", "owner"}) {
 		t.Errorf("role order %v", ids)
 	}
 	for _, r := range a.Roles {
@@ -306,12 +301,12 @@ func TestGetAccess(t *testing.T) { //nolint:cyclop // one scenario, many indepen
 			t.Errorf("%s keys not in catalog order: %v", r.ID, r.Keys)
 		}
 	}
-	if len(a.Catalog) != 22 || a.Catalog[20].Key != "access" || !slices.Equal(a.Catalog[20].LockedTo, []string{"admin", "developer"}) ||
-		!slices.Equal(a.Catalog[21].LockedTo, []string{"developer"}) || a.Catalog[0].LockedTo != nil {
+	if len(a.Catalog) != 24 || a.Catalog[22].Key != "access" || !slices.Equal(a.Catalog[22].LockedTo, []string{"admin", "central_admin", "developer"}) ||
+		!slices.Equal(a.Catalog[23].LockedTo, []string{"developer"}) || a.Catalog[0].LockedTo != nil {
 		t.Errorf("catalog %+v", a.Catalog)
 	}
 	if got := body(do(t, h, call{method: http.MethodGet, path: "/api/access", token: e.admin})); !strings.Contains(got, `"lockedTo":null`) ||
-		!strings.Contains(got, `"version":0,"updatedAt":null,"updatedBy":null}}`) {
+		!strings.Contains(got, `"version":0,"updatedAt":null,"updatedBy":null,"canEdit":true}}`) {
 		t.Errorf("wire form: %s", got)
 	}
 }
@@ -338,36 +333,36 @@ func TestBodyValidation(t *testing.T) {
 		{"no roles", `{"version":0}`, "Data yang dikirim tidak valid (roles): Input tidak valid: diharapkan array, diterima undefined.", ""},
 		{"empty roles", `{"version":0,"roles":[]}`, "Data yang dikirim tidak valid (roles): Terlalu kecil: diharapkan array memiliki >=1 item.", ""},
 		{
-			"seven roles", `{"version":0,"roles":[` + strings.Repeat(`{"id":"safety","keys":["live"],"homeKey":"live"},`, 6) + `{"id":"safety","keys":["live"],"homeKey":"live"}]}`,
-			"Data yang dikirim tidak valid (roles): Terlalu besar: diharapkan array memiliki <=6 item.", "",
+			"101 roles", `{"version":0,"roles":[` + strings.Repeat(`{"id":"safety","keys":["live"],"homeKey":"live"},`, 100) + `{"id":"safety","keys":["live"],"homeKey":"live"}]}`,
+			"Data yang dikirim tidak valid (roles): Terlalu besar: diharapkan array memiliki <=100 item.", "",
 		},
 		{
 			"no role id", `{"version":0,"roles":[{"keys":["live"],"homeKey":"live"}]}`,
-			`Data yang dikirim tidak valid (roles.0.id): Pilihan tidak valid: diharapkan salah satu dari "dispatcher"|"safety"|"manager"|"maintenance"|"admin"|"developer".`, "",
+			`Data yang dikirim tidak valid (roles.0.id): Input tidak valid: diharapkan string, diterima undefined.`, "",
 		},
 		{
-			"unknown role", `{"version":0,"roles":[{"id":"ghost","keys":["live"],"homeKey":"live"}]}`,
-			`Data yang dikirim tidak valid (roles.0.id): Pilihan tidak valid: diharapkan salah satu dari "dispatcher"|"safety"|"manager"|"maintenance"|"admin"|"developer".`, "",
+			"empty role id", `{"version":0,"roles":[{"id":"","keys":["live"],"homeKey":"live"}]}`,
+			"Data yang dikirim tidak valid (roles.0.id): Terlalu kecil: diharapkan string memiliki >=1 karakter.", "",
 		},
 		{"no keys", `{"version":0,"roles":[{"id":"safety","homeKey":"live"}]}`, "Data yang dikirim tidak valid (roles.0.keys): Input tidak valid: diharapkan array, diterima undefined.", ""},
 		{
 			"unknown key", `{"version":0,"roles":[{"id":"safety","keys":["live","nope"],"homeKey":"live"}]}`,
-			`Data yang dikirim tidak valid (roles.0.keys.1): Pilihan tidak valid: diharapkan salah satu dari "live"|"units"|"overview"|"alerts"|"attendance"|"operators"|"cameras"|"dispatch"|"chat"|"geofences"|"site_editor"|"maintenance"|"production"|"fuel"|"safety"|"playback"|"reports"|"master"|"settings"|"shifts"|"access"|"activity".`, "",
+			`Data yang dikirim tidak valid (roles.0.keys.1): Pilihan tidak valid: diharapkan salah satu dari "live"|"units"|"overview"|"alerts"|"attendance"|"operators"|"cameras"|"dispatch"|"chat"|"geofences"|"site_editor"|"maintenance"|"cutover"|"performance"|"production"|"fuel"|"safety"|"playback"|"reports"|"master"|"settings"|"shifts"|"access"|"activity".`, "",
 		},
 		{
-			"23 keys", `{"version":0,"roles":[{"id":"safety","keys":[` + strings.Repeat(`"live",`, 22) + `"live"],"homeKey":"live"}]}`,
-			"Data yang dikirim tidak valid (roles.0.keys): Terlalu besar: diharapkan array memiliki <=22 item.", "",
+			"25 keys", `{"version":0,"roles":[{"id":"safety","keys":[` + strings.Repeat(`"live",`, 24) + `"live"],"homeKey":"live"}]}`,
+			"Data yang dikirim tidak valid (roles.0.keys): Terlalu besar: diharapkan array memiliki <=24 item.", "",
 		},
 		{
 			"no home", `{"version":0,"roles":[{"id":"safety","keys":["live"]}]}`,
-			`Data yang dikirim tidak valid (roles.0.homeKey): Pilihan tidak valid: diharapkan salah satu dari "live"|"units"|"overview"|"alerts"|"attendance"|"operators"|"cameras"|"dispatch"|"chat"|"geofences"|"site_editor"|"maintenance"|"production"|"fuel"|"safety"|"playback"|"reports"|"master"|"settings"|"shifts"|"access"|"activity".`, "",
+			`Data yang dikirim tidak valid (roles.0.homeKey): Pilihan tidak valid: diharapkan salah satu dari "live"|"units"|"overview"|"alerts"|"attendance"|"operators"|"cameras"|"dispatch"|"chat"|"geofences"|"site_editor"|"maintenance"|"cutover"|"performance"|"production"|"fuel"|"safety"|"playback"|"reports"|"master"|"settings"|"shifts"|"access"|"activity".`, "",
 		},
 		// the version is checked before the roles
 		{"bad version and bad role", `{"version":-3,"roles":[{"id":"ghost"}]}`, "Data yang dikirim tidak valid (version): Terlalu kecil: diharapkan number menjadi >=0.", ""},
 		// the first role's problems come in the order id, keys, homeKey, then the second role
 		{
-			"id before keys", `{"version":0,"roles":[{"id":"ghost","keys":["nope"]},{"id":"safety"}]}`,
-			`Data yang dikirim tidak valid (roles.0.id): Pilihan tidak valid: diharapkan salah satu dari "dispatcher"|"safety"|"manager"|"maintenance"|"admin"|"developer".`, "",
+			"id before keys", `{"version":0,"roles":[{"keys":["nope"]},{"id":"safety"}]}`,
+			`Data yang dikirim tidak valid (roles.0.id): Input tidak valid: diharapkan string, diterima undefined.`, "",
 		},
 	}
 	for _, tt := range tests {

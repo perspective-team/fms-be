@@ -11,33 +11,47 @@ import (
 	"time"
 )
 
-const accessAdminDeleteRoleAccess = `-- name: AccessAdminDeleteRoleAccess :exec
-DELETE FROM role_access WHERE role_id = $1::text
+const accessAdminDeleteRole = `-- name: AccessAdminDeleteRole :exec
+DELETE FROM core.role WHERE id = $1
 `
 
-// writeRoleAccess, step 1 (M:access/access.repository.ts).
+// role_access goes with it (CASCADE); still used by an account: 23001.
+func (q *Queries) AccessAdminDeleteRole(ctx context.Context, id string) error {
+	_, err := q.db.Exec(ctx, accessAdminDeleteRole, id)
+	return err
+}
+
+const accessAdminDeleteRoleAccess = `-- name: AccessAdminDeleteRoleAccess :exec
+DELETE FROM core.role_access WHERE role_id = $1::text
+`
+
 func (q *Queries) AccessAdminDeleteRoleAccess(ctx context.Context, roleID string) error {
 	_, err := q.db.Exec(ctx, accessAdminDeleteRoleAccess, roleID)
 	return err
 }
 
 const accessAdminHistory = `-- name: AccessAdminHistory :many
-SELECT a.id, a.ts, u.full_name AS by_name, a.data
-FROM audit_log a LEFT JOIN app_user u ON u.id = a.actor
-WHERE a.action = 'access_update'
-ORDER BY a.id DESC LIMIT $1::int
+SELECT a.id, a.ts, u.full_name AS by_name, a.action, a.data
+FROM core.audit_log a LEFT JOIN core.account u ON u.id = a.actor
+WHERE a.action = ANY($1::text[])
+ORDER BY a.id DESC LIMIT $2::int
 `
+
+type AccessAdminHistoryParams struct {
+	Actions  []string
+	RowLimit int32
+}
 
 type AccessAdminHistoryRow struct {
 	ID     int64
 	Ts     time.Time
 	ByName *string
+	Action string
 	Data   json.RawMessage
 }
 
-// listHistory (M:access/access.repository.ts).
-func (q *Queries) AccessAdminHistory(ctx context.Context, rowLimit int32) ([]AccessAdminHistoryRow, error) {
-	rows, err := q.db.Query(ctx, accessAdminHistory, rowLimit)
+func (q *Queries) AccessAdminHistory(ctx context.Context, arg AccessAdminHistoryParams) ([]AccessAdminHistoryRow, error) {
+	rows, err := q.db.Query(ctx, accessAdminHistory, arg.Actions, arg.RowLimit)
 	if err != nil {
 		return nil, err
 	}
@@ -49,6 +63,7 @@ func (q *Queries) AccessAdminHistory(ctx context.Context, rowLimit int32) ([]Acc
 			&i.ID,
 			&i.Ts,
 			&i.ByName,
+			&i.Action,
 			&i.Data,
 		); err != nil {
 			return nil, err
@@ -61,28 +76,31 @@ func (q *Queries) AccessAdminHistory(ctx context.Context, rowLimit int32) ([]Acc
 	return items, nil
 }
 
-const accessAdminInsertAudit = `-- name: AccessAdminInsertAudit :one
-INSERT INTO audit_log (actor, action, entity, entity_id, data)
-VALUES ($1::text, 'access_update', 'role', $2::text, $3::jsonb)
-RETURNING id
+const accessAdminInsertRole = `-- name: AccessAdminInsertRole :exec
+INSERT INTO core.role (id, name, sort, home_key, base_role)
+SELECT $1::text, $2::text, greatest(max(sort) + 1, 100), $3::text, $4::text FROM core.role
 `
 
-type AccessAdminInsertAuditParams struct {
-	Actor    string
-	EntityID string
-	Data     json.RawMessage
+type AccessAdminInsertRoleParams struct {
+	ID       string
+	Name     string
+	HomeKey  string
+	BaseRole string
 }
 
-// insertAccessAudit (M:access/access.repository.ts): ts is left to now(), like the old insert.
-func (q *Queries) AccessAdminInsertAudit(ctx context.Context, arg AccessAdminInsertAuditParams) (int64, error) {
-	row := q.db.QueryRow(ctx, accessAdminInsertAudit, arg.Actor, arg.EntityID, arg.Data)
-	var id int64
-	err := row.Scan(&id)
-	return id, err
+// insertRole: to the right of the built-in roles; numbers under 100 stay free for built-in roles added later.
+func (q *Queries) AccessAdminInsertRole(ctx context.Context, arg AccessAdminInsertRoleParams) error {
+	_, err := q.db.Exec(ctx, accessAdminInsertRole,
+		arg.ID,
+		arg.Name,
+		arg.HomeKey,
+		arg.BaseRole,
+	)
+	return err
 }
 
 const accessAdminInsertRoleAccess = `-- name: AccessAdminInsertRoleAccess :exec
-INSERT INTO role_access (role_id, access_key) SELECT $1::text, unnest($2::text[])
+INSERT INTO core.role_access (role_id, access_key) SELECT DISTINCT $1::text, unnest($2::text[])
 `
 
 type AccessAdminInsertRoleAccessParams struct {
@@ -90,17 +108,17 @@ type AccessAdminInsertRoleAccessParams struct {
 	Keys   []string
 }
 
-// writeRoleAccess, step 2: one row per key in the given order. A key twice is a primary key violation, like the old
-// multi-row insert (a 500 there too, see the task report).
+// DISTINCT: a key the client sent twice would break the primary key.
 func (q *Queries) AccessAdminInsertRoleAccess(ctx context.Context, arg AccessAdminInsertRoleAccessParams) error {
 	_, err := q.db.Exec(ctx, accessAdminInsertRoleAccess, arg.RoleID, arg.Keys)
 	return err
 }
 
 const accessAdminLastChange = `-- name: AccessAdminLastChange :one
+
 SELECT a.id, a.ts, u.full_name AS by_name
-FROM audit_log a LEFT JOIN app_user u ON u.id = a.actor
-WHERE a.action = 'access_update'
+FROM core.audit_log a LEFT JOIN core.account u ON u.id = a.actor
+WHERE a.action = ANY($1::text[])
 ORDER BY a.id DESC LIMIT 1
 `
 
@@ -110,58 +128,49 @@ type AccessAdminLastChangeRow struct {
 	ByName *string
 }
 
-// lastChange (M:access/access.repository.ts): the access version is the id of the newest `access_update` audit row; no
-// row (pgx.ErrNoRows) means nothing was ever changed, version 0.
-func (q *Queries) AccessAdminLastChange(ctx context.Context) (AccessAdminLastChangeRow, error) {
-	row := q.db.QueryRow(ctx, accessAdminLastChange)
+// Roles and their access live in schema core and count for every site (M:access/access.repository.ts). Run on the pool of
+// the core account, except AccessAdminUserCounts.
+// lastChange: the access version is the id of the newest access or role audit row; no row means version 0.
+func (q *Queries) AccessAdminLastChange(ctx context.Context, actions []string) (AccessAdminLastChangeRow, error) {
+	row := q.db.QueryRow(ctx, accessAdminLastChange, actions)
 	var i AccessAdminLastChangeRow
 	err := row.Scan(&i.ID, &i.Ts, &i.ByName)
 	return i, err
 }
 
 const accessAdminLockRoles = `-- name: AccessAdminLockRoles :exec
-SELECT id FROM role ORDER BY id FOR UPDATE
+SELECT id FROM core.role ORDER BY id FOR UPDATE
 `
 
-// lockRoles (M:access/access.repository.ts): two saves at the same time run one after the other, so the version check is safe.
+// lockRoles: two saves at the same time run one after the other, so the version check is safe.
 func (q *Queries) AccessAdminLockRoles(ctx context.Context) error {
 	_, err := q.db.Exec(ctx, accessAdminLockRoles)
 	return err
 }
 
-const accessAdminRoles = `-- name: AccessAdminRoles :many
-SELECT id, name, sort FROM role ORDER BY sort
+const accessAdminRenameRole = `-- name: AccessAdminRenameRole :exec
+UPDATE core.role SET name = $1, base_role = $2, updated_at = now(), updated_by = $3::text WHERE id = $4
 `
 
-type AccessAdminRolesRow struct {
-	ID   string
-	Name string
-	Sort int16
+type AccessAdminRenameRoleParams struct {
+	Name     string
+	BaseRole string
+	Actor    string
+	ID       string
 }
 
-// roleRows (M:access/access.repository.ts).
-func (q *Queries) AccessAdminRoles(ctx context.Context) ([]AccessAdminRolesRow, error) {
-	rows, err := q.db.Query(ctx, accessAdminRoles)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []AccessAdminRolesRow
-	for rows.Next() {
-		var i AccessAdminRolesRow
-		if err := rows.Scan(&i.ID, &i.Name, &i.Sort); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+func (q *Queries) AccessAdminRenameRole(ctx context.Context, arg AccessAdminRenameRoleParams) error {
+	_, err := q.db.Exec(ctx, accessAdminRenameRole,
+		arg.Name,
+		arg.BaseRole,
+		arg.Actor,
+		arg.ID,
+	)
+	return err
 }
 
 const accessAdminUpdateRole = `-- name: AccessAdminUpdateRole :exec
-UPDATE role SET home_key = $1::text, updated_at = now(), updated_by = $2::text WHERE id = $3::text
+UPDATE core.role SET home_key = $1::text, updated_at = now(), updated_by = $2::text WHERE id = $3::text
 `
 
 type AccessAdminUpdateRoleParams struct {
@@ -170,10 +179,21 @@ type AccessAdminUpdateRoleParams struct {
 	RoleID  string
 }
 
-// writeRoleAccess, step 3 (M:access/access.repository.ts).
 func (q *Queries) AccessAdminUpdateRole(ctx context.Context, arg AccessAdminUpdateRoleParams) error {
 	_, err := q.db.Exec(ctx, accessAdminUpdateRole, arg.HomeKey, arg.Actor, arg.RoleID)
 	return err
+}
+
+const accessAdminUsedBy = `-- name: AccessAdminUsedBy :one
+SELECT count(DISTINCT account_id)::int FROM core.account_site WHERE role_id = $1
+`
+
+// usedByCounts: accounts with this role on any site, inactive access included (the foreign key keeps the role while there is one).
+func (q *Queries) AccessAdminUsedBy(ctx context.Context, roleID string) (int32, error) {
+	row := q.db.QueryRow(ctx, accessAdminUsedBy, roleID)
+	var column_1 int32
+	err := row.Scan(&column_1)
+	return column_1, err
 }
 
 const accessAdminUserCounts = `-- name: AccessAdminUserCounts :many
@@ -185,7 +205,7 @@ type AccessAdminUserCountsRow struct {
 	N    int32
 }
 
-// userCounts (M:access/access.repository.ts): active accounts per role.
+// userCounts: active accounts per role on this site only, so on the pool of the site.
 func (q *Queries) AccessAdminUserCounts(ctx context.Context) ([]AccessAdminUserCountsRow, error) {
 	rows, err := q.db.Query(ctx, accessAdminUserCounts)
 	if err != nil {

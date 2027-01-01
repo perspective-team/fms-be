@@ -15,6 +15,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
+	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 	"github.com/perspective-team/fms-be/internal/realtime"
 )
 
@@ -55,7 +56,7 @@ func newBoardEnv(t *testing.T) *boardEnv {
 	for _, q := range []string{
 		`INSERT INTO unit (id, model_id, class) VALUES ('` + unitC + `', 'M1', 'dump_truck'), ('` + unitD + `', 'M1', 'dump_truck')`,
 		`INSERT INTO breakdown_category (code, name) VALUES ('B01', 'Mesin'), ('B02', 'Transmisi'), ('B03', 'Hidrolik'), ('B09', 'Lainnya')`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('` + actorDisp + `', 'Dewi', 'dispatcher', 'x'),
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('` + actorDisp + `', 'Dewi', 'dispatcher', 'x'),
 		   ('` + actorMaint + `', 'Made', 'maintenance', 'x'), ('safety', 'Sari', 'safety', 'x')`,
 	} {
 		if _, err := base.pool.Exec(ctx, q); err != nil {
@@ -384,9 +385,10 @@ func TestStageRace(t *testing.T) {
 			_, errs[i] = e.svc.Update(t.Context(), id, UpdateInput{Action: ActionDispatch, Assignee: who.assignee}, who.actor)
 		}()
 	}
+	admin := migratetest.Admin(t, e.pool) // a site account does not see what other connections run
 	waiting := func() int {
 		var n int
-		err := e.pool.QueryRow(t.Context(), `SELECT count(*) FROM pg_stat_activity
+		err := admin.QueryRow(t.Context(), `SELECT count(*) FROM pg_stat_activity
 		  WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%UPDATE breakdown SET%'`).Scan(&n)
 		if err != nil {
 			t.Fatal(err)

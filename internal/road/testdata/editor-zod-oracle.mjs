@@ -17,7 +17,7 @@ const { z } = await import(pathToFileURL(createRequire(`${pnpm}/${zodDir}/`).res
 z.config(z.locales.id())
 
 const ROAD_KINDS = ['haul', 'rim', 'ramp', 'dump_ramp', 'access']
-const CODE_MSG = 'Kode road 2 sampai 16 huruf/angka/strip, mis. JC-01'
+const CODE_MSG = 'Kode jalan 2 sampai 16 huruf/angka/strip, mis. JC-01'
 const EMPTY_MSG = 'Tidak ada yang diubah'
 const CUSTOM = new Set([CODE_MSG, EMPTY_MSG, 'ID ruas tidak valid', 'ID STA tidak valid', 'Isi lon dan lat sekaligus'])
 // messages the old catalogue (en.ts) has no English for: the English answer keeps the Indonesian text

@@ -26,6 +26,7 @@ type fleetRow struct {
 	ID             string
 	Name           string
 	IsActive       bool
+	HaulGroup      *string // hauling report group, nil when the site does not split
 	MaterialCode   string
 	MaterialName   string
 	MaterialUnit   string
@@ -62,7 +63,7 @@ func (f *fleetRow) calibration() mining.FleetCalibration {
 }
 
 const fleetRowsSQL = `
-    SELECT f.id, f.name, f.is_active, f.material_code,
+    SELECT f.id, f.name, f.is_active, f.haul_group, f.material_code,
            m.name AS material_name, m.unit AS material_unit, f.load_geofence_id, lg.name AS load_name,
            f.dump_geofence_id, dg.name AS dump_name, f.haul_route_id, f.return_route_id,
            round((r.length_m / 1000)::numeric, 2)::float8 AS haul_km, r.from_node AS haul_from,
@@ -94,7 +95,7 @@ func fleetRows(ctx context.Context, db DBTX) ([]fleetRow, error) {
 	var out []fleetRow
 	for rows.Next() {
 		var f fleetRow
-		err := rows.Scan(&f.ID, &f.Name, &f.IsActive, &f.MaterialCode,
+		err := rows.Scan(&f.ID, &f.Name, &f.IsActive, &f.HaulGroup, &f.MaterialCode,
 			&f.MaterialName, &f.MaterialUnit, &f.LoadGeofenceID, &f.LoadName, &f.DumpGeofenceID, &f.DumpName,
 			&f.HaulRouteID, &f.ReturnRouteID, &f.HaulKm, &f.HaulFrom, &f.HaulTo, &f.LoadNode, &f.DumpNode,
 			&f.CalibrationRaw, &f.TruckIDs, &f.Used, &f.UpdatedAt, &f.UpdatedByName)
@@ -346,6 +347,7 @@ type fleetWrite struct {
 	ID, Name, MaterialCode         string
 	LoadGeofenceID, DumpGeofenceID string
 	IsActive                       bool
+	HaulGroup                      *string
 	Calibration                    mining.FleetCalibration
 	Actor                          string
 	At                             time.Time
@@ -362,7 +364,7 @@ func insertFleet(ctx context.Context, tx DBTX, f fleetWrite) error {
 	err = q.FleetInsert(ctx, dbgen.FleetInsertParams{
 		ID: f.ID, Name: f.Name, MaterialCode: f.MaterialCode,
 		LoadGeofenceID: f.LoadGeofenceID, DumpGeofenceID: &f.DumpGeofenceID, HaulRouteID: &haul, ReturnRouteID: &ret,
-		IsActive: f.IsActive, Calibration: cal, At: f.At, Actor: &f.Actor,
+		IsActive: f.IsActive, HaulGroup: f.HaulGroup, Calibration: cal, At: f.At, Actor: &f.Actor,
 	})
 	if err != nil {
 		return fmt.Errorf("fleet: insert %s: %w", f.ID, err)
@@ -379,6 +381,7 @@ type fleetPatch struct {
 	Name, LoaderUnitID, MaterialCode *string
 	LoadGeofenceID, DumpGeofenceID   *string
 	IsActive                         *bool
+	HaulGroup                        **string // the inner nil clears it
 	Calibration                      json.RawMessage
 	Actor                            string
 	At                               time.Time
@@ -396,9 +399,14 @@ func calibrationJSON(c mining.FleetCalibration) (json.RawMessage, error) {
 // updateFleet sets the fields of the patch (and the title of the broadcast conversation when the name changes).
 func updateFleet(ctx context.Context, tx DBTX, id string, p fleetPatch) error {
 	q := dbgen.New(tx)
+	var haulGroup *string
+	if p.HaulGroup != nil {
+		haulGroup = *p.HaulGroup
+	}
 	err := q.FleetUpdate(ctx, dbgen.FleetUpdateParams{
 		At: p.At, Actor: &p.Actor, Name: p.Name, LoaderUnitID: p.LoaderUnitID, MaterialCode: p.MaterialCode,
 		LoadGeofenceID: p.LoadGeofenceID, DumpGeofenceID: p.DumpGeofenceID, IsActive: p.IsActive, Calibration: p.Calibration, ID: id,
+		SetHaulGroup: p.HaulGroup != nil, HaulGroup: haulGroup,
 	})
 	if err != nil {
 		return fmt.Errorf("fleet: update %s: %w", id, err)

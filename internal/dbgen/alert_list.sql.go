@@ -213,3 +213,74 @@ func (q *Queries) AlertListRows(ctx context.Context, arg AlertListRowsParams) ([
 	}
 	return items, nil
 }
+
+const alertListTopOpen = `-- name: AlertListTopOpen :many
+SELECT id, type, severity, unit_id, title, message, location_label, status, created_at, target_roles,
+  ST_X(geom) AS lon, ST_Y(geom) AS lat
+FROM alert
+WHERE status IN ('open', 'acknowledged', 'in_progress') AND severity IN ('critical', 'warning')
+  AND ($1::bool OR $2::text = ANY(target_roles))
+ORDER BY created_at >= $3::timestamptz DESC, severity = 'critical' DESC, created_at DESC
+LIMIT $4::int
+`
+
+type AlertListTopOpenParams struct {
+	SeesAll   bool
+	Role      string
+	FreshFrom time.Time
+	RowLimit  int32
+}
+
+type AlertListTopOpenRow struct {
+	ID            int64
+	Type          string
+	Severity      string
+	UnitID        *string
+	Title         string
+	Message       *string
+	LocationLabel *string
+	Status        string
+	CreatedAt     time.Time
+	TargetRoles   []string
+	Lon           interface{}
+	Lat           interface{}
+}
+
+// topOpen (Sites overview): the ones created after fresh_from first, then critical, then the newest; no info level.
+func (q *Queries) AlertListTopOpen(ctx context.Context, arg AlertListTopOpenParams) ([]AlertListTopOpenRow, error) {
+	rows, err := q.db.Query(ctx, alertListTopOpen,
+		arg.SeesAll,
+		arg.Role,
+		arg.FreshFrom,
+		arg.RowLimit,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AlertListTopOpenRow
+	for rows.Next() {
+		var i AlertListTopOpenRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Type,
+			&i.Severity,
+			&i.UnitID,
+			&i.Title,
+			&i.Message,
+			&i.LocationLabel,
+			&i.Status,
+			&i.CreatedAt,
+			&i.TargetRoles,
+			&i.Lon,
+			&i.Lat,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

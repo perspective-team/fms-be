@@ -1,9 +1,31 @@
 -- name: DispatchBoardRecentOrders :many
-SELECT id, unit_id, kind, fleet_id, status, note, target, created_by, created_at, acknowledged_at, completed_at,
-       suggestion_id
-FROM dispatch_order
-WHERE created_at >= @since::timestamptz OR status IN ('sent', 'acknowledged', 'in_progress')
-ORDER BY created_at DESC LIMIT 60;
+-- The newest open order of every truck, and up to 60 finished ones since @since.
+(SELECT DISTINCT ON (unit_id) id, unit_id, kind, fleet_id, status, note, target, created_by, created_at,
+        acknowledged_at, completed_at, suggestion_id
+ FROM dispatch_order WHERE status IN ('sent', 'acknowledged', 'in_progress')
+ ORDER BY unit_id, created_at DESC, id DESC)
+UNION ALL
+(SELECT id, unit_id, kind, fleet_id, status, note, target, created_by, created_at,
+        acknowledged_at, completed_at, suggestion_id
+ FROM dispatch_order
+ WHERE created_at >= @since::timestamptz AND status NOT IN ('sent', 'acknowledged', 'in_progress')
+ ORDER BY created_at DESC LIMIT 60)
+ORDER BY created_at DESC, id DESC;
+
+-- name: DispatchBoardOpenMoves :many
+-- Fleet orders not in force yet: sent, or a next_load that waits for the truck to be empty.
+SELECT unit_id, fleet_id FROM dispatch_order
+WHERE status IN ('sent', 'in_progress') AND kind IN ('assign_fleet', 'load_now', 'next_load')
+  AND (status = 'sent' OR kind = 'next_load')
+ORDER BY id;
+
+-- name: DispatchBoardHasWaitingOrder :one
+SELECT EXISTS (SELECT 1 FROM dispatch_order WHERE unit_id = @unit_id
+  AND (status = 'sent' OR (status = 'in_progress' AND kind IN ('next_dump', 'next_load')))) AS waiting;
+
+-- name: DispatchBoardHasDumpOverride :one
+SELECT EXISTS (SELECT 1 FROM fleet_assignment
+  WHERE unit_id = @unit_id AND ended_at IS NULL AND dump_geofence_id IS NOT NULL) AS overridden;
 
 -- name: DispatchBoardLockOrder :exec
 SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtext(@key::text))) AS l;
@@ -44,9 +66,6 @@ SELECT o.id, o.name
 FROM fleet f JOIN fleet o ON o.id <> f.id AND o.is_active AND o.load_geofence_id = f.load_geofence_id
 WHERE f.id = @id LIMIT 1;
 
--- name: DispatchBoardFleetTruckCount :one
-SELECT count(*)::int AS n FROM fleet_assignment WHERE fleet_id = @fleet_id AND ended_at IS NULL;
-
 -- name: DispatchBoardTruckSessions :many
 SELECT s.unit_id, o.full_name AS operator_name, s.login_at, fa.acknowledged_at
 FROM operator_session s
@@ -63,7 +82,7 @@ ORDER BY mp.model_id, m.sort, mp.material_code;
 
 -- File note (at the end so sqlc does not use it as the doc comment of the first query):
 -- Old text: apps/web/src/server/modules/dispatch/dispatch.repository.ts (recentOrders, insertOrder, suggestions,
--- openSuggestion, decideSuggestion, setFleetActive, activeFleetConflict, fleetTruckCount), packages/db/src/repo/
+-- openSuggestion, decideSuggestion, setFleetActive, activeFleetConflict, openMoves, hasWaitingOrder, hasDumpOverride), packages/db/src/repo/
 -- assignments.ts (openTruckSessions) and materials.ts (loadModelPayloads). Only the placeholders changed. fleets()
 -- and trucks() (PostGIS and scalar sub-selects sqlc cannot type) are hand-written pgx in board_repository.go. The
--- order lock key is `order:<unit>`, the one `replacements` also takes.
+-- order lock key is `order:<unit>`, the one `replacements` also takes; `fleet-limit:<fleet>` guards the trucks of a fleet.

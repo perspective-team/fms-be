@@ -7,11 +7,15 @@
 -- name: ReportProductionByMaterial :many
 SELECT material_code, count(*)::int AS ritase, coalesce(sum(payload), 0)::numeric AS volume
 FROM cycle WHERE dump_end_at >= @from_ts::timestamptz AND dump_end_at < @to_ts::timestamptz AND status <> 'suspect'
+  AND (sqlc.narg('haul_group')::text IS NULL OR coalesce((SELECT haul_group FROM fleet WHERE id = cycle.fleet_id),
+       (SELECT haul_group FROM unit WHERE id = cycle.unit_id)) = sqlc.narg('haul_group')::text)
 GROUP BY material_code ORDER BY material_code;
 
 -- name: ReportProductionHourly :many
 SELECT date_trunc('hour', dump_end_at)::timestamptz AS hour, material_code, sum(payload)::numeric AS volume, count(*)::int AS ritase
 FROM cycle WHERE dump_end_at >= @from_ts::timestamptz AND dump_end_at < @to_ts::timestamptz AND status <> 'suspect'
+  AND (sqlc.narg('haul_group')::text IS NULL OR coalesce((SELECT haul_group FROM fleet WHERE id = cycle.fleet_id),
+       (SELECT haul_group FROM unit WHERE id = cycle.unit_id)) = sqlc.narg('haul_group')::text)
 GROUP BY 1, 2 ORDER BY 1;
 
 -- name: ReportRitaseHourlyByFleet :many
@@ -33,11 +37,40 @@ SELECT c.id, c.dump_end_at, c.fleet_id, g.name AS front_name, c.payload, c.paylo
        c.haul_s, c.dump_s, c.return_s, c.total_s, c.status, c.suspect_reason, c.source
 FROM cycle c LEFT JOIN geofence g ON g.id = c.load_geofence_id
 WHERE c.unit_id = @unit_id::text AND c.dump_end_at >= @from_ts::timestamptz AND c.dump_end_at < @to_ts::timestamptz
+  AND (sqlc.narg('haul_group')::text IS NULL OR coalesce((SELECT haul_group FROM fleet WHERE id = c.fleet_id),
+       (SELECT haul_group FROM unit WHERE id = c.unit_id)) = sqlc.narg('haul_group')::text)
 ORDER BY c.dump_end_at DESC LIMIT 500;
 
 -- name: ReportSuspects :many
 SELECT id, unit_id, dump_end_at, suspect_reason, fleet_id, payload FROM cycle
-WHERE dump_end_at >= @from_ts::timestamptz AND dump_end_at < @to_ts::timestamptz AND status = 'suspect' ORDER BY dump_end_at DESC LIMIT 200;
+WHERE dump_end_at >= @from_ts::timestamptz AND dump_end_at < @to_ts::timestamptz AND status = 'suspect'
+  AND (sqlc.narg('haul_group')::text IS NULL OR coalesce((SELECT haul_group FROM fleet WHERE id = cycle.fleet_id),
+       (SELECT haul_group FROM unit WHERE id = cycle.unit_id)) = sqlc.narg('haul_group')::text)
+ORDER BY dump_end_at DESC LIMIT 200;
+
+-- name: ReportHaulUnits :many
+-- The haul group now: the open fleet assignment, else the unit's own; '' is no group.
+SELECT u.id AS unit_id, u.class AS cls, coalesce(f.haul_group, u.haul_group, '')::text AS haul_group
+FROM unit u
+LEFT JOIN fleet_assignment fa ON fa.unit_id = u.id AND fa.ended_at IS NULL
+LEFT JOIN fleet f ON f.id = fa.fleet_id;
+
+-- name: ReportHaulTrips :many
+SELECT c.unit_id, coalesce(f.haul_group, u.haul_group, '')::text AS haul_group, count(*)::int AS ritase,
+       sum(c.payload)::float8 AS ton, coalesce(sum(c.distance_loaded_m), 0)::float8 AS distance_m,
+       coalesce(sum(c.payload * c.distance_loaded_m) / 1000, 0)::float8 AS ton_km
+FROM cycle c JOIN unit u ON u.id = c.unit_id LEFT JOIN fleet f ON f.id = c.fleet_id
+WHERE c.dump_end_at >= @from_ts::timestamptz AND c.dump_end_at < @to_ts::timestamptz AND c.status <> 'suspect'
+GROUP BY 1, 2;
+
+-- name: ReportFleetTrips :many
+SELECT unit_id, coalesce(fleet_id, '')::text AS fleet_id, coalesce(sum(distance_loaded_m), 0)::float8 AS distance_m,
+       coalesce(sum(payload * distance_loaded_m) / 1000, 0)::float8 AS ton_km
+FROM cycle WHERE dump_end_at >= @from_ts::timestamptz AND dump_end_at < @to_ts::timestamptz AND status <> 'suspect'
+GROUP BY 1, 2;
+
+-- name: ReportFleetGroups :many
+SELECT id AS fleet_id, coalesce(haul_group, '')::text AS haul_group FROM fleet;
 
 -- name: ReportOverspeeds :many
 SELECT e.id, e.unit_id, e.operator_id, o.full_name AS operator_name, e.started_at, e.duration_s, e.max_speed_kmh, e.speed_limit_kmh,
@@ -59,13 +92,6 @@ WHERE a.type = 'fatigue' AND a.created_at >= @from_ts::timestamptz AND a.created
   AND (sqlc.narg('unit_id')::text IS NULL OR a.unit_id = sqlc.narg('unit_id')::text)
 ORDER BY a.created_at DESC LIMIT 200;
 
--- name: ReportBreakdownHoursByCategory :many
-SELECT c.code, c.name AS category,
-       (sum(EXTRACT(EPOCH FROM (LEAST(coalesce(b.resolved_at, @to_ts::timestamptz), @to_ts::timestamptz) - GREATEST(b.reported_at, @from_ts::timestamptz)))) / 3600)::float8 AS hours
-FROM breakdown b JOIN breakdown_category c ON c.code = b.category_code
-WHERE b.reported_at < @to_ts::timestamptz AND coalesce(b.resolved_at, @to_ts::timestamptz) > @from_ts::timestamptz
-GROUP BY 1, 2 ORDER BY hours DESC;
-
 -- name: ReportBreakdownHoursOfCategory :one
 SELECT coalesce(sum(EXTRACT(EPOCH FROM (LEAST(coalesce(resolved_at, @to_ts::timestamptz), @to_ts::timestamptz) - GREATEST(reported_at, @from_ts::timestamptz)))) / 3600, 0)::float8 AS hours
 FROM breakdown WHERE category_code = @code::text AND reported_at < @to_ts::timestamptz AND coalesce(resolved_at, @to_ts::timestamptz) > @from_ts::timestamptz;
@@ -80,7 +106,9 @@ SELECT name FROM delay_code WHERE code = @code::text AND code <> ALL(@not_a_prob
 SELECT c.code, c.name, count(*)::int AS count,
        (sum(EXTRACT(EPOCH FROM (coalesce(b.resolved_at, @to_ts::timestamptz) - b.reported_at))) / 3600)::float8 AS hours
 FROM breakdown b JOIN breakdown_category c ON c.code = b.category_code
-WHERE b.reported_at >= @from_ts::timestamptz AND b.reported_at < @to_ts::timestamptz GROUP BY 1, 2 ORDER BY count DESC;
+WHERE b.reported_at >= @from_ts::timestamptz AND b.reported_at < @to_ts::timestamptz
+  AND (sqlc.narg('unit_ids')::text[] IS NULL OR b.unit_id = ANY(sqlc.narg('unit_ids')::text[]))
+GROUP BY 1, 2 ORDER BY count DESC;
 
 -- name: ReportUpdateOverspeed :one
 UPDATE overspeed_event SET status = @status::text, notes = coalesce(sqlc.narg('notes')::text, notes), handled_by = @user_id::text, handled_at = @at::timestamptz

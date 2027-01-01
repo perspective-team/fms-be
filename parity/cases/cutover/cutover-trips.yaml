@@ -1,0 +1,19 @@
+# One trip added by hand, then changed, taken out and counted again.
+name: cutover-trips
+role: admin
+setup_sql:
+  - "DELETE FROM cycle WHERE unit_id = 'DT-101' AND dump_end_at BETWEEN '2026-12-02T22:40:00Z' AND '2026-12-02T23:30:00Z'"
+  - "ALTER TABLE cycle ALTER COLUMN id RESTART WITH 970001"
+steps:
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-03", shiftCode: DS, type: cycle_add, unitId: DT-101, dumpEndAt: "2026-12-02T23:05:00Z", operatorId: OPR-1001, materialCode: OB, payload: 40.5, loadGeofenceId: GF-LZ-01, dumpGeofenceId: GF-DZ-T1, reason: Tidak tercatat }, expect_status: 200 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-03", shiftCode: DS, type: cycle_add, unitId: DT-101, dumpEndAt: "2026-12-02T23:05:30Z", operatorId: OPR-1001, materialCode: OB, payload: 40.5, loadGeofenceId: GF-LZ-01, dumpGeofenceId: GF-DZ-T1 }, expect_status: 409 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-03", shiftCode: DS, type: cycle_edit, id: 970001, operatorId: OPR-1001, materialCode: OB, payload: 42, loadGeofenceId: GF-LZ-01, dumpGeofenceId: GF-DZ-T1 }, expect_status: 200 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-03", shiftCode: DS, type: cycle_edit, id: 970001, operatorId: OPR-1001, materialCode: OB, payload: 42, loadGeofenceId: GF-LZ-01, dumpGeofenceId: GF-DZ-T1 }, expect_status: 400 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-03", shiftCode: DS, type: cycle_void, id: 970001, reason: Salah unit }, expect_status: 200 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-03", shiftCode: DS, type: cycle_void, id: 970001 }, expect_status: 409 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-03", shiftCode: DS, type: cycle_accept, id: 970001 }, expect_status: 200 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-03", shiftCode: DS, type: cycle_void, id: 999999999 }, expect_status: 404 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-03", shiftCode: DS, type: cycle_add, unitId: DT-101, dumpEndAt: "2026-12-03T09:00:00Z", operatorId: OPR-1001, materialCode: OB, payload: 40.5, loadGeofenceId: GF-LZ-01, dumpGeofenceId: GF-DZ-T1 }, expect_status: 400 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-03", shiftCode: DS, type: cycle_add, unitId: DZ-01, dumpEndAt: "2026-12-02T23:05:00Z", operatorId: OPR-1001, materialCode: OB, payload: 40.5, loadGeofenceId: GF-LZ-01, dumpGeofenceId: GF-DZ-T1 }, expect_status: 400 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-03", shiftCode: DS, type: cycle_add, unitId: DT-101, dumpEndAt: "2026-12-02T23:05:00Z", operatorId: OPR-1001, materialCode: OB, payload: 0, loadGeofenceId: GF-LZ-01, dumpGeofenceId: GF-DZ-T1 }, expect_status: 400 }
+tables: [cycle, audit_log]

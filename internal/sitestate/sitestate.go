@@ -4,6 +4,7 @@
 package sitestate
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"log/slog"
@@ -37,7 +38,7 @@ type State struct {
 	Calendar shift.Calendar
 	// Profile is the active site profile id (bka, wbn, mbma).
 	Profile string
-	// Brand is FMS_BRAND of this server, "" when not set (internal/brand picks the brand from it and Profile).
+	// Brand is FMS_BRAND of this server, "" when not set (internal/brand picks the brand from it).
 	Brand string
 }
 
@@ -96,6 +97,7 @@ type scheduleCache struct {
 type Provider struct {
 	pool  *pgxpool.Pool
 	rdb   redis.Cmdable
+	site  string           // the site, which is also its profile; "" reads the profile from site_setting
 	brand string           // State.Brand of every request
 	now   func() time.Time // wall clock of the cache rules (Date.now()); tests replace it
 
@@ -108,6 +110,12 @@ type Provider struct {
 // NewProvider builds a Provider on the api's pool and Redis client.
 func NewProvider(pool *pgxpool.Pool, rdb redis.Cmdable) *Provider {
 	return &Provider{pool: pool, rdb: rdb, now: time.Now}
+}
+
+// WithSite makes the site id the profile (id site = id profil, A:server/site-context.ts). Call it before the first request.
+func (p *Provider) WithSite(id string) *Provider {
+	p.site = id
+	return p
 }
 
 // WithBrand sets FMS_BRAND of this server. Call it before the first request.
@@ -186,7 +194,7 @@ func (p *Provider) loadSchedule(ctx context.Context, v version, available bool, 
 			return prev.base, nil
 		}
 		// old currentShiftSchedule() before any load: the initial schedule in the default profile's zone
-		return makeBase(shift.InitialSchedule, DefaultProfile)
+		return makeBase(shift.InitialSchedule, cmp.Or(p.site, DefaultProfile))
 	}
 	if !available {
 		v = version{}
@@ -203,7 +211,7 @@ func (p *Provider) fetchBase(ctx context.Context) (base, error) {
 	if err != nil {
 		return base{}, err
 	}
-	profile, err := sitectx.ActiveProfile(ctx, p.pool, "")
+	profile, err := sitectx.ActiveProfile(ctx, p.pool, p.site)
 	if err != nil {
 		return base{}, err
 	}

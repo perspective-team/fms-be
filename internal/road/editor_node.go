@@ -222,7 +222,7 @@ func (s *EditorService) MoveNode(ctx context.Context, id string, in MoveNodeInpu
 			return err
 		}
 		if cur == nil {
-			return apperr.NotFound(ctx, i18n.Tr(ctx, "Simpul road"))
+			return apperr.NotFound(ctx, i18n.Tr(ctx, "Simpul jalan"))
 		}
 		props, err := withColor(cur.Props, in)
 		if err != nil {
@@ -284,7 +284,7 @@ func (s *EditorService) CreateNode(ctx context.Context, in CreateNodeInput, acto
 				"Sudah ada simpul {0} di dekat titik ini. Klik lebih jauh dari simpul itu.", snap.NodeID), nil)
 		case geo.SnapFree:
 			return apperr.New(apperr.CodeNodeOffRoad,
-				i18n.Tr(ctx, "Way point harus di atas road. Klik di garis road, maksimal 25 m darinya."), nil)
+				i18n.Tr(ctx, "Way point harus di atas jalan. Klik di garis jalan, maksimal 25 m darinya."), nil)
 		}
 		length := 0.0
 		if e, ok := g.Edge(snap.EdgeID); ok {

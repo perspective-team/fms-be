@@ -166,7 +166,8 @@ func insertCreate(ctx context.Context, tx pgx.Tx, c *createPlan, actor string, a
 	}
 	err = insertFleet(ctx, tx, fleetWrite{
 		ID: id, Name: in.Name, MaterialCode: in.MaterialCode, LoadGeofenceID: c.areaID,
-		DumpGeofenceID: in.DumpGeofenceID, IsActive: in.IsActive, Calibration: c.calibration, Actor: actor, At: at,
+		DumpGeofenceID: in.DumpGeofenceID, IsActive: in.IsActive, HaulGroup: optional(in.HaulGroup),
+		Calibration: c.calibration, Actor: actor, At: at,
 	})
 	if err != nil {
 		return "", err
@@ -198,6 +199,14 @@ func (s *Service) afterCreate(ctx context.Context, id string, c *createPlan, act
 	res := s.moveTrucks(ctx, moves, actor)
 	res.ID = id
 	return res, nil
+}
+
+// optional is `v ?? null` of a field that may be missing or null.
+func optional(v **string) *string {
+	if v == nil {
+		return nil
+	}
+	return *v
 }
 
 // asDraft is the input as the validation reads it.
@@ -301,7 +310,7 @@ func (s *Service) applyUpdate(ctx context.Context, d *editorData, cur *fleetRow,
 	loadChanged := math.Abs(cur.calibration().LoadMin-loadMinOf(front)) >= loadMinTolerance
 	if routeChanged && cur.IsActive && len(cur.TruckIDs) > 0 && !patch.ConfirmRouteChange {
 		return FleetSaveResultDTO{}, apperr.New(apperr.CodeFleetRouteConfirm, i18n.Tr(ctx,
-			"Rute {0} berubah dan {1} truk menerima perintah baru. Konfirmasi dulu sebelum menyimpan.", cur.Name, len(cur.TruckIDs)), nil)
+			"Rute {0} berubah dan sampai {1} truk menerima perintah baru. Konfirmasi dulu sebelum menyimpan.", cur.Name, len(cur.TruckIDs)), nil)
 	}
 	var pl *plan
 	if routeChanged || loadChanged {
@@ -379,7 +388,7 @@ func writeUpdate(ctx context.Context, tx pgx.Tx, cur *fleetRow, draft mining.Fle
 	}
 	err := updateFleet(ctx, tx, cur.ID, fleetPatch{
 		Name: &draft.Name, MaterialCode: draft.MaterialCode, LoadGeofenceID: &r.areaID,
-		DumpGeofenceID: &r.dumpID, IsActive: &draft.IsActive, Calibration: calibration, Actor: actor, At: at,
+		DumpGeofenceID: &r.dumpID, IsActive: &draft.IsActive, HaulGroup: auditData.HaulGroup, Calibration: calibration, Actor: actor, At: at,
 	})
 	if err != nil {
 		return err
@@ -392,19 +401,20 @@ func writeUpdate(ctx context.Context, tx pgx.Tx, cur *fleetRow, draft mining.Fle
 	return audit(ctx, tx, actor, auditUpdate, cur.ID, auditData)
 }
 
-// updateMoves are the orders after an update: trucks that joined, trucks that left (no fleet), and, when the route
+// updateMoves are the orders after an update: trucks that left (no fleet) first, so a full fleet has room for the trucks that
+// joined, and, when the route
 // changed on an active fleet, the trucks that stayed (their assignment is renewed).
 func updateMoves(cur *fleetRow, draft mining.FleetDraft, routeChanged bool) []truckMove {
 	var moves []truckMove
 	id := cur.ID
-	for _, t := range draft.TruckIDs {
-		if !contains(cur.TruckIDs, t) {
-			moves = append(moves, truckMove{unitID: t, fleetID: &id})
-		}
-	}
 	for _, t := range cur.TruckIDs {
 		if !contains(draft.TruckIDs, t) {
 			moves = append(moves, truckMove{unitID: t})
+		}
+	}
+	for _, t := range draft.TruckIDs {
+		if !contains(cur.TruckIDs, t) {
+			moves = append(moves, truckMove{unitID: t, fleetID: &id})
 		}
 	}
 	if routeChanged && draft.IsActive {

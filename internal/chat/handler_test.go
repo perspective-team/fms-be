@@ -7,9 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/i18n"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 )
 
@@ -32,15 +31,15 @@ func newHTTPEnv(t *testing.T) httpEnv {
 	t.Helper()
 	e := newEnv(t)
 	seedControl(t, e)
-	if _, err := e.pool.Exec(t.Context(), `INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('manager', 'Hendra', 'manager', 'x')`); err != nil {
+	if _, err := e.pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('manager', 'Hendra', 'manager', 'x')`); err != nil {
 		t.Fatal(err)
 	}
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+	store := authtest.Store(t, e.pool, e.rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	RegisterRoutes(api, NewHandler(e.svc), store)
 	tok := func(user string) string {
-		s, err := store.IssueControl(t.Context(), user)
+		s, err := authtest.IssueControl(t.Context(), store, user)
 		if err != nil {
 			t.Fatal(err)
 		}

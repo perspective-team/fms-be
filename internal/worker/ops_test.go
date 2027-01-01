@@ -47,6 +47,11 @@ func TestOpsWithBka(t *testing.T) {
 		{"SimLoginClearsHold", testOpsSimLoginClearsHold},
 		{"SimSessionsClosedAfterLogin", testOpsSimSessionsClosed},
 		{"SimBreakdownResolved", testOpsSimBreakdownResolved},
+		// 6c092b5 (control_test.go)
+		{"QueuedStatus", testQueuedStatus},
+		{"QueuedAfterRepair", testQueuedAfterRepair},
+		{"LateSimStatus", testLateSimStatus},
+		{"SimOperatorReplaced", testSimOperatorReplaced},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) { c.fn(t, e) })
@@ -339,7 +344,7 @@ func testOpsRefuel(t *testing.T, e *env) {
 		t.Errorf("payload %s %s %s (dev %s)", payloadDev, payloadLiters, payloadConsumed, devJSON)
 	}
 	alertJSON := fmt.Sprintf(`{"type":"alert","data":{"id":%d,"type":"fuel_anomaly","severity":"warning","unitId":"%s",`+
-		`"title":"Selisih BBM %s: 33,4%%","message":"Isi ulang 300.5 L, terbakar menurut flow meter 200 L sejak isi `+
+		`"title":"Selisih fuel %s: 33,4%%","message":"Isi ulang 300.5 L, terbakar menurut flow meter 200 L sejak isi `+
 		`sebelumnya.","locationLabel":"Fuel Station","status":"open","createdAt":"%s","targetRoles":["dispatcher",`+
 		`"maintenance","manager"],"lat":-0.62,"lon":116.85}}`, alertID, id, id, isoAt(tsBase))
 	eqPubs(t, "refuel", pubs, uiPubs(id, alertJSON))
@@ -611,7 +616,7 @@ func testOpsSimLoginClearsHold(t *testing.T, e *env) {
 	handle(t, p, simEv("login", simLoginTS, sessOpr))
 	flush(t, p)
 	at := time.Date(2020, 3, 1, 22, 10, 0, 0, time.UTC).UnixMilli()
-	if u.NoOperator == nil || *u.NoOperator || deref(u.SimOperatorID.Val) != sessOpr || deref(p.operatorFor(sessDT, at)) != "OPR-1002" {
+	if u.NoOperator == nil || *u.NoOperator || deref(u.SimOperatorID.Val) != sessOpr || deref(p.operatorFor(sessDT, at)) != sessOpr {
 		t.Errorf("noOperator %v sim %v operator %v", u.NoOperator, u.SimOperatorID.Val, p.operatorFor(sessDT, at))
 	}
 }

@@ -392,7 +392,7 @@ func (q *Queries) CtxSpeedSigns(ctx context.Context) ([]CtxSpeedSignsRow, error)
 
 const ctxUnits = `-- name: CtxUnits :many
 SELECT u.id, u.class, u.model_id, m.specs, fa.fleet_id, fa.dump_geofence_id, ra.operator_id AS crew_a,
-       rb.operator_id AS crew_b
+       rb.operator_id AS crew_b, u.hm_offset
 FROM unit u
 JOIN equipment_model m ON m.id = u.model_id
 LEFT JOIN fleet_assignment fa ON fa.unit_id = u.id AND fa.ended_at IS NULL
@@ -410,6 +410,7 @@ type CtxUnitsRow struct {
 	DumpGeofenceID *string
 	CrewA          *string
 	CrewB          *string
+	HmOffset       float64
 }
 
 func (q *Queries) CtxUnits(ctx context.Context) ([]CtxUnitsRow, error) {
@@ -430,6 +431,7 @@ func (q *Queries) CtxUnits(ctx context.Context) ([]CtxUnitsRow, error) {
 			&i.DumpGeofenceID,
 			&i.CrewA,
 			&i.CrewB,
+			&i.HmOffset,
 		); err != nil {
 			return nil, err
 		}

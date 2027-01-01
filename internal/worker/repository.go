@@ -184,12 +184,3 @@ func shiftRitase(ctx context.Context, db dbgen.DBTX, shiftDate, shiftCode string
 
 // dbtx lets the files outside repository.go take a connection without importing dbgen.
 type dbtx = dbgen.DBTX
-
-// auditSiteProfile writes the audit_log row of a site profile switch.
-func auditSiteProfile(ctx context.Context, db dbgen.DBTX, actor, profile string, data []byte) error {
-	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
-	defer cancel()
-	return dbgen.New(db).WorkerAuditSiteProfile(ctx, dbgen.WorkerAuditSiteProfileParams{
-		Actor: &actor, EntityID: &profile, Data: data,
-	})
-}

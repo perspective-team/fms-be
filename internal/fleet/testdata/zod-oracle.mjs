@@ -1,4 +1,4 @@
-// Oracle for fleet validation (zod.json): the schemas of M:fleets/fleets.schema.ts (2258cc9e) run with the zod of the old repo
+// Oracle for fleet validation (zod.json): the schemas of M:fleets/fleets.schema.ts (6c092b59) run with the zod of the old repo
 // node_modules (read only), then the first issue rendered like zodMessage in apps/web/src/server/http.ts.
 // "en" is CUSTOM for a message of the schema: the catalogue translates those, not zod.
 // Regenerate (Node 24; the old repo is only read):
@@ -20,20 +20,27 @@ const unitIdSchema = z.string().regex(UNIT_ID_RE, 'Kode unit tidak valid')
 const fleetIdSchema = z.string().regex(/^F\d{1,3}$/, 'Fleet tidak valid')
 const geofenceIdSchema = z.string().regex(/^GF-[A-Z0-9-]+$/, 'ID geofence tidak valid')
 
+const truckIdsSchema = z.array(unitIdSchema).max(200, 'Satu fleet maksimal 200 hauler.')
+
 const fleetDraftSchema = z.object({
   name: z.string().trim().min(3, 'Isi nama fleet minimal 3 huruf.').max(60, 'Nama fleet maksimal 60 huruf.'),
   loadGeofenceId: geofenceIdSchema,
   materialCode: z.string().regex(/^[A-Z][A-Z0-9_]{1,9}$/, 'Material tidak valid'),
   dumpGeofenceId: geofenceIdSchema,
-  truckIds: z.array(unitIdSchema).max(60, 'Satu fleet maksimal 60 hauler.').default([]),
+  truckIds: truckIdsSchema.default([]),
   isActive: z.boolean().default(true),
+  haulGroup: z.enum(['internal', 'external']).nullable().optional(),
 })
 const updateFleetSchema = fleetDraftSchema
   .partial()
-  .extend({ confirmRouteChange: z.boolean().default(false) })
+  .extend({
+    truckIds: truckIdsSchema.optional(),
+    isActive: z.boolean().optional(),
+    confirmRouteChange: z.boolean().default(false),
+  })
   .refine((v) => Object.keys(v).some((k) => k !== 'confirmRouteChange'), 'Tidak ada yang diubah.')
 const previewFleetSchema = fleetDraftSchema
-  .omit({ name: true, isActive: true })
+  .omit({ name: true, isActive: true, haulGroup: true })
   .extend({ fleetId: fleetIdSchema.optional() })
 const importFleetsSchema = z.object({
   items: z
@@ -50,6 +57,7 @@ const CUSTOM = new Set([
   'ID geofence tidak valid',
   'Fleet tidak valid',
   'Tidak ada yang diubah.',
+  'Satu fleet maksimal 200 hauler.',
 ])
 
 function render(err) {
@@ -127,9 +135,10 @@ d('trucks duplicate ok', { ...base, truckIds: ['DT-305', 'DT-305'] })
 const many = (n) => Array.from({ length: n }, (_, i) => `DT-${100 + i}`)
 d('trucks twentyone ok', { ...base, truckIds: many(21) })
 d('trucks sixty ok', { ...base, truckIds: many(60) })
-d('trucks sixtyone', { ...base, truckIds: many(61) })
-d('trucks sixtyone with bad item', { ...base, truckIds: [...many(60), 'bad'] })
-d('trucks bad item first of many', { ...base, truckIds: ['bad', ...many(60)] })
+d('trucks two hundred ok', { ...base, truckIds: many(200) })
+d('trucks 201', { ...base, truckIds: many(201) })
+d('trucks 201 with bad item', { ...base, truckIds: [...many(200), 'bad'] })
+d('trucks bad item first of many', { ...base, truckIds: ['bad', ...many(200)] })
 d('active string', { ...base, isActive: 'true' })
 d('active null', { ...base, isActive: null })
 d('active number', { ...base, isActive: 1 })
@@ -137,6 +146,12 @@ d('active false ok', { ...base, isActive: false })
 d('two bad fields', { ...base, name: 'a', materialCode: 'x' })
 d('bad truck before bad active', { ...base, truckIds: ['x'], isActive: 'x' })
 d('bad name and bad truck', { ...base, name: 'a', truckIds: [5] })
+
+for (const [label, haulGroup] of [['internal ok', 'internal'], ['null ok', null], ['bad', 'x'], ['number', 5]]) {
+  d(`haul group ${label}`, { ...base, haulGroup })
+  u(`haul group ${label}`, { haulGroup })
+}
+p('haul group is dropped', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', haulGroup: 'x' })
 
 u('empty', {})
 u('only confirm', { confirmRouteChange: true })
@@ -155,7 +170,7 @@ u('dump only', { dumpGeofenceId: 'GF-DZ-ROM' })
 u('trucks only', { truckIds: ['DT-305'] })
 u('trucks empty', { truckIds: [] })
 u('trucks null', { truckIds: null })
-u('trucks sixtyone', { truckIds: many(61) })
+u('trucks 201', { truckIds: many(201) })
 u('active only', { isActive: false })
 u('active null', { isActive: null })
 u('confirm string', { confirmRouteChange: 'yes', name: 'Fleet Baru' })
@@ -176,7 +191,7 @@ p('name given is dropped', { name: 'x', isActive: false, loadGeofenceId: 'GF-LZ-
 p('empty', {})
 p('null', null)
 p('front bad', { loadGeofenceId: 'x', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM' })
-p('trucks sixtyone', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', truckIds: many(61) })
+p('trucks 201', { loadGeofenceId: 'GF-LZ-05', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', truckIds: many(201) })
 p('bad fleet and bad front', { loadGeofenceId: 'x', materialCode: 'COAL', dumpGeofenceId: 'GF-DZ-ROM', fleetId: 'x' })
 
 // importFleetsSchema (Task 24): `items` of draft rows with the Excel row number n
@@ -207,7 +222,8 @@ im('item front bad', { items: [item({ loadGeofenceId: 'x' })] })
 im('item material bad', { items: [item({ materialCode: 'x' })] })
 im('item dump bad', { items: [item({ dumpGeofenceId: 'x' })] })
 im('item trucks bad', { items: [item({ truckIds: ['x'] })] })
-im('item trucks sixtyone', { items: [item({ truckIds: many(61) })] })
+im('item trucks 201', { items: [item({ truckIds: many(201) })] })
+im('item haul group', { items: [item({ haulGroup: 'external' })] })
 im('item active bad', { items: [item({ isActive: 'x' })] })
 im('item n missing', { items: [item({ n: undefined })] })
 im('item n null', { items: [item({ n: null })] })
@@ -232,7 +248,8 @@ const schemas = {
 }
 const out = []
 for (const k of cases) {
-  const r = schemas[k.schema].safeParse(k.input)
+  // through the wire: an undefined key is not sent, and the refine of update counts keys
+  const r = schemas[k.schema].safeParse(JSON.parse(JSON.stringify(k.input)))
   // body is what goes on the wire (undefined keys are not sent)
   const head = { label: k.label, schema: k.schema, body: JSON.stringify(k.input) }
   if (r.success) out.push({ ...head, ok: true, value: JSON.parse(JSON.stringify(r.data)) })

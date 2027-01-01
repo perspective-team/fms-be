@@ -21,11 +21,10 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/dispatch"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -87,7 +86,7 @@ func newEnv(t *testing.T) *env {
 		   ('DT-104', 'HD465-7R', 'dump_truck', NULL), ('DT-305', 'HD465-7R', 'dump_truck', NULL),
 		   ('DT-306', 'HD465-7R', 'dump_truck', NULL), ('EX-01', 'PC1250-8', 'excavator', 'loader')`,
 		`INSERT INTO material (code, name, unit, kind) VALUES ('OB', 'Overburden', 'BCM', 'waste') ON CONFLICT DO NOTHING`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		   ('dispatcher', 'Dina Dispatcher', 'dispatcher', 'x'), ('safety', 'Dewi', 'safety', 'x')`,
 		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Front 1', 'loading',
 		   ST_Multi(ST_GeomFromText('POLYGON((116.85 -0.62, 116.851 -0.62, 116.851 -0.621, 116.85 -0.621, 116.85 -0.62))', 4326)))`,
@@ -119,9 +118,9 @@ func newEnv(t *testing.T) *env {
 	e.roads = road.NewGraphCache(e.pool)
 	disp := dispatch.NewAPIService(e.pool, e.rdb, func(context.Context, string) (*int64, error) { return nil, nil }).WithRoads(e.roads)
 	e.svc = route.NewService(e.pool, e.rdb, e.roads, disp.FollowRoute())
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+	store := authtest.Store(t, e.pool, e.rdb)
 	for user, dst := range map[string]*string{"dispatcher": &e.dispatcher, "safety": &e.safety} {
-		tok, err := store.IssueControl(ctx, user)
+		tok, err := authtest.IssueControl(ctx, store, user)
 		if err != nil {
 			t.Fatal(err)
 		}

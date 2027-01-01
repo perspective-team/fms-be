@@ -74,6 +74,8 @@ type StatusChange struct {
 	UnitID string
 	Actor  string
 	At     time.Time
+	// Queued marks a tap that waited for the network: the worker drops it when the control room changed the status after At.
+	Queued bool
 	mining.StatusPair
 }
 
@@ -82,16 +84,25 @@ type StatusChange struct {
 func PublishTabletStatus(ctx context.Context, rdb redis.Cmdable, p StatusChange) error {
 	ctx, cancel := context.WithTimeout(ctx, publishTimeout)
 	defer cancel()
-	err := PublishOps(ctx, rdb, realtime.OpsStatusSet{
+	ev := realtime.OpsStatusSet{
 		OpsBase: realtime.OpsBase{TS: jsjson.ISO(p.At), Actor: p.Actor, Type: opsStatusSet},
 		UnitID:  p.UnitID, Status: string(p.Status), ReasonCode: p.ReasonCode, Source: sourceTablet,
-	})
+	}
+	if p.Queued {
+		ev.Queued = &p.Queued
+	}
+	err := PublishOps(ctx, rdb, ev)
 	if err != nil {
 		return fmt.Errorf("unitops: status_set of %s: %w", p.UnitID, err)
 	}
 	return sendSim(ctx, rdb, simSetStatusCmd{
 		Cmd: simSetStatus, UnitID: p.UnitID, Status: string(p.Status), ReasonCode: p.ReasonCode,
 	})
+}
+
+// SendSimStatus asks the simulator to follow a status set outside the tablet (`{cmd:'set_status'}`).
+func SendSimStatus(ctx context.Context, rdb redis.Cmdable, unitID, status string, reasonCode *string) error {
+	return SendSim(ctx, rdb, simSetStatusCmd{Cmd: simSetStatus, UnitID: unitID, Status: status, ReasonCode: reasonCode})
 }
 
 func sendSim(ctx context.Context, rdb redis.Cmdable, cmd any) error {

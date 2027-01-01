@@ -75,6 +75,16 @@ func (j jsValue) number(key string) (float64, bool) {
 	return float64(n), ok
 }
 
+// str is String(d[key]): a text as it is, any other value as JSON.
+func (j jsValue) str(key string) string {
+	if s, ok := j.text(key); ok {
+		return s
+	}
+	f, _ := j.field(key)
+	b, _ := f.MarshalJSON() // read from JSON, so writing cannot fail
+	return string(b)
+}
+
 // parseData reads the jsonb of a row; no value is `{}` (`x.data ?? {}`).
 func parseData(raw []byte) (jsValue, error) {
 	if len(raw) == 0 {

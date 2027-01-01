@@ -11,7 +11,7 @@ FROM operator WHERE is_active ORDER BY id;
 
 -- name: MasterAdminUnitsDetail :many
 -- unitsDetail (master.repository.ts:42)
-SELECT u.id, u.class AS cls, u.model_id, u.year, u.hm_start, u.devices, fa.fleet_id, u.is_active, u.updated_at
+SELECT u.id, u.class AS cls, u.model_id, u.year, u.hm_start, u.haul_group, u.devices, fa.fleet_id, u.is_active, u.updated_at
 FROM unit u LEFT JOIN fleet_assignment fa ON fa.unit_id = u.id AND fa.ended_at IS NULL ORDER BY u.id;
 
 -- name: MasterAdminOperatorsDetail :many
@@ -64,8 +64,8 @@ SELECT updated_at FROM operator WHERE id = $1 FOR UPDATE;
 
 -- name: MasterAdminInsertUnit :exec
 -- insertUnit (master.repository.ts:136)
-INSERT INTO unit (id, model_id, class, year, hm_start, role, devices, is_active)
-VALUES (@id, @model_id, @class, @year, @hm_start, @role, @devices, @is_active);
+INSERT INTO unit (id, model_id, class, year, hm_start, role, devices, is_active, haul_group)
+VALUES (@id, @model_id, @class, @year, @hm_start, @role, @devices, @is_active, sqlc.narg('haul_group'));
 
 -- name: MasterAdminUnitConversation :exec
 -- The unit chat conversation (the seed makes one for a unit with a tablet).
@@ -73,9 +73,11 @@ INSERT INTO conversation (id, kind, unit_id, title) VALUES (@id, 'unit', @unit_i
 ON CONFLICT (id) DO NOTHING;
 
 -- name: MasterAdminUpdateUnit :one
--- updateUnit (master.repository.ts:151): the devices are merged into the old ones, other keys stay.
+-- updateUnit (master.repository.ts:151): the devices are merged into the old ones, other keys stay. A haul group that was not sent
+-- stays too.
 UPDATE unit SET model_id = @model_id, class = @class, year = @year, hm_start = @hm_start,
-  devices = devices || @devices::jsonb, is_active = @is_active, updated_at = now()
+  devices = devices || @devices::jsonb, is_active = @is_active, updated_at = now(),
+  haul_group = CASE WHEN @keep_haul_group::boolean THEN haul_group ELSE sqlc.narg('haul_group')::text END
 WHERE id = @id RETURNING id;
 
 -- name: MasterAdminDeleteUnitConversations :exec

@@ -15,9 +15,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/i18n"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
@@ -43,21 +42,21 @@ type web struct {
 func newWeb(t *testing.T) *web {
 	t.Helper()
 	e := newEnv(t)
-	if _, err := e.svc.pool.Exec(t.Context(), `INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+	if _, err := e.svc.pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		('dispatcher', 'Rizky', 'dispatcher', 'x'), ('safety', 'Safety', 'safety', 'x')`); err != nil {
 		t.Fatal(err)
 	}
-	store := auth.NewStore(e.svc.pool, e.svc.rdb, config.Config{})
+	store := authtest.Store(t, e.svc.pool, e.svc.rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(e.svc.pool, e.svc.rdb)))
 	RegisterRoutes(api, NewHandler(e.svc), store)
 	w := &web{h: httpx.Wrap(mux), env: e}
 	var err error
-	if w.dispatcher, err = store.IssueControl(t.Context(), "dispatcher"); err != nil {
+	if w.dispatcher, err = authtest.IssueControl(t.Context(), store, "dispatcher"); err != nil {
 		t.Fatal(err)
 	}
-	if w.safety, err = store.IssueControl(t.Context(), "safety"); err != nil {
+	if w.safety, err = authtest.IssueControl(t.Context(), store, "safety"); err != nil {
 		t.Fatal(err)
 	}
 	return w

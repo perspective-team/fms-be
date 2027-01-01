@@ -26,10 +26,9 @@ func TestChannelVectors(t *testing.T) {
 		"StreamMaxLenMapconvJobs":  StreamMaxLenMapconvJobs,
 		"GroupMapconv":             GroupMapconv,
 		"StreamDataField":          StreamDataField,
-		"ChannelSimCommand":        ChannelSimCommand,
-		"ChannelWorkerCommand":     ChannelWorkerCommand,
-		"ChannelUIEvents":          ChannelUIEvents,
-		"ChannelUIUnit":            ChannelUIUnit("DT-01"),
+		"ChannelSimCommand":        SiteChannel("bka", ChannelSimCommand),
+		"ChannelUIEvents":          SiteChannel("bka", ChannelUIEvents),
+		"ChannelUIUnit":            SiteChannel("bka", ChannelUIUnit("DT-01")),
 		"KeyLiveUnit":              KeyLiveUnit("DT-01"),
 		"KeyLiveSnapshot":          KeyLiveSnapshot,
 		"KeyLiveKpiShift":          KeyLiveKpiShift,
@@ -38,10 +37,12 @@ func TestChannelVectors(t *testing.T) {
 		"KeyWorkerState":           KeyWorkerState,
 		"KeyTabletSeen":            KeyTabletSeen(12),
 		"KeyTabletPinFails":        KeyTabletPinFails("DT-01"),
+		"KeyTabletExpected":        KeyTabletExpected("DT-01"),
+		"KeyLoginRateLimit":        KeyLoginRateLimit("budi"),
+		"KeyLoginRateLimitIP":      KeyLoginRateLimitIP("budi", "10.0.0.1"),
 		"KeyAccessVersion":         KeyAccessVersion,
 		"KeyShiftSchedule":         KeyShiftSchedule,
 		"KeyShiftScheduleVersion":  KeyShiftScheduleVersion,
-		"KeySiteProfileJob":        KeySiteProfileJob,
 	}
 	seen := map[string]bool{}
 	testvec.Run(t, "channels", map[string]testvec.Handler{

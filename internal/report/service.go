@@ -207,7 +207,7 @@ func timeModelBy(rows []StatusSecondsRow, rainStandby []weather.StandbyRow) time
 func timeModelDTO(m mining.TimeModel) ReportTimeModelDTO {
 	return ReportTimeModelDTO{
 		W: num(m.W), S: num(m.S), R: num(m.R), T: num(m.T), Delay: num(m.Delay), Offline: num(m.Offline), EWH: num(m.EWH),
-		SRain: num(m.SRain), PA: numPtr(m.PA), MA: numPtr(m.MA), UA: numPtr(m.UA), EU: numPtr(m.EU),
+		SRain: num(m.SRain), PA: numPtr(m.PA), UA: numPtr(m.UA), EU: numPtr(m.EU),
 	}
 }
 
@@ -242,42 +242,45 @@ func fleetCycleDTOs(rows []FleetCycleRow) []ReportFleetCycleDTO {
 }
 
 // Overview is overview: the production, ratios, time model, constraints and fuel of the period (GET /api/reports/overview
-// and the production and availability Excel reports).
-func (s *Service) Overview(ctx context.Context, p Period) (OverviewDTO, error) {
+// and the production and availability Excel reports). view is a haul group or haulAll; without haul groups it does nothing.
+func (s *Service) Overview(ctx context.Context, p Period, view string) (OverviewDTO, error) {
 	cal, err := calendarOf(ctx)
 	if err != nil {
 		return OverviewDTO{}, err
 	}
-	profile := sitestate.From(ctx).Profile
-	if profile == "" {
-		profile = sitestate.DefaultProfile
-	}
-	cfg, err := siteconfig.Load(profile) // loadSiteConfig(): the file, not the Pengaturan overrides
-	if err != nil {
-		return OverviewDTO{}, fmt.Errorf("report: site config: %w", err)
-	}
-	rows, err := s.loadOverview(ctx, p, cal)
+	cfg, err := siteFileConfig(ctx)
 	if err != nil {
 		return OverviewDTO{}, err
 	}
-	prod, tgt, hourly, fleets, status, loss, bd, fuelFleet, mats, fuelUnits, fleetHourly, rain :=
-		rows.prod, rows.tgt, rows.hourly, rows.fleets, rows.status, rows.loss, rows.bd, rows.fuelFleet, rows.mats, rows.fuelUnits, rows.fleetHourly, rows.rain
+	haul, err := s.haulContext(ctx, p, view)
+	if err != nil {
+		return OverviewDTO{}, err
+	}
+	rows, err := s.loadOverview(ctx, p, cal, haul)
+	if err != nil {
+		return OverviewDTO{}, err
+	}
+	prod, tgt, hourly, loss, bd, fuelFleet, mats, rain := rows.prod, rows.tgt, rows.hourly, rows.loss, rows.bd, rows.fuelFleet, rows.mats, rows.rain
+	fleets := inView(haul, rows.fleets, func(r FleetCycleRow) string { return r.FleetID })
+	fleetHourly := inView(haul, rows.fleetHourly, func(r FleetHourlyRow) string { return deref(r.FleetID) })
+	fuelUnits := haul.shareFuelUsed(rows.fuelUnits)
 	production, err := overviewProduction(cal, mats, prod, tgt)
 	if err != nil {
 		return OverviewDTO{}, err
 	}
 	fuelRatio := fuelRatioOf(production, fuelFleet)
-	tm := timeModelBy(status, rain.Standby)
+	tm := timeModelBy(haul.shareStatus(rows.status), haul.shareRain(rain.Standby))
 	constraints := constraintsOf(ctx, bd, loss)
 
 	out := OverviewDTO{
 		Period:         periodDTO(p),
+		Haul:           haul.report(p, rows.status, rows.fuelUnits, hourly),
 		Production:     production,
 		StripRatio:     numPtr(stripRatio(production)),
 		StripRatioPlan: num(cfg.Targets.StripRatioPlan),
 		FuelRatio:      fuelRatio,
 		AvailabilityTarget: ReportAvailabilityDTO{
-			PA: num(cfg.Targets.AvailabilityPct.PA), MA: num(cfg.Targets.AvailabilityPct.MA),
+			PA: num(cfg.Targets.AvailabilityPct.PA),
 			UA: num(cfg.Targets.AvailabilityPct.UA), EU: num(cfg.Targets.AvailabilityPct.EU),
 		},
 		TimeModel:   timeModelDTO(tm.overall),
@@ -371,8 +374,12 @@ func fleetHourlyRows(ctx context.Context, plans []FleetPlanRow, fleets []FleetCy
 // FleetHourlyReport is fleetHourlyReport: the plan and the actual productivity per hour of the shift, the volume and the
 // biggest problem productivity per fleet, one table per material. The hour columns follow the last shift of the period;
 // the actual of hour i is the mean of hour i over every shift with that code in the period.
-func (s *Service) FleetHourlyReport(ctx context.Context, p Period) (FleetHourlyDTO, error) {
+func (s *Service) FleetHourlyReport(ctx context.Context, p Period, view string) (FleetHourlyDTO, error) {
 	cal, err := calendarOf(ctx)
+	if err != nil {
+		return FleetHourlyDTO{}, err
+	}
+	haul, err := s.haulContext(ctx, p, view)
 	if err != nil {
 		return FleetHourlyDTO{}, err
 	}
@@ -402,7 +409,7 @@ func (s *Service) FleetHourlyReport(ctx context.Context, p Period) (FleetHourlyD
 	if err != nil {
 		return FleetHourlyDTO{}, err
 	}
-	out := fleetHourlyRows(ctx, plans, fleets, rows, loss, starts, slots, p.To)
+	out := fleetHourlyRows(ctx, haul.fleetPlans(plans, p), fleets, rows, loss, starts, slots, p.To)
 	res := FleetHourlyDTO{SlotLabels: []string{}, Materials: []ReportFleetMaterialDTO{}}
 	if last != nil {
 		res.Shift = &ReportShiftDTO{Name: last.Name, Start: jsjson.Time(last.Start)}
@@ -423,15 +430,20 @@ func (s *Service) FleetHourlyReport(ctx context.Context, p Period) (FleetHourlyD
 }
 
 // Production is production: units, fleets, the 30 day production, loading fronts and the suspect cycles of the period.
-func (s *Service) Production(ctx context.Context, p Period) (ProductionDTO, error) {
+func (s *Service) Production(ctx context.Context, p Period, view string) (ProductionDTO, error) {
 	cal, err := calendarOf(ctx)
 	if err != nil {
 		return ProductionDTO{}, err
 	}
+	haul, err := s.haulContext(ctx, p, view)
+	if err != nil {
+		return ProductionDTO{}, err
+	}
+	group := haul.one()
 	// 30 whole production days (the same as the 30d preset), not now - 30x24 h which cuts the first day. now - 1 ms: the
 	// `to` of a custom period is the start of the next day, which is not part of it yet
 	from30 := ResolvePeriod(ctx, PeriodQuery{Period: Preset30d}, p.To.Add(-time.Millisecond), cal).From
-	units, err := s.repo.CyclesByUnit(ctx, p.From, p.To)
+	units, err := s.repo.CyclesByUnit(ctx, p.From, p.To, group)
 	if err != nil {
 		return ProductionDTO{}, err
 	}
@@ -439,15 +451,18 @@ func (s *Service) Production(ctx context.Context, p Period) (ProductionDTO, erro
 	if err != nil {
 		return ProductionDTO{}, err
 	}
-	daily, err := s.repo.ProductionDaily(ctx, from30, p.To)
+	daily, err := s.repo.ProductionDaily(ctx, from30, p.To, group)
 	if err != nil {
 		return ProductionDTO{}, err
 	}
-	fronts, err := s.repo.FrontProduction(ctx, p.From, p.To)
+	if err := haul.planTargets(ctx, cal, daily, from30, p.To); err != nil {
+		return ProductionDTO{}, err
+	}
+	fronts, err := s.repo.FrontProduction(ctx, p.From, p.To, group)
 	if err != nil {
 		return ProductionDTO{}, err
 	}
-	sus, err := s.repo.Suspects(ctx, p.From, p.To)
+	sus, err := s.repo.Suspects(ctx, p.From, p.To, group)
 	if err != nil {
 		return ProductionDTO{}, err
 	}
@@ -457,22 +472,12 @@ func (s *Service) Production(ctx context.Context, p Period) (ProductionDTO, erro
 	}
 	out := ProductionDTO{
 		Period:   periodDTO(p),
-		Units:    make([]ReportUnitCycleDTO, len(units)),
-		Fleets:   fleetCycleDTOs(fleets),
+		Haul:     haul.viewDTO(),
+		Units:    unitCycleDTOs(units, haul),
+		Fleets:   fleetCycleDTOs(inView(haul, fleets, func(r FleetCycleRow) string { return r.FleetID })),
 		Daily:    dailyDTOs(daily, mats),
 		Fronts:   make([]ReportFrontDTO, len(fronts)),
 		Suspects: make([]ReportSuspectDTO, len(sus)),
-	}
-	for i, u := range units {
-		x := ReportUnitCycleDTO{
-			UnitID: u.UnitID, OperatorName: u.OperatorName, FleetID: u.FleetID, FrontName: u.FrontName,
-			MaterialCode: u.MaterialCode, Ritase: u.Ritase, Volume: num(u.Volume), AvgPayload: num(u.AvgPayload),
-			AvgCycleS: numPtr(u.AvgCycleS), AvgQueueS: numPtr(u.AvgQueueS), WorkH: num(u.WorkH),
-		}
-		if u.WorkH > 0 {
-			x.RitPerHour = numPtr(ptr(float64(u.Ritase) / u.WorkH))
-		}
-		out.Units[i] = x
 	}
 	for i, f := range fronts {
 		out.Fronts[i] = ReportFrontDTO{FrontID: f.FrontID, FrontName: f.FrontName, Volume: num(f.Volume), MaterialCode: f.MaterialCode, Ritase: f.Ritase}
@@ -484,6 +489,23 @@ func (s *Service) Production(ctx context.Context, p Period) (ProductionDTO, erro
 		}
 	}
 	return out, nil
+}
+
+// unitCycleDTOs is `units` of production: the work hours are the part of the haul group, the ritase per hour follows them.
+func unitCycleDTOs(units []UnitCycleRow, haul *haulContext) []ReportUnitCycleDTO {
+	out := make([]ReportUnitCycleDTO, len(units))
+	for i, u := range units {
+		workH := u.WorkH * haul.share(u.UnitID)
+		out[i] = ReportUnitCycleDTO{
+			UnitID: u.UnitID, OperatorName: u.OperatorName, FleetID: u.FleetID, FrontName: u.FrontName,
+			MaterialCode: u.MaterialCode, Ritase: u.Ritase, Volume: num(u.Volume), AvgPayload: num(u.AvgPayload),
+			AvgCycleS: numPtr(u.AvgCycleS), AvgQueueS: numPtr(u.AvgQueueS), WorkH: num(workH),
+		}
+		if workH > 0 {
+			out[i].RitPerHour = ptr(num(float64(u.Ritase) / workH))
+		}
+	}
+	return out
 }
 
 // dailyDTOs is `daily` with the material name of each code, the code when the material is gone (`nameOf.get(c) ?? c`).
@@ -506,8 +528,12 @@ func dailyDTOs(daily []DailyProductionRow, mats []Material) []ReportDailyDTO {
 }
 
 // UnitCycles is unitCycles: the 500 latest cycles of one unit in the period.
-func (s *Service) UnitCycles(ctx context.Context, unitID string, p Period) ([]ReportUnitCycleItemDTO, error) {
-	rows, err := s.repo.CyclesForUnit(ctx, unitID, p.From, p.To)
+func (s *Service) UnitCycles(ctx context.Context, unitID string, p Period, view string) ([]ReportUnitCycleItemDTO, error) {
+	haul, err := s.haulContext(ctx, p, view)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := s.repo.CyclesForUnit(ctx, unitID, p.From, p.To, haul.one())
 	if err != nil {
 		return nil, err
 	}
@@ -523,16 +549,22 @@ func (s *Service) UnitCycles(ctx context.Context, unitID string, p Period) ([]Re
 }
 
 // Fuel is fuel: the fuel per unit and per fleet and the refuel events of the period. The reconciliation threshold and the
-// fuel ratio targets come from the effective config (site.json plus Pengaturan).
-func (s *Service) Fuel(ctx context.Context, p Period) (FuelDTO, error) {
+// fuel ratio targets come from the effective config (site.json plus Pengaturan). On a site with haul groups the ratio is
+// liters per ton km against the monthly plan, and view keeps one group.
+func (s *Service) Fuel(ctx context.Context, p Period, view string) (FuelDTO, error) {
+	haul, err := s.haulContext(ctx, p, view)
+	if err != nil {
+		return FuelDTO{}, err
+	}
 	cfg, err := s.settings.EffectiveConfig(ctx)
 	if err != nil {
 		return FuelDTO{}, fmt.Errorf("report: effective config: %w", err)
 	}
-	units, err := s.repo.FuelByUnit(ctx, p.From, p.To)
+	allUnits, err := s.repo.FuelByUnit(ctx, p.From, p.To)
 	if err != nil {
 		return FuelDTO{}, err
 	}
+	units := haul.shareFuel(allUnits)
 	fleets, err := s.repo.FuelByFleet(ctx, p.From, p.To)
 	if err != nil {
 		return FuelDTO{}, err
@@ -546,12 +578,44 @@ func (s *Service) Fuel(ctx context.Context, p Period) (FuelDTO, error) {
 		return FuelDTO{}, err
 	}
 	threshold := cfg.Rules.Fuel.RefuelReconciliationPct
-	out := FuelDTO{
-		Period: periodDTO(p), Threshold: num(threshold),
-		Units:   make([]ReportFuelUnitDTO, len(units)),
-		Fleets:  make([]ReportFuelFleetDTO, len(fleets)),
-		Refuels: make([]ReportRefuelDTO, len(refuels)),
+	out := FuelDTO{Period: periodDTO(p), Threshold: num(threshold)}
+	var perFleet map[string]fleetFuel
+	if haul != nil {
+		trips, err := s.repo.FleetTrips(ctx, p.From, p.To)
+		if err != nil {
+			return FuelDTO{}, err
+		}
+		perFleet = haul.fuelPerFleet(trips, allUnits)
+		fleets = slices.DeleteFunc(fleets, func(f FuelFleetRow) bool { _, ok := perFleet[f.FleetID]; return !ok })
+		// a refuel cannot be split: it belongs to the group its truck hauled for most
+		refuels = slices.DeleteFunc(refuels, func(r RefuelRow) bool { return haul.share(r.UnitID) < mainShare })
+		out.Haul = &HaulFuelDTO{View: haul.view, Groups: haul.groupReports(p, nil, allUnits)}
 	}
+	out.Units, out.Refuels = fuelUnitDTOs(units), refuelDTOs(refuels, threshold)
+	out.Fleets = make([]ReportFuelFleetDTO, len(fleets))
+	for i, f := range fleets {
+		x := ReportFuelFleetDTO{
+			FleetID: f.FleetID, MaterialCode: f.MaterialCode, Volume: num(f.Volume), Liter: num(f.Liter),
+			MaterialName: f.MaterialCode, MaterialUnit: "BCM", Ratio: numPtr(mining.FuelRatio(f.Liter, f.Volume)),
+		}
+		if j := slices.IndexFunc(mats, func(m Material) bool { return m.Code == f.MaterialCode }); j >= 0 {
+			x.MaterialName, x.MaterialUnit = mats[j].Name, mats[j].Unit
+		}
+		if haul != nil {
+			own := perFleet[f.FleetID]
+			x.Liter, x.TonKm, x.Ratio = num(own.liter), ptr(num(own.tonKm)), numPtr(mining.FuelRatio(own.liter, own.tonKm))
+			x.Target = numPtr(haul.targetRatio(f.FleetID, p))
+		} else if j := slices.IndexFunc(cfg.Targets.FuelRatio, func(t siteconfig.Target) bool { return t.Code == f.MaterialCode }); j >= 0 {
+			x.Target = numPtr(&cfg.Targets.FuelRatio[j].Value)
+		}
+		out.Fleets[i] = x
+	}
+	return out, nil
+}
+
+// fuelUnitDTOs adds the liters per hour and its deviation from the standard of the model to each unit.
+func fuelUnitDTOs(units []FuelUnitRow) []ReportFuelUnitDTO {
+	out := make([]ReportFuelUnitDTO, len(units))
 	for i, u := range units {
 		x := ReportFuelUnitDTO{
 			UnitID: u.UnitID, Cls: u.Cls, ModelID: u.ModelID, InL: num(u.InL), OutL: num(u.OutL), UsedL: num(u.UsedL),
@@ -565,30 +629,22 @@ func (s *Service) Fuel(ctx context.Context, p Period) (FuelDTO, error) {
 				x.DeviationPct = numPtr(ptr(((rate - std) / std) * percent))
 			}
 		}
-		out.Units[i] = x
+		out[i] = x
 	}
-	for i, f := range fleets {
-		x := ReportFuelFleetDTO{
-			FleetID: f.FleetID, MaterialCode: f.MaterialCode, Volume: num(f.Volume), Liter: num(f.Liter),
-			MaterialName: f.MaterialCode, MaterialUnit: "BCM", Ratio: numPtr(mining.FuelRatio(f.Liter, f.Volume)),
-		}
-		if j := slices.IndexFunc(mats, func(m Material) bool { return m.Code == f.MaterialCode }); j >= 0 {
-			x.MaterialName, x.MaterialUnit = mats[j].Name, mats[j].Unit
-		}
-		if j := slices.IndexFunc(cfg.Targets.FuelRatio, func(t siteconfig.Target) bool { return t.Code == f.MaterialCode }); j >= 0 {
-			x.Target = numPtr(&cfg.Targets.FuelRatio[j].Value)
-		}
-		out.Fleets[i] = x
-	}
+	return out
+}
+
+func refuelDTOs(refuels []RefuelRow, threshold float64) []ReportRefuelDTO {
+	out := make([]ReportRefuelDTO, len(refuels))
 	for i, r := range refuels {
 		flagged := r.DeviationPct != nil && math.Abs(*r.DeviationPct) > threshold
-		out.Refuels[i] = ReportRefuelDTO{
+		out[i] = ReportRefuelDTO{
 			ID: r.ID, UnitID: r.UnitID, Ts: jsjson.Time(r.Ts), Liters: num(r.Liters), Hm: numPtr(r.Hm),
 			ConsumedSincePrevL: numPtr(r.ConsumedSincePrevL), DeviationPct: numPtr(r.DeviationPct), Source: r.Source,
 			Fuelman: r.Fuelman, Flagged: flagged,
 		}
 	}
-	return out, nil
+	return out
 }
 
 // FuelUnitHourly is fuelUnitHourly: the fuel_hourly rows of one unit with the fuel rate per hour.
@@ -683,10 +739,14 @@ func orDefault(n *jsjson.Num, def float64) float64 {
 	return float64(*n)
 }
 
-// BreakdownStats is breakdownStats: breakdowns per category, MTTR, response time, MTBF and the PA, MA and breakdown hours
-// per production unit (worst PA first).
-func (s *Service) BreakdownStats(ctx context.Context, p Period) (BreakdownStatsDTO, error) {
-	stats, err := s.repo.BreakdownStats(ctx, p.From, p.To)
+// BreakdownStats is breakdownStats: breakdowns per category, MTTR, response time, MTBF and the PA, UA, EWH and breakdown hours
+// per production unit (worst PA first). UA leaves out the standby in rain hours, like the overview.
+func (s *Service) BreakdownStats(ctx context.Context, p Period, view string) (BreakdownStatsDTO, error) {
+	haul, err := s.haulContext(ctx, p, view)
+	if err != nil {
+		return BreakdownStatsDTO{}, err
+	}
+	stats, err := s.repo.BreakdownStats(ctx, p.From, p.To, haul.mainUnits())
 	if err != nil {
 		return BreakdownStatsDTO{}, err
 	}
@@ -694,7 +754,11 @@ func (s *Service) BreakdownStats(ctx context.Context, p Period) (BreakdownStatsD
 	if err != nil {
 		return BreakdownStatsDTO{}, err
 	}
-	tm := timeModelBy(status, nil)
+	rain, err := s.weather.Rain(ctx, p.From, p.To, nil)
+	if err != nil {
+		return BreakdownStatsDTO{}, err
+	}
+	tm := timeModelBy(haul.shareStatus(status), haul.shareRain(rain.Standby))
 	var opH float64
 	perUnit := []ReportBreakdownUnitDTO{}
 	for _, u := range tm.perUnit {
@@ -703,7 +767,7 @@ func (s *Service) BreakdownStats(ctx context.Context, p Period) (BreakdownStatsD
 		}
 		opH += u.model.W / secondsPerHour
 		perUnit = append(perUnit, ReportBreakdownUnitDTO{
-			UnitID: u.unitID, Cls: u.cls, PA: numPtr(u.model.PA), MA: numPtr(u.model.MA),
+			UnitID: u.unitID, Cls: u.cls, PA: numPtr(u.model.PA), UA: numPtr(u.model.UA), EwhH: num(u.model.EWH / secondsPerHour),
 			BreakdownH: num((secondsOf(u.seconds, string(mining.StatusBreakdown)) + secondsOf(u.seconds, string(mining.StatusMaintenance))) / secondsPerHour),
 		})
 	}
@@ -787,18 +851,18 @@ type overviewRows struct {
 }
 
 // loadOverview runs the queries of overview, one after another.
-func (s *Service) loadOverview(ctx context.Context, p Period, cal shift.Calendar) (overviewRows, error) {
+func (s *Service) loadOverview(ctx context.Context, p Period, cal shift.Calendar, haul *haulContext) (overviewRows, error) {
 	var o overviewRows
 	var err error
-	r := s.repo
+	r, group, weights := s.repo, haul.one(), haul.unitWeights()
 	steps := []func() error{
-		func() (e error) { o.prod, e = r.ProductionByMaterial(ctx, p.From, p.To); return },
+		func() (e error) { o.prod, e = r.ProductionByMaterial(ctx, p.From, p.To, group); return },
 		func() (e error) { o.tgt, e = r.ShiftTargets(ctx, TargetShifts(p, cal)); return },
-		func() (e error) { o.hourly, e = r.ProductionHourly(ctx, p.From, p.To); return },
+		func() (e error) { o.hourly, e = r.ProductionHourly(ctx, p.From, p.To, group); return },
 		func() (e error) { o.fleets, e = r.CycleByFleet(ctx, p.From, p.To); return },
 		func() (e error) { o.status, e = r.StatusSecondsByUnit(ctx, p.From, p.To); return },
-		func() (e error) { o.loss, e = r.LossByReason(ctx, p.From, p.To); return },
-		func() (e error) { o.bd, e = r.BreakdownHoursByCategory(ctx, p.From, p.To); return },
+		func() (e error) { o.loss, e = r.LossByReason(ctx, p.From, p.To, weights); return },
+		func() (e error) { o.bd, e = r.BreakdownHoursByCategory(ctx, p.From, p.To, weights); return },
 		func() (e error) { o.fuelFleet, e = r.FuelByFleet(ctx, p.From, p.To); return },
 		func() (e error) { o.mats, e = r.Materials(ctx); return },
 		func() (e error) { o.fuelUnits, e = r.FuelByUnit(ctx, p.From, p.To); return },
@@ -895,11 +959,11 @@ func fillOverviewLists(out *OverviewDTO, tm timeModels, hourly []HourlyProductio
 	for i, h := range fleetHourly {
 		out.FleetHourly[i] = ReportFleetHourDTO{Hour: jsjson.Time(h.Hour), FleetID: deref(h.FleetID), Ritase: h.Ritase}
 	}
-	// detail of the PA/MA/UA/EU cards: production units (hauler and loader), the same as the combined figure
+	// detail of the PA/UA/EU cards: production units (hauler and loader), the same as the combined figure
 	for _, u := range tm.perUnit {
 		if isProduction(u.cls) {
 			out.UnitModels = append(out.UnitModels, ReportUnitModelDTO{
-				UnitID: u.unitID, Cls: u.cls, PA: numPtr(u.model.PA), MA: numPtr(u.model.MA), UA: numPtr(u.model.UA),
+				UnitID: u.unitID, Cls: u.cls, PA: numPtr(u.model.PA), UA: numPtr(u.model.UA),
 				EU: numPtr(u.model.EU), EWH: num(u.model.EWH),
 			})
 		}

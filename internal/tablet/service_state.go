@@ -51,6 +51,7 @@ type P2hTemplate struct {
 // State is everything the tablet screen needs in one call (old state(), tablet.service.ts:709). The handler turns it
 // into the response literal.
 type State struct {
+	SessionID   int64
 	Now, EndsAt time.Time
 	Shift       shift.Info
 	Theme       string
@@ -61,22 +62,24 @@ type State struct {
 	// HaulSteps and RetSteps are the guidance of the fleet routes (only with a fleet).
 	HaulSteps, RetSteps []geo.RouteStep
 	Live                *UnitLive
-	Ritase              int32 // valid cycles of the operator in the shift of the session
-	DelayCodes          []DelayCode
-	QuickMessages       []master.QuickMessage
-	Categories          []master.Category
-	Messages            []chat.MessageDTO
-	Broadcasts          []chat.MessageDTO
-	Breakdown           *breakdown.BreakdownDTO
-	ChatBlockOverKmh    float64
-	Orders              []dispatch.OrderDTO
-	OrderRoute          *ActiveOrderRouteRow
-	OrderSteps          []geo.RouteStep
-	Assignment          dispatch.TabletAssignment
-	P2H                 P2HInfo
-	Template            *P2hTemplate // only while the P2H is not done
-	FitCheckDone        bool
-	Loaders             *jsjson.Object[*string]
+	Ritase              opsession.Ritase
+	// RitaseShift is the shift Ritase counts: the running one, or the next one after an early login.
+	RitaseShift      shift.Info
+	DelayCodes       []DelayCode
+	QuickMessages    []master.QuickMessage
+	Categories       []master.Category
+	Messages         []chat.MessageDTO
+	Broadcasts       []chat.MessageDTO
+	Breakdown        *breakdown.BreakdownDTO
+	ChatBlockOverKmh float64
+	Orders           []dispatch.OrderDTO
+	OrderRoute       *ActiveOrderRouteRow
+	OrderSteps       []geo.RouteStep
+	Assignment       dispatch.TabletAssignment
+	P2H              P2HInfo
+	Template         *P2hTemplate // only while the P2H is not done
+	FitCheckDone     bool
+	Loaders          *jsjson.Object[*string]
 }
 
 // State is old state(t). The old Promise.all failed as a whole on any error, so every read error is the 500; only the
@@ -87,7 +90,7 @@ func (s *Service) State(ctx context.Context, cal shift.Calendar, profile string,
 		return nil, fmt.Errorf("tablet: state: %w", err)
 	}
 	now := siteclock.Now(ctx, s.rdb)
-	st := &State{Now: now, Shift: cal.At(now), Theme: defaultTheme, TimeZone: cal.Loc.String(), ChatBlockOverKmh: cfg.Rules.Chat.BlockFreeTextOverKmh}
+	st := &State{SessionID: t.SessionID, Now: now, Shift: cal.At(now), Theme: defaultTheme, TimeZone: cal.Loc.String(), ChatBlockOverKmh: cfg.Rules.Chat.BlockFreeTextOverKmh}
 	if i := slices.IndexFunc(cfg.Shifts, func(c siteconfig.Shift) bool { return c.Code == string(st.Shift.Code) }); i >= 0 &&
 		cfg.Shifts[i].TabletTheme != nil {
 		st.Theme = *cfg.Shifts[i].TabletTheme
@@ -156,19 +159,20 @@ func (s stateReads) firstReads(ctx context.Context, st *State, t auth.TabletSess
 
 // derived is the operator's ritase, the session's shift end, the route guidance and the merged broadcasts.
 func (s stateReads) derived(ctx context.Context, st *State, cal shift.Calendar, t auth.TabletSession) error {
-	// the shift of the session: after an early login it is the next one, the shift the operator works
-	date, code := st.Shift.ShiftDate, st.Shift.Code
-	st.EndsAt = st.Shift.End
+	st.EndsAt, st.RitaseShift = st.Shift.End, st.Shift
 	if st.Session != nil {
-		date, code = string(st.Session.ShiftDate), shift.Code(st.Session.ShiftCode)
+		date, code := string(st.Session.ShiftDate), shift.Code(st.Session.ShiftCode)
 		sh, err := cal.ByDate(date, code)
 		if err != nil {
 			return fmt.Errorf("tablet: state: shift of session %d: %w", t.SessionID, err)
 		}
 		st.EndsAt = sh.End
+		if st.RitaseShift, err = cal.TabletShift(date, code, st.Now); err != nil {
+			return fmt.Errorf("tablet: state: shift of session %d: %w", t.SessionID, err)
+		}
 	}
 	var err error
-	if st.Ritase, err = opsession.OperatorShiftRitase(ctx, s.pool, t.OperatorID, date, code); err != nil {
+	if st.Ritase, err = opsession.TabletRitase(ctx, s.pool, &t.OperatorID, t.UnitID, st.RitaseShift.ShiftDate, st.RitaseShift.Code); err != nil {
 		return err
 	}
 	if f := st.Context.Fleet; f != nil {

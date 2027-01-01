@@ -45,11 +45,6 @@ func TestMessageVectors(t *testing.T) {
 			}
 			checkMessage(t, want, err, got, ms)
 		},
-		"workerCommand": func(t *testing.T, in, out json.RawMessage) {
-			raw, want := decodeMessageCase(t, in, out)
-			got, err := ParseWorkerCommand(raw)
-			checkMessage(t, want, err, got, 0)
-		},
 		"simCommand": vecSimCommand,
 		"enums": func(t *testing.T, in, out json.RawMessage) {
 			testvec.Decode(t, in, &struct{}{})
@@ -219,9 +214,6 @@ func TestMessageBadInputNoPanic(t *testing.T) {
 		}
 		if _, err := ParseOps([]byte(raw)); err == nil {
 			t.Errorf("ParseOps(%q): no error", raw)
-		}
-		if _, err := ParseWorkerCommand([]byte(raw)); err == nil {
-			t.Errorf("ParseWorkerCommand(%q): no error", raw)
 		}
 	}
 	if _, err := ParseTelemetry(nil); err == nil {

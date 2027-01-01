@@ -49,16 +49,17 @@ func rit(t *testing.T, pool *pgxpool.Pool, at string, payload float64, status st
 	}
 }
 
-func TestProgressSinceUrgentValidOnly(t *testing.T) {
+func TestProgressSinceUrgentNotSuspect(t *testing.T) {
 	pool := seed(t, `{"unit":"rit","value":3}`)
 	rit(t, pool, "2026-11-08T00:30:00Z", 30, "valid") // before it was switched on
 	rit(t, pool, "2026-11-08T01:10:00Z", 30, "valid")
 	rit(t, pool, "2026-11-08T01:20:00Z", 30, "suspect")
+	rit(t, pool, "2026-11-08T01:30:00Z", 20, "manual") // corrected or added by the control room: counts
 	got, err := Progress(t.Context(), pool, []string{"GF-DZ-T1"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got["GF-DZ-T1"] != (mining.UrgentProgress{Rit: 1, Volume: 30}) {
+	if got["GF-DZ-T1"] != (mining.UrgentProgress{Rit: 2, Volume: 50}) {
 		t.Errorf("progress %+v", got["GF-DZ-T1"])
 	}
 }

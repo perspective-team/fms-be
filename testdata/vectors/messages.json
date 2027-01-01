@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms 2258cc9e@2258cc9ed567e097fbd13bafdc8428336cb6a4f4",
+    "source": "perspective-fms 6c092b59@6c092b598bf362d91b39a357e3a04d006f7de149",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -8774,6 +8774,150 @@
     },
     {
       "fn": "ops",
+      "name": "ops cycles_corrected valid",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"cycles_corrected\"}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T10:00:00.250+08:00",
+          "actor": "dispatcher",
+          "type": "cycles_corrected"
+        },
+        "tsMs": 1794016800250
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops cycles_corrected missing ts",
+      "in": {
+        "raw": "{\"actor\":\"dispatcher\",\"type\":\"cycles_corrected\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops cycles_corrected null ts",
+      "in": {
+        "raw": "{\"ts\":null,\"actor\":\"dispatcher\",\"type\":\"cycles_corrected\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops cycles_corrected missing actor",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"type\":\"cycles_corrected\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops cycles_corrected null actor",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":null,\"type\":\"cycles_corrected\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops cycles_corrected missing type",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops cycles_corrected null type",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":null}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops cycles_corrected extra key",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"cycles_corrected\",\"extra\":{\"x\":1},\"Type\":\"x\"}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T10:00:00.250+08:00",
+          "actor": "dispatcher",
+          "type": "cycles_corrected"
+        },
+        "tsMs": 1794016800250
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops cycles_corrected ts #0",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T02:00:00.123456Z\",\"actor\":\"dispatcher\",\"type\":\"cycles_corrected\"}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T02:00:00.123456Z",
+          "actor": "dispatcher",
+          "type": "cycles_corrected"
+        },
+        "tsMs": 1794016800123
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops cycles_corrected ts #1",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T02:00:00.9999999Z\",\"actor\":\"dispatcher\",\"type\":\"cycles_corrected\"}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T02:00:00.9999999Z",
+          "actor": "dispatcher",
+          "type": "cycles_corrected"
+        },
+        "tsMs": 1794016800999
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops cycles_corrected ts #2",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T02:00:00+0800\",\"actor\":\"dispatcher\",\"type\":\"cycles_corrected\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops cycles_corrected ts #3",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T02:00:60Z\",\"actor\":\"dispatcher\",\"type\":\"cycles_corrected\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
       "name": "ops breakdown_reported valid",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"mesin\",\"lon\":116.85,\"lat\":-0.62}"
@@ -12860,7 +13004,111 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #0 status_set status operating",
+      "name": "ops variant #0 status_set with {\"eventId\":\"e-1\",\"queued\":true}",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":\"tablet\",\"eventId\":\"e-1\",\"queued\":true}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T10:00:00.250+08:00",
+          "actor": "dispatcher",
+          "type": "status_set",
+          "unitId": "DT-101",
+          "status": "delay",
+          "reasonCode": "D01",
+          "source": "tablet",
+          "eventId": "e-1",
+          "queued": true
+        },
+        "tsMs": 1794016800250
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops variant #1 status_set with {\"eventId\":\"\"}",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":\"tablet\",\"eventId\":\"\"}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T10:00:00.250+08:00",
+          "actor": "dispatcher",
+          "type": "status_set",
+          "unitId": "DT-101",
+          "status": "delay",
+          "reasonCode": "D01",
+          "source": "tablet",
+          "eventId": ""
+        },
+        "tsMs": 1794016800250
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops variant #2 status_set with {\"eventId\":null}",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":\"tablet\",\"eventId\":null}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops variant #3 status_set with {\"eventId\":5}",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":\"tablet\",\"eventId\":5}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops variant #4 status_set with {\"queued\":false}",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":\"tablet\",\"queued\":false}"
+      },
+      "out": {
+        "ok": true,
+        "data": {
+          "ts": "2026-11-07T10:00:00.250+08:00",
+          "actor": "dispatcher",
+          "type": "status_set",
+          "unitId": "DT-101",
+          "status": "delay",
+          "reasonCode": "D01",
+          "source": "tablet",
+          "queued": false
+        },
+        "tsMs": 1794016800250
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops variant #5 status_set with {\"queued\":null}",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":\"tablet\",\"queued\":null}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops variant #6 status_set with {\"queued\":\"x\"}",
+      "in": {
+        "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":\"tablet\",\"queued\":\"x\"}"
+      },
+      "out": {
+        "ok": false
+      }
+    },
+    {
+      "fn": "ops",
+      "name": "ops variant #7 status_set status operating",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"operating\",\"reasonCode\":\"D01\",\"source\":\"tablet\"}"
       },
@@ -12880,7 +13128,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #1 status_set status delay",
+      "name": "ops variant #8 status_set status delay",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":\"tablet\"}"
       },
@@ -12900,7 +13148,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #2 status_set status standby",
+      "name": "ops variant #9 status_set status standby",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"standby\",\"reasonCode\":\"D01\",\"source\":\"tablet\"}"
       },
@@ -12920,7 +13168,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #3 status_set status breakdown",
+      "name": "ops variant #10 status_set status breakdown",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"breakdown\",\"reasonCode\":\"D01\",\"source\":\"tablet\"}"
       },
@@ -12940,7 +13188,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #4 status_set status maintenance",
+      "name": "ops variant #11 status_set status maintenance",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"maintenance\",\"reasonCode\":\"D01\",\"source\":\"tablet\"}"
       },
@@ -12960,7 +13208,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #5 status_set status offline",
+      "name": "ops variant #12 status_set status offline",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"offline\",\"reasonCode\":\"D01\",\"source\":\"tablet\"}"
       },
@@ -12980,7 +13228,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #6 status_set status idle",
+      "name": "ops variant #13 status_set status idle",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"idle\",\"reasonCode\":\"D01\",\"source\":\"tablet\"}"
       },
@@ -12990,7 +13238,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #7 status_set status Operating",
+      "name": "ops variant #14 status_set status Operating",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"Operating\",\"reasonCode\":\"D01\",\"source\":\"tablet\"}"
       },
@@ -13000,7 +13248,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #8 status_set source dispatcher",
+      "name": "ops variant #15 status_set source dispatcher",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":\"dispatcher\"}"
       },
@@ -13020,7 +13268,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #9 status_set source auto",
+      "name": "ops variant #16 status_set source auto",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":\"auto\"}"
       },
@@ -13030,7 +13278,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #10 status_set source 7",
+      "name": "ops variant #17 status_set source 7",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"DT-101\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":7}"
       },
@@ -13040,7 +13288,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #11 breakdown_updated status reported",
+      "name": "ops variant #18 breakdown_updated status reported",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":null,\"status\":\"reported\"}"
       },
@@ -13059,7 +13307,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #12 breakdown_updated status acknowledged",
+      "name": "ops variant #19 breakdown_updated status acknowledged",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":null,\"status\":\"acknowledged\"}"
       },
@@ -13078,7 +13326,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #13 breakdown_updated status mechanic_dispatched",
+      "name": "ops variant #20 breakdown_updated status mechanic_dispatched",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":null,\"status\":\"mechanic_dispatched\"}"
       },
@@ -13097,7 +13345,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #14 breakdown_updated status in_repair",
+      "name": "ops variant #21 breakdown_updated status in_repair",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":null,\"status\":\"in_repair\"}"
       },
@@ -13116,7 +13364,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #15 breakdown_updated status resolved",
+      "name": "ops variant #22 breakdown_updated status resolved",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":null,\"status\":\"resolved\"}"
       },
@@ -13135,7 +13383,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #16 breakdown_updated status done",
+      "name": "ops variant #23 breakdown_updated status done",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":null,\"status\":\"done\"}"
       },
@@ -13145,7 +13393,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #17 breakdown_updated breakdownId 0",
+      "name": "ops variant #24 breakdown_updated breakdownId 0",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":0,\"status\":\"in_repair\"}"
       },
@@ -13164,7 +13412,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #18 breakdown_updated breakdownId -3",
+      "name": "ops variant #25 breakdown_updated breakdownId -3",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":-3,\"status\":\"in_repair\"}"
       },
@@ -13183,7 +13431,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #19 breakdown_updated breakdownId 1.5",
+      "name": "ops variant #26 breakdown_updated breakdownId 1.5",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":1.5,\"status\":\"in_repair\"}"
       },
@@ -13193,7 +13441,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #20 breakdown_updated breakdownId 9007199254740991",
+      "name": "ops variant #27 breakdown_updated breakdownId 9007199254740991",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":9007199254740991,\"status\":\"in_repair\"}"
       },
@@ -13212,7 +13460,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #21 breakdown_updated breakdownId 9007199254740992",
+      "name": "ops variant #28 breakdown_updated breakdownId 9007199254740992",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":9007199254740992,\"status\":\"in_repair\"}"
       },
@@ -13222,7 +13470,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #22 breakdown_updated breakdownId -9007199254740991",
+      "name": "ops variant #29 breakdown_updated breakdownId -9007199254740991",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":-9007199254740991,\"status\":\"in_repair\"}"
       },
@@ -13241,7 +13489,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #23 breakdown_updated breakdownId -9007199254740992",
+      "name": "ops variant #30 breakdown_updated breakdownId -9007199254740992",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":-9007199254740992,\"status\":\"in_repair\"}"
       },
@@ -13251,7 +13499,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #24 breakdown_updated breakdownId 1e+21",
+      "name": "ops variant #31 breakdown_updated breakdownId 1e+21",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":1e+21,\"status\":\"in_repair\"}"
       },
@@ -13261,7 +13509,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #25 breakdown_updated breakdownId 3",
+      "name": "ops variant #32 breakdown_updated breakdownId 3",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_updated\",\"unitId\":\"DT-101\",\"breakdownId\":\"3\",\"status\":\"in_repair\"}"
       },
@@ -13271,7 +13519,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #26 order_acked orderId 0",
+      "name": "ops variant #33 order_acked orderId 0",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_acked\",\"unitId\":\"DT-101\",\"orderId\":0}"
       },
@@ -13289,7 +13537,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #27 order_acked orderId 1.000000001",
+      "name": "ops variant #34 order_acked orderId 1.000000001",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_acked\",\"unitId\":\"DT-101\",\"orderId\":1.000000001}"
       },
@@ -13299,7 +13547,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #28 order_acked orderId 9007199254740992",
+      "name": "ops variant #35 order_acked orderId 9007199254740992",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_acked\",\"unitId\":\"DT-101\",\"orderId\":9007199254740992}"
       },
@@ -13309,7 +13557,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #29 order_acked orderId 1",
+      "name": "ops variant #36 order_acked orderId 1",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_acked\",\"unitId\":\"DT-101\",\"orderId\":\"1\"}"
       },
@@ -13319,7 +13567,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #30 order_cancelled orderId 0",
+      "name": "ops variant #37 order_cancelled orderId 0",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":0}"
       },
@@ -13337,7 +13585,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #31 order_cancelled orderId -1",
+      "name": "ops variant #38 order_cancelled orderId -1",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":-1}"
       },
@@ -13355,7 +13603,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #32 order_cancelled orderId 1.5",
+      "name": "ops variant #39 order_cancelled orderId 1.5",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":1.5}"
       },
@@ -13365,7 +13613,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #33 order_cancelled orderId 9007199254740992",
+      "name": "ops variant #40 order_cancelled orderId 9007199254740992",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":9007199254740992}"
       },
@@ -13375,7 +13623,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #34 order_cancelled orderId 1",
+      "name": "ops variant #41 order_cancelled orderId 1",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order_cancelled\",\"unitId\":\"DT-101\",\"orderId\":\"1\"}"
       },
@@ -13385,7 +13633,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #35 breakdown_reported note len 0 string",
+      "name": "ops variant #42 breakdown_reported note len 0 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13407,7 +13655,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #36 breakdown_reported note len 500 string",
+      "name": "ops variant #43 breakdown_reported note len 500 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13429,7 +13677,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #37 breakdown_reported note len 501 string",
+      "name": "ops variant #44 breakdown_reported note len 501 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13439,7 +13687,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #38 breakdown_reported note len 250 string",
+      "name": "ops variant #45 breakdown_reported note len 250 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13461,7 +13709,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #39 breakdown_reported note len 251 string",
+      "name": "ops variant #46 breakdown_reported note len 251 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13483,7 +13731,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #40 breakdown_reported note len 500 string",
+      "name": "ops variant #47 breakdown_reported note len 500 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13505,7 +13753,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #41 breakdown_reported note len 501 string",
+      "name": "ops variant #48 breakdown_reported note len 501 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13515,7 +13763,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #42 breakdown_reported note len 500 string",
+      "name": "ops variant #49 breakdown_reported note len 500 string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\",\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13537,7 +13785,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #43 breakdown_reported note len 1 number",
+      "name": "ops variant #50 breakdown_reported note len 1 number",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13547,7 +13795,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #44 refuel_recorded liters 0",
+      "name": "ops variant #51 refuel_recorded liters 0",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":0,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13557,7 +13805,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #45 refuel_recorded liters -1",
+      "name": "ops variant #52 refuel_recorded liters -1",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":-1,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13567,7 +13815,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #46 refuel_recorded liters 5e-324",
+      "name": "ops variant #53 refuel_recorded liters 5e-324",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":5e-324,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13590,7 +13838,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #47 refuel_recorded liters 5000",
+      "name": "ops variant #54 refuel_recorded liters 5000",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":5000,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13613,7 +13861,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #48 refuel_recorded liters 5000.000000000001",
+      "name": "ops variant #55 refuel_recorded liters 5000.000000000001",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":5000.000000000001,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13623,7 +13871,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #49 refuel_recorded liters 0.001",
+      "name": "ops variant #56 refuel_recorded liters 0.001",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":0.001,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13646,7 +13894,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #50 refuel_recorded liters 10",
+      "name": "ops variant #57 refuel_recorded liters 10",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":\"10\",\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":1234.5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -13656,7 +13904,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #51 weather_changed cerah",
+      "name": "ops variant #58 weather_changed cerah",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"cerah\"}"
       },
@@ -13673,7 +13921,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #52 weather_changed berawan",
+      "name": "ops variant #59 weather_changed berawan",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"berawan\"}"
       },
@@ -13690,7 +13938,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #53 weather_changed hujan_ringan",
+      "name": "ops variant #60 weather_changed hujan_ringan",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"hujan_ringan\"}"
       },
@@ -13707,7 +13955,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #54 weather_changed hujan_lebat",
+      "name": "ops variant #61 weather_changed hujan_lebat",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"hujan_lebat\"}"
       },
@@ -13724,7 +13972,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #55 weather_changed kabut",
+      "name": "ops variant #62 weather_changed kabut",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"kabut\"}"
       },
@@ -13741,7 +13989,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #56 weather_changed hujan",
+      "name": "ops variant #63 weather_changed hujan",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"hujan\"}"
       },
@@ -13751,7 +13999,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #57 weather_changed CERAH",
+      "name": "ops variant #64 weather_changed CERAH",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"weather_changed\",\"condition\":\"CERAH\"}"
       },
@@ -13761,7 +14009,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #58 sim_operator_session login",
+      "name": "ops variant #65 sim_operator_session login",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"sim_operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"action\":\"login\"}"
       },
@@ -13780,7 +14028,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #59 sim_operator_session logout",
+      "name": "ops variant #66 sim_operator_session logout",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"sim_operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"action\":\"logout\"}"
       },
@@ -13799,7 +14047,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #60 sim_operator_session Login",
+      "name": "ops variant #67 sim_operator_session Login",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"sim_operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"action\":\"Login\"}"
       },
@@ -13809,7 +14057,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #61 operator_session hold true",
+      "name": "ops variant #68 operator_session hold true",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"sessionId\":null,\"hold\":true}"
       },
@@ -13829,7 +14077,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #62 operator_session hold false",
+      "name": "ops variant #69 operator_session hold false",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"sessionId\":null,\"hold\":false}"
       },
@@ -13849,7 +14097,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #63 operator_session hold true",
+      "name": "ops variant #70 operator_session hold true",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"sessionId\":null,\"hold\":\"true\"}"
       },
@@ -13859,7 +14107,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #64 operator_session hold 0",
+      "name": "ops variant #71 operator_session hold 0",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"operator_session\",\"unitId\":\"DT-101\",\"operatorId\":\"OPR-0001\",\"sessionId\":null,\"hold\":0}"
       },
@@ -13869,7 +14117,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #65 road_changed segmentIds []",
+      "name": "ops variant #72 road_changed segmentIds []",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":[]}"
       },
@@ -13886,7 +14134,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #66 road_changed segmentIds [\"E-001\"]",
+      "name": "ops variant #73 road_changed segmentIds [\"E-001\"]",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":[\"E-001\"]}"
       },
@@ -13905,7 +14153,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #67 road_changed segmentIds [1]",
+      "name": "ops variant #74 road_changed segmentIds [1]",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":[1]}"
       },
@@ -13915,7 +14163,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #68 road_changed segmentIds [null]",
+      "name": "ops variant #75 road_changed segmentIds [null]",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":[null]}"
       },
@@ -13925,7 +14173,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #69 road_changed segmentIds \"E-001\"",
+      "name": "ops variant #76 road_changed segmentIds \"E-001\"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":\"E-001\"}"
       },
@@ -13935,7 +14183,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #70 road_changed segmentIds [[\"E\"]]",
+      "name": "ops variant #77 road_changed segmentIds [[\"E\"]]",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":[[\"E\"]]}"
       },
@@ -13945,7 +14193,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #71 road_changed segmentIds [\"\"]",
+      "name": "ops variant #78 road_changed segmentIds [\"\"]",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"road_changed\",\"segmentIds\":[\"\"]}"
       },
@@ -13964,7 +14212,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #72 actor \"\"",
+      "name": "ops variant #79 actor \"\"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"\",\"type\":\"rules_changed\"}"
       },
@@ -13974,7 +14222,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #73 actor \" \"",
+      "name": "ops variant #80 actor \" \"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\" \",\"type\":\"rules_changed\"}"
       },
@@ -13990,7 +14238,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #74 actor 5",
+      "name": "ops variant #81 actor 5",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":5,\"type\":\"rules_changed\"}"
       },
@@ -14000,7 +14248,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #75 type \"STATUS_SET\"",
+      "name": "ops variant #82 type \"STATUS_SET\"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"STATUS_SET\"}"
       },
@@ -14010,7 +14258,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #76 type \"unknown\"",
+      "name": "ops variant #83 type \"unknown\"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"unknown\"}"
       },
@@ -14020,7 +14268,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #77 type \"order\"",
+      "name": "ops variant #84 type \"order\"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"order\"}"
       },
@@ -14030,7 +14278,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #78 type \"\"",
+      "name": "ops variant #85 type \"\"",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"\"}"
       },
@@ -14040,7 +14288,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #79 type 5",
+      "name": "ops variant #86 type 5",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":5}"
       },
@@ -14050,7 +14298,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #80 type null",
+      "name": "ops variant #87 type null",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":null}"
       },
@@ -14060,7 +14308,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #81 status_set unitId empty",
+      "name": "ops variant #88 status_set unitId empty",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"status_set\",\"unitId\":\"\",\"status\":\"delay\",\"reasonCode\":\"D01\",\"source\":\"tablet\"}"
       },
@@ -14080,7 +14328,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #82 fleet_changed active 1",
+      "name": "ops variant #89 fleet_changed active 1",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"fleet_changed\",\"fleetId\":\"F1\",\"active\":1}"
       },
@@ -14090,7 +14338,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #83 refuel_recorded hm negative",
+      "name": "ops variant #90 refuel_recorded hm negative",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"refuel_recorded\",\"unitId\":\"DT-101\",\"liters\":450.5,\"source\":\"fuel_truck\",\"fuelman\":\"FM-01\",\"hm\":-5,\"lon\":116.85,\"lat\":-0.62}"
       },
@@ -14113,7 +14361,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #84 breakdown_reported lon string",
+      "name": "ops variant #91 breakdown_reported lon string",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"breakdown_reported\",\"unitId\":\"DT-101\",\"breakdownId\":7,\"categoryCode\":\"ENG\",\"note\":\"mesin\",\"lon\":\"116\",\"lat\":-0.62}"
       },
@@ -14123,7 +14371,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #85 geofence_changed geofenceId number",
+      "name": "ops variant #92 geofence_changed geofenceId number",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"geofence_changed\",\"geofenceId\":1}"
       },
@@ -14133,7 +14381,7 @@
     },
     {
       "fn": "ops",
-      "name": "ops variant #86 fleet_assigned fleetId empty",
+      "name": "ops variant #93 fleet_assigned fleetId empty",
       "in": {
         "raw": "{\"ts\":\"2026-11-07T10:00:00.250+08:00\",\"actor\":\"dispatcher\",\"type\":\"fleet_assigned\",\"unitId\":\"DT-101\",\"fleetId\":\"\"}"
       },
@@ -14376,321 +14624,6 @@
       "name": "ops raw #16 \"{\\\"v\\\":1,\\\"source\\\":\\\"sim\"",
       "in": {
         "raw": "{\"v\":1,\"source\":\"sim\",\"deviceId\":\"SIM-DT-101\",\"unitId\":\"DT-101\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"lat\":-0.62,\"lon\":116.85,\"speedKmh\":32.5,\"headingDeg\":271.3,\"gpsFix\":\"ok\",\"ignition\":true,\"fuelInLph\":80.25,\"fuelOutLph\":20.5,\"fuelTotalL\":152340.7,\"payload\":85.2,\"hm\":12345.6,\"dms\":\"drowsy\"}{\"v\":1,\"source\":\"sim\",\"deviceId\":\"SIM-DT-101\",\"unitId\":\"DT-101\",\"ts\":\"2026-11-07T02:00:00.000Z\",\"lat\":-0.62,\"lon\":116.85,\"speedKmh\":32.5,\"headingDeg\":271.3,\"gpsFix\":\"ok\",\"ignition\":true,\"fuelInLph\":80.25,\"fuelOutLph\":20.5,\"fuelTotalL\":152340.7,\"payload\":85.2,\"hm\":12345.6,\"dms\":\"drowsy\"}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd valid bka",
-      "in": {
-        "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"bka\",\"actor\":\"admin\"}"
-      },
-      "out": {
-        "ok": true,
-        "data": {
-          "cmd": "site_profile_switch",
-          "profile": "bka",
-          "actor": "admin"
-        }
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd valid wbn",
-      "in": {
-        "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"wbn\",\"actor\":\"developer\"}"
-      },
-      "out": {
-        "ok": true,
-        "data": {
-          "cmd": "site_profile_switch",
-          "profile": "wbn",
-          "actor": "developer"
-        }
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd valid mbma",
-      "in": {
-        "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"mbma\",\"actor\":\"developer\"}"
-      },
-      "out": {
-        "ok": true,
-        "data": {
-          "cmd": "site_profile_switch",
-          "profile": "mbma",
-          "actor": "developer"
-        }
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd actor empty ok",
-      "in": {
-        "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"wbn\",\"actor\":\"\"}"
-      },
-      "out": {
-        "ok": true,
-        "data": {
-          "cmd": "site_profile_switch",
-          "profile": "wbn",
-          "actor": ""
-        }
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd extra keys",
-      "in": {
-        "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"bka\",\"actor\":\"a\",\"ts\":\"x\",\"extra\":1}"
-      },
-      "out": {
-        "ok": true,
-        "data": {
-          "cmd": "site_profile_switch",
-          "profile": "bka",
-          "actor": "a"
-        }
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd profile unknown",
-      "in": {
-        "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"xyz\",\"actor\":\"a\"}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd profile upper",
-      "in": {
-        "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"BKA\",\"actor\":\"a\"}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd profile null",
-      "in": {
-        "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":null,\"actor\":\"a\"}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd profile missing",
-      "in": {
-        "raw": "{\"cmd\":\"site_profile_switch\",\"actor\":\"a\"}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd actor missing",
-      "in": {
-        "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"bka\"}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd actor null",
-      "in": {
-        "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"bka\",\"actor\":null}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd actor number",
-      "in": {
-        "raw": "{\"cmd\":\"site_profile_switch\",\"profile\":\"bka\",\"actor\":1}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd cmd unknown",
-      "in": {
-        "raw": "{\"cmd\":\"reset\",\"profile\":\"bka\",\"actor\":\"a\"}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd cmd missing",
-      "in": {
-        "raw": "{\"profile\":\"bka\",\"actor\":\"a\"}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd array",
-      "in": {
-        "raw": "[{\"cmd\":\"site_profile_switch\",\"profile\":\"bka\",\"actor\":\"a\"}]"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #0 \"null\"",
-      "in": {
-        "raw": "null"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #1 \"\"",
-      "in": {
-        "raw": ""
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #2 \" \"",
-      "in": {
-        "raw": " "
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #3 \"{\"",
-      "in": {
-        "raw": "{"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #4 \"[]\"",
-      "in": {
-        "raw": "[]"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #5 \"[{}]\"",
-      "in": {
-        "raw": "[{}]"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #6 \"\\\"x\\\"\"",
-      "in": {
-        "raw": "\"x\""
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #7 \"1\"",
-      "in": {
-        "raw": "1"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #8 \"true\"",
-      "in": {
-        "raw": "true"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #9 \"{}\"",
-      "in": {
-        "raw": "{}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #10 \"nul\"",
-      "in": {
-        "raw": "nul"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #11 \"{\\\"v\\\":1,}\"",
-      "in": {
-        "raw": "{\"v\":1,}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #12 \"{'v':1}\"",
-      "in": {
-        "raw": "{'v':1}"
-      },
-      "out": {
-        "ok": false
-      }
-    },
-    {
-      "fn": "workerCommand",
-      "name": "cmd raw #13 \"﻿{}\"",
-      "in": {
-        "raw": "﻿{}"
       },
       "out": {
         "ok": false

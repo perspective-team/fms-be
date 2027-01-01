@@ -9,14 +9,26 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+// errURL drops the cause on purpose: it repeats the whole URL, password included.
+var errURL = errors.New("REDIS_URL is not a valid URL")
+
 // Open parses url and returns a client. It does not dial: connections are made on first use,
 // so callers that need a working Redis (startup, health) must Ping.
 func Open(_ context.Context, url string) (*redis.Client, error) {
 	opts, err := redis.ParseURL(url)
 	if err != nil {
-		// The cause repeats the whole URL, password included, so it is dropped on purpose.
-		return nil, errors.New("REDIS_URL is not a valid URL")
+		return nil, errURL
 	}
+	return redis.NewClient(opts), nil
+}
+
+// OpenDB is Open on another database number than the one in url.
+func OpenDB(_ context.Context, url string, number int) (*redis.Client, error) {
+	opts, err := redis.ParseURL(url)
+	if err != nil {
+		return nil, errURL
+	}
+	opts.DB = number
 	return redis.NewClient(opts), nil
 }
 

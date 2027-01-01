@@ -36,14 +36,18 @@ func testLoadStateToDispatch(t *testing.T, e *env) {
 	p.HandleTelemetry(tlm("DT-103", tsBase+60_000, nil))
 	st.out.Loaded, st.out.TS = true, tsBase+65_000
 	p.HandleTelemetry(tlm("DT-103", tsBase+65_000, nil))
-	want := []string{fmt.Sprintf("DT-103 false %d", tsBase+60_000), fmt.Sprintf("DT-103 true %d", tsBase+65_000)}
+	p.HandleTelemetry(tlm("DT-103", tsBase+65_000, func(x *realtime.Telemetry) { x.Payload = ptr(0.0) }))
+	want := []string{
+		fmt.Sprintf("DT-103 false %d false", tsBase+60_000), fmt.Sprintf("DT-103 true %d true", tsBase+65_000),
+		fmt.Sprintf("DT-103 false %d true", tsBase+65_000), // the sensor reads empty, the front says loaded
+	}
 	if !slices.Equal(d.loads, want) {
 		t.Errorf("onLoadState = %v, want %v", d.loads, want)
 	}
 	// a loader is not a hauler: no call
 	p.setUnit(liveUnit("EX-01", nil))
 	p.HandleTelemetry(tlm("EX-01", tsBase+70_000, nil))
-	if len(d.loads) != 2 {
+	if len(d.loads) != 3 {
 		t.Errorf("loader forwarded: %v", d.loads)
 	}
 }
@@ -62,7 +66,8 @@ func testLiteFuel(t *testing.T, e *env) {
 		x.SpeedKmh, x.FuelLevelL = 20, ptr(471.3)
 	}))
 	l := p.LiteUnits("2026-11-11:DS")
-	if l[0].Fuel == nil || *l[0].Fuel != 62 || l[0].FuelL == nil || *l[0].FuelL != 471 {
+	if l[0].Fuel == nil || *l[0].Fuel != 62 || l[0].FuelL == nil || *l[0].FuelL != 471 || l[0].Hm != nil ||
+		l[0].Payload != nil {
 		t.Errorf("fuel = %v %v, want 62 471", l[0].Fuel, l[0].FuelL)
 	}
 	if fl := p.units["DT-101"].FuelLevel; fl == nil || fl.L != 471.3 || fl.TS != tsBase+60_000 {
@@ -86,14 +91,14 @@ func testLoadWithoutDump(t *testing.T, e *env) {
 	p.handleCycle(p.units["DT-101"], &cycleRecord{
 		Status: "suspect", SuspectReason: ptr(detect.ReasonNoDump), LoaderUnitID: ptr("EX-01"), LoadGeofenceID: ptr("GF-LZ-01"),
 		MaterialCode: ptr("OB"), DumpEndAt: end, LoadEndAt: end - 300_000,
-	}, end)
+	}, end, nil)
 	if len(d.cycles) != 0 || len(d.dumped) != 0 {
 		t.Errorf("onCycle %v onDumped %v", d.cycles, d.dumped)
 	}
 	p.handleCycle(p.units["DT-101"], &cycleRecord{
 		Status: "suspect", SuspectReason: ptr("dwell_too_short"), LoaderUnitID: ptr("EX-01"), LoadGeofenceID: ptr("GF-LZ-01"),
 		MaterialCode: ptr("OB"), DumpGeofenceID: ptr("GF-DZ-T1"), DumpEndAt: end + 1000, LoadEndAt: end - 200_000,
-	}, end+1000)
+	}, end+1000, nil)
 	if len(d.cycles) != 0 || !slices.Equal(d.dumped, []string{"DT-101"}) {
 		t.Errorf("suspect with a dump: onCycle %v onDumped %v", d.cycles, d.dumped)
 	}

@@ -142,7 +142,7 @@ func (s *Service) CheckImport(ctx context.Context, c *ImportCtx, rows []ImportRo
 			}
 			for _, t := range r.Draft.TruckIDs {
 				if at, used := truckRow[t]; used {
-					row.Errors = append(row.Errors, i18n.Tr(ctx, "{0} sudah dipakai baris {1}. Satu truk cuma boleh di satu fleet.", t, at))
+					row.Errors = append(row.Errors, i18n.Tr(ctx, "{0} sudah dipakai baris {1}. Satu truk hanya boleh di satu fleet.", t, at))
 				}
 			}
 		}

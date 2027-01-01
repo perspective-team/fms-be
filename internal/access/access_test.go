@@ -165,9 +165,10 @@ func TestLiveFilterVectors(t *testing.T) {
 				Type        string
 				TargetRoles []string
 				Role        string
+				BaseRole    string
 			}
 			testvec.Decode(t, in, &i)
-			match(t, out, FilterForRole(i.Type, i.TargetRoles, i.Role, resolve(t, fx, i.Map)))
+			match(t, out, FilterForRole(i.Type, i.TargetRoles, i.Role, i.BaseRole, resolve(t, fx, i.Map)))
 		},
 		"alertVisibleTo": func(t *testing.T, in, out json.RawMessage) {
 			var i struct {

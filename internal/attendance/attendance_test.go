@@ -11,9 +11,8 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/xuri/excelize/v2"
 
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -42,7 +41,7 @@ func newEnv(t *testing.T) *env {
 	pool := migratetest.Migrated(t)
 	rdb := testenv.Redis(t)
 	for _, q := range []string{
-		`INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES
+		`INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
 		   ('admin', 'Andi', 'admin', 'x', true), ('maintenance', 'Maya', 'maintenance', 'x', true)`,
 		`INSERT INTO equipment_model (id, class, brand, model, icon) VALUES ('M-DT', 'dump_truck', 'B', 'M', 'i')`,
 		`INSERT INTO unit (id, model_id, class, devices, is_active) VALUES
@@ -72,10 +71,10 @@ func newEnv(t *testing.T) *env {
 			t.Fatalf("%v\n%s", err, q)
 		}
 	}
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	tokens := map[string]string{}
 	for _, u := range []string{"admin", "maintenance"} {
-		tok, err := store.IssueControl(t.Context(), u)
+		tok, err := authtest.IssueControl(t.Context(), store, u)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -332,17 +331,17 @@ func TestAttendanceBadQuery(t *testing.T) {
 	v := func(where, text string) string {
 		return `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid` + where + `: ` + text + `."}}`
 	}
-	const badDate = "Tanggal tidak valid. Pilih tanggal dari kalender."
+	const badDate = "Tanggal tidak valid. Pilih tanggal dari kalender"
 	for _, c := range []struct{ path, want string }{
-		{"/api/attendance?date=2026-11-07", v("", "Pilih tanggal dan shift sekaligus.")},
-		{"/api/attendance?shift=DS", v("", "Pilih tanggal dan shift sekaligus.")},
+		{"/api/attendance?date=2026-11-07", v("", "Pilih tanggal dan shift sekaligus")},
+		{"/api/attendance?shift=DS", v("", "Pilih tanggal dan shift sekaligus")},
 		{"/api/attendance?date=2026-02-30&shift=DS", v(" (date)", badDate)},
 		{"/api/attendance?date=&shift=DS", v(" (date)", badDate)},
 		{"/api/attendance?date=2026-11-07&shift=XS", v(" (shift)", `Pilihan tidak valid: diharapkan salah satu dari \"DS\"|\"NS\"`)},
 		{"/api/attendance?date=2026-11-07&shift=ds", v(" (shift)", `Pilihan tidak valid: diharapkan salah satu dari \"DS\"|\"NS\"`)},
 		{"/api/attendance?date=bad&shift=XS", v(" (date)", badDate)},
 		{"/api/attendance/operator/opr-1001", v("", "Kode operator tidak valid")},
-		{"/api/attendance/operator/OPR-1001?date=2026-11-07", v("", "Pilih tanggal dan shift sekaligus.")},
+		{"/api/attendance/operator/OPR-1001?date=2026-11-07", v("", "Pilih tanggal dan shift sekaligus")},
 		{"/api/attendance/export", v(" (date)", badDate)},
 		{"/api/attendance/export?date=2026-13-01", v(" (date)", badDate)},
 	} {

@@ -58,7 +58,7 @@ services:
       retries: 20
 
   # Parity stack (cmd/parity compare): the old Next.js web next to the new api, each with its own Redis and database
-  # (fms_parity_old and fms_parity_new on the db service above). No worker and no simulator.
+  # (fms_parity_ms_old and fms_parity_ms_new on the db service above). No worker and no simulator.
   # Start with make parity-up / tools/parity/stack.sh, which names the services and passes --no-deps: a bare
   # `--profile parity up` would also up db and redis, and from a worktree recreate them.
   redis-parity-old:
@@ -90,7 +90,12 @@ services:
     pull_policy: never
     profiles: [parity]
     environment:
-      DATABASE_URL: postgres://fms:fms_dev_pw@db:5432/fms_parity_old?sslmode=disable
+      FMS_DB_HOST: db
+      FMS_DB_PORT: 5432
+      FMS_DB_NAME: fms_parity_ms_old
+      FMS_DB_PASSWORD_CORE: fms_dev_pw
+      FMS_DB_PASSWORD_BKA: fms_dev_pw
+      LEGACY_TABLET_SITE: bka
       REDIS_URL: redis://redis-parity-old:6379
       SESSION_SECRET: ${PARITY_SESSION_SECRET:-}
       COOKIE_SECURE: "false"
@@ -119,13 +124,14 @@ services:
     mem_limit: 2g
     cpus: 1
     environment:
-      # the api's database and Redis, as seen from the internal network (a server sets its own URLs)
-      DATABASE_URL: ${MAPCONV_DATABASE_URL:-postgres://fms:fms_dev_pw@db:5432/fms?sslmode=disable}
-      REDIS_URL: ${MAPCONV_REDIS_URL:-redis://redis:6379/0}
+      # the api's database and Redis, as seen from the internal network (a server sets its own). FMS_SITE, FMS_REDIS_DB and
+      # the password of the site come from scripts/mapconv.sh: one container per site
+      FMS_DB_HOST: ${MAPCONV_DB_HOST:-db}
+      FMS_DB_PORT: ${MAPCONV_DB_PORT:-5432}
+      FMS_DB_NAME: ${MAPCONV_DB_NAME:-fms_app}
+      REDIS_URL: ${MAPCONV_REDIS_URL:-redis://redis:6379}
       TZ: UTC
       SITE_MAPS_DIR: /data/site-maps
-      # same subfolder as the api; needs a mapconv image of the old repo from e8817d3e or later
-      FMS_SITE: ${FMS_SITE:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     # Same folder as the api's SITE_MAPS_DIR: the default matches the api's default data/local/site-maps when it runs
     # from this folder (make dev). Where the api runs in Docker, set MAPCONV_SITE_MAPS=site_maps (named volume below)

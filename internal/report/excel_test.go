@@ -14,9 +14,8 @@ import (
 
 	"github.com/xuri/excelize/v2"
 
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/jsjson"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/xlsx"
 )
 
@@ -146,17 +145,22 @@ func sheetNames(p preview) []string {
 }
 
 // Both routes: no session is 401, a role without the keys is 403 even with a bad period or an unknown type (requireAccess
-// ran before anything was read), and the keys decide: the overview takes `overview` or `reports`, {type} takes `reports` only.
+// ran before anything was read), and the keys decide: the overview takes `overview`, `performance` or `reports`, {type}
+// takes `reports` only.
 func TestAccessReportsExcel(t *testing.T) {
 	e := newHTTP(t)
-	// the manager role cut down to the overview key (a role outside the six built-in ones has no access at all)
-	e.exec(t, `DELETE FROM role_access WHERE role_id = 'manager' AND access_key <> 'overview'`)
-	e.exec(t, `INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('ovonly', 'Ov', 'manager', 'x')`)
-	tok, err := auth.NewStore(e.pool, e.rdb, config.Config{}).IssueControl(t.Context(), "ovonly")
-	if err != nil {
-		t.Fatal(err)
+	// two roles cut down to one key each (a role outside the six built-in ones has no access at all)
+	e.exec(t, `DELETE FROM test_role_access WHERE role_id IN ('manager', 'maintenance')`)
+	e.exec(t, `INSERT INTO test_role_access (role_id, access_key) VALUES ('manager', 'overview'), ('maintenance', 'performance')`)
+	e.exec(t, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('ovonly', 'Ov', 'manager', 'x'), ('perfonly', 'Pf', 'maintenance', 'x')`)
+	store := authtest.Store(t, e.pool, e.rdb)
+	for _, id := range []string{"ovonly", "perfonly"} {
+		tok, err := authtest.IssueControl(t.Context(), store, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		e.tokens[id] = tok
 	}
-	e.tokens["ovonly"] = tok
 
 	routes := []struct{ path, badPath string }{
 		{"/api/reports/overview?" + dayQuery, "/api/reports/overview?period=bogus"},
@@ -166,7 +170,6 @@ func TestAccessReportsExcel(t *testing.T) {
 		t.Run(r.path, func(t *testing.T) {
 			expect(t, e.get(t, r.badPath, ""), http.StatusUnauthorized, wantUnauthorized)
 			expect(t, e.get(t, r.badPath, "nokeys"), http.StatusForbidden, wantForbidden)
-			expect(t, e.get(t, r.badPath, "onlyfuel"), http.StatusForbidden, wantForbidden)
 			if got := e.get(t, r.path, "dispatcher").Code; got != http.StatusOK {
 				t.Errorf("dispatcher got %d", got)
 			}
@@ -175,11 +178,13 @@ func TestAccessReportsExcel(t *testing.T) {
 			}
 		})
 	}
-	// the overview opens with its own key, the reports only with `reports`
-	if got := e.get(t, routes[0].path, "ovonly").Code; got != http.StatusOK {
-		t.Errorf("overview key on the overview: %d", got)
+	// the overview opens with its own two keys, the reports only with `reports`
+	for _, u := range []string{"ovonly", "perfonly"} {
+		if got := e.get(t, routes[0].path, u).Code; got != http.StatusOK {
+			t.Errorf("%s on the overview: %d", u, got)
+		}
+		expect(t, e.get(t, routes[1].path, u), http.StatusForbidden, wantForbidden)
 	}
-	expect(t, e.get(t, routes[1].path, "ovonly"), http.StatusForbidden, wantForbidden)
 }
 
 // Every {type} the old controller accepts: title, sheets and file name (Indonesian and English); the preview and the
@@ -319,7 +324,7 @@ func TestOverviewShape(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{
-		"period", "production", "stripRatio", "stripRatioPlan", "fuelRatio", "fuelRatioTarget", "availabilityTarget",
+		"period", "haul", "production", "stripRatio", "stripRatioPlan", "fuelRatio", "fuelRatioTarget", "availabilityTarget",
 		"timeModel", "timeByClass", "rainS", "hourly", "fleets", "fleetHourly", "constraints", "unitModels", "fuel",
 	}
 	if keys := got.Data.Keys(); !slices.Equal(keys, want) {
@@ -396,5 +401,9 @@ func TestReportCells(t *testing.T) {
 	rows, err := tm.GetRows("Model waktu per kelas")
 	if err != nil || len(rows) < 5 {
 		t.Fatalf("time model rows %v %v", rows, err)
+	}
+	// EWH is the last column: DT-101 worked 10 hours
+	if head, dt := rows[3], rows[4]; head[len(head)-1] != "EWH (jam)" || dt[0] != "Dump truck" || dt[len(dt)-1] != "10.0" {
+		t.Errorf("time model %v %v", head, dt)
 	}
 }

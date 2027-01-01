@@ -217,7 +217,7 @@ func (q *Queries) UnitOperatorsInWindow(ctx context.Context, arg UnitOperatorsIn
 const unitRitasePerDay = `-- name: UnitRitasePerDay :many
 SELECT (dump_end_at AT TIME ZONE $1::text)::date AS day, count(*)::int AS ritase
 FROM cycle
-WHERE unit_id = $2::text AND dump_end_at >= $3::timestamptz AND dump_end_at < $4::timestamptz AND status = 'valid'
+WHERE unit_id = $2::text AND dump_end_at >= $3::timestamptz AND dump_end_at < $4::timestamptz AND status <> 'suspect'
 GROUP BY 1 ORDER BY 1
 `
 

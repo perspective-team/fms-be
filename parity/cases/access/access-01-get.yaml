@@ -6,5 +6,5 @@ method: GET
 path: /api/access
 expect_status: 200
 setup_sql:
-  - "DELETE FROM audit_log WHERE action = 'access_update'"
-tables: [role_access, audit_log]
+  - "DELETE FROM core.audit_log WHERE action = 'access_update'"
+tables: [core.role_access, core.audit_log]

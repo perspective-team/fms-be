@@ -18,6 +18,19 @@ SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtext(@lock_key::text))) AS l;
 -- name: ReplacementPendingAssign :many
 SELECT 1::int AS one FROM dispatch_order WHERE unit_id = @unit_id AND kind = 'assign_fleet' AND status = 'sent' LIMIT 1;
 
+-- name: ReplacementCloseOpenMoves :many
+-- closeOpenMoves: the moves and dumping orders of the broken truck. A move that applied already is completed (the truck
+-- moved when it was accepted), the others are cancelled. Locked from the newest, the order the worker uses.
+WITH o AS (
+  SELECT x.id, (x.status = 'sent' OR x.kind NOT IN ('assign_fleet', 'load_now')) AS waiting FROM dispatch_order x
+  WHERE x.unit_id = @unit_id AND x.kind IN ('assign_fleet', 'load_now', 'next_load', 'dump_now', 'next_dump')
+    AND x.status IN ('sent', 'acknowledged', 'in_progress')
+  ORDER BY x.id DESC FOR UPDATE)
+UPDATE dispatch_order d
+SET status = CASE WHEN o.waiting THEN 'cancelled' ELSE 'completed' END,
+    completed_at = CASE WHEN o.waiting THEN d.completed_at ELSE @at::timestamptz END
+FROM o WHERE d.id = o.id RETURNING d.id, d.status;
+
 -- name: ReplacementCloseAssignment :many
 UPDATE fleet_assignment SET ended_at = @at
 WHERE unit_id = @unit_id AND ended_at IS NULL AND fleet_id = @fleet_id RETURNING id;

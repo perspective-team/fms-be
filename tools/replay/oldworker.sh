@@ -3,7 +3,8 @@
 # (tools/replay/oldclock.ts). Started by `go run ./cmd/replay run --side old`, which passes the clock
 # protocol on fd 3 (commands) and fd 4 (replies).
 #
-# Usage: DATABASE_URL=<scratch> REDIS_URL=<replay redis> REPLAY_WALL_START_MS=<epoch ms> \
+# Usage: FMS_SITE=<id> FMS_REDIS_DB=<n> FMS_DB_HOST=... FMS_DB_PORT=... FMS_DB_NAME=<scratch> FMS_DB_PASSWORD_<ID>=... \
+#        REDIS_URL=<replay redis> REPLAY_WALL_START_MS=<epoch ms> \
 #        tools/replay/oldworker.sh <path-to-perspective-fms> [ref, default dev] [--keep]
 #
 # Steps:
@@ -16,9 +17,9 @@
 #      the old repo's; apps/worker and packages/{db,shared,domain} get their own node_modules dir whose entries
 #      link to the old repo's, except @fms/*, which links (absolute) to the packages inside the extract. So every
 #      @fms source is <ref>, never the old working tree. Nothing is written under <old>.
-#   3. Run node with a clean env (env -i): FMS_ROOT = the extract (the old .env is never read), DATABASE_URL,
-#      REDIS_URL, TZ=UTC, LOG_LEVEL=warn, REPLAY_WALL_START_MS. Refused if a database or Redis host is not
-#      local, if :5433, :6380 (the old demo stack) or :6390 (fms-be dev Redis) appears in that env, or if the
+#   3. Run node with a clean env (env -i): FMS_ROOT = the extract (the old .env is never read), FMS_SITE,
+#      FMS_REDIS_DB, FMS_DB_*, REDIS_URL, TZ=UTC, LOG_LEVEL=warn, REPLAY_WALL_START_MS. Refused if a database or Redis host is not
+#      local, if it names port 5433 or 6380 (the old demo stack) or 6390 (fms-be dev Redis), or if the
 #      extract has a .env. SIGTERM/SIGINT go on to node; the extract is removed when node exits (--keep keeps it).
 #   The worker runs as `node --import tsx --import oldclock.ts` (not the tsx CLI): the tsx CLI starts a second
 #   node process with only stdio 0-2, so fd 3 and 4 would not reach the worker. The worker image is not used:
@@ -26,7 +27,7 @@
 set -euo pipefail
 
 usage() {
-	echo "Usage: DATABASE_URL=... REDIS_URL=... REPLAY_WALL_START_MS=... $0 <path-to-perspective-fms> [ref] [--keep]" >&2
+	echo "Usage: FMS_SITE=... FMS_REDIS_DB=... FMS_DB_*=... REDIS_URL=... REPLAY_WALL_START_MS=... $0 <path-to-perspective-fms> [ref] [--keep]" >&2
 	exit 1
 }
 
@@ -42,7 +43,8 @@ done
 [ ${#args[@]} -ge 1 ] && [ ${#args[@]} -le 2 ] || usage
 old=$(cd "${args[0]}" && pwd)
 ref=${args[1]:-dev}
-: "${DATABASE_URL:?DATABASE_URL belum diisi}" "${REDIS_URL:?REDIS_URL belum diisi}"
+: "${FMS_SITE:?FMS_SITE belum diisi}" "${FMS_REDIS_DB:?FMS_REDIS_DB belum diisi}" "${FMS_DB_HOST:?FMS_DB_HOST belum diisi}"
+: "${FMS_DB_PORT:?FMS_DB_PORT belum diisi}" "${FMS_DB_NAME:?FMS_DB_NAME belum diisi}" "${REDIS_URL:?REDIS_URL belum diisi}"
 : "${REPLAY_WALL_START_MS:?REPLAY_WALL_START_MS belum diisi}"
 
 node_version=$(node --version)
@@ -102,12 +104,18 @@ for dir in apps/worker packages/db packages/shared packages/domain; do
 	fi
 done
 
+pw_key=FMS_DB_PASSWORD_$(echo "$FMS_SITE" | tr "[:lower:]" "[:upper:]")
 run_env=(
 	"PATH=$PATH"
 	"HOME=$HOME"
 	"TMPDIR=${TMPDIR:-/tmp}"
 	"FMS_ROOT=$extract"
-	"DATABASE_URL=$DATABASE_URL"
+	"FMS_SITE=$FMS_SITE"
+	"FMS_REDIS_DB=$FMS_REDIS_DB"
+	"FMS_DB_HOST=$FMS_DB_HOST"
+	"FMS_DB_PORT=$FMS_DB_PORT"
+	"FMS_DB_NAME=$FMS_DB_NAME"
+	"$pw_key=${!pw_key:?$pw_key belum diisi}"
 	"REDIS_URL=$REDIS_URL"
 	"REPLAY_WALL_START_MS=$REPLAY_WALL_START_MS"
 	"TZ=UTC"
@@ -116,13 +124,12 @@ run_env=(
 env -i "${run_env[@]}" node -e '
 const fs = require("node:fs")
 const local = ["127.0.0.1", "localhost", "[::1]"]
-const hosts = [process.env.DATABASE_URL, process.env.REDIS_URL].map((u) => new URL(u))
-const pgHostParam = hosts[0].searchParams.get("host") ?? hosts[0].searchParams.get("hostaddr")
-if (hosts.some((u) => !local.includes(u.hostname)) || pgHostParam !== null) {
-  console.error("refusing: DATABASE_URL and REDIS_URL must point at this machine")
+const hosts = [process.env.FMS_DB_HOST, new URL(process.env.REDIS_URL).hostname]
+if (hosts.some((h) => !local.includes(h))) {
+  console.error("refusing: FMS_DB_HOST and REDIS_URL must point at this machine")
   process.exit(1)
 }
-if (/:5433\b|:6380\b|:6390\b/.test(JSON.stringify(process.env)) || fs.existsSync(process.env.FMS_ROOT + "/.env")) {
+if (process.env.FMS_DB_PORT === "5433" || /:6380\b|:6390\b/.test(process.env.REDIS_URL) || fs.existsSync(process.env.FMS_ROOT + "/.env")) {
   console.error("refusing: worker env touches the old demo stack or fms-be dev Redis, or loads a .env")
   process.exit(1)
 }'

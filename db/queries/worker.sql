@@ -68,9 +68,4 @@ RETURNING id;
 
 -- name: WorkerShiftRitase :many
 SELECT unit_id, count(*)::int AS n FROM cycle
-WHERE shift_date = @shift_date AND shift_code = @shift_code AND status = 'valid' GROUP BY unit_id;
-
--- Runtime (Task 18): the audit insert of apps/worker/src/site-profile.ts (the schedule query moved to sitectx.sql).
--- name: WorkerAuditSiteProfile :exec
-INSERT INTO audit_log (actor, action, entity, entity_id, data)
-VALUES (@actor, 'site_profile_switch', 'site_profile', @entity_id, @data);
+WHERE shift_date = @shift_date AND shift_code = @shift_code AND status <> 'suspect' GROUP BY unit_id;

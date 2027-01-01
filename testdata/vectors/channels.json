@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "perspective-fms 2258cc9e@2258cc9ed567e097fbd13bafdc8428336cb6a4f4",
+    "source": "perspective-fms dev@6c092b598bf362d91b39a357e3a04d006f7de149",
     "node": "v24.22.1",
     "icu": "78.3"
   },
@@ -84,15 +84,7 @@
       "in": {
         "name": "ChannelSimCommand"
       },
-      "out": "cmd:sim"
-    },
-    {
-      "fn": "value",
-      "name": "ChannelWorkerCommand",
-      "in": {
-        "name": "ChannelWorkerCommand"
-      },
-      "out": "cmd:worker"
+      "out": "bka:cmd:sim"
     },
     {
       "fn": "value",
@@ -100,7 +92,7 @@
       "in": {
         "name": "ChannelUIEvents"
       },
-      "out": "ui:events"
+      "out": "bka:ui:events"
     },
     {
       "fn": "value",
@@ -108,7 +100,7 @@
       "in": {
         "name": "ChannelUIUnit"
       },
-      "out": "ui:unit:DT-01"
+      "out": "bka:ui:unit:DT-01"
     },
     {
       "fn": "value",
@@ -200,11 +192,27 @@
     },
     {
       "fn": "value",
-      "name": "KeySiteProfileJob",
+      "name": "KeyTabletExpected",
       "in": {
-        "name": "KeySiteProfileJob"
+        "name": "KeyTabletExpected"
       },
-      "out": "site_profile:job"
+      "out": "tablet:expected:DT-01"
+    },
+    {
+      "fn": "value",
+      "name": "KeyLoginRateLimit",
+      "in": {
+        "name": "KeyLoginRateLimit"
+      },
+      "out": "rl:login:budi"
+    },
+    {
+      "fn": "value",
+      "name": "KeyLoginRateLimitIP",
+      "in": {
+        "name": "KeyLoginRateLimitIP"
+      },
+      "out": "rl:login:budi:10.0.0.1"
     }
   ]
 }

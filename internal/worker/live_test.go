@@ -74,7 +74,8 @@ func TestOpsDedupeExtra(t *testing.T) {
 	}
 	// the JS template text of each member
 	cases := map[string]realtime.Ops{
-		"standby:null":     realtime.OpsStatusSet{OpsBase: b, Status: "standby"},
+		"standby:null:":    realtime.OpsStatusSet{OpsBase: b, Status: "standby"},
+		"standby:S01:a":    realtime.OpsStatusSet{OpsBase: b, Status: "standby", ReasonCode: ptr("S01"), EventID: ptr("a")},
 		"null:true:4":      realtime.OpsOperatorSession{OpsBase: b, Hold: ptr(true), SessionID: ptr(int64(4))},
 		"OPR-1:false:null": realtime.OpsOperatorSession{OpsBase: b, OperatorID: ptr("OPR-1")},
 		"login:OPR-1":      realtime.OpsSimOperatorSession{OpsBase: b, Action: "login", OperatorID: "OPR-1"},
@@ -112,20 +113,20 @@ func TestUnitLiveKeyOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := `{"id":"ADT 101","lat":-2.5,"lon":128.1,"spd":0,"hdg":90,"st":"operating","rs":null,"act":null,"ld":false,` +
-		`"fl":null,"loc":"","lim":null,"ovs":false,"rit":0,"cls":"","modelId":"","reason":null,"operatorId":null,` +
-		`"loggedIn":false,"limit":null,"payload":null,"fuelLph":null,"hm":null,"ign":false,"zones":[],` +
+		`"fl":null,"loc":"","lim":null,"ovs":false,"rit":0,"hm":null,"payload":null,"cls":"","modelId":"","reason":null,"operatorId":null,` +
+		`"loggedIn":false,"limit":null,"fuelLph":null,"ign":false,"zones":[],` +
 		`"since":"1970-01-01T00:00:00.000Z","ts":"1970-01-01T00:00:00.000Z"}`
 	if string(b) != want {
 		t.Errorf("got  %s\nwant %s", b, want)
 	}
-	// with a tank reading: fuel and fuelL right after rit (the spread `...(fuel && {...})` of W:processor.ts:1239)
+	// with a tank reading: fuel and fuelL right after rit, before hm (the spread `...(fuel && {...})` of W:processor.ts:1239)
 	l := lite(nil)
 	l.Fuel, l.FuelL = num(62), num(471)
 	b, err = jsjson.Marshal(UnitLive{UnitLite: l, Zones: []string{}, Since: jsjson.TimeMs(0), TS: jsjson.TimeMs(0)})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(b), `"rit":0,"fuel":62,"fuelL":471,"cls":""`) {
+	if !strings.Contains(string(b), `"rit":0,"fuel":62,"fuelL":471,"hm":null,"payload":null,"cls":""`) {
 		t.Errorf("with fuel: %s", b)
 	}
 }
@@ -147,5 +148,22 @@ func TestChangedUnitsFuel(t *testing.T) {
 	c.FuelL = num(470)
 	if got := ChangedUnits([]UnitLite{c}, sent); len(got) != 1 {
 		t.Fatalf("fuelL change not sent: %v", got)
+	}
+}
+
+// A new HM or payload alone is a change too.
+func TestChangedUnitsHmPayload(t *testing.T) {
+	sent := map[string]UnitLite{}
+	ChangedUnits([]UnitLite{lite(nil)}, sent)
+	for _, u := range []UnitLite{
+		lite(func(u *UnitLite) { u.Hm = num(100.4) }),
+		lite(func(u *UnitLite) { u.Hm, u.Payload = num(100.4), num(85) }),
+	} {
+		if n := len(ChangedUnits([]UnitLite{u}, sent)); n != 1 {
+			t.Errorf("hm %v payload %v: sent %d", u.Hm, u.Payload, n)
+		}
+		if n := len(ChangedUnits([]UnitLite{u}, sent)); n != 0 {
+			t.Errorf("same unit sent again: %d", n)
+		}
 	}
 }

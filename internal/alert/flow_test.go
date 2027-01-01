@@ -45,7 +45,7 @@ func newFlowEnv(t *testing.T) *flowEnv {
 	for _, q := range []string{
 		`INSERT INTO equipment_model (id, class, brand, model, icon) VALUES ('M1', 'dump_truck', 'B', 'M', 'i')`,
 		`INSERT INTO unit (id, model_id, class) VALUES ('` + flowUnit + `', 'M1', 'dump_truck')`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('` + flowUser + `', 'D', 'dispatcher', 'x')`,
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('` + flowUser + `', 'D', 'dispatcher', 'x')`,
 		`INSERT INTO breakdown_category (code, name) VALUES ('B01', 'Mesin')`,
 	} {
 		if _, err := pool.Exec(ctx, q); err != nil {

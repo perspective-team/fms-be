@@ -147,17 +147,12 @@ func (w *Worker) Advance(ms int64) error {
 	}
 }
 
-// WaitReady waits until the worker listens on cmd:worker and has written worker:state once. The old worker
-// writes it after its first empty read (1 s BLOCK); that read also switches it to live mode, so the first
-// chunk is processed live like every later one.
+// WaitReady waits until the worker has written worker:state once. The old worker writes it after its first empty read
+// (1 s BLOCK); that read also switches it to live mode, so the first chunk is processed live like every later one.
 func WaitReady(ctx context.Context, rdb *redis.Client, alive func() error) error {
 	return pollUntil(ctx, alive, "worker belum siap", func() (bool, error) {
-		subs, err := rdb.PubSubNumSub(ctx, realtime.ChannelWorkerCommand).Result()
-		if err != nil {
-			return false, err
-		}
 		n, err := rdb.Exists(ctx, realtime.KeyWorkerState).Result()
-		return subs[realtime.ChannelWorkerCommand] > 0 && n == 1, err
+		return n == 1, err
 	})
 }
 

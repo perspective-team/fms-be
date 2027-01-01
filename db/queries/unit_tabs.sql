@@ -48,7 +48,7 @@ LIMIT 100;
 -- name: UnitRitasePerDay :many
 SELECT (dump_end_at AT TIME ZONE @tz::text)::date AS day, count(*)::int AS ritase
 FROM cycle
-WHERE unit_id = @unit_id::text AND dump_end_at >= @from_ts::timestamptz AND dump_end_at < @to_ts::timestamptz AND status = 'valid'
+WHERE unit_id = @unit_id::text AND dump_end_at >= @from_ts::timestamptz AND dump_end_at < @to_ts::timestamptz AND status <> 'suspect'
 GROUP BY 1 ORDER BY 1;
 
 -- name: UnitOperatorsInWindow :many

@@ -7,28 +7,10 @@ package dbgen
 
 import (
 	"context"
-	"encoding/json"
 	"time"
 
 	"github.com/perspective-team/fms-be/internal/platform/pgnum"
 )
-
-const workerAuditSiteProfile = `-- name: WorkerAuditSiteProfile :exec
-INSERT INTO audit_log (actor, action, entity, entity_id, data)
-VALUES ($1, 'site_profile_switch', 'site_profile', $2, $3)
-`
-
-type WorkerAuditSiteProfileParams struct {
-	Actor    *string
-	EntityID *string
-	Data     json.RawMessage
-}
-
-// Runtime (Task 18): the audit insert of apps/worker/src/site-profile.ts (the schedule query moved to sitectx.sql).
-func (q *Queries) WorkerAuditSiteProfile(ctx context.Context, arg WorkerAuditSiteProfileParams) error {
-	_, err := q.db.Exec(ctx, workerAuditSiteProfile, arg.Actor, arg.EntityID, arg.Data)
-	return err
-}
 
 const workerBreakdownCategory = `-- name: WorkerBreakdownCategory :one
 SELECT name, safety_alert FROM breakdown_category WHERE code = $1
@@ -329,7 +311,7 @@ func (q *Queries) WorkerInsertWeather(ctx context.Context, arg WorkerInsertWeath
 
 const workerShiftRitase = `-- name: WorkerShiftRitase :many
 SELECT unit_id, count(*)::int AS n FROM cycle
-WHERE shift_date = $1 AND shift_code = $2 AND status = 'valid' GROUP BY unit_id
+WHERE shift_date = $1 AND shift_code = $2 AND status <> 'suspect' GROUP BY unit_id
 `
 
 type WorkerShiftRitaseParams struct {

@@ -6,4 +6,4 @@ method: GET
 path: /api/access/history
 expect_status: 200
 setup_sql:
-  - "UPDATE audit_log SET ts = '2026-12-01T00:00:00Z' WHERE action = 'access_update'"
+  - "UPDATE core.audit_log SET ts = '2026-12-01T00:00:00Z' WHERE action = 'access_update'"

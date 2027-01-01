@@ -3,6 +3,7 @@
 package main
 
 import (
+	"cmp"
 	"compress/gzip"
 	"context"
 	"errors"
@@ -22,6 +23,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/perspective-team/fms-be/internal/platform/database"
 	"github.com/perspective-team/fms-be/internal/replay"
 	"github.com/perspective-team/fms-be/internal/seed"
 )
@@ -38,6 +40,9 @@ const (
 	scratchBase  = "fms_replay_"
 	defaultChunk = 500
 	goRun        = "run" // `go run`
+	// siteRedisDB is core.site.redis_db of the only site of a scratch database: the first free number
+	siteRedisDB = 1
+	devPassword = "fms_dev_pw" //nolint:gosec // local compose dev password, same as .env.example
 	// live:unit:* keys use EX 300 in real seconds and are rewritten once per 60 sim seconds; a slower step
 	// could let them expire before the snapshot
 	maxStep = 250 * time.Second
@@ -116,6 +121,7 @@ func parseRun(args []string) (runOpts, error) {
 // harness holds what one run needs.
 type harness struct {
 	o       runOpts
+	site    string // the profile of the recording is the site
 	days    int
 	db      string
 	conn    *pgx.Conn
@@ -151,9 +157,9 @@ func run(ctx context.Context, args []string) error {
 	if err != nil {
 		return fmt.Errorf("tick pertama: %w", err)
 	}
-	h := &harness{o: o, db: scratchBase + o.side}
+	h := &harness{o: o, site: rd.Meta().Profile, db: scratchBase + o.side}
 	h.workerCmd = h.defaultWorkerCmd
-	start, err := h.prepare(ctx, rd.Meta().Profile, first.Clock)
+	start, err := h.prepare(ctx, first.Clock)
 	if err != nil {
 		return err
 	}
@@ -212,14 +218,14 @@ func openRecording(path string) (*replay.Reader, func(), error) {
 	return rd, func() { _ = f.Close() }, nil
 }
 
-// prepare computes the day shift, recreates and seeds the scratch database, and resets the replay Redis.
+// prepare computes the day shift, recreates the scratch database with the site and its seed, and resets the replay Redis.
 // It returns the first shifted clock (the worker's wall start).
-func (h *harness) prepare(ctx context.Context, profile string, first replay.Clock) (time.Time, error) {
+func (h *harness) prepare(ctx context.Context, first replay.Clock) (time.Time, error) {
 	firstAt, err := first.Time()
 	if err != nil {
 		return time.Time{}, err
 	}
-	anchor, err := fixtureAnchor(filepath.Join(h.o.fixtures, profile+".sql.gz"))
+	anchor, err := fixtureAnchor(filepath.Join(h.o.fixtures, h.site+".sql.gz"))
 	if err != nil {
 		return time.Time{}, err
 	}
@@ -229,12 +235,14 @@ func (h *harness) prepare(ctx context.Context, profile string, first replay.Cloc
 	if err != nil {
 		return start, err
 	}
-	for _, a := range [][]string{{"migrate", "up"}, {"seed", "--profile", profile, "--now", start.Format(time.RFC3339Nano)}} {
-		if err := fmsctl(ctx, scratch, a...); err != nil {
-			return start, err
-		}
+	if err := fmsctl(ctx, scratch, h.site, "site", "add", h.site, "--now", start.Format(time.RFC3339Nano)); err != nil {
+		return start, err
 	}
-	cfg, err := pgx.ParseConfig(scratch)
+	siteURL, err := database.SchemaURL(scratch, h.site)
+	if err != nil {
+		return start, err
+	}
+	cfg, err := pgx.ParseConfig(siteURL)
 	if err != nil {
 		return start, err
 	}
@@ -247,6 +255,7 @@ func (h *harness) prepare(ctx context.Context, profile string, first replay.Cloc
 	if err != nil {
 		return start, err
 	}
+	ropt.DB = siteRedisDB
 	h.rdb = redis.NewClient(ropt)
 	h.feeder = replay.NewFeeder(h.rdb)
 	if err := h.rdb.FlushAll(ctx).Err(); err != nil {
@@ -291,9 +300,9 @@ func (h *harness) recreateDB(ctx context.Context) (string, error) {
 }
 
 // fmsctl runs `go run ./cmd/fmsctl` on the scratch database (no developer account: audit_log stays empty).
-func fmsctl(ctx context.Context, dbURL string, args ...string) error {
+func fmsctl(ctx context.Context, dbURL, siteID string, args ...string) error {
 	cmd := exec.CommandContext(ctx, "go", append([]string{goRun, "./cmd/fmsctl"}, args...)...) //nolint:gosec // args are this tool's own, profile comes from the recording and fmsctl checks it
-	cmd.Env = fmsctlEnv(dbURL)
+	cmd.Env = fmsctlEnv(dbURL, siteID)
 	cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("fmsctl %s: %w", strings.Join(args, " "), err)
@@ -303,8 +312,19 @@ func fmsctl(ctx context.Context, dbURL string, args ...string) error {
 
 // fmsctlEnv: an empty REDIS_URL skips the seed's Redis clear (`make replay` exports .env, whose REDIS_URL is the
 // dev Redis, not the replay one).
-func fmsctlEnv(dbURL string) []string {
-	return append(os.Environ(), "DATABASE_URL="+dbURL, "DEVELOPER_PASSWORD=", "REDIS_URL=")
+func fmsctlEnv(dbURL, siteID string) []string {
+	return append(append(os.Environ(), "DATABASE_URL="+dbURL, "DEVELOPER_PASSWORD=", "REDIS_URL="), passwordEnv(siteID)...)
+}
+
+// passwordEnv is the passwords of the accounts core and the site: those of the developer's .env when set, because the
+// accounts belong to the whole Postgres server and `site add` writes them, else the compose dev password.
+func passwordEnv(siteID string) []string {
+	var out []string
+	for _, account := range []string{database.CoreAccount, database.SiteAccount(siteID)} {
+		key := database.PasswordEnv(account)
+		out = append(out, key+"="+cmp.Or(os.Getenv(key), devPassword))
+	}
+	return out
 }
 
 // workerDefaults pins the worker settings of config.go to their defaults (empty = default), so a developer .env
@@ -329,13 +349,18 @@ func (h *harness) startWorker(ctx context.Context, start time.Time) (*replay.Cap
 }
 
 func (h *harness) defaultWorkerCmd(ctx context.Context, crash int) *exec.Cmd {
-	env := []string{"DATABASE_URL=" + h.conn.Config().ConnString(), "REDIS_URL=" + h.o.redis}
+	c := h.conn.Config()
+	// both workers open the database as the account of the site and take the Redis number from FMS_REDIS_DB; the old one
+	// refuses a number in REDIS_URL
+	env := append(passwordEnv(h.site), "FMS_SITE="+h.site, "FMS_REDIS_DB="+strconv.Itoa(siteRedisDB),
+		"REDIS_URL=redis://"+h.rdb.Options().Addr)
 	if h.o.side == sideOld {
 		args := []string{h.o.old, h.o.ref}
 		if h.o.keep {
 			args = append(args, "--keep")
 		}
 		cmd := exec.CommandContext(ctx, "tools/replay/oldworker.sh", args...) //nolint:gosec // flags of the developer running the tool, no shell
+		env = append(env, "FMS_DB_HOST="+c.Host, "FMS_DB_PORT="+strconv.Itoa(int(c.Port)), "FMS_DB_NAME="+c.Database)
 		cmd.Env = append([]string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME"), "TMPDIR=" + os.TempDir()}, env...)
 		return cmd
 	}
@@ -344,12 +369,12 @@ func (h *harness) defaultWorkerCmd(ctx context.Context, crash int) *exec.Cmd {
 		args = append(args, "--crash-after-flush", strconv.Itoa(crash))
 	}
 	cmd := exec.CommandContext(ctx, "go", args...) //nolint:gosec // fixed program, crash is a number
-	cmd.Env = append(append(os.Environ(), workerDefaults...), env...)
+	cmd.Env = append(append(append(os.Environ(), workerDefaults...), env...), "DATABASE_URL="+c.ConnString())
 	return cmd
 }
 
 // launch starts the worker with its wall clock at wall and waits until it is ready. On a restart worker:state is
-// already there, so readiness is its cmd:worker subscription, the last step of its startup.
+// already there; drained then waits for the pending batch, which only a started worker ACKs.
 func (h *harness) launch(ctx context.Context, wall int64, crash int) error {
 	var err error
 	if h.worker, err = replay.StartWorker(h.workerCmd(ctx, crash), wall); err != nil {

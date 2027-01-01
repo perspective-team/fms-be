@@ -139,9 +139,9 @@ func TestCheckHandlers(t *testing.T) {
 // adding testdata/vectors/<module>.json, in the same change as the package test that runs it.
 var testedModules = []string{
 	"access", "assignment", "channels", "detectors", "dispatch", "dxf", "fit-check", "fleet-draft", "fleet-plan", "fleet-text",
-	"format", "geo", "graph", "i18n-data",
+	"format", "geo", "graph", "haul-report", "i18n-data",
 	"interpreter", "jsjson", "jsmath", "live-filter", "messages", "mining", "mining-worker", "p2h", "period", "shift-rules",
-	"shift", "siteconfig", "sta-location", "unit-period", "urgent",
+	"shift", "siteconfig", "sta-location", "unit-period", "urgent", "user-admin",
 }
 
 func TestEveryVectorFileHasATest(t *testing.T) {

@@ -112,7 +112,7 @@ func presentCell(c xlsxCell, ok bool) string {
 	return c.String()
 }
 
-// numberTolerance is the relative difference two number cells may have: the old and the new writer can differ in the
+// numberTolerance is the relative difference two number cells (and two values under number-close) may have: the old and the new writer can differ in the
 // last digits of a date serial.
 const numberTolerance = 1e-9
 
@@ -124,8 +124,12 @@ func sameCellValue(a, b xlsxCell) bool {
 	if a.kind != kindNumber {
 		return false
 	}
-	fa, errA := strconv.ParseFloat(a.value, 64)
-	fb, errB := strconv.ParseFloat(b.value, 64)
+	return closeNumbers(a.value, b.value)
+}
+
+func closeNumbers(a, b string) bool {
+	fa, errA := strconv.ParseFloat(a, 64)
+	fb, errB := strconv.ParseFloat(b, 64)
 	return errA == nil && errB == nil && math.Abs(fa-fb) <= numberTolerance*math.Max(math.Abs(fa), math.Abs(fb))
 }
 

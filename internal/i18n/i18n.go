@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
+	"strings"
 )
 
 // Locale is a display language.
@@ -70,4 +71,22 @@ func Tr(ctx context.Context, id string, args ...any) string {
 		}
 		return fmt.Sprint(args[i])
 	})
+}
+
+// List is fmtList (Intl.ListFormat, long conjunction): "A", "A dan B", "A, B, dan C".
+func List(ctx context.Context, items []string) string {
+	and := "dan"
+	if LocaleFrom(ctx) == LocaleEN {
+		and = "and"
+	}
+	switch n := len(items); n {
+	case 0:
+		return ""
+	case 1:
+		return items[0]
+	case 2: //nolint:mnd // two items take no comma
+		return items[0] + " " + and + " " + items[1]
+	default:
+		return strings.Join(items[:n-1], ", ") + ", " + and + " " + items[n-1]
+	}
 }

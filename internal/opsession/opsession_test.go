@@ -635,7 +635,7 @@ func TestSummaryHauler(t *testing.T) {
 	t.Parallel()
 	pool := newPool(t)
 	insertCycle(t, pool, dt, "", "06:30", 30.5, "valid")
-	insertCycle(t, pool, dt, "", "07:10", 31.25, "valid")
+	insertCycle(t, pool, dt, "", "07:10", 31.25, "manual") // corrected by the control room: counts
 	insertCycle(t, pool, dt, "", "07:20", 99, "suspect")
 	insertCycle(t, pool, dt, "", "08:00", 40, "valid") // upper bound is exclusive
 	insertCycle(t, pool, dt, "", "05:59", 40, "valid") // outside

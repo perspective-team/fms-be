@@ -7,6 +7,7 @@ package master
 import (
 	"context"
 	"errors"
+	"net/http"
 	"slices"
 	"strings"
 	"testing"
@@ -59,7 +60,7 @@ func newEnv(t *testing.T) *env {
 		t.Fatal(err)
 	}
 	exec(t, pool,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		   ('admin', 'Admin', 'admin', 'x'), ('sfty', 'Safety', 'safety', 'x')`,
 		`INSERT INTO equipment_model (id, class, brand, model, icon) VALUES
 		   ('HD785-7', 'dump_truck', 'Komatsu', 'HD785-7', 'dt'), ('PC2000-8', 'excavator', 'Komatsu', 'PC2000-8', 'ex')`,
@@ -233,6 +234,35 @@ func TestUpdateUnitKeepsOtherDevices(t *testing.T) {
 	}
 	if !strings.Contains(devices, `"payload_source": "plm"`) {
 		t.Errorf("devices %s lost payload_source", devices)
+	}
+}
+
+// The haul group of a unit: saved, kept when the body leaves it out, cleared by null, and in the overview.
+func TestUnitHaulGroup(t *testing.T) {
+	w := newWeb(t)
+	const rest = `"modelId":"HD785-7","year":2024,"hmStart":10,"gpsImei":null,"fuelFlowMeter":null,"dashcam":null,"tablet":null,"isActive":true}`
+	group := func() string {
+		var g string
+		if err := w.env.pool.QueryRow(t.Context(), `SELECT coalesce(haul_group, 'none') FROM unit WHERE id = 'DT-990'`).Scan(&g); err != nil {
+			t.Fatal(err)
+		}
+		return g
+	}
+	w.expect(t, req{method: http.MethodPost, path: "/api/master/units", token: w.admin, body: `{"id":"DT-990","haulGroup":"external",` + rest},
+		http.StatusCreated, `{"data":{"id":"DT-990"}}`)
+	if g := group(); g != "external" {
+		t.Errorf("created: %s", g)
+	}
+	if _, ov := w.do(t, req{method: http.MethodGet, path: "/api/master/overview", token: w.admin}); !strings.Contains(ov, `"id":"DT-990","cls":"dump_truck","modelId":"HD785-7","year":2024,"hmStart":10,"haulGroup":"external"`) {
+		t.Errorf("overview %s", ov)
+	}
+	for _, c := range []struct{ body, want string }{
+		{`{"haulGroup":"internal",` + rest, "internal"}, {`{` + rest, "internal"}, {`{"haulGroup":null,` + rest, "none"},
+	} {
+		w.expect(t, req{method: http.MethodPatch, path: "/api/master/units/DT-990", token: w.admin, body: c.body}, http.StatusOK, `{"data":{"id":"DT-990"}}`)
+		if g := group(); g != c.want {
+			t.Errorf("after %s: %s, want %s", c.body, g, c.want)
+		}
 	}
 }
 

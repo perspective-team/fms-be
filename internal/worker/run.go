@@ -45,11 +45,7 @@ type RunConfig struct {
 	LockRetry     time.Duration
 	RetentionDays int
 	SaveIntervalS float64
-	// FixturesDir holds <profile>.sql.gz for the site profile switch; DeveloperPassword is the optional
-	// DEVELOPER_PASSWORD the seed uses for the developer account.
-	FixturesDir       string
-	DeveloperPassword string
-	// Site is FMS_SITE: a switch to another profile is refused when it is set.
+	// Site is FMS_SITE, the site this process works for: also its profile, whatever site_setting says.
 	Site string
 	// CrashAfterFlush is for the replay harness only (cmd/worker allows it with --clock manual); 0 is off. Run returns
 	// ErrCrashAfterFlush right after the DB flush of the n-th non-empty batch, before its XACK and worker:state MULTI
@@ -85,7 +81,6 @@ type runtime struct {
 	proc    *Processor
 	disp    *dispatch.Worker
 	kpi     *kpi.Computer
-	cmds    <-chan *redis.Message
 	bg      chan func() // what offLoop runs back on the worker goroutine
 
 	readID    string
@@ -100,8 +95,7 @@ type runtime struct {
 }
 
 // Run is the worker (W:main.ts): it takes the advisory lock (standby while another worker holds it), starts up,
-// then consumes tlm:raw and evt:ops and runs the timers until ctx ends, the lock is lost or a site profile switch
-// finished. Pending entries are read again from id 0 at the next start; no state is saved at shutdown.
+// then consumes tlm:raw and evt:ops and runs the timers until ctx ends, or the lock is lost. Pending entries are read again from id 0 at the next start; no state is saved at shutdown.
 func Run(ctx context.Context, c RunConfig) error {
 	lost, release, err := AcquireLock(ctx, c.DatabaseURL, c.LockRetry, c.Log)
 	if err != nil {
@@ -141,14 +135,14 @@ func (r *runtime) isLost() bool {
 	}
 }
 
-// startup is W:main.ts:59-97 plus the timers and the cmd:worker subscription.
+// startup is W:main.ts:59-97 plus the timers.
 func (r *runtime) startup(ctx context.Context) error {
 	r.w = dbwriter.New(r.pool, r.log)
 	if err := ensureGroups(ctx, r.rdb); err != nil {
 		return err
 	}
 	// site profile (master data, map, site time zone) before anything that uses shifts or site data
-	profile, err := sitectx.ActiveProfile(ctx, r.pool, "")
+	profile, err := sitectx.ActiveProfile(ctx, r.pool, r.cfg.Site)
 	if err != nil {
 		return err
 	}
@@ -204,7 +198,7 @@ func (r *runtime) startup(ctx context.Context) error {
 		r.cfg.hooks.processor(r.proc)
 	}
 	r.registerTimers(ctx)
-	return r.subscribe(ctx)
+	return nil
 }
 
 // cmp0 is JS `a || b` for epoch ms.
@@ -275,7 +269,7 @@ func (r *runtime) reader(ctx context.Context, reqs <-chan string, out chan<- rea
 	}
 }
 
-// loop is the old consume loop with the timers and commands on the same goroutine. A batch is read only after the
+// loop is the old consume loop with the timers on the same goroutine. A batch is read only after the
 // previous one is checkpointed, so a flush that keeps failing also stops the reading.
 func (r *runtime) loop(ctx context.Context) error {
 	reqs := make(chan string, 1)
@@ -283,7 +277,6 @@ func (r *runtime) loop(ctx context.Context) error {
 	go r.reader(ctx, reqs, results)
 	r.lastLog = r.clk.NowMs()
 	reqs <- r.readID
-	inflight := true
 	for {
 		select {
 		case <-ctx.Done():
@@ -297,16 +290,7 @@ func (r *runtime) loop(ctx context.Context) error {
 			t(ctx)
 		case done := <-r.bg:
 			done()
-		case m, open := <-r.cmds:
-			if !open { // the subscription closed on shutdown
-				r.cmds = nil
-				continue
-			}
-			if cmd, ok := r.parseCommand(m); ok {
-				return r.command(ctx, cmd, inflight, results)
-			}
 		case b := <-results:
-			inflight = false
 			if err := r.handle(ctx, b); err != nil {
 				return err
 			}
@@ -314,28 +298,8 @@ func (r *runtime) loop(ctx context.Context) error {
 				return nil
 			}
 			reqs <- r.readID
-			inflight = true
 		}
 	}
-}
-
-// command is the old stop() then switchSiteProfile: the running loop iteration finishes before the seed. The wait
-// for that read also ends on shutdown or a lost lock (the reader may stop without sending).
-func (r *runtime) command(ctx context.Context, cmd realtime.WorkerCommand, inflight bool, results <-chan readResult) error {
-	if inflight {
-		select {
-		case <-ctx.Done():
-			return nil
-		case <-r.lost:
-			return ErrLockLost
-		case b := <-results:
-			if err := r.handle(ctx, b); err != nil {
-				return err
-			}
-		}
-	}
-	r.switchSiteProfile(ctx, cmd)
-	return nil
 }
 
 // handle is one loop iteration (W:main.ts:306-424). It returns only fatal errors (lock lost); the rest is logged

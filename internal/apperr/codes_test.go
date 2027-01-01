@@ -58,8 +58,6 @@ func TestCustomCodeStatusPhase5(t *testing.T) {
 		{apperr.CodeReplaceReturnNotReady, "REPLACE_RETURN_NOT_READY", http.StatusConflict},
 		{apperr.CodeReplaceReturnChanged, "REPLACE_RETURN_CHANGED", http.StatusConflict},
 		{apperr.CodeAccessStale, "ACCESS_STALE", http.StatusConflict},
-		{apperr.CodeSiteProfileActive, "SITE_PROFILE_ACTIVE", http.StatusConflict},
-		{apperr.CodeSiteProfileLocked, "SITE_PROFILE_LOCKED", http.StatusConflict},
 		{apperr.CodeMasterExists, "MASTER_EXISTS", http.StatusConflict},
 		{apperr.CodeMasterBuiltIn, "MASTER_BUILT_IN", http.StatusConflict},
 		{apperr.CodeMasterInUse, "MASTER_IN_USE", http.StatusConflict},
@@ -105,8 +103,8 @@ func TestCustomCodeStatusPhase5(t *testing.T) {
 	}
 	// 26 x 400, 40 x 409, 2 x 413, 3 x 422: a code dropped from the table must not pass silently. (WORKER_OFFLINE, the
 	// 503, left with old e8817d3e: a site profile switch no longer asks the worker.)
-	if len(cases) != 71 {
-		t.Errorf("table has %d codes, want 71", len(cases))
+	if len(cases) != 69 {
+		t.Errorf("table has %d codes, want 69", len(cases))
 	}
 }
 
@@ -142,6 +140,20 @@ func TestCustomCodeStatusSiteEditor(t *testing.T) {
 		{apperr.CodeNodeRouteConfirm, "NODE_ROUTE_CONFIRM", http.StatusConflict},
 		{apperr.CodeRoadRouteConfirm, "ROAD_ROUTE_CONFIRM", http.StatusConflict},
 		{apperr.CodeNodeExists, "NODE_EXISTS", http.StatusConflict},
+	})
+}
+
+func TestMultiSiteCodes(t *testing.T) {
+	checkCodeStatus(t, []codeCase{
+		{apperr.CodePasswordChangeRequired, "PASSWORD_CHANGE_REQUIRED", http.StatusForbidden},
+		{apperr.CodeUsernameTaken, "USERNAME_TAKEN", http.StatusConflict},
+		{apperr.CodeRoleNameTaken, "ROLE_NAME_TAKEN", http.StatusConflict},
+		{apperr.CodeRoleBuiltin, "ROLE_BUILTIN", http.StatusBadRequest},
+		{apperr.CodeRoleInUse, "ROLE_IN_USE", http.StatusConflict},
+		{apperr.CodeFleetLimit, "FLEET_LIMIT", http.StatusBadRequest},
+		{apperr.CodeHaulPlanFile, "HAUL_PLAN_FILE", http.StatusBadRequest},
+		{apperr.CodeHaulPlanTooBig, "HAUL_PLAN_TOO_BIG", http.StatusRequestEntityTooLarge},
+		{apperr.CodeUnavailable, "UNAVAILABLE", http.StatusServiceUnavailable},
 	})
 }
 

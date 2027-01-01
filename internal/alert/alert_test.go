@@ -35,7 +35,7 @@ func newPool(t *testing.T) *pgxpool.Pool {
 		`INSERT INTO equipment_model (id, class, brand, model, icon) VALUES ('M1', 'dump_truck', 'B', 'M', 'i')`,
 		`INSERT INTO unit (id, model_id, class) VALUES ('` + unitA + `', 'M1', 'dump_truck')`,
 		`INSERT INTO unit (id, model_id, class) VALUES ('` + unitB + `', 'M1', 'dump_truck')`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('` + userID + `', 'D', 'dispatcher', 'x')`,
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('` + userID + `', 'D', 'dispatcher', 'x')`,
 	} {
 		if _, err := pool.Exec(t.Context(), q); err != nil {
 			t.Fatal(err)

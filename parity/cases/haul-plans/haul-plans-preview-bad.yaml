@@ -1,0 +1,5 @@
+name: haul-plans-preview-bad
+role: admin
+steps:
+  - { method: POST, path: /api/haul-plans/preview, body: {}, expect_status: 400 }
+  - { method: POST, path: /api/haul-plans/preview, multipart: { file: fleet-import-not-zip.xlsx }, expect_status: 400 }

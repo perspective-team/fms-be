@@ -1,0 +1,8 @@
+name: unit-control-hm
+role: admin
+steps:
+  - { method: POST, path: /api/units/DT-101/hm, body: { hm: 5000, reason: Salah baca }, expect_status: 200 }
+  - { method: POST, path: /api/units/DT-101/hm, body: { hm: -1 }, expect_status: 400 }
+  - { method: POST, path: /api/units/DT-101/hm, body: { hm: 1000000 }, expect_status: 400 }
+  - { method: POST, path: /api/units/TIDAK-ADA/hm, body: { hm: 10 }, expect_status: 404 }
+tables: [unit, operator_session, audit_log]

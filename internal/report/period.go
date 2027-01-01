@@ -41,7 +41,7 @@ const (
 	lastDaysLong   = 29              // 30d starts 29 production days before today
 	monthPrefixLen = len("2006-01-") // "YYYY-MM-" of a shift date, then "01"
 	msgCustomRange = "Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal"
-	msgAtRange     = "Waktu akhir harus sesudah waktu awal, maksimal 92 hari"
+	msgAtRange     = "Waktu akhir harus setelah waktu awal, maksimal 92 hari"
 )
 
 // Presets is PERIOD_PRESETS, in the order the enum issue lists them.

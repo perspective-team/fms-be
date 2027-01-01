@@ -130,6 +130,80 @@ type Conversation struct {
 	LastMessageAt *time.Time
 }
 
+type CoreAccount struct {
+	ID                 string
+	FullName           string
+	Title              *string
+	PasswordHash       string
+	IsActive           bool
+	GlobalRole         *string
+	IsDemo             bool
+	MustChangePassword bool
+	CreatedAt          time.Time
+}
+
+type CoreAccountSite struct {
+	AccountID string
+	SiteID    string
+	RoleID    string
+	IsActive  bool
+}
+
+type CoreAppSetting struct {
+	ID                bool
+	QuickLoginEnabled bool
+	UpdatedBy         *string
+	UpdatedAt         *time.Time
+}
+
+type CoreAuditLog struct {
+	ID       int64
+	Ts       time.Time
+	SiteID   *string
+	Actor    *string
+	Action   string
+	Entity   *string
+	EntityID *string
+	Data     json.RawMessage
+}
+
+type CoreAuthSession struct {
+	TokenHash     []byte
+	AccountID     string
+	PasswordStamp string
+	CreatedAt     time.Time
+	RenewedAt     time.Time
+	ExpiresAt     time.Time
+	RevokedAt     *time.Time
+}
+
+type CoreRole struct {
+	ID          string
+	Name        string
+	Description *string
+	Sort        int16
+	FullAccess  bool
+	HomeKey     string
+	BaseRole    string
+	IsBuiltin   bool
+	UpdatedAt   *time.Time
+	UpdatedBy   *string
+}
+
+type CoreRoleAccess struct {
+	RoleID    string
+	AccessKey string
+}
+
+type CoreSite struct {
+	ID        string
+	Name      string
+	RedisDb   int16
+	Sort      int16
+	IsActive  bool
+	CreatedAt time.Time
+}
+
 type CorrectiveAction struct {
 	ID              int64
 	ProblemKey      string
@@ -257,6 +331,7 @@ type Fleet struct {
 	UpdatedBy      *string
 	CreatedAt      time.Time
 	CreatedBy      *string
+	HaulGroup      *string
 }
 
 type FleetAssignment struct {
@@ -311,6 +386,24 @@ type GeofenceEvent struct {
 	ExitedAt    *time.Time
 	DwellS      *int32
 	MaxSpeedKmh *pgnum.Real
+}
+
+type HaulPlan struct {
+	HaulGroup     string
+	Month         pgnum.Date
+	ProductionTon float64
+	DistanceM     *float64
+	FuelL         *float64
+	FuelRatio     *float64
+	EwhH          *float64
+	PaUnits       *float64
+	UaUnits       *float64
+	RainH         *float64
+	FogH          *float64
+	SlipperyH     *float64
+	UpdatedAt     time.Time
+	UpdatedBy     *string
+	ReportedTon   *float64
 }
 
 type KmMarker struct {
@@ -554,6 +647,13 @@ type Route struct {
 	CreatedAt time.Time
 }
 
+type ShiftClose struct {
+	ShiftDate pgnum.Date
+	ShiftCode string
+	ClosedBy  string
+	ClosedAt  time.Time
+}
+
 type ShiftSchedule struct {
 	ID              int64
 	EffectiveFrom   pgtype.Timestamptz
@@ -611,11 +711,28 @@ type SiteOverlay struct {
 	CreatedAt  time.Time
 }
 
+type SiteSelf struct {
+	ID      string
+	RedisDb int16
+}
+
 type SiteSetting struct {
 	Key       string
 	Value     json.RawMessage
 	UpdatedBy *string
 	UpdatedAt time.Time
+}
+
+type TabletSync struct {
+	SessionID  int64
+	ClientID   string
+	Kind       string
+	Payload    json.RawMessage
+	At         time.Time
+	ReceivedAt time.Time
+	Outcome    string
+	Code       *string
+	Message    *string
 }
 
 type Telemetry struct {
@@ -654,6 +771,10 @@ type Unit struct {
 	IsActive  bool
 	CreatedAt time.Time
 	UpdatedAt time.Time
+	HaulGroup *string
+	HmOffset  float64
+	HmSet     *float64
+	HmSetAt   *time.Time
 }
 
 type UnitRoster struct {

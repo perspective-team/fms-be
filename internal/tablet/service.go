@@ -182,6 +182,7 @@ func tabletNotFound(ctx context.Context, unitID string) error {
 type Roster struct {
 	ShiftName string
 	Crew      shift.Crew
+	Expected  *string // the operator the control room picked: first in Operators, selected on the login screen
 	Operators []RosterRow
 	Others    []ElsewhereRow
 	TimeZone  string // zone of the site (IANA): the login screen has no session yet but shows the time
@@ -212,7 +213,27 @@ func (s *Service) RosterFor(ctx context.Context, cal shift.Calendar, unitID stri
 	if err != nil {
 		return Roster{}, err
 	}
-	return Roster{ShiftName: sh.Name, Crew: crew, Operators: operators, Others: others, TimeZone: cal.Loc.String()}, nil
+	out := Roster{ShiftName: sh.Name, Crew: crew, Operators: operators, Others: others, TimeZone: cal.Loc.String()}
+	if id := s.expectedOperator(ctx, unitID); id != "" {
+		expected, err := rosterOperator(ctx, s.pool, id)
+		if err != nil {
+			return Roster{}, err
+		}
+		if expected != nil {
+			rest := slices.DeleteFunc(operators, func(o RosterRow) bool { return o.ID == expected.ID })
+			out.Expected, out.Operators = &expected.ID, append([]RosterRow{*expected}, rest...)
+		}
+	}
+	return out, nil
+}
+
+// expectedOperator is the operator the control room picked for the unit who did not log in on its tablet yet, "" when
+// there is none or Redis does not answer (the login must work without it).
+func (s *Service) expectedOperator(ctx context.Context, unitID string) string {
+	id, _ := redisx.Race(ctx, pinRedisTimeout, func(ctx context.Context) (string, error) {
+		return s.rdb.Get(ctx, realtime.KeyTabletExpected(unitID)).Result()
+	})
+	return id
 }
 
 // RosterPhoto is the photo of the login list (no session yet): only an operator on this unit's list, so a tablet
@@ -368,6 +389,9 @@ func (s *Service) Login(ctx context.Context, cal shift.Calendar, unitID, operato
 	if err := s.store.TouchTablet(ctx, sessionID); err != nil {
 		return LoginResult{}, err
 	}
+	_, _ = redisx.Race(ctx, pinRedisTimeout, func(ctx context.Context) (int64, error) { // the pick is used; old .catch(() => 0)
+		return s.rdb.Del(ctx, realtime.KeyTabletExpected(unitID)).Result()
+	})
 	if err := s.releaseOtherUnits(ctx, unitID, operatorID, replaced, at); err != nil {
 		return LoginResult{}, err
 	}
@@ -488,18 +512,17 @@ func (s *Service) publishSession(ctx context.Context, actor, unitID string, oper
 }
 
 // Logout is the technical logout (not Shift end): the session of the token, if still open, is closed `logout`
-// without HM end and the unit is held like Shift end; then the token is revoked. The caller clears the cookie.
-func (s *Service) Logout(ctx context.Context, token string) error {
-	t, err := s.store.PeekTablet(ctx, token)
-	if err != nil {
-		return err
+// without HM end and the unit is held like Shift end; then the token is revoked. owned false: the token is not one of this
+// site (or no longer valid), nothing is touched and the cookie must stay, it may log the tablet in on another site.
+func (s *Service) Logout(ctx context.Context, token string) (owned bool, err error) {
+	t, err := s.store.TabletOwner(ctx, token)
+	if err != nil || t == nil {
+		return false, err
 	}
-	if t != nil {
-		if err := s.closeForLogout(ctx, *t); err != nil {
-			return err
-		}
+	if err := s.closeForLogout(ctx, *t); err != nil {
+		return true, err
 	}
-	return s.store.Revoke(ctx, token)
+	return true, s.store.Revoke(ctx, token)
 }
 
 func (s *Service) closeForLogout(ctx context.Context, t auth.TabletSession) error {

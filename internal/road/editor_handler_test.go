@@ -9,9 +9,9 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
@@ -34,17 +34,17 @@ type edWeb struct {
 func edNewWeb(t *testing.T) *edWeb {
 	t.Helper()
 	e := edNewEnv(t)
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+	store := authtest.Store(t, e.pool, e.rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(e.pool, e.rdb)))
 	RegisterEditorRoutes(api, NewEditorHandler(e.svc), auth.RequireAccess(store), auth.RequireAccess(store, access.KeySiteEditor))
 	w := &edWeb{h: httpx.Wrap(mux), env: e}
 	var err error
-	if w.dispatch, err = store.IssueControl(t.Context(), "dispatcher"); err != nil {
+	if w.dispatch, err = authtest.IssueControl(t.Context(), store, "dispatcher"); err != nil {
 		t.Fatal(err)
 	}
-	if w.safety, err = store.IssueControl(t.Context(), "sfty"); err != nil {
+	if w.safety, err = authtest.IssueControl(t.Context(), store, "sfty"); err != nil {
 		t.Fatal(err)
 	}
 	return w
@@ -213,7 +213,7 @@ func TestEditorHTTPFlow(t *testing.T) {
 		`{"data":{"id":"E-001","roadCode":"JC-01","fromNode":"WS","toNode":"N-001","split":[]}}`)
 	edEqualLines(t, w.env.lines(), edAnnounced(edActor, "E-001"))
 	w.expect(t, edReq{method: http.MethodPost, path: "/api/site/roads", token: tok, body: create}, http.StatusConflict,
-		`{"error":{"code":"ROAD_CODE_EXISTS","message":"Kode road JC-01 sudah dipakai. Pakai kode lain."}}`)
+		`{"error":{"code":"ROAD_CODE_EXISTS","message":"Kode jalan JC-01 sudah dipakai. Pakai kode lain."}}`)
 	w.expect(t, edReq{method: http.MethodPatch, path: "/api/site/roads/E-001", token: tok, body: `{"roadName":"Baru","widthM":20,"foo":1}`},
 		http.StatusOK, `{"data":{"id":"E-001"}}`)
 	edEqualLines(t, w.env.lines(), edAnnounced(edActor, "E-001"))
@@ -243,7 +243,7 @@ func TestEditorHTTPFlow(t *testing.T) {
 		`{"error":{"code":"NOT_FOUND","message":"STA tidak ditemukan. Muat ulang halaman lalu coba lagi."}}`)
 	w.expect(t, edReq{method: http.MethodDelete, path: "/api/site/road-points/STA-0001", token: tok}, http.StatusOK, `{"data":{"id":"STA-0001"}}`)
 	w.expect(t, edReq{method: http.MethodPost, path: "/api/site/road-points", token: tok, body: `{"lon":116.8564,"lat":-0.6358}`}, http.StatusBadRequest,
-		`{"error":{"code":"STA_NO_ROAD","message":"Titik STA lebih dari 30 m dari road. Klik lebih dekat ke road."}}`)
+		`{"error":{"code":"STA_NO_ROAD","message":"Titik STA lebih dari 30 m dari jalan. Klik lebih dekat ke jalan."}}`)
 }
 
 // The old controllers read the id of the URL before the body, and a body that is not JSON before any zod issue.
@@ -265,7 +265,7 @@ func TestEditorHTTPValidation(t *testing.T) {
 		{edReq{method: http.MethodPost, path: "/api/site/roads", body: ``}, 400, edNotJSON},
 		{edReq{method: http.MethodPost, path: "/api/site/roads", body: `[]`}, 400, bad(": Input tidak valid: diharapkan object, diterima array")},
 		{edReq{method: http.MethodPost, path: "/api/site/roads", body: `{}`}, 400, bad(" (roadCode): Input tidak valid: diharapkan string, diterima undefined")},
-		{edReq{method: http.MethodPost, path: "/api/site/roads", body: `{"roadCode":"a"}`}, 400, bad(" (roadCode): Kode road 2 sampai 16 huruf/angka/strip, mis. JC-01")},
+		{edReq{method: http.MethodPost, path: "/api/site/roads", body: `{"roadCode":"a"}`}, 400, bad(" (roadCode): Kode jalan 2 sampai 16 huruf/angka/strip, mis. JC-01")},
 		{edReq{method: http.MethodPost, path: "/api/site/roads", lang: "en", body: `{"roadCode":"a"}`}, 400, badEN(" (roadCode): Road code is 2 to 16 letters, digits or dashes, e.g. JC-01")},
 		{
 			edReq{method: http.MethodPost, path: "/api/site/roads", lang: "en", body: `{"roadCode":"ab","roadName":"x","speedLimitKmh":4,"coordinates":[]}`},

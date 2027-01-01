@@ -1,0 +1,7 @@
+# The role stays for access-19-roles-refused, access-20 removes it.
+name: access-19-roles-create
+role: developer-p
+steps:
+  - { method: POST, path: /api/access/roles, body: { name: Parity Mandor, baseRole: dispatcher, keys: [live, units], homeKey: live }, expect_status: 201 }
+redis_keys: ["access:version"]
+tables: [core.role, core.role_access, core.audit_log]

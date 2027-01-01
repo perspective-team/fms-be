@@ -28,7 +28,7 @@ func TestConcurrentUpAllSucceed(t *testing.T) {
 	const n = 4
 	errs := make(chan error, n)
 	for range n {
-		go func() { errs <- migrate.Up(ctx, dbURL) }()
+		go func() { errs <- migrate.Up(ctx, dbURL, nil) }()
 	}
 	for range n {
 		if err := <-errs; err != nil {
@@ -41,7 +41,7 @@ func TestUpCreatesRiverTables(t *testing.T) {
 	dbURL := migratetest.FreshDB(t)
 	ctx, cancel := context.WithTimeout(t.Context(), migratetest.Timeout)
 	defer cancel()
-	if err := migrate.Up(ctx, dbURL); err != nil {
+	if err := migrate.Up(ctx, dbURL, nil); err != nil {
 		t.Fatalf("first Up: %v", err)
 	}
 	pool, err := database.Open(ctx, dbURL)
@@ -62,7 +62,7 @@ func TestUpCreatesRiverTables(t *testing.T) {
 		t.Fatalf("river_migration rows = %d, want at least 1", before)
 	}
 
-	if err := migrate.Up(ctx, dbURL); err != nil {
+	if err := migrate.Up(ctx, dbURL, nil); err != nil {
 		t.Fatalf("second Up should be a no-op: %v", err)
 	}
 	if after := riverMigrationCount(t, pool); after != before {

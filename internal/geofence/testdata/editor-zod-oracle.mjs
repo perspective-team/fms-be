@@ -83,13 +83,13 @@ const createGeofenceSchema = z
     shape: fields.shape.default({ kind: 'polygon' }),
     parentId: geofenceIdSchema.nullable().default(null),
   })
-  .refine(needsLimit, { message: 'Zona speed wajib punya batas speed', path: ['speedLimitKmh'] })
+  .refine(needsLimit, { message: 'Zona batas kecepatan wajib punya batas kecepatan', path: ['speedLimitKmh'] })
   .refine((o) => (o.type === 'destination') === (o.parentId !== null), {
-    message: 'Kotak antrian wajib punya area kerja',
+    message: 'Kotak antrean wajib punya area kerja',
     path: ['parentId'],
   })
   .refine((o) => !o.urgent || o.type === 'dumping', {
-    message: 'Request material cuma untuk processor',
+    message: 'Request material hanya untuk dumping point',
     path: ['urgent'],
   })
   .refine((o) => !o.urgent || o.materialCode !== null, {
@@ -97,7 +97,7 @@ const createGeofenceSchema = z
     path: ['materialCode'],
   })
   .refine((o) => o.urgent || o.urgentTarget === null, {
-    message: 'Target cuma untuk request material',
+    message: 'Target hanya untuk request material',
     path: ['urgentTarget'],
   })
 const updateGeofenceSchema = z
@@ -135,15 +135,14 @@ const CUSTOM = new Set([
   'Polygon belum tertutup. Tutup bentuk dengan klik titik pertama',
   'Nama minimal 3 huruf',
   'Excavator tidak valid',
-  'Zona speed wajib punya batas speed',
-  'Kotak antrian wajib punya area kerja',
+  'Zona batas kecepatan wajib punya batas kecepatan',
+  'Kotak antrean wajib punya area kerja',
   'Titik tidak valid',
   'Tidak ada yang diubah',
   'Waktu muat minimal 0,5 menit',
   'Waktu muat maksimal 30 menit',
-  'Request material cuma untuk processor',
   'Request material wajib punya material',
-  'Target cuma untuk request material',
+  'Target hanya untuk request material',
 ])
 
 const schemas = { create: createGeofenceSchema, update: updateGeofenceSchema, id: geofenceIdSchema }

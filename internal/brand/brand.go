@@ -14,7 +14,6 @@ import (
 	"strings"
 
 	"github.com/perspective-team/fms-be/internal/jsstr"
-	"github.com/perspective-team/fms-be/internal/siteconfig"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
@@ -50,36 +49,21 @@ type Brand struct {
 
 func read(id, name string) ([]byte, error) { return dataFS.ReadFile(path.Join("data", id, name)) }
 
-// activeID is activeBrandId: FMS_BRAND, else `brand.profile` of the active site profile, else btp. A name that is not
-// valid or has no folder falls through, so a typo does not stop the web.
-func activeID(ctx context.Context) (string, error) {
-	st := sitestate.From(ctx)
-	profile := st.Profile
-	if profile == "" {
-		profile = sitestate.DefaultProfile
-	}
-	cfg, err := siteconfig.Load(profile)
-	if err != nil {
-		return "", err
-	}
-	for _, id := range []string{jsstr.Trim(st.Brand), jsstr.Trim(cfg.BrandProfile)} {
-		if !idRe.MatchString(id) {
-			continue
-		}
+// activeID is activeBrandId: FMS_BRAND, else btp. A name that is not valid or has no folder falls through, so a typo does
+// not stop the web.
+func activeID(ctx context.Context) string {
+	id := jsstr.Trim(sitestate.From(ctx).Brand)
+	if idRe.MatchString(id) {
 		if _, err := read(id, brandFile); err == nil {
-			return id, nil
+			return id
 		}
 	}
-	return defaultID, nil
+	return defaultID
 }
 
-// Active is loadBrand(): the brand of this server and site.
+// Active is loadBrand(): the brand of this server, the same for every site.
 func Active(ctx context.Context) (Brand, error) {
-	id, err := activeID(ctx)
-	if err != nil {
-		return Brand{}, err
-	}
-	return load(id)
+	return load(activeID(ctx))
 }
 
 func load(id string) (Brand, error) {

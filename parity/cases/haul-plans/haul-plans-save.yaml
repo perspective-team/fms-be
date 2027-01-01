@@ -1,0 +1,12 @@
+name: haul-plans-save
+role: admin
+steps:
+  - { method: GET, path: /api/haul-plans, expect_status: 200 }
+  - { method: POST, path: /api/haul-plans, body: { group: internal, plans: [{ month: 2026-12, productionTon: 120000, distanceM: 4200, fuelL: 90000, fuelRatio: 0.18, ewhH: 5000, paUnits: 12, uaUnits: 10.5, rainH: 30, fogH: 0, slipperyH: 12 }] }, expect_status: 200 }
+  - { method: POST, path: /api/haul-plans, body: { group: internal, plans: [{ month: 2026-12, productionTon: 125000, distanceM: 4200, fuelL: 90000, fuelRatio: 0.18, ewhH: 5000, paUnits: 12, uaUnits: 10.5, rainH: 30, fogH: 0, slipperyH: 12 }] }, expect_status: 200 }
+  - { method: GET, path: /api/haul-plans, expect_status: 200 }
+  - { method: POST, path: /api/haul-plans, body: { group: internal, plans: [] }, expect_status: 400 }
+  - { method: POST, path: /api/haul-plans, body: { group: lain, plans: [{ month: 2026-12, productionTon: 120000, distanceM: 4200, fuelL: 90000, fuelRatio: 0.18, ewhH: 5000, paUnits: 12, uaUnits: 10.5, rainH: 30, fogH: 0, slipperyH: 12 }] }, expect_status: 400 }
+  - { method: POST, path: /api/haul-plans, body: { group: internal, plans: [{ month: 2026-12, productionTon: 120000, distanceM: 4200, fuelL: 90000, fuelRatio: 0.18, ewhH: 5000, paUnits: 12, uaUnits: 10.5, rainH: 30, fogH: 0, slipperyH: 12 }, { month: 2026-12, productionTon: 120000, distanceM: 4200, fuelL: 90000, fuelRatio: 0.18, ewhH: 5000, paUnits: 12, uaUnits: 10.5, rainH: 30, fogH: 0, slipperyH: 12 }] }, expect_status: 400 }
+  - { method: POST, path: /api/haul-plans, body: { group: internal, plans: [{ month: 2026-12, productionTon: -1, distanceM: 4200, fuelL: 90000, fuelRatio: 0.18, ewhH: 5000, paUnits: 12, uaUnits: 10.5, rainH: 30, fogH: 0, slipperyH: 12 }] }, expect_status: 400 }
+tables: [haul_plan, audit_log]

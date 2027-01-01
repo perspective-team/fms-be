@@ -16,14 +16,14 @@ Membuat ulang `db/fixtures/<profil>.sql.gz` dengan menjalankan seed TypeScript l
 tools/vectors/run.sh /path/ke/perspective-fms mining
 ```
 
-Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada (29): `jsmath`, `format`, `mining`, `mining-worker`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`, `channels`, `detectors`, `jsjson`, `interpreter`, `dispatch`, `access`, `assignment`, `fit-check`, `live-filter`, `p2h`, `i18n-data`, `period`, `fleet-plan`, `fleet-draft`, `fleet-text`, `unit-period`, `dxf`, `urgent`. Beberapa modul juga membaca kode app lama di luar `packages/` (misal `apps/web/src/lib`, modul `roads` untuk `dxf`), jadi script ikut menjaga folder itu. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
+Membuat ulang `testdata/vectors/<modul>.json`, yaitu input dan keluaran fungsi domain lama yang dipakai tes Go sebagai kunci jawaban. Modul yang ada (31): `jsmath`, `format`, `mining`, `mining-worker`, `haul-report`, `user-admin`, `shift`, `shift-rules`, `geo`, `graph`, `sta-location`, `siteconfig`, `messages`, `channels`, `detectors`, `jsjson`, `interpreter`, `dispatch`, `access`, `assignment`, `fit-check`, `live-filter`, `p2h`, `i18n-data`, `period`, `fleet-plan`, `fleet-draft`, `fleet-text`, `unit-period`, `dxf`, `urgent`. Beberapa modul juga membaca kode app lama di luar `packages/` (misal `apps/web/src/lib`, modul `roads` untuk `dxf`), jadi script ikut menjaga folder itu. Script menolak jalan kalau kode domain di repo lama beda dengan `dev` atau Node bukan v24 (angka dan tanggal diformat oleh ICU Node, versinya harus sama). Modul baru: tulis `tools/vectors/cases/<modul>.ts`, jalankan script, lalu panggil `testvec.Run(t, "<modul>", handlers)` di tes Go.
 
 ```bash
 tools/sitedata/sync.sh /path/ke/perspective-fms
 tools/sitedata/sync.sh /path/ke/perspective-fms --check
 ```
 
-Menyalin data site dan logo yang ikut di dalam binary dari repo lama, untuk bka (`data/master`, `data/site`), `profiles/wbn` dan `profiles/mbma`: total 77 file. File yang tidak dipunyai satu profil tidak disalin, bka yang dipakai. Tujuannya:
+Menyalin data site dan logo yang ikut di dalam binary dari repo lama, untuk bka (`data/master`, `data/site`), `profiles/wbn` dan `profiles/mbma`: total 78 file (ditambah `internal/seed/data/users.json`, akun demo). File yang tidak dipunyai satu profil tidak disalin, bka yang dipakai. Tujuannya:
 
 - `internal/siteconfig/data`: `site.json`, `units.json`, `commodity-profiles.json`, dan file peta (`site-layout.geojson` untuk `GET /api/map/layout` dan nama pit di papan Dispatch, 10 file lain untuk `GET /api/map/site/{file}`).
 - `internal/master/data`: `breakdown-categories.json`, `operators.json`, `delay-codes.json`, `quick-messages.json`.

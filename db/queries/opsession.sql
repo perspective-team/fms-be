@@ -64,7 +64,7 @@ SELECT c.material_code AS material, sum(c.payload)::numeric AS qty, m.unit, coun
 FROM cycle c
 JOIN material m ON m.code = c.material_code
 WHERE c.unit_id = @unit_id
-  AND c.status = 'valid'
+  AND c.status <> 'suspect'
   AND c.load_end_at >= @from_at::timestamptz
   AND c.load_end_at < @to_at::timestamptz
 GROUP BY c.material_code, m.unit
@@ -75,7 +75,7 @@ SELECT c.material_code AS material, sum(c.payload)::numeric AS qty, m.unit, coun
 FROM cycle c
 JOIN material m ON m.code = c.material_code
 WHERE c.loader_unit_id = @unit_id
-  AND c.status = 'valid'
+  AND c.status <> 'suspect'
   AND c.load_end_at >= @from_at::timestamptz
   AND c.load_end_at < @to_at::timestamptz
 GROUP BY c.material_code, m.unit

@@ -12,6 +12,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/geo"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 	seedload "github.com/perspective-team/fms-be/internal/seed" // handler_test.go has a func seed
+	"github.com/perspective-team/fms-be/internal/seed/seedtest"
 )
 
 const bkaFixture = "../../db/fixtures/bka.sql.gz"
@@ -87,9 +88,10 @@ func loadBka(t *testing.T, pool *pgxpool.Pool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := seedload.Load(t.Context(), pool, open(), head.Anchor); err != nil {
+	if _, err := seedload.Load(t.Context(), migratetest.SiteAdmin(t, pool), open(), head.Anchor); err != nil {
 		t.Fatalf("load bka: %v", err)
 	}
+	seedtest.Accounts(t, pool)
 }
 
 // Every seeded bka route, asked again as the shortest route between its two end nodes: the length is a multiple of

@@ -102,7 +102,7 @@ func TestImportBadFiles(t *testing.T) {
 		part("51 rows", "file", fx["fleet-import-51.xlsx"], true, 400, fileErr("Maksimal 50 fleet per file. Pecah jadi beberapa file.")),
 		part("headers", "file", fx["fleet-import-headers.xlsx"], true, 400,
 			fileErr("Judul kolom tidak cocok dengan template (Nama fleet, Front loading, Material, ...). Unduh template lalu isi ulang.")),
-		part("missing column", "file", fx["fleet-import-missing.xlsx"], true, 400, fileErr("Kolom Titik buang tidak ada. Unduh template lalu isi ulang.")),
+		part("missing column", "file", fx["fleet-import-missing.xlsx"], true, 400, fileErr("Kolom Dumping point tidak ada. Unduh template lalu isi ulang.")),
 		part("no rows", "file", fx["fleet-import-empty.xlsx"], true, 400, fileErr("Belum ada baris fleet di sheet Fleet. Isi mulai baris 2.")),
 	}
 	for _, c := range cases {
@@ -168,7 +168,7 @@ func testImportPost(t *testing.T, w *web) {
 	}
 	cases := []struct{ body, want string }{
 		{"", notJSON},
-		{`{"items":[]}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (items): Tidak ada fleet untuk diimport.."}}`},
+		{`{"items":[]}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (items): Tidak ada fleet untuk diimport."}}`},
 		{
 			`{"items":[{"name":"Fleet X","loadGeofenceId":"GF-LZ-04","materialCode":"OB","dumpGeofenceId":"GF-DZ-T2","n":0}]}`,
 			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (items.0.n): Terlalu kecil: diharapkan number menjadi >=1."}}`,

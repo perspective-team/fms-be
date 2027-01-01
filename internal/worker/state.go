@@ -13,8 +13,9 @@ import (
 
 // Status sources of the status log (LiveUnit['opSource'] plus the 'auto' of telemetry).
 const (
-	sourceAuto   = "auto"
-	sourceTablet = "tablet"
+	sourceAuto       = "auto"
+	sourceTablet     = "tablet"
+	sourceDispatcher = "dispatcher"
 	// jsNull is JSON null and JS String(null).
 	jsNull = "null"
 )
@@ -103,6 +104,13 @@ type LiveUnit struct {
 	BdEngineS *jsjson.Num `json:"bdEngineS,omitempty"`
 	// FuelLevel: smoothed tank level from the sensor; missing until the first reading (and in an old snapshot).
 	FuelLevel *FuelLevel `json:"fuelLevel,omitempty"`
+	// ControlAt: last status or finished repair set by the control room; an older queued tablet status is ignored.
+	ControlAt *int64 `json:"controlAt,omitempty"`
+	// SimShiftKey is the shift SimOperatorID logged in for; the operator counts only in that shift.
+	SimShiftKey *string `json:"simShiftKey,omitempty"`
+	// StandbyMoveSince: moving since then while the control room set Standby; alerted once per status.
+	StandbyMoveSince   *int64 `json:"standbyMoveSince,omitempty"`
+	StandbyMoveAlerted *bool  `json:"standbyMoveAlerted,omitempty"`
 }
 
 // FuelLevel is FuelLevelState (D:fuel.ts) in worker:state: liters and the last sample time (epoch ms).

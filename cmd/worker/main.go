@@ -20,7 +20,10 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/platform/config"
+	"github.com/perspective-team/fms-be/internal/platform/database"
 	"github.com/perspective-team/fms-be/internal/platform/redisx"
+	"github.com/perspective-team/fms-be/internal/realtime"
+	"github.com/perspective-team/fms-be/internal/site"
 	"github.com/perspective-team/fms-be/internal/version"
 	"github.com/perspective-team/fms-be/internal/worker"
 )
@@ -32,8 +35,6 @@ const (
 	poolSize     = 6
 	appName      = "fms-worker"
 	wallStartEnv = "REPLAY_WALL_START_MS"
-	fixturesDir  = "db/fixtures"
-	developerPw  = "DEVELOPER_PASSWORD"
 	cmdFd        = 3
 	replyFd      = 4
 	clockWall    = "wall"
@@ -65,19 +66,23 @@ func execute() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go func() { <-ctx.Done(); stop() }() // a second signal kills the process
-	pool, rdb, err := connect(ctx, cfg)
+	siteURL, err := siteDatabase(cfg, os.Getenv)
+	if err != nil {
+		logger.Error("invalid configuration", "err", err)
+		return 1
+	}
+	pool, rdb, err := connect(ctx, cfg, siteURL)
 	if err != nil {
 		logger.Error("worker gagal start", "err", err)
 		return 1
 	}
 	defer pool.Close()
 	defer func() { _ = rdb.Close() }()
-	logger.Info("worker mulai", "version", version.String(), "consumer", cfg.WorkerConsumer)
+	logger.Info("worker mulai", "site", cfg.Site, "version", version.String(), "consumer", cfg.WorkerConsumer)
 	err = worker.Run(ctx, worker.RunConfig{
-		DatabaseURL: cfg.DatabaseURL, Pool: pool, Redis: rdb, Clock: clk, Log: logger, Consumer: cfg.WorkerConsumer,
+		DatabaseURL: siteURL, Pool: pool, Redis: rdb, Clock: clk, Log: logger, Consumer: cfg.WorkerConsumer,
 		LockRetry: cfg.WorkerLockRetry, RetentionDays: cfg.TelemetryRetentionDays,
-		SaveIntervalS: float64(cfg.TelemetrySaveIntervalS), FixturesDir: fixturesDir,
-		DeveloperPassword: os.Getenv(developerPw), CrashAfterFlush: crashAfter, Site: cfg.Site,
+		SaveIntervalS: float64(cfg.TelemetrySaveIntervalS), CrashAfterFlush: crashAfter, Site: cfg.Site,
 	})
 	if errors.Is(err, worker.ErrCrashAfterFlush) {
 		logger.Warn("worker mati sengaja setelah flush (--crash-after-flush)", "batch", crashAfter)
@@ -131,11 +136,24 @@ func newClock(args []string, getenv func(string) string) (worker.Clock, int, err
 	return worker.NewManualClock(start, cmd, reply), *crash, nil
 }
 
-// connect opens the worker pool (6 connections named fms-worker) and Redis and pings both within startupTimeout.
-func connect(ctx context.Context, cfg config.Config) (*pgxpool.Pool, *redis.Client, error) {
+// siteDatabase is DATABASE_URL opened as the account of FMS_SITE (processSite, S:config.ts). There is no default site.
+func siteDatabase(cfg config.Config, getenv func(string) string) (string, error) {
+	if !site.ValidID(cfg.Site) {
+		return "", fmt.Errorf("FMS_SITE %q tidak sah. Isi id site yang dikerjakan proses ini, misalnya mbma", cfg.Site)
+	}
+	pw, err := database.Password(getenv, database.SiteAccount(cfg.Site))
+	if err != nil {
+		return "", err
+	}
+	return database.SiteURL(cfg.DatabaseURL, cfg.Site, pw)
+}
+
+// connect opens the worker pool (6 connections named fms-worker) and the Redis number of the site, and checks both
+// within startupTimeout. The number is checked against the database before the first Redis call.
+func connect(ctx context.Context, cfg config.Config, siteURL string) (*pgxpool.Pool, *redis.Client, error) {
 	ctx, cancel := context.WithTimeout(ctx, startupTimeout)
 	defer cancel()
-	pc, err := pgxpool.ParseConfig(cfg.DatabaseURL)
+	pc, err := pgxpool.ParseConfig(siteURL)
 	if err != nil {
 		return nil, nil, errors.New("DATABASE_URL tidak valid") // the cause repeats the URL with its password
 	}
@@ -149,11 +167,16 @@ func connect(ctx context.Context, cfg config.Config) (*pgxpool.Pool, *redis.Clie
 		pool.Close()
 		return nil, nil, fmt.Errorf("database is not reachable (is `make infra` running?): %w", err)
 	}
-	rdb, err := redisx.Open(ctx, cfg.RedisURL)
+	if err := site.CheckSelf(ctx, pool, cfg.Site, cfg.RedisDB); err != nil {
+		pool.Close()
+		return nil, nil, err
+	}
+	rdb, err := redisx.OpenDB(ctx, cfg.RedisURL, cfg.RedisDB)
 	if err != nil {
 		pool.Close()
 		return nil, nil, err
 	}
+	rdb = realtime.ForSite(rdb, cfg.Site)
 	if err := rdb.Ping(ctx).Err(); err != nil {
 		pool.Close()
 		_ = rdb.Close()

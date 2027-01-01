@@ -44,19 +44,27 @@ type UnitRowDTO struct {
 
 // UnitStatsDTO is GET /api/units/{id}: the stats of the running shift (getUnitShiftStats).
 type UnitStatsDTO struct {
-	ShiftDate                string       `json:"shiftDate"`
-	ShiftCode                string       `json:"shiftCode"`
-	Ritase                   int32        `json:"ritase"`
-	Volume                   jsjson.Num   `json:"volume"`
-	AvgCycleS                *jsjson.Num  `json:"avgCycleS"`
-	AvgQueueS                *jsjson.Num  `json:"avgQueueS"`
-	FuelUsedL                jsjson.Num   `json:"fuelUsedL"`
-	Overspeed                int32        `json:"overspeed"`
-	HmLast                   *jsjson.Num  `json:"hmLast"`
-	HmBreakdown              *jsjson.Num  `json:"hmBreakdown"`
-	HmBreakdownAt            *jsjson.Time `json:"hmBreakdownAt"`
-	HmBreakdownEngineSeconds *int32       `json:"hmBreakdownEngineSeconds"`
-	LoginAt                  *jsjson.Time `json:"loginAt"`
+	ShiftDate                string          `json:"shiftDate"`
+	ShiftCode                string          `json:"shiftCode"`
+	Ritase                   int32           `json:"ritase"`
+	Volume                   jsjson.Num      `json:"volume"`
+	AvgCycleS                *jsjson.Num     `json:"avgCycleS"`
+	AvgQueueS                *jsjson.Num     `json:"avgQueueS"`
+	FuelUsedL                jsjson.Num      `json:"fuelUsedL"`
+	Overspeed                int32           `json:"overspeed"`
+	HmLast                   *jsjson.Num     `json:"hmLast"`
+	HmBreakdown              *jsjson.Num     `json:"hmBreakdown"`
+	HmBreakdownAt            *jsjson.Time    `json:"hmBreakdownAt"`
+	HmBreakdownEngineSeconds *int32          `json:"hmBreakdownEngineSeconds"`
+	LoginAt                  *jsjson.Time    `json:"loginAt"`
+	ExpectedOperatorID       *string         `json:"expectedOperatorId" doc:"Operator the control room picked for the unit, not logged in on the tablet yet."`
+	Live                     *UnitLiveNowDTO `json:"live" doc:"Null when the unit has no live data."`
+}
+
+// UnitLiveNowDTO is `live` of the stats.
+type UnitLiveNowDTO struct {
+	FuelLph *jsjson.Num `json:"fuelLph"`
+	Ts      string      `json:"ts"`
 }
 
 // UnitSummaryRowDTO is one row of GET /api/units/summary; the volume and the fuel are null without the access key.
@@ -95,10 +103,9 @@ func periodDTO(r Range) UnitPeriodDTO {
 	return UnitPeriodDTO{Key: r.Key, Label: r.Label, From: jsjson.Time(r.From), To: jsjson.Time(r.To)}
 }
 
-// UnitTimeModelDTO is the part of the time model the tab shows (PA, MA, UA, EU, EWH).
+// UnitTimeModelDTO is the part of the time model the tab shows (PA, UA, EU, EWH).
 type UnitTimeModelDTO struct {
 	PA  *jsjson.Num `json:"PA"`
-	MA  *jsjson.Num `json:"MA"`
 	UA  *jsjson.Num `json:"UA"`
 	EU  *jsjson.Num `json:"EU"`
 	EWH jsjson.Num  `json:"EWH"`

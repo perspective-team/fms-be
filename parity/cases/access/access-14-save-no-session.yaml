@@ -4,4 +4,4 @@ method: PUT
 path: /api/access
 body: { version: 0, roles: [{ id: safety, keys: [live], homeKey: live }] }
 expect_status: 401
-tables: [role_access, audit_log]
+tables: [core.role_access, core.audit_log]

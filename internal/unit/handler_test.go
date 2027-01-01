@@ -2,6 +2,7 @@ package unit
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -11,8 +12,7 @@ import (
 	"github.com/xuri/excelize/v2"
 
 	"github.com/perspective-team/fms-be/internal/access"
-	"github.com/perspective-team/fms-be/internal/auth"
-	"github.com/perspective-team/fms-be/internal/platform/config"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sitestate"
@@ -36,7 +36,7 @@ type httpEnv struct {
 func newHTTP(t *testing.T) *httpEnv {
 	t.Helper()
 	f := newFixture(t)
-	store := auth.NewStore(f.pool, f.rdb, config.Config{})
+	store := authtest.Store(t, f.pool, f.rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(f.pool, f.rdb)))
@@ -45,18 +45,18 @@ func newHTTP(t *testing.T) *httpEnv {
 	// The access map has the six built-in roles only (a role outside them has no access, like the old ROLES): nokeys is
 	// such a role, and four built-in roles are cut down to one or two keys to prove which key a route asks for.
 	for _, q := range []string{
-		`INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('nokeys', 'Tanpa akses', 7, false, 'live')`,
-		`DELETE FROM role_access WHERE role_id IN ('maintenance', 'safety', 'manager', 'admin')`,
-		`INSERT INTO role_access (role_id, access_key) VALUES ('maintenance', 'units'), ('safety', 'units'), ('safety', 'fuel'),
+		`INSERT INTO test_role (id, name, sort, full_access, home_key) VALUES ('nokeys', 'Tanpa akses', 7, false, 'live')`,
+		`DELETE FROM test_role_access WHERE role_id IN ('maintenance', 'safety', 'manager', 'admin')`,
+		`INSERT INTO test_role_access (role_id, access_key) VALUES ('maintenance', 'units'), ('safety', 'units'), ('safety', 'fuel'),
 		  ('manager', 'live'), ('admin', 'playback')`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		  ('dispatcher', 'Rizky', 'dispatcher', 'x'), ('nokeys', 'Tamu', 'nokeys', 'x'), ('onlyunits', 'U', 'maintenance', 'x'),
 		  ('unitsfuel', 'UF', 'safety', 'x'), ('onlylive', 'L', 'manager', 'x'), ('onlyplay', 'P', 'admin', 'x')`,
 	} {
 		f.exec(t, q)
 	}
 	for _, id := range []string{"dispatcher", "nokeys", "onlyunits", "unitsfuel", "onlylive", "onlyplay"} {
-		tok, err := store.IssueControl(t.Context(), id)
+		tok, err := authtest.IssueControl(t.Context(), store, id)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -181,9 +181,9 @@ func TestInputs(t *testing.T) {
 		{"/api/units/DT-101/fuel?period=", valid("", "Input tidak valid")},
 		{"/api/units/dt-101/history?period=bogus", valid("", "Kode unit tidak valid")},
 		{"/api/units/DT-101/history?period=bogus", valid("", "Input tidak valid")},
-		{"/api/units/DT-101/history?period=custom&fromAt=2020-03-01T00:00:00Z", valid(" (toAt)", "Waktu akhir harus sesudah waktu awal, maksimal 92 hari")},
+		{"/api/units/DT-101/history?period=custom&fromAt=2020-03-01T00:00:00Z", valid(" (toAt)", "Waktu akhir harus setelah waktu awal, maksimal 92 hari")},
 		{"/api/units/DT-101/track?period=7d", valid(" (period)", `Pilihan tidak valid: diharapkan salah satu dari \"shift\"|\"today\"|\"custom\"`)},
-		{"/api/units/DT-101/track?period=custom", valid(" (toAt)", "Rentang playback harus diisi, akhir sesudah awal, maksimal 24 jam")},
+		{"/api/units/DT-101/track?period=custom", valid(" (toAt)", "Rentang playback harus diisi, akhir setelah awal, maksimal 24 jam")},
 		{"/api/units/DT-101/track?hours=", valid(" (hours)", "Terlalu kecil: diharapkan number menjadi >=0.25")},
 		{"/api/units/DT-101/track?hours=0.2", valid(" (hours)", "Terlalu kecil: diharapkan number menjadi >=0.25")},
 		{"/api/units/DT-101/track?hours=24.1", valid(" (hours)", "Terlalu besar: diharapkan number menjadi <=24")},
@@ -260,7 +260,25 @@ func TestListAndStatsShape(t *testing.T) {
 
 	e.cycle(t, "2020-03-02T01:00:00Z", 20, "valid")
 	expect(t, e.get(t, "/api/units/DT-101", "dispatcher", ""), http.StatusOK,
-		`{"data":{"shiftDate":"2020-03-02","shiftCode":"DS","ritase":0,"volume":0,"avgCycleS":null,"avgQueueS":null,"fuelUsedL":0,"overspeed":0,"hmLast":100,"hmBreakdown":null,"hmBreakdownAt":null,"hmBreakdownEngineSeconds":null,"loginAt":null}}`)
+		`{"data":{"shiftDate":"2020-03-02","shiftCode":"DS","ritase":0,"volume":0,"avgCycleS":null,"avgQueueS":null,"fuelUsedL":0,"overspeed":0,"hmLast":100,"hmBreakdown":null,"hmBreakdownAt":null,"hmBreakdownEngineSeconds":null,"loginAt":null,"expectedOperatorId":null,"live":null}}`)
+
+	// the operator picked in the control room and the live data of the worker
+	for k, v := range map[string]string{
+		realtime.KeyTabletExpected("DT-101"): "OPR-1002",
+		realtime.KeyLiveUnit("DT-101"):       `{"id":"DT-101","st":"operating","fuelLph":51.5,"hm":101,"ts":"2020-03-02T04:59:58.000Z"}`,
+		realtime.KeyLiveUnit("DT-102"):       `{"id":"DT-102","st":"operating","fuelLph":null,"ts":"2020-03-02T04:59:59.000Z"}`,
+	} {
+		if err := e.rdb.Set(t.Context(), k, v, 0).Err(); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { e.rdb.Del(context.WithoutCancel(t.Context()), k) })
+	}
+	if got := e.get(t, "/api/units/DT-101", "dispatcher", "").Body.String(); !strings.Contains(got, `"expectedOperatorId":"OPR-1002","live":{"fuelLph":51.5,"ts":"2020-03-02T04:59:58.000Z"}}}`) {
+		t.Errorf("DT-101 = %s", got)
+	}
+	if got := e.get(t, "/api/units/DT-102", "dispatcher", "").Body.String(); !strings.Contains(got, `"expectedOperatorId":null,"live":{"fuelLph":null,"ts":"2020-03-02T04:59:59.000Z"}}}`) {
+		t.Errorf("DT-102 = %s", got)
+	}
 }
 
 // The summary of a role without the production and fuel keys has the volume, the unit and the liters null.

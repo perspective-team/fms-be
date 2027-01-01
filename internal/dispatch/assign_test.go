@@ -115,14 +115,14 @@ func TestCreateAssignRefused(t *testing.T) {
 		status           int
 		want             string
 	}{
-		{"same dump as the fleet", "", `{"unitId":"DT-103","kind":"next_dump","dumpGeofenceId":"GF-DZ-T1"}`, 409, errBody("CONFLICT", "Dumping T1 tidak aktif atau belum tersambung jalan. Pilih area dumping lain.")},
+		{"same dump as the fleet", "", `{"unitId":"DT-103","kind":"next_dump","dumpGeofenceId":"GF-DZ-T1"}`, 409, errBody("CONFLICT", "Dumping T1 tidak aktif atau belum tersambung jalan. Pilih dumping point lain.")},
 		{"same fleet", "", `{"unitId":"DT-103","kind":"next_load","fleetId":"F1"}`, 409, errBody("CONFLICT", "DT-103 sudah loading di fleet itu.")},
 		{"fleet unknown", "", `{"unitId":"DT-103","kind":"next_load","fleetId":"F9"}`, 404, errBody("NOT_FOUND", "Fleet tidak ditemukan. Muat ulang halaman lalu coba lagi.")},
 		{"dump_now empty", "", `{"unitId":"DT-103","kind":"dump_now","dumpGeofenceId":"GF-DZ-B1"}`, 409, errBody("UNIT_EMPTY", "Unit kosong. Pakai Next to dump.")},
 		{"load_now loaded", `[{"id":"DT-103","st":"operating","ld":true}]`, `{"unitId":"DT-103","kind":"load_now","fleetId":"F5"}`, 409, errBody("UNIT_LOADED", "Unit masih bermuatan. Dumping dulu atau pakai Next to load.")},
 		{"breakdown", `[{"id":"DT-103","st":"breakdown"}]`, `{"unitId":"DT-103","kind":"next_dump","dumpGeofenceId":"GF-DZ-B1"}`, 409, errBody("CONFLICT", "DT-103 sedang breakdown. Selesaikan perbaikan dulu.")},
-		{"area inactive", "", `{"unitId":"DT-103","kind":"next_dump","dumpGeofenceId":"GF-DZ-OFF"}`, 409, errBody("CONFLICT", "Dumping Off tidak aktif atau belum tersambung jalan. Pilih area dumping lain.")},
-		{"area unknown", "", `{"unitId":"DT-103","kind":"next_dump","dumpGeofenceId":"GF-DZ-NOPE"}`, 404, errBody("NOT_FOUND", "Area dumping tidak ditemukan. Muat ulang halaman lalu coba lagi.")},
+		{"area inactive", "", `{"unitId":"DT-103","kind":"next_dump","dumpGeofenceId":"GF-DZ-OFF"}`, 409, errBody("CONFLICT", "Dumping Off tidak aktif atau belum tersambung jalan. Pilih dumping point lain.")},
+		{"area unknown", "", `{"unitId":"DT-103","kind":"next_dump","dumpGeofenceId":"GF-DZ-NOPE"}`, 404, errBody("NOT_FOUND", "Dumping point tidak ditemukan. Muat ulang halaman lalu coba lagi.")},
 		{"not a truck", "", `{"unitId":"EX-01","kind":"next_dump","dumpGeofenceId":"GF-DZ-B1"}`, 400, errBody("BAD_REQUEST", "Penugasan hanya untuk dump truck.")},
 		{"truck without fleet", "", `{"unitId":"DT-305","kind":"next_dump","dumpGeofenceId":"GF-DZ-B1"}`, 409, errBody("CONFLICT", "DT-305 belum punya fleet. Pindahkan ke fleet dulu.")},
 	} {
@@ -232,7 +232,7 @@ func TestCreateAssignSchema(t *testing.T) {
 	for _, c := range []struct{ name, body, want string }{
 		{"next_load without fleet", `{"unitId":"DT-101","kind":"next_load"}`, validation(" (fleetId): Pilih front loading tujuan")},
 		{"load_now with fleet null", `{"unitId":"DT-101","kind":"load_now","fleetId":null}`, validation(" (fleetId): Pilih front loading tujuan")},
-		{"dump_now without area", `{"unitId":"DT-101","kind":"dump_now"}`, validation(" (dumpGeofenceId): Pilih area dumping tujuan")},
+		{"dump_now without area", `{"unitId":"DT-101","kind":"dump_now"}`, validation(" (dumpGeofenceId): Pilih dumping point tujuan")},
 		{"area pattern", `{"unitId":"DT-101","kind":"next_dump","dumpGeofenceId":"DZ-B1"}`, validation(" (dumpGeofenceId): ID geofence tidak valid")},
 		{"note too long", `{"unitId":"DT-101","kind":"next_dump","dumpGeofenceId":"GF-DZ-B1","note":"` + strings.Repeat("x", 301) + `"}`, validation(" (note): Terlalu besar: diharapkan string memiliki <=300 karakter")},
 	} {

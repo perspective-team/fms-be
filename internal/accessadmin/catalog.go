@@ -21,20 +21,22 @@ type CatalogItem struct {
 
 // catalog is ACCESS_CATALOG in catalog order, the same order as access.Catalog.
 var catalog = []CatalogItem{
-	{access.KeyLive, groupMonitoring, "Peta Live", "Posisi dan status semua unit secara langsung"},
+	{access.KeyLive, groupMonitoring, "Site Monitor", "Posisi dan status semua unit secara langsung"},
 	{access.KeyUnits, groupMonitoring, "Unit", "Daftar semua unit, kondisi live, dan detail per unit"},
-	{access.KeyOverview, groupMonitoring, "Ringkasan", "KPI shift, produksi, dan ketersediaan alat"},
-	{access.KeyAlerts, groupMonitoring, "Alert Center", "Daftar alert, terima, tugaskan, dan selesaikan"},
+	{access.KeyOverview, groupMonitoring, "Ringkasan", "KPI shift berjalan: produksi, ketersediaan alat, dan fuel"},
+	{access.KeyAlerts, groupMonitoring, "Fleet Update", "Daftar alert, terima, tugaskan, dan selesaikan"},
 	{access.KeyAttendance, groupMonitoring, "Kehadiran", "Hadir, terlambat, dan belum hadir operator per shift"},
 	{access.KeyOperators, groupMonitoring, "Operator", "Foto, nama, dan NIK setiap operator"},
 	{access.KeyCameras, groupMonitoring, "Kamera", "CCTV tambang dan dashcam unit"},
 	{access.KeyDispatch, groupControlling, "Dispatch", "Papan dispatch, perintah ke unit, dan saran dispatch"},
 	{access.KeyChat, groupControlling, "Komunikasi", "Pesan ke operator dan broadcast"},
-	{access.KeyGeofences, groupControlling, "Site Monitoring", "Lihat peta site, geofence, jalan, dan rambu"},
-	{access.KeySiteEditor, groupControlling, "Site Editor", "Ubah geofence, jalan, STA, rambu, dan rute"},
+	{access.KeyGeofences, groupControlling, "Site Editor", "Lihat peta site, geofence, jalan, dan rambu"},
+	{access.KeySiteEditor, groupControlling, "Site Editor (Editor view)", "Ubah geofence, jalan, STA, rambu, dan rute"},
 	{access.KeyMaintenance, groupControlling, "Breakdown", "Papan breakdown dan perbaikan unit"},
+	{access.KeyCutover, groupControlling, "Koreksi & tutup shift", "Betulkan data satu shift lalu tutup shift"},
+	{access.KeyPerformance, groupReporting, "Performance", "Plan vs aktual, pencapaian per jam, dan pareto kendala"},
 	{access.KeyProduction, groupReporting, "Produksi & Ritase", "Produksi, ritase, dan cycle time"},
-	{access.KeyFuel, groupReporting, "Fuel", "Pemakaian BBM, isi BBM, dan anomali"},
+	{access.KeyFuel, groupReporting, "Fuel", "Pemakaian fuel, isi fuel, dan anomali"},
 	{access.KeySafety, groupReporting, "Safety", "Overspeed dan pembinaan operator"},
 	{access.KeyPlayback, groupReporting, "Playback", "Putar ulang jejak unit"},
 	{access.KeyReports, groupReporting, "Laporan", "Laporan harian dan export Excel"},
@@ -45,13 +47,13 @@ var catalog = []CatalogItem{
 	{access.KeyActivity, groupSystem, "Log aktivitas", "Siapa masuk, kapan, dari mana, dan perubahan data"},
 }
 
-// roles is ROLES (S:domain-enums.ts): the order of the changes of a save.
-var roles = []string{"dispatcher", "safety", "manager", "maintenance", "admin", "developer"}
+// customBaseRoles is CUSTOM_BASE_ROLES: what a custom role may be based on.
+var customBaseRoles = []string{"manager", "dispatcher", "safety", "maintenance"}
 
-// roleNames is ROLE_NAMES (S:access.ts), the label of a role in messages (translated at use).
+// roleNames is ROLE_NAMES (S:access.ts), the label of a built-in role in messages (translated at use).
 var roleNames = map[string]string{
 	"dispatcher": "Dispatcher", "safety": "Safety", "manager": "Manajemen", "maintenance": "Maintenance",
-	"admin": "Admin", "developer": "Developer",
+	access.RoleAdmin: "Admin", access.RoleCentralAdmin: "Admin pusat", access.RoleDeveloper: "Developer", access.RoleOwner: "Owner",
 }
 
 // keyLabels maps a key to the Indonesian label of the catalog.

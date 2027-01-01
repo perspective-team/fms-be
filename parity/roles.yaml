@@ -39,9 +39,8 @@ tablet-d:
   unit: DT-104
   operator: OPR-1004
   pin: "1234"
-# Control users made by the setup_sql of one case each (auth-session-*-stream): a trigger on audit_log changes the
-# user as soon as the role logs in, so the cookie is valid but the app_user row is not (password demo1234 copied
-# from the dispatcher). parity-reset reseeds app_user and drops them.
+# Control users of parity/accounts.sql, one case each (auth-session-*-stream): a trigger on core.audit_log changes the
+# account as soon as the role logs in, so the cookie is valid but the account is not (password of the dispatcher).
 deactivated:
   username: parity-off2
   password: demo1234
@@ -103,13 +102,11 @@ tablet-closed:
   unit: DT-108
   operator: OPR-1020
   pin: "1234"
-# Task 6 report cases: a control user made by the setup_sql of each 403 case. Its role is outside the six built-in ones,
-# so the access map has no keys for it and every access check answers 403 (parity-reset reseeds app_user and drops it).
+# For the 403 cases: a control user of parity/accounts.sql whose role has no access key at all.
 no-access:
   username: parity-noacc
   password: demo1234
-# Developer for the site profile cases (Task 10): the parity stack has no developer account (DEVELOPER_PASSWORD is empty),
-# so each case that uses this role makes it in setup_sql (password hash copied from the dispatcher, like role-changed).
+# Developer of parity/accounts.sql: the parity stack has no developer account (DEVELOPER_PASSWORD is empty).
 developer-p:
   username: parity-dev
   password: demo1234

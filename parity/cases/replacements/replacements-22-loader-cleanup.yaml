@@ -10,5 +10,5 @@ setup_sql:
   - "DELETE FROM unit WHERE id IN ('EX-91', 'EX-92')"
 method: GET
 path: /api/dispatch/replacements
-query: { unitId: EX-91 }
+query: { unit: EX-91 }
 expect_status: 404

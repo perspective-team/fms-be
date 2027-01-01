@@ -7,7 +7,7 @@ description: Add a database schema change to fms-be as a new dbmate migration, t
 
 Rules: `.claude/rules/sql.md`. A hook refuses edits to migrations already on `origin/main` and to `internal/dbgen/`.
 
-1. Create the file: `make migrate-new name=fmsbe_<what>` (lower case, digits, underscores). It lands in `db/migrations/<timestamp>_fmsbe_<what>.sql`.
+1. Create the file: `make migrate-new name=fmsbe_<what>` (lower case, digits, underscores). It lands in `db/migrations/<timestamp>_fmsbe_<what>.sql` and runs once per site schema, so write table names without a schema. Tables of accounts, roles and sites live in `db/core/`: create that file by hand, same name format. `db/link/site-link.sql` holds the views a site has on `core`.
 2. Write both parts:
    - `-- migrate:up`: start with a comment saying why (issue number, decision). Data fixes first (for example delete duplicates), then constraints and indexes, so the migration also passes on a filled prod database.
    - `-- migrate:down`: the exact reverse. A data delete cannot be undone: say so in a comment.

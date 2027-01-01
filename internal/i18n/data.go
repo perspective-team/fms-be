@@ -90,9 +90,6 @@ func loadPattern(p []*string) (dataPattern, error) {
 		}
 	}
 	src := source
-	if s, ok := patternFixes[source]; ok {
-		src = s
-	}
 	if prefix != "" {
 		src = "(?" + prefix + ")" + src
 	}
@@ -212,22 +209,20 @@ func (c *catalogue) dataOr(x string) string {
 	return x
 }
 
+// note is the optional note at the end of a sentence; what a person typed is not translated.
+func note(s string) string {
+	if s == "" {
+		return ""
+	}
+	return " Note: " + s
+}
+
 func (c *catalogue) translateList(s, sep string) string {
 	parts := strings.Split(s, sep)
 	for i, x := range parts {
 		parts[i] = c.enOr(x)
 	}
 	return strings.Join(parts, sep)
-}
-
-// moveSuggestion is the source of the dispatch suggestion pattern in en.json.
-const moveSuggestion = `^Pindahkan (.+) dari (\S+) ke (\S+)\. Antri \S+ ([\d.,]+) jadi ([\d.,]+) mnt\/rit, produksi naik ~([\d.,]+) (\S+)\/jam\.$`
-
-// patternFixes replaces a pattern of en.json that is wrong in the old en.ts, keyed by its source: en.json is a dump
-// and never edited by hand. When the old source changes, patternFuncs misses its key and TestPatternsCompile fails.
-var patternFixes = map[string]string{
-	// fleet names hold spaces ("Fleet EX-02"); same pattern as fms-fe
-	moveSuggestion: `^Pindahkan (.+?) dari (.+?) ke (.+?)\. Antri .+? ([\d.,]+) jadi ([\d.,]+) mnt\/rit, produksi naik ~([\d.,]+) (\S+)\/jam\.$`,
 }
 
 // patternFuncs are the EN_PATTERNS entries whose replacement is a function in en.ts, keyed by the regexp
@@ -241,12 +236,26 @@ var patternFuncs = map[string]func(c *catalogue, m []string) string{
 		sev := map[string]string{"ringan": "Minor", "sedang": "Moderate", "berat": "Severe"}[m[1]]
 		return sev + " severity, " + m[2] + " seconds above the limit."
 	},
-	`^Selisih BBM (.+): (-?[\d.,]+)%$`: func(_ *catalogue, m []string) string {
+	`^Selisih (?:BBM|fuel) (.+): (-?[\d.,]+)%$`: func(_ *catalogue, m []string) string {
 		return "Fuel difference " + m[1] + ": " + num(m[2]) + "%"
 	},
-	moveSuggestion: func(_ *catalogue, m []string) string {
+	`^Pindahkan (.+) dari (.+?) ke (.+?)\. Antr[ie] .+? ([\d.,]+) jadi ([\d.,]+) mnt\/rit, produksi naik ~([\d.,]+) (\S+)\/jam\.$`: func(_ *catalogue, m []string) string {
 		return "Move " + m[1] + " from " + m[2] + " to " + m[3] + ". Queue at " + m[2] + " " + num(m[4]) + " to " + num(m[5]) +
 			" min/trip, production up about " + num(m[6]) + " " + m[7] + "/h."
+	},
+	`^Status unit diubah control room menjadi (Operasi|Standby|Delay)(?:, (.+?))?\.(?: Catatan: ([\s\S]+))?$`: func(c *catalogue, m []string) string {
+		out := "The control room changed the unit status to " + c.enOr(m[1])
+		if m[2] != "" {
+			out += ", " + c.dataOr(m[2])
+		}
+		return out + "." + note(m[3])
+	},
+	`^(\S+) laporan breakdown telat: (.+)$`: func(c *catalogue, m []string) string {
+		return m[1] + " late breakdown report: " + c.dataOr(m[2])
+	},
+	`^Ditekan operator (.+) saat tablet putus\. Status unit tidak diubah, cek unit lewat radio\.(?: Catatan: ([\s\S]+))?$`: func(_ *catalogue, m []string) string {
+		return "Pressed by the operator at " + m[1] +
+			" while the tablet was offline. The unit status was not changed, check the unit by radio." + note(m[2])
 	},
 	`^(\S+) breakdown: (.+)$`: func(c *catalogue, m []string) string {
 		return m[1] + " breakdown: " + c.dataOr(m[2])

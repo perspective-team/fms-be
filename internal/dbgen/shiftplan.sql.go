@@ -11,6 +11,17 @@ import (
 	"time"
 )
 
+const shiftHasHaulGroups = `-- name: ShiftHasHaulGroups :one
+SELECT (EXISTS (SELECT FROM unit WHERE haul_group IS NOT NULL) OR EXISTS (SELECT FROM fleet WHERE haul_group IS NOT NULL))::boolean
+`
+
+func (q *Queries) ShiftHasHaulGroups(ctx context.Context) (bool, error) {
+	row := q.db.QueryRow(ctx, shiftHasHaulGroups)
+	var column_1 bool
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const shiftPlanAudit = `-- name: ShiftPlanAudit :exec
 INSERT INTO audit_log (actor, action, entity, entity_id, data)
 VALUES ($1::text, $2::text, 'shift_schedule', $3::text, $4::jsonb)

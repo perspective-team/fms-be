@@ -2,13 +2,13 @@
 # databases agree on it whatever their identity counters say (the audit row of the real save gets a smaller id, so the
 # version stays the marker). The marker rows of this group also make the history case deterministic.
 name: access-08-restore
-role: admin
+role: developer-p
 method: PUT
 path: /api/access
 body: { version: 990001, roles: [{ id: safety, keys: [live, units, alerts, attendance, operators, cameras, chat, safety, playback, reports], homeKey: live }] }
 expect_status: 200
 setup_sql:
-  - "UPDATE audit_log SET ts = '2026-12-01T00:00:00Z' WHERE action = 'access_update'"
-  - "INSERT INTO audit_log (id, ts, actor, action, entity, entity_id, data) OVERRIDING SYSTEM VALUE VALUES (990001, '2026-12-01T00:00:00Z', 'admin', 'access_update', 'role', 'safety', '{\"changes\": []}')"
-tables: [role_access, role, audit_log]
+  - "UPDATE core.audit_log SET ts = '2026-12-01T00:00:00Z' WHERE action = 'access_update'"
+  - "INSERT INTO core.audit_log (id, ts, actor, action, entity, entity_id, data) OVERRIDING SYSTEM VALUE VALUES (990001, '2026-12-01T00:00:00Z', 'admin', 'access_update', 'role', 'safety', '{\"changes\": []}')"
+tables: [core.role_access, core.role, core.audit_log]
 redis_keys: ["access:version"]

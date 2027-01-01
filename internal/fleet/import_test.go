@@ -30,7 +30,7 @@ var testLookups = ImportLookups{
 	Trucks:    []ImportTruck{{UnitID: "DT-305", ModelID: "FMX440-8x4"}, {UnitID: "DT-306", ModelID: "FMX440-8x4"}},
 }
 
-var head = []any{"Nama fleet", "Front loading", "Material", "Titik buang", "Truk", "Aktif"}
+var head = []any{"Nama fleet", "Front loading", "Material", "Dumping point", "Truk", "Aktif"}
 
 // book is the old xlsx(): one sheet (Fleet unless named), one row per slice from row 1; an empty slice is an empty row.
 func book(t *testing.T, rows [][]any, sheet ...string) []byte {
@@ -101,10 +101,20 @@ func TestReadFleetSheetFindsHeader(t *testing.T) {
 	}
 }
 
+// A template from before 27 Dec 2026 still says Titik buang.
+func TestReadFleetSheetOldHeader(t *testing.T) {
+	rows := readOK(t, book(t, [][]any{
+		{"Nama fleet", "Front loading", "Material", "Titik buang", "Truk", "Aktif"}, {"A", "GF-LZ-05", "COAL", "GF-DZ-ROM", "", ""},
+	}))
+	if len(rows) != 1 || rows[0].Dump != "GF-DZ-ROM" {
+		t.Errorf("rows %+v", rows)
+	}
+}
+
 // Headers that do not match, a missing column, no rows, and a file that is not Excel: a clear message each.
 func TestReadFleetSheetErrors(t *testing.T) {
 	readErr(t, book(t, [][]any{{"a", "b"}, {"1", "2"}}), "Judul kolom")
-	readErr(t, book(t, [][]any{{"Nama fleet", "Front loading", "Material", "Truk"}, {"x"}}), "Titik buang")
+	readErr(t, book(t, [][]any{{"Nama fleet", "Front loading", "Material", "Truk"}, {"x"}}), "Dumping point")
 	readErr(t, book(t, [][]any{head}), "Belum ada baris")
 	readErr(t, []byte("bukan excel"), "bukan Excel")
 }
@@ -157,8 +167,8 @@ func TestTemplateXLSX(t *testing.T) {
 	mustOK(t, err)
 	want := [][]string{
 		{"Isi sheet Fleet mulai baris 2, satu baris satu fleet (maksimal 50)."},
-		{"Front loading: ID atau nama area front, mis. GF-LZ-05. Titik muat ikut area front itu."},
-		{"Material: kode atau nama material. Titik buang: ID atau nama area Processor."},
+		{"Front loading: ID atau nama front loading, mis. GF-LZ-05."},
+		{"Material: kode atau nama material. Dumping point: ID atau nama dumping point."},
 		{"Truk: kode dump truck dipisah koma, boleh kosong. Aktif: Ya atau Tidak (kosong = Ya)."},
 		{"Nama fleet yang sudah ada dilewati, jadi file yang sama aman diimport ulang."},
 		{"Contoh: Fleet EX-05 | GF-LZ-05 | COAL | GF-DZ-ROM | DT-305, DT-306 | Ya"},
@@ -173,7 +183,7 @@ func TestTemplateXLSX(t *testing.T) {
 		{"COAL", "Batubara"},
 		{"OB", "Overburden"},
 		nil,
-		{"Titik buang"},
+		{"Dumping point"},
 		{"ID", "Nama", "Material"},
 		{"GF-DZ-ROM", "ROM Stockpile", "COAL"},
 		{"GF-DZ-WD", "Waste Dump", "Semua"},
@@ -298,7 +308,7 @@ func TestReadFleetSheetLayout(t *testing.T) {
 	if len(rows) != 1 || rows[0].Name != "Fleet E" || rows[0].Front != "GF-LZ-05" || rows[0].Trucks != "DT-305" || rows[0].Dump != "ROM" {
 		t.Errorf("reordered rows %+v", rows)
 	}
-	readErr(t, book(t, [][]any{{"Nama fleet", "Front loading", "Material"}, {"x"}}), "Kolom Titik buang, Truk tidak ada.")
+	readErr(t, book(t, [][]any{{"Nama fleet", "Front loading", "Material"}, {"x"}}), "Kolom Dumping point, Truk tidak ada.")
 }
 
 // English messages come from the catalogue.

@@ -5,14 +5,20 @@ import (
 	"reflect"
 
 	"github.com/danielgtaylor/huma/v2"
+
+	"github.com/perspective-team/fms-be/internal/auth"
 )
 
-const shiftEndPath = "/api/tablet/shift-end"
+const (
+	shiftEndPath = "/api/tablet/shift-end"
+	syncPath     = "/api/tablet/sync"
+	tagTablet    = "tablet"
+)
 
 // RegisterRoutes adds the tablet session routes. Units, roster, the roster photo, login and logout need no session
 // (the old controllers did not call requireTablet); GET photo runs behind the tablet session middleware.
 func RegisterRoutes(api huma.API, h *Handler, tablet func(huma.Context, func(huma.Context))) {
-	tags := []string{"tablet"}
+	tags := []string{tagTablet}
 	huma.Register(api, huma.Operation{
 		OperationID: "tablet-units", Method: http.MethodGet, Path: "/api/tablet/units",
 		Summary: "Units that carry a tablet (unit picker)", Tags: tags,
@@ -51,7 +57,7 @@ func RegisterRoutes(api huma.API, h *Handler, tablet func(huma.Context, func(hum
 func registerFlowRoutes(api huma.API, h *Handler, tablet func(huma.Context, func(huma.Context))) {
 	op := func(id, method, path, summary string, status int) huma.Operation {
 		return huma.Operation{
-			OperationID: id, Method: method, Path: path, Summary: summary, Tags: []string{"tablet"},
+			OperationID: id, Method: method, Path: path, Summary: summary, Tags: []string{tagTablet},
 			DefaultStatus: status, Middlewares: huma.Middlewares{tablet},
 		}
 	}
@@ -62,15 +68,24 @@ func registerFlowRoutes(api huma.API, h *Handler, tablet func(huma.Context, func
 	huma.Register(api, op("tablet-shift-end", post, shiftEndPath, "Shift end: close the session with the HM end", 0), h.ShiftEnd)
 	// Huma marks every RawBody required and answers an empty body itself; the old parseJsonOrEmpty read it as `{}`. The
 	// JSON schema is only documentation: set before Register, Huma would check the raw body with it.
-	rb := api.OpenAPI().Paths[shiftEndPath].Post.RequestBody
-	rb.Required = false
-	rb.Content = map[string]*huma.MediaType{"application/json": {
-		Schema: api.OpenAPI().Components.Schemas.Schema(reflect.TypeFor[ShiftEndBody](), true, ""),
-	}}
+	jsonBody(api, shiftEndPath, reflect.TypeFor[ShiftEndBody](), false)
 	huma.Register(api, op("tablet-status", post, "/api/tablet/status", "Set the unit status from the tablet", 0), h.Status)
 	huma.Register(api, op("tablet-start-work", post, "/api/tablet/start-work", "Mulai kerja: accept the assignment and go Operating", 0), h.StartWork)
 	huma.Register(api, op("tablet-breakdown", post, "/api/tablet/breakdown", "Report a breakdown of the unit", http.StatusCreated), h.Breakdown)
 	huma.Register(api, op("tablet-message", post, "/api/tablet/messages", "Send a message to the dispatcher", http.StatusCreated), h.Message)
 	huma.Register(api, op("tablet-messages-read", post, "/api/tablet/messages/read", "Mark the dispatcher's messages read", 0), h.ReadMessages)
+	// Not the session middleware: the cookie names the operator, its session may be closed already.
+	huma.Register(api, huma.Operation{
+		OperationID: "tablet-sync", Method: post, Path: syncPath, Tags: []string{tagTablet},
+		Summary: "Send the taps that waited for the network", Middlewares: huma.Middlewares{auth.RequireTabletOwner(h.store)},
+	}, h.Sync)
+	jsonBody(api, syncPath, reflect.TypeFor[TabletSyncBody](), true)
 	huma.Register(api, op("tablet-order-ack", post, "/api/tablet/orders/{id}/ack", "Accept a dispatcher order", 0), h.AckOrder)
+}
+
+// jsonBody documents the JSON body of a POST that is read raw.
+func jsonBody(api huma.API, path string, t reflect.Type, required bool) {
+	rb := api.OpenAPI().Paths[path].Post.RequestBody
+	rb.Required = required
+	rb.Content = map[string]*huma.MediaType{"application/json": {Schema: api.OpenAPI().Components.Schemas.Schema(t, true, "")}}
 }

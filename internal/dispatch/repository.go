@@ -33,7 +33,7 @@ type orderRow struct {
 }
 
 type orderRows interface {
-	dbgen.DispatchOpenAssignOrdersRow | dbgen.DispatchLastAckedOrdersRow
+	dbgen.DispatchOpenAssignOrdersRow | dbgen.DispatchLastAckedOrdersRow | dbgen.DispatchCloseDumpNowRow
 }
 
 func toOrders[R orderRows](rows []R, err error, what string) ([]orderRow, error) {

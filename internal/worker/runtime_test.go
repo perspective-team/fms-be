@@ -25,6 +25,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/dbwriter"
 	"github.com/perspective-team/fms-be/internal/detect"
 	"github.com/perspective-team/fms-be/internal/geo"
+	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -150,7 +151,7 @@ func (e *runEnv) startWith(t *testing.T, hooks func(r *running) testHooks) *runn
 	cfg := RunConfig{
 		DatabaseURL: e.url, Pool: e.pool, Redis: e.rdb, Clock: NewManualClock(tLate, strings.NewReader(""), io.Discard),
 		Log: slog.New(slog.NewTextHandler(logs, &slog.HandlerOptions{Level: slog.LevelDebug})), Consumer: "worker-1",
-		LockRetry: 200 * time.Millisecond, RetentionDays: 3, SaveIntervalS: 5, FixturesDir: "../../db/fixtures",
+		LockRetry: 200 * time.Millisecond, RetentionDays: 3, SaveIntervalS: 5, Site: migratetest.Site,
 		CrashAfterFlush: e.crashAfter, hooks: h,
 	}
 	go func() { r.done <- Run(ctx, cfg) }()
@@ -556,6 +557,7 @@ func TestFlushRetryNoAck(t *testing.T) {
 	e := newRunEnv(t)
 	e.simClock(t, tLate)
 	e.groups(t)
+	admin := migratetest.Admin(t, e.pool)
 	var proc *Processor
 	killed := 0
 	var pendingOnRetry int64 = -1
@@ -575,8 +577,14 @@ func TestFlushRetryNoAck(t *testing.T) {
 					return nil
 				}
 				killed++
-				_, err := db.Exec(ctx, `SELECT pg_terminate_backend(pg_backend_pid())`)
-				return err
+				var pid int
+				if err := db.QueryRow(ctx, `SELECT pg_backend_pid()`).Scan(&pid); err != nil {
+					return err
+				}
+				if _, err := admin.Exec(ctx, `SELECT pg_terminate_backend($1)`, pid); err != nil {
+					return err
+				}
+				return db.QueryRow(ctx, `SELECT 1`).Scan(&pid) // the connection is gone
 			})
 		},
 	}
@@ -597,7 +605,7 @@ func TestFlushRetryNoAck(t *testing.T) {
 	}
 }
 
-// TestStandbyTakeover: a second worker on the same database waits; when the first stops before its ACK, the second
+// TestStandbyTakeover: a second worker of the same site waits; when the first stops before its ACK, the second
 // takes the lock and replays the pending entries under the same consumer name.
 func TestStandbyTakeover(t *testing.T) {
 	e := newRunEnv(t)
@@ -649,7 +657,7 @@ func TestLockLostStops(t *testing.T) {
 func (e *runEnv) killLock(t *testing.T) {
 	t.Helper()
 	var n int
-	if err := e.pool.QueryRow(t.Context(), `SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
+	if err := migratetest.Admin(t, e.pool).QueryRow(t.Context(), `SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
 		WHERE datname = current_database() AND application_name = $1`, lockAppName).Scan(&n); err != nil || n != 1 {
 		t.Errorf("terminated %d lock connections, %v", n, err)
 	}

@@ -240,13 +240,13 @@ func TestEditorRejections(t *testing.T) {
 	ws := e.nodeLonLat(t, "WS")
 	ctx := t.Context()
 	_, err := e.svc.Create(ctx, edRoad2("HR-01", ws, edFreeNorthOfWS), edActor)
-	edWant(t, err, apperr.CodeRoadCodeExists, "Kode road HR-01 sudah dipakai. Pakai kode lain.")
+	edWant(t, err, apperr.CodeRoadCodeExists, "Kode jalan HR-01 sudah dipakai. Pakai kode lain.")
 	// 8 m of road
 	_, err = e.svc.Create(ctx, edRoad2("JC-09", edFreeNorthOfWS, geo.LonLat{edFreeNorthOfWS[0] + 0.00009, edFreeNorthOfWS[1]}), edActor)
-	edWant(t, err, apperr.CodeRoadTooShort, "Road terlalu pendek (minimal 20 m). Tambah titik lebih jauh.")
+	edWant(t, err, apperr.CodeRoadTooShort, "Jalan terlalu pendek (minimal 20 m). Tambah titik lebih jauh.")
 	// both ends on the same node
 	_, err = e.svc.Create(ctx, edRoad2("JC-09", ws, edFreeNorthOfWS, geo.LonLat{ws[0] + 0.00005, ws[1]}), edActor)
-	edWant(t, err, apperr.CodeRoadSameAnchor, "Kedua ujung road menempel ke simpul atau ruas yang sama. Pindahkan salah satu ujung.")
+	edWant(t, err, apperr.CodeRoadSameAnchor, "Kedua ujung jalan menempel ke simpul atau ruas yang sama. Pindahkan salah satu ujung.")
 	// both ends on the same segment
 	g := e.graph(t)
 	_, err = e.svc.Create(ctx, edRoad2("JC-09", edAlong(t, g, "E05", 0.3, 4), edAlong(t, g, "E05", 0.7, 4)), edActor)
@@ -256,7 +256,7 @@ func TestEditorRejections(t *testing.T) {
 	_, err = e.svc.Update(ctx, "E02", UpdateRoadInput{IsActive: &closed, Fields: []string{"isActive"}}, edActor)
 	edWant(t, err, apperr.CodeRoadInFleet, "Ruas E02 dipakai rute fleet aktif Fleet 1. Ubah fleet di Setting fleet dulu.")
 	_, err = e.svc.Remove(ctx, "E18", edActor)
-	edWant(t, err, apperr.CodeRoadSite, "Road bawaan site tidak bisa dihapus. Nonaktifkan saja kalau tidak dipakai.")
+	edWant(t, err, apperr.CodeRoadSite, "Jalan bawaan site tidak bisa dihapus. Nonaktifkan saja kalau tidak dipakai.")
 	_, err = e.svc.Remove(ctx, "E-999", edActor)
 	edWant(t, err, apperr.CodeNotFound, "Ruas jalan tidak ditemukan. Muat ulang halaman lalu coba lagi.")
 	_, err = e.svc.Update(ctx, "E-999", UpdateRoadInput{RoadName: new("x"), Fields: []string{"roadName"}}, edActor)
@@ -329,7 +329,7 @@ func TestEditorRoadCutsOff(t *testing.T) {
 	e := edNewEnv(t)
 	closed := false
 	_, err := e.svc.Update(t.Context(), "E21", UpdateRoadInput{IsActive: &closed, Fields: []string{"isActive"}}, edActor)
-	edWant(t, err, apperr.CodeRoadCutsOff, "Ruas E21 satu-satunya road ke FS. Buat road pengganti dulu.")
+	edWant(t, err, apperr.CodeRoadCutsOff, "Ruas E21 satu-satunya jalan ke FS. Buat jalan pengganti dulu.")
 	_, err = e.svc.Update(t.Context(), "E21", UpdateRoadInput{TwoWay: &closed, Fields: []string{"twoWay"}}, edActor)
 	edWant(t, err, apperr.CodeRoadCutsOff, "")
 	_, err = e.svc.Update(i18n.WithLocale(t.Context(), i18n.LocaleEN), "E21", UpdateRoadInput{IsActive: &closed, Fields: []string{"isActive"}}, edActor)
@@ -590,7 +590,7 @@ func edCheckManualSta(t *testing.T, e *edEnv, r CreatedSta) {
 func TestEditorStaNoRoadAndLifecycle(t *testing.T) {
 	e := edNewEnv(t)
 	_, err := e.svc.CreateSta(t.Context(), CreateStaInput{Lon: 116.8564, Lat: -0.6358}, edActor)
-	edWant(t, err, apperr.CodeStaNoRoad, "Titik STA lebih dari 30 m dari road. Klik lebih dekat ke road.")
+	edWant(t, err, apperr.CodeStaNoRoad, "Titik STA lebih dari 30 m dari jalan. Klik lebih dekat ke jalan.")
 	_, err = e.svc.UpdateSta(t.Context(), "STA-0001", UpdateStaInput{Label: new("x"), Fields: []string{"label"}}, edActor)
 	edWant(t, err, apperr.CodeNotFound, "STA tidak ditemukan. Muat ulang halaman lalu coba lagi.")
 	_, err = e.svc.RemoveSta(t.Context(), "STA-0001", edActor)

@@ -5,4 +5,4 @@ method: PUT
 path: /api/access
 body: { version: "x" }
 expect_status: 403
-tables: [role_access, audit_log]
+tables: [core.role_access, core.audit_log]

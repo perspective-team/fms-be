@@ -286,7 +286,7 @@ func TestGetBreakdownJoins(t *testing.T) {
 	}
 	for _, q := range []string{
 		`UPDATE breakdown_category SET icon = 'engine', mttr_min = int4range(45, 110) WHERE code = 'ENGINE'`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('disp1', 'Dewi', 'dispatcher', 'x')`,
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('disp1', 'Dewi', 'dispatcher', 'x')`,
 		`UPDATE breakdown SET ready_eta_at = '2026-12-05T04:00:00Z', ready_eta_by = 'disp1', assigned_to = 'LV-02', status = 'in_repair',
 		   hm_at_resolve = 1300.04, engine_seconds = 90, hm_source = 'manual'`,
 	} {
@@ -369,4 +369,37 @@ func TestBreakdownDTOCheckType(t *testing.T) {
 
 func TestBreakdownEventsCheckType(t *testing.T) {
 	jsjson.CheckType(t, reflect.TypeFor[simBreakdown]())
+}
+
+// A report that waited in the tablet keeps the time of the tap; the same report again (its answer got lost) is the open
+// breakdown, told once more to the worker; any other report meanwhile is still refused.
+func TestCreateBreakdownQueued(t *testing.T) {
+	e := newAPIEnv(t)
+	tap := time.Date(2026, 12, 5, 1, 0, 0, 0, time.UTC)
+	in := CreateInput{UnitID: unitA, CategoryCode: categoryOK, QueuedAt: &tap}
+	first, err := e.svc.Create(t.Context(), in, operatorID, "tablet", operatorID)
+	if err != nil || !time.Time(first.ReportedAt).Equal(tap) {
+		t.Fatalf("%+v %v", first, err)
+	}
+	later := tap.Add(-119 * time.Second)
+	in.QueuedAt = &later
+	again, err := e.svc.Create(t.Context(), in, operatorID, "tablet", operatorID)
+	if err != nil || again.ID != first.ID {
+		t.Fatalf("again %+v %v", again, err)
+	}
+	if got := opsData(t, e.rdb); len(got) != 2 || got[0] != got[1] {
+		t.Errorf("evt:ops %q, want the same event twice", got)
+	}
+	late := tap.Add(2 * time.Minute)
+	for name, c := range map[string]struct {
+		at       time.Time
+		operator string
+	}{"two minutes apart": {late, operatorID}, "another operator": {tap, "OPR-2"}} {
+		in.QueuedAt = &c.at
+		if _, err := e.svc.Create(t.Context(), in, c.operator, "tablet", c.operator); err == nil {
+			t.Errorf("%s: accepted", name)
+		} else {
+			_ = appErr(t, err, apperr.CodeConflict)
+		}
+	}
 }

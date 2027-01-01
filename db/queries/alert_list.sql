@@ -29,3 +29,13 @@ FROM alert WHERE id = @id;
 
 -- name: AlertListActivity :many
 SELECT id, ts, actor, action, note FROM alert_activity WHERE alert_id = @alert_id ORDER BY ts, id;
+
+-- name: AlertListTopOpen :many
+-- topOpen (Sites overview): the ones created after fresh_from first, then critical, then the newest; no info level.
+SELECT id, type, severity, unit_id, title, message, location_label, status, created_at, target_roles,
+  ST_X(geom) AS lon, ST_Y(geom) AS lat
+FROM alert
+WHERE status IN ('open', 'acknowledged', 'in_progress') AND severity IN ('critical', 'warning')
+  AND (@sees_all::bool OR @role::text = ANY(target_roles))
+ORDER BY created_at >= @fresh_from::timestamptz DESC, severity = 'critical' DESC, created_at DESC
+LIMIT @row_limit::int;

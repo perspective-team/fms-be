@@ -1,11 +1,11 @@
 # The same keys and home page: nothing is written, access:version stays and nothing is published.
 name: access-09-save-no-change
-role: admin
+role: developer-p
 method: PUT
 path: /api/access
 body: { version: 990002, roles: [{ id: safety, keys: [live, units, alerts, attendance, operators, cameras, chat, safety, playback, reports], homeKey: live }] }
 expect_status: 200
 setup_sql:
-  - "INSERT INTO audit_log (id, ts, actor, action, entity, entity_id, data) OVERRIDING SYSTEM VALUE VALUES (990002, '2026-12-01T00:00:00Z', 'admin', 'access_update', 'role', 'safety', '{\"changes\": []}')"
-tables: [role_access, role, audit_log]
+  - "INSERT INTO core.audit_log (id, ts, actor, action, entity, entity_id, data) OVERRIDING SYSTEM VALUE VALUES (990002, '2026-12-01T00:00:00Z', 'admin', 'access_update', 'role', 'safety', '{\"changes\": []}')"
+tables: [core.role_access, core.role, core.audit_log]
 redis_keys: ["access:version"]

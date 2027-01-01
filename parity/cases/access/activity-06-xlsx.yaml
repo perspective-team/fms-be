@@ -12,5 +12,3 @@ steps:
     headers: { Cookie: "fms_lang=en" }
     query: { period: custom, from: "2026-12-02", to: "2026-12-03", kind: tablet, format: xlsx }
     expect_status: 200
-setup_sql:
-  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-dev', 'Parity Dev', 'developer', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"

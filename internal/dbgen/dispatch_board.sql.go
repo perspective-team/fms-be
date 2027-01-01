@@ -86,15 +86,28 @@ func (q *Queries) DispatchBoardDecideSuggestion(ctx context.Context, arg Dispatc
 	return i, err
 }
 
-const dispatchBoardFleetTruckCount = `-- name: DispatchBoardFleetTruckCount :one
-SELECT count(*)::int AS n FROM fleet_assignment WHERE fleet_id = $1 AND ended_at IS NULL
+const dispatchBoardHasDumpOverride = `-- name: DispatchBoardHasDumpOverride :one
+SELECT EXISTS (SELECT 1 FROM fleet_assignment
+  WHERE unit_id = $1 AND ended_at IS NULL AND dump_geofence_id IS NOT NULL) AS overridden
 `
 
-func (q *Queries) DispatchBoardFleetTruckCount(ctx context.Context, fleetID *string) (int32, error) {
-	row := q.db.QueryRow(ctx, dispatchBoardFleetTruckCount, fleetID)
-	var n int32
-	err := row.Scan(&n)
-	return n, err
+func (q *Queries) DispatchBoardHasDumpOverride(ctx context.Context, unitID string) (bool, error) {
+	row := q.db.QueryRow(ctx, dispatchBoardHasDumpOverride, unitID)
+	var overridden bool
+	err := row.Scan(&overridden)
+	return overridden, err
+}
+
+const dispatchBoardHasWaitingOrder = `-- name: DispatchBoardHasWaitingOrder :one
+SELECT EXISTS (SELECT 1 FROM dispatch_order WHERE unit_id = $1
+  AND (status = 'sent' OR (status = 'in_progress' AND kind IN ('next_dump', 'next_load')))) AS waiting
+`
+
+func (q *Queries) DispatchBoardHasWaitingOrder(ctx context.Context, unitID string) (bool, error) {
+	row := q.db.QueryRow(ctx, dispatchBoardHasWaitingOrder, unitID)
+	var waiting bool
+	err := row.Scan(&waiting)
+	return waiting, err
 }
 
 const dispatchBoardInsertOrder = `-- name: DispatchBoardInsertOrder :one
@@ -197,6 +210,39 @@ func (q *Queries) DispatchBoardModelPayloads(ctx context.Context) ([]ModelPayloa
 	return items, nil
 }
 
+const dispatchBoardOpenMoves = `-- name: DispatchBoardOpenMoves :many
+SELECT unit_id, fleet_id FROM dispatch_order
+WHERE status IN ('sent', 'in_progress') AND kind IN ('assign_fleet', 'load_now', 'next_load')
+  AND (status = 'sent' OR kind = 'next_load')
+ORDER BY id
+`
+
+type DispatchBoardOpenMovesRow struct {
+	UnitID  string
+	FleetID *string
+}
+
+// Fleet orders not in force yet: sent, or a next_load that waits for the truck to be empty.
+func (q *Queries) DispatchBoardOpenMoves(ctx context.Context) ([]DispatchBoardOpenMovesRow, error) {
+	rows, err := q.db.Query(ctx, dispatchBoardOpenMoves)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DispatchBoardOpenMovesRow
+	for rows.Next() {
+		var i DispatchBoardOpenMovesRow
+		if err := rows.Scan(&i.UnitID, &i.FleetID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const dispatchBoardOpenSuggestion = `-- name: DispatchBoardOpenSuggestion :one
 SELECT id, unit_ids, to_fleet_id FROM dispatch_suggestion WHERE id = $1 AND status = 'open'
 `
@@ -215,11 +261,17 @@ func (q *Queries) DispatchBoardOpenSuggestion(ctx context.Context, id int64) (Di
 }
 
 const dispatchBoardRecentOrders = `-- name: DispatchBoardRecentOrders :many
-SELECT id, unit_id, kind, fleet_id, status, note, target, created_by, created_at, acknowledged_at, completed_at,
-       suggestion_id
-FROM dispatch_order
-WHERE created_at >= $1::timestamptz OR status IN ('sent', 'acknowledged', 'in_progress')
-ORDER BY created_at DESC LIMIT 60
+(SELECT DISTINCT ON (unit_id) id, unit_id, kind, fleet_id, status, note, target, created_by, created_at,
+        acknowledged_at, completed_at, suggestion_id
+ FROM dispatch_order WHERE status IN ('sent', 'acknowledged', 'in_progress')
+ ORDER BY unit_id, created_at DESC, id DESC)
+UNION ALL
+(SELECT id, unit_id, kind, fleet_id, status, note, target, created_by, created_at,
+        acknowledged_at, completed_at, suggestion_id
+ FROM dispatch_order
+ WHERE created_at >= $1::timestamptz AND status NOT IN ('sent', 'acknowledged', 'in_progress')
+ ORDER BY created_at DESC LIMIT 60)
+ORDER BY created_at DESC, id DESC
 `
 
 type DispatchBoardRecentOrdersRow struct {
@@ -237,6 +289,7 @@ type DispatchBoardRecentOrdersRow struct {
 	SuggestionID   *int64
 }
 
+// The newest open order of every truck, and up to 60 finished ones since @since.
 func (q *Queries) DispatchBoardRecentOrders(ctx context.Context, since time.Time) ([]DispatchBoardRecentOrdersRow, error) {
 	rows, err := q.db.Query(ctx, dispatchBoardRecentOrders, since)
 	if err != nil {

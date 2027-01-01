@@ -13,7 +13,7 @@ steps:
     expect_status: 401
   - method: POST
     path: /api/auth/logout
-    expect_status: 401
+    expect_status: 200
 setup_sql:
-  - "TRUNCATE audit_log RESTART IDENTITY"
-tables: [audit_log]
+  - "TRUNCATE core.audit_log RESTART IDENTITY"
+tables: [core.audit_log]

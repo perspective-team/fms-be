@@ -15,7 +15,7 @@ import (
 
 // stateKeys is the key order of the state() literal (tablet.service.ts:760-815).
 var stateKeys = []string{
-	"now", "shift", "session", "unit", "operator", "fleet", "live", "ritase", "delayCodes", "quickMessages", "breakdownCategories",
+	"now", "shift", "session", "unit", "operator", "fleet", "live", "ritase", "ritaseToday", "delayCodes", "quickMessages", "breakdownCategories",
 	"messages", "broadcasts", "breakdown", "rules", "orders", "orderRoute", "assignment", "p2h", "fitCheck", "loaders",
 }
 
@@ -117,7 +117,7 @@ func TestStateShapeAndOrder(t *testing.T) {
 	stEqual(t, "shift", stField(t, d, "shift"),
 		`{"code":"DS","name":"Shift Siang","date":"2026-11-07","theme":"light","endsAt":"2026-11-07T10:00:00.000Z","timeZone":"Asia/Makassar","tzLabel":"WITA"}`)
 	stEqual(t, "session", stField(t, d, "session"),
-		`{"loginAt":"`+noon+`","hmStart":null,"unitKind":"hauler","workStarted":false}`)
+		`{"id":1,"loginAt":"`+noon+`","hmStart":null,"unitKind":"hauler","workStarted":false}`)
 	stEqual(t, "unit", stField(t, d, "unit"),
 		`{"id":"DT-101","cls":"dump_truck","brand":"Hino","model":"FM 260","icon":"dt","payload":null,"fleetId":"F1"}`)
 	stEqual(t, "operator", stField(t, d, "operator"),
@@ -167,7 +167,7 @@ func TestStateShapeAndOrder(t *testing.T) {
 	stEqual(t, "messages", stField(t, d, "messages"), `[]`)
 	stEqual(t, "broadcasts", stField(t, d, "broadcasts"), `[]`)
 	stEqual(t, "breakdown", stField(t, d, "breakdown"), `null`)
-	stEqual(t, "rules", stField(t, d, "rules"), `{"chatBlockOverKmh":5}`)
+	stEqual(t, "rules", stField(t, d, "rules"), `{"chatBlockOverKmh":999}`)
 	stEqual(t, "orders", stField(t, d, "orders"), `[]`)
 	stEqual(t, "orderRoute", stField(t, d, "orderRoute"), `null`)
 	if a := stObject(t, stField(t, d, "assignment")); len(a.Keys()) == 0 || a.Keys()[0] != "kind" {
@@ -175,6 +175,8 @@ func TestStateShapeAndOrder(t *testing.T) {
 	}
 	stKeys(t, stField(t, d, "p2h"), "done", "lastHm", "prevHm", "template")
 	stEqual(t, "ritase", stField(t, d, "ritase"), `0`)
+	stEqual(t, "ritaseToday", stField(t, d, "ritaseToday"),
+		`{"operatorDay":0,"operatorShift":0,"unitDay":0,"shiftDate":"2026-11-07","shiftCode":"DS","resetAt":"2026-11-07T10:00:00.000Z"}`)
 	stEqual(t, "fitCheck", stField(t, d, "fitCheck"), `{"done":false}`)
 	stEqual(t, "loaders", stField(t, d, "loaders"), `{"F1":"Fleet 1"}`)
 }
@@ -263,7 +265,7 @@ func TestStateBeforeP2HSendsTemplate(t *testing.T) {
 	d = e.getState(t, h, cookie)
 	stEqual(t, "p2h after", stField(t, d, "p2h"), `{"done":true,"lastHm":1234.5,"prevHm":null,"template":null}`)
 	stEqual(t, "session after", stField(t, d, "session"),
-		`{"loginAt":"`+noon+`","hmStart":1240,"unitKind":"hauler","workStarted":false}`)
+		`{"id":1,"loginAt":"`+noon+`","hmStart":1240,"unitKind":"hauler","workStarted":false}`)
 }
 
 // lastHm is `systemHm(p2hState.prevHm, u?.hm)`: the larger of the unit's HM from its other tablet sessions and the live
@@ -282,7 +284,8 @@ func TestStateLastHmIsLargest(t *testing.T) {
 	stEqual(t, "telemetry behind", stField(t, e.getState(t, h, cookie), "p2h"), `{"done":false,"lastHm":1211.5,"prevHm":1211.5,"template":null}`)
 }
 
-// ritase counts the valid trips of the operator (on any unit) in the shift of the session; live.rit stays the unit's.
+// ritase counts the trips of the operator (on any unit) in the running shift, ritaseToday also those of the production day;
+// live.rit stays the unit's.
 func TestStateRitaseOfOperator(t *testing.T) {
 	e := newEnv(t, noon)
 	e.seedFleet(t)
@@ -299,11 +302,18 @@ func TestStateRitaseOfOperator(t *testing.T) {
 	cycle("DT-102", "OPR-1001", "2026-11-07", "DS", "2026-11-07T02:00:00Z", "valid")   // another unit counts
 	cycle("DT-101", "OPR-1001", "2026-11-07", "DS", "2026-11-07T03:00:00Z", "suspect") // not valid
 	cycle("DT-101", "OPR-1002", "2026-11-07", "DS", "2026-11-07T03:10:00Z", "valid")   // another operator
-	cycle("DT-101", "OPR-1001", "2026-11-06", "NS", "2026-11-06T15:00:00Z", "valid")   // another shift
-	stEqual(t, "ritase", stField(t, e.getState(t, h, cookie), "ritase"), `2`)
-	// the session's shift counts, not the current one
-	exec(t, e.pool, `UPDATE operator_session SET shift_date = '2026-11-06', shift_code = 'NS' WHERE logout_at IS NULL`)
-	stEqual(t, "ritase of the session's shift", stField(t, e.getState(t, h, cookie), "ritase"), `1`)
+	cycle("DT-101", "OPR-1001", "2026-11-06", "NS", "2026-11-06T15:00:00Z", "valid")   // the day before
+	d := e.getState(t, h, cookie)
+	stEqual(t, "ritase", stField(t, d, "ritase"), `2`)
+	stEqual(t, "ritaseToday", stField(t, d, "ritaseToday"),
+		`{"operatorDay":2,"operatorShift":2,"unitDay":2,"shiftDate":"2026-11-07","shiftCode":"DS","resetAt":"2026-11-07T10:00:00.000Z"}`)
+	// one login that goes on into the night shift moves along: the shift count starts again, the day goes on
+	e.rdb.HSet(t.Context(), realtime.KeySimClock, "simTime", "2026-11-07T10:01:00.000Z")
+	cycle("DT-101", "OPR-1001", "2026-11-07", "NS", "2026-11-07T10:00:30Z", "manual")
+	d = e.getState(t, h, cookie)
+	stEqual(t, "ritase at night", stField(t, d, "ritase"), `1`)
+	stEqual(t, "ritaseToday at night", stField(t, d, "ritaseToday"),
+		`{"operatorDay":3,"operatorShift":1,"unitDay":3,"shiftDate":"2026-11-07","shiftCode":"NS","resetAt":"2026-11-07T22:00:00.000Z"}`)
 }
 
 // broadcasts: the last 5 of broadcast:all plus the fleet's, sorted by createdAt (stable: all before fleet on a tie),

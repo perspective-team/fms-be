@@ -20,7 +20,7 @@ export async function build(ctx: Ctx): Promise<void> {
   const enums = await imp('packages/shared/src/domain-enums.ts');
   const dom = await ctx.domain('access.ts');
   const nav = await imp('apps/web/src/lib/nav.ts');
-  const ROLES = enums.ROLES as string[];
+  const ROLES = enums.BUILTIN_ROLES as string[];
   const KEYS = shared.ACCESS_KEYS as string[];
   const add = (f: string, name: string, input: unknown, thunk: () => unknown): void =>
     ctx.case(f, `${f}: ${name}`, input, thunk);
@@ -37,6 +37,8 @@ export async function build(ctx: Ctx): Promise<void> {
     manager: { home: 'overview', keys: ['live', 'overview', 'maintenance', 'production', 'fuel', 'safety', 'reports', 'master'] },
     maintenance: { home: 'maintenance', keys: ['live', 'alerts', 'maintenance', 'fuel', 'reports', 'master'] },
     admin: { home: 'live', keys: KEYS.filter((k) => k !== 'activity') },
+    central_admin: { home: 'live', keys: KEYS.filter((k) => k !== 'activity') },
+    owner: { home: 'live', keys: ['live', 'overview', 'reports'] },
     developer: { full_access: true, home: 'live' },
   }) as AMap;
   const none: AMap = Object.fromEntries(ROLES.map((r) => [r, { fullAccess: false, homeKey: 'live', keys: [] }]));

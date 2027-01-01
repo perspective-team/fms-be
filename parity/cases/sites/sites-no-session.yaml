@@ -1,0 +1,6 @@
+name: sites-no-session
+role: none
+steps:
+  - { method: GET, path: /api/sites, expect_status: 401 }
+  - { method: GET, path: /api/sites/tv, expect_status: 401 }
+  - { method: GET, path: /api/site/preview, expect_status: 401 }

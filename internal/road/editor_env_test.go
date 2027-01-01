@@ -64,7 +64,7 @@ func edClearRedis(t *testing.T, rdb *redis.Client) {
 func edSeedSite(t *testing.T, pool *pgxpool.Pool) {
 	t.Helper()
 	edExec(t, pool,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		   ('dispatcher', 'Rizky', 'dispatcher', 'x'), ('sfty', 'Safety', 'safety', 'x'), ('admin', 'Admin', 'admin', 'x')`,
 		`INSERT INTO road_node (id, kind, name, geom) VALUES
 		   ('ROM', 'facility', 'ROM', ST_SetSRID(ST_MakePoint(116.8500, -0.6200), 4326)),

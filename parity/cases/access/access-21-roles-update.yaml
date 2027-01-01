@@ -1,0 +1,14 @@
+# A role of our own gets a new name: stale version, then the marker version (see access-07), then it is removed again.
+name: access-21-roles-update
+role: developer-p
+setup_sql:
+  - "INSERT INTO core.role (id, name, sort, home_key, base_role) VALUES ('parity_y', 'Parity Y', 98, 'live', 'dispatcher')"
+  - "DELETE FROM core.audit_log WHERE id = 990100"
+  - "INSERT INTO core.audit_log (id, ts, actor, action, entity, entity_id, data) OVERRIDING SYSTEM VALUE VALUES (990100, '2026-12-01T00:00:00Z', 'admin', 'access_update', 'role', 'safety', '{\"changes\": []}')"
+steps:
+  - { method: PATCH, path: /api/access/roles/parity_y, body: { name: Parity Z, baseRole: safety, version: 1 }, expect_status: 409 }
+  - { method: PATCH, path: /api/access/roles/parity_y, body: { name: Parity Z, baseRole: safety, version: 990100 }, expect_status: 200 }
+  - { method: PATCH, path: /api/access/roles/tidak-ada, body: { name: Parity Z, baseRole: safety, version: 990100 }, expect_status: 404 }
+  - { method: DELETE, path: /api/access/roles/parity_y, expect_status: 200 }
+redis_keys: ["access:version"]
+tables: [core.role, core.role_access, core.audit_log]

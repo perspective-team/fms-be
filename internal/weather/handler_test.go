@@ -12,8 +12,8 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -47,7 +47,7 @@ func newEnv(t *testing.T) *env {
 	rdb := testenv.Redis(t)
 	// dispatcher may use the dispatch key and see the weather, manager only sees it
 	for _, role := range []string{"dispatcher", "manager"} {
-		if _, err := pool.Exec(t.Context(), `INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES ($1, $1, $1, 'x', true)`, role); err != nil {
+		if _, err := pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES ($1, $1, $1, 'x', true)`, role); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -56,14 +56,14 @@ func newEnv(t *testing.T) *env {
 	rec := redisrec.Attach(rdb)
 	provider := sitestate.NewProvider(pool, rdb)
 	svc := NewService(pool, rdb)
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(provider))
 	RegisterRoutes(api, NewHandler(svc), auth.RequireAccess(store), auth.RequireAccess(store, access.KeyDispatch))
 	e := &env{pool: pool, rdb: rdb, rec: rec, svc: svc, h: httpx.Wrap(mux), tok: map[string]string{}}
 	for _, u := range []string{"dispatcher", "manager"} {
-		tok, err := store.IssueControl(t.Context(), u)
+		tok, err := authtest.IssueControl(t.Context(), store, u)
 		if err != nil {
 			t.Fatal(err)
 		}

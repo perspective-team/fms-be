@@ -16,8 +16,8 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -35,22 +35,23 @@ type fixture struct {
 	store *auth.Store
 	hub   *sse.Hub
 	srv   *httptest.Server
+	h     *Handler
 }
 
 func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	pool := migratetest.Migrated(t)
 	rdb := testenv.Redis(t)
-	if _, err := pool.Exec(t.Context(), `INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES
+	if _, err := pool.Exec(t.Context(), `INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
 		('dispatcher', 'Rizky', 'dispatcher', 'x', true), ('safety', 'Dewi', 'safety', 'x', true),
 		('manager', 'Budi', 'manager', 'x', false)`); err != nil {
 		t.Fatal(err)
 	}
 	// safety sees only the live map, so dispatch and chat events are not for it
-	if _, err := pool.Exec(t.Context(), `DELETE FROM role_access WHERE role_id = 'safety'`); err != nil {
+	if _, err := pool.Exec(t.Context(), `DELETE FROM test_role_access WHERE role_id = 'safety'`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(t.Context(), `INSERT INTO role_access (role_id, access_key) VALUES ('safety', 'live')`); err != nil {
+	if _, err := pool.Exec(t.Context(), `INSERT INTO test_role_access (role_id, access_key) VALUES ('safety', 'live')`); err != nil {
 		t.Fatal(err)
 	}
 	clear := func() {
@@ -58,11 +59,12 @@ func newFixture(t *testing.T) *fixture {
 	}
 	clear()
 	t.Cleanup(clear)
-	f := &fixture{pool: pool, rdb: rdb, store: auth.NewStore(pool, rdb, config.Config{})}
-	f.hub = sse.NewHub(rdb, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	f := &fixture{pool: pool, rdb: rdb, store: authtest.Store(t, pool, rdb)}
+	f.hub = sse.NewHub(rdb, "", slog.New(slog.NewTextHandler(io.Discard, nil)))
 	t.Cleanup(f.hub.Close)
 	mux := http.NewServeMux()
-	RegisterRoutes(mux, NewHandler(f.store, f.hub, rdb))
+	f.h = NewHandler(f.store, f.hub, rdb)
+	RegisterRoutes(mux, f.h)
 	f.srv = httptest.NewServer(httpx.Wrap(mux))
 	t.Cleanup(f.srv.Close)
 	return f
@@ -70,7 +72,7 @@ func newFixture(t *testing.T) *fixture {
 
 func (f *fixture) token(t *testing.T, user string) string {
 	t.Helper()
-	tok, err := f.store.IssueControl(t.Context(), user)
+	tok, err := authtest.IssueControl(t.Context(), f.store, user)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -298,7 +300,7 @@ func TestStreamReloadsAccess(t *testing.T) {
 	if got := c.collect(t); len(got) != 0 {
 		t.Fatalf("safety got %q before the access change", got)
 	}
-	if _, err := f.pool.Exec(t.Context(), `INSERT INTO role_access (role_id, access_key) VALUES ('safety', 'dispatch')`); err != nil {
+	if _, err := f.pool.Exec(t.Context(), `INSERT INTO test_role_access (role_id, access_key) VALUES ('safety', 'dispatch')`); err != nil {
 		t.Fatal(err)
 	}
 	f.rdb.Incr(t.Context(), realtime.KeyAccessVersion)
@@ -323,6 +325,40 @@ func TestStreamReloadsAccess(t *testing.T) {
 	}
 }
 
+// An open stream notices a new role (its browser loads the menu again) and ends when the account may not see the site.
+func TestStreamRechecksAccess(t *testing.T) {
+	f := newFixture(t)
+	f.h.recheck = 50 * time.Millisecond
+	c := f.connect(t, "dispatcher")
+	f.ready(t, c)
+	until := func(what string, done func(line string, open bool) bool) {
+		t.Helper()
+		for limit := time.After(waitFor); ; {
+			select {
+			case s, open := <-c.lines:
+				if done(s, open) {
+					return
+				}
+				if !open {
+					t.Fatal("stream ended before: " + what)
+				}
+			case <-limit:
+				t.Fatal("not in time: " + what)
+			}
+		}
+	}
+	if _, err := f.pool.Exec(t.Context(), `UPDATE test_account SET role = 'safety' WHERE id = 'dispatcher'`); err != nil {
+		t.Fatal(err)
+	}
+	until("access event", func(s string, _ bool) bool {
+		return strings.Contains(s, `{"type":"site_changed","data":{"kind":"access"}}`)
+	})
+	if _, err := f.pool.Exec(t.Context(), `UPDATE test_account SET is_active = false WHERE id = 'dispatcher'`); err != nil {
+		t.Fatal(err)
+	}
+	until("end of the stream", func(_ string, open bool) bool { return !open })
+}
+
 func TestStreamUnauthorizedJSON(t *testing.T) {
 	f := newFixture(t)
 	const wantEN = `{"error":{"code":"UNAUTHORIZED","message":"Session ended. Please log in again."}}`
@@ -330,13 +366,11 @@ func TestStreamUnauthorizedJSON(t *testing.T) {
 		hdr  map[string]string
 		want string
 	}{
-		"no session": {nil, wantUnauthorized},
-		"inactive":   {map[string]string{"Cookie": auth.CookieControl + "=" + f.token(t, "manager")}, wantUnauthorized},
-		// no session: old proxy.ts answered in the request language
-		"english cookie": {map[string]string{"Cookie": "fms_lang=en"}, wantEN},
-		"bad bearer":     {map[string]string{"Authorization": "Bearer nope", "Accept-Language": "en"}, wantEN},
-		// old bug copied: a live session of an inactive user reached the controller, which ignored fms_lang
-		"inactive english": {map[string]string{"Cookie": "fms_lang=en; " + auth.CookieControl + "=" + f.token(t, "manager")}, wantUnauthorized},
+		"no session":       {nil, wantUnauthorized},
+		"inactive":         {map[string]string{"Cookie": auth.CookieControl + "=" + f.token(t, "manager")}, wantUnauthorized},
+		"english cookie":   {map[string]string{"Cookie": "fms_lang=en"}, wantEN},
+		"bad bearer":       {map[string]string{"Authorization": "Bearer nope", "Accept-Language": "en"}, wantEN},
+		"inactive english": {map[string]string{"Cookie": "fms_lang=en; " + auth.CookieControl + "=" + f.token(t, "manager")}, wantEN},
 	} {
 		resp := f.open(t, tc.hdr)
 		b, _ := io.ReadAll(resp.Body)

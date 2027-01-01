@@ -11,8 +11,8 @@ import (
 
 // RegisterRoutes adds the shift schedule routes. The four /api/shifts routes need the access key `shifts`
 // (M:shifts/shifts.controller.ts: requireAccess('shifts') first, then the body); GET /api/site/shift-schedule needs
-// only a session (requireAccess() without keys).
-func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
+// only a session (requireAccess() without keys). ui also serves the address without a site (RegisterGlobalUIContext).
+func RegisterRoutes(api huma.API, h *Handler, store *auth.Store, ui *UIContext) {
 	shifts := huma.Middlewares{auth.RequireAccess(store, access.KeyShifts)}
 	tags := []string{"shifts"}
 	huma.Register(api, huma.Operation{
@@ -36,8 +36,5 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 		Summary: "The schedule in force now and after, for the browser", Tags: []string{"site"},
 		Middlewares: huma.Middlewares{auth.RequireAccess(store)},
 	}, h.ClientSchedule)
-	huma.Register(api, huma.Operation{
-		OperationID: "ui-context", Method: http.MethodGet, Path: "/api/ui/context",
-		Summary: "Site profile, zones, shift schedule and the session of the request, for server-rendered screens (no session needed)", Tags: []string{"site"},
-	}, h.UIContext(store))
+	huma.Register(api, uiContextOperation(), ui.site(h, store.SiteID()))
 }

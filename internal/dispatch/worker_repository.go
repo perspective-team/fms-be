@@ -50,6 +50,25 @@ func setDumpOverride(ctx context.Context, db dbgen.DBTX, unitID string, geofence
 	return nil
 }
 
+// closeReplaced closes the unit's accepted orders of these kinds that byID replaces, so they do not stay in progress
+// forever: a fleet move already happened on accept (completed), the others were never carried out (cancelled). Not
+// published: the tablet only keeps orders it has not accepted, a popup about an old one would confuse the operator.
+func closeReplaced(ctx context.Context, db dbgen.DBTX, unitID string, byID int64, kinds []string, at time.Time) error {
+	err := dbgen.New(db).DispatchCloseReplaced(ctx, dbgen.DispatchCloseReplacedParams{At: at, UnitID: unitID, ByID: byID, Kinds: kinds})
+	if err != nil {
+		return fmt.Errorf("dispatch: orders replaced by %d: %w", byID, err)
+	}
+	return nil
+}
+
+// closeDumpNow closes the accepted dump_now orders of the unit to geofenceID: completed at doneAt, nil = cancelled.
+func closeDumpNow(ctx context.Context, db dbgen.DBTX, unitID, geofenceID string, doneAt *time.Time) ([]orderRow, error) {
+	rows, err := dbgen.New(db).DispatchCloseDumpNow(ctx, dbgen.DispatchCloseDumpNowParams{
+		DoneAt: doneAt, UnitID: unitID, DumpGeofenceID: geofenceID,
+	})
+	return toOrders(rows, err, "close dump_now")
+}
+
 // clearDumpOverride clears the truck's own dump area only while it is still geofenceID (a later one is kept).
 func clearDumpOverride(ctx context.Context, db dbgen.DBTX, unitID, geofenceID string) error {
 	err := dbgen.New(db).DispatchClearDumpOverride(ctx, dbgen.DispatchClearDumpOverrideParams{UnitID: unitID, DumpGeofenceID: &geofenceID})

@@ -20,7 +20,7 @@ const (
 	testPassword       = "rahasia-123"
 	wantBadCredentials = `{"error":{"code":"INVALID_CREDENTIALS","message":"Username atau password salah. Cek lagi lalu coba masuk."}}`
 	wantTooMany        = `{"error":{"code":"TOO_MANY_ATTEMPTS","message":"Terlalu banyak percobaan masuk. Tunggu 5 menit lalu coba lagi."}}`
-	wantLoginDispatch  = `{"data":{"user":{"id":"dispatcher","name":"Rizky","role":"dispatcher"},"redirectTo":"/live"}}`
+	wantLoginDispatch  = `{"data":{"user":{"id":"dispatcher","name":"Rizky"},"redirectTo":"/bka"}}`
 )
 
 // loginFixture is the auth fixture with a real bcrypt password for dispatcher and safety (inactive) and the
@@ -32,7 +32,7 @@ func loginFixture(t *testing.T) *fixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.pool.Exec(t.Context(), `UPDATE app_user SET password_hash = $1`, string(hash)); err != nil {
+	if _, err := f.pool.Exec(t.Context(), `UPDATE test_account SET password_hash = $1`, string(hash)); err != nil {
 		t.Fatal(err)
 	}
 	clearRL := func() {
@@ -50,7 +50,7 @@ func loginFixture(t *testing.T) *fixture {
 func (f *fixture) authAPI(rdb redis.Cmdable, trustProxy bool) http.Handler {
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
-	RegisterRoutes(api, NewHandler(NewService(f.pool, rdb), f.store, trustProxy))
+	RegisterRoutes(api, NewHandler(NewService(f.store.Core(), rdb), f.store.Core(), trustProxy))
 	return httpx.Wrap(mux)
 }
 
@@ -81,7 +81,7 @@ type auditRow struct {
 
 func audits(t *testing.T, f *fixture) []auditRow {
 	t.Helper()
-	rows, err := f.pool.Query(t.Context(), `SELECT actor, action, entity, entity_id, data FROM audit_log ORDER BY id`)
+	rows, err := f.core.Query(t.Context(), `SELECT actor, action, entity, entity_id, data FROM audit_log ORDER BY id`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +122,7 @@ func TestLoginOK(t *testing.T) {
 	// the cookie is a live control session
 	tok := sessionToken(t, rec)
 	expect(t, get(t, h, "/api/auth/me", cookie(CookieControl, tok)), http.StatusOK,
-		`{"data":{"user":{"id":"dispatcher","name":"Rizky","role":"dispatcher"},"access":["live","units","overview","alerts","attendance","operators","cameras","dispatch","chat","geofences","site_editor","maintenance","production","fuel","safety","playback","reports","master"]}}`)
+		`{"data":{"user":{"id":"dispatcher","name":"Rizky"},"mustChangePassword":false,"sites":[{"id":"bka","name":"Site bka","roleId":"dispatcher"}]}}`)
 
 	a := audits(t, f)
 	if len(a) != 1 || a[0].Action != "login" || *a[0].Actor != "dispatcher" || a[0].Entity != "app_user" ||
@@ -217,7 +217,7 @@ func TestLoginRateLimitPerUser(t *testing.T) {
 	}
 	// other users are not affected
 	expect(t, post(t, h, "/api/auth/login", loginBody("admin", testPassword), nil), http.StatusOK,
-		`{"data":{"user":{"id":"admin","name":"Andi","role":"admin"},"redirectTo":"/live"}}`)
+		`{"data":{"user":{"id":"admin","name":"Andi"},"redirectTo":"/bka"}}`)
 }
 
 // A counter that lost its TTL (an EXPIRE that never reached Redis) would lock the user out for good; the next
@@ -263,6 +263,7 @@ func TestLoginValidation(t *testing.T) {
 		{`{"username":"a","password":"` + strings.Repeat("p", 129) + `"}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (password): Terlalu besar: diharapkan string memiliki <=128 karakter."}}`},
 		{`{"username":"a","password":1}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (password): Input tidak valid: diharapkan string, diterima number."}}`},
 		{`{"username":null,"password":"x"}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (username): Input tidak valid: diharapkan string, diterima null."}}`},
+		{`{"username":"a","password":"x","next":"` + strings.Repeat("n", 301) + `"}`, `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (next): Terlalu besar: diharapkan string memiliki <=300 karakter."}}`},
 		{`nope`, `{"error":{"code":"BAD_REQUEST","message":"Body permintaan bukan JSON yang valid."}}`},
 	} {
 		rec := post(t, h, "/api/auth/login", tc.body, nil)
@@ -284,12 +285,14 @@ func TestLoginValidation(t *testing.T) {
 		`{"error":{"code":"VALIDATION","message":"The submitted data is not valid (username): Username is required."}}`)
 }
 
+const loggedOut = `{"data":{"loggedOut":true}}`
+
 func TestLogoutRevokes(t *testing.T) {
 	f := loginFixture(t)
 	h := f.authAPI(f.rdb, false)
 	tok := sessionToken(t, post(t, h, "/api/auth/login", loginBody("dispatcher", testPassword), nil))
 	rec := post(t, h, "/api/auth/logout", "", cookie(CookieControl, tok))
-	expect(t, rec, http.StatusOK, `{"data":{"loggedOut":true}}`)
+	expect(t, rec, http.StatusOK, loggedOut)
 	if sc := rec.Header().Values("Set-Cookie"); len(sc) != 1 || sc[0] != CookieControl+"=; Path=/; Max-Age=0; HttpOnly; SameSite=lax" {
 		t.Fatalf("Set-Cookie %v", sc)
 	}
@@ -298,59 +301,45 @@ func TestLogoutRevokes(t *testing.T) {
 	if len(a) != 2 || a[1].Action != "logout" || *a[1].Actor != "dispatcher" || a[1].Data["ip"] != "direct" {
 		t.Fatalf("audit %+v", a)
 	}
-	// without a session (or with the revoked one): 401 of old proxy.ts, no cookie, no audit row
-	noSession := post(t, h, "/api/auth/logout", "", nil)
-	expect(t, noSession, http.StatusUnauthorized, wantUnauthorized)
-	if sc := noSession.Header().Values("Set-Cookie"); len(sc) != 0 {
-		t.Fatalf("Set-Cookie %v on 401", sc)
+	// without a session, or with a dead one: the same answer and the cookie is deleted, but no row in that name
+	for _, hdr := range []map[string]string{nil, cookie(CookieControl, tok), bearer("abc")} {
+		rec := post(t, h, "/api/auth/logout", "", hdr)
+		expect(t, rec, http.StatusOK, loggedOut)
+		if len(rec.Header().Values("Set-Cookie")) != 1 {
+			t.Errorf("%v: cookie not deleted", hdr)
+		}
 	}
-	expect(t, post(t, h, "/api/auth/logout", "", cookie(CookieControl, tok)), http.StatusUnauthorized, wantUnauthorized)
-	expect(t, post(t, h, "/api/auth/logout", "", map[string]string{"Cookie": "fms_lang=en"}), http.StatusUnauthorized,
-		`{"error":{"code":"UNAUTHORIZED","message":"Session ended. Please log in again."}}`)
 	if n := len(audits(t, f)); n != 2 {
 		t.Fatalf("%d audit rows, want 2", n)
 	}
-	// a Bearer token is revoked too (D-P4-4); an inactive user's logout is still recorded
-	other := f.control(t, "safety")
-	expect(t, post(t, h, "/api/auth/logout", "", bearer(other)), http.StatusOK, `{"data":{"loggedOut":true}}`)
-	if a := audits(t, f); len(a) != 3 || *a[2].Actor != "safety" {
-		t.Fatalf("audit %+v", a)
-	}
+	// a Bearer token is revoked too (D-P4-4)
+	expect(t, post(t, h, "/api/auth/logout", "", bearer(f.control(t, "admin"))), http.StatusOK, loggedOut)
 	var revoked bool
-	if err := f.pool.QueryRow(t.Context(), `SELECT bool_and(revoked_at IS NOT NULL) FROM auth_session`).Scan(&revoked); err != nil || !revoked {
+	if err := f.core.QueryRow(t.Context(), `SELECT bool_and(revoked_at IS NOT NULL) FROM auth_session`).Scan(&revoked); err != nil || !revoked {
 		t.Fatalf("all sessions revoked = %v, %v", revoked, err)
 	}
 }
 
-// A tablet token sent to the control logout is not a control session: 401, it stays valid and no row is written.
+func TestLogoutWithoutDatabase(t *testing.T) {
+	f := loginFixture(t)
+	h, tok := f.authAPI(f.rdb, false), f.control(t, "dispatcher")
+	f.core.Close()
+	rec := post(t, h, "/api/auth/logout", "", cookie(CookieControl, tok))
+	expect(t, rec, http.StatusOK, loggedOut)
+	if len(rec.Header().Values("Set-Cookie")) != 1 {
+		t.Error("cookie not deleted")
+	}
+}
+
+// A tablet token sent to the control logout is not a control session: it stays valid and no row is written.
 func TestLogoutIgnoresTabletToken(t *testing.T) {
 	f := loginFixture(t)
-	h := f.authAPI(f.rdb, false)
-	tab := f.tablet(t)
-	expect(t, post(t, h, "/api/auth/logout", "", bearer(tab)), http.StatusUnauthorized, wantUnauthorized)
-	var revoked bool
-	if err := f.pool.QueryRow(t.Context(), `SELECT revoked_at IS NOT NULL FROM auth_session WHERE kind = 'tablet'`).Scan(&revoked); err != nil || revoked {
-		t.Fatalf("tablet session revoked = %v, %v", revoked, err)
+	h, tab := f.authAPI(f.rdb, false), f.tablet(t)
+	expect(t, post(t, h, "/api/auth/logout", "", bearer(tab)), http.StatusOK, loggedOut)
+	if ts, err := f.store.TabletOwner(t.Context(), tab); err != nil || ts == nil {
+		t.Fatalf("tablet session = %v, %v", ts, err)
 	}
 	if n := len(audits(t, f)); n != 0 {
 		t.Fatalf("%d audit rows, want 0", n)
 	}
-}
-
-func TestMeAccessKeys(t *testing.T) {
-	f := loginFixture(t)
-	h := f.authAPI(f.rdb, false)
-	expect(t, get(t, h, "/api/auth/me", nil), http.StatusUnauthorized, wantUnauthorized)
-	expect(t, get(t, h, "/api/auth/me", bearer(f.control(t, "admin"))), http.StatusOK,
-		`{"data":{"user":{"id":"admin","name":"Andi","role":"admin"},"access":["live","units","overview","alerts","attendance","operators","cameras","dispatch","chat","geofences","site_editor","maintenance","production","fuel","safety","playback","reports","master","settings","shifts","access"]}}`)
-	// the keys follow role_access (seeded by the migrations), here with one key taken away
-	if _, err := f.pool.Exec(t.Context(), `DELETE FROM role_access WHERE role_id = 'admin' AND access_key = 'chat'`); err != nil {
-		t.Fatal(err)
-	}
-	f.store.Access().Invalidate()
-	if rec := get(t, h, "/api/auth/me", bearer(f.control(t, "admin"))); strings.Contains(rec.Body.String(), `"chat"`) {
-		t.Fatalf("chat still listed: %s", rec.Body)
-	}
-	// inactive: 401
-	expect(t, get(t, h, "/api/auth/me", bearer(f.control(t, "safety"))), http.StatusUnauthorized, wantUnauthorized)
 }

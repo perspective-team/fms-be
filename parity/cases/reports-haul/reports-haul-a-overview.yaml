@@ -1,0 +1,16 @@
+# Internal and external hauling, which only mbma has: bka gets groups and plans here, and zz-cleanup takes them away.
+name: reports-haul-a-overview
+role: admin
+setup_sql:
+  - "UPDATE fleet SET haul_group = CASE WHEN id IN ('F1', 'F3') THEN 'internal' ELSE 'external' END"
+  - "UPDATE unit SET haul_group = CASE WHEN hashtext(id) % 2 = 0 THEN 'internal' ELSE 'external' END WHERE class = 'dump_truck'"
+  - "DELETE FROM haul_plan"
+  - "INSERT INTO haul_plan (haul_group, month, production_ton, distance_m, fuel_l, fuel_ratio, ewh_h, pa_units, ua_units, rain_h, fog_h, slippery_h, reported_ton) VALUES ('internal', '2026-11-01', 241450, 28000, 473000, 0.07, 40000, 82, 70.5, 41, 3, 20.5, 230000.25), ('external', '2026-11-01', 120000.5, 31000.5, NULL, 0.0424, 21000, NULL, 33, NULL, 0, 12, NULL), ('internal', '2026-12-01', 250000, 28000, 480000, 0.0712, 41000, 83, 71, 40, 2, 19, NULL)"
+steps:
+  - { method: GET, path: /api/reports/overview, query: { period: "custom", from: "2026-11-25", to: "2026-11-26" }, expect_status: 200 }
+  - { method: GET, path: /api/reports/overview, query: { period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "all" }, expect_status: 200 }
+  - { method: GET, path: /api/reports/overview, query: { period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "internal" }, expect_status: 200 }
+  - { method: GET, path: /api/reports/overview, query: { period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "external" }, expect_status: 200 }
+  - { method: GET, path: /api/reports/overview, query: { period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "lain" }, expect_status: 200 }
+  - { method: GET, path: /api/reports/overview, query: { period: "mtd", haul: "internal" }, expect_status: 200 }
+  - { method: GET, path: /api/reports/overview, query: { period: "today", haul: "external" }, expect_status: 200 }

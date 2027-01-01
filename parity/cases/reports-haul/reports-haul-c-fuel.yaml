@@ -1,0 +1,8 @@
+name: reports-haul-c-fuel
+role: admin
+steps:
+  - { method: GET, path: /api/fuel, query: { period: "custom", from: "2026-11-25", to: "2026-11-26" }, expect_status: 200 }
+  - { method: GET, path: /api/fuel, query: { period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "all" }, expect_status: 200 }
+  - { method: GET, path: /api/fuel, query: { period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "internal" }, expect_status: 200 }
+  - { method: GET, path: /api/fuel, query: { period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "external" }, expect_status: 200 }
+  - { method: GET, path: /api/fuel, query: { period: "custom", from: "2026-11-25", to: "2026-11-26", haul: "lain" }, expect_status: 200 }

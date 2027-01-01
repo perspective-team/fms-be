@@ -219,6 +219,23 @@ func (z zod) hmStart(m map[string]any) (float64, *huma.ErrorDetail) {
 	return f, e
 }
 
+// haulGroup is z.enum(HAUL_GROUPS).nullable().optional(): nil when the key is missing, a nil text for null.
+func (z zod) haulGroup(m map[string]any) (**string, *huma.ErrorDetail) {
+	v, present := m["haulGroup"]
+	if !present {
+		return nil, nil
+	}
+	var group *string
+	if v != nil {
+		s, ok := v.(string)
+		if !ok || !slices.Contains(haulGroups, s) {
+			return nil, z.at("haulGroup", zodx.Enum(haulGroups))
+		}
+		group = &s
+	}
+	return &group, nil
+}
+
 // sort is num().int(msg).min(0, msg).max(999, msg).
 func (z zod) sort(m map[string]any) (int16, *huma.ErrorDetail) {
 	f, e := z.number(m, "sort")
@@ -358,6 +375,7 @@ func (z zod) unit(raw []byte, create bool) (UnitInput, []error) {
 		func() *huma.ErrorDetail { return into(&in.ModelID)(z.customString(m, "modelId", msgModel)) },
 		func() *huma.ErrorDetail { return into(&in.Year)(z.year(m)) },
 		func() *huma.ErrorDetail { return into(&in.HmStart)(z.hmStart(m)) },
+		func() *huma.ErrorDetail { return into(&in.HaulGroup)(z.haulGroup(m)) },
 		func() *huma.ErrorDetail { return into(&in.GpsImei)(z.optText(m, "gpsImei", imeiMax)) },
 		func() *huma.ErrorDetail { return into(&in.FuelFlowMeter)(z.optText(m, "fuelFlowMeter", imeiMax)) },
 		func() *huma.ErrorDetail { return into(&in.Dashcam)(z.optText(m, "dashcam", imeiMax)) },

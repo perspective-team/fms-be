@@ -90,7 +90,8 @@ func testCycleOnce(t *testing.T, e *env) {
 		t.Fatal(err)
 	}
 	want := fmt.Sprintf(`{"type":"cycle","data":{"id":%d,"unitId":"DT-106","fleetId":"F1","material":"OB",`+
-		`"payload":91.256,"status":"valid","ts":"%s","rit":1,"operatorId":%q,"operatorRit":1}}`, id, isoMs(end), op)
+		`"payload":91.256,"status":"valid","ts":"%s","rit":1,"operatorId":%q,"shiftDate":"2027-06-02",`+
+		`"shiftCode":"DS","operatorRit":1,"operatorDayRit":1,"unitDayRit":1}}`, id, isoMs(end), op)
 	if evA[0] != want || payload != 91.26 {
 		t.Errorf("event %s\nwant  %s\npayload %v", evA[0], want, payload)
 	}
@@ -104,7 +105,8 @@ func testCycleOnce(t *testing.T, e *env) {
 	a.it = &stubInterp{out: out}
 	a.HandleTelemetry(tlm("DT-106", end+60_000, nil))
 	flush(t, a)
-	tail := fmt.Sprintf(`"status":"suspect","ts":"%s","rit":1,"operatorId":%q,"operatorRit":null}}`, isoMs(end), op) // ts of the stub interpretation
+	tail := fmt.Sprintf(`"status":"suspect","ts":"%s","rit":1,"operatorId":%q,"shiftDate":"2027-06-02","shiftCode":"DS",`+
+		`"operatorRit":null,"operatorDayRit":null,"unitDayRit":null}}`, isoMs(end), op) // ts of the stub interpretation
 	if evs := events(e.rec.take(), "cycle"); len(evs) != 1 || !strings.HasSuffix(evs[0], tail) {
 		t.Errorf("suspect cycle events %v, want one ending in %s", evs, tail)
 	}
@@ -280,6 +282,7 @@ func testAlertsOnce(t *testing.T, e *env) {
 			Type: "geofence_violation", Severity: sevCritical, UnitID: unit, RefTable: ptr("geofence"), Title: "gf",
 			CreatedAt: at, Payload: json.RawMessage(`{"geofenceId":"GF-X"}`),
 		},
+		{Type: "standby_moving", Severity: sevWarning, UnitID: unit, Title: "standby", CreatedAt: at},
 		{Type: "offline", Severity: sevWarning, UnitID: unit, Title: "offline", CreatedAt: at},
 		{
 			Type: "hm_missing", Severity: sevInfo, UnitID: unit, RefTable: ptr("operator_session"), RefID: &session,

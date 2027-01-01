@@ -1,0 +1,10 @@
+# A global role for an account that has its own password already (the setup clears the temporary flag), and back.
+name: users-lifecycle-d-global-role
+role: developer-p
+setup_sql:
+  - "UPDATE core.account SET must_change_password = false WHERE id = 'parity-new'"
+steps:
+  - { method: PUT, path: /api/users/parity-new/global-role, body: { globalRole: central_admin }, expect_status: 200 }
+  - { method: PUT, path: /api/users/parity-new/global-role, body: { globalRole: null }, expect_status: 200 }
+  - { method: PUT, path: /api/users/parity-new/global-role, body: { globalRole: admin_pusat }, expect_status: 400 }
+tables: [core.account, core.account_site, core.audit_log]

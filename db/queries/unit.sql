@@ -54,5 +54,5 @@ SELECT started_at AS ts, 'overspeed'::text AS kind, concat('Overspeed ', round(m
 UNION ALL
 SELECT reported_at, 'breakdown', 'Breakdown' FROM breakdown WHERE unit_id = @unit_id::text AND reported_at >= @from_ts::timestamptz AND reported_at < @to_ts::timestamptz
 UNION ALL
-SELECT dump_end_at, 'cycle', 'Ritase selesai' FROM cycle WHERE unit_id = @unit_id::text AND dump_end_at >= @from_ts::timestamptz AND dump_end_at < @to_ts::timestamptz AND status = 'valid'
+SELECT dump_end_at, 'cycle', 'Ritase selesai' FROM cycle WHERE unit_id = @unit_id::text AND dump_end_at >= @from_ts::timestamptz AND dump_end_at < @to_ts::timestamptz AND status <> 'suspect'
 ORDER BY 1;

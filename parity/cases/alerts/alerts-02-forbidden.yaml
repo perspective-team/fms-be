@@ -2,9 +2,6 @@
 # with a query, id, action or body that would fail (requireAccess runs first, never a 400 or a 404).
 name: alerts-02-forbidden
 role: no-access
-setup_sql:
-  - "INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('parity-noacc', 'Parity tanpa akses', 99, false, 'live') ON CONFLICT (id) DO NOTHING"
-  - "INSERT INTO app_user (id, full_name, role, password_hash, is_active) SELECT 'parity-noacc', 'Parity Tanpa Akses', 'parity-noacc', password_hash, true FROM app_user WHERE id = 'dispatcher' ON CONFLICT (id) DO NOTHING"
 steps:
   - method: GET
     path: /api/alerts

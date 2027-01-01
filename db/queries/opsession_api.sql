@@ -25,11 +25,16 @@ SET hm_logout = @hm::numeric, hm_logout_source = 'next_operator',
     summary = jsonb_set(coalesce(s.summary, '{}'::jsonb), '{hmEnd}', to_jsonb(@hm::numeric))
 FROM last
 WHERE s.id = last.id AND s.hm_logout IS NULL AND s.end_reason IN ('replaced', 'timeout', 'shift_end')
+  AND NOT EXISTS (SELECT 1 FROM shift_close c WHERE c.shift_date = s.shift_date AND c.shift_code = s.shift_code)
 RETURNING s.id;
 
--- name: OpsessionOperatorShiftRitase :one
-SELECT count(*)::int AS n FROM cycle
-WHERE shift_date = @shift_date::date AND shift_code = @shift_code AND operator_id = @operator_id::text AND status = 'valid';
+-- name: OpsessionTabletRitase :one
+SELECT (count(*) FILTER (WHERE operator_id = sqlc.narg('operator_id')::text))::int AS operator_day,
+       (count(*) FILTER (WHERE operator_id = sqlc.narg('operator_id')::text AND shift_code = @shift_code))::int AS operator_shift,
+       (count(*) FILTER (WHERE unit_id = @unit_id))::int AS unit_day
+FROM cycle
+WHERE shift_date = @shift_date::date AND status <> 'suspect'
+  AND (operator_id = sqlc.narg('operator_id')::text OR unit_id = @unit_id);
 
 -- name: OpsessionLoginAt :one
 SELECT login_at FROM operator_session WHERE id = @id;

@@ -30,6 +30,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/seed"
+	"github.com/perspective-team/fms-be/internal/seed/seedtest"
 	"github.com/perspective-team/fms-be/internal/shift"
 	"github.com/perspective-team/fms-be/internal/sitectx"
 )
@@ -119,22 +120,34 @@ func loadBka(t *testing.T) *pgxpool.Pool {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := seed.Load(t.Context(), pool, gz, fixtureNow); err != nil {
+	if _, err := seed.Load(t.Context(), migratetest.SiteAdmin(t, pool), gz, fixtureNow); err != nil {
 		t.Fatalf("load bka fixture: %v", err)
 	}
+	seedtest.Accounts(t, pool)
 	return pool
 }
 
 // stubDispatch records the processor's calls.
 type stubDispatch struct {
 	arrive                                    bool
-	cycles, dumped, loads, gone               []string
+	cycles, dumped, loads, gone, calls        []string
 	reloads, forced, evaluated, acked, resets int
 }
 
-func (d *stubDispatch) OnDumped(unitID string) { d.dumped = append(d.dumped, unitID) }
-func (d *stubDispatch) OnLoadState(unitID string, loaded bool, tsMs int64) {
-	d.loads = append(d.loads, fmt.Sprintf("%s %v %d", unitID, loaded, tsMs))
+func (d *stubDispatch) OnDumped(unitID string, c *cycleRecord, sensorLoaded *bool) {
+	d.dumped = append(d.dumped, unitID)
+	d.calls = append(d.calls, fmt.Sprintf("dump %s %s %s", unitID, deref(c.DumpGeofenceID), boolText(sensorLoaded)))
+}
+
+func boolText(b *bool) string {
+	if b == nil {
+		return "null"
+	}
+	return fmt.Sprint(*b)
+}
+
+func (d *stubDispatch) OnLoadState(unitID string, loaded bool, tsMs int64, front bool) {
+	d.loads = append(d.loads, fmt.Sprintf("%s %v %d %v", unitID, loaded, tsMs, front))
 }
 
 func (d *stubDispatch) OnOrderGone(unitID string, orderID, keep *int64) {
@@ -153,8 +166,9 @@ func (d *stubDispatch) OnPosition(string, geo.XY, float64, int64) bool {
 	return d.arrive
 }
 
-func (d *stubDispatch) OnCycle(unitID string, fleetID *string, tsMs int64, dumpGeofenceID *string) {
-	d.cycles = append(d.cycles, fmt.Sprintf("%s %s %d %s", unitID, deref(fleetID), tsMs, deref(dumpGeofenceID)))
+func (d *stubDispatch) OnCycle(unitID string, fleetID *string, tsMs int64) {
+	call := fmt.Sprintf("%s %s %d", unitID, deref(fleetID), tsMs)
+	d.cycles, d.calls = append(d.cycles, call), append(d.calls, "cycle "+call)
 }
 func (d *stubDispatch) OnFacility(string, string, int64)   {}
 func (d *stubDispatch) ReloadFleets(context.Context) error { d.reloads++; return nil }
@@ -354,6 +368,13 @@ func TestWithBka(t *testing.T) {
 		{"SessionTimedOutPublishesNull", testSessionTimedOutNull},
 		{"SimSessionsClosed", testSimSessionsClosed},
 		{"DemoResetClearsHold", testDemoResetClearsHold},
+		// 6c092b5 (control_test.go)
+		{"DumpBeforeCycle", testDumpBeforeCycle},
+		{"LateTrips", testLateTrips},
+		{"CycleDayCounts", testCycleDayCounts},
+		{"CyclesCorrected", testCyclesCorrected},
+		{"HmOffset", testHmOffset},
+		{"StandbyMoving", testStandbyMoving},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) { c.fn(t, e) })
@@ -524,9 +545,8 @@ func testCycleFleet(t *testing.T, e *env) {
 	p.handleCycle(p.units["DT-101"], &cycleRecord{
 		Status: cycleValid, LoadGeofenceID: ptr("GF-LZ-01"), MaterialCode: ptr("OB"),
 		DumpEndAt: end, LoadEndAt: end - 300_000,
-	}, end)
-	// the record has no dump area: onCycle gets undefined (old test 09a6923), here nil
-	if want := fmt.Sprintf("DT-101 F1 %d ", end); len(d.cycles) != 1 || d.cycles[0] != want {
+	}, end, nil)
+	if want := fmt.Sprintf("DT-101 F1 %d", end); len(d.cycles) != 1 || d.cycles[0] != want {
 		t.Errorf("onCycle = %v, want %s", d.cycles, want)
 	}
 	if len(d.dumped) != 1 || d.dumped[0] != "DT-101" {
@@ -556,11 +576,19 @@ func testClockBack(t *testing.T, e *env) {
 func testShiftSplit(t *testing.T, e *env) {
 	p, _ := newProc(t, e, procOpts{})
 	s := p.shiftAt(tsBase)
-	u := liveUnit("DT-101", func(u *LiveUnit) { u.HasOpenLog, u.LogShiftKey = true, shiftKey(s) })
+	u := liveUnit("DT-101", func(u *LiveUnit) {
+		u.HasOpenLog, u.LogShiftKey, u.OpSource = true, shiftKey(s), sourceTablet
+	})
 	p.setUnit(u)
 	p.splitAtShift(u, s.End.UnixMilli()+1000)
 	if p.w.Backlog() != 1 || u.Since != s.End.UnixMilli() {
 		t.Errorf("backlog %d since %d", p.w.Backlog(), u.Since)
+	}
+	flush(t, p)
+	// on duty: a shift change is not a change by the operator (opSource tablet)
+	if n := queryInt(t, e, `SELECT count(*) FROM unit_state_log WHERE unit_id = 'DT-101' AND started_at = $1 AND source = 'auto'`,
+		s.End); n != 1 {
+		t.Errorf("auto interval at the shift boundary = %d", n)
 	}
 }
 

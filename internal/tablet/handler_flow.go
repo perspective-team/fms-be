@@ -168,7 +168,7 @@ type StatusOutput struct {
 
 // Status is POST /api/tablet/status.
 func (h *Handler) Status(ctx context.Context, in *StatusInput) (*StatusOutput, error) {
-	r, err := h.svc.SetStatus(ctx, auth.TabletFrom(ctx), *in.Body.Status, in.Body.ReasonCode)
+	r, err := h.svc.SetStatusOnce(ctx, auth.TabletFrom(ctx), in.Body.ClientID, *in.Body.Status, in.Body.ReasonCode)
 	if err != nil {
 		return nil, err
 	}
@@ -197,7 +197,7 @@ type StartWorkOutput struct {
 
 // StartWork is POST /api/tablet/start-work (no body).
 func (h *Handler) StartWork(ctx context.Context, _ *struct{}) (*StartWorkOutput, error) {
-	r, err := h.svc.StartWork(ctx, auth.TabletFrom(ctx))
+	r, err := h.svc.StartWork(ctx, auth.TabletFrom(ctx), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -212,13 +212,13 @@ type BreakdownInput struct{ Body TabletBreakdownBody }
 // BreakdownOutput is `ok(reportBreakdown(...), 201)`.
 type BreakdownOutput struct {
 	Body struct {
-		Data breakdown.BreakdownDTO `json:"data"`
+		Data *breakdown.BreakdownDTO `json:"data" doc:"The breakdown of the unit. Null: a resend of a report whose breakdown is resolved by now."`
 	}
 }
 
 // Breakdown is POST /api/tablet/breakdown (201).
 func (h *Handler) Breakdown(ctx context.Context, in *BreakdownInput) (*BreakdownOutput, error) {
-	b, err := h.svc.ReportBreakdown(ctx, auth.TabletFrom(ctx), *in.Body.CategoryCode, in.Body.Note)
+	b, err := h.svc.ReportBreakdownOnce(ctx, auth.TabletFrom(ctx), in.Body.ClientID, *in.Body.CategoryCode, in.Body.Note)
 	if err != nil {
 		return nil, err
 	}
@@ -235,6 +235,17 @@ type MessageOutput struct {
 	Body struct {
 		Data chat.MessageDTO `json:"data"`
 	}
+}
+
+// Sync is POST /api/tablet/sync.
+func (h *Handler) Sync(ctx context.Context, in *SyncInput) (*SyncOutput, error) {
+	results, err := h.svc.Sync(ctx, sitestate.From(ctx).Calendar, auth.TabletFrom(ctx), in.items)
+	if err != nil {
+		return nil, err
+	}
+	out := &SyncOutput{}
+	out.Body.Data = TabletSyncDTO{Results: results}
+	return out, nil
 }
 
 // Message is POST /api/tablet/messages (201).

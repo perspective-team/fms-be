@@ -12,8 +12,8 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -51,8 +51,9 @@ func newEnv(t *testing.T) *env {
 	t.Helper()
 	pool := migratetest.Migrated(t)
 	rdb := testenv.Redis(t)
-	exec(t, pool, `INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES
-	  ('admin', 'Andi', 'admin', 'x', true), ('dispatcher', 'Rizky', 'dispatcher', 'x', true), ('developer', 'Dev', 'developer', 'x', true)`)
+	exec(t, pool, `INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
+	  ('admin', 'Andi', 'admin', 'x', true), ('dispatcher', 'Rizky', 'dispatcher', 'x', true), ('developer', 'Dev', 'developer', 'x', true),
+	  ('central', 'Pusat', 'central_admin', 'x', true), ('owner', 'Owner', 'owner', 'x', true)`)
 	exec(t, pool, `INSERT INTO material (code, name, unit, kind, sort, color) VALUES
 	  ('OB', 'Overburden', 'BCM', 'waste', 1, 'chart-1'), ('COAL', 'Batubara', 'TON', 'product', 2, 'chart-2'),
 	  ('KAPUR', 'Kapur', 'TON', 'product', 3, 'chart-3')`)
@@ -61,14 +62,15 @@ func newEnv(t *testing.T) *env {
 	rec := redisrec.Attach(rdb)
 
 	svc := NewService(pool, rdb)
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(pool, rdb)))
-	RegisterRoutes(api, NewHandler(svc), auth.RequireAccess(store, access.KeySettings))
+	RegisterRoutes(api, NewHandler(svc, store.Core()), auth.RequireAccess(store, access.KeySettings),
+		auth.RequireRole(store, access.RoleDeveloper))
 	e := &env{pool: pool, rdb: rdb, rec: rec, svc: svc, h: httpx.Wrap(mux), tok: map[string]string{}}
-	for _, u := range []string{"admin", "dispatcher", "developer"} {
-		tok, err := store.IssueControl(t.Context(), u)
+	for _, u := range []string{"admin", "dispatcher", "developer", "central", "owner"} {
+		tok, err := authtest.IssueControl(t.Context(), store, u)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -145,6 +147,16 @@ func TestGetDefaults(t *testing.T) {
 	vals := `{"rules":` + rulesDefaults + `,"targets":{"OB":12500,"COAL":2000,"KAPUR":0}}`
 	wantBody(t, e.do(t, http.MethodGet, "admin", "", ""), http.StatusOK,
 		`{"data":{"defaults":`+vals+`,"effective":`+vals+`,"overrides":{"rules":{},"targets":{}},"updatedAt":null,"updatedBy":null}}`)
+}
+
+// Ported from settings.service.test.ts: "last changed" is about the rules and the targets, not another row of the table.
+func TestLastUpdateOnlyRulesAndTargets(t *testing.T) {
+	e := newEnv(t)
+	exec(t, e.pool, `INSERT INTO site_setting (key, value, updated_by, updated_at) VALUES
+	  ('rules', '{}', 'admin', '2020-03-01T00:00:00Z'), ('fleet_limit', '{"maxTrucks": 80}', 'dispatcher', '2020-03-02T00:00:00Z')`)
+	if got := e.do(t, http.MethodGet, "admin", "", "").Body.String(); !strings.Contains(got, `"updatedAt":"2020-03-01T00:00:00.000Z","updatedBy":"admin"}}`) {
+		t.Errorf("settings = %s", got)
+	}
 }
 
 // Every message below was made by the old schema itself: zod 4.6.7 of the old repo, saveSettingsSchema parsed and the first

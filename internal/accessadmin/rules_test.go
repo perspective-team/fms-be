@@ -46,10 +46,8 @@ func TestValidate(t *testing.T) {
 	m := testMap()
 	sameAsMap := func() []RoleInput {
 		var out []RoleInput
-		for _, r := range roles {
-			if r != "developer" {
-				out = append(out, RoleInput{ID: r, Keys: m[r].Keys, HomeKey: m[r].HomeKey})
-			}
+		for _, r := range []string{"dispatcher", "safety", "manager", "maintenance", "admin"} {
+			out = append(out, RoleInput{ID: r, Keys: m[r].Keys, HomeKey: m[r].HomeKey})
 		}
 		return out
 	}
@@ -113,7 +111,7 @@ func TestValidate(t *testing.T) {
 	}
 }
 
-// diffAccess orders roles like ROLES, removes in catalog order, drops duplicate keys and reports a home move alone.
+// diffAccess keeps the input order, removes in catalog order, drops duplicate keys and reports a home move alone.
 func TestDiff(t *testing.T) {
 	m := testMap()
 	got := diff(m, []RoleInput{
@@ -123,8 +121,8 @@ func TestDiff(t *testing.T) {
 	})
 	// dispatcher had all of live, fuel and overview already: nothing added, the rest removed in catalog order
 	want := []Change{
-		change("dispatcher", nil, []string{"alerts", "cameras", "dispatch", "chat", "geofences", "maintenance", "production", "safety", "playback", "reports", "master"}, "live", "live"),
 		change("manager", nil, nil, "overview", "live"),
+		change("dispatcher", nil, []string{"alerts", "cameras", "dispatch", "chat", "geofences", "maintenance", "production", "safety", "playback", "reports", "master"}, "live", "live"),
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v\nwant %+v", got, want)
@@ -140,15 +138,15 @@ func TestIssueText(t *testing.T) {
 	}{
 		{Issue{RoleID: "safety", Code: "no_menu"}, "Safety: pilih minimal satu menu.", "Safety: select at least one menu."},
 		{Issue{RoleID: "manager", Code: "home_not_checked"}, "Manajemen: halaman awal harus menu yang dicentang.", "Management: the home page must be a checked menu."},
-		{Issue{RoleID: "safety", Code: "locked_key", Key: "access"}, "Safety: menu Hak akses khusus developer.", "Safety: the Access rights menu is for developers only."},
+		{Issue{RoleID: "safety", Code: "locked_key", Key: "access"}, "Safety: menu Hak akses khusus Admin, Admin pusat, dan Developer.", "Safety: the Access rights menu is only for Admin, Central admin, and Developer."},
 		{Issue{RoleID: "developer", Code: "full_access_role"}, "Developer selalu punya semua akses dan tidak bisa diubah.", "Developer always has full access and cannot be changed."},
 		{Issue{RoleID: "safety", Code: "duplicate_role"}, "Safety dikirim dua kali. Muat ulang lalu coba lagi.", "Safety was sent twice. Reload and try again."},
 	}
 	for _, tt := range tests {
-		if got := issueText(ctx, tt.issue); got != tt.id {
+		if got := issueText(ctx, tt.issue, ""); got != tt.id {
 			t.Errorf("id %s: got %q want %q", tt.issue.Code, got, tt.id)
 		}
-		if got := issueText(en, tt.issue); got != tt.en {
+		if got := issueText(en, tt.issue, ""); got != tt.en {
 			t.Errorf("en %s: got %q want %q", tt.issue.Code, got, tt.en)
 		}
 	}

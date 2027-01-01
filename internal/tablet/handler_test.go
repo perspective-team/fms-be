@@ -11,6 +11,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
+	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
@@ -104,7 +105,7 @@ func TestLogoutRevokesAndHolds(t *testing.T) {
 		t.Errorf("end_reason %q", got)
 	}
 	e.lines(t, hold(noon, budi, dt101, false)...)
-	if s, err := e.store.PeekTablet(t.Context(), token); err != nil || s != nil {
+	if s, err := e.store.TabletOwner(t.Context(), token); err != nil || s != nil {
 		t.Errorf("token still valid (session present %t): %v", s != nil, err) // not %+v: it holds the token
 	}
 	var revoked bool
@@ -118,6 +119,52 @@ func TestLogoutRevokesAndHolds(t *testing.T) {
 	e.lines(t)
 	rec = do(t, h, call{method: http.MethodPost, path: "/api/tablet/logout"})
 	check(t, rec, http.StatusOK, `{"data":{"loggedOut":true}}`)
+}
+
+// "logout di WBN dengan cookie MBMA": a token that is not one of this site touches no session and the cookie stays.
+func TestLogoutOtherSiteToken(t *testing.T) {
+	e := newEnv(t, noon)
+	h := e.server()
+	r := e.login(t, dt101, budi)
+	e.rec.Reset()
+	rec := do(t, h, call{method: http.MethodPost, path: "/api/tablet/logout", header: map[string]string{
+		"Cookie": auth.CookieTablet + "=" + strings.Repeat("A", 43),
+	}})
+	check(t, rec, http.StatusOK, `{"data":{"loggedOut":true}}`)
+	if c := rec.Header().Values("Set-Cookie"); len(c) != 0 {
+		t.Errorf("Set-Cookie %q", c)
+	}
+	if got := e.endReason(t, r.SessionID); got != "" {
+		t.Errorf("session closed: %s", got)
+	}
+	e.lines(t)
+}
+
+// The operator the control room picked (tablet:expected) is first in the roster, of any crew, until someone logs in.
+func TestRosterExpectedOperator(t *testing.T) {
+	e := newEnv(t, noon)
+	key := realtime.KeyTabletExpected(dt101)
+	e.rdb.Set(t.Context(), key, nina, 0)
+	r, err := e.svc.RosterFor(t.Context(), e.cal, dt101)
+	if err != nil || r.Expected == nil || *r.Expected != nina {
+		t.Fatalf("%+v %v", r, err)
+	}
+	got := ids(r.Operators, func(o RosterRow) string { return o.ID })
+	if !reflect.DeepEqual(got, []string{nina, budi, spare}) {
+		t.Errorf("operators %v", got)
+	}
+	e.rdb.Set(t.Context(), key, spare, 0) // already on the list: moved, not doubled
+	if r, err = e.svc.RosterFor(t.Context(), e.cal, dt101); err != nil || len(r.Operators) != 2 || r.Operators[0].ID != spare {
+		t.Errorf("%+v %v", r, err)
+	}
+	e.login(t, dt101, budi)
+	if e.rdb.Exists(t.Context(), key).Val() != 0 {
+		t.Error("the pick is still there after a login")
+	}
+	e.rdb.Set(t.Context(), key, "OPR-9999", 0) // no such operator (any more)
+	if r, err = e.svc.RosterFor(t.Context(), e.cal, dt101); err != nil || r.Expected != nil {
+		t.Errorf("unknown pick: %+v %v", r, err)
+	}
 }
 
 // D-P4-4: logout revokes the Bearer token the request used.
@@ -323,7 +370,7 @@ func TestUnitsAndRosterShape(t *testing.T) {
 			`{"id":"DT-102","cls":"dump_truck","model":"FM 260","fleetId":"F1"},`+
 			`{"id":"DT-105","cls":"dump_truck","model":"FM 260","fleetId":null}]}`)
 	check(t, do(t, h, call{method: http.MethodGet, path: "/api/tablet/roster?unit=DT-101"}), http.StatusOK,
-		`{"data":{"shiftName":"Shift Siang","crew":"A","operators":[`+
+		`{"data":{"shiftName":"Shift Siang","crew":"A","expected":null,"operators":[`+
 			`{"id":"OPR-1001","name":"Budi","employeeNo":"K-1001","photoUpdatedAt":"2026-12-01T00:00:00.500Z","isRoster":true},`+
 			`{"id":"OPR-1003","name":"Adi","employeeNo":null,"photoUpdatedAt":null,"isRoster":false}],"others":[`+
 			`{"id":"OPR-1007","name":"Cici","employeeNo":"K-1007","photoUpdatedAt":null,"unitId":"DT-105"},`+

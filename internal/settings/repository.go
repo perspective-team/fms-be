@@ -21,7 +21,53 @@ const queryTimeout = 5 * time.Second
 const (
 	keyRules   = "rules"
 	keyTargets = "targets"
+
+	keyFleetLimit = "fleet_limit"
 )
+
+// The fleet limit (S:site-settings.ts): what applies when nothing valid is stored, and the most Pengaturan accepts.
+const (
+	defaultFleetTrucks = 60
+	fleetTrucksCeiling = 200
+)
+
+// FleetLimit is loadFleetLimit: the most haulers one fleet of the site may have. A stored value the schema refuses
+// counts as not set.
+func FleetLimit(ctx context.Context, db dbgen.DBTX) (int, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	raw, err := dbgen.New(db).SettingsOne(ctx, keyFleetLimit)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return defaultFleetTrucks, nil
+	}
+	if err != nil {
+		return 0, fmt.Errorf("settings: fleet limit: %w", err)
+	}
+	var v FleetLimitBody
+	if json.Unmarshal(raw, &v) != nil || v.MaxTrucks == nil || fleetLimitText(*v.MaxTrucks) != "" {
+		return defaultFleetTrucks, nil
+	}
+	return int(*v.MaxTrucks), nil
+}
+
+// lockFleetLimit makes two saves of the fleet limit wait for each other, so the audit row has the right "from".
+func lockFleetLimit(ctx context.Context, tx dbgen.DBTX) error {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	if err := dbgen.New(tx).SettingsLockFleetLimit(ctx); err != nil {
+		return fmt.Errorf("settings: lock fleet limit: %w", err)
+	}
+	return nil
+}
+
+func auditFleetLimit(ctx context.Context, tx dbgen.DBTX, actor string, data []byte) error {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	if err := dbgen.New(tx).SettingsAuditFleetLimit(ctx, dbgen.SettingsAuditFleetLimitParams{Actor: actor, Data: data}); err != nil {
+		return fmt.Errorf("settings: audit fleet limit: %w", err)
+	}
+	return nil
+}
 
 // overrides are the raw values of the site_setting rows `rules` and `targets`; nil when the row is missing.
 type overrides struct{ rules, targets json.RawMessage }
@@ -58,7 +104,7 @@ func materialCodes(ctx context.Context, db dbgen.DBTX) ([]string, error) {
 	return codes, nil
 }
 
-// lastUpdate is when any setting was last saved and by whom; both nil when nothing was ever saved.
+// lastUpdate is when the rules or targets were last saved and by whom; both nil when nothing was ever saved.
 func lastUpdate(ctx context.Context, db dbgen.DBTX) (*time.Time, *string, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()

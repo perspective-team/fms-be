@@ -9,9 +9,9 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/access"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/jsjson"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
@@ -33,9 +33,9 @@ type web struct {
 func newWeb(t *testing.T) *web {
 	t.Helper()
 	e := newEnv(t)
-	e.exec(t, `INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+	e.exec(t, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		('uji_safety', 'Dewi', 'safety', 'x'), ('uji_manager', 'Budi', 'manager', 'x')`)
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+	store := authtest.Store(t, e.pool, e.rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(e.pool, e.rdb)))
@@ -47,7 +47,7 @@ func newWeb(t *testing.T) *web {
 		tok *string
 	}{{"dispatcher", &w.disp}, {"uji_manager", &w.manager}, {"uji_safety", &w.safety}} {
 		var err error
-		if *u.tok, err = store.IssueControl(t.Context(), u.id); err != nil {
+		if *u.tok, err = authtest.IssueControl(t.Context(), store, u.id); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -163,7 +163,7 @@ func TestEditorHTTPFlow(t *testing.T) {
 		t.Errorf("edited row not listed: %.200s", list[strings.Index(list, id):])
 	}
 	w.expect(t, req{method: http.MethodPost, path: "/api/site/geofences/" + id + "/destination", token: w.disp}, http.StatusBadRequest,
-		`{"error":{"code":"DESTINATION_PARENT","message":"Kotak antrian cuma untuk area front atau processor. Pilih area kerja dulu."}}`)
+		`{"error":{"code":"DESTINATION_PARENT","message":"Kotak antrean hanya untuk front loading atau dumping point. Pilih area kerja dulu."}}`)
 	w.expect(t, req{method: http.MethodPost, path: "/api/site/geofences/GF-LZ-01/destination", token: w.disp}, http.StatusOK,
 		`{"data":{"id":"GF-DS-LZ-01"}}`)
 	w.expect(t, req{method: http.MethodDelete, path: "/api/site/geofences/" + id, token: w.disp}, http.StatusOK, `{"data":{"id":"`+id+`"}}`)

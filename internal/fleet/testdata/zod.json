@@ -635,31 +635,246 @@
   }
  },
  {
-  "label": "trucks sixtyone",
+  "label": "trucks two hundred ok",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\"],\"isActive\":true}",
-  "ok": false,
-  "where": " (truckIds)",
-  "id": "Satu fleet maksimal 60 hauler.",
-  "en": "Too big: expected array to have <=60 items"
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\",\"DT-161\",\"DT-162\",\"DT-163\",\"DT-164\",\"DT-165\",\"DT-166\",\"DT-167\",\"DT-168\",\"DT-169\",\"DT-170\",\"DT-171\",\"DT-172\",\"DT-173\",\"DT-174\",\"DT-175\",\"DT-176\",\"DT-177\",\"DT-178\",\"DT-179\",\"DT-180\",\"DT-181\",\"DT-182\",\"DT-183\",\"DT-184\",\"DT-185\",\"DT-186\",\"DT-187\",\"DT-188\",\"DT-189\",\"DT-190\",\"DT-191\",\"DT-192\",\"DT-193\",\"DT-194\",\"DT-195\",\"DT-196\",\"DT-197\",\"DT-198\",\"DT-199\",\"DT-200\",\"DT-201\",\"DT-202\",\"DT-203\",\"DT-204\",\"DT-205\",\"DT-206\",\"DT-207\",\"DT-208\",\"DT-209\",\"DT-210\",\"DT-211\",\"DT-212\",\"DT-213\",\"DT-214\",\"DT-215\",\"DT-216\",\"DT-217\",\"DT-218\",\"DT-219\",\"DT-220\",\"DT-221\",\"DT-222\",\"DT-223\",\"DT-224\",\"DT-225\",\"DT-226\",\"DT-227\",\"DT-228\",\"DT-229\",\"DT-230\",\"DT-231\",\"DT-232\",\"DT-233\",\"DT-234\",\"DT-235\",\"DT-236\",\"DT-237\",\"DT-238\",\"DT-239\",\"DT-240\",\"DT-241\",\"DT-242\",\"DT-243\",\"DT-244\",\"DT-245\",\"DT-246\",\"DT-247\",\"DT-248\",\"DT-249\",\"DT-250\",\"DT-251\",\"DT-252\",\"DT-253\",\"DT-254\",\"DT-255\",\"DT-256\",\"DT-257\",\"DT-258\",\"DT-259\",\"DT-260\",\"DT-261\",\"DT-262\",\"DT-263\",\"DT-264\",\"DT-265\",\"DT-266\",\"DT-267\",\"DT-268\",\"DT-269\",\"DT-270\",\"DT-271\",\"DT-272\",\"DT-273\",\"DT-274\",\"DT-275\",\"DT-276\",\"DT-277\",\"DT-278\",\"DT-279\",\"DT-280\",\"DT-281\",\"DT-282\",\"DT-283\",\"DT-284\",\"DT-285\",\"DT-286\",\"DT-287\",\"DT-288\",\"DT-289\",\"DT-290\",\"DT-291\",\"DT-292\",\"DT-293\",\"DT-294\",\"DT-295\",\"DT-296\",\"DT-297\",\"DT-298\",\"DT-299\"],\"isActive\":true}",
+  "ok": true,
+  "value": {
+   "name": "Fleet Baru",
+   "loadGeofenceId": "GF-LZ-05",
+   "materialCode": "COAL",
+   "dumpGeofenceId": "GF-DZ-ROM",
+   "truckIds": [
+    "DT-100",
+    "DT-101",
+    "DT-102",
+    "DT-103",
+    "DT-104",
+    "DT-105",
+    "DT-106",
+    "DT-107",
+    "DT-108",
+    "DT-109",
+    "DT-110",
+    "DT-111",
+    "DT-112",
+    "DT-113",
+    "DT-114",
+    "DT-115",
+    "DT-116",
+    "DT-117",
+    "DT-118",
+    "DT-119",
+    "DT-120",
+    "DT-121",
+    "DT-122",
+    "DT-123",
+    "DT-124",
+    "DT-125",
+    "DT-126",
+    "DT-127",
+    "DT-128",
+    "DT-129",
+    "DT-130",
+    "DT-131",
+    "DT-132",
+    "DT-133",
+    "DT-134",
+    "DT-135",
+    "DT-136",
+    "DT-137",
+    "DT-138",
+    "DT-139",
+    "DT-140",
+    "DT-141",
+    "DT-142",
+    "DT-143",
+    "DT-144",
+    "DT-145",
+    "DT-146",
+    "DT-147",
+    "DT-148",
+    "DT-149",
+    "DT-150",
+    "DT-151",
+    "DT-152",
+    "DT-153",
+    "DT-154",
+    "DT-155",
+    "DT-156",
+    "DT-157",
+    "DT-158",
+    "DT-159",
+    "DT-160",
+    "DT-161",
+    "DT-162",
+    "DT-163",
+    "DT-164",
+    "DT-165",
+    "DT-166",
+    "DT-167",
+    "DT-168",
+    "DT-169",
+    "DT-170",
+    "DT-171",
+    "DT-172",
+    "DT-173",
+    "DT-174",
+    "DT-175",
+    "DT-176",
+    "DT-177",
+    "DT-178",
+    "DT-179",
+    "DT-180",
+    "DT-181",
+    "DT-182",
+    "DT-183",
+    "DT-184",
+    "DT-185",
+    "DT-186",
+    "DT-187",
+    "DT-188",
+    "DT-189",
+    "DT-190",
+    "DT-191",
+    "DT-192",
+    "DT-193",
+    "DT-194",
+    "DT-195",
+    "DT-196",
+    "DT-197",
+    "DT-198",
+    "DT-199",
+    "DT-200",
+    "DT-201",
+    "DT-202",
+    "DT-203",
+    "DT-204",
+    "DT-205",
+    "DT-206",
+    "DT-207",
+    "DT-208",
+    "DT-209",
+    "DT-210",
+    "DT-211",
+    "DT-212",
+    "DT-213",
+    "DT-214",
+    "DT-215",
+    "DT-216",
+    "DT-217",
+    "DT-218",
+    "DT-219",
+    "DT-220",
+    "DT-221",
+    "DT-222",
+    "DT-223",
+    "DT-224",
+    "DT-225",
+    "DT-226",
+    "DT-227",
+    "DT-228",
+    "DT-229",
+    "DT-230",
+    "DT-231",
+    "DT-232",
+    "DT-233",
+    "DT-234",
+    "DT-235",
+    "DT-236",
+    "DT-237",
+    "DT-238",
+    "DT-239",
+    "DT-240",
+    "DT-241",
+    "DT-242",
+    "DT-243",
+    "DT-244",
+    "DT-245",
+    "DT-246",
+    "DT-247",
+    "DT-248",
+    "DT-249",
+    "DT-250",
+    "DT-251",
+    "DT-252",
+    "DT-253",
+    "DT-254",
+    "DT-255",
+    "DT-256",
+    "DT-257",
+    "DT-258",
+    "DT-259",
+    "DT-260",
+    "DT-261",
+    "DT-262",
+    "DT-263",
+    "DT-264",
+    "DT-265",
+    "DT-266",
+    "DT-267",
+    "DT-268",
+    "DT-269",
+    "DT-270",
+    "DT-271",
+    "DT-272",
+    "DT-273",
+    "DT-274",
+    "DT-275",
+    "DT-276",
+    "DT-277",
+    "DT-278",
+    "DT-279",
+    "DT-280",
+    "DT-281",
+    "DT-282",
+    "DT-283",
+    "DT-284",
+    "DT-285",
+    "DT-286",
+    "DT-287",
+    "DT-288",
+    "DT-289",
+    "DT-290",
+    "DT-291",
+    "DT-292",
+    "DT-293",
+    "DT-294",
+    "DT-295",
+    "DT-296",
+    "DT-297",
+    "DT-298",
+    "DT-299"
+   ],
+   "isActive": true
+  }
  },
  {
-  "label": "trucks sixtyone with bad item",
+  "label": "trucks 201",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"bad\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\",\"DT-161\",\"DT-162\",\"DT-163\",\"DT-164\",\"DT-165\",\"DT-166\",\"DT-167\",\"DT-168\",\"DT-169\",\"DT-170\",\"DT-171\",\"DT-172\",\"DT-173\",\"DT-174\",\"DT-175\",\"DT-176\",\"DT-177\",\"DT-178\",\"DT-179\",\"DT-180\",\"DT-181\",\"DT-182\",\"DT-183\",\"DT-184\",\"DT-185\",\"DT-186\",\"DT-187\",\"DT-188\",\"DT-189\",\"DT-190\",\"DT-191\",\"DT-192\",\"DT-193\",\"DT-194\",\"DT-195\",\"DT-196\",\"DT-197\",\"DT-198\",\"DT-199\",\"DT-200\",\"DT-201\",\"DT-202\",\"DT-203\",\"DT-204\",\"DT-205\",\"DT-206\",\"DT-207\",\"DT-208\",\"DT-209\",\"DT-210\",\"DT-211\",\"DT-212\",\"DT-213\",\"DT-214\",\"DT-215\",\"DT-216\",\"DT-217\",\"DT-218\",\"DT-219\",\"DT-220\",\"DT-221\",\"DT-222\",\"DT-223\",\"DT-224\",\"DT-225\",\"DT-226\",\"DT-227\",\"DT-228\",\"DT-229\",\"DT-230\",\"DT-231\",\"DT-232\",\"DT-233\",\"DT-234\",\"DT-235\",\"DT-236\",\"DT-237\",\"DT-238\",\"DT-239\",\"DT-240\",\"DT-241\",\"DT-242\",\"DT-243\",\"DT-244\",\"DT-245\",\"DT-246\",\"DT-247\",\"DT-248\",\"DT-249\",\"DT-250\",\"DT-251\",\"DT-252\",\"DT-253\",\"DT-254\",\"DT-255\",\"DT-256\",\"DT-257\",\"DT-258\",\"DT-259\",\"DT-260\",\"DT-261\",\"DT-262\",\"DT-263\",\"DT-264\",\"DT-265\",\"DT-266\",\"DT-267\",\"DT-268\",\"DT-269\",\"DT-270\",\"DT-271\",\"DT-272\",\"DT-273\",\"DT-274\",\"DT-275\",\"DT-276\",\"DT-277\",\"DT-278\",\"DT-279\",\"DT-280\",\"DT-281\",\"DT-282\",\"DT-283\",\"DT-284\",\"DT-285\",\"DT-286\",\"DT-287\",\"DT-288\",\"DT-289\",\"DT-290\",\"DT-291\",\"DT-292\",\"DT-293\",\"DT-294\",\"DT-295\",\"DT-296\",\"DT-297\",\"DT-298\",\"DT-299\",\"DT-300\"],\"isActive\":true}",
   "ok": false,
   "where": " (truckIds)",
-  "id": "Satu fleet maksimal 60 hauler.",
-  "en": "Too big: expected array to have <=60 items"
+  "id": "Satu fleet maksimal 200 hauler.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "trucks 201 with bad item",
+  "schema": "draft",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\",\"DT-161\",\"DT-162\",\"DT-163\",\"DT-164\",\"DT-165\",\"DT-166\",\"DT-167\",\"DT-168\",\"DT-169\",\"DT-170\",\"DT-171\",\"DT-172\",\"DT-173\",\"DT-174\",\"DT-175\",\"DT-176\",\"DT-177\",\"DT-178\",\"DT-179\",\"DT-180\",\"DT-181\",\"DT-182\",\"DT-183\",\"DT-184\",\"DT-185\",\"DT-186\",\"DT-187\",\"DT-188\",\"DT-189\",\"DT-190\",\"DT-191\",\"DT-192\",\"DT-193\",\"DT-194\",\"DT-195\",\"DT-196\",\"DT-197\",\"DT-198\",\"DT-199\",\"DT-200\",\"DT-201\",\"DT-202\",\"DT-203\",\"DT-204\",\"DT-205\",\"DT-206\",\"DT-207\",\"DT-208\",\"DT-209\",\"DT-210\",\"DT-211\",\"DT-212\",\"DT-213\",\"DT-214\",\"DT-215\",\"DT-216\",\"DT-217\",\"DT-218\",\"DT-219\",\"DT-220\",\"DT-221\",\"DT-222\",\"DT-223\",\"DT-224\",\"DT-225\",\"DT-226\",\"DT-227\",\"DT-228\",\"DT-229\",\"DT-230\",\"DT-231\",\"DT-232\",\"DT-233\",\"DT-234\",\"DT-235\",\"DT-236\",\"DT-237\",\"DT-238\",\"DT-239\",\"DT-240\",\"DT-241\",\"DT-242\",\"DT-243\",\"DT-244\",\"DT-245\",\"DT-246\",\"DT-247\",\"DT-248\",\"DT-249\",\"DT-250\",\"DT-251\",\"DT-252\",\"DT-253\",\"DT-254\",\"DT-255\",\"DT-256\",\"DT-257\",\"DT-258\",\"DT-259\",\"DT-260\",\"DT-261\",\"DT-262\",\"DT-263\",\"DT-264\",\"DT-265\",\"DT-266\",\"DT-267\",\"DT-268\",\"DT-269\",\"DT-270\",\"DT-271\",\"DT-272\",\"DT-273\",\"DT-274\",\"DT-275\",\"DT-276\",\"DT-277\",\"DT-278\",\"DT-279\",\"DT-280\",\"DT-281\",\"DT-282\",\"DT-283\",\"DT-284\",\"DT-285\",\"DT-286\",\"DT-287\",\"DT-288\",\"DT-289\",\"DT-290\",\"DT-291\",\"DT-292\",\"DT-293\",\"DT-294\",\"DT-295\",\"DT-296\",\"DT-297\",\"DT-298\",\"DT-299\",\"bad\"],\"isActive\":true}",
+  "ok": false,
+  "where": " (truckIds)",
+  "id": "Satu fleet maksimal 200 hauler.",
+  "en": "CUSTOM"
  },
  {
   "label": "trucks bad item first of many",
   "schema": "draft",
-  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"bad\",\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\"],\"isActive\":true}",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"bad\",\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\",\"DT-161\",\"DT-162\",\"DT-163\",\"DT-164\",\"DT-165\",\"DT-166\",\"DT-167\",\"DT-168\",\"DT-169\",\"DT-170\",\"DT-171\",\"DT-172\",\"DT-173\",\"DT-174\",\"DT-175\",\"DT-176\",\"DT-177\",\"DT-178\",\"DT-179\",\"DT-180\",\"DT-181\",\"DT-182\",\"DT-183\",\"DT-184\",\"DT-185\",\"DT-186\",\"DT-187\",\"DT-188\",\"DT-189\",\"DT-190\",\"DT-191\",\"DT-192\",\"DT-193\",\"DT-194\",\"DT-195\",\"DT-196\",\"DT-197\",\"DT-198\",\"DT-199\",\"DT-200\",\"DT-201\",\"DT-202\",\"DT-203\",\"DT-204\",\"DT-205\",\"DT-206\",\"DT-207\",\"DT-208\",\"DT-209\",\"DT-210\",\"DT-211\",\"DT-212\",\"DT-213\",\"DT-214\",\"DT-215\",\"DT-216\",\"DT-217\",\"DT-218\",\"DT-219\",\"DT-220\",\"DT-221\",\"DT-222\",\"DT-223\",\"DT-224\",\"DT-225\",\"DT-226\",\"DT-227\",\"DT-228\",\"DT-229\",\"DT-230\",\"DT-231\",\"DT-232\",\"DT-233\",\"DT-234\",\"DT-235\",\"DT-236\",\"DT-237\",\"DT-238\",\"DT-239\",\"DT-240\",\"DT-241\",\"DT-242\",\"DT-243\",\"DT-244\",\"DT-245\",\"DT-246\",\"DT-247\",\"DT-248\",\"DT-249\",\"DT-250\",\"DT-251\",\"DT-252\",\"DT-253\",\"DT-254\",\"DT-255\",\"DT-256\",\"DT-257\",\"DT-258\",\"DT-259\",\"DT-260\",\"DT-261\",\"DT-262\",\"DT-263\",\"DT-264\",\"DT-265\",\"DT-266\",\"DT-267\",\"DT-268\",\"DT-269\",\"DT-270\",\"DT-271\",\"DT-272\",\"DT-273\",\"DT-274\",\"DT-275\",\"DT-276\",\"DT-277\",\"DT-278\",\"DT-279\",\"DT-280\",\"DT-281\",\"DT-282\",\"DT-283\",\"DT-284\",\"DT-285\",\"DT-286\",\"DT-287\",\"DT-288\",\"DT-289\",\"DT-290\",\"DT-291\",\"DT-292\",\"DT-293\",\"DT-294\",\"DT-295\",\"DT-296\",\"DT-297\",\"DT-298\",\"DT-299\"],\"isActive\":true}",
   "ok": false,
   "where": " (truckIds)",
-  "id": "Satu fleet maksimal 60 hauler.",
-  "en": "Too big: expected array to have <=60 items"
+  "id": "Satu fleet maksimal 200 hauler.",
+  "en": "CUSTOM"
  },
  {
   "label": "active string",
@@ -733,48 +948,144 @@
   "en": "CUSTOM"
  },
  {
+  "label": "haul group internal ok",
+  "schema": "draft",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"haulGroup\":\"internal\"}",
+  "ok": true,
+  "value": {
+   "name": "Fleet Baru",
+   "loadGeofenceId": "GF-LZ-05",
+   "materialCode": "COAL",
+   "dumpGeofenceId": "GF-DZ-ROM",
+   "truckIds": [
+    "DT-305",
+    "DT-306"
+   ],
+   "isActive": true,
+   "haulGroup": "internal"
+  }
+ },
+ {
+  "label": "haul group internal ok",
+  "schema": "update",
+  "body": "{\"haulGroup\":\"internal\"}",
+  "ok": true,
+  "value": {
+   "haulGroup": "internal",
+   "confirmRouteChange": false
+  }
+ },
+ {
+  "label": "haul group null ok",
+  "schema": "draft",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"haulGroup\":null}",
+  "ok": true,
+  "value": {
+   "name": "Fleet Baru",
+   "loadGeofenceId": "GF-LZ-05",
+   "materialCode": "COAL",
+   "dumpGeofenceId": "GF-DZ-ROM",
+   "truckIds": [
+    "DT-305",
+    "DT-306"
+   ],
+   "isActive": true,
+   "haulGroup": null
+  }
+ },
+ {
+  "label": "haul group null ok",
+  "schema": "update",
+  "body": "{\"haulGroup\":null}",
+  "ok": true,
+  "value": {
+   "haulGroup": null,
+   "confirmRouteChange": false
+  }
+ },
+ {
+  "label": "haul group bad",
+  "schema": "draft",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"haulGroup\":\"x\"}",
+  "ok": false,
+  "where": " (haulGroup)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"internal\"|\"external\"",
+  "en": "Invalid option: expected one of \"internal\"|\"external\""
+ },
+ {
+  "label": "haul group bad",
+  "schema": "update",
+  "body": "{\"haulGroup\":\"x\"}",
+  "ok": false,
+  "where": " (haulGroup)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"internal\"|\"external\"",
+  "en": "Invalid option: expected one of \"internal\"|\"external\""
+ },
+ {
+  "label": "haul group number",
+  "schema": "draft",
+  "body": "{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"haulGroup\":5}",
+  "ok": false,
+  "where": " (haulGroup)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"internal\"|\"external\"",
+  "en": "Invalid option: expected one of \"internal\"|\"external\""
+ },
+ {
+  "label": "haul group number",
+  "schema": "update",
+  "body": "{\"haulGroup\":5}",
+  "ok": false,
+  "where": " (haulGroup)",
+  "id": "Pilihan tidak valid: diharapkan salah satu dari \"internal\"|\"external\"",
+  "en": "Invalid option: expected one of \"internal\"|\"external\""
+ },
+ {
+  "label": "haul group is dropped",
+  "schema": "preview",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"haulGroup\":\"x\"}",
+  "ok": true,
+  "value": {
+   "loadGeofenceId": "GF-LZ-05",
+   "materialCode": "COAL",
+   "dumpGeofenceId": "GF-DZ-ROM",
+   "truckIds": []
+  }
+ },
+ {
   "label": "empty",
   "schema": "update",
   "body": "{}",
-  "ok": true,
-  "value": {
-   "truckIds": [],
-   "isActive": true,
-   "confirmRouteChange": false
-  }
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah.",
+  "en": "CUSTOM"
  },
  {
   "label": "only confirm",
   "schema": "update",
   "body": "{\"confirmRouteChange\":true}",
-  "ok": true,
-  "value": {
-   "truckIds": [],
-   "isActive": true,
-   "confirmRouteChange": true
-  }
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah.",
+  "en": "CUSTOM"
  },
  {
   "label": "only confirm false",
   "schema": "update",
   "body": "{\"confirmRouteChange\":false}",
-  "ok": true,
-  "value": {
-   "truckIds": [],
-   "isActive": true,
-   "confirmRouteChange": false
-  }
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah.",
+  "en": "CUSTOM"
  },
  {
   "label": "only unknown",
   "schema": "update",
   "body": "{\"foo\":1}",
-  "ok": true,
-  "value": {
-   "truckIds": [],
-   "isActive": true,
-   "confirmRouteChange": false
-  }
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah.",
+  "en": "CUSTOM"
  },
  {
   "label": "null",
@@ -801,8 +1112,6 @@
   "ok": true,
   "value": {
    "name": "Fleet Baru",
-   "truckIds": [],
-   "isActive": true,
    "confirmRouteChange": false
   }
  },
@@ -828,12 +1137,10 @@
   "label": "name undefined with confirm",
   "schema": "update",
   "body": "{\"confirmRouteChange\":true}",
-  "ok": true,
-  "value": {
-   "truckIds": [],
-   "isActive": true,
-   "confirmRouteChange": true
-  }
+  "ok": false,
+  "where": "",
+  "id": "Tidak ada yang diubah.",
+  "en": "CUSTOM"
  },
  {
   "label": "front only",
@@ -842,8 +1149,6 @@
   "ok": true,
   "value": {
    "loadGeofenceId": "GF-LZ-05",
-   "truckIds": [],
-   "isActive": true,
    "confirmRouteChange": false
   }
  },
@@ -863,8 +1168,6 @@
   "ok": true,
   "value": {
    "materialCode": "COAL",
-   "truckIds": [],
-   "isActive": true,
    "confirmRouteChange": false
   }
  },
@@ -875,8 +1178,6 @@
   "ok": true,
   "value": {
    "dumpGeofenceId": "GF-DZ-ROM",
-   "truckIds": [],
-   "isActive": true,
    "confirmRouteChange": false
   }
  },
@@ -889,7 +1190,6 @@
    "truckIds": [
     "DT-305"
    ],
-   "isActive": true,
    "confirmRouteChange": false
   }
  },
@@ -900,7 +1200,6 @@
   "ok": true,
   "value": {
    "truckIds": [],
-   "isActive": true,
    "confirmRouteChange": false
   }
  },
@@ -914,13 +1213,13 @@
   "en": "Invalid input: expected array, received undefined"
  },
  {
-  "label": "trucks sixtyone",
+  "label": "trucks 201",
   "schema": "update",
-  "body": "{\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\"]}",
+  "body": "{\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\",\"DT-161\",\"DT-162\",\"DT-163\",\"DT-164\",\"DT-165\",\"DT-166\",\"DT-167\",\"DT-168\",\"DT-169\",\"DT-170\",\"DT-171\",\"DT-172\",\"DT-173\",\"DT-174\",\"DT-175\",\"DT-176\",\"DT-177\",\"DT-178\",\"DT-179\",\"DT-180\",\"DT-181\",\"DT-182\",\"DT-183\",\"DT-184\",\"DT-185\",\"DT-186\",\"DT-187\",\"DT-188\",\"DT-189\",\"DT-190\",\"DT-191\",\"DT-192\",\"DT-193\",\"DT-194\",\"DT-195\",\"DT-196\",\"DT-197\",\"DT-198\",\"DT-199\",\"DT-200\",\"DT-201\",\"DT-202\",\"DT-203\",\"DT-204\",\"DT-205\",\"DT-206\",\"DT-207\",\"DT-208\",\"DT-209\",\"DT-210\",\"DT-211\",\"DT-212\",\"DT-213\",\"DT-214\",\"DT-215\",\"DT-216\",\"DT-217\",\"DT-218\",\"DT-219\",\"DT-220\",\"DT-221\",\"DT-222\",\"DT-223\",\"DT-224\",\"DT-225\",\"DT-226\",\"DT-227\",\"DT-228\",\"DT-229\",\"DT-230\",\"DT-231\",\"DT-232\",\"DT-233\",\"DT-234\",\"DT-235\",\"DT-236\",\"DT-237\",\"DT-238\",\"DT-239\",\"DT-240\",\"DT-241\",\"DT-242\",\"DT-243\",\"DT-244\",\"DT-245\",\"DT-246\",\"DT-247\",\"DT-248\",\"DT-249\",\"DT-250\",\"DT-251\",\"DT-252\",\"DT-253\",\"DT-254\",\"DT-255\",\"DT-256\",\"DT-257\",\"DT-258\",\"DT-259\",\"DT-260\",\"DT-261\",\"DT-262\",\"DT-263\",\"DT-264\",\"DT-265\",\"DT-266\",\"DT-267\",\"DT-268\",\"DT-269\",\"DT-270\",\"DT-271\",\"DT-272\",\"DT-273\",\"DT-274\",\"DT-275\",\"DT-276\",\"DT-277\",\"DT-278\",\"DT-279\",\"DT-280\",\"DT-281\",\"DT-282\",\"DT-283\",\"DT-284\",\"DT-285\",\"DT-286\",\"DT-287\",\"DT-288\",\"DT-289\",\"DT-290\",\"DT-291\",\"DT-292\",\"DT-293\",\"DT-294\",\"DT-295\",\"DT-296\",\"DT-297\",\"DT-298\",\"DT-299\",\"DT-300\"]}",
   "ok": false,
   "where": " (truckIds)",
-  "id": "Satu fleet maksimal 60 hauler.",
-  "en": "Too big: expected array to have <=60 items"
+  "id": "Satu fleet maksimal 200 hauler.",
+  "en": "CUSTOM"
  },
  {
   "label": "active only",
@@ -928,7 +1227,6 @@
   "body": "{\"isActive\":false}",
   "ok": true,
   "value": {
-   "truckIds": [],
    "isActive": false,
    "confirmRouteChange": false
   }
@@ -1120,13 +1418,13 @@
   "en": "CUSTOM"
  },
  {
-  "label": "trucks sixtyone",
+  "label": "trucks 201",
   "schema": "preview",
-  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\"]}",
+  "body": "{\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\",\"DT-161\",\"DT-162\",\"DT-163\",\"DT-164\",\"DT-165\",\"DT-166\",\"DT-167\",\"DT-168\",\"DT-169\",\"DT-170\",\"DT-171\",\"DT-172\",\"DT-173\",\"DT-174\",\"DT-175\",\"DT-176\",\"DT-177\",\"DT-178\",\"DT-179\",\"DT-180\",\"DT-181\",\"DT-182\",\"DT-183\",\"DT-184\",\"DT-185\",\"DT-186\",\"DT-187\",\"DT-188\",\"DT-189\",\"DT-190\",\"DT-191\",\"DT-192\",\"DT-193\",\"DT-194\",\"DT-195\",\"DT-196\",\"DT-197\",\"DT-198\",\"DT-199\",\"DT-200\",\"DT-201\",\"DT-202\",\"DT-203\",\"DT-204\",\"DT-205\",\"DT-206\",\"DT-207\",\"DT-208\",\"DT-209\",\"DT-210\",\"DT-211\",\"DT-212\",\"DT-213\",\"DT-214\",\"DT-215\",\"DT-216\",\"DT-217\",\"DT-218\",\"DT-219\",\"DT-220\",\"DT-221\",\"DT-222\",\"DT-223\",\"DT-224\",\"DT-225\",\"DT-226\",\"DT-227\",\"DT-228\",\"DT-229\",\"DT-230\",\"DT-231\",\"DT-232\",\"DT-233\",\"DT-234\",\"DT-235\",\"DT-236\",\"DT-237\",\"DT-238\",\"DT-239\",\"DT-240\",\"DT-241\",\"DT-242\",\"DT-243\",\"DT-244\",\"DT-245\",\"DT-246\",\"DT-247\",\"DT-248\",\"DT-249\",\"DT-250\",\"DT-251\",\"DT-252\",\"DT-253\",\"DT-254\",\"DT-255\",\"DT-256\",\"DT-257\",\"DT-258\",\"DT-259\",\"DT-260\",\"DT-261\",\"DT-262\",\"DT-263\",\"DT-264\",\"DT-265\",\"DT-266\",\"DT-267\",\"DT-268\",\"DT-269\",\"DT-270\",\"DT-271\",\"DT-272\",\"DT-273\",\"DT-274\",\"DT-275\",\"DT-276\",\"DT-277\",\"DT-278\",\"DT-279\",\"DT-280\",\"DT-281\",\"DT-282\",\"DT-283\",\"DT-284\",\"DT-285\",\"DT-286\",\"DT-287\",\"DT-288\",\"DT-289\",\"DT-290\",\"DT-291\",\"DT-292\",\"DT-293\",\"DT-294\",\"DT-295\",\"DT-296\",\"DT-297\",\"DT-298\",\"DT-299\",\"DT-300\"]}",
   "ok": false,
   "where": " (truckIds)",
-  "id": "Satu fleet maksimal 60 hauler.",
-  "en": "Too big: expected array to have <=60 items"
+  "id": "Satu fleet maksimal 200 hauler.",
+  "en": "CUSTOM"
  },
  {
   "label": "bad fleet and bad front",
@@ -2017,13 +2315,36 @@
   "en": "CUSTOM"
  },
  {
-  "label": "item trucks sixtyone",
+  "label": "item trucks 201",
   "schema": "import",
-  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\"],\"isActive\":true,\"n\":2}]}",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-100\",\"DT-101\",\"DT-102\",\"DT-103\",\"DT-104\",\"DT-105\",\"DT-106\",\"DT-107\",\"DT-108\",\"DT-109\",\"DT-110\",\"DT-111\",\"DT-112\",\"DT-113\",\"DT-114\",\"DT-115\",\"DT-116\",\"DT-117\",\"DT-118\",\"DT-119\",\"DT-120\",\"DT-121\",\"DT-122\",\"DT-123\",\"DT-124\",\"DT-125\",\"DT-126\",\"DT-127\",\"DT-128\",\"DT-129\",\"DT-130\",\"DT-131\",\"DT-132\",\"DT-133\",\"DT-134\",\"DT-135\",\"DT-136\",\"DT-137\",\"DT-138\",\"DT-139\",\"DT-140\",\"DT-141\",\"DT-142\",\"DT-143\",\"DT-144\",\"DT-145\",\"DT-146\",\"DT-147\",\"DT-148\",\"DT-149\",\"DT-150\",\"DT-151\",\"DT-152\",\"DT-153\",\"DT-154\",\"DT-155\",\"DT-156\",\"DT-157\",\"DT-158\",\"DT-159\",\"DT-160\",\"DT-161\",\"DT-162\",\"DT-163\",\"DT-164\",\"DT-165\",\"DT-166\",\"DT-167\",\"DT-168\",\"DT-169\",\"DT-170\",\"DT-171\",\"DT-172\",\"DT-173\",\"DT-174\",\"DT-175\",\"DT-176\",\"DT-177\",\"DT-178\",\"DT-179\",\"DT-180\",\"DT-181\",\"DT-182\",\"DT-183\",\"DT-184\",\"DT-185\",\"DT-186\",\"DT-187\",\"DT-188\",\"DT-189\",\"DT-190\",\"DT-191\",\"DT-192\",\"DT-193\",\"DT-194\",\"DT-195\",\"DT-196\",\"DT-197\",\"DT-198\",\"DT-199\",\"DT-200\",\"DT-201\",\"DT-202\",\"DT-203\",\"DT-204\",\"DT-205\",\"DT-206\",\"DT-207\",\"DT-208\",\"DT-209\",\"DT-210\",\"DT-211\",\"DT-212\",\"DT-213\",\"DT-214\",\"DT-215\",\"DT-216\",\"DT-217\",\"DT-218\",\"DT-219\",\"DT-220\",\"DT-221\",\"DT-222\",\"DT-223\",\"DT-224\",\"DT-225\",\"DT-226\",\"DT-227\",\"DT-228\",\"DT-229\",\"DT-230\",\"DT-231\",\"DT-232\",\"DT-233\",\"DT-234\",\"DT-235\",\"DT-236\",\"DT-237\",\"DT-238\",\"DT-239\",\"DT-240\",\"DT-241\",\"DT-242\",\"DT-243\",\"DT-244\",\"DT-245\",\"DT-246\",\"DT-247\",\"DT-248\",\"DT-249\",\"DT-250\",\"DT-251\",\"DT-252\",\"DT-253\",\"DT-254\",\"DT-255\",\"DT-256\",\"DT-257\",\"DT-258\",\"DT-259\",\"DT-260\",\"DT-261\",\"DT-262\",\"DT-263\",\"DT-264\",\"DT-265\",\"DT-266\",\"DT-267\",\"DT-268\",\"DT-269\",\"DT-270\",\"DT-271\",\"DT-272\",\"DT-273\",\"DT-274\",\"DT-275\",\"DT-276\",\"DT-277\",\"DT-278\",\"DT-279\",\"DT-280\",\"DT-281\",\"DT-282\",\"DT-283\",\"DT-284\",\"DT-285\",\"DT-286\",\"DT-287\",\"DT-288\",\"DT-289\",\"DT-290\",\"DT-291\",\"DT-292\",\"DT-293\",\"DT-294\",\"DT-295\",\"DT-296\",\"DT-297\",\"DT-298\",\"DT-299\",\"DT-300\"],\"isActive\":true,\"n\":2}]}",
   "ok": false,
   "where": " (items.0.truckIds)",
-  "id": "Satu fleet maksimal 60 hauler.",
-  "en": "Too big: expected array to have <=60 items"
+  "id": "Satu fleet maksimal 200 hauler.",
+  "en": "CUSTOM"
+ },
+ {
+  "label": "item haul group",
+  "schema": "import",
+  "body": "{\"items\":[{\"name\":\"Fleet Baru\",\"loadGeofenceId\":\"GF-LZ-05\",\"materialCode\":\"COAL\",\"dumpGeofenceId\":\"GF-DZ-ROM\",\"truckIds\":[\"DT-305\",\"DT-306\"],\"isActive\":true,\"n\":2,\"haulGroup\":\"external\"}]}",
+  "ok": true,
+  "value": {
+   "items": [
+    {
+     "name": "Fleet Baru",
+     "loadGeofenceId": "GF-LZ-05",
+     "materialCode": "COAL",
+     "dumpGeofenceId": "GF-DZ-ROM",
+     "truckIds": [
+      "DT-305",
+      "DT-306"
+     ],
+     "isActive": true,
+     "haulGroup": "external",
+     "n": 2
+    }
+   ]
+  }
  },
  {
   "label": "item active bad",

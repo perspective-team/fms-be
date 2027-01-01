@@ -67,6 +67,11 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store, requireTablet f
 		Middlewares: huma.Middlewares{auth.RequireAccess(store)},
 	}, h.SiteMap)
 	huma.Register(api, huma.Operation{
+		OperationID: "site-preview", Method: http.MethodGet, Path: "/api/site/preview", Tags: tags,
+		Summary:     "Roads and work areas of the site as small SVG paths (any login; cached 5 minutes)",
+		Middlewares: huma.Middlewares{auth.RequireAccess(store)},
+	}, h.Preview)
+	huma.Register(api, huma.Operation{
 		OperationID: "tablet-map", Method: http.MethodGet, Path: "/api/tablet/map", Tags: []string{"tablet"},
 		Summary:     "The active base map and the visible design overlays for the tablet",
 		Middlewares: huma.Middlewares{requireTablet},
@@ -75,10 +80,11 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store, requireTablet f
 
 // RegisterTileRoute adds GET /api/map/tiles/{id}/{z}/{x}/{y}. Register it above sitestate.Middleware: the old route ran
 // without handle() (hot path, no shift or time zone sync).
-func RegisterTileRoute(api huma.API, h *TileHandler) {
+func RegisterTileRoute(api huma.API, h *TileHandler, store *auth.Store) {
 	huma.Register(api, huma.Operation{
 		OperationID: "map-tile", Method: http.MethodGet, Path: "/api/map/tiles/{id}/{z}/{x}/{y}", Tags: []string{tagSiteMap},
-		Summary: "One WebP tile of a base map (control room or tablet cookie; empty 401, 404, 204)",
+		Summary:     "One WebP tile of a base map (control room login of the site, or its tablet cookie; else 404; empty 404 and 204 without a tile)",
+		Middlewares: huma.Middlewares{auth.RequireMapSession(store)},
 		Responses: map[string]*huma.Response{"200": {Description: "WebP tile", Content: map[string]*huma.MediaType{
 			"image/webp": {Schema: &huma.Schema{Type: "string", Format: "binary"}},
 		}}},

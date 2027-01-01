@@ -281,7 +281,7 @@ func TestPingEvery15s(t *testing.T) {
 // A server with an open stream shuts down within a second once the hub closes (Task 6 wires
 // RegisterOnShutdown(hub.Close)); other requests are not cut.
 func TestShutdownClosesStreams(t *testing.T) {
-	hub := NewHub(nil, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	hub := NewHub(nil, "", slog.New(slog.NewTextHandler(io.Discard, nil)))
 	var cleaned atomic.Int32
 	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r, stop := hub.Bind(r)

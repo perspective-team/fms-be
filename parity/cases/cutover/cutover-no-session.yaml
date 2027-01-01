@@ -1,0 +1,10 @@
+name: cutover-no-session
+role: none
+steps:
+  - { method: GET, path: /api/cutover, expect_status: 401 }
+  - { method: GET, path: /api/cutover/shifts, expect_status: 401 }
+  - { method: GET, path: /api/cutover/states, expect_status: 401 }
+  - { method: GET, path: /api/cutover/trips, expect_status: 401 }
+  - { method: POST, path: /api/cutover/corrections, body: { shiftDate: "2026-12-02", shiftCode: NS, type: fuel, unitId: DT-101, liters: 400 }, expect_status: 401 }
+  - { method: POST, path: /api/cutover/close, body: { shiftDate: "2026-12-02", shiftCode: NS }, expect_status: 401 }
+  - { method: POST, path: /api/cutover/reopen, body: { shiftDate: "2026-12-02", shiftCode: NS }, expect_status: 401 }

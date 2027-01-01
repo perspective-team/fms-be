@@ -21,9 +21,8 @@ import (
 	"github.com/perspective-team/fms-be/internal/platform/database"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/redisx"
-	"github.com/perspective-team/fms-be/internal/road"
-	"github.com/perspective-team/fms-be/internal/sitestate"
-	"github.com/perspective-team/fms-be/internal/sse"
+	"github.com/perspective-team/fms-be/internal/shiftplan"
+	"github.com/perspective-team/fms-be/internal/site"
 	"github.com/perspective-team/fms-be/internal/version"
 )
 
@@ -80,23 +79,26 @@ func run(ctx context.Context, cfg config.Config, ready func(net.Addr)) error {
 	defer pool.Close()
 	defer rdb.Close()
 
-	mux := http.NewServeMux()
-	api := httpx.NewAPI(mux)
-	hub := sse.NewHub(rdb, slog.Default())
-	defer hub.Close()              // also when Serve fails; safe after the shutdown hook ran
-	registerRoutes(api, mux, deps{ //nolint:contextcheck // middleware uses the request context
-		pool: pool, rdb: rdb, cfg: cfg, site: sitestate.NewProvider(pool, rdb).WithBrand(cfg.Brand),
-		store: auth.NewStore(pool, rdb, cfg), hub: hub, roads: road.NewGraphCache(pool),
+	h, sets, err := newHandler(cfg, pool, rdb, func(siteID string) (string, error) { //nolint:contextcheck // middleware uses the request context
+		password, err := database.Password(os.Getenv, database.SiteAccount(siteID))
+		if err != nil {
+			return "", err
+		}
+		return database.SiteURL(cfg.DatabaseURL, siteID, password)
 	})
+	if err != nil {
+		return err
+	}
+	defer sets.close() // also when Serve fails; safe after the shutdown hook ran
 
 	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", cfg.HTTPAddr)
 	if err != nil {
 		return fmt.Errorf("listen on %s: %w", cfg.HTTPAddr, err)
 	}
-	srv := &http.Server{Handler: httpx.Wrap(httpx.JSONFallback(mux)), ReadHeaderTimeout: readHeaderTimeout, IdleTimeout: idleTimeout}
-	// Shutdown does not wait for hijacked or streaming responses to end on their own: closing the hub ends every
-	// stream bound with hub.Bind, so the drain finishes promptly.
-	srv.RegisterOnShutdown(hub.Close)
+	srv := &http.Server{Handler: h, ReadHeaderTimeout: readHeaderTimeout, IdleTimeout: idleTimeout}
+	// Shutdown does not wait for hijacked or streaming responses to end on their own: closing the hubs ends
+	// every stream bound with hub.Bind, so the drain finishes promptly.
+	srv.RegisterOnShutdown(sets.closeHubs)
 	if ready != nil {
 		ready(ln.Addr())
 	}
@@ -122,13 +124,44 @@ func run(ctx context.Context, cfg config.Config, ready func(net.Addr)) error {
 	return nil
 }
 
-// connect opens Postgres and Redis and pings both within startupTimeout, so a wrong URL or a stopped
+// newHandler builds the whole API. pool is the core account, rdb is Redis number 0, siteDB gives the database address of the
+// account of a site.
+func newHandler(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, siteDB func(string) (string, error)) (http.Handler, *siteSets, error) {
+	list := site.NewList(pool)
+	core := auth.NewCore(pool, rdb, list, cfg)
+	ui := shiftplan.NewUIContext(core, cfg.LegacyTabletSite)
+
+	mux := http.NewServeMux()
+	api := httpx.NewAPI(mux)
+	api.UseMiddleware(brandOnly(cfg.Brand))
+	sets := &siteSets{cfg: cfg, core: core, list: list, ui: ui, siteDB: siteDB, open: map[string]*siteSet{}}
+	registerCoreRoutes(api, coreDeps{cfg: cfg, core: core, rdb: rdb, open: sets.conns})
+	shiftplan.RegisterGlobalUIContext(api, ui)
+
+	spec, _, err := specMux()
+	if err != nil {
+		return nil, nil, err
+	}
+	return httpx.Wrap(&front{
+		core: core, sites: sets, global: httpx.JSONFallback(mux), spec: httpx.JSONFallback(spec), legacySite: cfg.LegacyTabletSite,
+	}), sets, nil
+}
+
+// connect opens Postgres (the core account) and Redis number 0 and pings both within startupTimeout, so a wrong URL or a stopped
 // container fails at start with a clear message. The pools dial lazily and would not complain until the first request.
 func connect(ctx context.Context, cfg config.Config) (*pgxpool.Pool, *redis.Client, error) {
 	ctx, cancel := context.WithTimeout(ctx, startupTimeout)
 	defer cancel()
 
-	pool, err := database.Open(ctx, cfg.DatabaseURL)
+	password, err := database.Password(os.Getenv, database.CoreAccount)
+	if err != nil {
+		return nil, nil, err
+	}
+	dbURL, err := database.CoreURL(cfg.DatabaseURL, password)
+	if err != nil {
+		return nil, nil, err
+	}
+	pool, err := database.Open(ctx, dbURL)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -136,7 +169,7 @@ func connect(ctx context.Context, cfg config.Config) (*pgxpool.Pool, *redis.Clie
 		pool.Close()
 		return nil, nil, fmt.Errorf("database is not reachable (is `make infra` running?): %w", err)
 	}
-	rdb, err := redisx.Open(ctx, cfg.RedisURL)
+	rdb, err := redisx.OpenDB(ctx, cfg.RedisURL, 0)
 	if err != nil {
 		pool.Close()
 		return nil, nil, err

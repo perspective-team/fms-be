@@ -11,9 +11,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/sitestate"
@@ -37,8 +36,8 @@ func newSrv(t *testing.T) *srv {
 	pool := migratetest.Migrated(t)
 	rdb := testenv.Redis(t)
 	for _, q := range []string{
-		`INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('nobody', 'Nobody', 9, false, 'live')`,
-		`INSERT INTO app_user (id, full_name, role, password_hash, is_active) VALUES
+		`INSERT INTO test_role (id, name, sort, full_access, home_key) VALUES ('nobody', 'Nobody', 9, false, 'live')`,
+		`INSERT INTO test_account (id, full_name, role, password_hash, is_active) VALUES
 		   ('admin', 'Andi', 'admin', 'x', true), ('safety', 'Dewi', 'safety', 'x', true),
 		   ('maintenance', 'Maya', 'maintenance', 'x', true), ('nobody', 'Nana', 'nobody', 'x', true)`,
 		`INSERT INTO operator (id, full_name, employee_no, crew, role, title, is_active) VALUES
@@ -50,10 +49,10 @@ func newSrv(t *testing.T) *srv {
 			t.Fatal(err)
 		}
 	}
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	tokens := map[string]string{}
 	for _, u := range []string{"admin", "safety", "maintenance", "nobody"} {
-		tok, err := store.IssueControl(t.Context(), u)
+		tok, err := authtest.IssueControl(t.Context(), store, u)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -329,7 +328,7 @@ func TestUpdateProfileNikTaken(t *testing.T) {
 func TestUpdateProfileValidation(t *testing.T) {
 	s := newSrv(t)
 	v := func(where, text string) string {
-		return `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid` + where + `: ` + text + `."}}`
+		return `{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid` + where + `: ` + strings.TrimSuffix(text, ".") + `."}}`
 	}
 	for _, c := range []struct {
 		name, payload, want string
@@ -363,5 +362,5 @@ func TestUpdateProfileValidation(t *testing.T) {
 		method: http.MethodPatch, path: "/api/operators/OPR-1002", user: "admin", body: []byte(`{"name":"a","employeeNo":null}`),
 		header: map[string]string{"Content-Type": "application/json", "Cookie": "fms_lang=en"},
 	})
-	check(t, rec, http.StatusBadRequest, `{"error":{"code":"VALIDATION","message":"The submitted data is not valid (name): Name of at least 2 characters.."}}`)
+	check(t, rec, http.StatusBadRequest, `{"error":{"code":"VALIDATION","message":"The submitted data is not valid (name): Name of at least 2 characters."}}`)
 }

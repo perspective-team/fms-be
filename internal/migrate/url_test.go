@@ -12,7 +12,7 @@ func TestOpenAddsConnectTimeoutOnlyWhenAbsent(t *testing.T) {
 		"postgres://u:p@h/db?sslmode=disable&connect_timeout=3": "3",
 	}
 	for in, want := range cases {
-		m, err := open(in, io.Discard)
+		m, err := open(in, siteDir, io.Discard)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -23,7 +23,7 @@ func TestOpenAddsConnectTimeoutOnlyWhenAbsent(t *testing.T) {
 }
 
 func TestOpenErrorDoesNotLeakPassword(t *testing.T) {
-	_, err := open("postgres://u:s3cret@h:badport/db", io.Discard)
+	_, err := open("postgres://u:s3cret@h:badport/db", siteDir, io.Discard)
 	if err == nil {
 		t.Fatal("want an error")
 	}

@@ -152,6 +152,7 @@ func (p *Processor) onBreakdownUpdated(e realtime.OpsBreakdownUpdated, ts int64)
 		p.publishBreakdown(ctx, *id, e.UnitID, breakdownResolved)
 		return nil
 	})
+	u.ControlAt = &ts
 	if u.OpStatus == mining.StatusBreakdown {
 		// a tablet unit waits for Mulai kerja (S06), a held unit stays without operator (S14), the others operate
 		next := mining.StatusAfterRepair(truthy(u.SessionOperatorID.Val), u.NoOperator != nil && *u.NoOperator)

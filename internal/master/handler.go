@@ -41,6 +41,7 @@ type MasterUnitDTO struct {
 	ModelID   string      `json:"modelId"`
 	Year      *int16      `json:"year"`
 	HmStart   jsjson.Num  `json:"hmStart"`
+	HaulGroup *string     `json:"haulGroup" enum:"internal,external"`
 	Devices   storedJSON  `json:"devices" doc:"Object gps_imei, fuel_flow_meter, dashcam, tablet (text or null), and any other key the unit has."`
 	FleetID   *string     `json:"fleetId"`
 	IsActive  bool        `json:"isActive"`
@@ -155,8 +156,8 @@ func (s *AdminService) Overview(ctx context.Context) (MasterOverviewDTO, error) 
 	d.Units = make([]MasterUnitDTO, len(units))
 	for i, u := range units {
 		d.Units[i] = MasterUnitDTO{
-			ID: u.ID, Cls: u.Cls, ModelID: u.ModelID, Year: u.Year, HmStart: jsjson.Num(u.HmStart), Devices: storedJSON{u.Devices},
-			FleetID: u.FleetID, IsActive: u.IsActive, UpdatedAt: jsjson.Time(u.UpdatedAt),
+			ID: u.ID, Cls: u.Cls, ModelID: u.ModelID, Year: u.Year, HmStart: jsjson.Num(u.HmStart), HaulGroup: u.HaulGroup,
+			Devices: storedJSON{u.Devices}, FleetID: u.FleetID, IsActive: u.IsActive, UpdatedAt: jsjson.Time(u.UpdatedAt),
 		}
 	}
 	d.Operators = make([]MasterOperatorDTO, len(ops))

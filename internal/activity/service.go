@@ -10,6 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/perspective-team/fms-be/internal/auth"
 	"github.com/perspective-team/fms-be/internal/i18n"
 	"github.com/perspective-team/fms-be/internal/report"
 	"github.com/perspective-team/fms-be/internal/shift"
@@ -29,8 +30,9 @@ type Data struct {
 
 // Service reads the timeline. Safe for concurrent use.
 type Service struct {
-	pool *pgxpool.Pool
-	now  func() time.Time
+	pool  *pgxpool.Pool
+	store *auth.Store
+	now   func() time.Time
 }
 
 // Option changes a Service.
@@ -40,9 +42,9 @@ type Option func(*Service)
 func WithClock(now func() time.Time) Option { return func(s *Service) { s.now = now } }
 
 // NewService returns a Service. The timeline uses the real clock, not the simulator clock: logins and data changes
-// happen in the real world, and `audit_log.ts` is the database's now().
-func NewService(pool *pgxpool.Pool, opts ...Option) *Service {
-	s := &Service{pool: pool, now: time.Now}
+// happen in the real world, and `audit_log.ts` is the database's now(). store names the site and reaches schema core.
+func NewService(pool *pgxpool.Pool, store *auth.Store, opts ...Option) *Service {
+	s := &Service{pool: pool, store: store, now: time.Now}
 	for _, o := range opts {
 		o(s)
 	}
@@ -54,19 +56,49 @@ func NewService(pool *pgxpool.Pool, opts ...Option) *Service {
 func (s *Service) Activity(ctx context.Context, f Filter, now time.Time) (Data, error) {
 	p := report.ResolvePeriod(ctx, f.Period, now, sitestate.From(ctx).Calendar)
 	r := Range{From: p.From, To: p.To}
-	items, total, err := list(ctx, s.pool, r, f, filterKinds[f.Kind])
+	core, err := readCore(ctx, s.store.Core().Pool(), r, s.store.SiteID())
 	if err != nil {
 		return Data{}, err
 	}
-	sum, err := summarize(ctx, s.pool, r)
+	items, total, err := list(ctx, s.pool, r, core, f, filterKinds[f.Kind])
 	if err != nil {
 		return Data{}, err
 	}
-	users, err := listUsers(ctx, s.pool)
+	sum, err := summarize(ctx, s.pool, r, core)
 	if err != nil {
+		return Data{}, err
+	}
+	users, err := listUsers(ctx, s.pool, r, core)
+	if err != nil {
+		return Data{}, err
+	}
+	if err := s.nameRoles(ctx, items); err != nil {
 		return Data{}, err
 	}
 	return Data{PeriodLabel: p.Label, Items: items, Total: total, Summary: sum, Users: users}, nil
+}
+
+// nameRoles shows a role made by an admin with its name, not its random id.
+func (s *Service) nameRoles(ctx context.Context, items []Item) error {
+	roles, err := s.store.Access().Roles(ctx)
+	if err != nil {
+		return fmt.Errorf("activity: roles: %w", err)
+	}
+	custom := map[string]string{}
+	for _, r := range roles {
+		if !r.IsBuiltin {
+			custom[r.ID] = r.Name
+		}
+	}
+	for _, it := range items {
+		if it.Actor == nil || it.Actor.Role == nil {
+			continue
+		}
+		if name, ok := custom[*it.Actor.Role]; ok {
+			it.Actor.Role = &name
+		}
+	}
+	return nil
 }
 
 // Column widths of the Excel (the old column list).

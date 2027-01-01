@@ -1,7 +1,7 @@
 # No body at all: the 400 BAD_REQUEST of parseJson, not a validation error.
 name: access-13-save-not-json
-role: admin
+role: developer-p
 method: PUT
 path: /api/access
 expect_status: 400
-tables: [role_access, audit_log]
+tables: [core.role_access, core.audit_log]

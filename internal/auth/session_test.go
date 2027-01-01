@@ -2,11 +2,13 @@ package auth
 
 import (
 	"encoding/base64"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
 
+	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/realtime"
 )
@@ -20,36 +22,45 @@ func request(t *testing.T, hdr map[string]string) *http.Request {
 	return r
 }
 
-// Port of A:server/auth/session.test.ts "role dari DB, bukan dari cookie": the token only names the user.
+// Port of A:server/auth/session.test.ts "role dari DB, bukan dari cookie": the token only names the account.
 func TestCurrentUserRoleFromDB(t *testing.T) {
 	f := newFixture(t)
 	tok := f.control(t, "dispatcher")
 	u, err := f.store.CurrentUser(t.Context(), request(t, cookie(CookieControl, tok)))
-	if err != nil || u == nil || *u != (ControlUser{UserID: "dispatcher", Role: "dispatcher", Name: "Rizky"}) {
+	if err != nil || u == nil || *u != (ControlUser{UserID: "dispatcher", Role: "dispatcher", BaseRole: "dispatcher", Name: "Rizky"}) {
 		t.Fatalf("CurrentUser = %+v, %v", u, err)
 	}
 }
 
-// Port of "user nonaktif atau tidak ada: null".
-func TestCurrentUserInactiveOrMissing(t *testing.T) {
-	f := newFixture(t)
-	for _, id := range []string{"safety", "ghost"} {
-		u, err := f.store.CurrentUser(t.Context(), request(t, bearer(f.control(t, id))))
-		if err != nil || u != nil {
-			t.Errorf("%s: CurrentUser = %+v, %v, want nil", id, u, err)
-		}
+func wantStatus(t *testing.T, err error, status int) {
+	t.Helper()
+	var e *apperr.Error
+	if !errors.As(err, &e) || e.GetStatus() != status {
+		t.Errorf("err = %v, want status %d", err, status)
 	}
+}
+
+// Port of "user nonaktif": no session.
+func TestCurrentUserInactive(t *testing.T) {
+	f := newFixture(t)
+	u, err := f.store.CurrentUser(t.Context(), request(t, bearer(f.control(t, "safety"))))
+	if u != nil {
+		t.Errorf("CurrentUser = %+v, want nil", u)
+	}
+	wantStatus(t, err, http.StatusUnauthorized)
 }
 
 // Port of "tanpa userId: tidak query DB": no token (or one that cannot be ours) never reaches the database.
 // The store has no pool, so a query would panic.
 func TestCurrentUserNoTokenNoQuery(t *testing.T) {
-	s := NewStore(nil, nil, config.Config{})
+	s := NewStore(NewCore(nil, nil, nil, config.Config{}), "bka", nil, nil)
 	for _, hdr := range []map[string]string{nil, cookie(CookieControl, ""), bearer(""), bearer("abc"), cookie(CookieControl, "!!!")} {
-		if u, err := s.CurrentUser(t.Context(), request(t, hdr)); u != nil || err != nil {
-			t.Errorf("%v: CurrentUser = %+v, %v", hdr, u, err)
+		u, err := s.CurrentUser(t.Context(), request(t, hdr))
+		if u != nil {
+			t.Errorf("%v: CurrentUser = %+v", hdr, u)
 		}
-		if ts, err := s.CurrentTablet(t.Context(), request(t, hdr)); ts != nil || err != nil {
+		wantStatus(t, err, http.StatusUnauthorized)
+		if ts, err := s.CurrentTablet(t.Context(), http.Header{}, request(t, hdr)); ts != nil || err != nil {
 			t.Errorf("%v: CurrentTablet = %+v, %v", hdr, ts, err)
 		}
 	}
@@ -58,26 +69,13 @@ func TestCurrentUserNoTokenNoQuery(t *testing.T) {
 func TestCurrentTablet(t *testing.T) {
 	f := newFixture(t)
 	tab := f.tablet(t)
-	ts, err := f.store.CurrentTablet(t.Context(), request(t, cookie(CookieTablet, tab)))
+	ts, err := f.store.CurrentTablet(t.Context(), http.Header{}, request(t, cookie(CookieTablet, tab)))
 	want := TabletSession{UnitID: "DT-101", OperatorID: "OPR-1001", SessionID: f.sid, Token: tab}
 	if err != nil || ts == nil || *ts != want {
 		t.Fatalf("CurrentTablet = %+v, %v, want %+v", ts, err, want)
 	}
 	if f.rdb.Exists(t.Context(), realtime.KeyTabletSeen(f.sid)).Val() != 1 {
 		t.Fatal("CurrentTablet did not touch tablet:seen like old requireTablet")
-	}
-}
-
-func TestSessionUserID(t *testing.T) {
-	f := newFixture(t)
-	tok := f.control(t, "safety") // inactive: logout still records the user, like the old cookie's userId
-	if id, err := f.store.SessionUserID(t.Context(), tok); err != nil || id != "safety" {
-		t.Fatalf("SessionUserID = %q, %v", id, err)
-	}
-	for _, bad := range []string{"", "abc", f.tablet(t)} {
-		if id, err := f.store.SessionUserID(t.Context(), bad); err != nil || id != "" {
-			t.Errorf("SessionUserID(%q) = %q, %v", bad, id, err)
-		}
 	}
 }
 
@@ -90,8 +88,7 @@ func TestTokenFormat(t *testing.T) {
 	}
 	h, _ := hashToken(tok)
 	var n int
-	if err := f.pool.QueryRow(t.Context(), `SELECT count(*) FROM auth_session WHERE token_hash = $1 AND kind = 'control'
-		AND user_id = 'dispatcher' AND unit_id IS NULL`, h).Scan(&n); err != nil || n != 1 {
+	if err := f.core.QueryRow(t.Context(), `SELECT count(*) FROM auth_session WHERE token_hash = $1 AND account_id = 'dispatcher'`, h).Scan(&n); err != nil || n != 1 {
 		t.Fatalf("stored rows by sha256 = %d, %v", n, err)
 	}
 	if f.control(t, "dispatcher") == tok {
@@ -126,8 +123,7 @@ func TestCookieAttributesMatchIronSession(t *testing.T) {
 		},
 	}
 	for _, c := range cases {
-		s := NewStore(nil, nil, config.Config{CookieSecure: c.secure})
-		s.now = func() time.Time { return at }
+		s := cookies{secure: c.secure, now: func() time.Time { return at }}
 		h := http.Header{}
 		s.SetCookie(h, c.kind, "TOK")
 		s.ClearCookie(h, c.kind)

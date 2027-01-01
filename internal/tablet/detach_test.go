@@ -71,6 +71,10 @@ func TestWritesFinishAfterClientLeft(t *testing.T) {
 		t.Errorf("shift-end side effects: open %d, published %q", n, e.rec.Lines())
 	}
 	if rec := do(t, h, call{method: http.MethodPost, path: "/api/tablet/status", header: c}); rec.Code != http.StatusUnauthorized {
-		t.Errorf("token after shift-end: %d, want 401 (revoked)", rec.Code)
+		t.Errorf("token after shift-end: %d, want 401 (session closed)", rec.Code)
+	}
+	// but a breakdown still in the queue of a tablet that never got the answer is recorded
+	if rec := do(t, h, call{method: http.MethodPost, path: "/api/tablet/sync", header: c, body: `{"items":[]}`}); rec.Code == http.StatusUnauthorized {
+		t.Errorf("sync after shift-end: %d %s", rec.Code, body(rec))
 	}
 }

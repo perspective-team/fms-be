@@ -9,7 +9,7 @@ LINT_VERSIONED := $(LINT)-$(GOLANGCI_LINT_VERSION)
 export
 
 .DEFAULT_GOAL := help
-.PHONY: help setup dev worker doctor infra openapi openapi-check replay-up replay replay-data replay-golden down migrate migrate-new seed seed-if-empty reset fmt fmt-check lint fma-check test vuln check gen gen-check test-env mapconv-build mapconv parity-build-old parity-up parity-reset parity-down parity
+.PHONY: help setup dev worker doctor infra openapi openapi-check replay-up replay replay-data replay-golden down migrate migrate-new site-add site-list seed reset fmt fmt-check lint fma-check test vuln check gen gen-check test-env mapconv-build mapconv parity-build-old parity-up parity-reset parity-down parity
 
 # Replay recordings over 25 MB live in this GitHub release (checked against the committed .sha256 files).
 REPLAY_RELEASE := replay-2026-12-03
@@ -39,16 +39,14 @@ setup: doctor ## One-time setup after clone: tools, .env, git hooks, infra, migr
 	$(MAKE) $(LINT)
 	git config core.hooksPath .githooks
 	docker compose up -d --wait --no-recreate db redis # keeps containers that another clone already started
-	$(MAKE) migrate
-	$(MAKE) seed-if-empty # sub-make, because .env may not have existed when this make started
+	$(MAKE) site-add SITE=bka # sub-make, because .env may not have existed when this make started
 	@echo "Siap. Jalankan: make dev"
 
-dev: doctor infra migrate ## Postgres, Redis, the worker and the api with hot reload (restart make dev after worker changes)
-	go build -o bin/worker ./cmd/worker
-	bin/worker & pid=$$!; trap 'kill $$pid 2>/dev/null' EXIT INT TERM; $(TOOL) air -c .air.toml
+dev: doctor infra migrate ## Postgres, Redis, one worker per active site and the api with hot reload (restart make dev after worker changes)
+	scripts/workers.sh & pid=$$!; trap 'kill $$pid 2>/dev/null' EXIT INT TERM; $(TOOL) air -c .air.toml
 
-worker: ## Run only the worker (streams, timers) against DATABASE_URL and REDIS_URL
-	go run ./cmd/worker
+worker: ## Run only the workers (streams, timers), one per active site (SITE=<id>: only that one)
+	scripts/workers.sh $(SITE)
 
 doctor: ## Check Go, Docker and Docker Compose are installed and running
 	@command -v go >/dev/null || { echo "Go belum terpasang. Jalankan: brew install go"; exit 1; }
@@ -85,9 +83,8 @@ test-env: ## Test slot N=1..9: database fms_test_sN and Redis fms-be-test-redis-
 mapconv-build: ## Build the old mapconv image fms-mapconv:current from `git archive dev` of OLD_REPO (skipped when built)
 	tools/mapconv/build.sh $(OLD_REPO)
 
-mapconv: ## Start mapconv (basemap conversion, old image MAPCONV_IMAGE) next to db and redis (run make infra first); maps in data/local/site-maps
-	@mkdir -p data/local/site-maps
-	docker compose --profile mapconv up -d --wait --no-deps mapconv
+mapconv: ## Start mapconv (basemap conversion, old image MAPCONV_IMAGE) for SITE=<id> (run make infra first); maps in data/local/site-maps/<id>
+	scripts/mapconv.sh $(SITE)
 
 parity-build-old: ## Build the old web image from `git archive dev` of OLD_REPO (skipped when that commit is already built)
 	tools/parity/build-old.sh $(OLD_REPO)
@@ -95,17 +92,17 @@ parity-build-old: ## Build the old web image from `git archive dev` of OLD_REPO 
 parity-up: ## Start the parity stack: old web :3291, new api :3292, Redis :6393 and :6394 (needs make infra and parity-build-old)
 	OLD_REPO=$(OLD_REPO) tools/parity/stack.sh up
 
-parity-reset: ## Re-migrate and seed fms_parity_old and fms_parity_new (PARITY_NOW), flush both Redis, pin sim:clock, load the live fixture
+parity-reset: ## Make fms_parity_ms_old and fms_parity_ms_new again with site bka (PARITY_NOW), flush both Redis, pin sim:clock, load the live fixture
 	OLD_REPO=$(OLD_REPO) PARITY_NOW=$(PARITY_NOW) tools/parity/stack.sh reset
 
 parity-down: ## Stop the api and remove old-web and the two parity Redis servers (databases stay)
 	tools/parity/stack.sh down
 
 parity: parity-reset ## Reset the parity stack, then compare old and new over parity/cases (stack must be up; PARITY_GATE='METHOD /path,...' gates those handlers)
-	go run ./cmd/parity compare --old http://127.0.0.1:3291 --new http://127.0.0.1:3292 \
-		--old-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_old?sslmode=disable" \
-		--new-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_new?sslmode=disable" \
-		--old-redis redis://127.0.0.1:6393/0 --new-redis redis://127.0.0.1:6394/0 $(if $(PARITY_GATE),--gate "$(PARITY_GATE)")
+	go run ./cmd/parity compare --site bka --old http://127.0.0.1:3291 --new http://127.0.0.1:3292 \
+		--old-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_ms_old?sslmode=disable&search_path=bka,public" \
+		--new-db "postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_parity_ms_new?sslmode=disable&search_path=bka,public" \
+		--old-redis redis://127.0.0.1:6393/1 --new-redis redis://127.0.0.1:6394/1 $(if $(PARITY_GATE),--gate "$(PARITY_GATE)")
 
 down: ## Stop the containers (data stays in the volumes)
 	docker compose --profile mapconv down
@@ -114,10 +111,9 @@ migrate-new: ## Create a migration file: make migrate-new name=add_something
 	@echo "$$name" | grep -Eq '^[a-z0-9_]+$$' || { echo "Pakai: make migrate-new name=nama_migrasi (huruf kecil, angka, garis bawah)"; exit 1; }
 	$(TOOL) dbmate --migrations-dir db/migrations new "$$name"
 
-reset: ## Empty the local dev database, migrate and seed again (data is lost)
+reset: ## Empty the local dev database (every site), then add SITE again (default bka) with its data
 	scripts/recreate-db.sh
-	$(MAKE) migrate
-	$(MAKE) seed
+	$(MAKE) site-add SITE=$(or $(SITE),bka)
 
 $(LINT): $(LINT_VERSIONED) ## Point bin/golangci-lint at the pinned version
 	ln -sf $(notdir $(LINT_VERSIONED)) $(LINT)
@@ -137,14 +133,17 @@ fmt-check: $(LINT) ## Fail if any file is not formatted
 lint: $(LINT) ## Run golangci-lint
 	$(LINT) run ./...
 
-migrate: ## Apply pending migrations to DATABASE_URL (run make infra first)
+migrate: ## Apply pending migrations to schema core and to every site (run make infra first)
 	go run ./cmd/fmsctl migrate up
 
-seed: ## Isi ulang database dari fixture (PROFILE=bka|wbn|mbma). Data lama hilang!
-	go run ./cmd/fmsctl seed $(if $(PROFILE),--profile $(PROFILE))
+site-add: ## Create, migrate and register a site, then seed it when it is empty: make site-add SITE=bka|wbn|mbma (safe to repeat)
+	go run ./cmd/fmsctl site add $(SITE)
 
-seed-if-empty: ## Seed only when the database is empty (setup uses this; never wipes data)
-	go run ./cmd/fmsctl seed --if-empty
+site-list: ## Sites in core.site with their Redis number
+	go run ./cmd/fmsctl site list
+
+seed: ## Isi ulang satu site dari fixture: make seed SITE=bka|wbn|mbma. Data lama site itu hilang!
+	go run ./cmd/fmsctl seed --profile $(SITE)
 
 test: ## Run tests with the race detector (needs make infra and .env)
 	@test -n "$$TEST_DATABASE_URL" && test -n "$$TEST_REDIS_URL" || { echo "isi TEST_DATABASE_URL dan TEST_REDIS_URL di .env, lalu jalankan make infra"; exit 1; }

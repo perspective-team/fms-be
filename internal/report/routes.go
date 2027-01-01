@@ -54,12 +54,12 @@ func RegisterRoutes(api huma.API, h *Handler, store *auth.Store) {
 		Summary:     "Mark an overspeed event as acknowledged, coached or closed",
 		Middlewares: huma.Middlewares{auth.RequireAccess(store, access.KeySafety)},
 	}, h.OverspeedPatch)
-	// M:reports/reports.controller.ts: the overview takes `overview` or `reports` (:22-25), the report by type `reports`
-	// only; the type is parsed after requireAccess, then the period.
+	// M:reports/reports.controller.ts: the overview takes `overview`, `performance` or `reports`, the report by type
+	// `reports` only; the type is parsed after requireAccess, then the period.
 	huma.Register(api, huma.Operation{
 		OperationID: "report-overview", Method: http.MethodGet, Path: "/api/reports/overview", Tags: tags,
 		Summary:     "Overview of a period: production, ratios, time model, constraints and fuel",
-		Middlewares: reads(access.KeyOverview),
+		Middlewares: huma.Middlewares{auth.RequireAccess(store, access.KeyOverview, access.KeyPerformance, access.KeyReports)},
 	}, h.Overview)
 	huma.Register(api, huma.Operation{
 		OperationID: "report-by-type", Method: http.MethodGet, Path: "/api/reports/{type}", Tags: tags,

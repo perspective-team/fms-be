@@ -38,12 +38,12 @@ func newFakeAccess(t *testing.T, rdb *redis.Client) *fakeAccess {
 	t.Helper()
 	f := &fakeAccess{rdb: rdb, clock: time.Date(2026, 12, 5, 3, 0, 0, 0, time.UTC)}
 	f.cache = NewAccessCache(nil, rdb)
-	f.cache.load = func(context.Context) (access.Map, error) {
+	f.cache.load = func(context.Context) (access.Map, []Role, error) {
 		f.loads.Add(1)
 		if f.fail.Swap(false) {
-			return nil, errors.New("db mati")
+			return nil, nil, errors.New("db mati")
 		}
-		return testMap, nil
+		return testMap, nil, nil
 	}
 	f.cache.now = func() time.Time {
 		f.mu.Lock()
@@ -184,7 +184,7 @@ func TestAccessConcurrentCallersShareOneLoad(t *testing.T) {
 	f := newFakeAccess(t, liveRedis(t, "1"))
 	release := make(chan struct{})
 	inner := f.cache.load
-	f.cache.load = func(ctx context.Context) (access.Map, error) {
+	f.cache.load = func(ctx context.Context) (access.Map, []Role, error) {
 		<-release
 		return inner(ctx)
 	}
@@ -202,33 +202,35 @@ func TestAccessConcurrentCallersShareOneLoad(t *testing.T) {
 	f.wantLoads(t, 1)
 }
 
-// loadAccessMap over the migration defaults (DB:repo/access.test.ts): every ROLES entry, keys in catalog order,
-// unknown keys ignored, a role without a row gets no access and home 'live', an unknown home key becomes 'live'.
-func TestLoadAccessMap(t *testing.T) {
+// LoadRoles over the migration defaults (DB:repo/access.test.ts): keys in catalog order, unknown keys ignored, a deleted
+// role is not in the map, an unknown home key becomes 'live'.
+func TestLoadRoles(t *testing.T) {
 	pool := migratetest.Migrated(t)
 	ctx := t.Context()
 	for _, q := range []string{
-		`INSERT INTO role_access (role_id, access_key) VALUES ('safety', 'attendance_x')`,
-		`UPDATE role SET home_key = 'nope' WHERE id = 'admin'`,
-		`DELETE FROM role WHERE id = 'maintenance'`,
+		`INSERT INTO test_role_access (role_id, access_key) VALUES ('safety', 'attendance_x')`,
+		`UPDATE test_role SET home_key = 'nope' WHERE id = 'admin'`,
+		`DELETE FROM test_role WHERE id = 'maintenance'`,
 	} {
 		if _, err := pool.Exec(ctx, q); err != nil {
 			t.Fatal(err)
 		}
 	}
-	m, err := loadAccessMap(ctx, pool)
+	m, roles, err := LoadRoles(ctx, migratetest.Core(t, pool))
 	if err != nil {
 		t.Fatal(err)
 	}
+	if len(roles) != 7 || roles[0] != (Role{ID: "dispatcher", Name: "Dispatcher", BaseRole: "dispatcher", IsBuiltin: true, Sort: 1}) {
+		t.Errorf("roles = %+v", roles)
+	}
 	for role, w := range map[string]access.Entry{
-		"maintenance": {HomeKey: "live", Keys: []string{}},
-		"developer":   {FullAccess: true, HomeKey: "live", Keys: []string{}},
+		"developer": {FullAccess: true, HomeKey: "live", Keys: []string{}},
 	} {
 		if !reflect.DeepEqual(m[role], w) {
 			t.Errorf("%s = %+v, want %+v", role, m[role], w)
 		}
 	}
-	if len(m) != 6 || m["admin"].HomeKey != "live" || m["manager"].HomeKey != "overview" {
+	if len(m) != 7 || m["admin"].HomeKey != "live" || m["manager"].HomeKey != "overview" {
 		t.Errorf("map = %+v", m)
 	}
 	// keys: the role's rows that are in the catalog, in catalog order

@@ -10,9 +10,8 @@ import (
 	"time"
 
 	"github.com/perspective-team/fms-be/internal/access"
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/jsjson"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/sitestate"
@@ -37,7 +36,7 @@ type httpEnv struct {
 func newHTTP(t *testing.T) *httpEnv {
 	t.Helper()
 	f := newFixture(t)
-	store := auth.NewStore(f.pool, f.rdb, config.Config{})
+	store := authtest.Store(t, f.pool, f.rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(f.pool, f.rdb)))
@@ -46,16 +45,16 @@ func newHTTP(t *testing.T) *httpEnv {
 	// The access map has the six built-in roles only (a role outside them has no access, like the old ROLES). nokeys is
 	// such a role; onlyfuel is the maintenance role cut down to the fuel key.
 	for _, q := range []string{
-		`INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('nokeys', 'Tanpa akses', 7, false, 'live')`,
-		`DELETE FROM role_access WHERE role_id = 'maintenance' AND access_key <> 'fuel'`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+		`INSERT INTO test_role (id, name, sort, full_access, home_key) VALUES ('nokeys', 'Tanpa akses', 7, false, 'live')`,
+		`DELETE FROM test_role_access WHERE role_id = 'maintenance' AND access_key <> 'fuel'`,
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 		   ('dispatcher', 'Rizky', 'dispatcher', 'x'), ('safety', 'Dewi', 'safety', 'x'),
 		   ('nokeys', 'Tamu', 'nokeys', 'x'), ('onlyfuel', 'Bahan bakar', 'maintenance', 'x')`,
 	} {
 		f.exec(t, q)
 	}
 	for _, id := range []string{"dispatcher", "safety", "nokeys", "onlyfuel"} {
-		tok, err := store.IssueControl(t.Context(), id)
+		tok, err := authtest.IssueControl(t.Context(), store, id)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -204,6 +203,7 @@ func TestProductionShape(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]string{
+		"haul":     `null`,
 		"units":    `[{"unitId":"DT-101","operatorName":"Agus","fleetId":"F1","frontName":"GF-LZ-01","materialCode":"OB","ritase":2,"volume":150,"avgPayload":75,"avgCycleS":720,"avgQueueS":60,"workH":2,"ritPerHour":1}]`,
 		"fleets":   `[{"fleetId":"F1","fleetName":"Fleet 1","materialCode":"OB","ritase":2,"volume":150,"queueLoadS":60,"loadS":120,"haulS":300,"queueDumpS":0,"dumpS":40,"returnS":200,"totalS":720,"queueHours":0.03333333333333333}]`,
 		"daily":    `[{"day":"2020-03-02","materialCode":"OB","volume":150,"ritase":2,"target":12500,"materialName":"Overburden"}]`,
@@ -218,8 +218,8 @@ func TestProductionShape(t *testing.T) {
 	if !strings.HasPrefix(strings.TrimSpace(rec.Body.String()), `{"data":{"period":{"label":`) {
 		t.Errorf("period is not the first key: %.80s", rec.Body)
 	}
-	if len(got.Data) != 6 {
-		t.Errorf("data has %d keys, want 6 (period, units, fleets, daily, fronts, suspects)", len(got.Data))
+	if len(got.Data) != 7 {
+		t.Errorf("data has %d keys, want 7 (period, haul, units, fleets, daily, fronts, suspects)", len(got.Data))
 	}
 	// the cycles route lists the same cycles, suspect ones included, newest first
 	cyc := e.get(t, "/api/production/cycles?unit=DT-102&"+dayQuery, "dispatcher")
@@ -294,7 +294,7 @@ func TestBreakdownStatsShape(t *testing.T) {
 		"categories": `[{"code":"B01","name":"Mesin","count":1,"hours":2}]`,
 		"summary":    `{"count":1,"mttrMin":120,"responseMin":10}`,
 		"mtbfH":      `2`,
-		"perUnit":    `[{"unitId":"DT-101","cls":"dump_truck","pa":0.6666666666666666,"ma":0.6666666666666666,"breakdownH":1}]`,
+		"perUnit":    `[{"unitId":"DT-101","cls":"dump_truck","pa":0.6666666666666666,"ua":1,"ewhH":2,"breakdownH":1}]`,
 	} {
 		if g := string(got.Data[k]); g != w {
 			t.Errorf("%s\n got %s\nwant %s", k, g, w)
@@ -339,7 +339,7 @@ func TestAtRange(t *testing.T) {
 	reversed := "fromAt=2026-11-05T00:00:00Z&toAt=2026-11-04T00:00:00Z"
 	for _, path := range []string{base, "/api/production?", "/api/fuel?", "/api/safety?"} {
 		expect(t, e.get(t, path+reversed, "dispatcher"), http.StatusBadRequest,
-			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (toAt): Waktu akhir harus sesudah waktu awal, maksimal 92 hari."}}`)
+			`{"error":{"code":"VALIDATION","message":"Data yang dikirim tidak valid (toAt): Waktu akhir harus setelah waktu awal, maksimal 92 hari."}}`)
 	}
 	expect(t, e.do(t, http.MethodGet, base+reversed, "dispatcher", "", "en"), http.StatusBadRequest,
 		`{"error":{"code":"VALIDATION","message":"The submitted data is not valid (toAt): End time must be after start time, at most 92 days."}}`)
@@ -359,7 +359,7 @@ func TestEmptyReports(t *testing.T) {
 			t.Errorf("%s: %d %s\nwant it to contain %s", path, rec.Code, rec.Body, want)
 		}
 	}
-	o, err := e.svc.Overview(e.ctx, e.periodOf(t, testDay))
+	o, err := e.svc.Overview(e.ctx, e.periodOf(t, testDay), haulAll)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -372,7 +372,7 @@ func TestEmptyReports(t *testing.T) {
 			t.Errorf("overview lacks %s: %s", want, b)
 		}
 	}
-	fh, err := e.svc.FleetHourlyReport(e.ctx, e.periodOf(t, testDay))
+	fh, err := e.svc.FleetHourlyReport(e.ctx, e.periodOf(t, testDay), haulAll)
 	if err != nil {
 		t.Fatal(err)
 	}

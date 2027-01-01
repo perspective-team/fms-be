@@ -1,7 +1,5 @@
-# A body zod refuses is `{}` (the old controller: `parseJson(...).catch(() => ({}))`): the action still runs with no note
-# and no assignee. A body that is not JSON, an array, a note that is not a string or is over 500 characters, an assignee over
-# 80 (which drops the note too). The note action then has nothing to write (400), and 500 characters with an unknown key are
-# fine. Each ack is on its own alert (ids from 910041), one second apart: the unique index alert_worker_once_key (Q-P3-4)
+# A body zod refuses is a 400 and writes nothing: not JSON, an array, a note that is not a string or is over 500
+# characters, an assignee over 80. 500 characters with an unknown key are fine. Each ack is on its own alert (ids from 910041), one second apart: the unique index alert_worker_once_key (Q-P3-4)
 # refuses two idle alerts of one unit at the same time.
 name: alerts-33-lenient-body
 role: dispatcher
@@ -14,29 +12,29 @@ steps:
     path: /api/alerts/910041/ack
     headers: { Content-Type: application/json }
     body_file: json-broken.txt
-    expect_status: 200
+    expect_status: 400
   - method: POST
     path: /api/alerts/910042/ack
     body: []
-    expect_status: 200
+    expect_status: 400
   - method: POST
     path: /api/alerts/910043/ack
     body: { note: 5 }
-    expect_status: 200
+    expect_status: 400
   - method: POST
     path: /api/alerts/910044/ack
     body: { note: null }
-    expect_status: 200
+    expect_status: 400
   - method: POST
     path: /api/alerts/910045/ack
     headers: { Content-Type: application/json }
     body_file: alert-note-501.json
-    expect_status: 200
+    expect_status: 400
   - method: POST
     path: /api/alerts/910046/ack
     headers: { Content-Type: application/json }
     body_file: alert-assignee-81.json
-    expect_status: 200
+    expect_status: 400
   - method: POST
     path: /api/alerts/910047/note
     headers: { Content-Type: application/json }

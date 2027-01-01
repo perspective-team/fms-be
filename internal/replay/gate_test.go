@@ -29,7 +29,7 @@ func TestOtherTablesSkipsAuthSession(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(b), "\nrole\t") || strings.Contains(string(b), "auth_session") {
+	if !strings.Contains(string(b), "\nunit\t") || strings.Contains(string(b), "auth_session") {
 		t.Fatalf("other_tables:\n%s", b)
 	}
 }

@@ -226,12 +226,12 @@ func TestAssignFleetAcked(t *testing.T) {
 	if u, _ := h.sc.Units.Get(dt); u.FleetID == nil || *u.FleetID != "F2" {
 		t.Errorf("ctx fleet = %v, want F2", u.FleetID)
 	}
-	h.w.OnCycle(dt, ptr("F1"), at("02:30").UnixMilli(), nil)
+	h.w.OnCycle(dt, ptr("F1"), at("02:30").UnixMilli())
 	h.flush(t)
 	if got := order(t, pool, id).Status; got != "in_progress" {
 		t.Errorf("cycle in another fleet completed the order: %s", got)
 	}
-	h.w.OnCycle(dt, ptr("F2"), at("02:31").UnixMilli(), nil)
+	h.w.OnCycle(dt, ptr("F2"), at("02:31").UnixMilli())
 	h.flush(t)
 	if got := order(t, pool, id); got.Status != "completed" || !got.CompletedAt.Equal(at("02:31")) {
 		t.Errorf("after the first cycle in F2 = %+v", got)
@@ -294,8 +294,12 @@ func TestGoToReplacedByResume(t *testing.T) {
 		t.Error("replaced go_to is still tracked")
 	}
 	h.flush(t)
-	if got := order(t, pool, gt).Status; got != "in_progress" {
-		t.Errorf("go_to = %s, want in_progress", got)
+	if got := order(t, pool, gt); got.Status != "cancelled" || got.CompletedAt != nil {
+		t.Errorf("go_to = %+v, want cancelled", got)
+	}
+	// the tablet only hears about the new order, no popup about the old one
+	if len(h.events) != 2 || h.countEvents(`"status":"in_progress"`) != 1 || h.countEvents(`"status":"completed"`) != 1 {
+		t.Errorf("events = %+v", h.events)
 	}
 }
 
@@ -482,7 +486,7 @@ func checkOpenEvents(t *testing.T, h *harness, id int64) {
 		t.Errorf("alert event = %s", alert.json)
 	}
 	// fleet names since the front key (old 9834d03), not the loader units
-	reason := "Pindahkan DT-208 & DT-209 dari Fleet EX-02 ke Fleet EX-04. Antri Fleet EX-02 6,5 jadi 0,9 mnt/rit, produksi naik ~99 BCM/jam."
+	reason := "Pindahkan DT-208 & DT-209 dari Fleet EX-02 ke Fleet EX-04. Antre Fleet EX-02 6,5 jadi 0,9 mnt/rit, produksi naik ~99 BCM/jam."
 	sug := h.events[1]
 	wantPrefix := `{"type":"suggestion","data":{"id":` + jsonInt(id) + `,"status":"open","reason":"` + reason +
 		`","unitIds":["DT-208","DT-209"],"fromFleetId":"F2","toFleetId":"F4","expected":{"before":{"F2":{"mf":`

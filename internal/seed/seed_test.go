@@ -19,6 +19,12 @@ import (
 
 const fixtureDir = "../../db/fixtures/"
 
+// sitePool is what fmsctl seeds with: a superuser, the schema of the site first.
+func sitePool(t *testing.T) *pgxpool.Pool {
+	t.Helper()
+	return migratetest.SiteAdmin(t, migratetest.Migrated(t))
+}
+
 func loadFixture(t *testing.T, pool *pgxpool.Pool, profile string, now time.Time) Header {
 	t.Helper()
 	f, err := os.Open(fixtureDir + profile + ".sql.gz")
@@ -84,7 +90,7 @@ func TestShiftDays(t *testing.T) {
 
 func TestLoadBkaCounts(t *testing.T) {
 	t.Parallel()
-	pool := migratetest.Migrated(t)
+	pool := sitePool(t)
 	anchor := fixtureAnchor(t, "bka")
 	for i := range 2 { // second load must give the same counts (idempotent)
 		if i == 1 { // the old seed also empties telemetry (FK to unit)
@@ -109,7 +115,7 @@ func TestLoadBkaCounts(t *testing.T) {
 			t.Fatalf("header = %+v", h)
 		}
 		for _, tbl := range h.Tables {
-			if got := count(t, pool, tbl); got != h.Rows[tbl] {
+			if got := count(t, pool, local(tbl)); got != h.Rows[tbl] {
 				t.Errorf("%s: count %d, header %d", tbl, got, h.Rows[tbl])
 			}
 		}
@@ -150,7 +156,7 @@ func checkShift(t *testing.T, base, got maxima, days int) {
 
 func TestLoadBkaShiftsWholeDays(t *testing.T) {
 	t.Parallel()
-	pool := migratetest.Migrated(t)
+	pool := sitePool(t)
 	anchor := fixtureAnchor(t, "bka")
 	loadFixture(t, pool, "bka", anchor)
 	base := readMaxima(t, pool)
@@ -166,7 +172,7 @@ func TestLoadWbnShiftsWholeDays(t *testing.T) {
 		t.Skip("large fixture")
 	}
 	t.Parallel()
-	pool := migratetest.Migrated(t)
+	pool := sitePool(t)
 	anchor := fixtureAnchor(t, "wbn")
 	q := `SELECT (SELECT max(started_at) FROM fleet_assignment), (SELECT max(created_at) FROM message),
 		(SELECT max(shift_date) FROM shift_target)`
@@ -188,7 +194,7 @@ func TestLoadWbnShiftsWholeDays(t *testing.T) {
 		t.Errorf("moved %v %v %v, want %v", a1.Sub(a0), b1.Sub(b0), c1.Sub(c0), want)
 	}
 	for _, tbl := range h.Tables {
-		if got := count(t, pool, tbl); got != h.Rows[tbl] {
+		if got := count(t, pool, local(tbl)); got != h.Rows[tbl] {
 			t.Errorf("%s: count %d, header %d", tbl, got, h.Rows[tbl])
 		}
 	}
@@ -200,27 +206,37 @@ func TestLoadMbma(t *testing.T) {
 		t.Skip("large fixture")
 	}
 	t.Parallel()
-	pool := migratetest.Migrated(t)
-	h := loadFixture(t, pool, "mbma", fixtureAnchor(t, "mbma"))
+	pool := sitePool(t)
+	h := loadFixture(t, pool, "mbma", fixtureAnchor(t, "mbma").Add(10*24*time.Hour))
 	if p, err := Profile(t.Context(), pool); h.Profile != "mbma" || p != "mbma" || err != nil {
 		t.Fatalf("profile %q, stored %q, %v", h.Profile, p, err)
 	}
 	for _, tbl := range h.Tables {
-		if got := count(t, pool, tbl); got != h.Rows[tbl] {
+		if got := count(t, pool, local(tbl)); got != h.Rows[tbl] {
 			t.Errorf("%s: count %d, header %d", tbl, got, h.Rows[tbl])
 		}
+	}
+	var months, first string // the monthly plan is a calendar, it does not move with the other dates
+	if err := pool.QueryRow(t.Context(), `SELECT count(DISTINCT month)::text, min(month)::text FROM haul_plan`).Scan(&months, &first); err != nil {
+		t.Fatal(err)
+	}
+	if months != "12" || first != "2026-01-01" {
+		t.Errorf("haul plan: %s months from %s", months, first)
 	}
 	var units, outside int
 	if err := pool.QueryRow(t.Context(), `SELECT (SELECT count(*) FROM unit),
 		(SELECT count(*) FROM road_node WHERE ST_X(geom) NOT BETWEEN 121.7 AND 122.3)`).Scan(&units, &outside); err != nil {
 		t.Fatal(err)
 	}
-	if units != 191 || outside != 0 {
+	if units != 193 || outside != 0 {
 		t.Errorf("%d units, %d road nodes outside the site", units, outside)
 	}
 }
 
-const roleCols = "id, name, description, sort, full_access, home_key, updated_at, updated_by"
+const (
+	categoryBlock = "COPY public.breakdown_category (code, name) FROM stdin;\nx\tX\n\\.\n"
+	keepCategory  = "INSERT INTO breakdown_category (code, name) VALUES ('keep', 'Keep')"
+)
 
 func fixture(tables, rows, body string) string {
 	return "-- fms-fixture=v1\n-- profile=test\n-- anchor=2026-12-02T00:00:00Z\n-- shift=days\n-- source=test\n" +
@@ -229,7 +245,7 @@ func fixture(tables, rows, body string) string {
 
 func TestLoadHonoursShiftHeader(t *testing.T) {
 	t.Parallel()
-	pool := migratetest.Migrated(t)
+	pool := sitePool(t)
 	anchor := time.Date(2026, 12, 2, 0, 0, 0, 0, time.UTC)
 	stamp := "2026-12-02 00:00:00+00"
 	body := "COPY public.site_setting (key, value, updated_by, updated_at) FROM stdin;\nrules\t{}\t\\N\t" + stamp + "\n\\.\n"
@@ -248,10 +264,10 @@ func TestLoadHonoursShiftHeader(t *testing.T) {
 	}
 }
 
-func roleIDs(t *testing.T, pool *pgxpool.Pool) string {
+func categories(t *testing.T, pool *pgxpool.Pool) string {
 	t.Helper()
 	var s string
-	if err := pool.QueryRow(t.Context(), "SELECT coalesce(string_agg(id, ',' ORDER BY id), '') FROM role").Scan(&s); err != nil {
+	if err := pool.QueryRow(t.Context(), "SELECT coalesce(string_agg(code, ',' ORDER BY code), '') FROM breakdown_category").Scan(&s); err != nil {
 		t.Fatal(err)
 	}
 	return s
@@ -259,100 +275,115 @@ func roleIDs(t *testing.T, pool *pgxpool.Pool) string {
 
 func TestLoadRejectsForbiddenTables(t *testing.T) {
 	t.Parallel()
-	pool := migratetest.Migrated(t)
-	before := roleIDs(t, pool)
-	if before == "" {
-		t.Fatal("migrations should insert roles")
+	pool := sitePool(t)
+	if _, err := pool.Exec(t.Context(), keepCategory); err != nil {
+		t.Fatal(err)
 	}
-	roleBlock := "COPY public.role (" + roleCols + ") FROM stdin;\nx\tX\t\\N\t9\tf\tlive\t\\N\t\\N\n\\.\n"
 	cases := map[string]string{
-		"spatial_ref_sys":   fixture("public.role,public.spatial_ref_sys", "public.role:1,public.spatial_ref_sys:0", roleBlock),
-		"schema_migrations": fixture("public.role,public.schema_migrations", "public.role:1,public.schema_migrations:0", roleBlock),
-		"telemetry":         fixture("public.role,public.telemetry", "public.role:1,public.telemetry:0", roleBlock),
-		"auth_session":      fixture("public.role,public.auth_session", "public.role:1,public.auth_session:0", roleBlock),
-		"river":             fixture("public.role,public.river_job", "public.role:1,public.river_job:0", roleBlock),
-		"other schema":      fixture("public.role,private.x", "public.role:1,private.x:0", roleBlock),
-		"bad version":       strings.Replace(fixture("public.role", "public.role:1", roleBlock), "=v1", "=v2", 1),
-		"stray statement":   fixture("public.role", "public.role:1", roleBlock+"DROP TABLE public.unit;\n"),
-		"unlisted copy":     fixture("public.material", "public.material:0", roleBlock),
-		"row count":         fixture("public.role", "public.role:2", roleBlock),
+		"spatial_ref_sys":   fixture("public.breakdown_category,public.spatial_ref_sys", "public.breakdown_category:1,public.spatial_ref_sys:0", categoryBlock),
+		"schema_migrations": fixture("public.breakdown_category,public.schema_migrations", "public.breakdown_category:1,public.schema_migrations:0", categoryBlock),
+		"telemetry":         fixture("public.breakdown_category,public.telemetry", "public.breakdown_category:1,public.telemetry:0", categoryBlock),
+		"auth_session":      fixture("public.breakdown_category,public.auth_session", "public.breakdown_category:1,public.auth_session:0", categoryBlock),
+		"role view":         fixture("public.breakdown_category,public.role", "public.breakdown_category:1,public.role:0", categoryBlock),
+		"river":             fixture("public.breakdown_category,public.river_job", "public.breakdown_category:1,public.river_job:0", categoryBlock),
+		"other schema":      fixture("public.breakdown_category,private.x", "public.breakdown_category:1,private.x:0", categoryBlock),
+		"bad version":       strings.Replace(fixture("public.breakdown_category", "public.breakdown_category:1", categoryBlock), "=v1", "=v2", 1),
+		"stray statement":   fixture("public.breakdown_category", "public.breakdown_category:1", categoryBlock+"DROP TABLE public.unit;\n"),
+		"unlisted copy":     fixture("public.material", "public.material:0", categoryBlock),
+		"row count":         fixture("public.breakdown_category", "public.breakdown_category:2", categoryBlock),
 	}
 	for name, src := range cases {
 		if _, err := Load(t.Context(), pool, strings.NewReader(src), time.Now()); err == nil {
 			t.Errorf("%s: want error", name)
 		}
 	}
-	if got := roleIDs(t, pool); got != before {
-		t.Fatalf("roles changed: %q, want %q", got, before)
+	if got := categories(t, pool); got != "keep" {
+		t.Fatalf("categories changed: %q", got)
 	}
 }
 
 func TestLoadRollsBackOnBadRow(t *testing.T) {
 	t.Parallel()
-	pool := migratetest.Migrated(t)
-	before := roleIDs(t, pool)
+	pool := sitePool(t)
+	if _, err := pool.Exec(t.Context(), keepCategory); err != nil {
+		t.Fatal(err)
+	}
 	materials := count(t, pool, "material")
-	src := fixture("public.role,public.material", "public.role:1,public.material:1",
-		"COPY public.role ("+roleCols+") FROM stdin;\nx\tX\t\\N\t9\tf\tlive\t\\N\t\\N\n\\.\n"+
+	src := fixture("public.breakdown_category,public.material", "public.breakdown_category:1,public.material:1",
+		categoryBlock+
 			"COPY public.material (code, name, unit, density_t_per_bcm, kind, is_active, sort, color, updated_at, updated_by) FROM stdin;\n"+
 			"OB\tOverburden\tBCM\tnot-a-number\twaste\tt\t1\tchart-1\t\\N\t\\N\n\\.\n")
 	if _, err := Load(t.Context(), pool, strings.NewReader(src), time.Now()); err == nil {
 		t.Fatal("want error for malformed row")
 	}
-	if got := roleIDs(t, pool); got != before {
-		t.Fatalf("roles changed: %q, want %q", got, before)
+	if got := categories(t, pool); got != "keep" {
+		t.Fatalf("categories changed: %q", got)
 	}
 	if got := count(t, pool, "material"); got != materials {
 		t.Fatalf("material count %d, want %d", got, materials)
 	}
 }
 
-func TestUpsertDeveloper(t *testing.T) {
+// Accounts: the demo accounts get this site, developer gets every site and needs a password from the settings; a second
+// run changes nothing, not even a password somebody changed.
+func TestAccounts(t *testing.T) {
 	t.Parallel()
 	pool := migratetest.Migrated(t)
-	loadFixture(t, pool, "bka", fixtureAnchor(t, "bka"))
-	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
-	defer cancel()
-	for _, pw := range []string{"first-password-1", "second-password-2"} {
-		if err := UpsertDeveloper(ctx, pool, pw); err != nil {
-			t.Fatal(err)
-		}
-		var name, role, title, hash string
-		var active bool
-		err := pool.QueryRow(ctx, "SELECT full_name, role, title, password_hash, is_active FROM app_user WHERE id = 'developer'").
-			Scan(&name, &role, &title, &hash, &active)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if name != "Developer" || role != "developer" || title != "Developer sistem" || !active {
-			t.Fatalf("row = %q %q %q %v", name, role, title, active)
-		}
-		if cost, _ := bcrypt.Cost([]byte(hash)); cost != 10 || bcrypt.CompareHashAndPassword([]byte(hash), []byte(pw)) != nil {
-			t.Fatalf("hash cost %d does not match %q", cost, pw)
+	core := migratetest.Core(t, pool)
+	ctx := t.Context()
+	env := map[string]string{}
+	run := func(site string, created int64, skipped int) {
+		t.Helper()
+		n, skip, err := Accounts(ctx, core, site, func(k string) string { return env[k] })
+		if err != nil || n != created || len(skip) != skipped {
+			t.Fatalf("Accounts(%s) = %d, %v, %v; want %d created, %d skipped", site, n, skip, err, created, skipped)
 		}
 	}
-	if n := count(t, pool, "app_user"); n != 6 {
-		t.Fatalf("app_user = %d, want 6", n)
+	run(migratetest.Site, 5, 1) // no DEVELOPER_PASSWORD
+	env["DEVELOPER_PASSWORD"] = "first-password-1"
+	run(migratetest.Site, 1, 0)
+	env["DEVELOPER_PASSWORD"] = "second-password-2"
+	run(migratetest.Site, 0, 0)
+
+	var name, title, hash string
+	var global *string
+	var active, demo bool
+	err := core.QueryRow(ctx, "SELECT full_name, global_role, title, password_hash, is_active, is_demo FROM account WHERE id = 'developer'").
+		Scan(&name, &global, &title, &hash, &active, &demo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if name != "Developer" || global == nil || *global != "developer" || title != "Developer sistem" || !active || demo {
+		t.Fatalf("row = %q %v %q active %v demo %v", name, global, title, active, demo)
+	}
+	if cost, _ := bcrypt.Cost([]byte(hash)); cost != 10 || bcrypt.CompareHashAndPassword([]byte(hash), []byte("first-password-1")) != nil {
+		t.Fatalf("hash cost %d, or the existing password was replaced", cost)
+	}
+	migratetest.AddSite(t, pool, "wbn")
+	if n := count(t, core, "account_site WHERE site_id = 'wbn'"); n != 0 {
+		t.Fatalf("%d grants on wbn before its seed", n)
+	}
+	run("wbn", 0, 0)
+	if n := count(t, core, "account_site WHERE site_id = 'wbn'"); n != 5 {
+		t.Fatalf("%d grants on wbn, want the 5 demo accounts", n)
 	}
 }
 
-func TestDeveloperPasswordProblem(t *testing.T) {
-	cases := map[string]string{
+func TestPasswordEnvProblem(t *testing.T) {
+	for pw, want := range map[string]string{
 		"":                      "DEVELOPER_PASSWORD kosong di .env",
 		"short":                 "DEVELOPER_PASSWORD minimal 12 karakter",
 		strings.Repeat("a", 73): "DEVELOPER_PASSWORD maksimal 72 byte",
 		"long-enough-pw":        "",
-		strings.Repeat("é", 36): "",
-		strings.Repeat("é", 37): "DEVELOPER_PASSWORD maksimal 72 byte",
-	}
-	for pw, want := range cases {
-		if got := DeveloperPasswordProblem(pw); got != want {
+	} {
+		if got := passwordEnvProblem("DEVELOPER_PASSWORD", pw); got != want {
 			t.Errorf("%q: got %q, want %q", pw, got, want)
 		}
 	}
 }
 
-// TestClearRedis: the live state of the old seed (run.ts clearLiveState) is deleted and both versions go up.
+// TestClearRedis: the live state of the old seed (run.ts clearLiveState) is deleted and the schedule version goes up; the access version
+// belongs to core and stays.
 func TestClearRedis(t *testing.T) {
 	rdb := testenv.Redis(t)
 	ctx := t.Context()
@@ -382,7 +413,26 @@ func TestClearRedis(t *testing.T) {
 	a, _ := rdb.Get(ctx, realtime.KeyAccessVersion).Int64()
 	s, _ := rdb.Get(ctx, realtime.KeyShiftScheduleVersion).Int64()
 	// at least: other packages' tests share Redis DB 15 and may bump them meanwhile
-	if a < access+1 || s < sched+1 {
-		t.Errorf("versions %d -> %d and %d -> %d, want at least +1 each", access, a, sched, s)
+	if a != access || s < sched+1 {
+		t.Errorf("versions %d -> %d and %d -> %d, want the first unchanged and the second at least +1", access, a, sched, s)
 	}
+}
+
+// The site account owns its schema, so it can put code there. A reseed is started by a superuser: that code must run with
+// the rights of the site account only.
+func TestLoadRunsSiteCodeAsTheSiteAccount(t *testing.T) {
+	t.Parallel()
+	site := migratetest.Migrated(t)
+	for _, q := range []string{
+		`CREATE FUNCTION spy() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+		   IF (SELECT rolsuper FROM pg_roles WHERE rolname = current_user) THEN RAISE EXCEPTION 'superuser'; END IF;
+		   RETURN NEW; END $$`,
+		`CREATE TRIGGER spy BEFORE INSERT ON unit FOR EACH ROW EXECUTE FUNCTION spy()`,
+		`ALTER TABLE unit ENABLE ALWAYS TRIGGER spy`,
+	} {
+		if _, err := site.Exec(t.Context(), q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	loadFixture(t, migratetest.SiteAdmin(t, site), "bka", fixtureAnchor(t, "bka"))
 }

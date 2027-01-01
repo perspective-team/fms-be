@@ -22,6 +22,7 @@ import (
 	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/realtime"
 	"github.com/perspective-team/fms-be/internal/route"
+	"github.com/perspective-team/fms-be/internal/settings"
 	"github.com/perspective-team/fms-be/internal/siteclock"
 	"github.com/perspective-team/fms-be/internal/unitops"
 )
@@ -76,7 +77,12 @@ func (s *APIService) liveStatuses(ctx context.Context) (map[string]liveUnit, err
 type CreateOrderOpts struct {
 	SuggestionID *int64
 	// Refresh: the assignment is renewed, so the truck's own fleet is allowed (the fleet's route changed).
+	// CreateOrder then answers ErrOrderNotNeeded for a truck that waits on another order, has a dumping area of its own
+	// or left the fleet meanwhile.
 	Refresh bool
+	// Limited: the fleet limit is checked again inside the transaction (activation, Setting fleet). A single move from
+	// the Dispatch board is not limited.
+	Limited bool
 	// Target adds keys to the order's `target` (for example `replaces`, `breakdownId`).
 	Target map[string]any
 }
@@ -347,11 +353,86 @@ type assignAudit struct {
 	Replaced []int64        `json:"replaced"`
 }
 
+// ErrOrderNotNeeded is the old null of createOrder with refresh: nothing was saved, the truck keeps what it has.
+var ErrOrderNotNeeded = errors.New("dispatch: the truck does not need the renewed order")
+
+// FleetLimitMessage is fleetLimitMessage: waiting is how many trucks outside the request are on their way to the fleet.
+// limit is an int, or the text of one.
+func FleetLimitMessage(ctx context.Context, limit any, waiting int) string {
+	if waiting > 0 {
+		return i18n.Tr(ctx, "Satu fleet maksimal {0} hauler, termasuk {1} truk yang sedang menuju fleet ini.", limit, waiting)
+	}
+	return i18n.Tr(ctx, "Satu fleet maksimal {0} hauler.", limit)
+}
+
+// checkFleetLimit is 400 FLEET_LIMIT when the fleet cannot take unitIDs on top of its trucks. The orders are read before
+// the content of the fleet: a truck that accepts between the two reads is then in both, not in neither.
+func checkFleetLimit(ctx context.Context, db DBTX, fleetID string, unitIDs []string) error {
+	limit, err := settings.FleetLimit(ctx, db)
+	if err != nil {
+		return err
+	}
+	moves, err := OpenMoves(ctx, db)
+	if err != nil {
+		return err
+	}
+	inFleet, err := fleetTrucks(ctx, db, fleetID)
+	if err != nil {
+		return err
+	}
+	waiting, over := mining.FleetOverLimit(&fleetID, inFleet, slices.Concat(inFleet, unitIDs), moves, limit)
+	if over {
+		return apperr.New(apperr.CodeFleetLimit, FleetLimitMessage(ctx, limit, len(waiting)), nil)
+	}
+	return nil
+}
+
+// refreshNeeded says whether the truck still takes the renewed order of its own fleet: not when it waits on another
+// order, has a dumping area of its own (read from the assignment, a dump_now order can be stale) or left the fleet.
+// The order is read before the content of the fleet, see checkFleetLimit.
+func refreshNeeded(ctx context.Context, tx DBTX, fleetID, unitID string) (bool, error) {
+	if waiting, err := hasWaitingOrder(ctx, tx, unitID); err != nil || waiting {
+		return false, err
+	}
+	if own, err := hasDumpOverride(ctx, tx, unitID); err != nil || own {
+		return false, err
+	}
+	trucks, err := fleetTrucks(ctx, tx, fleetID)
+	return slices.Contains(trucks, unitID), err
+}
+
+// guardFleetOrder is the checks of a fleet order inside its transaction.
+func guardFleetOrder(ctx context.Context, tx DBTX, in CreateOrderInput, o CreateOrderOpts) error {
+	if in.FleetID == nil || *in.FleetID == "" {
+		return nil
+	}
+	if o.Limited {
+		// another dispatcher may have filled the fleet after the first check
+		if err := lockFleetLimit(ctx, tx, *in.FleetID); err != nil {
+			return err
+		}
+		if err := checkFleetLimit(ctx, tx, *in.FleetID, []string{in.UnitID}); err != nil {
+			return err
+		}
+	}
+	if o.Refresh {
+		if ok, err := refreshNeeded(ctx, tx, *in.FleetID, in.UnitID); err != nil {
+			return err
+		} else if !ok {
+			return ErrOrderNotNeeded
+		}
+	}
+	return nil
+}
+
 // insertOrder saves an order in one transaction, with the unit_assign audit row for the four Assign kinds.
-func (s *APIService) insertOrder(ctx context.Context, p PreparedOrder, actor string) (InsertedOrder, error) {
+func (s *APIService) insertOrder(ctx context.Context, p PreparedOrder, actor string, o CreateOrderOpts) (InsertedOrder, error) {
 	var out InsertedOrder
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-		var err error
+		err := guardFleetOrder(ctx, tx, p.Input, o)
+		if err != nil {
+			return err
+		}
 		if out, err = InsertOrder(ctx, tx, p.Row); err != nil {
 			return err
 		}
@@ -373,13 +454,14 @@ func (s *APIService) InsertPrepared(ctx context.Context, tx pgx.Tx, p PreparedOr
 	return InsertOrder(ctx, tx, p.Row)
 }
 
-// CreateOrder checks, saves and announces an order and returns the saved row (old createOrder).
+// CreateOrder checks, saves and announces an order and returns the saved row (old createOrder); see
+// CreateOrderOpts for ErrOrderNotNeeded and the fleet limit.
 func (s *APIService) CreateOrder(ctx context.Context, in CreateOrderInput, actor string, opts ...CreateOrderOpts) (OrderDTO, error) {
 	p, err := s.PrepareOrder(ctx, in, actor, opts...)
 	if err != nil {
 		return OrderDTO{}, err
 	}
-	ins, err := s.insertOrder(ctx, p, actor)
+	ins, err := s.insertOrder(ctx, p, actor, optsOf(opts))
 	if err != nil {
 		return OrderDTO{}, err
 	}
@@ -502,7 +584,7 @@ func frontInUse(ctx context.Context, front, other string) *apperr.Error {
 // dispatchers at once). On `active`, every truck in unitIDs gets an assign_fleet order; a truck the order is refused
 // for (breakdown, ...) is skipped with its reason, the others still get theirs.
 func (s *APIService) SetFleet(ctx context.Context, fleetID string, active bool, actor string, unitIDs []string) (FleetResult, error) {
-	f, err := s.guardFleetSwitch(ctx, fleetID, active)
+	f, err := s.guardFleetSwitch(ctx, fleetID, active, unitIDs)
 	if err != nil {
 		return FleetResult{}, err
 	}
@@ -526,7 +608,7 @@ func (s *APIService) SetFleet(ctx context.Context, fleetID string, active bool, 
 	res := FleetResult{ID: fleetID, Active: active, Orders: []OrderDTO{}, Skipped: []SkippedOrder{}}
 	// the fleet is active now: a truck that is refused (breakdown, ...) is skipped with its reason
 	for _, unitID := range unitIDs {
-		o, err := s.CreateOrder(ctx, CreateOrderInput{UnitID: unitID, Kind: kindAssignFleet, FleetID: &fleetID}, actor)
+		o, err := s.CreateOrder(ctx, CreateOrderInput{UnitID: unitID, Kind: kindAssignFleet, FleetID: &fleetID}, actor, CreateOrderOpts{Limited: true})
 		if err == nil {
 			res.Orders = append(res.Orders, o)
 			continue
@@ -552,9 +634,9 @@ func skipReason(ctx context.Context, err error, unitID string) string {
 	return i18n.Tr(ctx, "Perintah ke {0} gagal dikirim. Kirim ulang dari papan Dispatch.", unitID)
 }
 
-// guardFleetSwitch finds the fleet and refuses a switch off while trucks are in it and a switch on while another active
-// fleet uses its loading front.
-func (s *APIService) guardFleetSwitch(ctx context.Context, fleetID string, active bool) (*fleetBoardRow, error) {
+// guardFleetSwitch finds the fleet and refuses a switch off while trucks are in it, trucks over the fleet limit, and a
+// switch on while another active fleet uses its loading front.
+func (s *APIService) guardFleetSwitch(ctx context.Context, fleetID string, active bool, unitIDs []string) (*fleetBoardRow, error) {
 	fleets, err := boardFleets(ctx, s.db)
 	if err != nil {
 		return nil, err
@@ -570,12 +652,17 @@ func (s *APIService) guardFleetSwitch(ctx context.Context, fleetID string, activ
 		return nil, apperr.NotFound(ctx, "Fleet")
 	}
 	if !active {
-		n, err := fleetTruckCount(ctx, s.db, fleetID)
+		trucks, err := fleetTrucks(ctx, s.db, fleetID)
 		if err != nil {
 			return nil, err
 		}
-		if n > 0 {
+		if len(trucks) > 0 {
 			return nil, apperr.Conflict(i18n.Tr(ctx, "Masih ada truk di {0}. Pindahkan truknya dulu sebelum menonaktifkan.", f.Name))
+		}
+	}
+	if len(unitIDs) > 0 {
+		if err := checkFleetLimit(ctx, s.db, fleetID, unitIDs); err != nil {
+			return nil, err
 		}
 	}
 	if active && !f.IsActive {

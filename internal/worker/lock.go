@@ -11,8 +11,9 @@ import (
 )
 
 const (
-	// workerLockKey is the Postgres advisory lock that lets one worker per database consume the streams ("fmswkr").
-	workerLockKey int64 = 0x666d73776b72
+	// workerLockClass is the first half of the Postgres advisory lock that lets one worker per site consume the streams
+	// ("fmsw"); the second half is the schema of the site, all sites share one database.
+	workerLockClass int32 = 0x666d7377
 	// lockAppName is the application_name of the lock connection (not fms-worker: the replay harness waits for the
 	// worker's pool connections to be idle and must not count the lock pings).
 	lockAppName    = "fms-worker-lock"
@@ -89,7 +90,7 @@ func AcquireLock(ctx context.Context, databaseURL string, retry time.Duration, l
 		<-done
 		c, cancel := context.WithTimeout(context.WithoutCancel(ctx), lockOpTimeout)
 		defer cancel()
-		_, _ = conn.Exec(c, `SELECT pg_advisory_unlock($1)`, workerLockKey)
+		_, _ = conn.Exec(c, `SELECT pg_advisory_unlock($1, hashtext(current_schema()))`, workerLockClass)
 		_ = conn.Close(c)
 	}
 	return lostCh, release, nil
@@ -99,7 +100,7 @@ func tryLock(ctx context.Context, conn *pgx.Conn) (bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, lockOpTimeout)
 	defer cancel()
 	var ok bool
-	if err := conn.QueryRow(ctx, `SELECT pg_try_advisory_lock($1)`, workerLockKey).Scan(&ok); err != nil {
+	if err := conn.QueryRow(ctx, `SELECT pg_try_advisory_lock($1, hashtext(current_schema()))`, workerLockClass).Scan(&ok); err != nil {
 		return false, fmt.Errorf("worker: ambil kunci: %w", err)
 	}
 	return ok, nil

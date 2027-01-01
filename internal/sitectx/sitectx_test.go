@@ -198,7 +198,7 @@ func loadBka(t *testing.T) *pgxpool.Pool {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := seed.Load(t.Context(), pool, gz, time.Now()); err != nil {
+	if _, err := seed.Load(t.Context(), migratetest.SiteAdmin(t, pool), gz, time.Now()); err != nil {
 		t.Fatalf("load bka fixture: %v", err)
 	}
 	return pool

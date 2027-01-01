@@ -4,7 +4,6 @@ package config
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -44,16 +43,20 @@ type Config struct {
 	// SiteMapsDir is the folder of the uploaded base maps (`uploads/`, `tiles/`), shared with the mapconv container
 	// (SITE_MAPS_DIR; empty is data/local/site-maps under the working directory, which is the repo root for make dev,
 	// like `process.env.SITE_MAPS_DIR || resolveRepoPath('data/local/site-maps')` of S:config.ts).
-	// Load adds the FMS_SITE subfolder.
+	// Every site uses its own subfolder: the base map ids (BM-0001) start again in each.
 	SiteMapsDir string `env:"SITE_MAPS_DIR" envDefault:"data/local/site-maps"`
 
-	// Site is the site whose database this server runs (FMS_SITE: bka, wbn or mbma; empty: one database, no subfolder).
-	// Every site has its own database but the base map ids (BM-0001) start again in each, so the maps go in a subfolder
-	// of SiteMapsDir. It does not pick the site profile: that is `site_profile` in the database.
+	// Site is the site the worker works for (FMS_SITE); the api serves every active site and does not read it.
 	Site string `env:"FMS_SITE"`
-	// Brand is the folder of internal/brand/data with the product name and logos (FMS_BRAND; empty or unknown: the brand
-	// of the site profile, else btp).
+	// RedisDB is the Redis number of that site (FMS_REDIS_DB). The worker checks it against core.site before its first
+	// Redis call.
+	RedisDB int `env:"FMS_REDIS_DB" envDefault:"0"`
+	// Brand is the folder of internal/brand/data with the product name and logos, for every site (FMS_BRAND; empty or
+	// unknown: btp).
 	Brand string `env:"FMS_BRAND"`
+	// LegacyTabletSite is the site of the tablet and map addresses without a site (LEGACY_TABLET_SITE): Android apps whose
+	// server address does not name one. Empty: those addresses are 404.
+	LegacyTabletSite string `env:"LEGACY_TABLET_SITE"`
 }
 
 const (
@@ -94,10 +97,7 @@ func Load() (Config, error) {
 	if cfg.DemoPanelEnabled, err = boolEnv("DEMO_PANEL_ENABLED", true); err != nil {
 		return Config{}, err
 	}
-	cfg.Site = strings.TrimSpace(cfg.Site)
-	if cfg.Site != "" {
-		cfg.SiteMapsDir = filepath.Join(cfg.SiteMapsDir, cfg.Site)
-	}
+	cfg.Site, cfg.LegacyTabletSite = strings.TrimSpace(cfg.Site), strings.TrimSpace(cfg.LegacyTabletSite)
 	return cfg, nil
 }
 

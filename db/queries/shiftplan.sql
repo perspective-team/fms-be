@@ -42,3 +42,6 @@ RETURNING id::int AS id;
 -- audit (M:shifts/shifts.repository.ts): ts is left to now(), like the old insert.
 INSERT INTO audit_log (actor, action, entity, entity_id, data)
 VALUES (sqlc.arg(actor)::text, sqlc.arg(action)::text, 'shift_schedule', sqlc.arg(entity_id)::text, sqlc.arg(data)::jsonb);
+
+-- name: ShiftHasHaulGroups :one
+SELECT (EXISTS (SELECT FROM unit WHERE haul_group IS NOT NULL) OR EXISTS (SELECT FROM fleet WHERE haul_group IS NOT NULL))::boolean;

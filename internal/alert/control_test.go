@@ -17,8 +17,8 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/i18n"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -101,7 +101,7 @@ func newEnv(t *testing.T) *env {
 	pool := newPool(t)
 	rdb := testenv.Redis(t)
 	ctx := t.Context()
-	if _, err := pool.Exec(ctx, `INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+	if _, err := pool.Exec(ctx, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 	   ('`+safetyUser+`', 'S', 'safety', 'x'), ('`+managerUser+`', 'M', 'manager', 'x'), ('`+adminUser+`', 'A', 'admin', 'x')`); err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +117,7 @@ func newEnv(t *testing.T) *env {
 	}
 	flow := &fakeFlow{state: map[int64]*BreakdownState{}}
 	svc := NewService(pool, rdb, flow)
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	e := &env{pool: pool, rdb: rdb, svc: svc, flow: flow, store: store, feed: ps.Channel()}
 	e.h = e.serve(store)
 	return e
@@ -146,7 +146,7 @@ func (e *env) call(t *testing.T, r req) *httptest.ResponseRecorder {
 	}
 	var cookies []string
 	if r.user != "" {
-		tok, err := e.store.IssueControl(t.Context(), r.user)
+		tok, err := authtest.IssueControl(t.Context(), e.store, r.user)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -408,8 +408,8 @@ func TestAlertListValidation(t *testing.T) {
 	const (
 		statusID = `Pilihan tidak valid: diharapkan salah satu dari "open"|"acknowledged"|"in_progress"|"resolved"|"dismissed"`
 		statusEN = `Invalid option: expected one of "open"|"acknowledged"|"in_progress"|"resolved"|"dismissed"`
-		typeID   = `Pilihan tidak valid: diharapkan salah satu dari "breakdown"|"overspeed"|"fuel_anomaly"|"geofence_violation"|"idle"|"offline"|"dispatch_suggestion"|"hm_missing"|"fatigue"|"fit_to_work"|"left_dump_loaded"|"system"`
-		typeEN   = `Invalid option: expected one of "breakdown"|"overspeed"|"fuel_anomaly"|"geofence_violation"|"idle"|"offline"|"dispatch_suggestion"|"hm_missing"|"fatigue"|"fit_to_work"|"left_dump_loaded"|"system"`
+		typeID   = `Pilihan tidak valid: diharapkan salah satu dari "breakdown"|"overspeed"|"fuel_anomaly"|"geofence_violation"|"idle"|"offline"|"dispatch_suggestion"|"hm_missing"|"fatigue"|"fit_to_work"|"left_dump_loaded"|"standby_moving"|"system"`
+		typeEN   = `Invalid option: expected one of "breakdown"|"overspeed"|"fuel_anomaly"|"geofence_violation"|"idle"|"offline"|"dispatch_suggestion"|"hm_missing"|"fatigue"|"fit_to_work"|"left_dump_loaded"|"standby_moving"|"system"`
 		sevID    = `Pilihan tidak valid: diharapkan salah satu dari "info"|"warning"|"critical"`
 		sevEN    = `Invalid option: expected one of "info"|"warning"|"critical"`
 		unitPat  = `^[A-Z0-9]{1,10}(?:[ -][A-Z0-9]{1,8}){1,3}$`
@@ -420,7 +420,7 @@ func TestAlertListValidation(t *testing.T) {
 		periodEN = `Invalid option: expected one of "shift"|"today"|"7d"|"30d"|"mtd"|"custom"`
 		customID = "Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal"
 		customEN = "Custom period is at most 92 days, and the end date cannot be before the start date"
-		rangeID  = "Waktu akhir harus sesudah waktu awal, maksimal 92 hari"
+		rangeID  = "Waktu akhir harus setelah waktu awal, maksimal 92 hari"
 		rangeEN  = "End time must be after start time, at most 92 days"
 	)
 	for _, c := range []struct{ query, where, id, en string }{
@@ -465,7 +465,7 @@ func TestAlertListValidation(t *testing.T) {
 		r.en = true
 		wantError(t, e.call(t, r), http.StatusBadRequest, "VALIDATION", badEN+" ("+c.where+"): "+c.en+".")
 	}
-	for _, q := range []string{"", "status=,open,,", "status=", "hours=%205%20", "hours=0x10", "hours=%2B5", "hours=5.", "limit=500", "unit=DT-101", "type=breakdown,idle&severity=critical,"} {
+	for _, q := range []string{"", "status=,open,,", "status=", "hours=%205%20", "hours=0x10", "hours=%2B5", "hours=5.", "limit=500", "unit=DT-101", "type=breakdown,idle&severity=critical,", "type=standby_moving"} {
 		if rec := e.call(t, req{method: http.MethodGet, path: "/api/alerts?" + q, user: safetyUser}); rec.Code != http.StatusOK {
 			t.Errorf("?%s = %d: %s", q, rec.Code, rec.Body)
 		}
@@ -664,24 +664,39 @@ func TestAlertActionRules(t *testing.T) {
 	e.published(t, 0)
 }
 
-// A body that zod refuses is `{}` (the old controller `.catch(() => ({}))`), and an empty body too: the action still runs,
-// with no note and no assignee.
-func TestAlertLenientBody(t *testing.T) {
+// Ported from alerts.controller.test.ts: an empty body is `{}` and the action runs, any other body has to fit the schema
+// (parseJsonOrEmpty) and a refused one changes nothing.
+func TestAlertActionBody(t *testing.T) {
 	e := newEnv(t)
-	long := strings.Repeat("x", 501)
-	for _, body := range []string{``, `nope`, `[]`, `null`, `5`, `{"note":5}`, `{"note":null}`, `{"note":"` + long + `"}`, `{"note":"ok","assignee":"` + strings.Repeat("y", 81) + `"}`} {
+	for _, body := range []string{``, "  ", `{}`, `{"extra":1}`} {
 		a := e.add(t, typeOver, "warning", ptr(unitA), []string{"dispatcher"}, ago(time.Hour))
 		if rec := e.post(t, a.ID, "ack", body, "dispatcher1"); rec.Code != http.StatusOK {
-			t.Errorf("ack with %.20q = %d: %s", body, rec.Code, rec.Body)
+			t.Errorf("ack with %q = %d: %s", body, rec.Code, rec.Body)
 		}
 		e.published(t, 1)
 		if acts := activities(t, e.pool, a.ID); len(acts) != 1 || acts[0].Note != nil {
-			t.Errorf("ack with %.20q: activity = %+v, want one row without a note", body, acts)
+			t.Errorf("ack with %q: activity = %+v, want one row without a note", body, acts)
 		}
 	}
-	// the note of a refused body is not taken for the note action either
 	a := e.add(t, typeOver, "warning", ptr(unitA), []string{"dispatcher"}, ago(time.Hour))
-	wantError(t, e.post(t, a.ID, "note", `{"note":"`+long+`"}`, "dispatcher1"), http.StatusBadRequest, "BAD_REQUEST", "Catatan masih kosong. Tulis catatan lalu kirim lagi.")
+	wantError(t, e.post(t, a.ID, "ack", `nope`, "dispatcher1"), http.StatusBadRequest, "BAD_REQUEST", "Body permintaan bukan JSON yang valid.")
+	long := `{"note":"` + strings.Repeat("x", 501) + `"}`
+	for _, c := range []struct{ body, where, id, en string }{
+		{`[]`, "", "Input tidak valid: diharapkan object, diterima array", "Invalid input: expected object, received undefined"},
+		{`null`, "", "Input tidak valid: diharapkan object, diterima null", "Invalid input: expected object, received undefined"},
+		{`{"note":5}`, " (note)", "Input tidak valid: diharapkan string, diterima number", "Invalid input: expected string, received undefined"},
+		{`{"note":null}`, " (note)", "Input tidak valid: diharapkan string, diterima null", "Invalid input: expected string, received undefined"},
+		{long, " (note)", "Terlalu besar: diharapkan string memiliki <=500 karakter", "Too big: expected string to have <=500 characters"},
+		{`{"note":"ok","assignee":"` + strings.Repeat("y", 81) + `"}`, " (assignee)", "Terlalu besar: diharapkan string memiliki <=80 karakter", "Too big: expected string to have <=80 characters"},
+	} {
+		wantError(t, e.post(t, a.ID, "resolve", c.body, "dispatcher1"), http.StatusBadRequest, "VALIDATION", "Data yang dikirim tidak valid"+c.where+": "+c.id+".")
+		rec := e.call(t, req{method: http.MethodPost, path: fmt.Sprintf("/api/alerts/%d/resolve", a.ID), body: c.body, user: "dispatcher1", en: true})
+		wantError(t, rec, http.StatusBadRequest, "VALIDATION", "The submitted data is not valid"+c.where+": "+c.en+".")
+	}
+	if s := e.status(t, a.ID); s != "open" || len(activities(t, e.pool, a.ID)) != 0 {
+		t.Errorf("a refused body wrote something: %s", s)
+	}
+	e.published(t, 0)
 	// unknown keys are stripped and the 500th character is allowed
 	if rec := e.post(t, a.ID, "note", `{"note":"`+strings.Repeat("z", 500)+`","extra":1}`, "dispatcher1"); rec.Code != http.StatusOK {
 		t.Errorf("note of 500 characters = %d: %s", rec.Code, rec.Body)
@@ -853,10 +868,10 @@ func TestAccessAlerts(t *testing.T) {
 		wantError(t, e.call(t, r), http.StatusUnauthorized, "UNAUTHORIZED", unauthorized)
 	}
 	// a role with only `live` may read (list, detail) but not act
-	if _, err := e.pool.Exec(t.Context(), `DELETE FROM role_access WHERE role_id = 'safety' AND access_key <> 'live'`); err != nil {
+	if _, err := e.pool.Exec(t.Context(), `DELETE FROM test_role_access WHERE role_id = 'safety' AND access_key <> 'live'`); err != nil {
 		t.Fatal(err)
 	}
-	live := serveAgain(e)
+	live := serveAgain(t, e)
 	for _, r := range routes[:2] {
 		r.user = safetyUser
 		if r.path == "/api/alerts/abc" {
@@ -876,10 +891,10 @@ func TestAccessAlerts(t *testing.T) {
 		t.Errorf("status = %s: a refused call changed the alert", s)
 	}
 	// nothing left: everything is 403
-	if _, err := e.pool.Exec(t.Context(), `DELETE FROM role_access WHERE role_id = 'safety'`); err != nil {
+	if _, err := e.pool.Exec(t.Context(), `DELETE FROM test_role_access WHERE role_id = 'safety'`); err != nil {
 		t.Fatal(err)
 	}
-	none := serveAgain(e)
+	none := serveAgain(t, e)
 	for _, r := range routes {
 		r.user = safetyUser
 		wantError(t, none.call(t, r), http.StatusForbidden, "FORBIDDEN", forbidden)
@@ -887,8 +902,9 @@ func TestAccessAlerts(t *testing.T) {
 }
 
 // serveAgain is the same routes on a new session store: the old one cached the role map.
-func serveAgain(e *env) *env {
-	store := auth.NewStore(e.pool, e.rdb, config.Config{})
+func serveAgain(t *testing.T, e *env) *env {
+	t.Helper()
+	store := authtest.Store(t, e.pool, e.rdb)
 	again := *e
 	again.store, again.h = store, e.serve(store)
 	return &again

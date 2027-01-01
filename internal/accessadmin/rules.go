@@ -1,11 +1,13 @@
 package accessadmin
 
 import (
+	"cmp"
 	"context"
 	"slices"
 	"strings"
 
 	"github.com/perspective-team/fms-be/internal/access"
+	"github.com/perspective-team/fms-be/internal/apperr"
 	"github.com/perspective-team/fms-be/internal/i18n"
 )
 
@@ -23,6 +25,7 @@ type Change struct {
 	Removed  []string
 	HomeFrom string
 	HomeTo   string
+	RoleName string // only for a custom role
 }
 
 // Issue codes of a refused save (old AccessIssueCode).
@@ -32,6 +35,7 @@ const (
 	issueLockedKey      = "locked_key"
 	issueFullAccessRole = "full_access_role"
 	issueDuplicateRole  = "duplicate_role"
+	issueUnknownRole    = "unknown_role"
 )
 
 // Issue is one reason a save is refused (old AccessIssue); Key is only set for a locked key.
@@ -60,21 +64,16 @@ func lockedFor(key, role string) bool {
 	return to != nil && !slices.Contains(to, role)
 }
 
-// diff is diffAccess: the change of every role in ROLES order against the current map; a role without a change is left out.
+// diff is diffAccess: the changes against the current map in input order; a role without a change is left out.
 func diff(current access.Map, input []RoleInput) []Change {
 	out := []Change{}
-	for _, role := range roles {
-		i := slices.IndexFunc(input, func(r RoleInput) bool { return r.ID == role })
-		if i < 0 {
-			continue
-		}
-		in := input[i]
-		before, ok := current[role]
+	for _, in := range input {
+		before, ok := current[in.ID]
 		if !ok {
 			before = access.Entry{HomeKey: in.HomeKey}
 		}
 		next := catalogOrder(in.Keys)
-		c := Change{RoleID: role, Added: []string{}, Removed: []string{}, HomeFrom: before.HomeKey, HomeTo: in.HomeKey}
+		c := Change{RoleID: in.ID, Added: []string{}, Removed: []string{}, HomeFrom: before.HomeKey, HomeTo: in.HomeKey}
 		for _, k := range next {
 			if !slices.Contains(before.Keys, k) {
 				c.Added = append(c.Added, k)
@@ -108,30 +107,37 @@ func Validate(current access.Map, input []RoleInput, pageKeys []string) (changes
 		reported[r.ID] = true
 		if count[r.ID] > 1 {
 			issues = append(issues, Issue{RoleID: r.ID, Code: issueDuplicateRole})
-			continue
-		}
-		if current[r.ID].FullAccess {
-			issues = append(issues, Issue{RoleID: r.ID, Code: issueFullAccessRole})
-			continue
-		}
-		keys := catalogOrder(r.Keys)
-		if i := slices.IndexFunc(keys, func(k string) bool { return lockedFor(k, r.ID) }); i >= 0 {
-			issues = append(issues, Issue{RoleID: r.ID, Code: issueLockedKey, Key: keys[i]})
-			continue
-		}
-		pages := slices.DeleteFunc(slices.Clone(keys), func(k string) bool { return !slices.Contains(pageKeys, k) })
-		if len(pages) == 0 {
-			issues = append(issues, Issue{RoleID: r.ID, Code: issueNoMenu})
-			continue
-		}
-		if !slices.Contains(pages, r.HomeKey) {
-			issues = append(issues, Issue{RoleID: r.ID, Code: issueHomeNotChecked})
+		} else if i := checkRole(current, r, pageKeys); i != nil {
+			issues = append(issues, *i)
 		}
 	}
 	if len(issues) > 0 {
 		return nil, issues
 	}
 	return diff(current, input), nil
+}
+
+// checkRole is the first problem of one role, nil when it can be saved.
+func checkRole(current access.Map, r RoleInput, pageKeys []string) *Issue {
+	entry, known := current[r.ID]
+	switch {
+	case !known:
+		return &Issue{RoleID: r.ID, Code: issueUnknownRole}
+	case entry.FullAccess:
+		return &Issue{RoleID: r.ID, Code: issueFullAccessRole}
+	}
+	keys := catalogOrder(r.Keys)
+	if i := slices.IndexFunc(keys, func(k string) bool { return lockedFor(k, r.ID) }); i >= 0 {
+		return &Issue{RoleID: r.ID, Code: issueLockedKey, Key: keys[i]}
+	}
+	pages := slices.DeleteFunc(keys, func(k string) bool { return !slices.Contains(pageKeys, k) })
+	switch {
+	case len(pages) == 0:
+		return &Issue{RoleID: r.ID, Code: issueNoMenu}
+	case !slices.Contains(pages, r.HomeKey):
+		return &Issue{RoleID: r.ID, Code: issueHomeNotChecked}
+	}
+	return nil
 }
 
 // keyLabel is keyLabel of access-text.ts: the catalog label in the request language.
@@ -142,40 +148,48 @@ func keyLabel(ctx context.Context, key string) string {
 	return i18n.Tr(ctx, key)
 }
 
-// roleLabel is ROLE_LABEL[role] ?? role of access-text.ts.
-func roleLabel(ctx context.Context, role string) string {
+// roleLabel is roleLabel of access-text.ts: the translated name of a built-in role, the own name of a custom one, else
+// the id.
+func roleLabel(ctx context.Context, role, name string) string {
 	if n, ok := roleNames[role]; ok {
 		return i18n.Tr(ctx, n)
 	}
-	return role
+	return cmp.Or(name, role)
 }
 
-// issueText is issueText of access-text.ts.
-func issueText(ctx context.Context, i Issue) string {
-	role := roleLabel(ctx, i.RoleID)
+// lockedRoles is the roles that may own a locked key: `Admin, Admin pusat, dan Developer`.
+func lockedRoles(ctx context.Context, key string) string {
+	var names []string
+	for _, r := range access.LockedTo(key) {
+		names = append(names, roleLabel(ctx, r, ""))
+	}
+	return i18n.List(ctx, names)
+}
+
+// issueText is issueText of access-text.ts; name is the name of a custom role.
+func issueText(ctx context.Context, i Issue, name string) string {
+	role := roleLabel(ctx, i.RoleID, name)
 	switch i.Code {
 	case issueNoMenu:
 		return i18n.Tr(ctx, "{0}: pilih minimal satu menu.", role)
 	case issueHomeNotChecked:
 		return i18n.Tr(ctx, "{0}: halaman awal harus menu yang dicentang.", role)
 	case issueLockedKey:
-		key := ""
-		if i.Key != "" {
-			key = keyLabel(ctx, i.Key)
-		}
-		return i18n.Tr(ctx, "{0}: menu {1} khusus developer.", role, key)
+		return i18n.Tr(ctx, "{0}: menu {1} khusus {2}.", role, keyLabel(ctx, i.Key), lockedRoles(ctx, i.Key))
 	case issueFullAccessRole:
 		return i18n.Tr(ctx, "{0} selalu punya semua akses dan tidak bisa diubah.", role)
+	case issueUnknownRole:
+		return i18n.Tr(ctx, "Role {0} sudah tidak ada. Muat ulang lalu coba lagi.", role)
 	default: // issueDuplicateRole
 		return i18n.Tr(ctx, "{0} dikirim dua kali. Muat ulang lalu coba lagi.", role)
 	}
 }
 
-// issuesText joins the texts of the issues with one space, the message of ACCESS_INVALID.
-func issuesText(ctx context.Context, issues []Issue) string {
+// invalid is ACCESS_INVALID with the texts of the issues; names has the names of the custom roles by id.
+func invalid(ctx context.Context, issues []Issue, names map[string]string) *apperr.Error {
 	parts := make([]string, len(issues))
 	for n, i := range issues {
-		parts[n] = issueText(ctx, i)
+		parts[n] = issueText(ctx, i, names[i.RoleID])
 	}
-	return strings.Join(parts, " ")
+	return apperr.New(apperr.CodeAccessInvalid, strings.Join(parts, " "), nil)
 }

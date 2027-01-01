@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/perspective-team/fms-be/internal/dbgen"
+	"github.com/perspective-team/fms-be/internal/mining"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
@@ -45,8 +46,12 @@ type (
 	ZoneViolationRow = dbgen.ReportZoneViolationsRow
 	// FatigueRow is one row of FatigueEvents.
 	FatigueRow = dbgen.ReportFatigueEventsRow
-	// BreakdownHoursRow is one row of BreakdownHoursByCategory.
-	BreakdownHoursRow = dbgen.ReportBreakdownHoursByCategoryRow
+	// HaulUnitRow is one row of HaulUnits.
+	HaulUnitRow = dbgen.ReportHaulUnitsRow
+	// HaulTripRow is one row of HaulTrips.
+	HaulTripRow = dbgen.ReportHaulTripsRow
+	// FleetTripRow is one row of FleetTrips.
+	FleetTripRow = dbgen.ReportFleetTripsRow
 	// BreakdownCategoryRow is one row of the category part of BreakdownStats.
 	BreakdownCategoryRow = dbgen.ReportBreakdownCategoryStatsRow
 )
@@ -148,6 +153,14 @@ type FleetPlanRow struct {
 	FrontName    string
 	MaterialCode string
 	PlanPerHour  *float64
+	IsActive     bool
+}
+
+// BreakdownHoursRow is one row of BreakdownHoursByCategory.
+type BreakdownHoursRow struct {
+	Code     string
+	Category string
+	Hours    float64
 }
 
 // FuelUnitRow is FuelUnitRow of the old repository.
@@ -271,11 +284,113 @@ func collect[T any](ctx context.Context, pool *pgxpool.Pool, what, sql string, a
 
 func wrap(what string, err error) error { return fmt.Errorf("report: %s: %w", what, err) }
 
-// ProductionByMaterial is productionByMaterial: ritase and volume per material, suspect cycles left out.
-func (r *Repository) ProductionByMaterial(ctx context.Context, from, to time.Time) ([]MaterialProductionRow, error) {
+// maxCycleS is the longest cycle that counts in the average cycle time (a truck parked halfway a cycle does not):
+// rules.ritase.max_cycle_min of the site file, not the Pengaturan overrides, like the old loadSiteConfig().
+func maxCycleS(ctx context.Context) (float64, error) {
+	cfg, err := siteFileConfig(ctx)
+	return cfg.Rules.Ritase.MaxCycleMin * secsPerMin, err
+}
+
+// inGroupSQL keeps the cycles of table (its name or alias in the query) of one haul group: the group of the fleet, else
+// of the unit. An empty group is every cycle.
+func inGroupSQL(a *args, group, table string) string {
+	if group == "" {
+		return ""
+	}
+	return "AND coalesce((SELECT haul_group FROM fleet WHERE id = " + table + ".fleet_id), (SELECT haul_group FROM unit WHERE id = " +
+		table + ".unit_id)) = " + a.add(group)
+}
+
+// weightSQL joins the share of each unit as w(unit_id, share) and gives the factor of its seconds; a unit without a share
+// drops out. Nil weights count every unit in full (an empty list is not nil: it counts none).
+func weightSQL(a *args, weights []mining.HaulWeight, unitCol string) (share, join string) {
+	if weights == nil {
+		return "1", ""
+	}
+	ids, shares := make([]string, len(weights)), make([]float64, len(weights))
+	for i, w := range weights {
+		ids[i], shares[i] = w.UnitID, w.Weight
+	}
+	return "w.share", "JOIN unnest(" + a.add(ids) + "::text[], " + a.add(shares) + "::float8[]) AS w(unit_id, share) ON w.unit_id = " + unitCol
+}
+
+// groupArg is a haul group as a query parameter: nil for none.
+func groupArg(group string) *string {
+	if group == "" {
+		return nil
+	}
+	return &group
+}
+
+// HaulUnits is haulUnits: every unit with its class and its haul group now ("" none).
+func (r *Repository) HaulUnits(ctx context.Context) ([]HaulUnitRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	rows, err := r.queries().ReportProductionByMaterial(ctx, dbgen.ReportProductionByMaterialParams{FromTs: from, ToTs: to})
+	rows, err := r.queries().ReportHaulUnits(ctx)
+	if err != nil {
+		return nil, wrap("haul units", err)
+	}
+	return rows, nil
+}
+
+// HaulTrips is haulTrips: ritase, tons, loaded distance and ton km per truck per haul group.
+func (r *Repository) HaulTrips(ctx context.Context, from, to time.Time) ([]HaulTripRow, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	rows, err := r.queries().ReportHaulTrips(ctx, dbgen.ReportHaulTripsParams{FromTs: from, ToTs: to})
+	if err != nil {
+		return nil, wrap("haul trips", err)
+	}
+	return rows, nil
+}
+
+// FleetTrips is fleetTrips: loaded distance and ton km per truck per fleet ("" none), the base to split the fuel of a truck.
+func (r *Repository) FleetTrips(ctx context.Context, from, to time.Time) ([]FleetTripRow, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	rows, err := r.queries().ReportFleetTrips(ctx, dbgen.ReportFleetTripsParams{FromTs: from, ToTs: to})
+	if err != nil {
+		return nil, wrap("fleet trips", err)
+	}
+	return rows, nil
+}
+
+// FleetGroups is fleetGroups: the haul group of each fleet ("" none).
+func (r *Repository) FleetGroups(ctx context.Context) (map[string]string, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	rows, err := r.queries().ReportFleetGroups(ctx)
+	if err != nil {
+		return nil, wrap("fleet groups", err)
+	}
+	out := make(map[string]string, len(rows))
+	for _, f := range rows {
+		out[f.FleetID] = f.HaulGroup
+	}
+	return out, nil
+}
+
+// HaulPlans is the monthly plans of the haul groups, the part the report math reads.
+func (r *Repository) HaulPlans(ctx context.Context) ([]mining.HaulPlan, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	rows, err := r.queries().HaulPlans(ctx)
+	if err != nil {
+		return nil, wrap("haul plans", err)
+	}
+	out := make([]mining.HaulPlan, len(rows))
+	for i, p := range rows {
+		out[i] = mining.HaulPlan{Group: p.HaulGroup, Month: p.Month, ProductionTon: p.ProductionTon, FuelL: p.FuelL, FuelRatio: p.FuelRatio, EwhH: p.EwhH}
+	}
+	return out, nil
+}
+
+// ProductionByMaterial is productionByMaterial: ritase and volume per material, suspect cycles left out. group keeps one
+// haul group, "" is every cycle; the same holds for the other methods with a group.
+func (r *Repository) ProductionByMaterial(ctx context.Context, from, to time.Time, group string) ([]MaterialProductionRow, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	rows, err := r.queries().ReportProductionByMaterial(ctx, dbgen.ReportProductionByMaterialParams{FromTs: from, ToTs: to, HaulGroup: groupArg(group)})
 	if err != nil {
 		return nil, wrap("production by material", err)
 	}
@@ -320,10 +435,10 @@ func (r *Repository) Materials(ctx context.Context) ([]Material, error) {
 }
 
 // ProductionHourly is productionHourly: volume and ritase per hour and material.
-func (r *Repository) ProductionHourly(ctx context.Context, from, to time.Time) ([]HourlyProductionRow, error) {
+func (r *Repository) ProductionHourly(ctx context.Context, from, to time.Time, group string) ([]HourlyProductionRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	rows, err := r.queries().ReportProductionHourly(ctx, dbgen.ReportProductionHourlyParams{FromTs: from, ToTs: to})
+	rows, err := r.queries().ReportProductionHourly(ctx, dbgen.ReportProductionHourlyParams{FromTs: from, ToTs: to, HaulGroup: groupArg(group)})
 	if err != nil {
 		return nil, wrap("production hourly", err)
 	}
@@ -333,16 +448,17 @@ func (r *Repository) ProductionHourly(ctx context.Context, from, to time.Time) (
 const productionDailySQL = `
 WITH p AS (
   SELECT shift_date AS day, material_code, sum(payload) AS volume, count(*)::int AS ritase
-  FROM cycle WHERE dump_end_at >= $1 AND dump_end_at < $2 AND status <> 'suspect' GROUP BY 1, 2
+  FROM cycle WHERE dump_end_at >= $1 AND dump_end_at < $2 AND status <> 'suspect' {{GROUP}} GROUP BY 1, 2
 ), t AS (SELECT shift_date AS day, material_code, sum(target) AS target FROM shift_target GROUP BY 1, 2)
 SELECT p.day::text AS day, p.material_code, p.volume, p.ritase, t.target
 FROM p LEFT JOIN t USING (day, material_code) ORDER BY p.day, p.material_code`
 
 // ProductionDaily is productionDaily: volume, ritase and target per production day and material.
-func (r *Repository) ProductionDaily(ctx context.Context, from, to time.Time) ([]DailyProductionRow, error) {
+func (r *Repository) ProductionDaily(ctx context.Context, from, to time.Time, group string) ([]DailyProductionRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	return collect[DailyProductionRow](ctx, r.pool, "production daily", productionDailySQL, &args{v: []any{from, to}})
+	a := &args{v: []any{from, to}}
+	return collect[DailyProductionRow](ctx, r.pool, "production daily", fill(productionDailySQL, "GROUP", inGroupSQL(a, group, "cycle")), a)
 }
 
 const cycleByFleetSQL = `
@@ -350,8 +466,8 @@ SELECT c.fleet_id, max(f.name) AS fleet_name, max(c.material_code) AS material_c
        count(*)::int AS ritase, sum(c.payload) AS volume,
        avg(c.queue_load_s)::float8 AS queue_load_s, avg(c.load_s)::float8 AS load_s, avg(c.haul_s)::float8 AS haul_s,
        avg(coalesce(c.queue_dump_s, 0))::float8 AS queue_dump_s, avg(c.dump_s)::float8 AS dump_s,
-       avg(c.return_s) FILTER (WHERE c.return_s IS NOT NULL AND c.return_s < 7200)::float8 AS return_s,
-       avg(c.total_s) FILTER (WHERE c.total_s IS NOT NULL AND c.total_s < 7200)::float8 AS total_s,
+       avg(c.return_s) FILTER (WHERE c.return_s IS NOT NULL AND c.return_s < $3::float8)::float8 AS return_s,
+       avg(c.total_s) FILTER (WHERE c.total_s IS NOT NULL AND c.total_s < $3::float8)::float8 AS total_s,
        (sum(coalesce(c.queue_load_s, 0)) / 3600.0)::float8 AS queue_hours
 FROM cycle c JOIN fleet f ON f.id = c.fleet_id
 WHERE c.dump_end_at >= $1 AND c.dump_end_at < $2 AND c.status <> 'suspect' AND c.fleet_id IS NOT NULL
@@ -361,7 +477,11 @@ GROUP BY c.fleet_id ORDER BY c.fleet_id`
 func (r *Repository) CycleByFleet(ctx context.Context, from, to time.Time) ([]FleetCycleRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	return collect[FleetCycleRow](ctx, r.pool, "cycle by fleet", cycleByFleetSQL, &args{v: []any{from, to}})
+	limit, err := maxCycleS(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return collect[FleetCycleRow](ctx, r.pool, "cycle by fleet", cycleByFleetSQL, &args{v: []any{from, to, limit}})
 }
 
 // rawStateSQL is the `raw(lo, hi)` fragment of stateSeconds (DB:state-daily.ts:79): lo and hi are placeholders.
@@ -465,13 +585,15 @@ func (r *Repository) StatusSecondsByUnit(ctx context.Context, from, to time.Time
 }
 
 const lossByReasonSQL = `
-SELECT s.reason_code, d.name, (sum(s.seconds) / 3600)::float8 AS hours
+SELECT s.reason_code, d.name, (sum(s.seconds * {{SHARE}}) / 3600)::float8 AS hours
 FROM ({{SRC}}) s JOIN delay_code d ON d.code = s.reason_code
+{{WEIGHTS}}
 WHERE s.status IN ('standby', 'delay') AND s.reason_code <> ALL({{NOTAPROBLEM}}::text[])
 GROUP BY 1, 2 ORDER BY hours DESC`
 
-// LossByReason is lossByReason: standby and delay unit hours per reason over the whole site (the problem productivity).
-func (r *Repository) LossByReason(ctx context.Context, from, to time.Time) ([]LossReasonRow, error) {
+// LossByReason is lossByReason: standby and delay unit hours per reason (the problem productivity) over the whole site,
+// or only the part of a haul group when weights is not nil.
+func (r *Repository) LossByReason(ctx context.Context, from, to time.Time, weights []mining.HaulWeight) ([]LossReasonRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
 	a := &args{}
@@ -479,7 +601,9 @@ func (r *Repository) LossByReason(ctx context.Context, from, to time.Time) ([]Lo
 	if err != nil {
 		return nil, err
 	}
-	return collect[LossReasonRow](ctx, r.pool, "loss by reason", fill(lossByReasonSQL, "SRC", src, "NOTAPROBLEM", a.add(notAProblem)), a)
+	share, join := weightSQL(a, weights, "s.unit_id")
+	sql := fill(lossByReasonSQL, "SRC", src, "SHARE", share, "WEIGHTS", join, "NOTAPROBLEM", a.add(notAProblem))
+	return collect[LossReasonRow](ctx, r.pool, "loss by reason", sql, a)
 }
 
 // loaderFleetSQL is loaderFleet of the old repository: one fleet per loader, the one it loaded most in the period, else
@@ -522,15 +646,22 @@ func (r *Repository) LossByFleet(ctx context.Context, from, to time.Time) ([]Los
 	return collect[LossFleetRow](ctx, r.pool, "loss by fleet", sql, a)
 }
 
-// BreakdownHoursByCategory is breakdownHoursByCategory: breakdown hours per category, cut at the borders of the period.
-func (r *Repository) BreakdownHoursByCategory(ctx context.Context, from, to time.Time) ([]BreakdownHoursRow, error) {
+const breakdownHoursByCategorySQL = `
+SELECT c.code, c.name AS category,
+       (sum(EXTRACT(EPOCH FROM (LEAST(coalesce(b.resolved_at, $2::timestamptz), $2::timestamptz) - GREATEST(b.reported_at, $1::timestamptz))) * {{SHARE}}) / 3600)::float8 AS hours
+FROM breakdown b JOIN breakdown_category c ON c.code = b.category_code
+{{WEIGHTS}}
+WHERE b.reported_at < $2 AND coalesce(b.resolved_at, $2::timestamptz) > $1
+GROUP BY 1, 2 ORDER BY hours DESC`
+
+// BreakdownHoursByCategory is breakdownHoursByCategory: breakdown hours per category, cut at the borders of the period,
+// only the part of a haul group when weights is not nil.
+func (r *Repository) BreakdownHoursByCategory(ctx context.Context, from, to time.Time, weights []mining.HaulWeight) ([]BreakdownHoursRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	rows, err := r.queries().ReportBreakdownHoursByCategory(ctx, dbgen.ReportBreakdownHoursByCategoryParams{FromTs: from, ToTs: to})
-	if err != nil {
-		return nil, wrap("breakdown hours by category", err)
-	}
-	return nonNil(rows), nil
+	a := &args{v: []any{from, to}}
+	share, join := weightSQL(a, weights, "b.unit_id")
+	return collect[BreakdownHoursRow](ctx, r.pool, "breakdown hours by category", fill(breakdownHoursByCategorySQL, "SHARE", share, "WEIGHTS", join), a)
 }
 
 // problemKey splits a pareto key `bd:<code>` or `dc:<code>` like `key.split(':')`: the code is empty without a second part.
@@ -630,7 +761,7 @@ func (r *Repository) FleetShiftSlots(ctx context.Context, from, to time.Time, sh
 
 const fleetPlansSQL = `
 SELECT f.id AS fleet_id, f.name AS fleet_name, g.name AS front_name, f.material_code,
-       (f.calibration->>'productivity_per_hour')::float8 AS plan_per_hour
+       (f.calibration->>'productivity_per_hour')::float8 AS plan_per_hour, f.is_active
 FROM fleet f JOIN geofence g ON g.id = f.load_geofence_id ORDER BY length(f.id), f.id`
 
 // FleetPlans is fleetPlans: every fleet with its loading front and the planned productivity per hour.
@@ -708,8 +839,8 @@ const cyclesByUnitSQL = `
 WITH a AS (
   SELECT unit_id, max(dump_end_at) AS last_at, max(material_code) AS material_code,
          count(*)::int AS ritase, sum(payload) AS volume, avg(payload)::float8 AS avg_payload,
-         avg(total_s) FILTER (WHERE total_s < 7200)::float8 AS avg_cycle_s, avg(queue_load_s)::float8 AS avg_queue_s
-  FROM cycle WHERE dump_end_at >= $1 AND dump_end_at < $2 AND status <> 'suspect' GROUP BY unit_id
+         avg(total_s) FILTER (WHERE total_s < $3::float8)::float8 AS avg_cycle_s, avg(queue_load_s)::float8 AS avg_queue_s
+  FROM cycle WHERE dump_end_at >= $1 AND dump_end_at < $2 AND status <> 'suspect' {{GROUP}} GROUP BY unit_id
 ), c AS (
   -- operator/fleet/front dari ritase terakhir (lewat index unit, bukan array_agg yang mengurutkan semua baris)
   SELECT a.*, l.operator_id, l.fleet_id, l.load_geofence_id FROM a
@@ -727,22 +858,26 @@ LEFT JOIN geofence g ON g.id = c.load_geofence_id ORDER BY c.unit_id`
 
 // CyclesByUnit is cyclesByUnit: ritase, volume, average cycle and work hours per unit, operator, fleet and loading
 // front taken from the unit's last cycle.
-func (r *Repository) CyclesByUnit(ctx context.Context, from, to time.Time) ([]UnitCycleRow, error) {
+func (r *Repository) CyclesByUnit(ctx context.Context, from, to time.Time, group string) ([]UnitCycleRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	a := &args{v: []any{from, to}}
+	limit, err := maxCycleS(ctx)
+	if err != nil {
+		return nil, err
+	}
+	a := &args{v: []any{from, to, limit}}
 	src, err := r.stateSeconds(ctx, a, from, to)
 	if err != nil {
 		return nil, err
 	}
-	return collect[UnitCycleRow](ctx, r.pool, "cycles by unit", fill(cyclesByUnitSQL, "SRC", src), a)
+	return collect[UnitCycleRow](ctx, r.pool, "cycles by unit", fill(cyclesByUnitSQL, "SRC", src, "GROUP", inGroupSQL(a, group, "cycle")), a)
 }
 
 // CyclesForUnit is cyclesForUnit: the 500 latest cycles of one unit, suspect ones included.
-func (r *Repository) CyclesForUnit(ctx context.Context, unitID string, from, to time.Time) ([]CycleRow, error) {
+func (r *Repository) CyclesForUnit(ctx context.Context, unitID string, from, to time.Time, group string) ([]CycleRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	rows, err := r.queries().ReportCyclesForUnit(ctx, dbgen.ReportCyclesForUnitParams{UnitID: unitID, FromTs: from, ToTs: to})
+	rows, err := r.queries().ReportCyclesForUnit(ctx, dbgen.ReportCyclesForUnitParams{UnitID: unitID, FromTs: from, ToTs: to, HaulGroup: groupArg(group)})
 	if err != nil {
 		return nil, wrap("cycles for unit", err)
 	}
@@ -750,10 +885,10 @@ func (r *Repository) CyclesForUnit(ctx context.Context, unitID string, from, to 
 }
 
 // Suspects is suspects: the 200 latest suspect cycles.
-func (r *Repository) Suspects(ctx context.Context, from, to time.Time) ([]SuspectRow, error) {
+func (r *Repository) Suspects(ctx context.Context, from, to time.Time, group string) ([]SuspectRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	rows, err := r.queries().ReportSuspects(ctx, dbgen.ReportSuspectsParams{FromTs: from, ToTs: to})
+	rows, err := r.queries().ReportSuspects(ctx, dbgen.ReportSuspectsParams{FromTs: from, ToTs: to, HaulGroup: groupArg(group)})
 	if err != nil {
 		return nil, wrap("suspects", err)
 	}
@@ -764,15 +899,16 @@ const frontProductionSQL = `
 SELECT c.load_geofence_id AS front_id, g.name AS front_name, sum(c.payload)::float8 AS volume,
        max(c.material_code) AS material_code, count(*)::int AS ritase
 FROM cycle c JOIN geofence g ON g.id = c.load_geofence_id
-WHERE c.dump_end_at >= $1 AND c.dump_end_at < $2 AND c.status <> 'suspect'
+WHERE c.dump_end_at >= $1 AND c.dump_end_at < $2 AND c.status <> 'suspect' {{GROUP}}
 GROUP BY 1, 2 ORDER BY 1`
 
 // FrontProduction is frontProduction: volume and ritase per loading front (excavators are not tracked since fleets are
 // keyed on a front, old 9834d03).
-func (r *Repository) FrontProduction(ctx context.Context, from, to time.Time) ([]FrontRow, error) {
+func (r *Repository) FrontProduction(ctx context.Context, from, to time.Time, group string) ([]FrontRow, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	return collect[FrontRow](ctx, r.pool, "front production", frontProductionSQL, &args{v: []any{from, to}})
+	a := &args{v: []any{from, to}}
+	return collect[FrontRow](ctx, r.pool, "front production", fill(frontProductionSQL, "GROUP", inGroupSQL(a, group, "c")), a)
 }
 
 // Overspeeds is overspeeds: the 500 latest overspeed events, of one unit when unitID is not nil.
@@ -838,17 +974,18 @@ const breakdownSummarySQL = `
 SELECT count(*)::int AS count,
        (avg(EXTRACT(EPOCH FROM (resolved_at - reported_at))) FILTER (WHERE resolved_at IS NOT NULL) / 60)::float8 AS mttr_min,
        (avg(EXTRACT(EPOCH FROM (acknowledged_at - reported_at))) FILTER (WHERE acknowledged_at IS NOT NULL) / 60)::float8 AS response_min
-FROM breakdown WHERE reported_at >= $1 AND reported_at < $2`
+FROM breakdown WHERE reported_at >= $1 AND reported_at < $2 AND ($3::text[] IS NULL OR unit_id = ANY($3::text[]))`
 
-// BreakdownStats is breakdownStats: breakdowns per category and the MTTR and response time of the period.
-func (r *Repository) BreakdownStats(ctx context.Context, from, to time.Time) (BreakdownStats, error) {
+// BreakdownStats is breakdownStats: breakdowns per category and the MTTR and response time of the period, of the given
+// units only when unitIDs is not nil.
+func (r *Repository) BreakdownStats(ctx context.Context, from, to time.Time, unitIDs []string) (BreakdownStats, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	cats, err := r.queries().ReportBreakdownCategoryStats(ctx, dbgen.ReportBreakdownCategoryStatsParams{FromTs: from, ToTs: to})
+	cats, err := r.queries().ReportBreakdownCategoryStats(ctx, dbgen.ReportBreakdownCategoryStatsParams{FromTs: from, ToTs: to, UnitIds: unitIDs})
 	if err != nil {
 		return BreakdownStats{}, wrap("breakdown categories", err)
 	}
-	sum, err := collect[BreakdownSummary](ctx, r.pool, "breakdown summary", breakdownSummarySQL, &args{v: []any{from, to}})
+	sum, err := collect[BreakdownSummary](ctx, r.pool, "breakdown summary", breakdownSummarySQL, &args{v: []any{from, to, unitIDs}})
 	if err != nil {
 		return BreakdownStats{}, err
 	}

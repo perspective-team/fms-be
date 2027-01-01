@@ -9,8 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/perspective-team/fms-be/internal/auth"
-	"github.com/perspective-team/fms-be/internal/platform/config"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -44,18 +43,18 @@ func newHTTP(t *testing.T) *httpEnv {
 	if err := rdb.HSet(ctx, realtime.KeySimClock, "simTime", simNow).Err(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := e.pool.Exec(ctx, `INSERT INTO app_user (id, full_name, role, password_hash) VALUES
+	if _, err := e.pool.Exec(ctx, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES
 	   ('safety1', 'Dewi', 'safety', 'x'), ('maint1', 'Yoga', 'maintenance', 'x'), ('dispatcher1', 'Rizky', 'dispatcher', 'x')`); err != nil {
 		t.Fatal(err)
 	}
-	store := auth.NewStore(e.pool, rdb, config.Config{})
+	store := authtest.Store(t, e.pool, rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(e.pool, rdb)))
 	RegisterRoutes(api, NewHandler(e.svc, rdb), store)
 	h := &httpEnv{svcEnv: e, h: httpx.Wrap(mux), tokens: map[string]string{}}
 	for _, id := range []string{testUser, "safety1", "maint1", "dispatcher1"} {
-		tok, err := store.IssueControl(ctx, id)
+		tok, err := authtest.IssueControl(ctx, store, id)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -95,10 +94,19 @@ func wantError(t *testing.T, rec *httptest.ResponseRecorder, status int, code, m
 	}
 }
 
-// requireAccess('overview') runs first on all three routes: no session is 401, a role without `overview` (safety,
-// maintenance) is 403, also with a body or id that would fail (never a 400); the roles with the key reach the handler.
+// requireAccess('performance') runs first on all three routes: no session is 401, a role without `performance` (safety,
+// and maintenance cut down to the old `overview` key) is 403, also with a body or id that would fail (never a 400); the
+// roles with the key reach the handler.
 func TestAccessCorrective(t *testing.T) {
 	e := newHTTP(t)
+	for _, q := range []string{
+		`DELETE FROM test_role_access WHERE role_id IN ('safety', 'maintenance') AND access_key = 'performance'`,
+		`INSERT INTO test_role_access (role_id, access_key) VALUES ('maintenance', 'overview') ON CONFLICT DO NOTHING`,
+	} {
+		if _, err := e.pool.Exec(t.Context(), q); err != nil {
+			t.Fatal(err)
+		}
+	}
 	for _, c := range []struct{ method, path, body string }{
 		{http.MethodGet, pathAll, ""},
 		{http.MethodPost, pathAll, "nope"},
@@ -131,7 +139,7 @@ func TestCreateValidation(t *testing.T) {
 		isoEN    = "Invalid ISO date"
 		rangeID  = "Periode custom maksimal 92 hari, tanggal akhir tidak boleh sebelum tanggal awal"
 		rangeEN  = "Custom period is at most 92 days, and the end date cannot be before the start date"
-		atID     = "Waktu akhir harus sesudah waktu awal, maksimal 92 hari"
+		atID     = "Waktu akhir harus setelah waktu awal, maksimal 92 hari"
 		atEN     = "End time must be after start time, at most 92 days"
 	)
 	typeID := func(got string) string { return "Input tidak valid: diharapkan string, diterima " + got }
@@ -292,7 +300,7 @@ func TestCorrectiveRoutes(t *testing.T) {
 		t.Errorf("list = %d %s", rec.Code, rec.Body)
 	}
 	wantError(t, e.do(t, http.MethodPost, pathAll, testUser, `{"problemKey":"dc:S03","title":"Judul","pic":"Budi","dueDate":"2026-12-20"}`, false),
-		http.StatusBadRequest, "BAD_REQUEST", "Kendala tidak dikenal. Muat ulang Ringkasan lalu pilih kendala dari pareto.")
+		http.StatusBadRequest, "BAD_REQUEST", "Kendala tidak dikenal. Muat ulang Performance lalu pilih kendala dari pareto.")
 	wantError(t, e.do(t, http.MethodPost, pathAll, testUser, `{"problemKey":"dc:S03","title":"Judul","pic":"Budi","dueDate":"2026-12-20"}`, true),
-		http.StatusBadRequest, "BAD_REQUEST", "Unknown problem. Reload Overview, then pick a problem from the pareto.")
+		http.StatusBadRequest, "BAD_REQUEST", "Unknown problem. Reload Performance, then pick a problem from the pareto.")
 }

@@ -25,6 +25,7 @@ SET hm_logout = $1::numeric, hm_logout_source = 'next_operator',
     summary = jsonb_set(coalesce(s.summary, '{}'::jsonb), '{hmEnd}', to_jsonb($1::numeric))
 FROM last
 WHERE s.id = last.id AND s.hm_logout IS NULL AND s.end_reason IN ('replaced', 'timeout', 'shift_end')
+  AND NOT EXISTS (SELECT 1 FROM shift_close c WHERE c.shift_date = s.shift_date AND c.shift_code = s.shift_code)
 RETURNING s.id
 `
 
@@ -113,20 +114,36 @@ func (q *Queries) OpsessionOpen(ctx context.Context, arg OpsessionOpenParams) ([
 	return items, nil
 }
 
-const opsessionOperatorShiftRitase = `-- name: OpsessionOperatorShiftRitase :one
-SELECT count(*)::int AS n FROM cycle
-WHERE shift_date = $1::date AND shift_code = $2 AND operator_id = $3::text AND status = 'valid'
+const opsessionTabletRitase = `-- name: OpsessionTabletRitase :one
+SELECT (count(*) FILTER (WHERE operator_id = $1::text))::int AS operator_day,
+       (count(*) FILTER (WHERE operator_id = $1::text AND shift_code = $2))::int AS operator_shift,
+       (count(*) FILTER (WHERE unit_id = $3))::int AS unit_day
+FROM cycle
+WHERE shift_date = $4::date AND status <> 'suspect'
+  AND (operator_id = $1::text OR unit_id = $3)
 `
 
-type OpsessionOperatorShiftRitaseParams struct {
-	ShiftDate  pgnum.Date
+type OpsessionTabletRitaseParams struct {
+	OperatorID *string
 	ShiftCode  string
-	OperatorID string
+	UnitID     string
+	ShiftDate  pgnum.Date
 }
 
-func (q *Queries) OpsessionOperatorShiftRitase(ctx context.Context, arg OpsessionOperatorShiftRitaseParams) (int32, error) {
-	row := q.db.QueryRow(ctx, opsessionOperatorShiftRitase, arg.ShiftDate, arg.ShiftCode, arg.OperatorID)
-	var n int32
-	err := row.Scan(&n)
-	return n, err
+type OpsessionTabletRitaseRow struct {
+	OperatorDay   int32
+	OperatorShift int32
+	UnitDay       int32
+}
+
+func (q *Queries) OpsessionTabletRitase(ctx context.Context, arg OpsessionTabletRitaseParams) (OpsessionTabletRitaseRow, error) {
+	row := q.db.QueryRow(ctx, opsessionTabletRitase,
+		arg.OperatorID,
+		arg.ShiftCode,
+		arg.UnitID,
+		arg.ShiftDate,
+	)
+	var i OpsessionTabletRitaseRow
+	err := row.Scan(&i.OperatorDay, &i.OperatorShift, &i.UnitDay)
+	return i, err
 }

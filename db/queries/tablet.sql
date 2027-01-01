@@ -18,6 +18,11 @@ LEFT JOIN unit_roster r ON r.operator_id = o.id AND r.unit_id = @unit_id
 WHERE o.is_active AND o.crew = ANY(@crews::text[]) AND (r.operator_id IS NOT NULL OR o.role = 'operator_spare')
 ORDER BY is_roster DESC, o.full_name;
 
+-- name: TabletRosterOperator :one
+-- One operator as a roster row: the one the control room picked, of any crew.
+SELECT id, full_name AS name, employee_no, photo_updated_at, false::boolean AS is_roster
+FROM operator WHERE id = @id AND is_active;
+
 -- name: TabletCrewOperatorsElsewhere :many
 SELECT o.id, o.full_name AS name, o.employee_no, o.photo_updated_at, r.unit_id
 FROM unit_roster r
@@ -35,13 +40,13 @@ INSERT INTO operator_session (unit_id, operator_id, shift_date, shift_code, logi
 VALUES (@unit_id, @operator_id, @shift_date, @shift_code, @login_at) RETURNING id;
 
 -- name: TabletSessionInfo :one
+-- Operating in the very second of the login is left over from before this operator (demo reset), unless the P2H of this
+-- session is sent: a paused demo clock puts the login and Mulai kerja in the same second.
 SELECT s.shift_date, s.shift_code, s.login_at, s.hm_login,
   EXISTS (SELECT 1 FROM unit_state_log l
-          WHERE l.unit_id = s.unit_id AND l.status = 'operating' AND l.started_at >= s.login_at)::boolean AS work_started
+          WHERE l.unit_id = s.unit_id AND l.status = 'operating'
+            AND (l.started_at > s.login_at OR (l.started_at = s.login_at AND s.p2h IS NOT NULL)))::boolean AS work_started
 FROM operator_session s WHERE s.id = @id;
-
--- name: TabletSessionActive :one
-SELECT id FROM operator_session WHERE id = @id AND logout_at IS NULL;
 
 -- name: TabletSaveP2h :many
 UPDATE operator_session SET p2h = @p2h::jsonb, hm_login = coalesce(sqlc.narg('hm')::numeric, hm_login)
@@ -53,11 +58,17 @@ SELECT (p2h IS NOT NULL)::boolean AS done, coalesce(p2h->'failed', '[]'::jsonb):
 FROM operator_session WHERE id = @id;
 
 -- name: TabletUnitMaxHm :one
+-- The HM the control room set (unit.hm_set) is a new start: what sessions recorded before it no longer counts.
 -- sqlc types max() as NOT NULL, so the null is a flag beside the value (no HM gives null, like `row?.hm ?? null`).
-SELECT (max(greatest(hm_login, hm_logout)) IS NULL)::boolean AS no_hm,
-       coalesce(max(greatest(hm_login, hm_logout)), 0)::numeric AS hm
-FROM operator_session
-WHERE unit_id = @unit_id AND id <> @exclude_session_id AND source = 'tablet';
+SELECT (x.hm IS NULL)::boolean AS no_hm, coalesce(x.hm, 0)::numeric AS hm
+FROM (
+  SELECT greatest(u.hm_set, max(greatest(
+           CASE WHEN u.hm_set_at IS NULL OR s.login_at >= u.hm_set_at THEN s.hm_login END,
+           CASE WHEN u.hm_set_at IS NULL OR s.logout_at >= u.hm_set_at THEN s.hm_logout END))) AS hm
+  FROM unit u
+  LEFT JOIN operator_session s ON s.unit_id = u.id AND s.id <> @exclude_session_id AND s.source = 'tablet'
+  WHERE u.id = @unit_id GROUP BY u.id
+) x;
 
 -- name: TabletFitCheckDone :one
 SELECT session_id AS id FROM fit_check WHERE session_id = @session_id;

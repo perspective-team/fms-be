@@ -15,9 +15,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/realtime"
@@ -63,19 +62,19 @@ func newEnv(t *testing.T) *env {
 		`INSERT INTO geofence (id, name, type, geom) VALUES ('GF-LZ-01', 'Front 1', 'loading',
 		   ST_Multi(ST_GeomFromText('POLYGON((116.90 -0.70, 116.901 -0.70, 116.901 -0.701, 116.90 -0.701, 116.90 -0.70))', 4326)))`,
 		`INSERT INTO fleet (id, name, loader_unit_id, material_code, load_geofence_id) VALUES ('F1', 'Fleet 1', 'EX-01', 'OB', 'GF-LZ-01')`,
-		`INSERT INTO role (id, name, sort, full_access, home_key) VALUES ('nokeys', 'Tanpa akses', 7, false, 'live')`,
-		`INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('dispatcher', 'Rizky', 'dispatcher', 'x'), ('nokeys', 'Tamu', 'nokeys', 'x')`,
+		`INSERT INTO test_role (id, name, sort, full_access, home_key) VALUES ('nokeys', 'Tanpa akses', 7, false, 'live')`,
+		`INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('dispatcher', 'Rizky', 'dispatcher', 'x'), ('nokeys', 'Tamu', 'nokeys', 'x')`,
 	} {
 		e.exec(t, q)
 	}
-	store := auth.NewStore(pool, rdb, config.Config{})
+	store := authtest.Store(t, pool, rdb)
 	mux := http.NewServeMux()
 	api := httpx.NewAPI(mux)
 	api.UseMiddleware(sitestate.Middleware(sitestate.NewProvider(pool, rdb)))
 	RegisterRoutes(api, NewHandler(NewService(pool), rdb), store)
 	e.h = httpx.Wrap(mux)
 	for _, id := range []string{"dispatcher", "nokeys"} {
-		tok, err := store.IssueControl(t.Context(), id)
+		tok, err := authtest.IssueControl(t.Context(), store, id)
 		if err != nil {
 			t.Fatal(err)
 		}

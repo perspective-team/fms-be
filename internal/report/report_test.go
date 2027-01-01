@@ -8,6 +8,7 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/shift"
+	"github.com/perspective-team/fms-be/internal/sitestate"
 )
 
 func approx(t *testing.T, what string, got, want, tol float64) {
@@ -38,7 +39,7 @@ func TestOverviewPerMaterial(t *testing.T) { //nolint:cyclop // one scenario, ma
 	f.cycle(t, "DT-303", "", "EX-01", "KAPUR", 20, at(4))
 	f.exec(t, `INSERT INTO shift_target (shift_date, shift_code, material_code, target) VALUES ($1::date, 'DS', 'OB', 12500), ($1::date, 'DS', 'COAL', 2000)`, testDay)
 
-	r, err := f.svc.Overview(f.ctx, f.periodOf(t, testDay))
+	r, err := f.svc.Overview(f.ctx, f.periodOf(t, testDay), haulAll)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +88,7 @@ func TestFleetHourlyReport(t *testing.T) { //nolint:cyclop // one scenario, many
 	f.cycle(t, "DT-102", "F1", "EX-01", "OB", 200, at(70))
 	f.cycle(t, "DT-301", "F3", "EX-03", "COAL", 40, at(15))
 
-	r, err := f.svc.FleetHourlyReport(f.ctx, Period{Preset: PresetCustom, From: ds.Start, To: ds.End, Label: testDay})
+	r, err := f.svc.FleetHourlyReport(f.ctx, Period{Preset: PresetCustom, From: ds.Start, To: ds.End, Label: testDay}, haulAll)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,7 +153,7 @@ func TestFuelUsesEffectiveConfig(t *testing.T) { //nolint:cyclop // one scenario
 	  ('DT-101', $1, 100, 'FS', 8), ('DT-301', $2, 100, 'FS', -3), ('EX-01', $3, 100, 'FS', NULL)`, at(30), at(20), at(10))
 	p := f.periodOf(t, testDay)
 
-	r, err := f.svc.Fuel(f.ctx, p)
+	r, err := f.svc.Fuel(f.ctx, p, haulAll)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,7 +198,7 @@ func TestFuelUsesEffectiveConfig(t *testing.T) { //nolint:cyclop // one scenario
 	// Pengaturan raises the threshold: the 8% refuel is no longer flagged, and the config is read again after Invalidate
 	f.exec(t, `INSERT INTO site_setting (key, value) VALUES ('rules', '{"fuel":{"refuel_reconciliation_pct":12}}')`)
 	f.svc.settings.Invalidate()
-	r, err = f.svc.Fuel(f.ctx, p)
+	r, err = f.svc.Fuel(f.ctx, p, haulAll)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -229,7 +230,7 @@ func TestParetoKeysAndEWH(t *testing.T) { //nolint:cyclop // one scenario, many 
 	f.exec(t, `INSERT INTO breakdown (unit_id, category_code, source, status, reported_at, resolved_at) VALUES ('DT-102', 'B01', 'tablet', 'resolved', $1, $2)`, h(1), h(3))
 	p := f.periodOf(t, testDay)
 
-	o, err := f.svc.Overview(f.ctx, p)
+	o, err := f.svc.Overview(f.ctx, p, haulAll)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -278,7 +279,7 @@ func TestRainLowersUAOnly(t *testing.T) {
 	f.stateLog(t, "DT-101", "standby", "S01", h(2), h(4))
 	f.exec(t, `INSERT INTO weather_log (started_at, ended_at, condition) VALUES ($1, $2, 'hujan_lebat'), ($2, $3, 'cerah')`, h(3), h(5), h(6))
 
-	r, err := f.svc.Overview(f.ctx, f.periodOf(t, testDay))
+	r, err := f.svc.Overview(f.ctx, f.periodOf(t, testDay), haulAll)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -300,6 +301,40 @@ func TestRainLowersUAOnly(t *testing.T) {
 		t.Fatalf("unitModels = %+v", r.UnitModels)
 	}
 	approx(t, "DT-101 UA", fnum(dt101.UA), 2.0/3, 1e-12)
+	// the breakdown stats and the "PA per unit" sheet have the same figure as the overview
+	stats, err := f.svc.BreakdownStats(f.ctx, f.periodOf(t, testDay), haulAll)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stats.PerUnit) != 1 || stats.PerUnit[0].UnitID != "DT-101" {
+		t.Fatalf("perUnit = %+v", stats.PerUnit)
+	}
+	approx(t, "stats UA", fnum(stats.PerUnit[0].UA), 2.0/3, 1e-12)
+	approx(t, "stats EWH", float64(stats.PerUnit[0].EwhH), 2, 1e-12)
+}
+
+// The average cycle time leaves out the cycles over rules.ritase.max_cycle_min of the site file, which differs per site.
+func TestMaxCycleOfSite(t *testing.T) {
+	f := newFixture(t)
+	ds := f.dsInfo(t, testDay)
+	for i, total := range []int{3600, 9000} { // 1 h and 2.5 h
+		f.cycle(t, "DT-101", "F1", "EX-01", "OB", 100, ds.Start.Add(time.Duration(i+1)*time.Hour))
+		f.exec(t, `UPDATE cycle SET total_s = $1, return_s = $1 WHERE id = (SELECT max(id) FROM cycle)`, total)
+	}
+	for profile, want := range map[string]float64{"bka": 3600, "mbma": 6300} { // 120 min and 600 min
+		ctx := sitestate.WithState(t.Context(), sitestate.State{Calendar: f.cal, Profile: profile})
+		fleets, err := f.repo.CycleByFleet(ctx, ds.Start, ds.End)
+		if err != nil || len(fleets) != 1 {
+			t.Fatalf("%s: %v %v", profile, fleets, err)
+		}
+		units, err := f.repo.CyclesByUnit(ctx, ds.Start, ds.End, "")
+		if err != nil || len(units) != 1 {
+			t.Fatalf("%s: %v %v", profile, units, err)
+		}
+		if *fleets[0].TotalS != want || *fleets[0].ReturnS != want || *units[0].AvgCycleS != want {
+			t.Errorf("%s: total %v return %v unit %v, want %v", profile, *fleets[0].TotalS, *fleets[0].ReturnS, *units[0].AvgCycleS, want)
+		}
+	}
 }
 
 // reports.service.test.ts 'excavator pengganti': after an excavator replacement the fuel and the hours of the loader count in

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -234,38 +235,27 @@ func TestRedisCaptureOpsAndPubSub(t *testing.T) {
 	checkChannelAllow(t, c, oldT, newT2)
 }
 
-func TestCaptureCmdWorker(t *testing.T) {
-	rdbA, fxA := redisSide(t, slotEnv(t, "TEST_REDIS_URL"))
-	rdbB, fxB := redisSide(t, slotEnv(t, "TEST_REDIS_URL_B"))
-	// the harness is the one receiver of cmd:worker on each side (D-P5-6): the publisher sees a count of 1
-	for _, rdb := range []*redis.Client{rdbA, rdbB} {
-		if n, err := rdb.Publish(t.Context(), "cmd:worker", `{"probe":1}`).Result(); err != nil || n != 1 {
-			t.Fatalf("receivers of cmd:worker: %d %v", n, err)
-		}
-	}
-	worker := func(rdb *redis.Client, job string) *httptest.Server {
-		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			rdb.Publish(r.Context(), "cmd:worker", `{"cmd":"site-profile","job":`+job+`}`)
+// Both backends put the site in front of every channel; without a match both sides are empty and count as equal.
+func TestCaptureChannelsOfASite(t *testing.T) {
+	_, fxA := redisSide(t, slotEnv(t, "TEST_REDIS_URL"))
+	_, fxB := redisSide(t, slotEnv(t, "TEST_REDIS_URL_B"))
+	acts := func(publish func(ctx context.Context, channel string)) *httptest.Server {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			for _, ch := range []string{"ui:events", "ui:unit:DT-101", "cmd:sim"} {
+				publish(r.Context(), ch)
+			}
 			_, _ = w.Write([]byte(`{"data":{}}`))
 		}))
+		t.Cleanup(srv.Close)
+		return srv
 	}
-	srvA, srvB := worker(rdbA, "1"), worker(rdbB, "1")
-	defer srvA.Close()
-	defer srvB.Close()
-	c := Case{Name: "w", Role: RoleNone, Method: "POST", Path: "/api/settings/site-profile", ExpectStatus: 200}
-	oldT, newT := NewTarget(srvA.URL, Roles{}).WithEffects(fxA), NewTarget(srvB.URL, Roles{}).WithEffects(fxB)
-	o, err := oldT.Execute(t.Context(), c)
-	if err != nil || len(o.Effects.Pub["cmd:worker"]) != 1 {
-		t.Fatalf("one cmd:worker message in the case (the probe before it is excluded): %+v %v", o.Effects, err)
-	}
-	if r := Check(t.Context(), c, oldT, newT, nil); r.Err != nil || len(r.Diffs) != 0 {
-		t.Fatalf("same cmd:worker on both sides: %+v %v", r.Diffs, r.Err)
-	}
-	srvB2 := worker(rdbB, "2")
-	defer srvB2.Close()
-	r := Check(t.Context(), c, oldT, NewTarget(srvB2.URL, Roles{}).WithEffects(fxB), nil)
-	if r.Err != nil || len(r.Diffs) != 1 || r.Diffs[0].Path != "redis:pubsub cmd:worker $[0].job" {
-		t.Fatalf("a different cmd:worker payload must differ: %+v %v", r.Diffs, r.Err)
+	srvA := acts(func(ctx context.Context, ch string) { _ = fxA.Publish(ctx, ch, `{"n":1}`) })
+	srvB := acts(func(context.Context, string) {})
+	c := Case{Name: "site", Role: RoleNone, Method: "GET", Path: "/api/act", ExpectStatus: 200}
+	oldT, newT := NewTarget(srvA.URL, Roles{}).WithEffects(fxA).ForSite("bka"), NewTarget(srvB.URL, Roles{}).WithEffects(fxB).ForSite("bka")
+	r := Check(t.Context(), c, oldT, newT, nil)
+	if r.Err != nil || len(r.Diffs) != 3 || !strings.Contains(fmt.Sprint(r.Diffs), "bka:ui:events") {
+		t.Fatalf("three messages on one side only, got %+v %v", r.Diffs, r.Err)
 	}
 }
 

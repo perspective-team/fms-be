@@ -33,8 +33,9 @@ type listener struct {
 // the first Subscribe. Listeners run on the Redis reader goroutine, so they must not block
 // (Stream.Send never does).
 type Hub struct {
-	rdb *redis.Client
-	log *slog.Logger
+	rdb  *redis.Client
+	site string
+	log  *slog.Logger
 
 	ctx    context.Context //nolint:containedctx // lifetime of the hub, ended by Close
 	cancel context.CancelFunc
@@ -47,10 +48,10 @@ type Hub struct {
 	closed    bool
 }
 
-// NewHub returns a hub that connects to Redis on the first Subscribe.
-func NewHub(rdb *redis.Client, log *slog.Logger) *Hub {
+// NewHub returns the hub of one site ("": channels without a site prefix, for tests) that connects to Redis on the first Subscribe.
+func NewHub(rdb *redis.Client, siteID string, log *slog.Logger) *Hub {
 	ctx, cancel := context.WithCancel(context.Background())
-	return &Hub{rdb: rdb, log: log, ctx: ctx, cancel: cancel}
+	return &Hub{rdb: rdb, site: siteID, log: log, ctx: ctx, cancel: cancel}
 }
 
 // Subscribe adds a listener and returns its unsubscribe. After Close it does nothing.
@@ -93,8 +94,8 @@ func (h *Hub) ensure() {
 	if h.ps != nil {
 		return
 	}
-	ps := h.rdb.Subscribe(h.ctx, realtime.ChannelUIEvents)
-	if err := ps.PSubscribe(h.ctx, realtime.ChannelUIUnit("*")); err != nil {
+	ps := h.rdb.Subscribe(h.ctx, h.channel(realtime.ChannelUIEvents))
+	if err := ps.PSubscribe(h.ctx, h.channel(realtime.ChannelUIUnit("*"))); err != nil {
 		h.log.Error("subscribe ui:unit:* failed", "err", err)
 	}
 	h.ps = ps
@@ -102,9 +103,16 @@ func (h *Hub) ensure() {
 	go h.loop(ps, h.loopDone)
 }
 
+func (h *Hub) channel(name string) string {
+	if h.site == "" {
+		return name
+	}
+	return realtime.SiteChannel(h.site, name)
+}
+
 func (h *Hub) loop(ps *redis.PubSub, done chan struct{}) {
 	defer close(done)
-	unitPrefix := realtime.ChannelUIUnit("")
+	unitPrefix := h.channel(realtime.ChannelUIUnit(""))
 	for msg := range ps.Channel() {
 		unitID := ""
 		if msg.Pattern != "" {

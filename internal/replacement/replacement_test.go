@@ -22,17 +22,17 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/perspective-team/fms-be/internal/apperr"
-	"github.com/perspective-team/fms-be/internal/auth"
+	"github.com/perspective-team/fms-be/internal/auth/authtest"
 	"github.com/perspective-team/fms-be/internal/breakdown"
 	"github.com/perspective-team/fms-be/internal/dispatch"
 	"github.com/perspective-team/fms-be/internal/fleet"
 	"github.com/perspective-team/fms-be/internal/jsjson"
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
-	"github.com/perspective-team/fms-be/internal/platform/config"
 	"github.com/perspective-team/fms-be/internal/platform/httpx"
 	"github.com/perspective-team/fms-be/internal/platform/testenv"
 	"github.com/perspective-team/fms-be/internal/road"
 	"github.com/perspective-team/fms-be/internal/seed"
+	"github.com/perspective-team/fms-be/internal/seed/seedtest"
 	"github.com/perspective-team/fms-be/internal/sitestate"
 	"github.com/perspective-team/fms-be/internal/unitops/redisrec"
 )
@@ -148,8 +148,9 @@ func newEnv(t *testing.T, over map[string]string) *env {
 	defer func() { _ = f.Close() }()
 	gz, err := gzip.NewReader(f)
 	mustOK(t, err)
-	_, err = seed.Load(t.Context(), pool, gz, time.Date(2026, 12, 7, 2, 0, 0, 0, time.UTC))
+	_, err = seed.Load(t.Context(), migratetest.SiteAdmin(t, pool), gz, time.Date(2026, 12, 7, 2, 0, 0, 0, time.UTC))
 	mustOK(t, err)
+	seedtest.Accounts(t, pool)
 	e := &env{pool: pool, rdb: testenv.Redis(t)}
 	ctx := context.WithoutCancel(t.Context())
 	clear := func() { e.rdb.Del(ctx, "evt:ops", "sim:clock", "live:snapshot") }
@@ -163,10 +164,10 @@ func newEnv(t *testing.T, over map[string]string) *env {
 	orders := dispatch.NewAPIService(pool, e.rdb, e.bds.OpenForUnit).WithRoads(roads)
 	e.svc = NewService(pool, e.rdb, orders, fleet.NewService(pool, e.rdb, orders, roads), roads, e.bds.OpenForUnit)
 
-	e.exec(t, `INSERT INTO app_user (id, full_name, role, password_hash) VALUES ('safety', 'Dewi', 'safety', 'x') ON CONFLICT DO NOTHING`)
-	store := auth.NewStore(pool, e.rdb, config.Config{})
+	e.exec(t, `INSERT INTO test_account (id, full_name, role, password_hash) VALUES ('safety', 'Dewi', 'safety', 'x')`)
+	store := authtest.Store(t, pool, e.rdb)
 	for user, dst := range map[string]*string{dispatcher: &e.dispatcher, "safety": &e.safety} {
-		tok, err := store.IssueControl(ctx, user)
+		tok, err := authtest.IssueControl(ctx, store, user)
 		mustOK(t, err)
 		*dst = tok
 	}
@@ -348,7 +349,7 @@ func errBody(code, msg string) string {
 func TestAccessReplacements(t *testing.T) {
 	e := newEnv(t, nil)
 	routes := []struct{ method, path string }{
-		{http.MethodGet, "/api/dispatch/replacements?unitId=bad"},
+		{http.MethodGet, "/api/dispatch/replacements?unit=bad"},
 		{http.MethodPost, "/api/dispatch/replace"},
 		{http.MethodPost, "/api/dispatch/replace/return"},
 	}
@@ -367,8 +368,8 @@ func TestReplacementSchemas(t *testing.T) {
 		return errBody("VALIDATION", "Data yang dikirim tidak valid"+where+": "+text+".")
 	}
 	for _, c := range []struct{ method, path, body, want string }{
-		{http.MethodGet, "/api/dispatch/replacements", "", v(" (unitId)", "Input tidak valid: diharapkan string, diterima undefined")},
-		{http.MethodGet, "/api/dispatch/replacements?unitId=x", "", v(" (unitId)", "Kode unit tidak valid")},
+		{http.MethodGet, "/api/dispatch/replacements", "", v(" (unit)", "Input tidak valid: diharapkan string, diterima undefined")},
+		{http.MethodGet, "/api/dispatch/replacements?unit=x", "", v(" (unit)", "Kode unit tidak valid")},
 		{http.MethodPost, "/api/dispatch/replace", `{"brokenUnitId":"DT-204"}`, v(" (replacementUnitId)", "Input tidak valid: diharapkan string, diterima undefined")},
 		{http.MethodPost, "/api/dispatch/replace", `{"brokenUnitId":5,"replacementUnitId":"x"}`, v(" (brokenUnitId)", "Input tidak valid: diharapkan string, diterima number")},
 		{http.MethodPost, "/api/dispatch/replace", `[]`, v("", "Input tidak valid: diharapkan object, diterima array")},
@@ -380,7 +381,7 @@ func TestReplacementSchemas(t *testing.T) {
 		code, body := e.do(t, c.method, c.path, c.body, e.dispatcher)
 		ensure(t, code == 400 && body == c.want, "%s %s %s: %d %s\nwant %s", c.method, c.path, c.body, code, body, c.want)
 	}
-	code, body := e.do(t, http.MethodGet, "/api/dispatch/replacements?unitId=DZ-01", "", e.dispatcher)
+	code, body := e.do(t, http.MethodGet, "/api/dispatch/replacements?unit=DZ-01", "", e.dispatcher)
 	ensure(t, code == 200 && body == `{"data":{"kind":"not_needed","unitId":"DZ-01","reason":"unsupported"}}`, "%d %s", code, body)
 	code, body = e.do(t, http.MethodPost, "/api/dispatch/replace/return", `{"breakdownId":999999}`, e.dispatcher)
 	ensure(t, code == 404 && body == errBody("NOT_FOUND", "Penggantian excavator Breakdown #999999 tidak ditemukan. Muat ulang halaman lalu coba lagi."), "%d %s", code, body)

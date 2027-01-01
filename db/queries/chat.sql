@@ -12,7 +12,10 @@ ON CONFLICT (conversation_id, client_id) WHERE client_id IS NOT NULL DO NOTHING
 RETURNING id;
 
 -- name: ChatTouchConversation :exec
-UPDATE conversation SET last_message_at = @at::timestamptz WHERE id = @id;
+UPDATE conversation SET last_message_at = greatest(last_message_at, @at::timestamptz) WHERE id = @id;
+
+-- name: ChatMessageSent :one
+SELECT EXISTS (SELECT 1 FROM message WHERE conversation_id = @conversation_id AND client_id = @client_id::text) AS sent;
 
 -- name: ChatMessageByID :one
 -- The old code chose this WHERE in JS (`m.id = ...` or the conversation and client id); here two queries. `sender_name`

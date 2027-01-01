@@ -13,7 +13,7 @@ RUN CGO_ENABLED=0 go build -trimpath \
 
 FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
 COPY --from=build /out/api /out/fmsctl /out/worker /app/
-# `fmsctl seed` and the worker's site profile switch read db/fixtures relative to the working directory.
+# `fmsctl seed` and `fmsctl site add` read db/fixtures relative to the working directory.
 COPY --from=build /src/db/fixtures /app/db/fixtures
 WORKDIR /app
 USER nonroot
