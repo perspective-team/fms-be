@@ -104,6 +104,11 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 Catatan sesi baru ditulis di sini, yang terbaru di atas. Catatan lama (2 sampai 11 Des 2026) ada di git history.
 
+- 2 Jan 2027: **Kecepatan halaman Semua site dan rencana pindah data** (cuma docs).
+  - Diukur di laptop, database baru `fms_speed_0102` (mbma 193 unit dan wbn 61 unit, dua worker dan dua simulator `live`, 464 MB), laptop sedang berat (load 36 sampai 67). `GET /api/sites` tengah 35 ms, p95 200 ms; `GET /api/sites/tv` tengah 77 ms, p95 421 ms; 20 request bersamaan paling lama 977 ms. 922 request, tidak ada yang gagal dan tidak ada site yang lewat batas 1,5 detik. Di browser (fms-fe `edba5b0`, build produksi) kartu tampil: `/sites` tengah 212 ms, `/tv` 366 ms. `internal/sites` tidak perlu diubah.
+  - Belum diukur: server asli, histori lebih dari 30 hari, lebih dari dua site.
+  - Rencana pindah data lama ke fms-be: `docs/superpowers/plans/2027-01-02-import-one-site-database.md`.
+
 - 30 Des 2026: **Kejar-ketinggalan ke lama `6c092b5` (multi-site, CCR, performance, haul plan, tablet sync): semua 7 task selesai, `feat/catchup-6c092b5`, lokal, belum di-push.** Rencana dan celahnya di `docs/superpowers/plans/2026-12-30-catchup-6c092b5.md`, keputusan per langkah di `.superpowers/sdd/2026-12-30-catchup-6c092b5/progress.md` (tidak di-commit).
   - Jadi: satu database dengan schema `core` dan satu schema per site, alamat `/<site>/api/...`, login dan sesi control room di `core`, role per site, halaman Pengguna, log aktivitas dari dua audit, kartu site (`/api/sites`) dan layar TV (`/api/sites/tv`), satu worker per site dengan kunci per schema.
   - Bukti: `cmd/api/front_test.go` (dua site, token dan data tidak bocor, satu site mati yang lain jalan, stream terpisah), `internal/sites` (site yang menggantung cuma merugikan kartunya sendiri), dan coba langsung mbma + wbn di database `fms_app` dengan 2 worker dan 2 simulator: dua-duanya `live`.
