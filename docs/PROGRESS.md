@@ -107,6 +107,8 @@ Catatan sesi baru ditulis di sini, yang terbaru di atas. Catatan lama (2 sampai 
 - 2 Jan 2027: **fms-be #50 dan fms-fe #6 masuk `main` bersamaan.** Belum di-deploy.
 
 - 2 Jan 2027: **Compose server (issue #27)**: `deploy/compose.yml`, `deploy/.env.example`, `fmsctl health` untuk healthcheck api, batas waktu `fmsctl` 5 jadi 30 menit. Cara pakai: `docs/DEPLOY.md` bagian Jalan di server.
+  - Dites di laptop (mbma dan wbn, image dari branch ini dan fms-fe #7): semua service sehat, login dan halaman jalan, batas login mencatat alamat pemakai, peta 5,6 MB dan 41 MB diunggah lewat web dan terkonversi, mati 4 detik dan menyala lagi 20 detik dengan data utuh.
+  - Belum dites: server asli, HTTPS lewat reverse proxy.
 
 - 2 Jan 2027: **Kecepatan halaman Semua site dan rencana pindah data** (cuma docs).
   - Diukur di laptop, database baru `fms_speed_0102` (mbma 193 unit dan wbn 61 unit, dua worker dan dua simulator `live`, 464 MB), laptop sedang berat (load 36 sampai 67). `GET /api/sites` tengah 35 ms, p95 200 ms; `GET /api/sites/tv` tengah 77 ms, p95 421 ms; 20 request bersamaan paling lama 977 ms. 922 request, tidak ada yang gagal dan tidak ada site yang lewat batas 1,5 detik. Di browser (fms-fe `edba5b0`, build produksi) kartu tampil: `/sites` tengah 212 ms, `/tv` 366 ms. `internal/sites` tidak perlu diubah.
