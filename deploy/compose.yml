@@ -2,7 +2,7 @@
 #   docker compose --env-file deploy/.env -f deploy/compose.yml up -d --wait
 # One worker, simulator and mapconv per site, each switched on by the profile with its name (COMPOSE_PROFILES in .env).
 # A third site: add its block next to x-wbn, its three services, its password in migrate and api, its folder in maps-init,
-# and its password and Redis number in .env.
+# its three accounts in redis_acl, and its passwords and Redis number in .env.
 name: fms
 
 # The user in DATABASE_URL only gives host and database here: api and worker log in with their own accounts. The superuser
@@ -53,14 +53,12 @@ x-wbn: &wbn
   FMS_DB_PASSWORD_WBN: ${FMS_DB_PASSWORD_WBN:?}
 x-go-env: &go-env
   DATABASE_URL: *db-address
-  REDIS_URL: redis://redis:6379/0
   LOG_LEVEL: ${LOG_LEVEL:-info}
   TELEMETRY_RETENTION_DAYS: ${TELEMETRY_RETENTION_DAYS:-3}
 x-node-env: &node-env
   FMS_DB_HOST: db
   FMS_DB_PORT: 5432
   FMS_DB_NAME: fms_app
-  REDIS_URL: redis://redis:6379
   SITE_MAPS_DIR: /data/site-maps
   TZ: UTC
   LOG_LEVEL: ${LOG_LEVEL:-info}
@@ -90,7 +88,8 @@ services:
   redis:
     <<: *service
     image: redis:8.4-alpine@sha256:0c0e8ac24792a847348f32f0f319315f450ce05b497cc5ca73aaaa60021e3b45
-    command: ["redis-server", "--save", "", "--appendonly", "yes", "--appendfsync", "everysec"]
+    command: ["redis-server", "--save", "", "--appendonly", "yes", "--appendfsync", "everysec", "--aclfile", "/etc/redis-users.acl"]
+    configs: [{ source: redis_acl, target: /etc/redis-users.acl }]
     mem_limit: 1g
     volumes: [redis_data:/data]
     networks: [default, internal]
@@ -106,7 +105,7 @@ services:
     command: ["/app/fmsctl", "migrate", "up"]
     environment:
       DATABASE_URL: postgres://fms:${POSTGRES_PASSWORD:?}@db:5432/fms_app?sslmode=disable
-      REDIS_URL: redis://redis:6379/0
+      REDIS_URL: &redis-api redis://api:${REDIS_PASSWORD_API:?}@redis:6379/0
       FMS_DB_PASSWORD_CORE: ${FMS_DB_PASSWORD_CORE:?}
       FMS_DB_PASSWORD_MBMA: ${FMS_DB_PASSWORD_MBMA:?}
       FMS_DB_PASSWORD_WBN: ${FMS_DB_PASSWORD_WBN:?}
@@ -130,6 +129,7 @@ services:
     mem_limit: 1g
     environment:
       <<: *go-env
+      REDIS_URL: *redis-api
       HTTP_ADDR: ":4000"
       FMS_DB_PASSWORD_CORE: ${FMS_DB_PASSWORD_CORE:?}
       FMS_DB_PASSWORD_MBMA: ${FMS_DB_PASSWORD_MBMA:?}
@@ -163,21 +163,47 @@ services:
     depends_on:
       api: { condition: service_healthy }
 
-  worker-mbma: { <<: *worker, profiles: [mbma], environment: { <<: [*go-env, *mbma] } }
-  simulator-mbma: { <<: *simulator, profiles: [mbma], environment: { <<: [*node-env, *mbma] } }
+  worker-mbma:
+    <<: *worker
+    profiles: [mbma]
+    environment: { <<: [*go-env, *mbma], REDIS_URL: "redis://worker-mbma:${REDIS_PASSWORD_WORKER_MBMA}@redis:6379" }
+  simulator-mbma:
+    <<: *simulator
+    profiles: [mbma]
+    environment: { <<: [*node-env, *mbma], REDIS_URL: "redis://simulator-mbma:${REDIS_PASSWORD_SIMULATOR_MBMA}@redis:6379" }
   mapconv-mbma:
     <<: *mapconv
     profiles: [mbma]
-    environment: { <<: [*node-env, *mbma] }
+    environment: { <<: [*node-env, *mbma], REDIS_URL: "redis://mapconv-mbma:${REDIS_PASSWORD_MAPCONV_MBMA}@redis:6379" }
     volumes: [{ type: volume, source: site_maps, target: /data/site-maps/mbma, volume: { subpath: mbma } }]
 
-  worker-wbn: { <<: *worker, profiles: [wbn], environment: { <<: [*go-env, *wbn] } }
-  simulator-wbn: { <<: *simulator, profiles: [wbn], environment: { <<: [*node-env, *wbn] } }
+  worker-wbn:
+    <<: *worker
+    profiles: [wbn]
+    environment: { <<: [*go-env, *wbn], REDIS_URL: "redis://worker-wbn:${REDIS_PASSWORD_WORKER_WBN}@redis:6379" }
+  simulator-wbn:
+    <<: *simulator
+    profiles: [wbn]
+    environment: { <<: [*node-env, *wbn], REDIS_URL: "redis://simulator-wbn:${REDIS_PASSWORD_SIMULATOR_WBN}@redis:6379" }
   mapconv-wbn:
     <<: *mapconv
     profiles: [wbn]
-    environment: { <<: [*node-env, *wbn] }
+    environment: { <<: [*node-env, *wbn], REDIS_URL: "redis://mapconv-wbn:${REDIS_PASSWORD_MAPCONV_WBN}@redis:6379" }
     volumes: [{ type: volume, source: site_maps, target: /data/site-maps/wbn, volume: { subpath: wbn } }]
+
+configs:
+  # One Redis account per service. The account of a site opens only the Redis number and the channels of that site, and
+  # mapconv only its job queue: it reads files that users upload. Without an account only PING works (healthcheck).
+  redis_acl:
+    content: |
+      user default on nopass resetkeys resetchannels -@all +ping
+      user api on >${REDIS_PASSWORD_API:?} ~* &* +@all -@admin -@dangerous +info +keys
+      user worker-mbma on >${REDIS_PASSWORD_WORKER_MBMA:?} ~* resetchannels &mbma:* +@all -@admin -@dangerous +info -select +select|${FMS_REDIS_DB_MBMA:-1}
+      user simulator-mbma on >${REDIS_PASSWORD_SIMULATOR_MBMA:?} ~* resetchannels &mbma:* +@all -@admin -@dangerous +info -select +select|${FMS_REDIS_DB_MBMA:-1}
+      user mapconv-mbma on >${REDIS_PASSWORD_MAPCONV_MBMA:?} ~mapconv:jobs resetchannels &mbma:ui:events -@all +select|${FMS_REDIS_DB_MBMA:-1} +xgroup|create +xreadgroup +xack +publish +ping +info +client|setname +client|setinfo +quit
+      user worker-wbn on >${REDIS_PASSWORD_WORKER_WBN:?} ~* resetchannels &wbn:* +@all -@admin -@dangerous +info -select +select|${FMS_REDIS_DB_WBN:-2}
+      user simulator-wbn on >${REDIS_PASSWORD_SIMULATOR_WBN:?} ~* resetchannels &wbn:* +@all -@admin -@dangerous +info -select +select|${FMS_REDIS_DB_WBN:-2}
+      user mapconv-wbn on >${REDIS_PASSWORD_MAPCONV_WBN:?} ~mapconv:jobs resetchannels &wbn:ui:events -@all +select|${FMS_REDIS_DB_WBN:-2} +xgroup|create +xreadgroup +xack +publish +ping +info +client|setname +client|setinfo +quit
 
 networks:
   default:

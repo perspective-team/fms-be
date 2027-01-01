@@ -37,6 +37,7 @@ fms up -d --wait
 
 - Data lama dipindah (bukan data awal): jangan `site add`, ikuti [rencana pindah data](superpowers/plans/2027-01-02-import-one-site-database.md). Belum pernah dijalankan di server.
 - Naik versi: backup dulu, ganti `FMS_BE_TAG` dan `FMS_FE_TAG` bersamaan, lalu `fms pull` dan `fms up -d --wait`. Migrasi jalan sendiri sebelum api menyala. Balik ke tag lama aman cuma kalau versi baru tidak membawa migrasi; selain itu pulihkan backup.
+- Tiap layanan punya akun Redis sendiri (`redis_acl` di `deploy/compose.yml`): akun per site cuma bisa membuka nomor Redis site-nya (dan nomor 0, isinya cuma hitungan login), `mapconv` cuma antrean peta. Kode baru yang memakai perintah Redis lain bisa ditolak dengan `NOPERM` di log: tambahkan izinnya di situ.
 - Site dinyalakan lewat `COMPOSE_PROFILES`. Site dihapus dari daftar itu: matikan dulu dengan `fms stop worker-<id> simulator-<id> mapconv-<id>`.
 - Web cuma terbuka di `127.0.0.1`. Reverse proxy di server yang sama meneruskan semua alamat ke situ, mengisi `X-Forwarded-For` dan `X-Forwarded-Proto`, mematikan buffering untuk `/<site>/api/stream` dan `/<site>/api/tablet/stream`, dan menerima body sampai 22 MB di `/<site>/api/site/`.
 - Jangan pernah `fms down -v`: itu menghapus database, Redis dan peta.

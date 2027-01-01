@@ -107,7 +107,7 @@ Catatan sesi baru ditulis di sini, yang terbaru di atas. Catatan lama (2 sampai 
 - 2 Jan 2027: **fms-be #50 dan fms-fe #6 masuk `main` bersamaan.** Belum di-deploy.
 
 - 2 Jan 2027: **Compose server (issue #27)**: `deploy/compose.yml`, `deploy/.env.example`, `fmsctl health` untuk healthcheck api, batas waktu `fmsctl` 5 jadi 30 menit. Cara pakai: `docs/DEPLOY.md` bagian Jalan di server.
-  - Dites di laptop (mbma dan wbn, image dari branch ini dan fms-fe #7): semua service sehat, login dan halaman jalan, batas login mencatat alamat pemakai, peta 5,6 MB dan 41 MB diunggah lewat web dan terkonversi, mati 4 detik dan menyala lagi 20 detik dengan data utuh.
+  - Dites di laptop (mbma dan wbn, image dari branch ini dan fms-fe #7): semua service sehat, login dan halaman jalan, batas login mencatat alamat pemakai, tiap layanan cuma bisa membuka bagian Redis miliknya, peta 5,6 MB dan 41 MB diunggah lewat web dan terkonversi, mati 4 detik dan menyala lagi 20 detik dengan data utuh.
   - Belum dites: server asli, HTTPS lewat reverse proxy.
 
 - 2 Jan 2027: **Kecepatan halaman Semua site dan rencana pindah data** (cuma docs).
