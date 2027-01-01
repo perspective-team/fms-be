@@ -42,11 +42,28 @@ Efek 5 migrasi itu ke data yang sudah ada:
 
 Karena itu migrasi tidak pernah dijalankan di database asli, cuma di salinan.
 
+## Hasil gladi kecil dengan data tiruan (2 Jan 2027)
+
+Jalur B saja, di laptop: seed bka dan mbma, dump 9,9 MB, PG 16 ke `timescaledb-ha` pg18.7, `fmsctl` dari `1af59d2`.
+**Tidak menggantikan gladi dengan dump asli.**
+
+| Cek | Hasil |
+| --- | --- |
+| Dua kali dari nol | lulus: dump 3 detik, restore 7 sampai 11 detik, `migrate up` 1 sampai 2 detik, 0 pending |
+| Jumlah baris tiap site dan `core` | sama, cuma `auth_session 0` yang baru |
+| md5 isi 50 tabel per site | sama sebelum dan sesudah |
+| 3 alert kembar disisipkan | terhapus sesuai rencana |
+| 2 baris `standby_moving` kembar disisipkan | `migrate up` berhenti (23505). Sesudah kembarannya dihapus, diulang dan selesai. Jadi migrasi yang berhenti bisa dilanjutkan |
+| 136 alamat GET per role, app lama lawan fms-be | status dan isi sama, kecuali urutan baris dan pembulatan sekitar 1e-7. 6 sampai 18 di antaranya dijawab 400 di dua sisi, jadi tidak membuktikan apa-apa |
+
+Belum dites: dump asli, jalur A, salinan Redis dan peta (2e), worker di atas hasil pindahan (2f), jalan balik (2g).
+
 ## Syarat sebelum hari pindah
 
-- [ ] fms-be #50 dan fms-fe #6 sudah di `main`, image keduanya ada di GHCR.
-- [ ] Ada compose server untuk fms-be dan fms-fe (issue #27). Repo ini baru punya compose laptop. **Tanpa ini tidak bisa mulai.**
-- [ ] `fmsctl` berhenti menunggu sesudah 5 menit (`commandTimeout`, `cmd/fmsctl/main.go`). Kalau gladi butuh lebih dari 2
+- [x] fms-be #50 dan fms-fe #6 sudah di `main` (2 Jan 2027).
+- [ ] Image keduanya ada di GHCR. Image fms-fe baru dikirim sesudah fms-fe #7 masuk `main`.
+- [ ] Compose server (`deploy/compose.yml`, cara pakai di `docs/DEPLOY.md`) sudah jalan di server uji.
+- [ ] `fmsctl` berhenti menunggu sesudah 30 menit (`commandTimeout`, `cmd/fmsctl/main.go`). Kalau gladi butuh lebih dari 10
   menit per perintah, naikkan dulu batas itu di PR sendiri.
 - [ ] Versi aplikasi lama di server sama dengan `6c092b59`. Kalau lebih baru, fms-be harus mengejar dulu: migrasi yang tidak
   dikenal fms-be berarti kolom yang tidak dia isi.
@@ -140,6 +157,7 @@ Container dan volume baru, port sendiri. Jangan memakai database laptop yang sud
   `fmsctl site add`: site sudah terdaftar, dan seed menghapus data.
 
   ```bash
+  # di server: fmsctl = fms run --rm migrate /app/fmsctl (alias fms ada di docs/DEPLOY.md)
   time fmsctl migrate up
   fmsctl migrate status       # 0 pending di core dan tiap site
   fmsctl site list            # site dan nomor Redis sama dengan core.site lama
@@ -155,7 +173,7 @@ Container dan volume baru, port sendiri. Jangan memakai database laptop yang sud
 - [ ] **2e. Redis dan peta.** Salin volume Redis lama ke volume baru (stack lama mati), bukan memakai volume yang sama. Yang
   penting `sim:clock`: tanpa itu simulator mengirim ulang shift berjalan, lalu BBM dan ritase terhitung dua kali.
   Redis minimal versi 7. Isi `site_maps` disalin ke volume baru, susunan `<site>/tiles` tetap, pemilik uid 1000, dan
-  harus bisa ditulis juga oleh api (image `nonroot`).
+  harus bisa ditulis juga oleh api (di `deploy/compose.yml` api jalan sebagai uid itu).
 - [ ] **2f. Nyalakan worker, api, simulator, mapconv, fms-fe**, lalu jalankan daftar cek di langkah 5.
 - [ ] **2g. Coba jalan balik** (langkah 6) di gladi juga. Catat lama 2c, 2d dan waktu total. Itu perkiraan lama aplikasi mati.
 - [ ] **2h. Ulangi 2c sampai 2g sekali lagi dari nol.** Hasil dan hitungan harus sama.
@@ -172,8 +190,8 @@ Container dan volume baru, port sendiri. Jangan memakai database laptop yang sud
 ## Langkah 4: pindahkan
 
 - [ ] Jalankan 2b (angkanya bisa berubah sejak gladi), 2c, 2d, 2e dengan dump dari langkah 3.
-- [ ] `.env` fms-be: password database dari `.env` lama, `COOKIE_SECURE=true`, `TRUST_PROXY=true` kalau di belakang nginx,
-  `LEGACY_TABLET_SITE` sama dengan yang lama (tablet Android tanpa nama site), `FMS_BRAND` sama, `SITE_MAPS_DIR` ke volume baru.
+- [ ] `deploy/.env`: password database dari `.env` lama, `COOKIE_SECURE=true`, `TRUST_PROXY=true` kalau di belakang nginx,
+  `LEGACY_TABLET_SITE` sama dengan yang lama (tablet Android tanpa nama site), `FMS_BRAND` sama, `FMS_REDIS_DB_*` sama dengan `fmsctl site list`.
 - [ ] Nyalakan: worker per site, api, mapconv, fms-fe, simulator terakhir.
 - [ ] Alihkan reverse proxy ke fms-fe. Blok lama disimpan, jadi balik = satu baris. Batas ukuran body dan buffering SSE sama
   dengan yang lama (A9 di `docs/17`).
@@ -221,12 +239,12 @@ Kalau volume lama ternyata rusak: pulihkan dari `fms_app.dump`, `redis.tgz` dan 
 
 | Risiko | Penjaga |
 | --- | --- |
-| Migrasi gagal di tengah (alert kembar, batas 5 menit) | cek 2b, gladi, dan selalu di salinan |
+| Migrasi gagal di tengah (alert kembar, batas 30 menit) | cek 2b, gladi, dan selalu di salinan |
 | Alert kembar terhapus permanen | angkanya diketahui dari 2b, dump lama disimpan |
 | Ritase dan BBM terhitung dua kali | `sim:clock` ikut lewat salinan Redis, cek di langkah 5 |
 | Dua worker menulis bersamaan | stack lama dimatikan dulu, Redis dan database terpisah |
 | Isian orang hilang waktu balik | batas 4 jam, `fms_app-gagal.dump` |
-| Api (`nonroot`) tidak bisa menulis ke folder peta milik uid 1000 | cek upload peta kecil di gladi, sebelum hari pindah |
+| Api dan mapconv (dua-duanya uid 1000) tidak bisa menulis ke folder peta hasil salinan | cek upload peta kecil di gladi, sebelum hari pindah |
 
 ## Yang harus diputuskan Abel
 
