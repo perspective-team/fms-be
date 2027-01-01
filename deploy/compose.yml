@@ -200,11 +200,11 @@ configs:
     content: |
       user default on nopass resetkeys resetchannels -@all +ping
       user api on >${REDIS_PASSWORD_API:?} ~* &* +@all -@admin -@dangerous +info +keys
-      user worker-mbma on >${REDIS_PASSWORD_WORKER_MBMA:?} ~* resetchannels &mbma:* +@all -@admin -@dangerous +info -select +select|${FMS_REDIS_DB_MBMA:-1}
-      user simulator-mbma on >${REDIS_PASSWORD_SIMULATOR_MBMA:?} ~* resetchannels &mbma:* +@all -@admin -@dangerous +info -select +select|${FMS_REDIS_DB_MBMA:-1}
+      user worker-mbma on >${REDIS_PASSWORD_WORKER_MBMA:?} ~* resetchannels &mbma:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_MBMA:-1}
+      user simulator-mbma on >${REDIS_PASSWORD_SIMULATOR_MBMA:?} ~* resetchannels &mbma:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_MBMA:-1}
       user mapconv-mbma on >${REDIS_PASSWORD_MAPCONV_MBMA:?} ~mapconv:jobs resetchannels &mbma:ui:events -@all +select|${FMS_REDIS_DB_MBMA:-1} +xgroup|create +xreadgroup +xack +publish +ping +info +client|setname +client|setinfo +quit
-      user worker-wbn on >${REDIS_PASSWORD_WORKER_WBN:?} ~* resetchannels &wbn:* +@all -@admin -@dangerous +info -select +select|${FMS_REDIS_DB_WBN:-2}
-      user simulator-wbn on >${REDIS_PASSWORD_SIMULATOR_WBN:?} ~* resetchannels &wbn:* +@all -@admin -@dangerous +info -select +select|${FMS_REDIS_DB_WBN:-2}
+      user worker-wbn on >${REDIS_PASSWORD_WORKER_WBN:?} ~* resetchannels &wbn:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_WBN:-2}
+      user simulator-wbn on >${REDIS_PASSWORD_SIMULATOR_WBN:?} ~* resetchannels &wbn:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_WBN:-2}
       user mapconv-wbn on >${REDIS_PASSWORD_MAPCONV_WBN:?} ~mapconv:jobs resetchannels &wbn:ui:events -@all +select|${FMS_REDIS_DB_WBN:-2} +xgroup|create +xreadgroup +xack +publish +ping +info +client|setname +client|setinfo +quit
 
 networks:
