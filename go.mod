@@ -8,7 +8,7 @@ require (
 	github.com/amacneil/dbmate/v2 v2.39.0
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/danielgtaylor/huma/v2 v2.41.0
-	github.com/jackc/pgx/v5 v5.13.0
+	github.com/jackc/pgx/v5 v5.14.0
 	github.com/jackc/puddle/v2 v2.2.4
 	github.com/redis/go-redis/v9 v9.24.1
 	github.com/riverqueue/river v0.51.3
