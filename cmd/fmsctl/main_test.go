@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"compress/gzip"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
@@ -22,6 +24,22 @@ func TestRunRejectsBadArgs(t *testing.T) {
 		if err := run(t.Context(), args, noEnv, &bytes.Buffer{}); !errors.Is(err, errUsage) {
 			t.Errorf("run(%v) = %v, want usage error", args, err)
 		}
+	}
+}
+
+func TestCheckHealth(t *testing.T) {
+	status := http.StatusOK
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) }))
+	if err := checkHealth(t.Context(), srv.URL); err != nil {
+		t.Errorf("200: %v", err)
+	}
+	status = http.StatusServiceUnavailable
+	if err := checkHealth(t.Context(), srv.URL); err == nil {
+		t.Error("503 counts as healthy")
+	}
+	srv.Close()
+	if err := checkHealth(t.Context(), srv.URL); err == nil {
+		t.Error("no answer counts as healthy")
 	}
 }
 

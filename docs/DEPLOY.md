@@ -21,6 +21,27 @@ Catatan deploy worker:
 
 CI ada di `.github/workflows/ci.yml` (jalan di PR yang sudah siap review dan di setiap push ke `main`; PR draft tidak menjalankan apa pun, tandai siap dengan `gh pr ready`). Hemat menit: PR yang cuma mengubah docs (`*.md`, `.claude/`, template GitHub) melewati tes, tapi semua cek tetap muncul hijau; uji `make setup` cuma jalan kalau `Makefile`, `scripts/`, compose, `.env.example`, `go.mod` atau `ci.yml` berubah. Filternya `scripts/ci-changed.sh`. Isi job: job `check` mengosongkan disk runner dulu (sejak 7 Des `make fma-check` kehabisan disk), lalu `make gen-check`, `make openapi-check`, cek format dan lint, `make fma-check`, tes dengan `-race`, govulncheck, job `worker-replay` (worker Go lawan golden), uji `make setup` di clone baru, tolak atribusi Claude di pesan commit, lalu build image. Gerbang parity tidak ada di CI (Task 12 tidak menambahkannya; butuh repo lama dan Docker). Image hanya di-push ke `ghcr.io/perspective-team/fms-be:<sha>` kalau push ke `main`.
 
+## Jalan di server
+
+`deploy/compose.yml` menjalankan semuanya: Postgres, Redis, migrasi, api, web (fms-fe), dan per site satu worker, simulator dan mapconv. Dites di laptop, belum pernah di server. Butuh Docker Engine 26 dan Compose 2.25 atau lebih baru.
+
+```bash
+cp deploy/.env.example deploy/.env && chmod 600 deploy/.env   # lalu isi
+alias fms='docker compose --env-file deploy/.env -f deploy/compose.yml'
+fms pull
+fms up -d --wait db redis
+fms run --rm migrate /app/fmsctl site add mbma     # server baru saja: buat site dan isi data awal, ulangi per site
+fms run --rm migrate /app/fmsctl site list         # nomor Redis harus sama dengan FMS_REDIS_DB_* di deploy/.env
+fms up -d --wait
+```
+
+- Data lama dipindah (bukan data awal): jangan `site add`, ikuti [rencana pindah data](superpowers/plans/2027-01-02-import-one-site-database.md). Belum pernah dijalankan di server.
+- Naik versi: backup dulu, ganti `FMS_BE_TAG` dan `FMS_FE_TAG` bersamaan, lalu `fms pull` dan `fms up -d --wait`. Migrasi jalan sendiri sebelum api menyala. Balik ke tag lama aman cuma kalau versi baru tidak membawa migrasi; selain itu pulihkan backup.
+- Tiap layanan punya akun Redis sendiri (`redis_acl` di `deploy/compose.yml`): akun per site cuma bisa membuka nomor Redis site-nya (dan nomor 0, isinya cuma hitungan login), `mapconv` cuma antrean peta. Kode baru yang memakai perintah Redis lain bisa ditolak dengan `NOPERM` di log: tambahkan izinnya di situ.
+- Site dinyalakan lewat `COMPOSE_PROFILES`. Site dihapus dari daftar itu: matikan dulu dengan `fms stop worker-<id> simulator-<id> mapconv-<id>`.
+- Web cuma terbuka di `127.0.0.1`. Reverse proxy di server yang sama meneruskan semua alamat ke situ, mengisi `X-Forwarded-For` dan `X-Forwarded-Proto`, mematikan buffering untuk `/<site>/api/stream` dan `/<site>/api/tablet/stream`, dan menerima body sampai 22 MB di `/<site>/api/site/`.
+- Jangan pernah `fms down -v`: itu menghapus database, Redis dan peta.
+
 ## GPS McEasy
 
 `/app/ingest` menerima webhook lokasi dari McEasy dan meneruskannya ke `tlm:raw` di nomor Redis site pemilik unitnya, lalu worker site itu yang mengolah. Satu proses untuk semua site aktif, tanpa migrasi baru. Env-nya: `DATABASE_URL`, `REDIS_URL`, `FMS_DB_PASSWORD_CORE`, `FMS_DB_PASSWORD_<ID>` tiap site aktif, dan `MCEASY_*`. Database cuma dibaca. Ada site aktif yang tidak bisa dibaca saat start berarti ingest tidak mau menyala.
@@ -44,9 +65,10 @@ Yang perlu diketahui:
 - Yang masuk cuma posisi, kecepatan, arah, dan mesin hidup. Event lain dilewati dan data mentahnya tidak disimpan. BBM, HM, dan muatan tidak ada di event ini.
 - Cek: `GET /health`, lalu log ingest. `GPS belum terdaftar` berarti IMEI belum diisi, `signature McEasy tidak cocok` berarti secret beda atau belum dipasang di McEasy.
 - Redis mati: titik ditahan di memori (maksimal 50.000, sesudah itu dijawab 503) dan dikirim setelah hidup lagi. Ingest yang mati mendadak kehilangan titik yang belum terkirim, biasanya 2 detik terakhir.
+- `deploy/compose.yml` belum memuat ingest: perlu service sendiri, akun Redis sendiri di `redis_acl` (`SELECT` nomor tiap site, `XADD` ke `tlm:raw`), dan port untuk reverse proxy.
 - Di laptop: `make ingest` selagi `make dev` jalan.
 
-## mapconv di server
+## mapconv tanpa compose server
 
 Di server: jangan build, kunci image worker lama di GHCR lewat digest, lalu isi alamat database dan Redis milik api (dilihat dari network `internal`) dan folder peta yang sama dengan api. Contoh isi `.env` server (digest diambil dengan `docker buildx imagetools inspect ghcr.io/perspective-team/perspective-fms-worker:<tag build 6c092b5>`; satu container per site; image harus dari commit multi-site, `6c092b5` atau sesudahnya, belum dicoba di server):
 

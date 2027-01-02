@@ -98,7 +98,7 @@ Semua setelan ada di `.env` (salinan [.env.example](.env.example), tidak ikut di
 | `WORKER_LOCK_RETRY` | `5s` | Jeda worker cadangan mencoba ambil alih |
 | `DEVELOPER_PASSWORD` | kosong | Diisi (minimal 12 karakter) supaya seed membuat akun `developer` |
 | `TEST_DATABASE_URL`, `TEST_REDIS_URL` | wajib untuk tes | Database dan Redis khusus tes |
-| `MAPCONV_*` | bawaan laptop | Container `mapconv`, lihat [docs/DEPLOY.md](docs/DEPLOY.md#mapconv-di-server) |
+| `MAPCONV_*` | bawaan laptop | Container `mapconv`, lihat [docs/DEPLOY.md](docs/DEPLOY.md#mapconv-tanpa-compose-server) |
 
 Tulis `KEY=VALUE` tanpa tanda kutip, tanpa `$` atau `#` di nilainya. Penjelasan dan jebakan tiap variabel: [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
@@ -131,6 +131,7 @@ internal/        kode aplikasi, satu paket per domain
   platform/      config, HTTP, database, log
   dbgen/         hasil sqlc, jangan diedit
 db/              migrations/, queries/ (SQL), fixtures/ (data contoh)
+deploy/          compose server dan contoh .env
 docs/            dokumentasi, docs/api/openapi.json
 parity/          case pembanding dengan backend lama
 testdata/        vector dan rekaman untuk tes
@@ -160,9 +161,9 @@ Cara lengkap, port, dan syaratnya: [docs/TESTING.md](docs/TESTING.md).
 docker build --build-arg COMMIT=$(git rev-parse --short HEAD) -t fms-be:dev .
 ```
 
-Satu image berisi `/app/api` (bawaan), `/app/worker`, dan `/app/fmsctl`. Setiap push ke `main` yang lulus CI menghasilkan `ghcr.io/perspective-team/fms-be:<sha commit>`.
+Satu image berisi `/app/api` (bawaan), `/app/worker`, `/app/ingest`, dan `/app/fmsctl`. Setiap push ke `main` yang lulus CI menghasilkan `ghcr.io/perspective-team/fms-be:<sha commit>`.
 
-Repo ini belum punya compose produksi atau deploy otomatis ([issue #27](https://github.com/perspective-team/fms-be/issues/27)). Sebelum naik ke server: backup database, coba migrasinya di salinan data, dan naikkan bersama `fms-fe` kalau bentuk jawaban API berubah. Syarat worker, proxy, dan `mapconv`: [docs/DEPLOY.md](docs/DEPLOY.md).
+Susunan server ada di `deploy/compose.yml`, cara pakainya di [docs/DEPLOY.md](docs/DEPLOY.md#jalan-di-server). Dites di laptop, belum pernah di server, dan belum ada deploy otomatis. Sebelum naik ke server: backup database, coba migrasinya di salinan data, dan naikkan bersama `fms-fe` kalau bentuk jawaban API berubah. Syarat worker, proxy, dan `mapconv`: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Troubleshooting
 

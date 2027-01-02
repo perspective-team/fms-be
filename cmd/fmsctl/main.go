@@ -1,4 +1,4 @@
-// Command fmsctl is the operations tool: `fmsctl migrate up|status`, `fmsctl site add|list` and `fmsctl seed`.
+// Command fmsctl is the operations tool: `fmsctl migrate up|status`, `fmsctl site add|list`, `fmsctl seed` and `fmsctl health`.
 // DATABASE_URL is a superuser here; the api and the worker only take its host and database.
 package main
 
@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -31,12 +32,14 @@ import (
 
 const (
 	usage = "pemakaian: fmsctl migrate up|status, fmsctl site list, fmsctl site add bka|wbn|mbma [--no-seed] [opsi seed], " +
-		"atau fmsctl seed --profile bka|wbn|mbma [--dir db/fixtures] [--now RFC3339] [--yes]"
+		"fmsctl seed --profile bka|wbn|mbma [--dir db/fixtures] [--now RFC3339] [--yes], atau fmsctl health"
 	databaseEnv    = "DATABASE_URL"
 	siteEnv        = "FMS_SITE"
 	redisEnv       = "REDIS_URL"
 	redisTimeout   = 10 * time.Second
-	commandTimeout = 5 * time.Minute
+	commandTimeout = 30 * time.Minute // a restored database gets its telemetry rewritten as a hypertable
+	healthTimeout  = 4 * time.Second  // each probe of the api takes at most 1.5 s
+	healthURL      = "http://127.0.0.1:4000/api/health"
 )
 
 // localHosts are the database hosts seed accepts without --yes: this laptop and the compose service name.
@@ -67,6 +70,9 @@ func execute() int {
 // run needs only DATABASE_URL and the FMS_DB_PASSWORD_* of the accounts (seed also reads the optional FMS_SITE, REDIS_URL,
 // DEVELOPER_PASSWORD, SEED_GPS_UNITS and GPS_ONLY_SITES), so it works without the other server settings.
 func run(ctx context.Context, args []string, getenv func(string) string, out io.Writer) error {
+	if slices.Equal(args, []string{"health"}) {
+		return checkHealth(ctx, healthURL)
+	}
 	if len(args) > 0 && args[0] == "seed" {
 		return runSeed(ctx, args[1:], getenv, out)
 	}
@@ -97,6 +103,25 @@ func run(ctx context.Context, args []string, getenv func(string) string, out io.
 	default:
 		return listSites(ctx, dbURL, out)
 	}
+}
+
+// checkHealth is the Docker healthcheck of the api: the image has no shell and no curl.
+func checkHealth(ctx context.Context, url string) error {
+	ctx, cancel := context.WithTimeout(ctx, healthTimeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, http.NoBody)
+	if err != nil {
+		return fmt.Errorf("health: %w", err)
+	}
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("health: %w", err)
+	}
+	defer func() { _ = res.Body.Close() }()
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("health: api menjawab %d", res.StatusCode)
+	}
+	return nil
 }
 
 func passwords(getenv func(string) string) migrate.Passwords {
