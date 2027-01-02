@@ -1,4 +1,4 @@
-// Command fmsctl is the operations tool: `fmsctl migrate up|status`, `fmsctl site add|list`, `fmsctl seed` and `fmsctl health`.
+// Command fmsctl is the operations tool: `fmsctl migrate up|status`, `fmsctl site add|list`, `fmsctl seed` and `fmsctl health [ingest]`.
 // DATABASE_URL is a superuser here; the api and the worker only take its host and database.
 package main
 
@@ -32,7 +32,7 @@ import (
 
 const (
 	usage = "pemakaian: fmsctl migrate up|status, fmsctl site list, fmsctl site add bka|wbn|mbma [--no-seed] [opsi seed], " +
-		"fmsctl seed --profile bka|wbn|mbma [--dir db/fixtures] [--now RFC3339] [--yes], atau fmsctl health"
+		"fmsctl seed --profile bka|wbn|mbma [--dir db/fixtures] [--now RFC3339] [--yes], atau fmsctl health [ingest]"
 	databaseEnv    = "DATABASE_URL"
 	siteEnv        = "FMS_SITE"
 	redisEnv       = "REDIS_URL"
@@ -40,6 +40,7 @@ const (
 	commandTimeout = 30 * time.Minute // a restored database gets its telemetry rewritten as a hypertable
 	healthTimeout  = 4 * time.Second  // each probe of the api takes at most 1.5 s
 	healthURL      = "http://127.0.0.1:4000/api/health"
+	ingestURL      = "http://127.0.0.1:3210/health" // the port inside the container of deploy/compose.yml
 )
 
 // localHosts are the database hosts seed accepts without --yes: this laptop and the compose service name.
@@ -73,6 +74,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, out io.
 	if slices.Equal(args, []string{"health"}) {
 		return checkHealth(ctx, healthURL)
 	}
+	if slices.Equal(args, []string{"health", "ingest"}) {
+		return checkHealth(ctx, ingestURL)
+	}
 	if len(args) > 0 && args[0] == "seed" {
 		return runSeed(ctx, args[1:], getenv, out)
 	}
@@ -105,7 +109,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, out io.
 	}
 }
 
-// checkHealth is the Docker healthcheck of the api: the image has no shell and no curl.
+// checkHealth is the Docker healthcheck of the api and of ingest: the image has no shell and no curl.
 func checkHealth(ctx context.Context, url string) error {
 	ctx, cancel := context.WithTimeout(ctx, healthTimeout)
 	defer cancel()
@@ -119,7 +123,7 @@ func checkHealth(ctx context.Context, url string) error {
 	}
 	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("health: api menjawab %d", res.StatusCode)
+		return fmt.Errorf("health: %s menjawab %d", url, res.StatusCode)
 	}
 	return nil
 }

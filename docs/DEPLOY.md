@@ -23,7 +23,7 @@ CI ada di `.github/workflows/ci.yml` (jalan di PR yang sudah siap review dan di 
 
 ## Jalan di server
 
-`deploy/compose.yml` menjalankan semuanya: Postgres, Redis, migrasi, api, web (fms-fe), dan per site satu worker, simulator dan mapconv. Dites di laptop, belum pernah di server. Butuh Docker Engine 26 dan Compose 2.25 atau lebih baru.
+`deploy/compose.yml` menjalankan semuanya: Postgres, Redis, migrasi, api, web (fms-fe), per site satu worker, simulator dan mapconv, dan `ingest` (GPS McEasy) kalau profil `mceasy` dinyalakan. Dites di laptop, belum pernah di server. Butuh Docker Engine 26 dan Compose 2.25 atau lebih baru.
 
 ```bash
 cp deploy/.env.example deploy/.env && chmod 600 deploy/.env   # lalu isi
@@ -37,7 +37,7 @@ fms up -d --wait
 
 - Data lama dipindah (bukan data awal): jangan `site add`, ikuti [rencana pindah data](superpowers/plans/2027-01-02-import-one-site-database.md). Belum pernah dijalankan di server.
 - Naik versi: backup dulu, ganti `FMS_BE_TAG` dan `FMS_FE_TAG` bersamaan, lalu `fms pull` dan `fms up -d --wait`. Migrasi jalan sendiri sebelum api menyala. Balik ke tag lama aman cuma kalau versi baru tidak membawa migrasi; selain itu pulihkan backup.
-- Tiap layanan punya akun Redis sendiri (`redis_acl` di `deploy/compose.yml`): akun per site cuma bisa membuka nomor Redis site-nya (dan nomor 0, isinya cuma hitungan login), `mapconv` cuma antrean peta. Kode baru yang memakai perintah Redis lain bisa ditolak dengan `NOPERM` di log: tambahkan izinnya di situ.
+- Tiap layanan punya akun Redis sendiri (`redis_acl` di `deploy/compose.yml`): akun per site cuma bisa membuka nomor Redis site-nya (dan nomor 0, isinya cuma hitungan login), `mapconv` cuma antrean peta, `ingest` cuma menulis ke `tlm:raw`. Kode baru yang memakai perintah Redis lain bisa ditolak dengan `NOPERM` di log: tambahkan izinnya di situ. Compose tidak membuat ulang Redis kalau cuma `redis_acl` atau password-nya yang berubah: jalankan `fms up -d --wait --force-recreate --no-deps redis`, kalau tidak akun baru dijawab `WRONGPASS`.
 - Site dinyalakan lewat `COMPOSE_PROFILES`. Site dihapus dari daftar itu: matikan dulu dengan `fms stop worker-<id> simulator-<id> mapconv-<id>`.
 - Web cuma terbuka di `127.0.0.1`. Reverse proxy di server yang sama meneruskan semua alamat ke situ, mengisi `X-Forwarded-For` dan `X-Forwarded-Proto`, mematikan buffering untuk `/<site>/api/stream` dan `/<site>/api/tablet/stream`, dan menerima body sampai 22 MB di `/<site>/api/site/`.
 - Jangan pernah `fms down -v`: itu menghapus database, Redis dan peta.
@@ -46,7 +46,7 @@ fms up -d --wait
 
 `/app/ingest` menerima webhook lokasi dari McEasy dan meneruskannya ke `tlm:raw` di nomor Redis site pemilik unitnya, lalu worker site itu yang mengolah. Satu proses untuk semua site aktif, tanpa migrasi baru. Env-nya: `DATABASE_URL`, `REDIS_URL`, `FMS_DB_PASSWORD_CORE`, `FMS_DB_PASSWORD_<ID>` tiap site aktif, dan `MCEASY_*`. Database cuma dibaca. Ada site aktif yang tidak bisa dibaca saat start berarti ingest tidak mau menyala.
 
-1. Isi `MCEASY_WEBHOOK_SECRET` dengan hasil `openssl rand -hex 32`, lalu jalankan `/app/ingest`. Port dalam container 3210 (`INGEST_PORT`), buka ke `127.0.0.1` saja.
+1. Di `deploy/.env`: tambah `mceasy` ke `COMPOSE_PROFILES`, isi `REDIS_PASSWORD_INGEST` (`openssl rand -hex 24`) dan `MCEASY_WEBHOOK_SECRET` (`openssl rand -hex 32`), lalu `fms up -d --wait --force-recreate --no-deps redis` (datanya tetap, layanan lain menyambung lagi sendiri) dan `fms up -d --wait`. Ingest cuma terbuka di `127.0.0.1:3210` (`INGEST_PORT`). Tanpa compose server: jalankan `/app/ingest` dengan env di atas.
 2. Reverse proxy HTTPS: arahkan `/webhooks/mceasy` ke port itu. Alamat lain tidak perlu dibuka. Nginx: `location ^~ /webhooks/mceasy { proxy_pass http://127.0.0.1:3210; access_log off; }` di blok `server` HTTPS, di atas `location /`. Log dimatikan karena alamatnya bisa memuat token.
 3. McEasy, Settings > Webhook: isi alamat `https://<domain>/webhooks/mceasy`, secret yang sama, dan event Location (`DVC-DU/L1`).
 4. FMS, Master Data > Unit: isi GPS IMEI unit dengan `imei` di McEasy. Perubahan terbaca paling lama 15 detik. Supaya unitnya dibuat lagi tiap seed, tulis juga di `SEED_GPS_UNITS`. Untuk site khusus uji GPS isi `GPS_ONLY_SITES` sebelum `fmsctl site add`.
@@ -54,18 +54,17 @@ fms up -d --wait
 
 Signature McEasy belum terbukti cocok dengan kiriman asli. Sampai terbukti:
 
-1. Isi `MCEASY_SIGNATURE_MODE=log` dan `MCEASY_WEBHOOK_TOKEN` hasil `openssl rand -hex 32`, lalu nyalakan ulang ingest. Alamat di McEasy jadi `https://<domain>/webhooks/mceasy/<token>`. Kiriman tanpa signature diterima, jadi siapa pun yang tahu alamat itu bisa memasukkan posisi palsu: jangan dibagikan.
+1. Isi `MCEASY_SIGNATURE_MODE=log` dan `MCEASY_WEBHOOK_TOKEN` hasil `openssl rand -hex 32`, lalu `fms up -d --wait`. Alamat di McEasy jadi `https://<domain>/webhooks/mceasy/<token>`. Kiriman tanpa signature diterima, jadi siapa pun yang tahu alamat itu bisa memasukkan posisi palsu: jangan dibagikan.
 2. Pasang secret yang sama di dua sisi, lalu cari `signature McEasy cocok` di log ingest.
-3. Sudah muncul: kosongkan `MCEASY_SIGNATURE_MODE`, lalu nyalakan ulang. Token boleh tetap dipakai.
+3. Sudah muncul: kosongkan `MCEASY_SIGNATURE_MODE`, lalu `fms up -d --wait`. Token boleh tetap dipakai.
 
 Yang perlu diketahui:
 
 - Unit dicari lewat GPS IMEI. Kalau tidak ada yang cocok: kode unit yang sama dengan nomor lambung (`hull_no`), lalu plat nomor di McEasy. IMEI yang dipakai dua unit ditolak.
 - Unit data awal digerakkan simulator. Jangan pasang GPS asli ke unit itu selagi simulator jalan, karena data asli dan simulasi tercampur.
 - Yang masuk cuma posisi, kecepatan, arah, dan mesin hidup. Event lain dilewati dan data mentahnya tidak disimpan. BBM, HM, dan muatan tidak ada di event ini.
-- Cek: `GET /health`, lalu log ingest. `GPS belum terdaftar` berarti IMEI belum diisi, `signature McEasy tidak cocok` berarti secret beda atau belum dipasang di McEasy.
+- Cek: `curl -s http://127.0.0.1:3210/health`, lalu `fms logs ingest`. `GPS belum terdaftar` berarti IMEI belum diisi, `signature McEasy tidak cocok` berarti secret beda atau belum dipasang di McEasy.
 - Redis mati: titik ditahan di memori (maksimal 50.000, sesudah itu dijawab 503) dan dikirim setelah hidup lagi. Ingest yang mati mendadak kehilangan titik yang belum terkirim, biasanya 2 detik terakhir.
-- `deploy/compose.yml` belum memuat ingest: perlu service sendiri, akun Redis sendiri di `redis_acl` (`SELECT` nomor tiap site, `XADD` ke `tlm:raw`), dan port untuk reverse proxy.
 - Di laptop: `make ingest` selagi `make dev` jalan.
 
 ## mapconv tanpa compose server

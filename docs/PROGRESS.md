@@ -104,6 +104,11 @@ Fase 2 (hanya dua modul baru di `go.mod` sejak Fase 1, sisanya tidak berubah):
 
 Catatan sesi baru ditulis di sini, yang terbaru di atas. Catatan lama (2 sampai 11 Des 2026) ada di git history.
 
+- 2 Jan 2027: **`ingest` di compose server**, branch `feat/mceasy-integration`: service `ingest` di profil `mceasy`, akun Redis yang cuma bisa `XADD` ke `tlm:raw`, `fmsctl health ingest`. Tanpa profil itu server tidak berubah dan akun Redis-nya mati.
+  - Dites di container cloud dengan `deploy/compose.yml` (db, redis, migrate, dua worker, ingest; image disusun dari binary branch ini dengan isi sama seperti `Dockerfile`): webhook mbma dan wbn masuk ke site masing-masing saja, secret salah 401, 9 perintah Redis lain ditolak, Redis mati 15 detik lalu hidup lagi: 3 titik yang dikirim selama mati tersimpan semua. Mode `log`: cuma alamat ber-token yang diterima dan token tidak masuk log.
+  - Ketemu: Compose tidak membuat ulang Redis waktu `redis_acl` berubah, perintahnya ditulis di `docs/DEPLOY.md`.
+  - Belum dites: `docker build` dari `Dockerfile`, api, web, simulator dan mapconv di compose ini (tidak berubah), server asli, kiriman McEasy asli.
+
 - 2 Jan 2027: **Kejar-ketinggalan ke lama `ef80d817` (GPS McEasy), branch `feat/mceasy-integration`, sudah digabung dengan `main` `ea5e566`, lokal, belum di-push.** Isi lama sejak `6c092b59` cuma 6 commit tanpa migrasi dan tanpa route API baru.
   - Jadi: `cmd/ingest` dan `internal/ingest` (webhook lokasi McEasy untuk semua site, ditulis ke `tlm:raw`), `SEED_GPS_UNITS` dan `GPS_ONLY_SITES` di `fmsctl seed` dan `fmsctl site add`, `make ingest`, `/app/ingest` di image. Vector baru `ingest` (70 case) dan `gps-units` (10 case).
   - Tidak diport: kamera peta yang mengikuti unit di luar area site (kode web, tempatnya di fms-fe) dan `GPS_ONLY_SITES` di simulator (simulator tetap di repo lama).

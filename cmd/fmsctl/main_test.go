@@ -20,7 +20,7 @@ import (
 func noEnv(string) string { return "" }
 
 func TestRunRejectsBadArgs(t *testing.T) {
-	for _, args := range [][]string{nil, {"migrate"}, {"migrate", "down"}, {"seed", "up"}, {"migrate", "up", "x"}, {"site"}, {"site", "add"}, {"site", "drop"}} {
+	for _, args := range [][]string{nil, {"migrate"}, {"migrate", "down"}, {"seed", "up"}, {"migrate", "up", "x"}, {"site"}, {"site", "add"}, {"site", "drop"}, {"health", "x"}} {
 		if err := run(t.Context(), args, noEnv, &bytes.Buffer{}); !errors.Is(err, errUsage) {
 			t.Errorf("run(%v) = %v, want usage error", args, err)
 		}
