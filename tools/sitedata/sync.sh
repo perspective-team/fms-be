@@ -100,8 +100,11 @@ d=$root/internal/demo/data
 sync_all master "$d" "$d" "" demo-scenarios.json fleets.json units.json quick-messages.json
 sync_all site "$d" "$d" "" routes.json geofences.geojson
 
-# internal/seed: the demo accounts and the role access defaults (masterFiles.users()), the same for every site.
-sync_one data/master/users.json "$root/internal/seed/data/users.json"
+# internal/seed: the demo accounts and the role access defaults (masterFiles.users()), the same for every site, and the
+# equipment models of each profile (masterFiles.equipmentModels(), for SEED_GPS_UNITS).
+s=$root/internal/seed/data
+sync_one data/master/users.json "$s/users.json"
+sync_all master "$s" "$s" "" equipment-models.json
 
 # internal/brand: every brand folder of data/brands (names and logos, GET /api/brand/{file}).
 while IFS= read -r src; do

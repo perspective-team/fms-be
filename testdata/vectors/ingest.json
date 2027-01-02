@@ -1,0 +1,1154 @@
+{
+  "meta": {
+    "source": "perspective-fms dev@ef80d817f9de6a487fb696a300bfd7889d9263a9",
+    "node": "v24.24.0",
+    "icu": "78.3"
+  },
+  "fixtures": {},
+  "cases": [
+    {
+      "fn": "verifySignature",
+      "name": "raw body",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:8B48o2VAatSKkBLd7h2umJp9dtlgSJZVxupj5RcYHJE="
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "verifySignature",
+      "name": "event.data with spaces around the separator",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:iO85icDvMpLJVXn1+4kGetTV7G31UH6z7LTt8cgn4nE="
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "verifySignature",
+      "name": "event",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:yeUQeDjme4SPCgeJXk+TNn5+ze3Uk/2eI65b9SaXVx4="
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "verifySignature",
+      "name": "odd json, raw",
+      "in": {
+        "raw": "{ \"event_id\":1, \"event\": {\"b\":1.0, \"data\": {\"z\":1.50,\"10\":1e3,\"2\":-0,\"s\":\"a\\/b\\u00e9\\u2028<&>\",\"n\":null,\"t\":[1, 2.0 ,{\"q\":\"\\n\"}],\"z\":1E-7,\"big\":12345678901234567890, \"e\":{}, \"f\":[]} } }",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:cdCHLmzAGnJJGfkGD5foci9TXJaxQF+4bNeYZRM6/g0="
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "verifySignature",
+      "name": "odd json, event",
+      "in": {
+        "raw": "{ \"event_id\":1, \"event\": {\"b\":1.0, \"data\": {\"z\":1.50,\"10\":1e3,\"2\":-0,\"s\":\"a\\/b\\u00e9\\u2028<&>\",\"n\":null,\"t\":[1, 2.0 ,{\"q\":\"\\n\"}],\"z\":1E-7,\"big\":12345678901234567890, \"e\":{}, \"f\":[]} } }",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:wGqSXiTHSBsBGhC3P29RbtvXOjY0UxoJ3LdNruD9XSE="
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "verifySignature",
+      "name": "odd json, event.data",
+      "in": {
+        "raw": "{ \"event_id\":1, \"event\": {\"b\":1.0, \"data\": {\"z\":1.50,\"10\":1e3,\"2\":-0,\"s\":\"a\\/b\\u00e9\\u2028<&>\",\"n\":null,\"t\":[1, 2.0 ,{\"q\":\"\\n\"}],\"z\":1E-7,\"big\":12345678901234567890, \"e\":{}, \"f\":[]} } }",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:CxivPFRrKlaBTSh+DKwXWzcRjd/+l9HOpbJiqAkyHFU="
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "verifySignature",
+      "name": "base64 secret, decoded",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}",
+        "secret": "a3VuY2k=",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:WG0OM+It4unqmoO5JA5T1R6o80Qw7+tLAycXxp1uMio="
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "verifySignature",
+      "name": "secret of three letters is not decoded",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}",
+        "secret": "abc",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:/cfO7SLDLDZGWjqdyeX9H+DChsjxBL/AKjK89Uf7xNU="
+        }
+      },
+      "out": false
+    },
+    {
+      "fn": "verifySignature",
+      "name": "wrong key",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:5GdUU4b8AxhQO4d8pNAjYeAD8UTdc/oWqehwq9rIcmQ="
+        }
+      },
+      "out": false
+    },
+    {
+      "fn": "verifySignature",
+      "name": "other body",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":13,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:8B48o2VAatSKkBLd7h2umJp9dtlgSJZVxupj5RcYHJE="
+        }
+      },
+      "out": false
+    },
+    {
+      "fn": "verifySignature",
+      "name": "no secret",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}",
+        "secret": "",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:UhmowKGKCsHOlj/Soqa4Am+KzyPzy/dP8zWEb3hzrTE="
+        }
+      },
+      "out": false
+    },
+    {
+      "fn": "verifySignature",
+      "name": "secret that is not base64 never becomes an empty key",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}",
+        "secret": "!!!!",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:UhmowKGKCsHOlj/Soqa4Am+KzyPzy/dP8zWEb3hzrTE="
+        }
+      },
+      "out": false
+    },
+    {
+      "fn": "verifySignature",
+      "name": "no prefix",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "abc"
+        }
+      },
+      "out": false
+    },
+    {
+      "fn": "verifySignature",
+      "name": "no signature",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": ""
+        }
+      },
+      "out": false
+    },
+    {
+      "fn": "verifySignature",
+      "name": "other time",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:8B48o2VAatSKkBLd7h2umJp9dtlgSJZVxupj5RcYHJE="
+        }
+      },
+      "out": false
+    },
+    {
+      "fn": "verifySignature",
+      "name": "body is not json",
+      "in": {
+        "raw": "{",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:Ef2T/eLRtC9thUIPgtmFjBK05dRUMgCKNfRY59Joi8w="
+        }
+      },
+      "out": false
+    },
+    {
+      "fn": "verifySignature",
+      "name": "body is null",
+      "in": {
+        "raw": "null",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:AbrcFnrL6SSA1bB9km48o/WJelSqhgv8v0Al9m+AY6A="
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "verifySignature",
+      "name": "event is a text",
+      "in": {
+        "raw": "{\"event\":\"x\"}",
+        "secret": "rahasia-tes",
+        "headers": {
+          "x-mceasywebhook-timestamp": "1797902008567",
+          "x-mceasywebhook-event": "1",
+          "x-mceasywebhook-signature": "v1.0:0RlFeOJ4EmNhciJNa3nzXGBTMYuSeZYXdQMKi/4lrTA="
+        }
+      },
+      "out": true
+    },
+    {
+      "fn": "parseLocation",
+      "name": "real event",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "location",
+        "point": {
+          "imei": "860000000000001",
+          "codes": [
+            "B 1234 TES"
+          ],
+          "data": {
+            "v": 1,
+            "source": "gps",
+            "deviceId": "860000000000001",
+            "ts": "2026-12-22T01:13:12.000Z",
+            "lat": -6.2069387,
+            "lon": 106.75586,
+            "speedKmh": 12,
+            "headingDeg": 86,
+            "gpsFix": "ok",
+            "ignition": true
+          }
+        }
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "event code DVC-DU/L1",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":7,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "location",
+        "point": {
+          "imei": "860000000000001",
+          "codes": [
+            "B 1234 TES"
+          ],
+          "data": {
+            "v": 1,
+            "source": "gps",
+            "deviceId": "860000000000001",
+            "ts": "2026-12-22T01:13:12.000Z",
+            "lat": -6.2069387,
+            "lon": 106.75586,
+            "speedKmh": 12,
+            "headingDeg": 86,
+            "gpsFix": "ok",
+            "ignition": true
+          }
+        }
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "event id 1 with another code",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"X\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "location",
+        "point": {
+          "imei": "860000000000001",
+          "codes": [
+            "B 1234 TES"
+          ],
+          "data": {
+            "v": 1,
+            "source": "gps",
+            "deviceId": "860000000000001",
+            "ts": "2026-12-22T01:13:12.000Z",
+            "lat": -6.2069387,
+            "lon": 106.75586,
+            "speedKmh": 12,
+            "headingDeg": 86,
+            "gpsFix": "ok",
+            "ignition": true
+          }
+        }
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "no gps fix",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":0,\"longitude\":0,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "location",
+        "point": {
+          "imei": "860000000000001",
+          "codes": [
+            "B 1234 TES"
+          ],
+          "data": {
+            "v": 1,
+            "source": "gps",
+            "deviceId": "860000000000001",
+            "ts": "2026-12-22T01:13:12.000Z",
+            "lat": 0,
+            "lon": 0,
+            "speedKmh": 12,
+            "headingDeg": 86,
+            "gpsFix": "none",
+            "ignition": true
+          }
+        }
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "minus zero",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-0,\"longitude\":-0.0,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "location",
+        "point": {
+          "imei": "860000000000001",
+          "codes": [
+            "B 1234 TES"
+          ],
+          "data": {
+            "v": 1,
+            "source": "gps",
+            "deviceId": "860000000000001",
+            "ts": "2026-12-22T01:13:12.000Z",
+            "lat": "-0",
+            "lon": "-0",
+            "speedKmh": 12,
+            "headingDeg": 86,
+            "gpsFix": "none",
+            "ignition": true
+          }
+        }
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "geofence alarm",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":5,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-A1/G1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "ignored"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "event id as text",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":\"1\",\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"X\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "ignored"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "codes trimmed and upper case",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"b 1 x\",\"hull_no\":\" adt 16 \",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "location",
+        "point": {
+          "imei": "860000000000001",
+          "codes": [
+            "ADT 16",
+            "B 1 X"
+          ],
+          "data": {
+            "v": 1,
+            "source": "gps",
+            "deviceId": "860000000000001",
+            "ts": "2026-12-22T01:13:12.000Z",
+            "lat": -6.2069387,
+            "lon": 106.75586,
+            "speedKmh": 12,
+            "headingDeg": 86,
+            "gpsFix": "ok",
+            "ignition": true
+          }
+        }
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "codes null",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":null,\"hull_no\":null,\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "location",
+        "point": {
+          "imei": "860000000000001",
+          "codes": [],
+          "data": {
+            "v": 1,
+            "source": "gps",
+            "deviceId": "860000000000001",
+            "ts": "2026-12-22T01:13:12.000Z",
+            "lat": -6.2069387,
+            "lon": 106.75586,
+            "speedKmh": 12,
+            "headingDeg": 86,
+            "gpsFix": "ok",
+            "ignition": true
+          }
+        }
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "codes missing",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "location",
+        "point": {
+          "imei": "860000000000001",
+          "codes": [],
+          "data": {
+            "v": 1,
+            "source": "gps",
+            "deviceId": "860000000000001",
+            "ts": "2026-12-22T01:13:12.000Z",
+            "lat": -6.2069387,
+            "lon": 106.75586,
+            "speedKmh": 12,
+            "headingDeg": 86,
+            "gpsFix": "ok",
+            "ignition": true
+          }
+        }
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "imei trimmed",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\" 86 \",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "location",
+        "point": {
+          "imei": "86",
+          "codes": [
+            "B 1234 TES"
+          ],
+          "data": {
+            "v": 1,
+            "source": "gps",
+            "deviceId": "86",
+            "ts": "2026-12-22T01:13:12.000Z",
+            "lat": -6.2069387,
+            "lon": 106.75586,
+            "speedKmh": 12,
+            "headingDeg": 86,
+            "gpsFix": "ok",
+            "ignition": true
+          }
+        }
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "offset +0730",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0730\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "location",
+        "point": {
+          "imei": "860000000000001",
+          "codes": [
+            "B 1234 TES"
+          ],
+          "data": {
+            "v": 1,
+            "source": "gps",
+            "deviceId": "860000000000001",
+            "ts": "2026-12-21T17:43:12.000Z",
+            "lat": -6.2069387,
+            "lon": 106.75586,
+            "speedKmh": 12,
+            "headingDeg": 86,
+            "gpsFix": "ok",
+            "ignition": true
+          }
+        }
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "offset -0800",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 -0800\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "location",
+        "point": {
+          "imei": "860000000000001",
+          "codes": [
+            "B 1234 TES"
+          ],
+          "data": {
+            "v": 1,
+            "source": "gps",
+            "deviceId": "860000000000001",
+            "ts": "2026-12-22T09:13:12.000Z",
+            "lat": -6.2069387,
+            "lon": 106.75586,
+            "speedKmh": 12,
+            "headingDeg": 86,
+            "gpsFix": "ok",
+            "ignition": true
+          }
+        }
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "limits",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":90,\"longitude\":-180,\"speed\":250,\"direction\":360,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "location",
+        "point": {
+          "imei": "860000000000001",
+          "codes": [
+            "B 1234 TES"
+          ],
+          "data": {
+            "v": 1,
+            "source": "gps",
+            "deviceId": "860000000000001",
+            "ts": "2026-12-22T01:13:12.000Z",
+            "lat": 90,
+            "lon": -180,
+            "speedKmh": 250,
+            "headingDeg": 360,
+            "gpsFix": "ok",
+            "ignition": true
+          }
+        }
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "imei empty",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\" \",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "imei number",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":86,\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "imei missing",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "speed null",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":null,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "speed text",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":\"12\",\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "speed negative",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":-1,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "speed 251",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":251,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "latitude 91",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":91,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "longitude -181",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":-181,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "direction 361",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":361,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "engine missing",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "engine number",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":1,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "plate number",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":5,\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "time word",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"kemarin\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "time without offset",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "time month 13",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-13-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "time hour 25",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 25:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "field in another case",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":{\"license_plate\":\"B 1234 TES\",\"hull_no\":\"\",\"imei\":\"860000000000001\",\"driver\":\"TES\",\"latitude\":-6.2069387,\"longitude\":106.75586,\"Speed\":12,\"direction\":86,\"engine_on\":true,\"last_packet\":\"2026-12-22 01:13:12 +0000\",\"last_receive\":\"2026-12-22 01:13:28 +0000\",\"last_motion\":\"2026-12-22 01:13:12 +0000\",\"motion_status\":\"M\"}}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "no event",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\"}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "event null",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":null}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "data is a list",
+      "in": {
+        "raw": "{\"company_id\":1,\"event_time\":1797902008567,\"event_id\":1,\"event_name\":\"Location\",\"event_type\":\"Data Update\",\"event_code\":\"DVC-DU1/L1\",\"event\":{\"data\":[]}}"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "body {",
+      "in": {
+        "raw": "{"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "body empty",
+      "in": {
+        "raw": ""
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "body null",
+      "in": {
+        "raw": "null"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "body 1",
+      "in": {
+        "raw": "1"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "body \"x\"",
+      "in": {
+        "raw": "\"x\""
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "body true",
+      "in": {
+        "raw": "true"
+      },
+      "out": {
+        "kind": "invalid"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "body []",
+      "in": {
+        "raw": "[]"
+      },
+      "out": {
+        "kind": "ignored"
+      }
+    },
+    {
+      "fn": "parseLocation",
+      "name": "body {}",
+      "in": {
+        "raw": "{}"
+      },
+      "out": {
+        "kind": "ignored"
+      }
+    },
+    {
+      "fn": "findUnit",
+      "name": "imei first",
+      "in": {
+        "units": [
+          {
+            "unitId": "B 1234 TES",
+            "imei": null,
+            "siteId": "mbma",
+            "redisDb": 2
+          },
+          {
+            "unitId": "ADT 16",
+            "imei": "",
+            "siteId": "wbn",
+            "redisDb": 3
+          },
+          {
+            "unitId": "DTS 481",
+            "imei": " 860000000000001 ",
+            "siteId": "mbma",
+            "redisDb": 2
+          }
+        ],
+        "imei": "860000000000001",
+        "codes": [
+          "ADT 16",
+          "B 1234 TES"
+        ]
+      },
+      "out": {
+        "match": "ok",
+        "ref": {
+          "unitId": "DTS 481",
+          "siteId": "mbma",
+          "redisDb": 2
+        }
+      }
+    },
+    {
+      "fn": "findUnit",
+      "name": "then hull number",
+      "in": {
+        "units": [
+          {
+            "unitId": "B 1234 TES",
+            "imei": null,
+            "siteId": "mbma",
+            "redisDb": 2
+          },
+          {
+            "unitId": "ADT 16",
+            "imei": "",
+            "siteId": "wbn",
+            "redisDb": 3
+          }
+        ],
+        "imei": "860000000000001",
+        "codes": [
+          "ADT 16",
+          "B 1234 TES"
+        ]
+      },
+      "out": {
+        "match": "ok",
+        "ref": {
+          "unitId": "ADT 16",
+          "siteId": "wbn",
+          "redisDb": 3
+        }
+      }
+    },
+    {
+      "fn": "findUnit",
+      "name": "then plate",
+      "in": {
+        "units": [
+          {
+            "unitId": "B 1234 TES",
+            "imei": null,
+            "siteId": "mbma",
+            "redisDb": 2
+          },
+          {
+            "unitId": "ADT 16",
+            "imei": "",
+            "siteId": "wbn",
+            "redisDb": 3
+          }
+        ],
+        "imei": "860000000000001",
+        "codes": [
+          "B 1234 TES"
+        ]
+      },
+      "out": {
+        "match": "ok",
+        "ref": {
+          "unitId": "B 1234 TES",
+          "siteId": "mbma",
+          "redisDb": 2
+        }
+      }
+    },
+    {
+      "fn": "findUnit",
+      "name": "hull number unknown, plate known",
+      "in": {
+        "units": [
+          {
+            "unitId": "B 1234 TES",
+            "imei": null,
+            "siteId": "mbma",
+            "redisDb": 2
+          }
+        ],
+        "imei": "860000000000001",
+        "codes": [
+          "ADT 99",
+          "B 1234 TES"
+        ]
+      },
+      "out": {
+        "match": "ok",
+        "ref": {
+          "unitId": "B 1234 TES",
+          "siteId": "mbma",
+          "redisDb": 2
+        }
+      }
+    },
+    {
+      "fn": "findUnit",
+      "name": "unknown",
+      "in": {
+        "units": [
+          {
+            "unitId": "ADT 16",
+            "imei": "",
+            "siteId": "wbn",
+            "redisDb": 3
+          }
+        ],
+        "imei": "860000000000001",
+        "codes": [
+          "B 1234 TES"
+        ]
+      },
+      "out": {
+        "match": "unknown"
+      }
+    },
+    {
+      "fn": "findUnit",
+      "name": "no units",
+      "in": {
+        "units": [],
+        "imei": "860000000000001",
+        "codes": []
+      },
+      "out": {
+        "match": "unknown"
+      }
+    },
+    {
+      "fn": "findUnit",
+      "name": "imei on two units",
+      "in": {
+        "units": [
+          {
+            "unitId": "DTS 481",
+            "imei": "860000000000001",
+            "siteId": "mbma",
+            "redisDb": 2
+          },
+          {
+            "unitId": "ADT 16",
+            "imei": "860000000000001",
+            "siteId": "wbn",
+            "redisDb": 3
+          }
+        ],
+        "imei": "860000000000001",
+        "codes": [
+          "DTS 481"
+        ]
+      },
+      "out": {
+        "match": "ambiguous"
+      }
+    },
+    {
+      "fn": "findUnit",
+      "name": "imei on three units",
+      "in": {
+        "units": [
+          {
+            "unitId": "A 1",
+            "imei": "860000000000001",
+            "siteId": "mbma",
+            "redisDb": 2
+          },
+          {
+            "unitId": "A 2",
+            "imei": "860000000000001",
+            "siteId": "mbma",
+            "redisDb": 2
+          },
+          {
+            "unitId": "A 3",
+            "imei": "860000000000001",
+            "siteId": "mbma",
+            "redisDb": 2
+          }
+        ],
+        "imei": "860000000000001",
+        "codes": []
+      },
+      "out": {
+        "match": "ambiguous"
+      }
+    },
+    {
+      "fn": "findUnit",
+      "name": "code on two sites",
+      "in": {
+        "units": [
+          {
+            "unitId": "ADT 16",
+            "imei": null,
+            "siteId": "mbma",
+            "redisDb": 2
+          },
+          {
+            "unitId": "ADT 16",
+            "imei": null,
+            "siteId": "wbn",
+            "redisDb": 3
+          }
+        ],
+        "imei": "860000000000001",
+        "codes": [
+          "ADT 16"
+        ]
+      },
+      "out": {
+        "match": "ambiguous"
+      }
+    }
+  ]
+}

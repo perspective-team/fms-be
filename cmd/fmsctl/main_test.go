@@ -13,13 +13,14 @@ import (
 
 	"github.com/perspective-team/fms-be/internal/migrate/migratetest"
 	"github.com/perspective-team/fms-be/internal/platform/database"
+	"github.com/perspective-team/fms-be/internal/seed"
 	"github.com/perspective-team/fms-be/internal/site"
 )
 
 func noEnv(string) string { return "" }
 
 func TestRunRejectsBadArgs(t *testing.T) {
-	for _, args := range [][]string{nil, {"migrate"}, {"migrate", "down"}, {"seed", "up"}, {"migrate", "up", "x"}, {"site"}, {"site", "add"}, {"site", "drop"}} {
+	for _, args := range [][]string{nil, {"migrate"}, {"migrate", "down"}, {"seed", "up"}, {"migrate", "up", "x"}, {"site"}, {"site", "add"}, {"site", "drop"}, {"health", "x"}} {
 		if err := run(t.Context(), args, noEnv, &bytes.Buffer{}); !errors.Is(err, errUsage) {
 			t.Errorf("run(%v) = %v, want usage error", args, err)
 		}
@@ -187,7 +188,7 @@ func TestLoadFileRefusesProfileMismatch(t *testing.T) {
 	}
 	_ = f.Close()
 	// a nil pool proves the check runs before anything touches the database
-	_, err = loadFile(t.Context(), nil, path, "wbn", time.Now(), &bytes.Buffer{})
+	_, err = loadFile(t.Context(), nil, path, "wbn", time.Now(), seed.Options{}, &bytes.Buffer{})
 	if err == nil || !strings.Contains(err.Error(), "bka") || !strings.Contains(err.Error(), "wbn") {
 		t.Fatalf("err = %v, want mismatch between bka and wbn", err)
 	}

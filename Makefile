@@ -9,7 +9,7 @@ LINT_VERSIONED := $(LINT)-$(GOLANGCI_LINT_VERSION)
 export
 
 .DEFAULT_GOAL := help
-.PHONY: help setup dev worker doctor infra openapi openapi-check replay-up replay replay-data replay-golden down migrate migrate-new site-add site-list seed reset fmt fmt-check lint fma-check test vuln check gen gen-check test-env mapconv-build mapconv parity-build-old parity-up parity-reset parity-down parity
+.PHONY: help setup dev worker ingest doctor infra openapi openapi-check replay-up replay replay-data replay-golden down migrate migrate-new site-add site-list seed reset fmt fmt-check lint fma-check test vuln check gen gen-check test-env mapconv-build mapconv parity-build-old parity-up parity-reset parity-down parity
 
 # Replay recordings over 25 MB live in this GitHub release (checked against the committed .sha256 files).
 REPLAY_RELEASE := replay-2026-12-03
@@ -47,6 +47,9 @@ dev: doctor infra migrate ## Postgres, Redis, one worker per active site and the
 
 worker: ## Run only the workers (streams, timers), one per active site (SITE=<id>: only that one)
 	scripts/workers.sh $(SITE)
+
+ingest: ## Run the McEasy GPS webhook receiver for every site on INGEST_PORT (needs MCEASY_WEBHOOK_SECRET in .env)
+	go run ./cmd/ingest
 
 doctor: ## Check Go, Docker and Docker Compose are installed and running
 	@command -v go >/dev/null || { echo "Go belum terpasang. Jalankan: brew install go"; exit 1; }

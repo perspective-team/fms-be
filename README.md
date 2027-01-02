@@ -23,6 +23,7 @@ flowchart LR
   fe["fms-fe (web)"] -->|"REST + SSE"| api["cmd/api"]
   tab["Tablet Android"] -->|"REST + SSE"| api
   sim["Simulator (nanti alat asli)"] -->|"telemetri mentah"| redis[("Redis")]
+  gps["GPS McEasy"] -->|"webhook lokasi"| ingest["cmd/ingest"] --> redis
   redis --> worker["cmd/worker"]
   worker -->|"ritase, alert, BBM, status"| db[("Postgres + TimescaleDB")]
   worker -->|"event live"| redis
@@ -34,6 +35,7 @@ flowchart LR
 
 - `cmd/api`: REST dan SSE (aliran event live). Tidak menyimpan state di memori, jadi bisa dijalankan lebih dari satu.
 - `cmd/worker`: mengolah telemetri jadi data turunan. Satu proses per site; di satu site hanya satu yang aktif, yang kedua menunggu sebagai cadangan.
+- `cmd/ingest`: menerima webhook GPS dari McEasy untuk semua site dan meneruskannya ke worker lewat Redis ([docs/DEPLOY.md](docs/DEPLOY.md#gps-mceasy)).
 - `cmd/fmsctl`: tambah site, migrasi database dan isi data awal.
 - `mapconv`: mengubah peta dasar yang di-upload jadi tile. Memakai image worker `perspective-fms`, tidak ditulis ulang di Go.
 
@@ -159,7 +161,7 @@ Cara lengkap, port, dan syaratnya: [docs/TESTING.md](docs/TESTING.md).
 docker build --build-arg COMMIT=$(git rev-parse --short HEAD) -t fms-be:dev .
 ```
 
-Satu image berisi `/app/api` (bawaan), `/app/worker`, dan `/app/fmsctl`. Setiap push ke `main` yang lulus CI menghasilkan `ghcr.io/perspective-team/fms-be:<sha commit>`.
+Satu image berisi `/app/api` (bawaan), `/app/worker`, `/app/ingest`, dan `/app/fmsctl`. Setiap push ke `main` yang lulus CI menghasilkan `ghcr.io/perspective-team/fms-be:<sha commit>`.
 
 Susunan server ada di `deploy/compose.yml`, cara pakainya di [docs/DEPLOY.md](docs/DEPLOY.md#jalan-di-server). Dites di laptop, belum pernah di server, dan belum ada deploy otomatis. Sebelum naik ke server: backup database, coba migrasinya di salinan data, dan naikkan bersama `fms-fe` kalau bentuk jawaban API berubah. Syarat worker, proxy, dan `mapconv`: [docs/DEPLOY.md](docs/DEPLOY.md).
 

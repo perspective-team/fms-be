@@ -1,7 +1,7 @@
 ---
 paths:
-  - "internal/{worker,dbwriter,statelog,rollup,alert,breakdown,opsession,sitectx,kpi,dispatch,realtime,replay}/**"
-  - "cmd/{worker,replay}/**"
+  - "internal/{worker,dbwriter,statelog,rollup,alert,breakdown,opsession,sitectx,kpi,dispatch,realtime,replay,ingest}/**"
+  - "cmd/{worker,replay,ingest}/**"
   - "tools/replay/**"
   - "testdata/replay/**"
   - "parity/worker-allow.yaml"
@@ -25,6 +25,8 @@ The Go worker is a port of `apps/worker` of the old repo. It reads the Redis str
 | `internal/dispatch` | order tracking and rebalance suggestions (worker side). Catch-up C3 (unit assign in the worker): `worker.go`, `worker_repository.go`, SQL `db/queries/dispatch_worker.sql`; tank level smoothing (`SmoothFuelLevel`, `FuelLevelView`, `FuelLowPct`) is in `internal/mining/fuel_level.go`. Accepting an order closes the ones it replaces (`closeReplaced`, not published); a `dump_now` stays open until its load is dumped (`OnDumped`, before `OnCycle`) or the truck loads again at a front |
 | `internal/worker` | processor core, telemetry, ops events (`ops_*.go`), and the runtime: `run.go` loop, `stream.go`, `timers.go`, `clock.go`, `lock.go`, `schedule.go`. C3 also touched `state.go` (`worker:state`). `cycles.go`: after a valid trip dumped at a request material processor, `urgent.CloseIfTargetMet` (`internal/urgent`, SQL `db/queries/urgent.sql`) switches it off once its target is met, reloads geofences and publishes `site_changed` geofence after the commit. The `cycle` event carries the shift and the counts of `opsession.TabletRitase` (`operatorRit` shift, `operatorDayRit` and `unitDayRit` production day; null for a suspect trip). A valid trip of a closed shift, or one the control room already added, is stored `suspect` (`shift_closed`, `duplicate`) under `shiftclose.Lock`. Trips count when `status <> 'suspect'` (`manual` is a corrected trip) |
 | `internal/replay` | harness library: recording reader, feeder, old-worker clock control, capture, snapshot, diff, live fixture (`livefixture.go`: the `live:*` keys of the golden snapshot, moved by whole days to the shift that contains `now`) |
+| `internal/ingest` | McEasy GPS webhook: signature check, location event to `realtime` telemetry, unit lookup over all active sites (IMEI, hull number, plate), 2 s buffer, `XADD` to `tlm:raw` of the Redis number of the site. Vectors `ingest` and `gps-units` |
+| `cmd/ingest` | the receiver binary, one process for all sites; reads units again every 15 s over read-only pools; never logs the secret or the token |
 | `cmd/worker` | the worker binary (`--clock wall\|manual`) |
 | `cmd/replay` | `run`, `diff` and `live-fixture` of the replay gate |
 

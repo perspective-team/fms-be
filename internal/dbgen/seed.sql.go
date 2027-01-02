@@ -7,6 +7,7 @@ package dbgen
 
 import (
 	"context"
+	"encoding/json"
 )
 
 const hasUnits = `-- name: HasUnits :one
@@ -29,6 +30,25 @@ func (q *Queries) SeedAccountExists(ctx context.Context, id string) (bool, error
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const seedClearLastMessages = `-- name: SeedClearLastMessages :exec
+UPDATE conversation SET last_message_at = NULL WHERE last_message_at IS NOT NULL
+`
+
+// The fixture's times belong to its demo messages, which a GPS-only site does not get.
+func (q *Queries) SeedClearLastMessages(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, seedClearLastMessages)
+	return err
+}
+
+const seedCloseFleets = `-- name: SeedCloseFleets :exec
+UPDATE fleet SET is_active = false WHERE is_active
+`
+
+func (q *Queries) SeedCloseFleets(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, seedCloseFleets)
+	return err
 }
 
 const seedGrantDemo = `-- name: SeedGrantDemo :exec
@@ -79,6 +99,39 @@ func (q *Queries) SeedInsertAccount(ctx context.Context, arg SeedInsertAccountPa
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const seedInsertGPSUnit = `-- name: SeedInsertGPSUnit :exec
+INSERT INTO unit (id, model_id, class, devices)
+VALUES ($1, $2, $3, jsonb_build_object('gps_imei', $4::text, 'fuel_flow_meter', null, 'dashcam', null, 'tablet', null))
+`
+
+type SeedInsertGPSUnitParams struct {
+	ID      string
+	ModelID string
+	Class   string
+	Imei    string
+}
+
+// insertGpsUnits (DB:seed/gps-units.ts): no roster, fleet or history.
+func (q *Queries) SeedInsertGPSUnit(ctx context.Context, arg SeedInsertGPSUnitParams) error {
+	_, err := q.db.Exec(ctx, seedInsertGPSUnit,
+		arg.ID,
+		arg.ModelID,
+		arg.Class,
+		arg.Imei,
+	)
+	return err
+}
+
+const seedSaveRules = `-- name: SeedSaveRules :exec
+INSERT INTO site_setting (key, value, updated_by, updated_at) VALUES ('rules', $1, NULL, now())
+ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = now()
+`
+
+func (q *Queries) SeedSaveRules(ctx context.Context, value json.RawMessage) error {
+	_, err := q.db.Exec(ctx, seedSaveRules, value)
+	return err
 }
 
 const siteProfile = `-- name: SiteProfile :one

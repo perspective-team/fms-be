@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "source": "perspective-fms dev@ef80d817f9de6a487fb696a300bfd7889d9263a9",
+    "node": "v24.24.0",
+    "icu": "78.3"
+  },
+  "fixtures": {},
+  "cases": [
+    {
+      "fn": "parseGpsUnits",
+      "name": "units of this site only",
+      "in": {
+        "value": "bka:b 1234 tes:860000000000001, mbma:DTS 999:860000000000002, bka:DT-999:860000000000003:HD785-7",
+        "site": "bka"
+      },
+      "out": [
+        {
+          "id": "B 1234 TES",
+          "imei": "860000000000001",
+          "modelId": "HILUX-DC",
+          "cls": "light_vehicle"
+        },
+        {
+          "id": "DT-999",
+          "imei": "860000000000003",
+          "modelId": "HD785-7",
+          "cls": "dump_truck"
+        }
+      ]
+    },
+    {
+      "fn": "parseGpsUnits",
+      "name": "empty",
+      "in": {
+        "value": "",
+        "site": "bka"
+      },
+      "out": []
+    },
+    {
+      "fn": "parseGpsUnits",
+      "name": "commas",
+      "in": {
+        "value": " , ",
+        "site": "bka"
+      },
+      "out": []
+    },
+    {
+      "fn": "parseGpsUnits",
+      "name": "spaces in an entry",
+      "in": {
+        "value": " bka : B 1 : 860000000000001 : HD785-7 ",
+        "site": "bka"
+      },
+      "out": [
+        {
+          "id": "B 1",
+          "imei": "860000000000001",
+          "modelId": "HD785-7",
+          "cls": "dump_truck"
+        }
+      ]
+    },
+    {
+      "fn": "parseGpsUnits",
+      "name": "fifth part ignored",
+      "in": {
+        "value": "bka:B 1:860000000000001:HD785-7:x",
+        "site": "bka"
+      },
+      "out": [
+        {
+          "id": "B 1",
+          "imei": "860000000000001",
+          "modelId": "HD785-7",
+          "cls": "dump_truck"
+        }
+      ]
+    },
+    {
+      "fn": "parseGpsUnits",
+      "name": "empty model",
+      "in": {
+        "value": "bka:B 1:860000000000001:",
+        "site": "bka"
+      },
+      "out": [
+        {
+          "id": "B 1",
+          "imei": "860000000000001",
+          "modelId": "HILUX-DC",
+          "cls": "light_vehicle"
+        }
+      ]
+    },
+    {
+      "fn": "parseGpsUnits",
+      "name": "no site",
+      "in": {
+        "value": "B 1234 TES",
+        "site": "bka"
+      },
+      "out": {
+        "throws": "SEED_GPS_UNITS \"B 1234 TES\" tidak sah. Format: <site>:<kode unit>:<imei 15 angka>[:<id model>]"
+      }
+    },
+    {
+      "fn": "parseGpsUnits",
+      "name": "unit code without a space",
+      "in": {
+        "value": "bka:B1234TES:860000000000001",
+        "site": "bka"
+      },
+      "out": {
+        "throws": "SEED_GPS_UNITS \"bka:B1234TES:860000000000001\" tidak sah. Format: <site>:<kode unit>:<imei 15 angka>[:<id model>]"
+      }
+    },
+    {
+      "fn": "parseGpsUnits",
+      "name": "mistake for another site",
+      "in": {
+        "value": "mbma:B 1234 TES:123",
+        "site": "bka"
+      },
+      "out": {
+        "throws": "SEED_GPS_UNITS \"mbma:B 1234 TES:123\" tidak sah. Format: <site>:<kode unit>:<imei 15 angka>[:<id model>]"
+      }
+    },
+    {
+      "fn": "parseGpsUnits",
+      "name": "unknown model",
+      "in": {
+        "value": "bka:B 1234 TES:860000000000001:TIDAK-ADA",
+        "site": "bka"
+      },
+      "out": {
+        "throws": "SEED_GPS_UNITS B 1234 TES: model \"TIDAK-ADA\" tidak ada di site bka. Sebut salah satu: HD785-7, HD465-7R, FMX440-8x4, PC2000-8, PC1250-8, PC850-8, D375A-6, D155A-6, GD825A-2, WT-HD465, FT-HINO500, HILUX-DC"
+      }
+    }
+  ]
+}

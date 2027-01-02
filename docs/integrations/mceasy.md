@@ -1,8 +1,8 @@
 # Arsitektur integrasi McEasy (rencana produksi)
 
-Status: rencana, dibahas 11 Des 2026. Belum ada kode. Diagram: `docs/integrations/mceasy.drawio` (buka di app.diagrams.net).
+Status: rencana, dibahas 11 Des 2026. Yang sudah ada kodenya: penerima webhook lokasi (GPS) di `cmd/ingest`, port dari app lama `ef80d817`. Cara pasang di `docs/DEPLOY.md` bagian GPS McEasy. Signature belum dicoba dengan kiriman McEasy asli. Sisanya masih rencana. Diagram: `docs/integrations/mceasy.drawio` (buka di app.diagrams.net).
 
-Sekarang telemetri masih datang dari simulator. Dokumen ini mencatat bentuk sistem saat data datang dari unit asli lewat McEasy.
+Telemetri demo masih datang dari simulator. Dokumen ini mencatat bentuk sistem saat data datang dari unit asli lewat McEasy.
 
 ## Keputusan
 
@@ -27,8 +27,8 @@ Sekarang telemetri masih datang dari simulator. Dokumen ini mencatat bentuk sist
 ## Masih perlu dikonfirmasi ke McEasy
 
 1. Data apa saja yang dikirim ke McEasy dan seberapa sering.
-2. Cara McEasy kirim data ke BE FMS (webhook, MQTT, RabbitMQ) dan seberapa cepat.
-3. Pemetaan ID unit McEasy ke ID unit FMS, supaya data tidak masuk ke unit yang salah.
+2. Cara McEasy kirim data mesin ke BE FMS (webhook, MQTT, RabbitMQ) dan seberapa cepat. Untuk lokasi sudah webhook, sekitar tiap 1 menit.
+3. IMEI tiap unit, untuk diisi di Master Data. `cmd/ingest` mencocokkan unit lewat IMEI, lalu nomor lambung, lalu plat nomor.
 4. Adaptor baca data mesin: alat apa, siapa yang pasang di tiap unit. Alat berat biasanya pakai J1939, bukan OBD-II.
 5. Kenapa data mesin perlu lewat McEasy dulu, padahal aplikasi tablet buatan kita (perantara tambahan: lebih lambat, ada biaya, bergantung vendor).
 
