@@ -52,6 +52,15 @@ fms up -d --wait
 4. FMS, Master Data > Unit: isi GPS IMEI unit dengan `imei` di McEasy. Perubahan terbaca paling lama 15 detik. Supaya unitnya dibuat lagi tiap seed, tulis juga di `SEED_GPS_UNITS`. Untuk site khusus uji GPS isi `GPS_ONLY_SITES` sebelum `fmsctl site add`.
 5. FMS, Pengaturan: naikkan batas offline jadi 180 detik (site `GPS_ONLY_SITES` sudah otomatis). McEasy mengirim sekitar tiap 1 menit, jadi dengan bawaan 60 detik unit bolak-balik offline.
 
+Site uji GPS: bka, terpisah dari mbma dan wbn. Isinya cuma unit `SEED_GPS_UNITS`, tanpa unit demo, histori, dan simulator, dan batas offline langsung 180 detik.
+
+1. Di `deploy/.env`: tambah `bka` ke `COMPOSE_PROFILES`, isi `FMS_DB_PASSWORD_BKA` dan `REDIS_PASSWORD_WORKER_BKA`, biarkan `GPS_ONLY_SITES=bka`, dan tulis kendaraan uji di `SEED_GPS_UNITS`.
+2. `fms up -d --wait --force-recreate --no-deps redis`, lalu `fms run --rm migrate /app/fmsctl site add bka`. Nomor Redis di `fmsctl site list` harus sama dengan `FMS_REDIS_DB_BKA`.
+3. `fms up -d --wait`. Site bka langsung terdaftar sesudah langkah 2, jadi api dan ingest lama belum punya password-nya sampai langkah ini selesai.
+4. Kendaraan uji berikutnya ditambah di Master Data > Unit. Mengubah `SEED_GPS_UNITS` sesudah site terisi tidak berpengaruh.
+
+Peta dasar yang di-upload di bka tidak dikonversi, karena mapconv-nya tidak ada.
+
 Signature McEasy belum terbukti cocok dengan kiriman asli. Sampai terbukti:
 
 1. Isi `MCEASY_SIGNATURE_MODE=log` dan `MCEASY_WEBHOOK_TOKEN` hasil `openssl rand -hex 32`, lalu `fms up -d --wait`. Alamat di McEasy jadi `https://<domain>/webhooks/mceasy/<token>`. Kiriman tanpa signature diterima, jadi siapa pun yang tahu alamat itu bisa memasukkan posisi palsu: jangan dibagikan.

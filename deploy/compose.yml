@@ -2,7 +2,8 @@
 #   docker compose --env-file deploy/.env -f deploy/compose.yml up -d --wait
 # One worker, simulator and mapconv per site, each switched on by the profile with its name (COMPOSE_PROFILES in .env).
 # ingest (GPS webhook of McEasy, one for all sites) is switched on by the profile mceasy.
-# A third site: add its block next to x-wbn, its three services, its password in migrate, api and ingest, its folder in maps-init,
+# bka is the site for GPS tests: only a worker, no simulator and no mapconv. Its settings may stay empty while it is off.
+# Another site: add its block next to x-wbn, its three services, its password in migrate, api and ingest, its folder in maps-init,
 # its three accounts in redis_acl and its number in the account of ingest, and its passwords and Redis number in .env.
 name: fms
 
@@ -52,6 +53,10 @@ x-wbn: &wbn
   FMS_SITE: wbn
   FMS_REDIS_DB: ${FMS_REDIS_DB_WBN:-2}
   FMS_DB_PASSWORD_WBN: ${FMS_DB_PASSWORD_WBN:?}
+x-bka: &bka
+  FMS_SITE: bka
+  FMS_REDIS_DB: ${FMS_REDIS_DB_BKA:-3}
+  FMS_DB_PASSWORD_BKA: ${FMS_DB_PASSWORD_BKA:-}
 x-go-env: &go-env
   DATABASE_URL: *db-address
   LOG_LEVEL: ${LOG_LEVEL:-info}
@@ -112,7 +117,11 @@ services:
       FMS_DB_PASSWORD_CORE: ${FMS_DB_PASSWORD_CORE:?}
       FMS_DB_PASSWORD_MBMA: ${FMS_DB_PASSWORD_MBMA:?}
       FMS_DB_PASSWORD_WBN: ${FMS_DB_PASSWORD_WBN:?}
+      FMS_DB_PASSWORD_BKA: ${FMS_DB_PASSWORD_BKA:-}
       DEVELOPER_PASSWORD: ${DEVELOPER_PASSWORD:-}
+      # only read when a site gets its first data
+      SEED_GPS_UNITS: ${SEED_GPS_UNITS:-}
+      GPS_ONLY_SITES: ${GPS_ONLY_SITES:-}
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -120,7 +129,7 @@ services:
   # api and mapconv both write here, and both run as uid 1000
   maps-init:
     image: redis:8.4-alpine@sha256:0c0e8ac24792a847348f32f0f319315f450ce05b497cc5ca73aaaa60021e3b45
-    entrypoint: ["sh", "-c", "mkdir -p /maps/mbma /maps/wbn && chown -R 1000:1000 /maps"]
+    entrypoint: ["sh", "-c", "mkdir -p /maps/mbma /maps/wbn /maps/bka && chown -R 1000:1000 /maps"]
     network_mode: none
     volumes: [site_maps:/maps]
 
@@ -137,6 +146,7 @@ services:
       FMS_DB_PASSWORD_CORE: ${FMS_DB_PASSWORD_CORE:?}
       FMS_DB_PASSWORD_MBMA: ${FMS_DB_PASSWORD_MBMA:?}
       FMS_DB_PASSWORD_WBN: ${FMS_DB_PASSWORD_WBN:?}
+      FMS_DB_PASSWORD_BKA: ${FMS_DB_PASSWORD_BKA:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       TRUST_PROXY: ${TRUST_PROXY:-true}
       DEMO_PANEL_ENABLED: ${DEMO_PANEL_ENABLED:-false}
@@ -182,6 +192,7 @@ services:
       FMS_DB_PASSWORD_CORE: ${FMS_DB_PASSWORD_CORE:?}
       FMS_DB_PASSWORD_MBMA: ${FMS_DB_PASSWORD_MBMA:?}
       FMS_DB_PASSWORD_WBN: ${FMS_DB_PASSWORD_WBN:?}
+      FMS_DB_PASSWORD_BKA: ${FMS_DB_PASSWORD_BKA:-}
       MCEASY_WEBHOOK_SECRET: ${MCEASY_WEBHOOK_SECRET:-}
       MCEASY_SIGNATURE_MODE: ${MCEASY_SIGNATURE_MODE:-}
       MCEASY_WEBHOOK_TOKEN: ${MCEASY_WEBHOOK_TOKEN:-}
@@ -223,21 +234,28 @@ services:
     environment: { <<: [*node-env, *wbn], REDIS_URL: "redis://mapconv-wbn:${REDIS_PASSWORD_MAPCONV_WBN}@redis:6379" }
     volumes: [{ type: volume, source: site_maps, target: /data/site-maps/wbn, volume: { subpath: wbn } }]
 
+  worker-bka:
+    <<: *worker
+    profiles: [bka]
+    # no password = no address, like ingest
+    environment: { <<: [*go-env, *bka], REDIS_URL: "${REDIS_PASSWORD_WORKER_BKA:+redis://worker-bka:${REDIS_PASSWORD_WORKER_BKA}@redis:6379}" }
+
 configs:
   # One Redis account per service. The account of a site opens only the Redis number and the channels of that site, and
-  # mapconv only its job queue: it reads files that users upload. ingest faces the internet: it can only append to tlm:raw,
-  # and the account is off while REDIS_PASSWORD_INGEST is empty. Without an account only PING works (healthcheck).
+  # mapconv only its job queue: it reads files that users upload. ingest faces the internet: it can only append to tlm:raw.
+  # An account of a service that is off by default (ingest, worker-bka) is off while its password is empty. Without an account only PING works (healthcheck).
   redis_acl:
     content: |
       user default on nopass resetkeys resetchannels -@all +ping
       user api on >${REDIS_PASSWORD_API:?} ~* &* +@all -@admin -@dangerous +info +keys
-      user ingest ${REDIS_PASSWORD_INGEST:+on >}${REDIS_PASSWORD_INGEST:-off} ~tlm:raw resetchannels -@all +select|${FMS_REDIS_DB_MBMA:-1} +select|${FMS_REDIS_DB_WBN:-2} +xadd +ping +client|setname +client|setinfo
+      user ingest ${REDIS_PASSWORD_INGEST:+on >}${REDIS_PASSWORD_INGEST:-off} ~tlm:raw resetchannels -@all +select|${FMS_REDIS_DB_MBMA:-1} +select|${FMS_REDIS_DB_WBN:-2} +select|${FMS_REDIS_DB_BKA:-3} +xadd +ping +client|setname +client|setinfo
       user worker-mbma on >${REDIS_PASSWORD_WORKER_MBMA:?} ~* resetchannels &mbma:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_MBMA:-1}
       user simulator-mbma on >${REDIS_PASSWORD_SIMULATOR_MBMA:?} ~* resetchannels &mbma:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_MBMA:-1}
       user mapconv-mbma on >${REDIS_PASSWORD_MAPCONV_MBMA:?} ~mapconv:jobs resetchannels &mbma:ui:events -@all +select|${FMS_REDIS_DB_MBMA:-1} +xgroup|create +xreadgroup +xack +publish +ping +info +client|setname +client|setinfo +quit
       user worker-wbn on >${REDIS_PASSWORD_WORKER_WBN:?} ~* resetchannels &wbn:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_WBN:-2}
       user simulator-wbn on >${REDIS_PASSWORD_SIMULATOR_WBN:?} ~* resetchannels &wbn:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_WBN:-2}
       user mapconv-wbn on >${REDIS_PASSWORD_MAPCONV_WBN:?} ~mapconv:jobs resetchannels &wbn:ui:events -@all +select|${FMS_REDIS_DB_WBN:-2} +xgroup|create +xreadgroup +xack +publish +ping +info +client|setname +client|setinfo +quit
+      user worker-bka ${REDIS_PASSWORD_WORKER_BKA:+on >}${REDIS_PASSWORD_WORKER_BKA:-off} ~* resetchannels &bka:* +@all -@admin -@dangerous -move -copy +info -select +select|${FMS_REDIS_DB_BKA:-3}
 
 networks:
   default:
